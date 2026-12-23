@@ -382,3 +382,20 @@
                            (assert (not= [(vec b) s] want)))))]
     (is (= encoded (get-in (run [[0 -1] "🙂\u0000a"]) [:failures 0 :reproduce-blob])))
     (is (= :error (:status (run [[0 1] "🙂\u0000a"]))))))
+
+(deftest floating-widths
+  (is (thrown? IllegalArgumentException (g/float 0.1 0.5)))
+  (is (thrown? IllegalArgumentException (g/double 0.0 -0.0)))
+  (is (:passed? (h/test! {:seed 94 :test-cases 64}
+                  (h/let [x (g/float -1 1) y (g/double)]
+                    (assert (and (instance? Float x) (<= -1 x 1) (instance? Double y)))))))
+  (doseq [bits [Long/MIN_VALUE 0 0x7ff0000000000001 0x7ff8000000000002]]
+    (let [x (Double/longBitsToDouble bits)]
+      (is (= bits (Double/doubleToRawLongBits (first (tape/decode (tape/encode [x]))))))))
+  (let [blob "AAEAAAACNQXqTEdiT84="
+        replay (fn [expected]
+                 (h/test! {:reproduce-failure blob}
+                   (h/let [x (g/float)]
+                     (assert (not= expected (Double/doubleToRawLongBits (double x)))))))]
+    (is (= blob (get-in (replay 0x47ed891d20000000) [:failures 0 :reproduce-blob])))
+    (is (= :error (:status (replay 0))))))

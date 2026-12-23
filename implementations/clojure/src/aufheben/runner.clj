@@ -30,6 +30,10 @@
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
     {:counted @(:counted tc) :spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
+;; Numeric equality merges signed zeros and rejects NaNs even on exact replay.
+(defn- tape-key [xs]
+  (mapv #(if (double? %) [:float (Double/doubleToRawLongBits %)] %) xs))
+
 (defn- finish [run root initial]
   (c/let [values (mapv :value (:nodes initial))
           {:keys [type constraints value]} (first (:nodes initial))
@@ -38,7 +42,7 @@
           limits (:constraints (first elements))
           confirm (fn [phase xs]
                     (c/let [r (run phase nil xs false)]
-                      (when-not (and (= :fail (:verdict r)) (= xs (mapv :value (:nodes r))))
+                      (when-not (and (= :fail (:verdict r)) (= (tape-key xs) (tape-key (mapv :value (:nodes r)))))
                         (throw (ex-info (str "unstable failure " xs " " (:nodes r) " " (:exception r)) {})))
                       r))]
     (dotimes [_ 5] (confirm :unreported values))
@@ -78,7 +82,7 @@
     (when-let [[xs bounds spans n] @pending]
       (vswap! pending (fn [_] (when (> n 1) [xs bounds spans (dec n)])))
       (c/let [candidate (stream/copy-span root xs bounds spans)]
-        (if (or (nil? candidate) (contains? @seen candidate)) (recur) candidate)))))
+        (if (or (nil? candidate) (contains? @seen (tape-key candidate))) (recur) candidate)))))
 
 (defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe]
                  :or {test-cases 100}} body]
@@ -97,7 +101,7 @@
                   rng (when (or (= 1 test-cases) (pos? (+ valid rejected))) (stream/spawn root))
                   r (run :generate rng prefix false)
                   xs (mapv :value (:nodes r))]
-            (vswap! seen conj xs)
+            (vswap! seen conj (tape-key xs))
             (case (:verdict r)
               :pass (do
                       (when (and (nil? prefix) (>= valid 9))

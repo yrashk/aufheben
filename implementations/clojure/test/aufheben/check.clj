@@ -12,12 +12,16 @@
 
 (defn- encode [x]
   (cond
+    (and (double? x) (or (not (Double/isFinite x))
+                         (= Long/MIN_VALUE (Double/doubleToRawLongBits x))))
+    ["float" (encode (bigint (Long/toUnsignedString (Double/doubleToRawLongBits x))))]
     (bytes? x) ["bytes" (.encodeToString (java.util.Base64/getEncoder) x)]
     (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N)) ["integer" (str x)]
     :else x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil alphabet codec min_codepoint max_codepoint include_characters exclude_characters]}]
+(defn- generator [{:keys [kind p lo hi width scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil alphabet codec min_codepoint max_codepoint include_characters exclude_characters]}]
   (case kind
+    "float" (g/floating width {:min lo :max hi})
     "binary" (g/binary {:min-size minimum :max-size maximum})
     "text" (g/text {:min-size minimum :max-size maximum :alphabet alphabet})
     "characters" (g/characters {:minimum min_codepoint :maximum max_codepoint :codec codec
@@ -54,11 +58,13 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
-    ("binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("float" "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
 (defn- portable [v]
   (cond
+    (double? v) ["f64" (format "%016x" (Double/doubleToRawLongBits v))]
+    (vector? v) (mapv portable v)
     (set? v) ["set" (vec (sort v))]
     (instance? java.net.Inet4Address v) (.getHostAddress v)
     (instance? java.net.Inet6Address v) (format "%032x" (java.math.BigInteger. 1 (.getAddress v)))

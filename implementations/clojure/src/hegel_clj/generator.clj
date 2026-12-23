@@ -1,6 +1,7 @@
 (ns hegel-clj.generator
-  (:refer-clojure :exclude [boolean long vector set filter])
+  (:refer-clojure :exclude [float double boolean long vector set filter])
   (:require [aufheben.stream :as stream]
+            [aufheben.floats :as fp]
             [aufheben.sized :as sized]
             [aufheben.recursion :as recursion]))
 
@@ -42,7 +43,7 @@
   ([] (boolean 0.5))
   ([p]
    (when-not (<= 0 p 1) (throw (IllegalArgumentException. "invalid probability")))
-   (let [p (double p) forced (or (zero? p) (= p 1.0))
+   (let [p (clojure.core/double p) forced (or (zero? p) (= p 1.0))
          raw (grouped :bool
                #(choice % "boolean" {:p p} forced
                         (fn [v] (and (boolean? v) (or (not forced) (= v (= p 1.0)))))
@@ -343,3 +344,25 @@
 (defn characters
   "Draw a single scalar string from a codec and optional code point bounds."
   [opts] (sized-value 1 1 (sized/intervals opts)))
+
+(defn floating
+  "Draw at the given width, keeping exceptional binary64 payloads intact."
+  [width opts]
+  (let [{:keys [lo hi snm nan inf] :as d} (fp/domain width opts)
+        constraints {:min_value lo :max_value hi :smallest_nonzero_magnitude snm
+                     :allow_nan nan :allow_infinity inf}]
+    (grouped :float
+      (fn [tc]
+        (fp/project d (choice tc "float" constraints false
+                              #(fp/valid? d %) #(fp/sample d %) (fp/simplest d)))))))
+
+(defn double
+  ([] (double {}))
+  ([opts] (floating 64 opts))
+  ([lo hi] (double {:min lo :max hi})))
+
+(defn float
+  ([] (float {}))
+  ([opts] (let [g (floating 32 opts)]
+            (grouped :float (comp unchecked-float (:sample g)))))
+  ([lo hi] (float {:min lo :max hi})))

@@ -44,10 +44,11 @@
 (defn spawn [parent]
   (let [s (long-array (repeatedly 4 #(word parent)))
         weights (mapv #(gamma s %) [0.08 0.8 0.12 2.2])
-        total (reduce + weights)]
+        total (reduce + weights)
+        floats (mapv #(gamma s (cond (= % 16) 4.0 (<= 9 % 13) 0.125 :else 0.25)) (range 17))
+        sum (reduce + floats)]
     ;; Floating-point parameters are sampled even for integer-only cases.
-    (dotimes [i 17] (gamma s (cond (= i 16) 4.0 (<= 9 i 13) 0.125 :else 0.25)))
-    {:state s :weights (mapv #(/ % total) weights)}))
+    {:state s :float-weights (mapv #(/ % sum) floats) :weights (mapv #(/ % total) weights)}))
 
 (defn coin [{:keys [state]} p]
   (let [threshold (.longValue (BigDecimal. (double (* p 18446744073709551616.0))))]
@@ -171,11 +172,14 @@
         (let [src (if (neg? (word root)) (subvec xs a b) (subvec xs c d))]
           (vec (concat (subvec xs 0 a) src (subvec xs b c) src (subvec xs d))))))))
 
-(defn leaf-target
-  "Uniform integer in [2, maximum] using a 64-bit multiply and carry."
-  [{:keys [state]} maximum]
-  (let [size (pow2 64) n (dec maximum)
+(defn uniform64
+  "Uniform integer in [lo, hi] using a 64-bit multiply and carry."
+  [{:keys [state]} lo hi]
+  (let [size (pow2 64) n (inc (- hi lo))
         product #(let [x (word state)] (*' n (if (neg? x) (+ size x) x)))
         x (product)
         high (quot (if (> (mod x size) (- size n)) (+ x (quot (product) size)) x) size)]
-    (+ 2 (long high))))
+    (+ lo (long high))))
+
+(defn leaf-target [rng maximum] (uniform64 rng 2 maximum))
+(defn sign-bit [rng] (neg? (word (:state rng))))

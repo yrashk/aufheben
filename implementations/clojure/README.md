@@ -49,7 +49,7 @@ booleans, weighted booleans, integer and affine draws, filtering, tuples,
 alternatives, recursive trees, bounded vectors, unique vectors, sets, positional collections
 and dependent draws. Shrinking checks cover counted sequences, scalar choices, fixed pairs
 and variable integer vectors with a sum threshold. Other failures
-receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
+receive confirmation and final replay without general shrinking. Unbounded collections, general float shrinking, state machines, statistics,
 database, targeting, multiple failures, unsupported settings and complete
 exception/report compatibility remain open.
 
@@ -307,3 +307,20 @@ Both paths passed 27 native tests with 464 assertions each and verified
 707 runs, 24,237 calls and 198 replays with 32 skips. The independent
 frontend matched 320 fresh cases at seed 1452051. This covers generation
 and selected tape tests. General string shrinking remains open.
+
+## Floating-point draws and replay
+
+Use `(g/float -1 1)` for a JVM Float or `(g/double {:nan? false :infinity? false})`
+for a finite Double. The generators support inclusive bounds and
+`:exclude-min?` and `:exclude-max?`. Both frontends share the Clojure sampler.
+The worker calls `g/floating` directly to compare a widened result without
+losing binary64 NaN payloads through JVM Float conversion. The tape stores
+the raw choice before width conversion. For example, the seed 9 unbounded
+binary32 failure `AAEAAAACNQXqTEdiT84=` replays with a positive public value
+despite the negative choice. The native test changes the predicate and
+requires replay to fail.
+
+Run `./worker.sh ../../fixtures` and `./adapted/worker.sh ../../fixtures`.
+Each runs 28 tests with 473 assertions and verifies 739 histories, 25,261
+callbacks and 198 failure replays with no skips. The older partial counts
+above describe earlier runs.

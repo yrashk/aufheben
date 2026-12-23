@@ -96,3 +96,7 @@ The worker alone renders network bytes and UUIDs in the comparison format.
 string into one choice. The ordered constants follow Hegel under the
 [MIT license](LICENSE.hegel). Both frontends use the same JVM stream and
 tape codec. The codec counts Unicode scalars and writes them as UTF-32LE.
+
+The [floating-point sampler](src/aufheben/floats.clj) and raw choice codec
+are shared with the adaptation. Both run on the JVM. The typed public
+generators and the worker's widened projection are tested separately.

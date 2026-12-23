@@ -15,6 +15,10 @@
     (.write out ^bytes (little (count values)))
     (doseq [v values]
       (cond
+        (double? v) (do (.write out 2)
+                        (.write out ^bytes (.array (.putLong (.order (ByteBuffer/allocate 8)
+                                                                      ByteOrder/LITTLE_ENDIAN)
+                                                            (Double/doubleToRawLongBits v)))))
         (bytes? v) (do (.write out 3) (.write out ^bytes (little (alength ^bytes v))) (.write out ^bytes v))
         (string? v) (let [xs (.toArray (.codePoints ^String v))]
                       (.write out 4)
@@ -69,6 +73,7 @@
                                      (throw (IllegalArgumentException. "surrogate")))
                                    (.appendCodePoint s x)))
                                (.toString s))))
+                         (= tag 2) (Double/longBitsToDouble (.getLong buf))
                          (= tag 5) {:clone (records (inc depth))}
                          (= tag 1) (not (zero? sub))
                          (and (= tag 0) (<= sub 10))
