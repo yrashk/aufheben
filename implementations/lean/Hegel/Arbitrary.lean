@@ -39,7 +39,9 @@ private def more (lo hi i : Nat) (stop := false) : Gen Bool := ofRun fun ref => 
   let s ← ref.get
   let mut rng := s.rng
   let mut x : Bool := i < lo
-  if let some tape := s.available then
+  if forced && s.replaying then
+    pure ()
+  else if let some tape := s.available then
     match tape[s.nodes.size]? with
     | some (.boolean b) =>
       if !forced then x := b

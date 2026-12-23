@@ -77,6 +77,7 @@ namespace Internal
 abbrev SpanGroups := Array (String × Array (Nat × Nat))
 
 structure Session where
+  replaying : Bool := false
   spans : SpanGroups := #[]
   rng : Option Stream
   tape : Option Tape

@@ -107,7 +107,7 @@ abbrev Observer := Event → IO Unit
 private def execute (prop : Property Unit) (settings : Settings) (phase : String)
     (observe : Observer) (stream : Option Stream := none) (tape : Option Tape := none)
     (accept : Option String := none) : IO Event := do
-  let session ← IO.mkRef ({rng := stream, tape} : Session)
+  let session ← IO.mkRef ({rng := stream, tape, replaying := phase == "final"} : Session)
   let notes ← IO.mkRef #[]
   let action ← (prop {session,settings,annotations := notes}).toBaseIO
   let annotations ← notes.get

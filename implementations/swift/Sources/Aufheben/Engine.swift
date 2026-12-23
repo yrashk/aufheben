@@ -115,7 +115,9 @@ public final class Draws {
         let p = 1 - 1/(2+target)
         let forced = stop || index < lo || index >= hi
         let value: Bool
-        if let tape, stream == nil || nodes.count < tape.count {
+        if forced && replaying {
+            value = index < lo
+        } else if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
             if stream != nil {
                 value = forced ? index < lo : tape[nodes.count] != .boolean(false)
@@ -168,6 +170,7 @@ public final class Draws {
         return result
     }
 
+    let replaying: Bool
     let tape: [Value]?
     let stream: Stream?
     var nodes = [Node]()
@@ -205,7 +208,7 @@ public final class Draws {
             }
             prefix = xs
         }
-        let child = Draws(prefix, stream.map(Stream.init(cloning:)), depth: depth + 1)
+        let child = Draws(prefix, stream.map(Stream.init(cloning:)), depth: depth + 1, replaying: replaying)
         children.append((nodes.count, child))
         nodes.append(.clone([], []))
         return child
@@ -222,7 +225,8 @@ public final class Draws {
         if depth > 0 { childSpans.append(.init(kind: kind, range: start..<nodes.count)) }
     }
 
-    fileprivate init(_ tape: [Value]?, _ stream: Stream?, depth: Int = 0) {
+    fileprivate init(_ tape: [Value]?, _ stream: Stream?, depth: Int = 0, replaying: Bool = false) {
+        self.replaying = replaying
         self.depth = depth
         self.tape = tape
         self.stream = stream
@@ -419,7 +423,7 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
     var origin: ObjectIdentifier?
     func execute(_ phase: Phase, tape: [Value]? = nil, stream: Stream? = nil,
                  eligible: Bool = false) throws -> Trial {
-        let tc = Draws(tape,stream)
+        let tc = Draws(tape,stream,replaying: phase == .final)
         var verdict = Verdict.pass
         var failure: (any Error)?
         do { try property(tc) }
