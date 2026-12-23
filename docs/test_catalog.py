@@ -343,7 +343,7 @@ class CatalogTest(unittest.TestCase):
                                           'rust', 'rust-adapted', 'nassersala', 'semantical'}),
                 ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
                 ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
-                ('java-streams', 386, {'java', 'typescript', 'racket'}),
+                ('java-streams', 436, {'java', 'typescript', 'racket'}),
                 ('typescript-clones', 312, {'typescript', 'racket'}),
                 ('blood-scalar', 672, {'blood', 'racket'}),
                 ('v-sized', 1762, {'v', 'racket'}),

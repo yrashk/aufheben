@@ -4215,15 +4215,15 @@ python address_replay.py reports/{v,clojure}-sized.json --out /tmp/v-sized-repla
 Java matched 216 fresh inputs, 148 failure replays and 148 changed
 predicates. The Swift campaign supplied 1,569 replay edits, including
 76 reordered schedules. The [three-worker comparison](reports/java-streams-matrix.json)
-also preserves the first seven batches of an earlier run with two
-reductions. It repeats 168 inputs. [TypeScript and Racket](reports/typescript-clones-matrix.json)
+also preserves the earlier run with four reductions. It repeats all
+216 inputs. [TypeScript and Racket](reports/typescript-clones-matrix.json)
 also matched 312 programs from seed 1452119. TypeScript passed 237
 replays and changed predicates, plus 1,637 schedule and tape edits.
 
 [Blood and Racket](reports/blood-scalar-matrix.json) matched 672 histories
-from seed 1452121. The earlier encoder's first 13 batches include a
-[reduced compression discrepancy](reports/blood-scalar-before.json).
-Both workers passed its replay and changed predicate.
+from seed 1452121. The earlier encoder produced three
+[reduced compression discrepancies](reports/blood-scalar-before.json).
+Both workers passed all three replays and changed predicates.
 [V and Racket](reports/v-sized-matrix.json) matched 240 new programs
 from seed 1452122 and 1,522 historical ones. The [560 replay checks](reports/v-sized-replay.json)
 include uncompressed, compressed and short tapes.
