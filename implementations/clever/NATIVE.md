@@ -105,6 +105,20 @@ outside the reachable range retain their sign and order relative
 to every possible sum. The decoder validates unused declared records
 before the writer emits the consumed prefix.
 
+**Count generation and reduction.** The scheduler follows
+[the V counted engine](../v/hegel/counted.v). Clever uses its own
+`Series` copy logic and `Case` generator. The count is an ordinary integer
+choice. A copied count can shorten the callback or require a fresh
+suffix. A tighter element range repairs an out-of-range copied value
+during generation. Explicit replay still rejects the same invalid tape.
+
+`Series.checkCount` passes the count to a nullable predicate and records
+every choice, including rejected counts and truncated shrink attempts.
+The reducer tracks duplicate groups, lowered counts and suffix probes.
+A coarse proposal can lower the counterexample while its observed
+acceptance flag remains false. The generated count must be between zero
+and 1,024. For a positive minimum, only maxima through ten are covered.
+
 **Text and binary choices.** Clever follows the sampling order in
 [Aufheben's V implementation](../v/hegel/sized.v). The ordered
 `GLOBAL_CONSTANTS_STRINGS` pool comes from Hegel via

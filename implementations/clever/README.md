@@ -324,9 +324,44 @@ law countedReplay(): countedBounds()
 
 Both kinds accept at most 1,024 elements. Use `inspectList` to read a
 compatible tape and `replayList` to require a failing predicate.
-The worker returns the final event and a raw envelope containing
-only the consumed choices. Tests compare decoded payloads. Counted
-generation and collection shrinking remain open.
+The worker returns the final event and a tape containing only the
+consumed choices. The counted writer compares compressed and raw
+envelopes and keeps the shorter one.
+
+### Generate and shrink a count
+
+A sized sequence with maximum 10 and count three has three elements
+between zero and three. The first entry in the failure is the count.
+The remaining entries are the elements. This callback fails at length
+three or greater. Return `null` to reject a count.
+
+```clever
+fun atLeastThree(): Bool {
+    val g = Series(Shape.SizedCounted,0,10,0,0,1)
+    val r = g.checkCount(42,80,false) { n -> n >= 3 } ?: return false
+    r.failure == countZeros(3) && r.trace.len == 204
+}
+```
+
+The minimum is `[3,0,0,0]`. Of the 204 callbacks, 168 were interrupted
+when a longer count needed more choices than the shrink attempt allowed.
+Run `./worker --self-test` to check minima from zero through ten in both
+sized and unsized sequences, invalid replay, copied bounds and filtering.
+Count generation requires a zero lower bound. Shrinking to a positive
+length currently requires a maximum of ten or less.
+
+From `properties/`, this sample matched 216 of 216 histories.
+
+```bash
+counts=()
+for f in counted-{draws,filter,filter-window,zero,one,two,three,three-wide,four,five,six,seven,eight,nine,ten,exact-length,continuation} sized-draws; do
+  counts+=(--family "$f")
+done
+python differential.py "${counts[@]}" --vary-budget --seed 1452662 --cases 12 \
+  --out /tmp/clever-count.json --worker ../implementations/clever/worker
+python recheck.py /tmp/clever-count.json --replay-only --check-fixed --exact-blob \
+  --worker ../implementations/clever/worker
+```
 
 ## Replay controls
 

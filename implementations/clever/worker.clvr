@@ -374,6 +374,7 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
+    if (kind == "counted") { return countResponse(p,seed,budget) }
     if (kind == "streams") { return branchResponse(p,seed,budget,null) }
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
     val coin = kind == "boolean" || kind == "weighted"
@@ -533,7 +534,7 @@ fun main(io: Io): U8 {
                 return 1
             }
         }
-        if (!listPredicates() || !countedBounds() || !sizeControls()) {
+        if (!listPredicates() || !countedBounds() || !countMinima() || !countControls() || !sizeControls()) {
             io.out.println("List, counted or sized replay control failed")
             return 1
         }
@@ -1994,6 +1995,7 @@ fun Series.listBlob(&this, row: &Row): String {
         out.append(choice.sub(5,choice.len-5))
     }
     if (this.variable()) { out.append(b"\x01\x00") }
+    if (this.counted()) { return tinyEnvelope(out,out.sub(1,out.len-1)) }
     tapeEncode(out)
 }
 
@@ -3940,3 +3942,465 @@ fun pairControls(): Bool {
     true
 }
 law pairShrink(): pairControls()
+
+// A counted callback observes the count first. Every additional choice
+// remains in the trace, including partial suffixes on interruption.
+enum CountPhase { Generate, Unreported, Shrink, Final }
+data CountTrial(val words: Buf<I64>, val phase: CountPhase, val failed: Bool?, val accepted: Bool)
+data CountReport(val trace: Buf<CountTrial>, val failure: Buf<I64>, val health: Bool, val exhausted: Bool)
+data CountSearch(val spec: Series, val rng: Stream, val trace: Buf<CountTrial>,
+                 val initial: Buf<I64>, val best: Buf<I64>, val history: Buf<Buf<I64>>)
+
+fun Series.limit(&this, n: U64): I64 =
+    if (this.shape == Shape.SizedCounted && n > 0) { this.hi/n.truncI64() } else { this.hi }
+
+fun countPrefix(n: U64, size: U64): Buf<I64> {
+    var words = Buf<I64>()
+    words.push(n.truncI64())
+    for (i in 0u64 until size) { words.push(0) }
+    words
+}
+
+fun countZeros(n: U64): Buf<I64> = countPrefix(n,n)
+
+fun changedWord(words: &Buf<I64>, i: U64, value: I64): Buf<I64> {
+    var copy = words.share()
+    copy[i] = value
+    copy
+}
+
+fun countSlice(words: &Buf<I64>, n: U64): Buf<I64> {
+    var copy = Buf<I64>()
+    copy.push(n.truncI64())
+    for (i in 1u64 until n+1) { copy.push(words[i]) }
+    copy
+}
+
+fun countBefore(xs: &Buf<I64>, ys: &Buf<I64>): Bool {
+    for (i in 0u64 until smaller(xs.len,ys.len)) {
+        if (xs[i] != ys[i]) { return xs[i] < ys[i] }
+    }
+    false
+}
+
+fun CountSearch.trial(&mut this, prefix: &Buf<I64>, extra: U64, minimal: Bool, phase: CountPhase,
+                      eligible: Bool, pred: (I64) -> Bool?): Bool? {
+    // Even a full prefix advances the root when the scheduler grants
+    // a nonzero allowance. Strict replay never repairs invalid choices.
+    var child = this.rng.child(minimal || extra == 0)
+    val n = if (prefix.len > 0) { prefix[0] } else { child.integer(0,this.spec.hi) }
+    val length = n.truncU64()+1
+    val bound = this.spec.limit(n.truncU64())
+    var words = Buf<I64>()
+    words.push(n)
+    for (i in 1u64 until smaller(length,prefix.len+extra)) {
+        if (i >= prefix.len) { words.push(child.integer(0,bound)) }
+        else if (prefix[i] > bound) { words.push(if (bound > 0) { 1i64 } else { 0i64 }) }
+        else { words.push(prefix[i]) }
+    }
+    val failed = if (words.len == length) { pred(n) } else { null }
+    // Coarse alternatives may lower the minimum without an acceptance
+    // flag on this callback.
+    if (phase == CountPhase.Shrink && failed == true && countBefore(words,this.best)) {
+        this = this.copy(best = words.share())
+    }
+    this.trace.push(CountTrial(words,phase,failed,eligible && failed == true))
+    failed
+}
+
+fun CountSearch.last(&this): Buf<I64> = this.trace[this.trace.len-1].words.share()
+
+fun CountSearch.probe(&mut this, words: &Buf<I64>, extra: U64, eligible: Bool,
+                      pred: (I64) -> Bool?): Bool =
+    this.trial(words,extra,false,CountPhase.Shrink,eligible,pred) == true
+
+fun CountSearch.mark(&mut this, words: &Buf<I64>): Bool {
+    for (i in 0u64 until this.history.len) {
+        if (this.history[i] == words) { return false }
+    }
+    this.history.push(words.share())
+    true
+}
+
+fun CountSearch.attempt(&mut this, words: &Buf<I64>, eligible: Bool, pred: (I64) -> Bool?) {
+    if (this.mark(words)) { this.probe(words,0,eligible,pred) }
+}
+
+fun occurrences(xs: &Buf<I64>, start: U64, v: I64): U64 {
+    var count = 0u64
+    for (i in start until xs.len) { if (xs[i] == v) { count = count+1 } }
+    count
+}
+
+fun zeroGroup(xs: &mut Buf<I64>, v: I64) {
+    for (i in 1u64 until xs.len) { if (xs[i] == v) { xs[i] = 0 } }
+}
+
+fun alternatives(bound: I64): Buf<I64> {
+    var xs = Buf<I64>()
+    xs.push(0)
+    xs.push(1)
+    xs.push(2)
+    xs.push(4)
+    xs.push(3)
+    xs.push(7)
+    xs.push(8)
+    xs.push(bound)
+    xs
+}
+
+fun CountSearch.reduce(&mut this, pred: (I64) -> Bool?): Bool {
+    val initial = this.initial.share()
+    val n = initial[0].truncU64()
+    val hi = this.spec.hi.truncU64()
+    if (n > 10) {
+        for (i in 0u64 until initial.len) {
+            if (initial[i] > 0 && initial[i] <= 10) { this.probe(changedWord(initial,i,0),0,false,pred) }
+        }
+        var xs = initial.share()
+        for (i in 0u64 until initial.len) {
+            val v = initial[i]
+            if (v > 0 && occurrences(xs,0,v) >= 2) {
+                if (v == initial[0]) { break }
+                zeroGroup(xs,v)
+                this.probe(xs,0,true,pred)
+            }
+        }
+    }
+    if (n == 0 || this.probe(countZeros(0),0,n > 10,pred)) {
+        val sweeps = if (n > 10) { 2u64 } else { 1u64 }
+        for (i in 0u64 until sweeps) {
+            if (hi > 0) { this.probe(countPrefix(1,0),16,false,pred) }
+            if (hi > 1) { this.probe(countPrefix(hi,0),16,false,pred) }
+            for (j in 0u64 until 6u64) {
+                for (k in 2u64 until smaller(6,hi)) {
+                    if (k != n) { this.probe(countPrefix(k,0),0,false,pred) }
+                }
+            }
+        }
+        return true
+    }
+    if (hi > 10) { return false }
+    var k = 1u64
+    while (k < n) decreases (n-k) {
+        val prefix = countSlice(initial,k)
+        this.mark(prefix)
+        if (this.probe(prefix,0,true,pred)) { break }
+        for (i in 0u64 until 3u64) {
+            this.probe(countPrefix(k,0),16,false,pred)
+            val row = this.last()
+            this.mark(row)
+        }
+        k = k+1
+    }
+    val a = initial[1]
+    if (k == 1) {
+        this.mark(countSlice(initial,1))
+        if (a != 0) { this.probe(countZeros(1),0,false,pred) }
+    } else if (k == 2) {
+        val b = initial[2]
+        val left = changedWord(countZeros(2),2,b)
+        val right = changedWord(countZeros(2),1,a)
+        if (a != 0) { this.probe(left,0,false,pred) }
+        if (b != 0) { this.probe(right,0,false,pred) }
+        if (a == 2) { this.attempt(changedWord(countZeros(1),1,1),false,pred) }
+        if (a*b != 0) { this.probe(countZeros(2),0,true,pred) }
+        val bound = this.spec.limit(2)
+        val options = alternatives(bound)
+        for (i in 0u64 until options.len) {
+            if (options[i] <= bound) { this.attempt(changedWord(countZeros(1),1,options[i]),false,pred) }
+        }
+        this.mark(left)
+        this.mark(right)
+    } else { this.groups(k,pred) }
+    this.sweep(k,pred)
+    true
+}
+
+fun CountSearch.hasPrefix(&this, xs: &Buf<I64>): Bool {
+    for (i in 0u64 until this.history.len) {
+        if (this.history[i].len >= xs.len) {
+            var matches = true
+            for (j in 0u64 until xs.len) {
+                if (this.history[i][j] != xs[j]) { matches = false; break }
+            }
+            if (matches) { return true }
+        }
+    }
+    false
+}
+
+fun CountSearch.groups(&mut this, k: U64, pred: (I64) -> Bool?) {
+    val bound = this.spec.limit(k)
+    val initial = this.initial.share()
+    this.mark(initial)
+    var xs = countSlice(initial,k)
+    for (i in 1u64 until k+1) { this.attempt(changedWord(xs,i,0),false,pred) }
+
+    // Replacing a duplicated count changes both the element and the
+    // number of remaining draws. Repeat while nonzero groups disappear.
+    for (pass in 0u64 until k+1) {
+        val before = xs.share()
+        for (i in 0u64 until before.len) {
+            val v = before[i]
+            if ((i == 0 || v != xs[0]) && v > 0 && occurrences(xs,0,v) >= 2) {
+                if (v == xs[0]) {
+                    for (j in 0u64 until 3u64) {
+                        val n = if (j == 0) { k/2 } else { k-3+j }
+                        var shorter = countSlice(xs,n)
+                        for (t in 1u64 until shorter.len) {
+                            if (shorter[t] == v) { shorter[t] = n.truncI64() }
+                        }
+                        this.attempt(shorter,false,pred)
+                    }
+                }
+                if (occurrences(xs,1,v) >= 2) {
+                    zeroGroup(xs,v)
+                    this.attempt(xs,true,pred)
+                }
+            }
+        }
+        if (before == xs) { break }
+    }
+    for (i in 1u64 until xs.len) {
+        xs[i] = 0
+        this.attempt(xs,true,pred)
+    }
+    val first = if (k > 9) { k-8 } else { 1u64 }
+    for (i in first until k) {
+        val prefix = countPrefix(k-1,i)
+        if (!this.hasPrefix(prefix)) { this.attempt(prefix,false,pred) }
+    }
+    var sizes = Buf<U64>()
+    sizes.push(1)
+    sizes.push(k-(1u64 << (bitWidth(k.truncI64())-1)))
+    sizes.push(k/2)
+    sizes.push(k/3)
+    sizes.push(k/5)
+    sizes.push(k/7)
+    sizes.push(k/10)
+    sizes.push(k-2)
+    sizes.push(k-1)
+    for (i in 0u64 until sizes.len) {
+        if (sizes[i] > 0) { this.attempt(countZeros(sizes[i]),false,pred) }
+    }
+    for (i in 0u64 until smaller(8,k)) {
+        var n = k/2
+        while (n < k) decreases (k-n) {
+            if (i == 0) { this.attempt(countZeros(n),false,pred) }
+            else if (i <= n && k-n <= bound.truncU64()) {
+                this.attempt(changedWord(countZeros(n),i,(k-n).truncI64()),false,pred)
+            }
+            n = if ((k+n)/2 > n) { (k+n)/2 } else { n+1 }
+        }
+    }
+    val options = alternatives(bound)
+    for (i in 1u64 until smaller(4,k)) {
+        for (j in 2u64 until options.len) {
+            if (options[j] <= bound) { this.attempt(changedWord(countZeros(k-1),i,options[j]),false,pred) }
+        }
+    }
+}
+
+fun CountSearch.elements(&mut this, k: U64, options: &Buf<I64>, extra: U64, pred: (I64) -> Bool?) {
+    for (i in 1u64 until k+1) {
+        for (j in 0u64 until options.len) {
+            val words = changedWord(countZeros(k),i,options[j])
+            if (this.mark(words)) { this.probe(words,extra,false,pred) }
+        }
+    }
+}
+
+fun CountSearch.sweep(&mut this, k: U64, pred: (I64) -> Bool?) {
+    val hi = this.spec.hi.truncU64()
+    val bound = this.spec.limit(k)
+    var improved = false
+    for (i in 1u64 until k+1) {
+        if (this.initial[i] > 0) { improved = true }
+    }
+    var small = Buf<I64>()
+    for (i in 1u64 until smaller(5,bound.truncU64())+1) { small.push(i.truncI64()) }
+    var edges = Buf<I64>()
+    edges.push(1)
+    edges.push(bound)
+    val sweeps = if (improved) { 2u64 } else { 1u64 }
+    for (pass in 0u64 until sweeps) {
+        if (k < hi) { this.probe(countPrefix(k+1,k),16,false,pred) }
+        if (k+1 < hi) { this.probe(countPrefix(hi,k),16,false,pred) }
+        this.elements(k,edges,16,pred)
+        for (i in 0u64 until 6u64) {
+            for (d in 1u64 until 6u64) {
+                val n = k+d
+                if (n <= hi) {
+                    if (d > 1 && n != hi && (n != this.initial[0].truncU64() || improved)) {
+                        this.probe(countPrefix(n,k),0,false,pred)
+                    }
+                    if (this.spec.limit(n) != bound) {
+                        for (j in 0u64 until 5u64) { this.probe(countPrefix(n,0),k,false,pred) }
+                    }
+                }
+                if (k >= 3 && k > d) { this.attempt(countZeros(k-d),false,pred) }
+            }
+            this.elements(k,small,0,pred)
+        }
+    }
+}
+
+// The nullable predicate receives the length. A null verdict consumes
+// the whole tape but does not count toward the valid example budget.
+fun Series.checkCount(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64) -> Bool?): CountReport? {
+    if (!this.counted() || this.lo != 0 || this.hi < 0 || this.hi > 1024 || budget < 1 || budget > 10000) {
+        return null
+    }
+    var d = CountSearch(this,stream(seed),Buf<CountTrial>(),Buf<I64>(),Buf<I64>(),Buf<Buf<I64>>())
+    var seen = hashSetOf<Bytes>()
+    var copies = Copies(Buf<I64>(),0)
+    var valid = 0u64
+    var bad = 0u64
+    while (valid < budget && bad <= 458+100*valid) decreases (budget*101+459-valid-bad) {
+        val prefix = copies.next(d.rng,this,seen)
+        val minimal = d.trace.len == 0 && budget > 1
+        val failed = d.trial(prefix,1025,minimal,CountPhase.Generate,false,pred)
+        val words = d.last()
+        seen.add(rowKey(words))
+        if (failed == true) {
+            d = d.copy(initial = words.share(),best = words.share())
+            for (i in 0u64 until 5u64) {
+                if (d.trial(words,0,false,CountPhase.Unreported,false,pred) != true) { return null }
+            }
+            if (!d.reduce(pred)) { return null }
+            val best = d.best.share()
+            if (d.trial(best,0,false,CountPhase.Final,false,pred) != true) { return null }
+            val result = CountReport(d.trace.share(),best,false,false)
+            return result
+        }
+        if (failed == false) {
+            valid = valid+1
+            if (valid >= 10 && prefix.len == 0 && words.len > 1) { copies = Copies(words,5) }
+        } else {
+            bad = bad+1
+            if (valid < 10 && bad >= 50 && !suppress) {
+                val health = CountReport(d.trace.share(),Buf<I64>(),true,false)
+                return health
+            }
+        }
+    }
+    CountReport(d.trace.share(),Buf<I64>(),false,valid == 0)
+}
+
+fun countValues(xs: &Buf<I64>, out: &mut Buf<U8>) {
+    out.push(91u8)
+    for (i in 0u64 until xs.len) {
+        if (i > 0) { out.push(44u8) }
+        out.append(wire(xs[i]).utf8)
+    }
+    out.push(93u8)
+}
+
+fun Series.writeCount(&this, e: &CountTrial, out: &mut Buf<U8>) {
+    val phase = if (e.phase == CountPhase.Generate) { "generate" }
+                else if (e.phase == CountPhase.Shrink) { "shrink" }
+                else if (e.phase == CountPhase.Unreported) { "unreported" } else { "final" }
+    val interrupted = e.words[0].truncU64()+1 > e.words.len
+    val verdict = if (interrupted) { "interrupted" } else if (e.failed == null) { "reject" }
+                  else if (e.failed == true) { "fail" } else { "pass" }
+    val start = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":"
+    out.append(start.utf8)
+    countValues(e.words,out)
+    out.append(b",\"choice_nodes\":")
+    if (e.phase == CountPhase.Unreported) { out.append(b"null") }
+    else {
+        out.push(91u8)
+        for (i in 0u64 until e.words.len) {
+            if (i > 0) { out.push(44u8) }
+            val bounds = this.domain(e.words,i)
+            out.append(intNode(e.words[i],bounds.lo,bounds.hi).utf8)
+        }
+        out.push(93u8)
+    }
+    if (e.phase == CountPhase.Shrink) {
+        val accepted = ",\"accepted\":${e.accepted}"
+        out.append(accepted.utf8)
+    }
+    out.push(125u8)
+}
+
+fun countResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val shape = if (flag(p,"sized")) { Shape.SizedCounted } else { Shape.Counted }
+    val g = Series(shape,lo,hi,0,0,1)
+    val even = flag(p,"even_only")
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    if (divisor <= 0) { return null }
+    val threshold = p.get("fail_at") != null
+    val start = listThreshold(token(p,"fail_at") ?: "0") ?: return null
+    val stop = listThreshold(token(p,"fail_through") ?: wire(hi)) ?: return null
+    val run = g.checkCount(seed,budget,flag(p,"suppress_filter")) { n ->
+        if ((even && n%2 != 0) || n%divisor != 0) { null }
+        else { threshold && n.toI128() >= start && n.toI128() <= stop }
+    } ?: return null
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until run.trace.len) {
+        if (i > 0) { out.push(44u8) }
+        g.writeCount(run.trace[i],out)
+    }
+    out.append(b"],\"result\":{")
+    if (run.failure.len > 0) {
+        val blob = g.listBlob(Row(run.failure.share(),false))
+        val result = "\"status\":\"fail\",\"blob\":\"$blob\",\"draws\":"
+        out.append(result.utf8)
+        countValues(run.failure,out)
+    } else if (run.health) { out.append(b"\"status\":\"health_check\",\"check\":\"filter_too_much\"") }
+    else if (run.exhausted) { out.append(b"\"status\":\"unsatisfiable\"") }
+    else { out.append(b"\"status\":\"pass\"") }
+    out.append(b"}}")
+    out
+}
+
+fun countMinima(): Bool {
+    for (mode in 0u64 until 2u64) {
+        val shape = if (mode == 0) { Shape.Counted } else { Shape.SizedCounted }
+        val g = Series(shape,0,10,0,0,1)
+        for (k in 0u64 until 11u64) {
+            val target = k.truncI64()
+            val run = g.checkCount(42,80,false) { n -> n >= target } ?: return false
+            if (run.failure != countZeros(k)) { return false }
+            var interrupted = 0u64
+            for (i in 0u64 until run.trace.len) {
+                val words = run.trace[i].words.share()
+                val n = words[0].truncU64()
+                if (words.len < n+1) { interrupted = interrupted+1 }
+                for (j in 1u64 until words.len) {
+                    if (words[j] < 0 || words[j] > g.limit(n)) { return false }
+                }
+            }
+            if (mode == 1 && k == 3 && (run.trace.len != 204 || interrupted != 168)) { return false }
+            val blob = g.listBlob(Row(run.failure.share(),false))
+            if (!g.replayList(blob) { xs -> xs[0] >= target } ||
+                 g.replayList(blob) { xs -> xs[0] > target }) { return false }
+        }
+    }
+    true
+}
+law countedMinima(): countMinima()
+
+fun countControls(): Bool {
+    val g = Series(Shape.SizedCounted,0,2,0,0,1)
+    val run = g.checkCount(4,11,false) { n -> false } ?: return false
+    if (run.trace.len != 11 || run.trace[9].words.share() != changedWord(countZeros(1),1,2) ||
+        run.trace[10].words.share() != changedWord(countZeros(2),1,1)) { return false }
+    val invalid = g.listBlob(Row(changedWord(countZeros(2),1,2),false))
+    if (g.inspectList(invalid) != null) { return false }
+    val large = g.copy(hi = 32)
+    val rejected = large.checkCount(0,32,false) { n -> null } ?: return false
+    if (!rejected.health || rejected.trace.len != 50) { return false }
+    val stopped = large.checkCount(0,32,false) { n -> true } ?: return false
+    for (i in 0u64 until stopped.trace.len) {
+        if (stopped.trace[i].words.len == 17 && stopped.trace[i].words[0] == 32 &&
+            stopped.trace[i].failed == null) { return true }
+    }
+    false
+}
+law countedRepair(): countControls()
