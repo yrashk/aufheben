@@ -22,6 +22,7 @@ type test_case = {
   mutable nodes : choice list;
   mutable spans : (string * int * int ref) list;
   mutable position : int;
+  mutable counted : (int * bool) option;
   mutable collection : (int * int * float * bool) option;
   mutable closed : bool;
 }
@@ -228,6 +229,15 @@ module Generators = struct
     let gen = wide_integers ~lo:(Z.of_int min_value) ~hi:(Z.of_int max_value) in
     fun tc -> Z.to_int (gen tc)
 
+  let counted ?(sized=false) ~maximum () =
+    if maximum < 0 || maximum > 65 then raise (Usage_error "count must be bounded by 0..65");
+    fun tc ->
+      if tc.position <> 0 then raise (Usage_error "expected an initial counted draw");
+      tc.counted <- Some (maximum,sized);
+      let n = integers ~min_value:0 ~max_value:maximum () tc in
+      let element = integers ~min_value:0 ~max_value:(Counted.bound maximum sized n) () in
+      List.init n (fun _ -> element tc)
+
   let filtered tc accept draw =
     let rec attempt n =
       if n = 0 then raise Interrupted;
@@ -288,7 +298,7 @@ let assume tc ok = ensure_open tc; if not ok then raise Reject
 
 let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   let make ?(eligible=false) phase rng tape =
-    { rng; tape; nodes=[]; spans=[]; position=0; collection=None; closed=false; phase; eligible }
+    { rng; tape; nodes=[]; spans=[]; position=0; collection=None; counted=None; closed=false; phase; eligible }
   in
   let invoke tc =
     Fun.protect ~finally:(fun () -> tc.closed <- true) (fun () -> body tc)
@@ -376,6 +386,15 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
           else loop valid rejected
         | exception (Usage_error _ | Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
         | exception exn ->
+          match tc.counted with
+          | Some (maximum,sized) ->
+            let initial = List.map (function
+              | Integer (_,_,x) -> Z.to_int x
+              | _ -> raise exn) (choices tc) in
+            if List.length initial <> List.hd initial + 1 then raise exn;
+            minimize (fun xs -> numbers (List.map Z.of_int xs)) initial
+              (Counted.reduce root maximum sized initial)
+          | None ->
           match tc.nodes, pair_values tc with
           | [Integer (lo,hi,x)], _ ->
             minimize numbers [x] (fun evaluate ->

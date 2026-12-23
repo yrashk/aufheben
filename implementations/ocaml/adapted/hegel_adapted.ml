@@ -9,6 +9,11 @@ module Hegel = struct
     include Generators_collections
     let composite draw = printable (leaf_core ~name:"composite" ~draw)
         (fun _ -> Sexp.Atom "<composite>")
+    let counted ?sized ~maximum () =
+      let gen = Engine.Generators.counted ?sized ~maximum () in
+      let draw tc = Engine.draw tc gen in
+      printable (leaf_core ~name:"counted" ~draw)
+        (fun xs -> Sexp.List (List.map (fun x -> Sexp.Atom (string_of_int x)) xs))
     let binary_tree ~max_depth ~max_leaves ~leaf ~branch =
       let leaf = Engine.Generators.composite (do_draw (core_of leaf)) in
       let tree = Engine.Generators.binary_tree ~max_depth ~max_leaves ~leaf ~branch in

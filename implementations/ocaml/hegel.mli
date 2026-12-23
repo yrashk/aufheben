@@ -33,6 +33,9 @@ module Generators : sig
     branch:('a -> 'a -> 'a) -> ('a, printable) generator
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator
+  (* A single count followed by that many integers. Shrinking requires
+     a count-only predicate. With sizing, divide the bound by the count. *)
+  val counted : ?sized:bool -> maximum:int -> unit -> (int list, printable) generator
   val lists : ('a, printable) generator -> ?min_size:int -> ?max_size:int ->
     ?group_elements:bool -> ?unique:bool -> unit -> ('a list, printable) generator
   val wide_integers : lo:Z.t -> hi:Z.t -> (Z.t, printable) generator

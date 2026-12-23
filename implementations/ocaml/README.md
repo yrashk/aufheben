@@ -237,3 +237,31 @@ The [wide integer sample](../../properties/reports/signed-wide.json)
 contains 77 failures and 35 nonfailures. Each worker matched 77 original
 replays and 77 changed predicates using `recheck.py` with
 `--replay-only --check-fixed`.
+
+### Counted sequences
+
+The local extension `Generators.counted` draws a length and that many
+integers. With `~sized:true` the upper element bound is the maximum
+divided by the length, rounded down. A zero length produces no elements.
+
+```ocaml
+open Hegel
+
+let () =
+  let settings = Settings.create ~seed:55 ~test_cases:32 () in
+  run_hegel_test ~settings (fun tc ->
+    let xs = draw tc (Generators.counted ~maximum:6 ~sized:true ()) in
+    assume tc (List.length xs mod 3 = 0);
+    assert (xs = []))
+```
+
+This example deliberately fails. Its reduced value is three zeros.
+Use one counted draw per callback with a verdict based on the length.
+Maxima through 65 are supported for generation and failures at zero.
+A positive failing minimum requires a maximum of ten or less.
+
+Both workers matched all 432 cases from the SBCL and Rust campaigns
+in the [counted checks](../../properties/README.md#counted-draws-and-replay).
+The 64 shrink histories, 975 shrunk tape checks and 1,799 unshrunk tape
+checks also matched. The [native tests](native.ml) include direct
+reproduction and all 74 calls at seed 16.

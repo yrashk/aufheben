@@ -53,3 +53,7 @@ including 139 independent replays and 139 changed thresholds each.
 The local [binary tree extension](../README.md#binary-trees) accepts an
 adapted leaf generator. The engine invokes its upstream-style draw
 function on each leaf. The shared tests run through both frontends.
+
+The [counted sequence extension](../README.md#counted-sequences) wraps
+the shared engine in an adapted printable generator. The same tests
+exercise the original local frontend and this adaptation separately.

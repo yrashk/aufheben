@@ -80,3 +80,12 @@ generator core with the local composite API. The worker draws the
 adapted integer leaf through this wrapper. The binary constructor is
 a local extension. The root span includes the target, abandoned draws
 and the final retry flag.
+
+### Counted sequences
+
+Both paths call the [OCaml reducer](counted.ml) for the local
+[counted generator](README.md#counted-sequences). It evaluates the
+callback on shorter prefixes, retries passing or rejected counts with
+new suffixes, and revisits duplicate groups in first-occurrence order.
+The [adapted constructor](adapted/hegel_adapted.ml) uses the retained
+printable generator interface with an integer list renderer.

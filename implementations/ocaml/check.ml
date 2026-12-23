@@ -43,6 +43,12 @@ and generate tc p =
     let leaf = Generators.composite (fun tc -> encode (draw tc ints)) in
     draw tc (Generators.binary_tree ~max_depth:(to_int (field "depth"))
       ~max_leaves:(to_int (field "leaves")) ~leaf ~branch:(fun a b -> `List [a;b]))
+  | `String "counted" ->
+    if field "lo" <> `Int 0 then invalid_arg "expected count minimum zero";
+    let gen = Generators.counted ~sized:(field "sized" = `Bool true)
+      ~maximum:(to_int (field "hi")) () in
+    let xs = draw tc gen in
+    `List (List.map (fun x -> `Int x) (List.length xs :: xs))
   | `String "dependent" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let a = draw tc gen in
@@ -117,7 +123,9 @@ let run req =
     | `Null | `String "run" -> false
     | _ -> invalid_arg "unsupported operation"
   in
-  let inspect = replay && List.mem (field "kind") [`String "list"; `String "integer"; `String "affine"] in
+  let counted = field "kind" = `String "counted" in
+  let inspect = replay && (counted ||
+    List.mem (field "kind") [`String "list"; `String "integer"; `String "affine"]) in
   if inspect && field "fail_at" = `Null then invalid_arg "missing replay predicate";
   let history = ref [] and passing = ref None in
   let body tc =
@@ -127,13 +135,16 @@ let run req =
           "phase",`String "generate"; "verdict",`String "interrupted"] :: !history;
         raise Interrupted
       | Did_not_reproduce when phase tc = Shrink ->
-        history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
+        let nodes = List.map node (choices tc) in
+        let partial = if counted then List.map (fun n -> get n "value") nodes else [] in
+        history := `Assoc ["draws",`List partial; "choice_nodes",`List nodes;
           "phase",`String "shrink"; "verdict",`String "interrupted";
           "accepted",`Bool false] :: !history;
         raise Did_not_reproduce
     in
     let score () =
-      if field "kind" = `String "list" then
+      if counted then num (List.hd (to_list x))
+      else if field "kind" = `String "list" then
         List.fold_left (fun total v -> Z.add total (num v)) Z.zero (to_list x)
       else num x
     in
@@ -151,7 +162,7 @@ let run req =
     let nodes = if phase tc = Unreported then `Null else `List (List.map node (choices tc)) in
     let extra = if phase tc = Shrink then
         ["accepted",`Bool (eligible tc && fail && not reject)] else [] in
-    let draws = if field "kind" = `String "dependent" then x else `List [x] in
+    let draws = if counted || field "kind" = `String "dependent" then x else `List [x] in
     let event = `Assoc (["draws",draws; "choice_nodes",nodes;
       "phase",`String name; "verdict",`String verdict] @ extra) in
     history := event :: !history;
@@ -193,7 +204,7 @@ let verify path =
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))
         | _ -> false in
-      let simple = simple p in
+      let simple = get p "kind" = `String "counted" || simple p in
       let check expected actual =
         if not (J.equal expected actual) then failwith (file ^ " " ^ J.to_string p ^ " " ^
           J.to_string (get item "seed") ^ " " ^ J.to_string actual)

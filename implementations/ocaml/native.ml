@@ -514,3 +514,63 @@ let () =
       assert (x=1);
       assert (List.hd (choices tc) = Boolean (0.75,false))));
   assert (!calls=12)
+
+(* The filtered minimum is discovered by executing the public callback.
+   Sizing changes the maximum for each surviving element. *)
+let () =
+  let settings = Settings.create ~seed:55 ~test_cases:32 () in
+  let property minimum tc =
+    let xs = draw tc (counted ~maximum:6 ~sized:true ()) in
+    let n = List.length xs in
+    assume tc (n mod 3 = 0);
+    if n>=minimum then raise (Pair (xs,failure_blob tc))
+  in
+  match run_hegel_test ~settings (property 1) with
+  | exception Pair ([0;0;0],blob) ->
+    let replay check =
+      run_hegel_test ~failure_blobs:[blob] (fun tc ->
+        match check tc with
+        | () -> ()
+        | exception Pair (xs,same) ->
+          let nodes = choices tc in
+          assert (List.length nodes = 4);
+          assert (List.for_all (function
+            | Integer (lo,hi,v) -> Z.equal lo Z.zero && Z.equal hi (Z.of_int 2) && Z.equal v Z.zero
+            | _ -> false) (List.tl nodes));
+          raise (Pair (xs,same)))
+    in
+    (match replay (property 1) with
+     | exception Pair ([0;0;0],same) -> assert (same=blob)
+     | () -> failwith "counted failure did not reproduce");
+    (match replay (property 4) with
+     | exception Did_not_reproduce -> ()
+     | () -> failwith "accepted a passing property")
+  | () -> failwith "expected a nonempty multiple of three"
+
+(* F175. All repeated groups must shrink before the empty sequence wins. *)
+let () =
+  let settings = Settings.create ~seed:16 ~test_cases:1 () in
+  let calls = ref 0 and accepted = ref [] in
+  let property tc =
+    incr calls;
+    let xs = draw tc (counted ~maximum:11 ()) in
+    if eligible tc then accepted := xs :: !accepted;
+    raise (Pair (xs,failure_blob tc))
+  in
+  match run_hegel_test ~settings property with
+  | exception Pair ([],_) ->
+    assert (!calls=74);
+    assert (List.rev !accepted = [
+      [0;3;3;1;1;3;4;6;0;8;7];
+      [0;0;0;1;1;0;4;6;0;8;7];
+      [0;0;0;0;0;0;4;6;0;8;7];
+      []])
+  | () -> failwith "expected a counted failure"
+
+let () =
+  let settings = Settings.create ~seed:1731 ~test_cases:250 () in
+  run_hegel_test ~settings (fun tc ->
+    let xs = draw tc (counted ~maximum:65 ~sized:true ()) in
+    let n = List.length xs in
+    assert (List.length (choices tc) = n+1);
+    assert (n<=65 && List.for_all (fun x -> x>=0 && x*n<=65) xs))
