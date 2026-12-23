@@ -348,7 +348,10 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json result = {{"status","pass"}};
     try {
         hegel::Settings settings{.test_cases=budget,.seed=seed};
-        if (total) settings.shrink_counted = shrink_total(p,budget);
+        if (total) {
+            settings.shrink_counted = shrink_total(p,budget);
+            settings.unit_total = p.at("fail_at")==1;
+        }
         if (p.value("suppress_filter",false))
             settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
         hegel::detail::run(body,settings,observe);

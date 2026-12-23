@@ -29,7 +29,9 @@ positive_bound:
     set r2, 1
     shlv r2, r1
     st [s0 + 160], r2
-    st [s0 + 144], r1
+    ld r2, [s0 + 248]
+    xor r2, r1
+    st [s0 + 144], r2
     jeq r0, 2, pair_start
     jeq s2, 1, single_zero
     mov r0, r1
@@ -225,7 +227,10 @@ probe_slots:
     set r0, 0
 slot_start:
     st [s0 + 152], r0
-    set r0, 1
+    ld r0, [s0 + 248]
+    add r0, 1
+    ld r1, [s0 + 136]
+    jgt r0, r1, slot_next
     ld r1, [s0 + 120]
     jeq r1, 0, slot_loop
     call positive_element
@@ -238,7 +243,9 @@ slot_loop:
     ld r1, [s0 + 136]
     jge r0, r1, slot_next
     add r0, 1
-    jle r0, 5, slot_loop
+    ld r1, [s0 + 248]
+    add r1, 5
+    jle r0, r1, slot_loop
 slot_next:
     ld r0, [s0 + 152]
     add r0, 1

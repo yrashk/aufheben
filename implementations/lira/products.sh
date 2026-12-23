@@ -97,3 +97,8 @@ done
 row=$(printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":0,"shrink":true}}' | build/worker)
 test "$(printf '%s\n' "$row" | grep -o '"phase":"unreported"' | wc -l)" -eq 5
 printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[0],"blob":"AAEAAAAACgEAAAAA"}'
+
+unit='{"seed":%s,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":1,"shrink":true}}'
+printf "$unit\n" 38 | build/worker | grep -Fq '"draws":[1,1],"blob":"AXicY2IAAi5GIMEIpQABDgAb"'
+printf "$unit\n" 275 | build/worker | grep -Fq '"error":'
+test "$(printf "$unit\n" 38 | build/worker | grep -o '"phase":"unreported"' | wc -l)" -eq 5

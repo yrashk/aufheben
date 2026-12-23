@@ -49,6 +49,11 @@ contains
     integer,allocatable :: xs(:)
     integer :: k,valid
     logical :: accepted
+    call series%start(38_wide,1,10,.false.,sum_readings=.true.)
+    call series%next(xs,accepted)
+    call series%reduce_window(1,15,history)
+    if(.not.history(7)%accepted.or.history(8)%verdict/='pass')error stop 'unit probes'
+    if(any(history(size(history))%draws/=[1,1]))error stop 'unit minimum'
     call series%start(275_wide,1,10,.false.,13,sum_readings=.true.)
     call series%next(xs,accepted)
     if(.not.accepted.or.any(xs/=[7,3,3]))error stop 'filter the total'

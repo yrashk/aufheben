@@ -122,14 +122,16 @@ class CountedReducer {
                 if (x<=hi) attempt(replace(zeros(m-1),i,x));
     }
 
-    void sweep(size_t n, size_t m, bool changed) {
+    void sweep(size_t n, size_t m, bool changed, size_t floor) {
         const size_t hi = config.bound(m);
         auto base = zeros(m);
+        if (floor) base[1] = floor;
         for (int round=0; round<(changed ? 2 : 1); ++round) {
             if (m<config.maximum) probe(replace(base,0,m+1),16);
             if (m+1<config.maximum) probe(replace(base,0,config.maximum),16);
             for (size_t i=1; i<=m; ++i) {
-                for (auto x : Counts{1,hi}) {
+                for (auto x : Counts{floor+1,hi}) {
+                    if (x>hi) continue;
                     auto xs = replace(base,i,x);
                     if (!seen.contains(xs)) probe(xs,16);
                 }
@@ -146,7 +148,7 @@ class CountedReducer {
                     if (m>=3 && m>delta) attempt(zeros(m-delta));
                 }
                 for (size_t i=1; i<=m; ++i)
-                    for (size_t x=1; x<=5 && x<=hi; ++x)
+                    for (size_t x=floor+1; x<=floor+5 && x<=hi; ++x)
                         attempt(replace(base,i,x));
             }
         }
@@ -156,9 +158,11 @@ public:
     CountedReducer(Counted config, Random& rng, std::function<bool(const Counts&,bool)> evaluate)
         : config(config), rng(rng), evaluate(std::move(evaluate)) {}
 
-    Counts run(const Counts& initial) {
+    Counts run(const Counts& initial, bool unit = false) {
         seen.insert(initial);
         const size_t n = initial.front();
+        if (unit && (!n || initial[1]!=1))
+            throw std::runtime_error("unit reduction requires a leading one");
         if (!n || n>10 || probe({0})) {
             empty(initial);
             return {0};
@@ -183,8 +187,10 @@ public:
             for (auto x : Counts{0,1,2,4,3,7,8,hi})
                 if (x<=hi) attempt({1,x});
         } else if (m>=3) many(best);
-        sweep(n,m,best!=zeros(m));
-        return zeros(m);
+        auto minimum = zeros(m);
+        if (unit) minimum[1]=1;
+        sweep(n,m,best!=minimum,unit ? 1 : 0);
+        return minimum;
     }
 };
 } // namespace hegel::detail

@@ -83,3 +83,13 @@ fn test_counted_sum_to_empty() ! {
 	assert !r.trace[6].accepted
 	assert r.blob == 'AAEAAAAACgEAAAAA'
 }
+
+fn test_counted_sum_unit() ! {
+	g := Counted{ high: 10 }
+	r := g.check_unit_total(Settings{ seed: 38, budget: 1 }, fn (total i64) Verdict {
+		return if total > 0 { Verdict.fail } else { Verdict.pass }
+	})!
+	assert r.trace[7].accepted
+	assert r.trace[8].verdict == .pass
+	assert r.trace.last().draws == [i64(1), 1]
+}

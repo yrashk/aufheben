@@ -822,7 +822,7 @@ var
 
   procedure Sweep(Amount: Integer);
   var
-    Pass, Retry, K, J, Upper, Delta: Integer;
+    Pass, Retry, K, J, Upper, Delta, Base: Integer;
     Known: array[1..10] of set of Byte;
     Row: TReadings;
     Changed: Boolean;
@@ -834,16 +834,18 @@ var
       Row[0] := Amount;
       Row[Index] := X;
       if (Amount <= 2) or not Visited(Row,False) then Probe(Row, Extra);
-      Row[Index] := 0;
+      Row[Index] := Base;
     end;
 
   begin
     Upper := Bound(Amount);
+    Base := Ord(SumReadings);
     Changed := False;
     SetLength(Row, Amount+1);
     for J := 1 to Amount do begin
       if Amount <= 2 then Known[J] := [Original[J]] else Known[J] := [];
-      if Original[J] <> 0 then Changed := True;
+      Row[J] := Base;
+      if Original[J] <> Base then Changed := True;
     end;
     for Pass := 1 to 1+Ord(Changed) do begin
       if Maximum > Amount then begin
@@ -856,7 +858,7 @@ var
       end;
       { A complete endpoint probe also allocates a fresh child stream. }
       for J := 1 to Amount do begin
-        Element(J,1,16);
+        Element(J,Min(Base+1,Upper),16);
         Element(J,Upper,16);
       end;
       for Retry := 1 to 6 do begin
@@ -873,7 +875,7 @@ var
           if (Amount >= 3) and (Delta < Amount) then Zeros(Amount-Delta);
         end;
         for J := 1 to Amount do
-          for K := 1 to Min(5,Upper) do Element(J,K,0);
+          for K := Base+1 to Min(Base+5,Upper) do Element(J,K,0);
       end;
     end;
     Row[0] := Amount;
@@ -881,12 +883,13 @@ var
   end;
 
 begin
-  if SumReadings and (Minimum <> 0) then raise ERangeError.Create('positive total minimum unsupported');
   if Calls = 0 then raise ERangeError.Create('no counted sample');
   if (Minimum < 0) or (Minimum > 10) or ((Minimum > 0) and (Maximum > 10)) then
     raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
+  if SumReadings and (Minimum > 0) and ((Minimum <> 1) or (Divisor <> 1) or (Original[1] <> 1)) then
+    raise ERangeError.Create('unit reduction requires one');
   if (Metric < Minimum) or (Metric > Through) or (Metric mod Divisor <> 0) then
     raise ERangeError.Create('last sample did not fail');
   SetLength(Steps, 64);

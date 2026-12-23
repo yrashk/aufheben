@@ -207,13 +207,15 @@ fn elements(d: *Self, k: usize, vs: []const usize, extra: usize) !void {
     }
 }
 fn sweep(d: *Self, k: usize, lim: usize) !void {
-    const changed = std.mem.indexOfNone(usize, d.initial.xs[1 .. k + 1], &.{0}) != null;
-    const small = [_]usize{ 1, 2, 3, 4, 5 };
+    // Keep the reduced reading when an empty or zero reading passes.
+    const base = d.best;
+    const floor = if (k == 1) base.xs[1] else 0;
+    const changed = !std.mem.eql(usize, d.initial.xs[1 .. k + 1], base.xs[1 .. k + 1]);
+    const small = [_]usize{ 1, 2, 3, 4, 5, 6 };
     for (0..if (changed) @as(usize, 2) else 1) |_| {
-        const base = Row.blank(k);
         if (k < d.hi) _ = try d.probe(base.set(0, k + 1), 16, false);
         if (k + 1 < d.hi) _ = try d.probe(base.set(0, d.hi), 16, false);
-        try d.elements(k, &.{ 1, lim }, 16);
+        try d.elements(k, &.{ @min(lim, floor + 1), lim }, 16);
         for (0..6) |_| {
             for (1..6) |delta| {
                 const n = k + delta;
@@ -225,7 +227,7 @@ fn sweep(d: *Self, k: usize, lim: usize) !void {
                 }
                 if (k >= 3 and k > delta) try d.attempt(Row.blank(k - delta), false);
             }
-            try d.elements(k, small[0..@min(5, lim)], 0);
+            try d.elements(k, small[floor..@min(floor + 5, lim)], 0);
         }
     }
 }

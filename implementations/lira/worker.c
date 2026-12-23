@@ -416,7 +416,8 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget,
         if (!get(p,"fail_at") || start<0 || !get(p,"lo") ||
             !shrink || json_object_get_type(shrink)!=1) return 0;
         if (json_object_get_int64(shrink)) {
-            if (start || (budget==1 && hi>10)) return 0;
+            if (start>1 || (budget==1 && hi>10)) return 0;
+            if (start==1 && (hi<1 || hi>10 || divisor!=1)) return 0;
             total=2;
         } else if (hi<1 || hi>10 || budget>24) return 0;
     } else if (start<0 || start>10 || (start>0 && hi>10)) return 0;
@@ -436,7 +437,9 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget,
     first=1;
     fputs("{\"trace\":[",stdout);
     U status=check(table,state.streams,json_object_get_uint64(seed),budget);
-    if (status==3) {
+    if (status==4) {
+        puts("],\"error\":\"unit reduction requires a leading one\"}");
+    } else if (status==3) {
         unsigned char encoded[121], compressed[88];
         U scratch[18750]={0};
         U size=pack(scratch,state.envelope+1,state.encoded_length-1,compressed);

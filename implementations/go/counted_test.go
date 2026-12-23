@@ -94,3 +94,12 @@ func TestShrinkCountedTotalToEmpty(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestCountedUnit(t *testing.T) {
+	p := object{"kind": "counted-sum", "lo": int64(0), "hi": int64(10), "fail_at": int64(1), "shrink": true}
+	r := program(p, 38, 1)
+	trace := r["trace"].([]object)
+	if trace[7]["accepted"] != true || trace[8]["verdict"] != "pass" || r["result"].(object)["blob"] != "AXicY2IAAi5GIMEIpQABDgAb" {
+		t.Fatal(r)
+	}
+}

@@ -93,6 +93,12 @@ var
     for K := 0 to High(Expected) do Assert(Values[K] = Expected[K]);
   end;
 begin
+  Series.Init(38, 1, 10, False, 1, True);
+  Series.Next(Values, Accepted);
+  Steps := Series.ReduceWindow(1,15);
+  Assert(Steps[6].Accepted and (Steps[7].Verdict = 'pass'));
+  Values := Steps[High(Steps)].Draws;
+  Expect([1,1]);
   Series.Init(275, 1, 10, False, 13, True);
   Series.Next(Values, Accepted);
   Expect([7,3,3]);

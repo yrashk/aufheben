@@ -617,7 +617,7 @@ contains
     type(counted_probe),allocatable::steps(:)
     integer,allocatable::original(:)
     integer::n,i,used,amount
-    if(self%sum_readings.and.minimum/=0)error stop 'positive total minimum unsupported'
+    if(self%sum_readings.and.minimum>1)error stop 'positive total minimum unsupported'
     if(minimum<0.or.minimum>10)error stop 'unsupported counted minimum'
     if(minimum>0.and.self%maximum>10)error stop 'unsupported positive reduction'
     if(self%calls==0)error stop 'no counted sample'
@@ -626,6 +626,9 @@ contains
     if(self%sum_readings)amount=sum(self%seen(1:n,self%calls))
     if(amount<minimum.or.amount>through.or.mod(amount,self%divisor)/=0)error stop 'last sample did not fail'
     original=self%seen(0:n,self%calls)
+    if(self%sum_readings.and.minimum==1)then
+       if(self%divisor/=1.or.original(2)/=1)error stop 'unit reduction requires one'
+    end if
     allocate(steps(64))
     used=0
     do i=1,5
@@ -834,28 +837,29 @@ contains
 
     subroutine sweep(amount)
       integer,intent(in)::amount
-      integer::pass,retry,k,j,hi,upper,zeros(amount),delta
+      integer::pass,retry,k,j,hi,upper,base(amount),delta,floor
       logical::changed,known(amount,0:10)
       hi=self%maximum
       upper=bound(amount)
-      zeros=0
+      floor=merge(1,0,self%sum_readings)
+      base=floor
       known=.false.
       if(amount<=2)then
          do j=1,amount
             known(j,original(j+1))=.true.
          end do
       end if
-      changed=any(original(2:amount+1)/=0)
+      changed=any(original(2:amount+1)/=base)
       do pass=1,merge(2,1,changed)
-         if(hi>amount)call probe([amount+1,zeros],16)
-         if(hi>amount+1)call probe([hi,zeros],16)
+         if(hi>amount)call probe([amount+1,base],16)
+         if(hi>amount+1)call probe([hi,base],16)
          ! Endpoint probes allocate a fresh stream even with a full prefix.
-         call elements(known,[1,upper],16)
+         call elements(known,[min(floor+1,upper),upper],16)
          do retry=1,6
             do delta=1,5
                k=amount+delta
                if(k<=hi)then
-                  if(k/=amount+1.and.k/=hi.and.(k/=n.or.changed))call probe([k,zeros],0)
+                  if(k/=amount+1.and.k/=hi.and.(k/=n.or.changed))call probe([k,base],0)
                   if(bound(k)/=upper)then
                      do j=1,5
                         call probe([k],amount)
@@ -863,12 +867,12 @@ contains
                   end if
                end if
                k=amount-delta
-               if(amount>=3.and.k>0)call attempt([k,zeros(:k)],.false.)
+               if(amount>=3.and.k>0)call attempt([k,base(:k)],.false.)
             end do
-            call elements(known,[(j,j=1,min(5,upper))],0)
+            call elements(known,[(j,j=floor+1,min(floor+5,upper))],0)
          end do
       end do
-      call emit([amount,zeros],'final',.false.)
+      call emit([amount,base],'final',.false.)
     end subroutine
 
     subroutine elements(known,values,extra)

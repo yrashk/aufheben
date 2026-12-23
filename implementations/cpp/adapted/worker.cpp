@@ -335,6 +335,7 @@ json execute(const json& request) {
     hegel::Settings settings{.test_cases=number(request.at("budget")),.seed=number(request.at("seed"))};
     if (p.at("kind")=="counted-sum") {
         settings.shrink_counted = shrink_total(p,settings.test_cases);
+        settings.unit_total = p.at("fail_at")==1;
     }
     if (p.value("suppress_filter",false)) settings.suppress_health_check = {hegel::HealthCheck::FilterTooMuch};
     auto body = [&](engine::TestCase& state) {

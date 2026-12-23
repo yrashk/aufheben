@@ -367,7 +367,8 @@ contains
     if(counted)then
        if(lo/=0.or.hi>max_generated_count)return
        if(reduce_total)then
-          if(minimum/=0.or.(budget==1.and.hi>10))return
+          if(minimum>1.or.(budget==1.and.hi>10))return
+          if(minimum==1.and.(hi<1.or.hi>10.or.multiple/=1))return
        else if(total.and.(hi<1.or.hi>10.or.budget>24))then
           return
        end if
@@ -424,6 +425,9 @@ contains
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
+          if(reduce_total.and.minimum==1)then
+             if(readings(1)/=1)return
+          end if
           call counted_failure(counts,hi,sized,total.and..not.reduce_total,minimum,through,trace,status)
           exit
        end if

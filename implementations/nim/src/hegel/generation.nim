@@ -317,9 +317,11 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
   if budget <= 0: raise newException(ValueError,"invalid budget")
   if p["kind"].str == "counted-sum":
     let hi = p["hi"].asInt
+    let unit = p{"fail_at"}.getInt(-1) == 1 and hi in 1..10 and
+               not p{"even_only"}.getBool and p{"multiple_of"}.getInt(1) == 1
     if not p.hasKey("shrink") or p["shrink"].kind != JBool or
         p["lo"].asInt != 0 or not p.hasKey("fail_at") or
-        (p["shrink"].getBool and (hi notin 0..65 or (budget == 1 and hi > 10) or p["fail_at"].asInt != 0)) or
+        (p["shrink"].getBool and not unit and (hi notin 0..65 or (budget == 1 and hi > 10) or p["fail_at"].asInt != 0)) or
         (not p["shrink"].getBool and (budget > 24 or hi notin 1..10)) or
         p["fail_at"].asBig < initBigInt(0) or
         (p.hasKey("fail_through") and p["fail_through"].asBig < p["fail_at"].asBig) or

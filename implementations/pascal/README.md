@@ -545,4 +545,19 @@ printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi
 ```
 
 The first draw is `[3,7,3,3]`. The last is `[0]`, the count alone.
-Its total is zero. Shrinking a positive minimum is still unsupported.
+Its total is zero.
+
+## Which reading keeps the alarm on?
+
+Raise the threshold to one. This time the empty packet passes.
+Look for the first shorter packet that still fails.
+
+```sh
+printf '%s\n' '{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":1,"shrink":true}}' |
+  build/worker | sed 's/^.*"trace":\[//' | grep -o '"draws":\[[0-9,]*\]' | awk '!seen[$0]++' | head -4
+```
+
+The runner starts from `[3,1,10,4]`. It tries `[0]`, keeps `[1,1]`,
+then tries `[1,0]`. The last attempt passes. The smallest failure is
+one reading of one. This search currently requires the first reading
+of the failing packet to be one.

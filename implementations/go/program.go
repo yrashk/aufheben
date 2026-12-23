@@ -356,8 +356,10 @@ func program(p object, seed uint64, budget int) object {
 	if p["kind"] == "counted-sum" {
 		hi := p["hi"].(int64)
 		shrinking, explicit := p["shrink"].(bool)
+		unit := p["fail_at"] == int64(1) && hi >= 1 && hi <= 10 && p["even_only"] != true &&
+			(p["multiple_of"] == nil || p["multiple_of"] == int64(1))
 		if !explicit || p["fail_at"] == nil || asBig(p["fail_at"]).Sign() < 0 ||
-			(shrinking && (p["fail_at"] != int64(0) || hi < 0 || hi > 65 || (budget == 1 && hi > 10))) ||
+			(shrinking && !unit && (p["fail_at"] != int64(0) || hi < 0 || hi > 65 || (budget == 1 && hi > 10))) ||
 			(!shrinking && (budget > 24 || hi < 1 || hi > 10)) ||
 			(p["fail_through"] != nil && asBig(p["fail_through"]).Cmp(asBig(p["fail_at"])) < 0) ||
 			(p["multiple_of"] != nil && asBig(p["multiple_of"]).Sign() < 1) {

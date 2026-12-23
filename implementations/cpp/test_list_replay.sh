@@ -77,3 +77,8 @@ printf '%s\n' "$result" | grep -Fq '"blob":"AAEAAAAACgEAAAAA","draws":[0]'
 # frontends retain the count even though no reading was available.
 printf '%s\n' '{"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":3,"fail_at":0,"shrink":true}}' |
     "$worker" | grep -Fq '"draws":[2],"phase":"shrink","verdict":"interrupted"'
+
+# A leading unit survives even though zero would be a simpler reading.
+unit='{"seed":%s,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":1,"shrink":true}}'
+printf "$unit\n" 38 | "$worker" | grep -Fq '"blob":"AXicY2IAAi5GIMEIpQABDgAb","draws":[1,1]'
+printf "$unit\n" 275 | "$worker" | grep -Fq '"error":'

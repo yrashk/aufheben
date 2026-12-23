@@ -125,7 +125,9 @@ bool counted_supported(const json& p, bool replay = false) {
     if (!replay && p.at("kind")=="counted-sum") {
         auto hi = number(p.at("hi"));
         if (!p.contains("shrink") || !p.at("shrink").is_boolean() || !p.contains("fail_at") ||
-            (p.at("shrink")==true ? bound(p.at("fail_at"))!=0 : (hi<1 || hi>10)) ||
+            (p.at("shrink")==true ? bound(p.at("fail_at"))>1 : (hi<1 || hi>10)) ||
+            (p.at("shrink")==true && bound(p.at("fail_at"))==1 &&
+             (hi<1 || hi>10 || p.value("even_only",false) || p.value("multiple_of",1)!=1)) ||
             bound(p.at("fail_at"))<0 ||
             (p.contains("fail_through") && bound(p.at("fail_through"))<bound(p.at("fail_at"))))
             return false;

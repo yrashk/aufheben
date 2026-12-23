@@ -43,6 +43,9 @@ func DrawCounted(t TestCase, maximum int, sized bool) []int {
 func shrinkCounted(p object, trace []object, r *stream) ([]object, object) {
 	spec := countSpec{int(p["hi"].(int64)), p["sized"] == true}
 	initial := trace[len(trace)-1]["draws"].([]any)
+	if p["kind"] == "counted-sum" && p["fail_at"] == int64(1) && (len(initial) < 2 || initial[1] != int64(1)) {
+		panic("unit reduction requires a leading one")
+	}
 	if p["fail_at"].(int64) > 0 && spec.hi > 10 {
 		panic("unsupported positive count minimum above maximum ten")
 	}
@@ -352,7 +355,9 @@ func (d *countPass) groups(k int, prior [][]int) {
 }
 func (d *countPass) sweep(k int) {
 	bound := d.bound(k)
-	changed := slices.ContainsFunc(d.initial[1:k+1], func(x int) bool { return x > 0 })
+	base := d.best
+	floor := base[1]
+	changed := !slices.Equal(d.initial[1:k+1], base[1:])
 	rounds := 1
 	if changed {
 		rounds++
@@ -360,7 +365,7 @@ func (d *countPass) sweep(k int) {
 	elements := func(values []int, extra int) {
 		for i := 1; i <= k; i++ {
 			for _, v := range values {
-				xs := countSet(countZeros(k), i, v)
+				xs := countSet(base, i, v)
 				if d.mark(xs) {
 					d.probe(xs, extra, false)
 				}
@@ -368,22 +373,22 @@ func (d *countPass) sweep(k int) {
 		}
 	}
 	var small []int
-	for v := 1; v <= min(5, bound); v++ {
+	for v := floor + 1; v <= min(floor+5, bound); v++ {
 		small = append(small, v)
 	}
 	for range rounds {
 		for _, n := range slices.Compact([]int{k + 1, d.hi}) {
 			if n > k && n <= d.hi {
-				d.probe(countSet(countZeros(k), 0, n), 16, false)
+				d.probe(countSet(base, 0, n), 16, false)
 			}
 		}
-		elements([]int{1, bound}, 16)
+		elements([]int{min(floor+1, bound), bound}, 16)
 		for range 6 {
 			for delta := 1; delta <= 5; delta++ {
 				n := k + delta
 				if n <= d.hi {
 					if n != k+1 && n != d.hi && (n != d.initial[0] || changed) {
-						d.probe(countSet(countZeros(k), 0, n), 0, false)
+						d.probe(countSet(base, 0, n), 0, false)
 					}
 					if d.bound(n) != bound {
 						for range 5 {

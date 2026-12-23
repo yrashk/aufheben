@@ -550,3 +550,11 @@ block:
   doAssert r["trace"][6]["draws"] == %*[0]
   doAssert r["trace"][6]["accepted"] == %false
   doAssert r["result"]["blob"].str == "AAEAAAAACgEAAAAA"
+
+block:
+  let p = %*{"kind":"counted-sum","lo":0,"hi":10,"fail_at":1,"shrink":true}
+  let r = generate(p,seeded(38),1)
+  doAssert r["trace"][7]["accepted"] == %true
+  doAssert r["trace"][8]["verdict"].str == "pass"
+  doAssert r["result"]["draws"] == %*[1,1]
+  doAssertRaises(ValueError): discard generate(p,seeded(275),1)

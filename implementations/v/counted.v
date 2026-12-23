@@ -13,7 +13,7 @@ fn counted_run(s hegel.Settings, p Object) !string {
 	last := if 'fail_through' in p { signed(p['fail_through']!)! } else if total { i64(max_i64) } else { g.high }
 	if total {
 		shrink := p['shrink']!
-		if shrink !is bool || (shrink.bool() && start != 0) || !threshold || start < 0 || last < start {
+		if shrink !is bool || (shrink.bool() && start != 0 && (start != 1 || divisor != 1 || even)) || !threshold || start < 0 || last < start {
 			return error('invalid total settings')
 		}
 	}
@@ -22,7 +22,10 @@ fn counted_run(s hegel.Settings, p Object) !string {
 		if threshold && n >= start && n <= last { return .fail }
 		return .pass
 	}
-	if total && p['shrink']!.bool() { return response(g.check_empty_total(s, property)!) }
+	if total && p['shrink']!.bool() {
+		if start == 1 { return response(g.check_unit_total(s, property)!) }
+		return response(g.check_empty_total(s, property)!)
+	}
 	if total { return response(g.check_total(s, property)!) }
 	return response(g.check(s, property)!)
 }

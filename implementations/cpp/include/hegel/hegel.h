@@ -30,6 +30,7 @@ struct Settings {
     std::optional<uint64_t> seed = std::nullopt;
     std::vector<HealthCheck> suppress_health_check = {};
     bool shrink_counted = true;
+    bool unit_total = false;
 };
 
 namespace detail {
@@ -1074,7 +1075,7 @@ inline void run(const std::function<void(TestCase&)>& body, Settings settings,
                 CountedReducer<Stream> reducer(*config,root,[&](const Counts& values,bool eligible) {
                     return retry(values,"shrink",eligible);
                 });
-                if (!retry(reducer.run(xs),"final")) throw std::runtime_error("failure did not reproduce");
+                if (!retry(reducer.run(xs,settings.unit_total),"final")) throw std::runtime_error("failure did not reproduce");
                 std::rethrow_exception(failure);
             }
             bool pair = tc.vector_minimum() == 2 && tc.vector_maximum() == 2;

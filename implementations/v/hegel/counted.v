@@ -95,6 +95,12 @@ pub fn (g Counted) check_empty_total(s Settings, property CountProperty) !Report
 	return g.check_mode(s, property, true, true)
 }
 
+// Shrink a positive total only when its first reading can stand alone.
+pub fn (g Counted) check_unit_total(s Settings, property CountProperty) !Report {
+	if g.high < 1 || g.high > 10 { return error('invalid unit settings') }
+	return g.check_mode(s, property, true, true)
+}
+
 fn (g Counted) check_mode(s Settings, property CountProperty, total bool, shrink bool) !Report {
 	if g.low != 0 || g.high < 0 || g.high > 1024 || s.budget < 1 {
 		return error('invalid count settings')
@@ -202,7 +208,7 @@ fn (mut d CountSearch) reduce() ! {
 		}
 		return
 	}
-	if d.total { return error('positive total minimum unsupported') }
+	if d.total && d.initial[1] != 1 { return error('unit reduction requires a leading one') }
 	if hi > 10 { return error('positive minimum requires maximum ten or less') }
 	mut k := 1
 	for ; k < n; k++ {
@@ -301,18 +307,20 @@ fn (mut d CountSearch) elements(k int, values []i64, extra int) {
 fn (mut d CountSearch) sweep(k int) {
 	hi := int(d.spec.high)
 	bound := d.spec.limit(k)
-	improved := d.initial[1..k + 1].any(it > 0)
-	small := []i64{len: math.min(5, int(bound)), init: i64(index + 1)}
+	base := d.best.clone()
+	floor := base[1]
+	improved := d.initial[1..k + 1] != base[1..]
+	small := []i64{len: math.min(5, int(bound - floor)), init: floor + index + 1}
 	for _ in 0 .. 1 + int(improved) {
-		if k < hi { d.probe(changed(count_zeros(k), 0, k + 1), 16, false) }
-		if k + 1 < hi { d.probe(changed(count_zeros(k), 0, hi), 16, false) }
-		d.elements(k, [i64(1), bound], 16)
+		if k < hi { d.probe(changed(base, 0, k + 1), 16, false) }
+		if k + 1 < hi { d.probe(changed(base, 0, hi), 16, false) }
+		d.elements(k, [math.min(floor + 1, bound), bound], 16)
 		for _ in 0 .. 6 {
 			for delta in 1 .. 6 {
 				n := k + delta
 				if n <= hi {
 					if delta > 1 && n != hi && (n != d.initial[0] || improved) {
-						d.probe(changed(count_zeros(k), 0, n), 0, false)
+						d.probe(changed(base, 0, n), 0, false)
 					}
 					if d.spec.limit(n) != bound {
 						for _ in 0 .. 5 { d.probe([i64(n)], k, false) }

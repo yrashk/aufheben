@@ -360,6 +360,10 @@ fn run(req: &J) -> J {
             ((p["shrink"] == false
                 && matches!(p["hi"].as_u64(), Some(1..=10))
                 && matches!(req["budget"].as_u64(), Some(1..=24)))
+                || (p["shrink"] == true && p["fail_at"] == 1
+                    && matches!(p["hi"].as_u64(), Some(1..=10))
+                    && (p["multiple_of"].is_null() || p["multiple_of"] == 1)
+                    && p["even_only"] != true)
                 || (p["shrink"] == true && p["fail_at"] == 0
                     && (req["budget"] != 1 || matches!(p["hi"].as_u64(), Some(0..=10)))))
                 && !p["fail_at"].is_null()
@@ -514,6 +518,7 @@ fn run(req: &J) -> J {
         Settings::new()
             .shrink_clones(!streams || p["shrink"] == true)
             .shrink_counted(!total || p["shrink"] == true)
+            .unit_total(total && p["fail_at"] == 1)
             .test_cases(budget)
             .seed(Some(seed))
             .suppress_filter(p["suppress_filter"] == true),
@@ -962,4 +967,13 @@ fn counted_sum_shrinks_to_empty() {
     assert_eq!(r["trace"][6]["draws"], json!([0]));
     assert_eq!(r["trace"][6]["accepted"], false);
     assert_eq!(r["result"]["blob"], "AAEAAAAACgEAAAAA");
+}
+
+#[test]
+fn counted_sum_keeps_one_unit() {
+    let r = run(&json!({"seed":38,"budget":1,"program":{"kind":"counted-sum",
+        "lo":0,"hi":10,"shrink":true,"fail_at":1}}));
+    assert_eq!(r["trace"][7]["accepted"], true);
+    assert_eq!(r["trace"][8]["verdict"], "pass");
+    assert_eq!(r["result"]["draws"], json!([1, 1]));
 }

@@ -197,9 +197,9 @@ impl<F: FnMut(&[i128], bool) -> bool> Reducer<'_, F> {
         }
     }
 
-    fn sweep(&mut self, n: usize, m: usize, changed: bool) {
+    fn sweep(&mut self, n: usize, base: &[usize], changed: bool, floor: usize) {
+        let m = base.len() - 1;
         let bound = self.bound(m);
-        let base = zeros(m);
         for _ in 0..=usize::from(changed) {
             if m < self.hi {
                 self.probe(with(&base, 0, m + 1), 16, false);
@@ -208,7 +208,8 @@ impl<F: FnMut(&[i128], bool) -> bool> Reducer<'_, F> {
                 self.probe(with(&base, 0, self.hi), 16, false);
             }
             for i in 1..=m {
-                for x in [1, bound] {
+                for x in [floor + 1, bound] {
+                    if x > bound { continue; }
                     let xs = with(&base, i, x);
                     if !self.seen.contains(&xs) {
                         self.probe(xs, 16, false);
@@ -233,7 +234,7 @@ impl<F: FnMut(&[i128], bool) -> bool> Reducer<'_, F> {
                     }
                 }
                 for i in 1..=m {
-                    for x in 1..=5.min(bound) {
+                    for x in floor + 1..=(floor + 5).min(bound) {
                         self.attempt(with(&base, i, x), false);
                     }
                 }
@@ -246,10 +247,12 @@ pub(super) fn reduce(
     rng: &mut Stream,
     (hi, sized): (usize, bool),
     initial: &[i128],
+    unit: bool,
     evaluate: impl FnMut(&[i128], bool) -> bool,
 ) -> Vec<i128> {
     let xs: Vec<_> = initial.iter().map(|&x| x as usize).collect();
     let n = xs[0];
+    assert!(!unit || xs.get(1) == Some(&1), "unit reduction requires a leading one");
     let mut r = Reducer {
         rng,
         hi,
@@ -275,7 +278,9 @@ pub(super) fn reduce(
         m += 1;
     }
     let best = with(&xs[..=m], 0, m);
-    let changed = best[1..].iter().any(|&x| x != 0);
+    let mut minimum = zeros(m);
+    minimum[1] = usize::from(unit);
+    let changed = best != minimum;
     for i in 1..=m {
         r.attempt(with(&best, i, 0), false);
     }
@@ -295,6 +300,6 @@ pub(super) fn reduce(
     } else if m >= 3 {
         r.many(best);
     }
-    r.sweep(n, m, changed);
-    zeros(m).into_iter().map(|x| x as i128).collect()
+    r.sweep(n, &minimum, changed, usize::from(unit));
+    minimum.into_iter().map(|x| x as i128).collect()
 }

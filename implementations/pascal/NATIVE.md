@@ -200,8 +200,15 @@ For `shrink: false`, use a nonnegative `fail_at`, `lo = 0`,
 `hi` from 1 through 10 and a budget from 1 through 24. Optional
 `multiple_of` filters totals before testing the inclusive failure window.
 
-With `shrink: true` the worker supports only `fail_at = 0`. The empty
-packet always fails. After five confirmations, the counted reducer
+With `shrink: true` and `fail_at = 0`, the empty packet always fails. After five confirmations, the counted reducer
 checks each complete proposal against the sum and reports interrupted
 proposals before filtering. The maximum count may reach 65 for budgets
 above one. A single random case supports maxima through 10.
+
+### Keep one unit
+
+[`ReduceWindow`](hegel.pas) also supports
+`fail_at = 1` when `hi` is 1 through 10, no filter excludes one and
+the first failing packet starts with a reading of one. The sweep keeps
+that reading while extending the count and tries replacements starting
+at two. Other positive minima remain unsupported.

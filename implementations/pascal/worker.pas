@@ -491,7 +491,8 @@ begin
     if (Hi > MaxGeneratedCount) or (Budget > 1000) then raise EUnsupported.Create('count settings');
     if UseTotal and (EvenOnly or Suppressed) then raise EUnsupported.Create('unsupported sum settings');
     if UseTotal and P.Booleans['shrink'] then begin
-      if (MinimumCount <> 0) or ((Budget = 1) and (Hi > 10)) then
+      if (MinimumCount > 1) or ((Budget = 1) and (Hi > 10)) or
+        ((MinimumCount = 1) and ((Hi < 1) or (Hi > 10) or (Modulus <> 1))) then
         raise EUnsupported.Create('unsupported total reduction');
     end else if UseTotal and ((Hi < 1) or (Hi > 10) or (Budget > 24)) then
       raise EUnsupported.Create('counted total settings');

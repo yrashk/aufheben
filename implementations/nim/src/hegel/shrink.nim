@@ -518,7 +518,10 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
                  "choice_nodes":nil,"verdict":"fail"})
   # A filter can remove the lower endpoint or the entire failure window.
   let empty = verdict(p,%*[0]) == "fail"
-  let single = not empty and verdict(p,%*[1,0]) == "fail"
+  let unit = not empty and p["kind"].str == "counted-sum"
+  if unit and (n == 0 or initial[1] != 1):
+    raise newException(ValueError,"unit reduction requires a leading one")
+  let single = unit or (not empty and verdict(p,%*[1,0]) == "fail")
   let pair = not empty and not single and verdict(p,%*[2,0,0]) == "fail"
   proc blank(k: int): seq[int] = @[k] & newSeq[int](k)
   var m = 0
@@ -530,7 +533,9 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   if p["lo"].asInt != 0 or (not empty and (hi > 10 or not (single or pair or m > 0))):
     raise newException(ValueError, "unsupported counted minimum")
   proc sweep(size: int, prior: HashSet[seq[int]]) =
-    let changed = initial[1..size].anyIt(it != 0)
+    let floor = ord(unit)
+    let retained = newSeqWith(size,floor)
+    let changed = initial[1..size] != retained
     var known = prior
     proc element(i,v: int, extend: bool) =
       var xs = @[size] & newSeq[int](size)
@@ -545,17 +550,17 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
       for k in @[size+1,hi].deduplicate:
         if k notin size+1..hi: continue
         let child = rng.spawn
-        var xs = @[k] & newSeq[int](size)
+        var xs = @[k] & retained
         for _ in size+1..k: xs.add(child.integer(0,bound(k)))
         probe(xs)
       for i in 1..size:
-        for v in [1,bound(size)]: element(i,v,true)
+        for v in [min(floor+1,bound(size)),bound(size)]: element(i,v,true)
       for round in 1..6:
         for delta in 1..5:
           let k = size+delta
           if k <= hi:
             if k != size+1 and k != hi and (k != n or changed):
-              probe(@[k] & newSeq[int](size))
+              probe(@[k] & retained)
             if bound(k) != bound(size):
               for attempt in 1..5:
                 let child = rng.spawn
@@ -567,7 +572,7 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
             known.incl(blank(smaller))
             probe(blank(smaller))
         for i in 1..size:
-          for v in 1..min(bound(size),5): element(i,v,false)
+          for v in floor+1..min(bound(size),floor+5): element(i,v,false)
   if m > 0:
     var tapes = toHashSet([initial])
     proc fresh(xs: seq[int], accepted = false) =
@@ -668,8 +673,9 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
     if n > 1: probe(@[1,x],true)
     if x != 0: probe(@[1,0])
     sweep(1,toHashSet([@[1,x]]))
-    trace.add(initCase(nil,@[%1,%0]).event(p,"final"))
-    return %*{"status":"fail","draws":[1,0],"blob":blob(@[%1,%0])}
+    let best = @[%1,%ord(unit)]
+    trace.add(initCase(nil,best).event(p,"final"))
+    return %*{"status":"fail","draws":best,"blob":blob(best)}
   if n > 10:
     # Probe small elements first, then zero each duplicate group.
     for i,x in initial:

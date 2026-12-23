@@ -51,8 +51,20 @@ reduce_count:
     ld s2, [s1 + 0]
     ld s4, [s0 + 656]
     set s3, 5
+    ; Total mode 1 preserves the first failure. Mode 2 supports a
+    ; failing empty packet or a first reading that alone trips the alarm.
     ld r0, [s0 + 4416]
-    ; Total mode 1 preserves the first failure. Mode 2 minimizes to zero.
+    jne r0, 2, count_confirmations
+    ld r0, [s0 + 2352]
+    jeq r0, 0, repeat_count
+    ld r0, [s1 + 8]
+    jeq r0, 1, unit_minimum
+    set r0, 4
+    c.leave
+unit_minimum:
+    st [s0 + 248], r0
+    jmp repeat_count
+count_confirmations:
     jne r0, 1, repeat_count
     set s3, 4
 repeat_count:

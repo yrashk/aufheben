@@ -371,6 +371,7 @@ pub struct Settings {
     suppress_filter: bool,
     shrink_clones: bool,
     shrink_counted: bool,
+    unit_total: bool,
     seed: Option<u64>,
 }
 impl Default for Settings {
@@ -380,6 +381,7 @@ impl Default for Settings {
             suppress_filter: false,
             shrink_clones: true,
             shrink_counted: true,
+            unit_total: false,
             seed: None,
         }
     }
@@ -401,6 +403,11 @@ impl Settings {
     /// Keep the original counted packet when the property first fails.
     pub fn shrink_counted(mut self, enabled: bool) -> Self {
         self.shrink_counted = enabled;
+        self
+    }
+    /// Require a leading unit reading when reducing a positive packet total.
+    pub fn unit_total(mut self, enabled: bool) -> Self {
+        self.unit_total = enabled;
         self
     }
     pub fn suppress_filter(mut self, suppress: bool) -> Self {
@@ -643,7 +650,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     let best = if confirm_only {
                         initial
                     } else if let Some(config) = counted {
-                        counted::reduce(&mut root, config, &initial, |xs, eligible| {
+                        counted::reduce(&mut root, config, &initial, self.settings.unit_total, |xs, eligible| {
                             replay(&shrink::tape(xs, false), Phase::Shrink, eligible).is_some()
                         })
                     } else if variable {
