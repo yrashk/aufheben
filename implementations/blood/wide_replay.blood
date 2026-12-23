@@ -1,0 +1,138 @@
+namespace hegel
+
+pub struct WideEvent {
+    phase: Phase
+    verdict: Verdict
+    draw: std.bigint.BigInt
+    accepted: bool = false
+}
+
+pub struct WideReport {
+    status: Status
+    trace: Vec<WideEvent>
+    blob: str = ""
+}
+
+fn WideIntegers.valid_scalar(g: WideIntegers) -> bool {
+    !g.dependent && !g.high.sub(g.low).is_neg() && g.low.bit_len() <= 1088 && g.high.bit_len() <= 1088
+}
+
+/// The high bit of the final byte is the sign. Complement the magnitude of
+/// -x-1 for negatives, including an extra all-ones byte when it is needed.
+pub fn WideIntegers.blob(g: WideIntegers, x: std.bigint.BigInt) -> Option<str> {
+    if !g.valid_scalar() || !inside(x,g.low,g.high) { return .None }
+    let negative = x.is_neg()
+    let magnitude = if negative { x.neg().sub(whole(1)) } else { x.clone() }
+    let size = magnitude.bit_len()/8 + 1
+    let raw: Vec<u8> = [1,0,0,0,0,10]
+    raw.push_u32_le(size.to_u32())
+    for i in 0..size {
+        let b = (magnitude.shr(8*i).to_u64_wrapping() & 255).to_u8()
+        raw.push(if negative { 255-b } else { b })
+    }
+    .Some(scalar_envelope(raw))
+}
+
+fn wide_from_blob(blob: str) -> Option<std.bigint.BigInt> {
+    // list_tape validates the complete declared suffix before consumption.
+    let .Some(t) = list_tape(blob) else { return .None }
+    if t.offsets.len() < 2 || t.raw[4] != 0 { return .None }
+    let code = t.raw[5]
+    let from: u64 = if code == 10 { 10 } else { 6 }
+    let end = t.offsets[1]
+    let negative = (code < 5 || code == 10) && end > from && t.raw[end-1] >= 128
+    let size = end-from
+    if size > 137 {
+        for i in from+137..end {
+            if t.raw[i] != (if negative { 255 } else { 0 }) { return .None }
+        }
+        size = 137
+    }
+    let x = whole(0)
+    for j in 0..size {
+        let b = t.raw[from+size-1-j]
+        x = x.shl(8).add(whole(b.to_i64()))
+    }
+    if negative { x = x.sub(whole(1).shl(8*size)) }
+    if x.bit_len() > 1088 { return .None }
+    .Some(x)
+}
+
+pub fn WideIntegers.inspect(g: WideIntegers, blob: str, pred: std.bigint.BigInt -> Verdict) -> Option<WideEvent> {
+    if !g.valid_scalar() { return .None }
+    let .Some(x) = wide_from_blob(blob) else { return .None }
+    if !inside(x,g.low,g.high) { return .None }
+    .Some(WideEvent { phase: .Final, verdict: pred(x), draw: x })
+}
+
+pub fn WideIntegers.replay(g: WideIntegers, blob: str, pred: std.bigint.BigInt -> Verdict) -> Option<WideEvent> {
+    let .Some(e) = g.inspect(blob,pred) else { return .None }
+    if e.verdict != .Fail { return .None }
+    .Some(e)
+}
+
+// Translate relative to the bound nearest zero. The scalar reducer sees
+// the same signed distances, and callbacks always see the original values.
+fn WideIntegers.shrink(g: WideIntegers, x: std.bigint.BigInt, mut trace: Vec<WideEvent>, pred: std.bigint.BigInt -> Verdict) -> Option<std.bigint.BigInt> {
+    let origin = clip(whole(0),g.low,g.high)
+    let sign: i64 = if g.high.is_neg() { -1 } else { 1 }
+    let .Ok(span) = try g.high.sub(g.low).to_i64_checked() else { return .None }
+    if span > 9223372036854775802 { return .None }
+    let .Ok(low) = try g.low.sub(origin).to_i64_checked() else { return .None }
+    let .Ok(high) = try g.high.sub(origin).to_i64_checked() else { return .None }
+    let .Ok(start) = try x.sub(origin).to_i64_checked() else { return .None }
+    let reducer = Reducer {
+        gen: Integers { low, high }, origin: 0, sign, best: sign*start,
+        low: if sign < 0 { 0 } else { low },
+        high: if sign < 0 { span } else { high },
+        coarse: g.low.is_zero() && start <= 10, seen: Map.new<i64,bool>(), trace: [],
+    }
+    let best = reducer.minimize() { n => pred(origin.add(whole(n))) }
+    for node in reducer.trace {
+        trace.push(WideEvent {
+            phase: .Shrink, verdict: node.verdict, accepted: node.accepted,
+            draw: origin.add(whole(node.draw)),
+        })
+    }
+    .Some(origin.add(whole(best)))
+}
+
+pub fn WideIntegers.check(g: WideIntegers, settings: Settings, pred: std.bigint.BigInt -> Verdict) -> Option<WideReport> {
+    if !g.valid_scalar() || settings.budget == 0 { return .None }
+    let pools = wide_pools()
+    let root = Stream.new(settings.seed)
+    let trace = Vec.new<WideEvent>()
+    let valid: u64 = 0
+    let invalid: u64 = 0
+    let status = Status.Pass
+    while valid < settings.budget {
+        let child = root.child(settings.budget > 1 && valid+invalid == 0)
+        let x = child.wide_draw(pools,g.low,g.high)
+        let verdict = pred(x)
+        trace.push(WideEvent { phase: .Generate, verdict, draw: x.clone() })
+        if verdict == .Fail {
+            for i in 0..5 {
+                if pred(x) != .Fail { return .None }
+                trace.push(WideEvent { phase: .Unreported, verdict, draw: x.clone() })
+            }
+            let .Some(best) = g.shrink(x,mut trace,pred) else { return .None }
+            if pred(best) != .Fail { return .None }
+            let .Some(blob) = g.blob(best) else { return .None }
+            trace.push(WideEvent { phase: .Final, verdict, draw: best })
+            return .Some(WideReport { status: .Fail, trace, blob })
+        }
+        if verdict == .Pass { valid = valid+1 }
+        else {
+            invalid = invalid+1
+            if !settings.suppress_filter && valid < 10 && invalid >= 50 {
+                status = .FilterTooMuch
+                break
+            }
+            if invalid > 458+100*valid {
+                if valid == 0 { status = .Unsatisfiable }
+                break
+            }
+        }
+    }
+    .Some(WideReport { status, trace })
+}

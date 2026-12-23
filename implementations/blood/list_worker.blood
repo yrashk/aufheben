@@ -1,7 +1,7 @@
 namespace hegel
 
 // A sum or a changed threshold can exceed i64 even when every element fits.
-struct ListPredicate {
+struct IntegerPredicate {
     counted: bool
     first: std.bigint.BigInt
     last: Option<std.bigint.BigInt>
@@ -9,12 +9,16 @@ struct ListPredicate {
     multiple: i64
 }
 
-fn ListPredicate.verdict(p: ListPredicate, draws: Vec<i64>) -> Verdict {
+fn IntegerPredicate.verdict(p: IntegerPredicate, draws: Vec<i64>) -> Verdict {
     let value = std.bigint.BigInt.zero()
     for x in draws {
         value = value.add(std.bigint.BigInt.from_i64(x))
         if p.counted { break }
     }
+    p.test_value(value)
+}
+
+fn IntegerPredicate.test_value(p: IntegerPredicate, value: std.bigint.BigInt) -> Verdict {
     if p.even && value.to_u64_wrapping()%2 != 0 { return .Reject }
     if p.multiple > 1 {
         let .Ok(rem) = try value.rem(std.bigint.BigInt.from_i64(p.multiple)) else { return .Reject }
@@ -25,18 +29,22 @@ fn ListPredicate.verdict(p: ListPredicate, draws: Vec<i64>) -> Verdict {
     .Fail
 }
 
-fn replay_sequence(p: std.json.Cursor, counted: bool, blob: str) -> str fails { std.json.Bad } {
-    let low = integer(p.field("lo")?)?
-    let high = integer(p.field("hi")?)?
-    let .Some(first) = read_wide(p.field("fail_at")?)? else { return BAD.clone() }
+fn integer_predicate(p: std.json.Cursor, counted: bool) -> Option<IntegerPredicate> fails { std.json.Bad } {
+    let .Some(first) = read_wide(p.field("fail_at")?)? else { return .None }
     let last: Option<std.bigint.BigInt> = .None
     if p.get_field("fail_through")? is .Some(bound) {
         last = read_wide(bound)?
-        if last.is_none() { return BAD.clone() }
+        if last.is_none() { return .None }
     }
     let multiple = p.i64_or("multiple_of",1)?
-    if multiple < 1 { return BAD.clone() }
-    let test_case = ListPredicate { counted, first, last, even: p.bool_or("even_only",false)?, multiple }
+    if multiple < 1 { return .None }
+    .Some(IntegerPredicate { counted, first, last, even: p.bool_or("even_only",false)?, multiple })
+}
+
+fn replay_sequence(p: std.json.Cursor, counted: bool, blob: str) -> str fails { std.json.Bad } {
+    let low = integer(p.field("lo")?)?
+    let high = integer(p.field("hi")?)?
+    let .Some(test_case) = integer_predicate(p,counted)? else { return BAD.clone() }
     let result = if counted {
         let g = Counted { low, high, sized: p.bool_or("sized",false)? }
         g.inspect(blob) { xs => test_case.verdict(xs) }

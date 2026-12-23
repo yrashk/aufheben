@@ -39,7 +39,11 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let p = req.field("program")?
     let kind = p.field("kind")?.as_str()?
     let op = req.str_or("op","run")?
-    if op == "run" && (kind == "integer" || kind == "dependent") && !fits(p)? {
+    if (kind == "integer" || kind == "dependent") && !fits(p)? {
+        if kind == "integer" && (op == "replay" || (op == "run" && p.get_field("fail_at")?.is_some())) {
+            return wide_property(req,p,op)?
+        }
+        if op != "run" { return BAD.clone() }
         return wide_run(req,p,kind == "dependent")?
     }
     if kind == "binary" || kind == "text" || kind == "characters" { return sized_run(req,p,kind,op)? }

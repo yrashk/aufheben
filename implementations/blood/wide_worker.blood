@@ -46,3 +46,56 @@ fn wide_run(req: std.json.Cursor, p: std.json.Cursor, dependent: bool) -> str fa
     out.push("],\"result\":{\"status\":\"pass\"}}")
     out
 }
+
+fn wide_event(g: WideIntegers, e: WideEvent) -> str {
+    let phase = match e.phase {
+        .Generate => "generate", .Unreported => "unreported", .Shrink => "shrink", .Final => "final"
+    }
+    let verdict = match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
+    let x = wide_wire(e.draw)
+    let nodes = if e.phase == .Unreported { "null" } else {
+        "[{\"type\":\"integer\",\"value\":$x,\"was_forced\":false,\"constraints\":{\"min_value\":${wide_wire(g.low)},\"max_value\":${wide_wire(g.high)},\"shrink_towards\":0,\"weights\":null}}]"
+    }
+    let accepted = if e.phase == .Shrink { ",\"accepted\":${e.accepted}" } else { "" }
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[$x],\"choice_nodes\":$nodes$accepted}"
+}
+
+fn wide_property(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let .Some(low) = read_wide(p.field("lo")?)? else { return BAD.clone() }
+    let .Some(high) = read_wide(p.field("hi")?)? else { return BAD.clone() }
+    let g = WideIntegers { low, high }
+    let .Some(condition) = integer_predicate(p,false)? else { return BAD.clone() }
+    if op == "replay" {
+        let inspected = g.inspect(req.field("blob")?.as_str()?) { x => condition.test_value(x) }
+        let .Some(e) = inspected else { return BAD.clone() }
+        if e.verdict == .Reject { return BAD.clone() }
+        let .Some(blob) = g.blob(e.draw) else { return BAD.clone() }
+        return "{\"event\":${wide_event(g,e)},\"blob\":\"$blob\"}"
+    }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+    let result = g.check(settings) { x => condition.test_value(x) }
+    let .Some(r) = result else { return BAD.clone() }
+    let out = "{\"trace\":["
+    let first = true
+    for e in r.trace {
+        if !first { out.push(",") }
+        first = false
+        out.push(wide_event(g,e))
+    }
+    out.push("],\"result\":")
+    match r.status {
+        .Pass => out.push("{\"status\":\"pass\"}"),
+        .Unsatisfiable => out.push("{\"status\":\"unsatisfiable\"}"),
+        .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
+        .Fail => {
+            let x = wide_wire(r.trace[r.trace.len()-1].draw)
+            out.push("{\"status\":\"fail\",\"draws\":[$x],\"blob\":\"${r.blob}\"}")
+        }
+    }
+    out.push("}")
+    out
+}

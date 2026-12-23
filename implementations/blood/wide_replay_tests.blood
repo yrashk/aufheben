@@ -1,0 +1,78 @@
+namespace hegel
+
+test "wide tapes match fixed and dynamic DEFLATE at either side of the block cutoff" {
+    let x = whole(1).shl(288).add(whole(7))
+    let y = whole(1).shl(296).add(whole(7))
+    let z = whole(1).shl(1087).add(whole(7))
+    let neg = z.neg().sub(whole(1))
+    let g = WideIntegers { low: neg.clone(), high: z.clone() }
+    assert g.blob(x) == Option.Some("AXicY2QAAi5VIMHOQBgwAgAI8wA5")
+    assert g.blob(y) == Option.Some("AXicjcSxDQAAAAEwJolD/H8iJ+hQYpwlHFgJVQA6")
+    assert g.blob(z) == Option.Some("AXiczcSxEQAACAKxt/LOqW3ZGsYgRYY4paXCY1bmARw=")
+    assert g.blob(neg) == Option.Some("AXiczcShAQAACAIwrT5t5mMacAYL24lDoiq8DBemiIU=")
+    let .Some(blob) = g.blob(neg) else { assert false
+        return }
+    let result = g.replay(blob) { v => if v == neg { Verdict.Fail } else { Verdict.Pass } }
+    assert result.is_some()
+}
+
+test "wide failures minimize relative offsets and replay a repaired predicate" {
+    let lo = whole(1).shl(511).add(whole(1))
+    let hi = lo.add(whole(127))
+    let threshold = lo.add(whole(9))
+    let g = WideIntegers { low: lo, high: hi }
+    let result = g.check(Settings { seed: 42, budget: 128 }) { x =>
+        if x.to_u64_wrapping()%2 != 0 { Verdict.Reject }
+        else if x.sub(threshold).is_neg() { Verdict.Pass }
+        else { Verdict.Fail }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    let last = r.trace[r.trace.len()-1]
+    assert last.phase == .Final && last.draw == threshold
+    let live = g.replay(r.blob) { x => if x == threshold { Verdict.Fail } else { Verdict.Pass } }
+    assert live.is_some()
+    let repaired = g.replay(r.blob) { x => Verdict.Pass }
+    assert repaired.is_none()
+    let inspected = g.inspect(r.blob) { x => Verdict.Pass }
+    let .Some(fixed) = inspected else { assert false
+        return }
+    assert fixed.verdict == .Pass && fixed.draw == last.draw
+}
+
+test "signed wide choices round-trip across byte boundaries" (seed: u64, mut random: std.Tape) {
+    let width = random.pick(1024)+63
+    let x = whole(1).shl(width).add(std.bigint.BigInt.from_u64(seed))
+    let value = if random.pick(2) == 0 { x } else { x.neg().sub(whole(1)) }
+    let g = WideIntegers { low: value.clone(), high: value.clone() }
+    let .Some(blob) = g.blob(value) else { assert false
+        return }
+    let live = g.inspect(blob) { v => Verdict.Fail }
+    let .Some(event) = live else { assert false
+        return }
+    assert event.draw == value
+    let other = WideIntegers { low: whole(-1), high: whole(1) }
+    let rejected = other.inspect(blob) { v => Verdict.Fail }
+    assert rejected.is_none()
+}
+
+test "a legacy unsigned 128-bit value permits only a complete declared suffix" {
+    let raw: Vec<u8> = [2,0,0,0,0,9]
+    for i in 0..16 { raw.push(255) }
+    raw.push(1)
+    let x = whole(1).shl(128).sub(whole(1))
+    let g = WideIntegers { low: x.clone(), high: x.clone() }
+    let truncated = g.replay(envelope(raw)) { v => Verdict.Fail }
+    assert truncated.is_none()
+    raw.push(1)
+    let decoded = g.replay(envelope(raw)) { v => Verdict.Fail }
+    let .Some(e) = decoded else { assert false
+        return }
+    assert e.draw == x
+    let .Some(blob) = g.blob(x) else { assert false
+        return }
+    let .Some(prefix) = payload(blob) else { assert false
+        return }
+    assert read_count(prefix,0) == 1 && prefix[5] == 10 && read_count(prefix,6) == 17
+}
