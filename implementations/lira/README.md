@@ -223,3 +223,23 @@ Why does this test compression? A positive 128 needs two signed bytes.
 With its record header and continuation flag, each reading takes ten
 bytes. The count and final stop add six more. Even the shorter body
 takes 1,276 bytes before compression.
+
+## Why does a third reading invalidate the second?
+
+Ten units shared between two readings allow five apiece. The first
+recording holds `[2, 1, 5, 0]`. The leading two means the worker reads
+one and five, then discards the spare zero.
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":10,"sized":true,"fail_at":2},"blob":"AXicY2EAAi5GIMEEoRghFCuEYgAAA9UAOQ=="}
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":10,"sized":true,"fail_at":2},"blob":"AXicY2EAAi5GIMEMoRghFCuEYgAAA+sAOg=="}
+JSON
+```
+
+The first reply shows `"draws":[2,1,5]`. The second recording changes
+only the two to a three. Each reading can now use at most three units.
+Replay stops at five, before it reaches the zero.
+
+Try setting `"sized":false` in the second request. The limit of ten now
+applies to each reading separately and the worker returns `[3,1,5,0]`.

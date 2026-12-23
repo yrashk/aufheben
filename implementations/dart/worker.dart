@@ -191,14 +191,59 @@ Map replayList(Map p, String blob) {
   };
 }
 
+Map replayCount(Map p, String blob) {
+  const fields = {
+    'kind',
+    'lo',
+    'hi',
+    'sized',
+    'fail_at',
+    'fail_through',
+    'multiple_of',
+    'even_only',
+  };
+  if (!p.keys.every(fields.contains) ||
+      big(p['lo']) != BigInt.zero ||
+      !p.containsKey('fail_at')) {
+    throw UnsupportedError('Expected a zero-based count and a predicate');
+  }
+  final (values, tc) = replayCounted(
+    blob,
+    big(p['hi']),
+    sized: p['sized'] ?? false,
+  );
+  final n = BigInt.from(values.length);
+  if ((p['even_only'] == true && n.isOdd) ||
+      n % big(p['multiple_of'] ?? 1) != BigInt.zero) {
+    throw const FormatException('Count excluded by filter');
+  }
+  final fails =
+      n >= big(p['fail_at']) &&
+      (!p.containsKey('fail_through') || n <= big(p['fail_through']));
+  final draws = [n, ...values];
+  return {
+    'event': {
+      'phase': 'final',
+      'draws': draws,
+      'choice_nodes': tc.choices,
+      'verdict': fails ? 'fail' : 'pass',
+    },
+    'blob': integerRecording(draws),
+  };
+}
+
 Map run(Map r) {
   final p = r['program'] as Map;
+  if (r['op'] == 'replay' && p['kind'] == 'counted')
+    return replayCount(p, r['blob']);
   if (r['op'] == 'replay' && p['kind'] == 'list')
     return replayList(p, r['blob']);
   if (r['op'] == 'replay' && p['kind'] == 'tuple')
     return replayTuple(p, r['blob']);
   final affine = p['kind'] == 'affine';
   if (r['op'] == 'replay' && (p['kind'] == 'integer' || affine)) {
+    if (!p.containsKey('fail_at'))
+      throw UnsupportedError('Missing failure condition');
     if (!p.keys.every(
       {
         if (affine) ...['scale', 'offset'],

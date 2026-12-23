@@ -76,3 +76,13 @@ each forced continuation and supplies the final forced stop at the
 maximum. It validates unused records, including nested clones. It passes
 twice the probability denominator to the JSON writer for conversion to
 a floating-point value. List generation and shrinking remain open.
+
+### Counted replay
+
+[replay.fi](replay.fi) reads the leading count, checks the available
+records and divides the shared maximum with Lira's unsigned division.
+The count determines the verdict and occupies one of 128 integer slots.
+A zero-based maximum through 2³¹ − 1 permits up to 127 actual readings.
+C translates the JSON fields and prints the constraints returned by
+Lira. Run `make FIAT=/path/to/fiatasm test-replay` to exercise the
+decoder directly. Counted generation and shrinking remain open.

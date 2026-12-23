@@ -47,3 +47,10 @@ send the same prefix to two budget objects. They also cover empty,
 exhausted, out-of-range and mixed-type recordings. With `sizes(Min,Max)` in place of a count, the same
 message follows variable-length markers. The `marked_blob/2` message
 encodes those decisions. List generation and shrinking remain open.
+
+The `replay_counted/4` message delegates to the same
+[SWI-Prolog reader](../prolog/NATIVE.md#counted-integer-replay).
+A count from 0 to 254 determines the length of the list sent to the
+property. The [object tests](properties.lgt) exercise both `shared`
+and `each` bounds, a missing price and two budget outcomes. Counted
+generation and shrinking remain open.

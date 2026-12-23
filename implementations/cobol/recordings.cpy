@@ -29,6 +29,20 @@ rec-replay-bounded-list.
     perform rec-prefix
     move rec-taken to rec-list-size.
 
+rec-replay-counted.
+    move 0 to rec-ok rec-list-sum rec-list-size
+    move spaces to rec-list-values rec-canonical
+    if rec-low not = '0' or rec-high(1:1) = '-' or (rec-sized not = 0 and rec-sized not = 1)
+        exit paragraph
+    end-if
+    move 1 to rec-ok
+    move rec-high to rec-a move '2147483647' to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-high to rec-element-high
+    move 3 to rec-list-mode
+    move 1 to rec-needed
+    perform rec-prefix.
+
 *> Rust computes 1 - 2 / (4 + twice the desired extra length).
 *> Round the quotient on its binary64 grid first. The subtraction
 *> rounds again on the grid of 2**-53 between one half and one.
@@ -213,13 +227,29 @@ rec-consume.
     perform rec-decimal
     move rec-low to rec-a move rec-value to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
-    move rec-value to rec-a move rec-high to rec-b perform rec-compare
+    move rec-value to rec-a
+    if rec-list-mode = 3 move rec-element-high to rec-b
+    else move rec-high to rec-b end-if
+    perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     add 1 to rec-taken
-    if rec-list-mode not = 0
+    evaluate true
+      when rec-list-mode = 3 and rec-taken = 1
+        if function numval(rec-value) > 128 move 0 to rec-ok exit paragraph end-if
+        compute rec-list-size = function numval(rec-value)
+        compute rec-needed = rec-list-size + 1
+        move function char(rec-needed + 1) to rec-envelope(2:1)
+        if rec-sized = 1 and rec-list-size > 0
+            compute rec-share = function numval(rec-high) / rec-list-size
+            move function trim(rec-share) to rec-element-high
+        end-if
+      when rec-list-mode = 3
+        move rec-value to rec-element(rec-taken - 1)
+        compute rec-list-sum = rec-list-sum + function numval(rec-value)
+      when rec-list-mode not = 0
         move rec-value to rec-element(rec-taken)
-        compute rec-list-sum = rec-list-sum + function numval(rec-element(rec-taken))
-    end-if
+        compute rec-list-sum = rec-list-sum + function numval(rec-value)
+    end-evaluate
     *> rec-envelope is available for output once rec-unpack fills rec-data.
     move x'000a00000000' to rec-envelope(rec-written + 1:6)
     divide rec-used by 256 giving rec-i remainder rec-j

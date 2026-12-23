@@ -121,7 +121,7 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     struct list_request list={0};
     struct workspace work;
     const char *text=json_object_get_string(get(r,"blob"));
-    if (!text || !kind || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list")) ||
+    if (!text || !kind || !get(p,"fail_at") || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list") && strcmp(kind,"counted")) ||
         get(p,"multiple_of") || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
         return 0;
     size_t len=strlen(text);
@@ -142,7 +142,17 @@ static int replay_request(Json *r, Json *p, const char *kind) {
             endpoints=2;
         }
     }
-    if (!strcmp(kind,"list")) {
+    if (!strcmp(kind,"counted")) {
+        Json *sized=get(p,"sized");
+        if (!endpoints || mpz_sgn(slots[1]) || mpz_sgn(slots[2])<0 ||
+            !mpz_fits_sint_p(slots[2]) || !mpz_fits_slong_p(slots[4]) ||
+            !mpz_fits_slong_p(slots[5]) || (sized && json_object_get_type(sized)!=1)) goto done;
+        list.counted=sized && json_object_get_int64(sized) ? 2 : 1;
+        list.high=mpz_get_si(slots[2]);
+        list.floor=mpz_get_si(slots[4]);
+        list.ceiling=endpoints==2 ? mpz_get_si(slots[5]) : INT64_MAX;
+        devices.list=&list;
+    } else if (!strcmp(kind,"list")) {
         if (!endpoints || !read_number(get(p,"minimum"),0) || !read_number(get(p,"maximum"),3) ||
             mpz_cmp(slots[0],slots[3])>0 || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[3],LIST_LIMIT)>0 ||
             !mpz_fits_sint_p(slots[1]) || !mpz_fits_sint_p(slots[2]) || mpz_cmp(slots[1],slots[2])>0 ||
@@ -195,9 +205,10 @@ static int replay_request(Json *r, Json *p, const char *kind) {
         printf("{\"blob\":\"%s\",\"event\":{\"phase\":\"final\",\"verdict\":\"%s\",\"draws\":[",
                encoded,result==1?"pass":"fail");
         if (devices.list) {
-            putchar('[');
+            if (!list.counted) putchar('[');
             for (U i=0;i<list.count;i++) printf("%s%d",i?",":"",list.values[i]);
-            fputs("]],\"choice_nodes\":[",stdout);
+            if (!list.counted) putchar(']');
+            fputs("],\"choice_nodes\":[",stdout);
             for (U i=0;i<=list.count;i++) {
                 if (list.maximum)
                     printf("%s{\"type\":\"boolean\",\"constraints\":{\"p\":%.17g},"
@@ -207,7 +218,8 @@ static int replay_request(Json *r, Json *p, const char *kind) {
                 if (i==list.count) break;
                 printf("%s{\"type\":\"integer\",\"value\":%d,\"was_forced\":false,\"constraints\":"
                        "{\"min_value\":%ld,\"max_value\":%ld,\"weights\":null,\"shrink_towards\":0}}",
-                       i || list.maximum?",":"",list.values[i],list.low,list.high);
+                       i || list.maximum?",":"",list.values[i],list.low,
+                       (int64_t)(list.counted && i ? list.element_limit : (U)list.high));
             }
             puts("]}}");
             goto done;

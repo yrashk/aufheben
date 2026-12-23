@@ -102,6 +102,53 @@ and all three values fit.
 See [the native tests](recording_tests.f90) for the empty slice and
 a recording whose third choice is a Boolean.
 
+## How many readings fit?
+
+A meter saved four numbers, `2, 1, 33, 66`. The first number says how
+many readings follow. That makes 1 and 33 the readings. The last
+number belongs to the next sample.
+
+Make the [recordings module](recordings.f90) available with
+`make build/recordings.o`. Save this as `count.f90`.
+
+```fortran
+program count
+  use iso_fortran_env, only: int64
+  use recordings
+  implicit none
+  character(*),parameter :: saved='AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=='
+  character(:),allocatable :: prefix
+  integer(int64),allocatable :: readings(:)
+  integer(int64) :: limit
+  logical :: ok
+
+  call replay_counted(saved,0_int64,66_int64,.true.,readings,limit,prefix,ok)
+  if(.not.ok)error stop 'reading outside the shared limit'
+  print '(a,i0)', 'Count = ', readings(0)
+  print '(a,*(1x,i0))', 'Readings =', readings(1:)
+  print '(a,i0)', 'Limit per reading = ', limit
+end program
+```
+
+```sh
+gfortran -Ibuild count.f90 build/recordings.o build/short_deflate.o -lz -o build/count
+build/count
+```
+
+Expect these three lines.
+
+```text
+Count = 2
+Readings = 1 33
+Limit per reading = 33
+```
+
+Sharing a maximum of 66 between two readings gives each a limit of
+33. Lower the maximum to 65 and each can reach only 32. The call
+sets `ok` to false. Set the fourth argument to `.false.` to give each
+reading its own limit of 65. Both fit again. The returned `prefix`
+keeps only the count and its two readings.
+
 ## Read past an old stop
 
 A sensor stored −1 and 4. A stop marker before each reading says the

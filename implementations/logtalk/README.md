@@ -217,6 +217,26 @@ The two prices `[7,128]` total 135. The query binds `Before` to `fail`,
 Change the count from 2 to 3. Now the third price exceeds 128, so the
 replay fails before the budget object receives a message.
 
+## What if the receipt starts with a count?
+
+The till saves `[2,1,33,66]`. The first number says to read two prices.
+Use the same budget objects as above to check what reaches the property.
+
+```logtalk
+?- hegel::integer_list_blob([2,1,33,66], Till),
+   hegel::replay_counted(integer(0,66), shared, Till, Items),
+   hegel::replay(under_budget(34), counterexample(Items), Before),
+   hegel::replay(under_budget(35), counterexample(Items), After).
+```
+
+Only `[1,33]` reaches the budget objects. The total is exactly 34, so
+`Before = fail` and `After = pass`. The spare 66 stays on the receipt.
+
+Try lowering the shared maximum to 65. The count still fits, but each
+price can now reach only 32. The read fails before either budget object
+runs. Switch from `shared` to `each` to allow 65 cents per item and
+recover both prices.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard

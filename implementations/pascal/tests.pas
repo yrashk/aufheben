@@ -35,6 +35,35 @@ begin
   Invalid('AAEAAAAACgIAAACAAA==', '0', '127');
 end;
 
+procedure CheckCounted;
+const
+  Pair = 'AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==';
+var
+  Tape: TRecordedList;
+  Limit: Int64;
+  procedure Invalid(const Blob: String; Maximum: Int64);
+  begin
+    try
+      ReplayCounted(Blob, 0, Maximum, True, Limit);
+      Assert(False);
+    except
+      on ERecording do ;
+    end;
+  end;
+begin
+  Tape := ReplayCounted(Pair, 0, 66, True, Limit);
+  Assert((Limit = 33) and (Length(Tape.Values) = 3));
+  Assert((Tape.Values[0] = '2') and (Tape.Values[1] = '1') and (Tape.Values[2] = '33'));
+  Assert(Tape.Blob = 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ==');
+  Invalid(Tape.Blob, 65);
+  Tape := ReplayCounted(Tape.Blob, 0, 65, False, Limit);
+  Assert(Limit = 65);
+  Tape := ReplayCounted('AXicY2IAAi5GBjjFDAABCAAc', 0, High(Int64), True, Limit);
+  Assert((Length(Tape.Values) = 1) and (Tape.Blob = 'AAEAAAAACgEAAAAA'));
+  Invalid('AAIAAAAACgEAAAACAAoBAAAAAQ==', 66);
+  Invalid('AAEAAAAACgQAAAD///9/', High(Int64));
+end;
+
 procedure CheckListReplay;
 const
   { Reduced from seed 713414. Two header symbols would need eight bits. }
@@ -198,6 +227,7 @@ var
 begin
   CheckReplay;
   CheckListReplay;
+  CheckCounted;
   CheckCopies;
   CheckMixed;
   CheckMapped;

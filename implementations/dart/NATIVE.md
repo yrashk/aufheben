@@ -88,3 +88,11 @@ The writer caps the code lengths at 15 bits for data and seven bits for
 the header. It redistributes longer codes in frequency and symbol order
 as miniz_oxide does. Above 4,096 bytes it uses plain records, which can
 differ from the reference.
+
+### Counted replay
+
+`replayCounted` reads a zero-based count and checks the remaining
+record count before iterating. The worker saves only the count and
+consumed readings. See [the example](counted.dart) and run
+`dart test.dart` for changed bounds, missing readings and removed
+scalar predicates. Counted generation and shrinking remain open.

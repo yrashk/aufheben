@@ -473,3 +473,27 @@ minimum, the first optional stop ends the list. Every item costs two
 choices, one for the decision and one for the price. The final stop
 adds one more choice. To save what the property actually read, use
 `boundedIntegerRecording(prices, minimum: minimum, maximum: 3)`.
+
+## Can one extra reading change the first two?
+
+Imagine a meter with ten units to share. Two readings can use five
+units each. Three readings can use only three each, even if the third
+reading is zero.
+
+Run [the example](counted.dart) with `dart counted.dart`. Change just the
+first number in the recording from two to three.
+
+```dart
+final blob = integerRecording([2, 1, 5, 0].map(BigInt.from).toList());
+final (values, tc) = replayCounted(blob, BigInt.from(10), sized: true);
+print(values);             // [1, 5]
+print(tc.choices.length);  // 3, including the count
+```
+
+With two readings, replay drops the spare zero. With three, the five
+exceeds the new limit and Dart throws `ArgumentError`. Leave out
+`sized: true` to give each reading its own limit of ten. Now the
+three readings fit and you get `[1, 5, 0]`.
+
+A missing reading raises `FormatException`. Increasing the maximum
+cannot restore an entry missing from the recording.

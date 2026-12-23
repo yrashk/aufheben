@@ -223,3 +223,26 @@ Uint8List inflateRecording(List<int> input) {
   }
   return Uint8List.fromList(output);
 }
+
+/// Read a count, then that many integers. Return the readings without
+/// the count. The first choice on [TestCase] records the count itself.
+(List<BigInt>, TestCase) replayCounted(
+  String blob,
+  BigInt maximum, {
+  bool sized = false,
+}) {
+  if (maximum.isNegative) throw ArgumentError.value(maximum, 'maximum');
+  final tape = _Tape.open(blob);
+  final tc = TestCase._(null);
+  final n = tape.integer(tc, BigInt.zero, maximum);
+  if (n > BigInt.from(tape.remaining)) {
+    throw const FormatException('Missing counted reading');
+  }
+  final limit = sized && n != BigInt.zero ? maximum ~/ n : maximum;
+  final values = <BigInt>[];
+  for (var i = 0; i < n.toInt(); ++i) {
+    values.add(tape.integer(tc, BigInt.zero, limit));
+  }
+  tape.skip(tape.remaining, 0);
+  return (values, tc);
+}

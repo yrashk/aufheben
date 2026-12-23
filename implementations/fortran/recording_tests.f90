@@ -1,5 +1,6 @@
 program recording_tests
   use recordings
+  use iso_fortran_env, only: int64
   implicit none
   character(:),allocatable :: x,blob,blob2
   logical :: ok
@@ -15,6 +16,26 @@ program recording_tests
   character(*),parameter :: two='AAUAAAABAQAKAQAAAP8BAQAKAQAAAAQBAA=='
   type(recorded_integer) :: values(3),signed_list(31)
   integer :: used
+
+  integer(int64),allocatable :: readings(:)
+  integer(int64) :: upper
+  character(*),parameter :: pair='AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=='
+
+  call replay_counted(pair,0_int64,66_int64,.true.,readings,upper,blob,ok)
+  if(.not.ok)error stop 'counted replay'
+  if(upper/=33.or.lbound(readings,1)/=0.or.size(readings)/=3)error stop 'counted shape'
+  if(any(readings/=[2,1,33]).or.blob/='AXicY2YAAi5GIMEEoRghlCIAAlUASQ==')error stop 'counted prefix'
+  call replay_counted(blob,0_int64,65_int64,.true.,readings,upper,blob2,ok)
+  if(ok)error stop 'shared bound exceeded'
+  call replay_counted(blob,0_int64,65_int64,.false.,readings,upper,blob2,ok)
+  if(.not.ok.or.upper/=65)error stop 'plain counted replay'
+  call replay_counted('AXicY2IAAi5GBjjFDAABCAAc',0_int64,huge(upper),.true.,readings,upper,blob,ok)
+  if(.not.ok)error stop 'zero count'
+  if(size(readings)/=1.or.blob/='AAEAAAAACgEAAAAA')error stop 'zero retained an element'
+  call replay_counted('AAIAAAAACgEAAAACAAoBAAAAAQ==',0_int64,66_int64,.false.,readings,upper,blob,ok)
+  if(ok)error stop 'missing reading'
+  call replay_counted('AAEAAAAACgQAAAD///9/',0_int64,huge(upper),.false.,readings,upper,blob,ok)
+  if(ok)error stop 'oversized count'
 
   call replay_list(bounded,'-32768','32767',signed_list,blob,ok)
   if(.not.ok)error stop 'signed list replay'

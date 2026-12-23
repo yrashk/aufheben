@@ -17,6 +17,11 @@ def main():
             result = json.loads(worker.stdout.readline())
             if result['event']['draws'] != [0] or result['event']['verdict'] != 'fail':
                 raise ValueError(result)
+        for program in (dict(kind='integer'), dict(kind='affine', scale=2, offset=1), dict(kind='counted')):
+            request = dict(op='replay', program=dict(program, lo=0, hi=0), blob='AAEAAAAACgEAAAAA')
+            print(json.dumps(request), file=worker.stdin, flush=True)
+            if not json.loads(worker.stdout.readline()).get('error'):
+                raise ValueError(('removed predicate', request))
         worker.stdin.close()
         if worker.wait():
             raise RuntimeError('Ada worker failed')

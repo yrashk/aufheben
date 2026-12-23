@@ -93,6 +93,49 @@ begin
     + '","draws":[[' + Values + ']],"choice_nodes":[' + Nodes + ']}}';
 end;
 
+function CountedEvent(P: TJSONObject; const Blob: String): String;
+var
+  Tape: TRecordedList;
+  A, B, Limit, N, Divisor: Int64;
+  Values, Nodes, X, Verdict: String;
+  I: Integer;
+  Sized: Boolean;
+begin
+  for I := 0 to P.Count-1 do
+    case P.Names[I] of
+      'kind','lo','hi','sized','fail_at','fail_through','multiple_of','even_only': ;
+      else raise EUnsupported.Create('counted replay modifier');
+    end;
+  if P.Find('fail_at') = nil then raise EUnsupported.Create('missing counted predicate');
+  A := StrToInt64(Digits(P.Elements['lo']));
+  B := StrToInt64(Digits(P.Elements['hi']));
+  Sized := P.Get('sized', False);
+  Tape := ReplayCounted(Blob, A, B, Sized, Limit);
+  N := Length(Tape.Values) - 1;
+  Divisor := 1;
+  if P.Find('multiple_of') <> nil then Divisor := StrToInt64(Digits(P.Elements['multiple_of']));
+  if (Divisor <= 0) or (N mod Divisor <> 0) or (P.Get('even_only', False) and Odd(N)) then
+    raise EUnsupported.Create('rejected count');
+  Verdict := ReplayVerdict(P, IntToStr(N));
+  Values := '';
+  Nodes := '';
+  for I := 0 to N do begin
+    if I > 0 then begin
+      Values := Values + ',';
+      Nodes := Nodes + ',';
+      if Sized then A := 0;
+      B := Limit;
+    end;
+    X := Tape.Values[I];
+    Values := Values + X;
+    Nodes := Nodes + '{"type":"integer","value":' + X
+      + ',"was_forced":false,"constraints":{"min_value":' + IntToStr(A)
+      + ',"max_value":' + IntToStr(B) + ',"weights":null,"shrink_towards":0}}';
+  end;
+  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict
+    + '","draws":[' + Values + '],"choice_nodes":[' + Nodes + ']}}';
+end;
+
 function Replay(P: TJSONObject; const Blob: String): String;
 var
   Choice: TRecordedInteger;
@@ -107,6 +150,7 @@ begin
     end;
   A := Digits(P.Elements['lo']);
   B := Digits(P.Elements['hi']);
+  if P.Find('fail_at') = nil then raise EUnsupported.Create('missing replay predicate');
   Choice := ReplayInteger(Blob, A, B);
   Value := Choice.Value;
   if P.Strings['kind'] = 'affine' then
@@ -341,6 +385,7 @@ begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
   if Input.Get('op','') = 'replay' then begin
+    if Kind = 'counted' then Exit(CountedEvent(P, Input.Strings['blob']));
     if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
     Exit(Replay(P, Input.Strings['blob']));
   end;

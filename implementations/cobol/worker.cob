@@ -24,6 +24,7 @@ copy "recordings-data.cpy".
 01 replay-ceiling pic x(4096).
 01 replay-draw pic x(4096).
 01 replay-affine usage binary-char.
+01 replay-counted usage binary-char.
 01 replay-list usage binary-char.
 01 replay-index usage binary-long.
 01 replay-p pic 9.9(18).
@@ -510,18 +511,21 @@ copy "aufheben.cpy".
 copy "recordings.cpy".
 
 replay-case.
-    move 0 to replay-list replay-affine
+    move 0 to replay-list replay-affine replay-counted
     move '"kind":' to field-name perform extract-field
     evaluate field-token
       when '"integer"' continue
       when '"list"' move 1 to replay-list
+      when '"counted"' move 1 to replay-counted
       when '"affine"' move 1 to replay-affine
       when other perform unsupported exit paragraph
     end-evaluate
-    move '"even_only":' to field-name perform extract-field
-    if field-token not = spaces perform unsupported exit paragraph end-if
-    move '"multiple_of":' to field-name perform extract-field
-    if field-token not = spaces perform unsupported exit paragraph end-if
+    if replay-counted = 0
+        move '"even_only":' to field-name perform extract-field
+        if field-token not = spaces perform unsupported exit paragraph end-if
+        move '"multiple_of":' to field-name perform extract-field
+        if field-token not = spaces perform unsupported exit paragraph end-if
+    end-if
     move '"weights":' to field-name perform extract-field
     if field-token not = spaces perform unsupported exit paragraph end-if
     move '"shrink_towards":' to field-name perform extract-field
@@ -537,14 +541,39 @@ replay-case.
     move '"lo":' to field-name perform replay-field move field-token to rec-low
     move '"hi":' to field-name perform replay-field move field-token to rec-high
     move '"fail_at":' to field-name perform replay-field move field-token to replay-floor
+    if replay-list = 0 and replay-floor = spaces perform unsupported exit paragraph end-if
     move '"fail_through":' to field-name perform replay-field move field-token to replay-ceiling
     if rec-ok = 0 perform unsupported exit paragraph end-if
-    if replay-list = 1
-        perform bounded-list-replay
-    else
+    evaluate true
+      when replay-counted = 1
+        move '"sized":' to field-name perform extract-field
+        evaluate field-token
+          when 'true' move 1 to rec-sized
+          when 'false' when spaces move 0 to rec-sized
+          when other perform unsupported exit paragraph
+        end-evaluate
+        perform rec-replay-counted
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        move '"even_only":' to field-name perform extract-field
+        if field-token = 'true' and function mod(rec-list-size, 2) not = 0
+            perform unsupported exit paragraph
+        end-if
+        move '"multiple_of":' to field-name perform extract-field
+        if field-token not = spaces
+            if function length(function trim(field-token)) > 9 or function trim(field-token) is not numeric
+                perform unsupported exit paragraph
+            end-if
+            compute divisor = function numval(field-token)
+            if divisor < 1 perform unsupported exit paragraph end-if
+            if function mod(rec-list-size, divisor) not = 0 perform unsupported exit paragraph end-if
+        end-if
+        move rec-list-size to replay-text
+        move function trim(replay-text) to replay-draw
+      when replay-list = 1 perform bounded-list-replay
+      when other
         perform rec-replay
         move rec-value to replay-draw
-    end-if
+    end-evaluate
     if rec-ok = 0 perform unsupported exit paragraph end-if
     if replay-affine = 1
         if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
@@ -572,7 +601,20 @@ replay-case.
     if rec-ok = 0 perform unsupported exit paragraph end-if
     display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
         function trim(verdict-text) '","draws":[' with no advancing
-    if replay-list = 1
+    evaluate true
+      when replay-counted = 1
+        display function trim(replay-draw) with no advancing
+        perform varying replay-index from 1 by 1 until replay-index > rec-list-size
+            display ',' function trim(rec-element(replay-index)) with no advancing
+        end-perform
+        display '],"choice_nodes":[' with no advancing
+        move replay-draw to replay-number perform display-node
+        move rec-element-high to rec-high
+        perform varying replay-index from 1 by 1 until replay-index > rec-list-size
+            display ',' with no advancing
+            move rec-element(replay-index) to replay-number perform display-node
+        end-perform
+      when replay-list = 1
         display '[' with no advancing
         perform varying replay-index from 1 by 1 until replay-index > rec-list-size
             if replay-index > 1 display ',' with no advancing end-if
@@ -601,12 +643,12 @@ replay-case.
                 function trim(forced-text) ',"constraints":{"p":' replay-p '}}'
                 with no advancing
         end-if
-    else
+      when other
         move replay-draw to replay-number perform display-integer
         display '],"choice_nodes":[' with no advancing
         move rec-value to replay-number
         perform display-node
-    end-if
+    end-evaluate
     display ']}}'.
 
 bounded-list-replay.

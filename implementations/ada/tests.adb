@@ -87,6 +87,8 @@ procedure Tests is
         "VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT" &
         "W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=";
       Flag : constant String := "AAMAAAAACgEAAAAHAAoBAAAACQEB";
+      Readings : constant String := "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==";
+      Shared : constant List_Recording := Replay_Counted (Readings, 66, True);
       Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
       Empty : constant List_Recording := Replay_List (Saved, "0", "9", 0);
       Stops : constant String := "AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA==";
@@ -105,6 +107,15 @@ procedure Tests is
          when Constraint_Error => null;
       end Invalid;
    begin
+      pragma Assert (Shared.Size = 3 and Shared.Values (1) = "2" and
+                     Shared.Values (2) = "1" and Shared.Values (3) = "33");
+      pragma Assert (Replay_Counted (Readings, 65, False).Blob = Shared.Blob);
+      begin
+         raise Program_Error with "accepted excluded reading: " &
+           To_String (Replay_Counted (Readings, 65, True).Blob);
+      exception
+         when Constraint_Error => null;
+      end;
       pragma Assert (Pair.Values (1) = "7" and Pair.Values (2) = "9");
       pragma Assert (Pair.Blob = "AAIAAAAACgEAAAAHAAoBAAAACQ==");
       pragma Assert (Replay_List (Flag, "0", "9", 2).Blob = Pair.Blob);

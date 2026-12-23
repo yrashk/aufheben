@@ -124,6 +124,38 @@ To try this in COBOL, use the copybooks from the negative balance example.
 Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
 The list can contain zero to 128 integers in the signed 32-bit range.
 
+## Can two prices share a limit of 65 cents?
+
+The recording starts with a quantity of two. The prices are 1 cent and
+33 cents. A shared allowance of 66 cents gives each item 33 cents.
+What happens when you take a cent away?
+
+Use the copybooks from [replay.cob](replay.cob). Replace the lines between
+`procedure division.` and `goback.` with this example and run
+`make build/replay && build/replay`.
+
+```cobolfree
+    move 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ==' to rec-blob
+    move '0' to rec-low
+    move '66' to rec-high
+    move 1 to rec-sized
+    perform rec-replay-counted
+    if rec-ok not = 1 stop run returning 1 end-if
+    display 'Each price can reach ' function trim(rec-element-high)
+    display function trim(rec-element(1)) ' and ' function trim(rec-element(2))
+    move '65' to rec-high
+    perform rec-replay-counted
+    if rec-ok = 0 display 'Second price exceeds 32' end-if
+```
+
+The first replay prints `Each price can reach 33` and `1 and 33`.
+The second prints `Second price exceeds 32`. Integer division rounds down
+and each price has to fit its own share. Try `move 0 to rec-sized` to give
+each price the full allowance. Both replays now succeed.
+
+Read the quantity from `rec-list-size`. The first price is `rec-element(1)`.
+The [native checks](recording-tests.cob) exercise all three cases.
+
 ## Read past a stop marker
 
 A recording contains two readings, −5 and 4, each preceded by a stop

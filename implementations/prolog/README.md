@@ -186,6 +186,31 @@ in place of the last two goals.
 Boolean. A two-element replay still succeeds. Asking for three integers
 fails at the changed choice.
 
+## Let the first number tell you how many to read
+
+The meter now saves a count followed by its readings. The recording
+`[2,1,33,66]` asks for two readings. The spare 66 stays unread.
+
+```prolog
+integer_list_blob([2,1,33,66], Saved),
+replay_counted(integer(0,66), shared, Saved, Readings),
+replay_counted(integer(0,65), each, Saved, Readings),
+\+ replay_counted(integer(0,65), shared, Saved, _).
+```
+
+The goal succeeds with `Readings = [1,33]`. Each mode checks the count
+against the supplied range. The difference is what happens next.
+
+| Mode | Maximum | Largest legal reading | Does 33 fit? |
+| --- | --- | --- | --- |
+| `shared` | 66 | 66 ÷ 2 = 33 | Yes |
+| `each` | 65 | 65 | Yes |
+| `shared` | 65 | 32 after rounding down | No |
+
+Try changing only the count. With a shared maximum of 65, `[1,33,0]`
+succeeds and `[2,33,0]` fails. The second recording has enough readings.
+Its first reading exceeds the new allowance.
+
 ## What changes at 48 bytes?
 
 Try saving two powers of two. Moving the single set bit up by

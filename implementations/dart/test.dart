@@ -3,6 +3,7 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  checkCountedReplay();
   checkListReplay();
   checkVariableReplay();
   // Reduced from seed 713414. Two header symbols need eight bits before
@@ -51,7 +52,8 @@ void main() {
   final far = marker | (marker << 32400) | (BigInt.one << 32680);
   const distant =
       'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW';
-  if (integerBlob(far) != distant || replayInteger(distant, far, far).$1 != far) {
+  if (integerBlob(far) != distant ||
+      replayInteger(distant, far, far).$1 != far) {
     throw StateError('Incorrect 4,050-byte match distance');
   }
   final quantities = [BigInt.from(-129), BigInt.one << 160];
@@ -559,6 +561,43 @@ void checkVariableReplay() {
       throw StateError('Accepted a missing or non-Boolean optional marker');
     } on FormatException {
       // Only forced markers may ignore the recorded type.
+    }
+  }
+}
+
+void checkCountedReplay() {
+  String saved(int count) =>
+      integerRecording([count, 1, 5, 0].map(BigInt.from).toList());
+  final (values, tc) = replayCounted(saved(2), BigInt.from(10), sized: true);
+  if (values.join(',') != '1,5' || tc.choices.length != 3)
+    throw StateError('Lost prefix');
+  try {
+    replayCounted(saved(3), BigInt.from(10), sized: true);
+    throw StateError('Accepted stale shared limit');
+  } on ArgumentError {
+    // With three readings, five no longer fits.
+  }
+  try {
+    replayCounted(saved(4), BigInt.from(10));
+    throw StateError('Accepted missing reading');
+  } on FormatException {
+    // Only three readings remain after the count.
+  }
+  for (final kind in ['integer', 'affine']) {
+    try {
+      run({
+        'op': 'replay',
+        'program': {
+          'kind': kind,
+          'lo': 0,
+          'hi': 0,
+          if (kind == 'affine') ...{'scale': 2, 'offset': 1},
+        },
+        'blob': 'AAEAAAAACgEAAAAA',
+      });
+      throw StateError('Accepted removed predicate');
+    } on UnsupportedError {
+      // A replay must specify the condition being checked.
     }
   }
 }

@@ -4,7 +4,7 @@ module recordings
   use iso_fortran_env, only: int64
   implicit none
   private
-  public :: replay_integer, replay_list, less, valid_decimal
+  public :: replay_integer, replay_list, replay_counted, less, valid_decimal
   type,public :: recorded_integer
      character(:),allocatable :: value
   end type
@@ -139,6 +139,46 @@ contains
     type(recorded_integer)::one(1)
     call replay_list(blob,lo,hi,one,canonical,ok)
     if(ok)call move_alloc(one(1)%value,value)
+  end subroutine
+
+  ! A count followed by n integers occupies n+1 fixed slots. Validate the
+  ! count first so the maximum never determines the space allocated.
+  subroutine replay_counted(blob,lo,hi,sized,values,upper,canonical,ok)
+    character(*),intent(in)::blob
+    integer(int64),intent(in)::lo,hi
+    logical,intent(in)::sized
+    integer(int64),allocatable,intent(out)::values(:)
+    integer(int64),intent(out)::upper
+    character(:),allocatable,intent(out)::canonical
+    logical,intent(out)::ok
+    character(20)::a,b
+    character(:),allocatable::first,prefix
+    type(recorded_integer),allocatable::choices(:)
+    integer(int64)::n,lower
+    integer::i
+    logical::valid
+    ok=.false.
+    if(lo<0.or.hi<lo)return
+    write(a,'(i0)')lo
+    write(b,'(i0)')hi
+    call replay_integer(blob,trim(a),trim(b),first,prefix,valid)
+    if(.not.valid)return
+    read(first,*)n
+    if(n>254)return
+    lower=lo
+    upper=hi
+    if(sized)then
+       lower=0
+       upper=hi/max(n,1_int64)
+    end if
+    allocate(choices(n+1))
+    call replay_list(blob,'0',trim(b),choices,canonical,valid)
+    if(.not.valid)return
+    allocate(values(0:n))
+    do i=0,int(n)
+       read(choices(i+1)%value,*)values(i)
+    end do
+    ok=all(values(1:)>=lower.and.values(1:)<=upper)
   end subroutine
 
   ! The shape of values sets the number of top-level integer choices to consume.

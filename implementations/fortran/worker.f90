@@ -1,6 +1,6 @@
 ! JSON-lines adapter for the supported portable program shapes.
 program worker
-  use iso_fortran_env, only: input_unit,output_unit,real64
+  use iso_fortran_env, only: input_unit,output_unit,real64,int64
   use aufheben
   use products
   use recordings
@@ -150,6 +150,46 @@ contains
          draws//']],"choice_nodes":['//nodes//']}}'
   end function
 
+  function counted_event(p,blob,lo,hi)result(json)
+    character(*),intent(in)::p,blob,lo,hi
+    character(:),allocatable::json,canonical,draws,nodes,threshold,ceiling,verdict,mode
+    integer(int64),allocatable::items(:)
+    integer(int64)::upper
+    integer(wide)::a,b,n,x,divisor
+    integer::i
+    logical::ok,sized
+    json='{"error":"invalid or unsupported counted replay"}'
+    if(.not.valid_decimal(lo).or..not.valid_decimal(hi))return
+    a=number(lo,ok)
+    if(.not.ok.or.a<0)return
+    b=number(hi,ok)
+    if(.not.ok.or.b<a.or.b>=2_wide**63)return
+    mode=field(p,'sized','false')
+    if(mode/='true'.and.mode/='false')return
+    sized=mode=='true'
+    call replay_counted(blob,int(a,int64),int(b,int64),sized,items,upper,canonical,ok)
+    if(.not.ok)return
+    n=items(0)
+    divisor=number(field(p,'multiple_of','1'),ok)
+    if(.not.ok.or.divisor<=0)return
+    if(mod(n,divisor)/=0)return
+    if(field(p,'even_only','false')=='true'.and.mod(n,2_wide)/=0)return
+    draws=decimal(n)
+    nodes=integer_node(n,a,b)
+    if(sized)a=0
+    do i=1,int(n)
+       x=items(i)
+       draws=draws//','//decimal(x)
+       nodes=nodes//','//integer_node(x,a,int(upper,wide))
+    end do
+    threshold=digits(field(p,'fail_at',''))
+    ceiling=digits(field(p,'fail_through',decimal(n)))
+    if(.not.valid_decimal(threshold).or..not.valid_decimal(ceiling))return
+    verdict=merge('fail','pass',.not.less(decimal(n),threshold).and..not.less(ceiling,decimal(n)))
+    json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
+         draws//'],"choice_nodes":['//nodes//']}}'
+  end function
+
   function replay(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,floor,ceiling,verdict
@@ -158,18 +198,23 @@ contains
     json='{"error":"invalid or unsupported replay"}'
     p=field(s,'program','')
     kind=field(p,'kind','')
-    if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
-    if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
     if(field(p,'weights','')/=''.or.field(p,'shrink_towards','')/='')return
     lo=digits(field(p,'lo',''))
     hi=digits(field(p,'hi',''))
     blob=field(s,'blob','')
     if(len(blob)<3)return
     if(blob(:1)/='"'.or.blob(len(blob):)/='"')return
+    if(kind=='"counted"')then
+       json=counted_event(p,blob(2:len(blob)-1),lo,hi)
+       return
+    end if
+    if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
+    if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
     if(kind=='"list"')then
        json=list_event(p,blob(2:len(blob)-1),lo,hi)
        return
     end if
+    if(field(p,'fail_at','')=='')return
     call replay_integer(blob(2:len(blob)-1),lo,hi,raw,canonical,ok)
     if(.not.ok)return
     value=raw

@@ -16,6 +16,8 @@ type
     Blob: String;
   end;
 
+function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
+                       out ElementLimit: Int64): TRecordedList;
 function ReplayIntegerList(const Blob, Lower, Upper: String; Minimum, Maximum: Integer): TRecordedList;
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
 function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
@@ -114,6 +116,28 @@ begin
   Result := UIntToStr(Parts[N-1]);
   for I := N-2 downto 0 do Result := Result + Format('%.9d', [Parts[I]]);
   if Negative then Result := '-' + Result;
+end;
+
+function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
+                       out ElementLimit: Int64): TRecordedList;
+var
+  Count, I: Int64;
+  First: TRecordedInteger;
+begin
+  Require((Lower >= 0) and (Lower <= Upper));
+  First := ReplayInteger(Blob, IntToStr(Lower), IntToStr(Upper));
+  Count := StrToInt64(First.Value);
+  { Reserve one of the fixed reader's slots for the count itself. }
+  Require(Count <= 1023);
+  ElementLimit := Upper;
+  if Sized then begin
+    Lower := 0;
+    if Count > 0 then ElementLimit := Upper div Count;
+  end;
+  Result := ReplayIntegers(Blob, '0', IntToStr(Upper), Count + 1);
+  for I := 1 to Count do
+    Require((CompareInteger(Result.Values[I], IntToStr(Lower)) >= 0) and
+            (CompareInteger(Result.Values[I], IntToStr(ElementLimit)) <= 0));
 end;
 
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;

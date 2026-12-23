@@ -54,6 +54,34 @@ float_tests :-
     real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
+counted_replay_tests :-
+    integer_list_blob([2,1,33,66], Saved),
+    replay_counted(integer(0,66), shared, Saved, Readings),
+    Readings = [1,33],
+    replay_counted(integer(0,65), each, Saved, Readings),
+    \+ replay_counted(integer(0,65), shared, Saved, _),
+    integer_list_blob([1,33,0], One),
+    integer_list_blob([2,33,0], Two),
+    replay_counted(integer(0,65), shared, One, [33]),
+    \+ replay_counted(integer(0,65), shared, Two, _),
+    integer_list_blob([0,1], Empty),
+    replay_counted(integer(0,0), shared, Empty, []),
+    integer_list_blob([2147483647], Huge),
+    \+ replay_counted(integer(0,2147483647), each, Huge, _),
+    length(Xs,254), maplist(=(0),Xs),
+    integer_list_blob([254|Xs], Full),
+    replay_counted(integer(0,254), shared, Full, Xs),
+    P = _{kind:"counted", lo:0, hi:66, sized:true, fail_at:2},
+    Q = _{op:"replay", program:P, blob:Saved},
+    answer(Q,R), R.event.verdict=fail, R.event.draws=[2,1,33],
+    R.blob="AXicY2YAAi5GIMEEoRghlCIAAlUASQ==",
+    R.event.choice_nodes=[Count,A,B],
+    Count.constraints.max_value=66, A.constraints.max_value=33, B.constraints.max_value=33,
+    answer(Q.put(program,P.put(fail_at,3)),Pass), Pass.event.verdict=pass,
+    \+ answer(Q.put(program,P.put(multiple_of,3)),_),
+    del_dict(fail_at,P,_,NoPredicate),
+    \+ answer(Q.put(program,NoPredicate),_).
+
 list_replay_tests :-
     % F258 reduced to 31 signed choices.
     integer_list_blob([-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407, -29, -20379, -24741, 335, -981, -32768, 20419, -571, 17403, 8989, -3263],
@@ -164,6 +192,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    counted_replay_tests,
     list_replay_tests,
     float_tests,
     address_tests,

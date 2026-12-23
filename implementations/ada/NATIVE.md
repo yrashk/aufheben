@@ -80,3 +80,18 @@ The sum fails inside the inclusive window from `fail_at` through
 The [marker comparison](../../properties/variable_markers.py) matched
 432 requests per seed at 8423141 and 8423149. List generation, shrinking
 and filtered replay remain open.
+
+## Counted replay
+
+`Replay_Counted` reads a count followed by up to 254 integer readings.
+The maximum can reach 2³¹ − 1 even for a count of zero. The lower
+bound is zero. Sized replay divides the maximum by the count when
+positive. The returned recording drops spare choices. A missing reading
+or a value outside its share invalidates the replay.
+
+The worker checks `fail_at` and optional `fail_through` against the count.
+A changed threshold can produce a passing event. Removing the predicate
+invalidates the replay, including for scalar and affine programs (F268).
+The [counted replay campaigns](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
+cover bound changes and truncated recordings. Counted generation and
+shrinking remain open.

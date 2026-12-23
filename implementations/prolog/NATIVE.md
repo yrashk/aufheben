@@ -124,3 +124,18 @@ with 0 ≤ Min < Max ≤ 255. The reader consumes one marker per decision,
 validates every remaining declared record, and writes the actual
 continuations and stop with `marked_blob/2`. Filters on lists, list
 generation and shrinking remain open.
+
+## Counted integer replay
+
+`replay_counted(integer(Low, High), Mode, Blob, Values)` requires
+nonnegative bounds. The first integer must fit the range. It determines
+how many readings follow, up to 254 so the count and readings fit the
+255-record writer. In `each` mode each reading uses the original range.
+In `shared` mode its range starts at zero and ends at the integer quotient
+of the maximum and count. A zero count returns an empty list.
+
+The worker tests the count against the failure interval. It returns a
+flat sequence of draws starting with the count, one node per draw and a
+new recording of the consumed prefix. Missing predicates, filtered counts
+and incompatible recordings return errors. Counted generation and
+shrinking remain open.

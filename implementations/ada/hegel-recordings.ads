@@ -29,5 +29,9 @@ package Hegel.Recordings is
    --  record the stop. The result's Size is the actual number of values.
    function Replay_List (Blob, Lower, Upper : String; Minimum, Maximum : List_Size)
      return List_Recording;
+   --  The first integer gives the number of readings. It remains in
+   --  Values (1), so Size counts that choice as well.
+   function Replay_Counted (Blob : String; Maximum : Natural; Sized : Boolean)
+     return List_Recording;
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording;
 end Hegel.Recordings;

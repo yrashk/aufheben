@@ -92,6 +92,38 @@ the bound to `"128"` and all three readings return.
 The [native tests](tests.adb) also check the empty prefix and a recording
 whose third choice is a Boolean.
 
+## Can two readings share a limit of 65?
+
+The meter now saves the number of readings first. The recording below
+contains `2, 1, 33`. The two readings add up to just 34. Should they fit
+under a shared limit of 65?
+
+```ada
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO; use Ada.Text_IO;
+with Hegel.Recordings; use Hegel.Recordings;
+
+procedure Replay is
+   Saved : constant String := "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==";
+   Data : constant List_Recording :=
+     Replay_Counted (Saved, Maximum => 66, Sized => True);
+begin
+   Put_Line ("Count " & To_String (Data.Values (1)));
+   for I in 2 .. Data.Size loop
+      Put_Line (To_String (Data.Values (I)));
+   end loop;
+end Replay;
+```
+
+Try this in [replay.adb](replay.adb) with `./build.sh && build/replay`.
+Start at 66. You should see `Count 2`, then `1` and `33`. Each reading
+gets half of 66, so the second reading just fits.
+
+Change 66 to 65. Integer division gives each reading 32. The first
+reading cannot lend its unused allowance to the second, so Ada raises
+`Constraint_Error`. Set `Sized => False` to give **each** reading the
+full 65. Both readings fit again. The [tests](tests.adb) cover all three cases.
+
 ## Read past an old stop
 
 A sensor stored −1 and 4. A stop marker before each reading says the

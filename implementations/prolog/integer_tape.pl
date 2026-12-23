@@ -1,4 +1,5 @@
-:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4, replay_marked/6, marked_blob/2]).
+:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4, replay_marked/6, marked_blob/2,
+                         replay_counted/4, counted_choices/5]).
 :- use_module(v1).
 :- use_module(short_deflate, []).
 :- use_module(library(base64)).
@@ -43,6 +44,29 @@ replay_list(integer(L,H),N,Blob,Xs) :-
     read_payload(Blob,1048576,Payload),
     phrase(integer_prefix(N,Xs),Payload,_),
     maplist(between(L,H),Xs).
+
+% One count plus its N readings must fit the 255-record writer.
+% Check the header before constructing a list from an untrusted count.
+replay_counted(G,Mode,Blob,Xs) :-
+    counted_choices(G,Mode,Blob,Xs,_).
+
+counted_choices(integer(L,H),Mode,Blob,Xs,[integer(L,H,N)|Nodes]) :-
+    integer(L), integer(H), 0=<L, L=<H,
+    read_payload(Blob,1048576,Payload),
+    phrase(counted_prefix(L,H,Mode,N,Xs,Nodes),Payload,_).
+
+counted_prefix(L,H,Mode,N,Xs,Nodes) -->
+    u32(Count), { Count>0 }, integer_values([N]),
+    { between(L,H,N), N<Count, N=<254, Rest is Count-N-1,
+      element_bounds(Mode,L,H,N,Low,High), length(Xs,N) },
+    integer_values(Xs),
+    { maplist(reading(Low,High),Xs,Nodes) },
+    suffix(Rest,0).
+
+element_bounds(each,L,H,_,L,H).
+element_bounds(shared,_,H,N,0,High) :- High is H // max(1,N).
+
+reading(L,H,X,integer(L,H,X)) :- between(L,H,X).
 
 u32(N) --> [A,B,C,D], { N is A+(B<<8)+(C<<16)+(D<<24) }.
 

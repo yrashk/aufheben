@@ -22,6 +22,11 @@
 01 rec-capture usage binary-char.
 01 rec-list-values.
     02 rec-element pic x(11) occurs 128.
+*> rec-replay-counted uses the first choice as rec-list-size.
+*> Set rec-sized to 1 to divide rec-high by the count for subsequent draws.
+01 rec-sized usage binary-char.
+01 rec-element-high pic x(11).
+01 rec-share pic z(9)9.
 01 rec-list-mode usage binary-char.
 01 rec-needed usage binary-long.
 01 rec-taken usage binary-long.

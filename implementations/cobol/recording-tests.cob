@@ -196,6 +196,21 @@ procedure division.
     move 'AXic7dQ5EQAgEATBvYQAV/yffz8ggfhqWkSbnqggpVxq62OufQQA8OHjdrvGvwYX' to rec-blob
     perform rec-replay
     if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 35 end-if
+    move 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ==' to rec-blob
+    move '0' to rec-low
+    move '66' to rec-high
+    move 1 to rec-sized
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-list-size not = 2 or rec-element-high not = '33'
+        or rec-element(1) not = '1' or rec-element(2) not = '33'
+        stop run returning 36
+    end-if
+    move '65' to rec-high
+    perform rec-replay-counted
+    if rec-ok not = 0 stop run returning 37 end-if
+    move 0 to rec-sized
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-element-high not = '65' stop run returning 38 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

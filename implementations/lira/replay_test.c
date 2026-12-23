@@ -114,5 +114,16 @@ int main(void) {
     list.maximum=0;
     list.count=129;
     assert(!replay(&devices,batch,sizeof batch,&work));
+    unsigned char readings[]={4,0,0,0,0,0,2,0,0,1,0,0,5,0,0,0};
+    list=(struct list_request){.counted=2,.high=10,.floor=2,.ceiling=2};
+    assert(replay(&devices,readings,sizeof readings,&work)==2);
+    assert(list.count==3 && list.element_limit==5 && work.tape[0]==3 && list.values[2]==5);
+    readings[6]=3;
+    assert(!replay(&devices,readings,sizeof readings,&work));
+    list.counted=1;
+    assert(replay(&devices,readings,sizeof readings,&work)==1);
+    assert(list.count==4 && list.values[3]==0);
+    readings[6]=0;
+    assert(replay(&devices,readings,sizeof readings,&work)==1 && list.count==1);
     assert(loads==3);
 }

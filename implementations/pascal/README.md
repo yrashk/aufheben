@@ -86,6 +86,50 @@ Bounds and readings use decimal strings so you can replay values beyond
 the compiler’s integer range. Use `CompareInteger` for numeric order.
 The returned `Blob` holds just the consumed choice, ready for another run.
 
+## How many readings fit?
+
+A meter saved four numbers, `2, 1, 33, 66`. The first number says how
+many readings follow. That makes 1 and 33 the readings. The last
+number belongs to the next sample.
+
+Save this as `count.pas` beside [IntegerTapes](integertapes.pas).
+After `./build.sh`, run `fpc -FEbuild -FUbuild count.pas` and
+`build/count`.
+
+```pascal
+program Count;
+{$mode objfpc}{$H+}
+uses IntegerTapes;
+const
+  Saved = 'AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==';
+var
+  Tape: TRecordedList;
+  Limit: Int64;
+  I: Integer;
+begin
+  Tape := ReplayCounted(Saved, 0, 66, True, Limit);
+  WriteLn('Count = ', Tape.Values[0]);
+  Write('Readings =');
+  for I := 1 to High(Tape.Values) do Write(' ', Tape.Values[I]);
+  WriteLn;
+  WriteLn('Limit per reading = ', Limit);
+end.
+```
+
+Expect these three lines.
+
+```text
+Count = 2
+Readings = 1 33
+Limit per reading = 33
+```
+
+Sharing a maximum of 66 between two readings gives each a limit of
+33. Lower the maximum to 65 and each can reach only 32. The call
+raises `ERecording`. Change the fourth argument to `False` to give
+each reading its own limit of 65. Both fit again. The returned
+`Tape.Blob` keeps only the count and its two readings.
+
 ## Read only the first two prices
 
 A receipt records three prices in cents, 7, 128 and 255. The new rule

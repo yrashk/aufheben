@@ -199,6 +199,39 @@ procedure Worker is
       end;
    end Replay_List_Event;
 
+   function Counted_Event (P, Blob : String) return String is
+      use Hegel.Recordings;
+      Hi : constant Natural := Natural (Parse (Wire.Field (P, "hi")));
+      Sized : constant Boolean := Boolean'Value (Wire.Field (P, "sized", "false"));
+      List : constant List_Recording := Replay_Counted (Blob, Hi, Sized);
+      N : constant Number := Number (List.Size - 1);
+      Cap : constant Number := (if Sized and N > 0 then Number (Hi) / N else Number (Hi));
+      Values : Unbounded_String := To_Unbounded_String (Image (N));
+      Nodes : Unbounded_String := To_Unbounded_String (Node (0, Number (Hi), N));
+      Failed : Boolean;
+   begin
+      if Parse (Wire.Field (P, "lo")) /= 0 or Wire.Field (P, "fail_at") = ""
+        or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= ""
+        or (Boolean'Value (Wire.Field (P, "even_only", "false")) and N mod 2 /= 0)
+        or N mod Parse (Wire.Field (P, "multiple_of", "1")) /= 0
+      then
+         raise Unsupported;
+      end if;
+      Failed := N >= Parse (Wire.Field (P, "fail_at"))
+        and then (Wire.Field (P, "fail_through") = "" or else N <= Parse (Wire.Field (P, "fail_through")));
+      for I in 2 .. List.Size loop
+         declare
+            X : constant Number := Number'Value (To_String (List.Values (I)));
+         begin
+            Append (Values, "," & Image (X));
+            Append (Nodes, "," & Node (0, Cap, X));
+         end;
+      end loop;
+      return "{""blob"":""" & To_String (List.Blob) & """,""event"":{""phase"":""final"","
+        & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[" & To_String (Values)
+        & "],""choice_nodes"":[" & To_String (Nodes) & "]}}";
+   end Counted_Event;
+
    function Replay (Line : String) return String is
       use Ada.Numerics.Big_Numbers.Big_Integers;
       P : constant String := Wire.Field (Line, "program");
@@ -238,7 +271,8 @@ procedure Worker is
         Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
         and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
    begin
-      if (Kind /= "integer" and Kind /= "affine") or Wire.Field (P, "even_only") /= ""
+      if Wire.Field (P, "fail_at") = "" or (Kind /= "integer" and Kind /= "affine")
+        or Wire.Field (P, "even_only") /= ""
         or Wire.Field (P, "multiple_of") /= "" or Wire.Field (P, "weights") /= ""
         or Wire.Field (P, "shrink_towards") /= ""
       then
@@ -323,6 +357,8 @@ begin
       begin
          if Wire.Field (Line, "op") /= """replay""" then
             Put_Line (Run (Line));
+         elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """counted""" then
+            Put_Line (Counted_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
             Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          else

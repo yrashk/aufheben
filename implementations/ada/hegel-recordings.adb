@@ -141,12 +141,16 @@ package body Hegel.Recordings is
    function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording is
      (Replay_List (Blob, Lower, Upper, Size, Size));
 
-   function Replay_List (Blob, Lower, Upper : String; Minimum, Maximum : List_Size)
+   function Read_Prefix
+     (Blob, Lower, Upper : String; Minimum, Maximum : List_Size;
+      Counted, Sized : Boolean)
      return List_Recording is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
       Values : Decimal_Values (1 .. Maximum);
       Used : List_Size := 0;
+      Needed : List_Size := Maximum;
+      Bound : Unbounded_String := To_Unbounded_String (Upper);
       Variable : constant Boolean := Minimum /= Maximum;
       Decision : Boolean := Variable;
       Stopped : Boolean := False;
@@ -187,7 +191,19 @@ package body Hegel.Recordings is
             Raw : constant String := Bytes (Bytes'First .. Bytes'First + N - 1);
             X   : constant String := Decimal (Raw);
          begin
-            Require (not Less (X, Lower) and not Less (Upper, X));
+            Require (not Less (X, Lower) and not Less (To_String (Bound), X));
+            if Counted and I = 1 then
+               --  Consume the actual count plus its header.
+               Needed := 1 + List_Size'Value (X);
+               if Sized and Needed > 1 then
+                  declare
+                     Cap : constant Natural := Natural'Value (Upper) / (Needed - 1);
+                     Text : constant String := Cap'Image;
+                  begin
+                     Bound := To_Unbounded_String (Text (2 .. Text'Last));
+                  end;
+               end if;
+            end if;
             Values (I) := To_Unbounded_String (X);
             Append (Tape, ASCII.NUL & ASCII.LF & Character'Val (N mod 256)
                     & Character'Val (N / 256) & ASCII.NUL & ASCII.NUL & Raw);
@@ -214,7 +230,7 @@ package body Hegel.Recordings is
                when others => raise Constraint_Error;
             end case;
             First := Take (Len);
-            if Depth = 0 and not Stopped and Used < Maximum then
+            if Depth = 0 and not Stopped and Used < Needed then
                if Decision then
                   --  A required continuation consumes any well-formed slot.
                   if Used >= Minimum then
@@ -241,7 +257,7 @@ package body Hegel.Recordings is
    begin
       Require (Minimum <= Maximum and not Less (Upper, Lower));
       Choices (0);
-      Require (Stopped or Used = Maximum);
+      Require (Stopped or Used = Needed);
       Records := Used;
       if Variable then
          --  A forced stop at Maximum need not exist in the input.
@@ -252,7 +268,19 @@ package body Hegel.Recordings is
       Replace_Element (Tape, 2, Character'Val (Records / 256));
       return (Size => Used, Values => Values (1 .. Used),
               Blob => Encode (Short_Envelope (To_String (Tape))));
-   end Replay_List;
+   end Read_Prefix;
+
+   function Replay_List (Blob, Lower, Upper : String; Minimum, Maximum : List_Size)
+     return List_Recording is
+     (Read_Prefix (Blob, Lower, Upper, Minimum, Maximum, False, False));
+
+   function Replay_Counted (Blob : String; Maximum : Natural; Sized : Boolean)
+     return List_Recording is
+      Text : constant String := Maximum'Image;
+   begin
+      return Read_Prefix (Blob, "0", Text (2 .. Text'Last),
+                          List_Size'Last, List_Size'Last, True, Sized);
+   end Replay_Counted;
 
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording is
       List : constant List_Recording := Replay_List (Blob, Lower, Upper, 1);
