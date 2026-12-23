@@ -2986,8 +2986,8 @@ these small examples. Shrinkers can stop at a search limit in general.
 
 From this directory use the arrays and worker binaries from
 [the saved list checks](#checking-the-saved-list-regressions).
-The full matrix command there runs all 30 paths. For replay, separate
-the four workers that still lack variable list reduction.
+The full matrix command there runs all 30 paths. At f6c2824 the four workers listed separately below supported replay only.
+As of df16452 all 30 can run these full histories.
 
 ```bash
 python list_minima.py --multiple --seed 1451890 --cases 36 --out /tmp/multi189.json --worker /tmp/go187
@@ -3041,3 +3041,43 @@ combinations of upper bound and threshold within these limits matched.
 The retained witness has no claim to global minimality. It is checked
 separately from the 111 published matrix inputs, avoiding double counting
 the original 36 generated programs.
+
+### Counted mutations and list pass order
+
+With hegeltest 0.6.1 and libhegel 0.53.8 the [Zig campaign](reports/zig-counted-before.json)
+preserves 432 inputs and two reductions. Use an initial build with the
+generation repair disabled to observe the historical errors. The current
+worker should match. The [Zig guide](../implementations/zig/README.md#count-prefixed-draws)
+gives the replay and control commands. The combined recheck passed 1,488
+generated programs and five reductions with 1,061 replays and 1,061
+changed predicates. The continuation control changed 19 of 24 histories
+and detected all 19. The other five had no long interrupted continuation.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+families=()
+for f in counted-{continuation,draws,eight,exact-length,filter,filter-window,five,four,nine,one,seven,six,ten,three,three-wide,two,zero} sized-draws; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 24 --vary-budget --seed 1451900 --out /tmp/zig190.json --worker "$w"
+```
+
+The separate [list campaign](reports/list-multiple-high-before.json)
+uses seed 1451901. To reproduce both historical matrices, use workers
+from df16452 and the Bash arrays from
+[the saved list checks](#checking-the-saved-list-regressions).
+The second report includes the 48 generated cases and the one
+reduction. Keep both matrices separate from the six cases per ranked
+family. Use a new output file for later revisions.
+
+```bash
+python list_minima.py --multiple --seed 1451901 --cases 48 --out /tmp/high.json --worker /tmp/go187
+python report_matrix.py reports/{list-minima-before,ruby-list-minima-before,list-minima-multiple}.json --out /tmp/list111.json "${args[@]}"
+python report_matrix.py reports/list-multiple-high-before.json --out /tmp/list49.json "${args[@]}"
+python -m unittest test_list_minima test_counted_replay
+```
+
+The generator shrinks by discrepancy category. The older worker hit
+the 300-second limit after 1,596 attempts. The generated programs are
+reproducible, but timing can change the reduction. Recheck the retained
+input to compare the same callbacks across builds.

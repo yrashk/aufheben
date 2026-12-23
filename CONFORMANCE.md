@@ -2803,3 +2803,32 @@ cases and one reduction from the six historical reports in its
 464 changed predicates. The 1,002 ranked inputs were rerun for all ten
 updated workers, with no change to their scores. General collection
 shrinking, arbitrary predicates and the unsupported paths remain open.
+
+## List shrinking and counted mutations at df16452
+
+The [ranked matrix](properties/reports/matrix.json) has **22,004 matches**
+and 8,056 errors or unavailable results across 30,060 trials. No completed
+response differed. All 30 paths passed six cases in each of 89 common
+families, up from 75. Each of the five updated workers passed 637 frozen
+runs, 22,058 callbacks and 198 replays, skipping 102 runs.
+
+| Worker | Toolchain | Complete families out of 167 | Newly matched inputs |
+| --- | --- | ---: | ---: |
+| Lean | 4.37.1 | 114 | 84 |
+| Odin | dev-2026-08-nightly 902106f | 108 | 66 |
+| Swift, nassersala | 6.4.2 | 107 | 84 |
+| Swift, Semantical | 6.4.2 | 107 | 84 |
+| Zig | 0.14.1 | 107 | 108 |
+
+All 30 workers matched the [111 list histories](properties/reports/list-minima-matrix.json).
+Each of the four newly supported paths also matched 528 generated sum
+programs. Across these 639 cases each passed 465 independent replays
+and 465 changed thresholds. Both Swift frontends use one Swift engine.
+Zig gained 18 counted families including sized draws. See
+[the reproduction commands](properties/README.md#counted-mutations-and-list-pass-order).
+
+A new [49-input campaign](properties/reports/list-multiple-high-matrix.json)
+exposed the same three differences on every worker at this revision.
+Two came from 48 fresh programs and one is a reduction. All 30 workers
+matched the other 46 histories. The ranked sample misses this scheduling
+problem. None of these finite samples establish general conformance.

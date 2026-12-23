@@ -21,6 +21,22 @@ class ListMinima(unittest.TestCase):
         self.assertEqual(sum(f["occurrences"] for f in batch["findings"]), batch["failures"])
         return batch, cases
 
+    def test_pass_order_after_deletion(self):
+        batch, _ = self.regenerate("list-multiple-high-before.json")
+        finding, = batch["findings"]
+        case = finding["reduced"]
+        run = oracle.record(case["program"], case["seed"], case["budget"])
+        trace = run["trace"]
+        self.assertTrue(trace[130]["accepted"])
+        self.assertEqual([e["draws"][0] for e in trace[131:137]],
+                         [[3, 0, 3], [3, 1, 3], [3, 3, 0], [3, 3, 1], [3, 3, 2], [1, 1, 1]])
+        # Move the duplicate-group probe ahead of the productive scalar pass.
+        # The result, tape and total number of calls all remain unchanged.
+        reordered = trace.copy()
+        reordered.insert(131, reordered.pop(136))
+        diff = compare(ref.encode(run), ref.encode(dict(run, trace=reordered)))
+        self.assertEqual(diff, finding["difference"])
+
     def test_missing_confirmation_before_replay(self):
         batch, cases = self.regenerate("ruby-list-minima-before.json")
         finding, = batch["findings"]

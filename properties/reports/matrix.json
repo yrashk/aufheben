@@ -19872,12 +19872,12 @@
   "haskell": "54151fcbdccd7cedbc7c675d20b250483c53feb1",
   "java": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
   "julia": "73bc11834aa81163e2e258626437457e9d77d311",
-  "lean": "f6c28246b51ecef31baabfd8a5f3650f720f7893",
-  "nassersala": "581fa804456276eb42469bc570a28dbc81a13fab",
+  "lean": "df1645291d629a035df4bc994ec5333aae1886c4",
+  "nassersala": "df1645291d629a035df4bc994ec5333aae1886c4",
   "nim": "f6c28246b51ecef31baabfd8a5f3650f720f7893",
   "ocaml": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
   "ocaml-adapted": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
-  "odin": "c673f74fc0ea322ebca33036d2a28c3b7dc91bc1",
+  "odin": "df1645291d629a035df4bc994ec5333aae1886c4",
   "python": "2b32ccfd6b821aade9f12e5e32ba1eb666d3f643",
   "python-frontend": "2b32ccfd6b821aade9f12e5e32ba1eb666d3f643",
   "racket": "25a844fc90c3bedda287d4a72f03c899987ae771",
@@ -19886,9 +19886,9 @@
   "rust": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
   "rust-adapted": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
   "sbcl": "54151fcbdccd7cedbc7c675d20b250483c53feb1",
-  "semantical": "581fa804456276eb42469bc570a28dbc81a13fab",
+  "semantical": "df1645291d629a035df4bc994ec5333aae1886c4",
   "typescript": "9b6c4bd68cc1dd960095ec179d4bd6e61cc57000",
-  "zig": "25a844fc90c3bedda287d4a72f03c899987ae771"
+  "zig": "df1645291d629a035df4bc994ec5333aae1886c4"
  },
  "seed": 8019339572,
  "workers": {
@@ -33920,30 +33920,18 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -34304,102 +34292,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -35029,30 +34973,18 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -35429,102 +35361,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -39625,102 +39513,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -47874,30 +47718,18 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -48274,102 +48106,58 @@
    },
    "sum": {
     "differences": 0,
-    "error": {
-     "index": 42,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-byte-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 492,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-continuation": {
     "differences": 0,
-    "error": {
-     "index": 606,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-min-two": {
     "differences": 0,
-    "error": {
-     "index": 600,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-nonempty": {
     "differences": 0,
-    "error": {
-     "index": 594,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-pairs": {
     "differences": 0,
-    "error": {
-     "index": 408,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-four": {
     "differences": 0,
-    "error": {
-     "index": 588,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-required-triples": {
     "differences": 0,
-    "error": {
-     "index": 420,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-span": {
     "differences": 0,
-    "error": {
-     "index": 576,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-triplets": {
     "differences": 0,
-    "error": {
-     "index": 300,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sum-wide-pairs": {
     "differences": 0,
-    "error": {
-     "index": 414,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "text": {
     "differences": 0,
@@ -49850,156 +49638,88 @@
    },
    "counted-continuation": {
     "differences": 0,
-    "error": {
-     "index": 924,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
-    "error": {
-     "index": 846,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-exact-length": {
     "differences": 0,
-    "error": {
-     "index": 930,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
-    "error": {
-     "index": 804,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-five": {
     "differences": 0,
-    "error": {
-     "index": 828,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-four": {
     "differences": 0,
-    "error": {
-     "index": 822,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-nine": {
     "differences": 0,
-    "error": {
-     "index": 852,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
-    "error": {
-     "index": 840,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-six": {
     "differences": 0,
-    "error": {
-     "index": 834,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-ten": {
     "differences": 0,
-    "error": {
-     "index": 858,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three": {
     "differences": 0,
-    "error": {
-     "index": 810,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three-wide": {
     "differences": 0,
-    "error": {
-     "index": 816,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-two": {
     "differences": 0,
-    "error": {
-     "index": 798,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-zero": {
     "differences": 0,
-    "error": {
-     "index": 786,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "crossing-window": {
     "differences": 0,
@@ -50447,12 +50167,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
