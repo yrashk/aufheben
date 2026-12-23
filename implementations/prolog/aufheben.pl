@@ -1,5 +1,6 @@
 :- module(aufheben, [check/5, run/6, draw/4]).
 :- use_module(sampler).
+:- use_module(products).
 :- use_module(library(lists)).
 :- meta_predicate check(+, +, +, 1, -).
 :- meta_predicate run(+, +, +, 2, -, -).
@@ -11,6 +12,9 @@ check(G,Seed,Budget,Property,Outcome) :-
 
 property(P,X,V) :- ( call(P,X) -> V=pass ; V=fail ).
 
+run(tuple(Parts),Seed,Budget,Judge,Trace,Result) :- !,
+    integer(Budget), Budget > 0, seed(Seed,R0),
+    tuple_run(tuple(Parts),R0,Budget,Judge,Trace,Result).
 run(G,Seed,Budget,Judge,Trace,Result) :-
     integer(Budget), Budget > 0, seed(Seed,R0),
     ( Budget > 1 -> Start=simple ; Start=random ),
@@ -23,7 +27,7 @@ loop(Start,G,Judge,R0,Budget,Valid,Invalid,[trial(X,V,Nodes)|Rest],Result) :-
     ( V=fail -> Rest=[], Result=counterexample(X)
     ; V=pass ->
         N is Valid+1,
-        ( N >= Budget -> Rest=[], Result=passed(N)
+        ( ( N >= Budget ; Nodes=[] ) -> Rest=[], Result=passed(N)
         ; loop(random,G,Judge,R,Budget,N,Invalid,Rest,Result) )
     ; V=reject(Suppress) ->
         M is Invalid+1,
@@ -32,8 +36,10 @@ loop(Start,G,Judge,R0,Budget,Valid,Invalid,[trial(X,V,Nodes)|Rest],Result) :-
         ; loop(random,G,Judge,R,Budget,Valid,M,Rest,Result) )
     ).
 
+draw(tuple(Parts),X,Nodes,Child) :- !, tuple_draw(tuple(Parts),X,Nodes,Child).
 draw(G,X,Nodes,Child) :- generate(G,X,Nodes,Child,_).
 
+generate(constant(X),X,[],R,R).
 generate(integer(L,H),X,[integer(L,H,X)],R0,R) :- choose(integer(L,H),X,R0,R).
 generate(boolean(P),X,[boolean(P,X)],R0,R) :- choose(boolean(P),X,R0,R).
 generate(affine(G,A,B),X,Nodes,R0,R) :- generate(G,Y,Nodes,R0,R), X is A*Y+B.

@@ -32,6 +32,9 @@ generator("boolean",_,boolean(0.5)).
 generator("weighted",P,boolean(Q)) :- Q=P.p.
 generator("affine",P,affine(integer(L,H),A,B)) :- L=P.lo, H=P.hi, A=P.scale, B=P.offset.
 generator("sample",P,sample(Xs)) :- Xs=P.values.
+generator("constant",P,constant(V)) :- V=P.value.
+generator("tuple",P,tuple(Parts)) :- maplist(component,P.parts,Parts).
+component(P,G) :- generator(P.kind,P,G).
 
 judge(P,X,V) :-
     ( (get_dict(even_only,P,true), X mod 2 =\= 0 ; get_dict(multiple_of,P,D), X mod D =\= 0) ->

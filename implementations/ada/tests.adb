@@ -43,6 +43,20 @@ begin
       pragma Assert (Draw_Boolean (Other, Above));
       pragma Assert (Draw_Integer (TC, -100, 100) = Draw_Integer (Other, -100, 100));
    end;
+   --  Adding a subnormal probability consumes a word even though its
+   --  threshold is zero. Seed 3 makes that extra step observable.
+   R := Start (3, 1);
+   TC := Next_Case (R);
+   declare
+      Tiny : constant Long_Float := Long_Float'Adjacent (0.0, 1.0);
+      Plain : Test_Case := TC;
+   begin
+      pragma Assert (not Draw_Boolean (Plain));
+      pragma Assert (not Draw_Boolean (TC, Tiny));
+      pragma Assert (Draw_Boolean (TC, 1.0));
+      pragma Assert (not Draw_Boolean (TC, 0.0));
+      pragma Assert (Draw_Boolean (TC) and Draw_Boolean (Plain));
+   end;
    R := Start (0, 1);
    TC := Next_Case (R);
    pragma Assert (Draw_Integer (TC, 1, 1) = 1);

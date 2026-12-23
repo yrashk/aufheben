@@ -18,3 +18,13 @@ arithmetic exception when it converted the span to binary64. The
 which yields 659. The sampler now caps only the argument of the
 distribution function at the largest finite binary64 and keeps the
 integer bounds exact. The same fix covers the Logtalk client.
+
+## Product generation
+
+[products.pl](products.pl) compiles a generator tree to typed choices,
+groups compatible spans in traversal order and projects the resulting
+values back to nested lists. The copy scheduler follows the local
+[Python runner](../python/hegel/engine.py). It draws proposals lazily
+so a successful copy advances the parent stream before the next proposal.
+Integer and Boolean constraints, including forced endpoints, are applied
+at each destination. The public runner and the protocol share this path.

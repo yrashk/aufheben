@@ -9,7 +9,10 @@ build/aufheben.o: aufheben.f90
 	mkdir -p build
 	$(FC) $(flags) -c $< -o $@
 
-build/%: %.f90 build/aufheben.o
+build/products.o: products.f90 build/aufheben.o
+	$(FC) $(flags) -c $< -o $@
+
+build/%: %.f90 build/products.o build/aufheben.o
 	$(FC) $(flags) $^ -o $@
 
 test: build/tests build/example build/worker

@@ -9,7 +9,23 @@ nonnegative(X) :- X >= 0.
 reflexive(X-X).
 boolean_value(B) :- memberchk(B,[false,true]).
 
+endpoints([false,[true,_],_]).
+always_pass(_,pass).
+
 tests :-
+    Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
+    check(Nested,42,24,endpoints,passed(24)),
+    run(Nested,42,14,always_pass,Trace,passed(14)),
+    nth1(2,Trace,trial([false,[true,false],true],pass,
+        [boolean(0.0,false),boolean(1.0,true),boolean(0.5,false),boolean(0.25,true)])),
+    nth1(13,Trace,trial([false,[true,true],false],pass,_)),
+    answer(_{seed:42,budget:1,program:_{kind:"tuple",parts:[
+        _{kind:"weighted",p:0.0},_{kind:"tuple",parts:[_{kind:"weighted",p:1.0},_{kind:"boolean"}]},
+        _{kind:"weighted",p:0.25}]}},Tuple),
+    [Event]=Tuple.trace, Event.draws=[[false,[true,false],true]],
+    [Zero,One,Fair,Biased]=Event.choice_nodes,
+    Zero.was_forced=true, One.was_forced=true, Fair.was_forced=false, Biased.was_forced=false,
+    check(tuple([]),42,32,=([]),passed(1)),
     Huge is 1<<1024,
     check(integer(0,Huge),3569362060064302749,1,=(52233097932781),passed(1)),
     check(integer(0,Huge),3569362060064302750,1,=(659),passed(1)),
@@ -41,7 +57,7 @@ verify :-
 corpus(Path,N) :-
     setup_call_cleanup(open(Path,read,F,[encoding(utf8)]),json_read_dict(F,Data,[]),close(F)),
     member(Case,Data.runs), P=Case.program,
-    ( memberchk(P.kind,["boolean","weighted","integer","affine","sample"]),
+    ( once(protocol:generator(P.kind,P,_)),
       \+ get_dict(fail_at,P,_) ->
         ( get_dict(budget,Case,B) -> true ; B=Data.settings.test_cases ),
         protocol:decode(_{program:P,seed:Case.seed,budget:B},Request),

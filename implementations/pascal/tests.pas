@@ -48,6 +48,19 @@ begin
   Move(Bits,P,SizeOf(P));
   Assert(Other.DrawBoolean(P));
   Assert(TC.DrawInteger(-100,100) = Other.DrawInteger(-100,100));
+  { The smallest positive probability still consumes a word. Seed 3
+    distinguishes the first two random Boolean draws. }
+  R.Init(3,1);
+  TC := R.NextCase;
+  Other := TC;
+  Bits := 1;
+  Move(Bits,P,SizeOf(P));
+  Assert(not Other.DrawBoolean);
+  Assert(not TC.DrawBoolean(P));
+  Assert(TC.DrawBoolean(1.0));
+  Assert(not TC.DrawBoolean(0.0));
+  Assert(TC.DrawBoolean and Other.DrawBoolean);
+
   R.Init(0,1);
   TC := R.NextCase;
   Assert(TC.DrawInteger(1,1) = 1);

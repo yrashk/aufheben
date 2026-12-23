@@ -64,6 +64,48 @@ package body Wire is
       return Fallback;
    end Field;
 
+   --  A tuple's parts are objects. Match complete subtrees before
+   --  descending so commas and braces inside children stay local.
+   procedure For_Each_Part
+     (Parts : String; Visit : not null access procedure (Part : String)) is
+      I : Positive := Parts'First;
+      First : Positive;
+      Depth : Natural := 0;
+      Quoted : Boolean := False;
+      procedure Space is
+      begin
+         while I <= Parts'Last and then Parts (I) <= ' ' loop I := I+1; end loop;
+      end Space;
+   begin
+      if Parts (I) /= '[' then raise Constraint_Error; end if;
+      I := I+1;
+      Space;
+      if Parts (I) = ']' then return; end if;
+      loop
+         if Parts (I) /= '{' then raise Constraint_Error; end if;
+         First := I;
+         loop
+            if Parts (I) = '"' then
+               Quoted := not Quoted;
+            elsif Quoted then
+               if Parts (I) = '\' then I := I+1; end if;
+            elsif Parts (I) = '{' then
+               Depth := Depth+1;
+            elsif Parts (I) = '}' then
+               Depth := Depth-1;
+            end if;
+            I := I+1;
+            exit when Depth = 0;
+         end loop;
+         Visit (Parts (First .. I-1));
+         Space;
+         exit when Parts (I) = ']';
+         if Parts (I) /= ',' then raise Constraint_Error; end if;
+         I := I+1;
+         Space;
+      end loop;
+   end For_Each_Part;
+
    function Parse (Value : String) return Number is
       I : Positive := Value'First;
       J : Positive := Value'Last;

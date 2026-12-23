@@ -23,3 +23,8 @@ Weighted Boolean choices compare the entire unsigned word to the
 truncated product of the binary64 probability and 2⁶⁴. The native tests
 check a transition between two adjacent probabilities and verify that
 drawing at both forced endpoints leaves the next draw unchanged.
+
+The worker traverses Boolean products left to right in one case. It
+rebuilds tuple nesting in the draw and flattens choice nodes without
+omitting forced values. Larger tuple budgets return an unsupported
+response until structural mutations are implemented.

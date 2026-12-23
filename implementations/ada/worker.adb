@@ -6,12 +6,46 @@ with Wire; use Wire;
 
 procedure Worker is
    Unsupported : exception;
+   --  The draw preserves tuple nesting while its choices form one
+   --  left-to-right tape in the same case, including the forced slots.
+   procedure Draw_Flags
+     (TC : in out Test_Case; Program : String;
+      Draws, Nodes : in out Unbounded_String; Depth : Natural := 0) is
+      Kind : constant String := Unquote (Wire.Field (Program, "kind"));
+      First : Boolean := True;
+      procedure Part (Child : String) is
+      begin
+         if not First then Append (Draws, ","); end if;
+         First := False;
+         Draw_Flags (TC, Child, Draws, Nodes, Depth+1);
+      end Part;
+   begin
+      if Depth > 32 then raise Unsupported; end if;
+      if Kind = "tuple" then
+         Append (Draws, "[");
+         For_Each_Part (Wire.Field (Program, "parts"), Part'Access);
+         Append (Draws, "]");
+      elsif Kind = "boolean" or Kind = "weighted" then
+         declare
+            Text : constant String :=
+              (if Kind = "weighted" then Wire.Field (Program, "p") else "0.5");
+            P : constant Long_Float := Long_Float'Value (Text);
+            Forced : constant Boolean := P = 0.0 or P = 1.0;
+            B : constant Boolean := Draw_Boolean (TC, P);
+         begin
+            Append (Draws, Image (B));
+            if Length (Nodes) > 0 then Append (Nodes, ","); end if;
+            Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":" & Text & "},"
+                    & """was_forced"":" & Image (Forced) & ",""value"":" & Image (B) & "}");
+         end;
+      else
+         raise Unsupported;
+      end if;
+   end Draw_Flags;
+
    function Run (Line : String) return String is
       P : constant String := Wire.Field (Line, "program");
       Kind : constant String := Unquote (Wire.Field (P, "kind"));
-      P_Text : constant String := (if Kind = "weighted" then Wire.Field (P, "p") else "0.5");
-      Probability : constant Long_Float := Long_Float'Value (P_Text);
-      Forced : constant Boolean := Probability = 0.0 or Probability = 1.0;
       Seed : constant Seed_Type := Seed_Type (Parse (Wire.Field (Line, "seed")));
       Budget : constant Positive := Positive'Value (Wire.Field (Line, "budget", "10"));
       Lo : constant Number := Parse (Wire.Field (P, "lo", "0"));
@@ -41,7 +75,9 @@ procedure Worker is
       end Dependent;
    begin
       if Wire.Field (Line, "op") = """replay""" or Wire.Field (P, "fail_at") /= "" or
-        (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and Kind /= "dependent")
+        (Kind = "tuple" and Budget > 10) or
+        (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
+         Kind /= "tuple" and Kind /= "dependent")
       then
          raise Unsupported;
       end if;
@@ -55,14 +91,8 @@ procedure Worker is
             Nodes, Draws : Unbounded_String;
             Rejected : Boolean := False;
          begin
-            if Kind = "boolean" or Kind = "weighted" then
-               declare
-                  B : constant Boolean := Draw_Boolean (TC, Probability);
-               begin
-                  Append (Draws, Image (B));
-                  Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":" & P_Text & "},"
-                          & """was_forced"":" & Image (Forced) & ",""value"":" & Image (B) & "}");
-               end;
+            if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
+               Draw_Flags (TC, P, Draws, Nodes);
             else
                declare
                   X : constant Number := Draw_Integer (TC, Lo, Hi);
@@ -77,6 +107,7 @@ procedure Worker is
             Append (Trace, "{""draws"":[" & To_String (Draws) & "],""choice_nodes"":["
               & To_String (Nodes) & "],""phase"":""generate"",""verdict"":"""
               & (if Rejected then "reject" else "pass") & """}");
+            exit when Length (Nodes) = 0;
             if Rejected then
                Invalid := Invalid + 1;
                if Invalid >= 50 and Valid < 10 and not Suppress_Filter then

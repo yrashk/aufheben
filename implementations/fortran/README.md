@@ -61,4 +61,25 @@ endpoints between −2⁶⁶ and 2⁶⁶ inclusive. It supports Boolean probabil
 integer divisibility filters, health checks and rejection exhaustion.
 The protocol adapter handles generated scalar requests up to 8,192
 characters and budgets through 1,000. Failure shrinking, replay tapes,
-compound generators and standalone corpus verification remain open.
+other compound generators and standalone corpus verification remain open.
+
+## Nested Boolean draws
+
+Send one line to `build/worker` to draw a forced true followed by a
+nested pair of a fair flag and a flag with probability one quarter.
+
+```json
+{"seed":42,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":0.25}]}]}}
+```
+
+The first flag gets its own forced choice node. It consumes no random
+word, so the pair matches the same two draws without the prefix.
+The worker supports nonempty tuples of up to 64 Boolean leaves, at
+most 32 levels deep, with budgets 1 through 10. Larger tuple budgets
+can trigger copy proposals and are currently unsupported.
+
+From `properties/`, repeat the 192 matched histories with Bash.
+
+```bash
+python report_matrix.py reports/boolean-stream-{plain,forced,fair,weighted}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
+```
