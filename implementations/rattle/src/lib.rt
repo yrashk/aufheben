@@ -838,3 +838,18 @@ pub fn open_lower_bits(bits: u64, sign: u64) -> u64
     else if bits == sign { 1 }
     else { bits - 1 }
 }
+
+// The accumulator fits in 72 bits even with a full-width divisor.
+#[total]
+pub fn magnitude_mod(bytes: &[u8], d: u64) -> Option<u64>
+    ensures { d ≡ 0 → result ≡ None }
+    ensures { 0 < d → result ≡ Some (specs.residue d bytes.now) }
+    ensures { (r : ℕ) → result ≡ Some r → r < d }
+{
+    if d == 0 { return None; }
+    let mut rem = 0u64;
+    for &byte in bytes {
+        rem = ((rem as u128 * 256 + byte as u128) % d as u128) as u64;
+    }
+    Some(rem)
+}

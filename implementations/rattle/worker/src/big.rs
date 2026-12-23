@@ -136,14 +136,8 @@ impl Big {
         i64::try_from(self.minus(origin).small()?).ok()
     }
     pub fn multiple(&self, d: u64) -> Option<bool> {
-        if d == 0 {
-            return None;
-        }
-        let mut r = 0u128;
-        for &x in self.bytes.iter().rev() {
-            r = (r * 256 + u128::from(x)) % u128::from(d)
-        }
-        Some(r == 0)
+        let digits: Vec<u8> = self.bytes.iter().rev().copied().collect();
+        Some(aufheben::magnitude_mod(&digits, d)? == 0)
     }
     fn complement(a: &mut [u8]) {
         let mut c = 1;
@@ -359,4 +353,18 @@ fn signed_boundaries_and_decimal_round_trip() {
             }
         }
     }
+}
+
+#[test]
+fn long_divisibility() {
+    let edge = Big::power(4096);
+    let ones = edge.minus(&Big::from(1));
+    for x in [ones.negative(), ones] {
+        assert_eq!(x.multiple(0), None);
+        assert_eq!(x.multiple(u64::MAX), Some(true));
+        assert_eq!(x.multiple(2), Some(false));
+    }
+    assert_eq!(edge.multiple(u64::MAX), Some(false));
+    assert_eq!(Big::default().multiple(1), Some(true));
+    assert_eq!(aufheben::magnitude_mod(&[1, 2], 257), Some(1));
 }

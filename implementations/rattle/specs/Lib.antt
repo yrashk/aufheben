@@ -1,0 +1,9 @@
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌
+from std.List use List, foldl
+
+-- A big-endian base-256 numeral evaluated in the residue ring.
+abbrev pub append_mod : ℕ → ℕ → ℕ → ℕ
+append_mod d r x = (256 * r + x) % d
+
+abbrev pub residue : ℕ → List ℕ → ℕ
+residue d = foldl (append_mod d) 0

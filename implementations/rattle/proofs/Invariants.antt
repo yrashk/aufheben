@@ -3,6 +3,11 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from RattleGenerated.Prelude use max, ◌≤◌, ◌-◌
 from Rattle.aufheben.crate.given use threshold_minimum-given
+from Rattle.aufheben.crate.given use magnitude_mod-given
+from Rattle.aufheben.specs use append_mod, residue
+from Prim.Native.Nat use ◌<◌
+from std.List use foldl
+from std.Path use ◌≡◌
 
 -- The first failing value remains inside the shrinking search bracket.
 abbrev pub threshold_minimum {𝓁} : threshold_minimum-given {𝓁, _}
@@ -11,4 +16,11 @@ threshold_minimum = record {
     (now.lo ≤ now.left) × (now.left ≤ max now.lo now.threshold) ×
     (max now.lo now.threshold ≤ now.right) × (now.right ≤ now.hi);
   loop-left-measure = λ now. now.right - now.left;
+}
+
+abbrev pub magnitude_mod {𝓁} : magnitude_mod-given {𝓁, _}
+magnitude_mod = record {
+  loop-byte = λ now.
+    (now.rem < now.d) ×
+    (foldl (append_mod now.d) now.rem now.byte-iterator ≡ residue now.d now.bytes.now);
 }

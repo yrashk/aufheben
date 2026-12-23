@@ -628,3 +628,24 @@ projection. Bisection is a local reduction strategy with no claim to
 the oracle probe order. Run `./test.sh` for the compatibility check
 (20 tests and 174 frozen runs at introduction). The native Rattle
 workflow runs `./ci.sh` and checks both manual examples in `src/tests.rs`.
+
+## Multi-byte divisibility
+
+The worker sends magnitude bytes in most-significant-first order to
+`magnitude_mod`. The [specification](specs/Lib.antt) evaluates the numeral
+in base 256 with natural-number residues. The [loop invariant](proofs/Invariants.antt)
+relates the current remainder and unread suffix to the complete input.
+AnTT checked termination, no panic, rejection of divisor zero, equality
+to this fold and the strict remainder bound for any slice length and
+any nonzero u64 divisor. Changing 256 to 255 failed the loop preservation
+goal. This proof assumes the caller supplies the right bytes. Reversal
+and allocation, canonical sign handling, and the equivalence of the fold
+to first constructing a natural and dividing once are outside it.
+
+On x86-64 Linux the pinned native Bazel targets passed both manual tasks.
+Changing `<= -1` to `< -1` and comparing the capped offset with `x + 1`
+failed exactly `negative_draws` and `legal_positions` in the temporary
+copy. The worker tests include 4096-bit divisibility. The verifier
+matched 739 fixtures and replayed 198 failures with no skips. At seed
+609123481, `check_campaign.py --count 16` matched 2,720 histories and
+942 failure replays against the pinned oracle across 170 families.
