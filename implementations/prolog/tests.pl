@@ -63,6 +63,8 @@ list_replay_tests :-
     replay_list(integer(-5,5), sizes(2,3), Marked, [-3,5]),
     marked_blob([-3,5], "AAUAAAABAQAKAQAAAP0BAQAKAQAAAAUBAA=="),
     \+ replay_list(integer(-5,4), sizes(2,3), Marked, _),
+    Distant is 91020243411355680035258945, Far is Distant+(Distant<<32400)+(1<<32680),
+    integer_blob(Far,"AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"),
     integer_list_blob([7,9,128],Saved),
     Saved="AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY=",
     replay_list(integer(0,9),2,Saved,[7,9]),

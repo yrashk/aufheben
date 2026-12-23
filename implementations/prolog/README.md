@@ -211,7 +211,7 @@ compare_recordings :-
 The first recording uses a fixed code table. The second carries a table
 built for its own contents. Describing that table costs more space, even
 though both integers have almost entirely zero bytes. The [shared Prolog
-writer](../prolog/short_deflate.pl) handles bodies through 1,024 bytes.
+writer](../prolog/short_deflate.pl) handles bodies through 4,096 bytes.
 Larger integers use plain records.
 
 ## Reproduce

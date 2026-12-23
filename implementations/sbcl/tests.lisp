@@ -467,6 +467,12 @@
        (encoded "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"))
   (assert (equal (encode-tape (list x)) encoded))
   (assert (equal (decode-tape encoded) (list x))))
+;; A 4,096-byte body repeats ASCII A..K after 4,050 bytes.
+(let* ((prefix 91020243411355680035258945)
+       (x (+ prefix (ash prefix 32400) (ash 1 32680)))
+       (encoded "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"))
+  (assert (equal (encode-tape (list x)) encoded))
+  (assert (equal (decode-tape encoded) (list x))))
 
 (dolist (siblings '(nil t))
   (let ((cutoff 15))

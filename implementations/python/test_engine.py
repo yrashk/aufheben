@@ -29,6 +29,10 @@ class Conformance(unittest.TestCase):
         tape = "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"
         self.assertEqual(blob([value]), tape)
         self.assertEqual(list(choices(tape)), [value])
+        value = marker | (marker << 32400) | (1 << 32680)
+        tape = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+        self.assertEqual(blob([value]), tape)
+        self.assertEqual(list(choices(tape)), [value])
 
 
     def test_boolean_copy_group_ignores_probability(self):

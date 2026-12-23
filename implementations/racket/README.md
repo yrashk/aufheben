@@ -210,7 +210,7 @@ execution remain open. The repository test script
 includes both frozen clone corpora.
 
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
-through 1,024 bytes. The header uses codes of at most seven bits.
+through 4,096 bytes. The header uses codes of at most seven bits.
 Longer tapes use a library fallback. See [LICENSE.miniz](LICENSE.miniz).
 
 ### Repeated choices in required lists

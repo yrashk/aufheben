@@ -16,6 +16,13 @@
   (unless (and (equal? (failure-blob (list x)) encoded)
                (equal? (blob-choices encoded) (list x)))
     (error 'wide-replay "unexpected long-distance match")))
+;; A 4,096-byte body repeats ASCII A..K after 4,050 bytes.
+(let* ([prefix 91020243411355680035258945]
+       [x (+ prefix (arithmetic-shift prefix 32400) (expt 2 32680))]
+       [encoded "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"])
+  (unless (and (equal? (failure-blob (list x)) encoded)
+               (equal? (blob-choices encoded) (list x)))
+    (error 'wide-replay "unexpected long-distance match")))
 (define (property name gen proc)
   (check-property gen proc)
   (printf "~a passed\n" name))
