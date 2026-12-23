@@ -36,3 +36,22 @@ fn test_address_networks() ! {
 		assert false
 	}
 }
+
+fn test_address_replay_consumes_only_the_required_choices() ! {
+	for g in [AddressGenerator{}, AddressGenerator{ kind: .ipv6, mixed: true },
+		AddressGenerator{ kind: .uuid, version: 4, allow_nil: true }] {
+		for t in g.generate(Settings{ seed: 267, budget: 64 })! {
+			blob := t.blob()!
+			r := g.replay(blob)!
+			assert r.value == t.value && r.choices == t.choices
+			short := AddressTrial{ choices: t.choices[..t.choices.len - 1] }
+			if _ := g.replay(short.blob()!) {
+				assert false
+			}
+			mut longer := t.choices.clone()
+			longer << AddressChoice{ flag: true }
+			extra := AddressTrial{ choices: longer }
+			assert g.replay(extra.blob()!)!.blob()! == blob
+		}
+	}
+}

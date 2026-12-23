@@ -33,50 +33,62 @@ pub:
 }
 
 struct AddressCase {
+	replay bool
 mut:
+	reader  TapeReader
 	child   Stream
 	minimal bool
 	choices []AddressChoice
 }
 
-fn (mut c AddressCase) integer(lo big.Integer, hi big.Integer) big.Integer {
+fn (mut c AddressCase) integer(lo big.Integer, hi big.Integer) !big.Integer {
 	g := WideIntegers{ low: lo, high: hi }
-	v := if c.minimal { lo } else { g.draw(mut c.child) }
+	v := if c.replay {
+		if c.reader.left == 0 { return error('missing address integer') }
+		start := c.reader.pos
+		c.reader.pos = record_end(c.reader.data, start, 0)!
+		c.reader.left--
+		g.read_integer(c.reader.data[start..c.reader.pos])!
+	} else if c.minimal {
+		lo
+	} else {
+		g.draw(mut c.child)
+	}
 	c.choices << AddressChoice{ bounds: g, value: v }
 	return v
 }
 
-fn (mut c AddressCase) number(lo u64, hi u64) u64 {
-	return c.integer(big.integer_from_u64(lo), big.integer_from_u64(hi)).str().u64()
+fn (mut c AddressCase) number(lo u64, hi u64) !u64 {
+	return c.integer(big.integer_from_u64(lo), big.integer_from_u64(hi))!.str().u64()
 }
 
-fn (mut c AddressCase) ipv4(g AddressGenerator) string {
+fn (mut c AddressCase) ipv4(g AddressGenerator) !string {
 	mut x := u64(0)
 	if g.prefix >= 0 {
-		x = c.number(g.base, u64(g.base) + (u64(1) << u32(32 - g.prefix)) - 1)
-	} else if c.number(0, 1) == 0 {
-		for _ in 0 .. 4 { x = x * 256 + c.number(0, 255) }
+		x = c.number(g.base, u64(g.base) + (u64(1) << u32(32 - g.prefix)) - 1)!
+	} else if c.number(0, 1)! == 0 {
+		for _ in 0 .. 4 { x = x * 256 + c.number(0, 255)! }
 	} else {
-		n := networks4[c.number(0, u64(networks4.len - 1))]
-		x = n.base + c.number(0, (u64(1) << n.bits) - 1)
+		n := networks4[c.number(0, u64(networks4.len - 1))!]
+		x = n.base + c.number(0, (u64(1) << n.bits) - 1)!
 	}
 	return [x >> 24, (x >> 16) & 255, (x >> 8) & 255, x & 255].map(it.str()).join('.')
 }
 
 fn (mut c AddressCase) ipv6(g AddressGenerator) !string {
-	if g.mixed && c.number(0, 1) == 0 { return c.ipv4(AddressGenerator{}) }
-	if c.number(0, 1) == 0 { return c.words(0, false) }
-	n := networks6[c.number(0, u64(networks6.len - 1))]
+	if g.mixed && c.number(0, 1)! == 0 { return c.ipv4(AddressGenerator{})! }
+	if c.number(0, 1)! == 0 { return c.words(0, false)! }
+	n := networks6[c.number(0, u64(networks6.len - 1))!]
 	base := big.integer_from_radix(n.base, 16)!
-	offset := c.integer(big.zero_int, big.one_int.left_shift(n.bits) - big.one_int)
+	offset := c.integer(big.zero_int, big.one_int.left_shift(n.bits) - big.one_int)!
 	h := (base + offset).hex()
 	return '0'.repeat(32 - h.len) + h
 }
 
 // Keep the unmasked words in the trace even when formatting a versioned UUID.
-fn (mut c AddressCase) words(version int, uuid bool) string {
-	mut high := c.number(0, max_u64)
-	mut low := c.number(0, max_u64)
+fn (mut c AddressCase) words(version int, uuid bool) !string {
+	mut high := c.number(0, max_u64)!
+	mut low := c.number(0, max_u64)!
 	if version != 0 {
 		high = (high & ~u64(0xf000)) | (u64(version) << 12)
 		low = (low & ((u64(1) << 62) - 1)) | (u64(1) << 63)
@@ -86,37 +98,72 @@ fn (mut c AddressCase) words(version int, uuid bool) string {
 	return '${high:016x}${low:016x}'
 }
 
-fn (mut c AddressCase) uuid(g AddressGenerator) string {
+fn (mut c AddressCase) uuid(g AddressGenerator) !string {
 	if g.allow_nil {
-		nil_draw := !c.minimal && c.child.coin(0.1)
+		nil_draw := if c.replay {
+			n := c.reader.next()!
+			if !n.flag { return error('expected nil decision') }
+			n.value != 0
+		} else {
+			!c.minimal && c.child.coin(0.1)
+		}
 		c.choices << AddressChoice{ flag: true, bit: nil_draw }
 		if nil_draw { return '0'.repeat(32) }
 	}
-	return c.words(g.version, true)
+	return c.words(g.version, true)!
 }
 
-pub fn (g AddressGenerator) generate(s Settings) ![]AddressTrial {
-	if s.budget < 1 || g.version < 0 || g.version > 5 || g.prefix < -1 || g.prefix > 32 {
+fn (g AddressGenerator) validate() ! {
+	if g.version < 0 || g.version > 5 || g.prefix < -1 || g.prefix > 32 {
 		return error('invalid address settings')
 	}
 	if g.prefix >= 0 && u64(g.base) % (u64(1) << u32(32 - g.prefix)) != 0 {
 		return error('unaligned network')
 	}
+}
+
+fn (mut c AddressCase) draw(g AddressGenerator) !AddressTrial {
+	value := match g.kind {
+		.ipv4 { c.ipv4(g)! }
+		.ipv6 { c.ipv6(g)! }
+		.uuid { c.uuid(g)! }
+	}
+	return AddressTrial{ value: value, choices: c.choices }
+}
+
+pub fn (g AddressGenerator) replay(blob string) !AddressTrial {
+	g.validate()!
+	mut c := AddressCase{ replay: true, reader: reader(payload(blob)!)! }
+	result := c.draw(g)!
+	c.reader.finish()!
+	return result
+}
+
+pub fn (t AddressTrial) blob() !string {
+	if t.choices.len > 255 { return error('too many address choices') }
+	mut raw := [u8(t.choices.len), 0, 0, 0]
+	for n in t.choices {
+		if n.flag { raw << [u8(1), u8(n.bit)] } else { n.bounds.write_integer(mut raw, n.value)! }
+	}
+	return encode_envelope(raw)!
+}
+
+pub fn (g AddressGenerator) generate(s Settings) ![]AddressTrial {
+	g.validate()!
+	if s.budget < 1 { return error('invalid budget') }
 	mut parent := root(s.seed)
 	mut trials := []AddressTrial{}
 	for i in 0 .. s.budget {
 		minimal := i == 0 && s.budget > 1
-		mut c := AddressCase{ minimal: minimal, child: if minimal {
-			Stream{}
-		} else {
-			parent.spawn_case()
-		} }
-		value := match g.kind {
-			.ipv4 { c.ipv4(g) }
-			.ipv6 { c.ipv6(g)! }
-			.uuid { c.uuid(g) }
+		mut c := AddressCase{
+			minimal: minimal
+			child:   if minimal {
+				Stream{}
+			} else {
+				parent.spawn_case()
+			}
 		}
-		trials << AddressTrial{ value: value, choices: c.choices }
+		trials << c.draw(g)!
 	}
 	return trials
 }

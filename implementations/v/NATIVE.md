@@ -116,3 +116,9 @@ branch decisions. An attempted leaf past the cap consumes a decision and
 no integer. On replay, forced decisions ignore their recorded values and
 a missing forced final stop is reconstructed. The [native tests](hegel/tree_test.v)
 check the consumed choices, retry probability and depth and leaf limits.
+
+Address replay uses the same generator with a tape reader. The reader
+checks each index and offset against the selected network, including
+offsets wider than 64 bits. A nil UUID consumes only its Boolean decision.
+Replay validates the structure of trailing records and omits them from
+the returned blob.

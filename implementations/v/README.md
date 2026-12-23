@@ -369,7 +369,8 @@ fn main() {
 
 Use `kind: .ipv6, mixed: true` for both IP versions. IPv4 results are
 dotted decimal strings. IPv6 and UUID results are 32 hexadecimal digits.
-These generators currently support generation only.
+Use `trial.blob()!` and `g.replay(blob)!` to repeat the consumed choices.
+Shrinking IP addresses and UUIDs remains open.
 
 ## Floating-point choices
 
