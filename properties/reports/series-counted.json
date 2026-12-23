@@ -1,0 +1,791 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "seed": 1452161,
+  "budget": 32,
+  "shrink": true,
+  "runs": [
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": false,
+        "fail_at": 1
+      },
+      "seed": 1452161,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        2,
+        1,
+        0
+      ],
+      "callbacks": 16,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 35006592,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        2,
+        1,
+        1
+      ],
+      "callbacks": 74,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 1314686446,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        2
+      ],
+      "callbacks": 73,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": true,
+        "fail_at": 3
+      },
+      "seed": 1921272881,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "callbacks": 170,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 5,
+        "sized": false,
+        "fail_at": 2
+      },
+      "seed": 8819241,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        4,
+        5,
+        4,
+        3,
+        4
+      ],
+      "callbacks": 44,
+      "accepted": 2
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 9,
+        "sized": true,
+        "fail_at": 4
+      },
+      "seed": 1453259,
+      "draws": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2UAAi5GIMECoRiwUgAFpQBB",
+      "first": [
+        6,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "callbacks": 380,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 3,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 16381954644,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        0
+      ],
+      "callbacks": 74,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 7,
+        "sized": true,
+        "fail_at": 2
+      },
+      "seed": 34361190528,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        2,
+        3,
+        0
+      ],
+      "callbacks": 361,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": false,
+        "fail_at": 3
+      },
+      "seed": 5281757057936408705,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        3,
+        0,
+        0,
+        3
+      ],
+      "callbacks": 87,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": false,
+        "fail_at": 2
+      },
+      "seed": 1501915,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        5,
+        0,
+        7,
+        1,
+        4,
+        3
+      ],
+      "callbacks": 83,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": false,
+        "fail_at": 4
+      },
+      "seed": 1452274,
+      "draws": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2UAAi5GIMECoRiwUgAFpQBB",
+      "first": [
+        7,
+        6,
+        6,
+        1,
+        6,
+        2,
+        8,
+        5
+      ],
+      "callbacks": 103,
+      "accepted": 3
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": true,
+        "fail_at": 3
+      },
+      "seed": 237370,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        4,
+        2,
+        0,
+        1,
+        2
+      ],
+      "callbacks": 311,
+      "accepted": 2
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 5,
+        "sized": true,
+        "fail_at": 2
+      },
+      "seed": 1452225,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        2,
+        1,
+        1
+      ],
+      "callbacks": 217,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 7,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 427995948353818689,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        4,
+        0,
+        1,
+        0,
+        0
+      ],
+      "callbacks": 186,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 6,
+        "sized": true,
+        "fail_at": 2
+      },
+      "seed": 1452165,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        2,
+        1,
+        1
+      ],
+      "callbacks": 289,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 10,
+        "sized": true,
+        "fail_at": 4
+      },
+      "seed": 84904799,
+      "draws": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2UAAi5GIMECoRiwUgAFpQBB",
+      "first": [
+        4,
+        1,
+        0,
+        2,
+        0
+      ],
+      "callbacks": 335,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": true,
+        "fail_at": 4
+      },
+      "seed": 1452926,
+      "draws": [
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2UAAi5GIMECoRiwUgAFpQBB",
+      "first": [
+        7,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "callbacks": 308,
+      "accepted": 2
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 7,
+        "sized": false,
+        "fail_at": 2
+      },
+      "seed": 1452162,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        7,
+        7,
+        0,
+        5,
+        5,
+        0,
+        3,
+        2
+      ],
+      "callbacks": 69,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 6,
+        "sized": true,
+        "fail_at": 3
+      },
+      "seed": 1894463,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        5,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "callbacks": 225,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 1452169,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        1
+      ],
+      "callbacks": 73,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 10,
+        "sized": false,
+        "fail_at": 5
+      },
+      "seed": 1451577,
+      "draws": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2MAAi5GIMEKoRjwUQAH/wBO",
+      "first": [
+        5,
+        10,
+        10,
+        8,
+        3,
+        9
+      ],
+      "callbacks": 141,
+      "accepted": 4
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 1452169,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        1
+      ],
+      "callbacks": 73,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 3,
+        "sized": false,
+        "fail_at": 1
+      },
+      "seed": 1487482,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        2,
+        2,
+        3
+      ],
+      "callbacks": 18,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 8,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 2146031486,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        4,
+        1,
+        2,
+        2,
+        2
+      ],
+      "callbacks": 368,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 2216729,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        2
+      ],
+      "callbacks": 73,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 2,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 1452417,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        1
+      ],
+      "callbacks": 74,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 5,
+        "sized": false,
+        "fail_at": 1
+      },
+      "seed": 1452225,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        2,
+        2,
+        2
+      ],
+      "callbacks": 44,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 5,
+        "sized": false,
+        "fail_at": 2
+      },
+      "seed": 1476317,
+      "draws": [
+        2,
+        0,
+        0
+      ],
+      "blob": "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+      "first": [
+        4,
+        2,
+        0,
+        0,
+        1
+      ],
+      "callbacks": 43,
+      "accepted": 1
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 10,
+        "sized": false,
+        "fail_at": 3
+      },
+      "seed": 1460039,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        7,
+        3,
+        4,
+        9,
+        2,
+        10,
+        3,
+        1
+      ],
+      "callbacks": 110,
+      "accepted": 3
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 3,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 144115188077308033,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        1
+      ],
+      "callbacks": 136,
+      "accepted": 0
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 6,
+        "sized": true,
+        "fail_at": 3
+      },
+      "seed": 360941953165,
+      "draws": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "blob": "AXicY2EAAi5GIMEMoRhQKQADtAA0",
+      "first": [
+        6,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "callbacks": 230,
+      "accepted": 2
+    },
+    {
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 4,
+        "sized": true,
+        "fail_at": 1
+      },
+      "seed": 134509,
+      "draws": [
+        1,
+        0
+      ],
+      "blob": "AAIAAAAACgEAAAABAAoBAAAAAA==",
+      "first": [
+        1,
+        2
+      ],
+      "callbacks": 209,
+      "accepted": 0
+    }
+  ]
+}

@@ -372,6 +372,7 @@ class CatalogTest(unittest.TestCase):
                 ('seed-boundaries', 60, cohort),
                 ('short-tapes', 154, cohort),
                 ('series-boundaries', 86, cohort),
+                ('series-generation', 1472, cohort),
                 ('clever-scalar-before', 1008, cohort),
                 ('v-landmarks', 566, cohort),
                 ('clever-scalar', 1008, cohort),
@@ -461,6 +462,31 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(scalar['workers'], {
                 path: dict(replays=replays, changed=replays, skipped=skipped)
                 for path in ('blood', 'v', 'clever', 'racket')})
+
+    def test_sequence_replay_inputs(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        paths = {'blood', 'clever', 'v', 'racket'}
+        lists = json.loads((directory / 'new-ports-list-replay.json').read_text())
+        self.assertEqual(lists['errors'], {})
+        self.assertEqual(set(lists['passing_callbacks']), paths)
+        self.assertEqual((lists['failures'], lists['nonfailures'], len(lists['focused'])), (55, 59, 7))
+        self.assertEqual(set(lists['inputs']), lists['sha256'].keys())
+        replay = json.loads((directory / 'new-ports-sequence-replay.json').read_text())
+        self.assertEqual(len(replay['sources']), 9)
+        self.assertEqual(replay['workers'], {
+            key: dict(changed=401, replays=401, skipped=244) for key in paths})
+        for report, sources in ((replay, replay['sources']), (lists, lists['sha256'])):
+            total = 0
+            for name, digest in sources.items():
+                raw = (directory / name).read_bytes()
+                self.assertEqual(sha256(raw).hexdigest(), digest)
+                data = json.loads(raw)
+                for key in ('hegeltest', 'libhegel'):
+                    self.assertEqual(report[key], data[key])
+                total += len(data.get('examples', [])) + sum(
+                    len(b['inputs']) + len(b['findings']) for b in data.get('batches', []))
+            self.assertEqual(total, 645 if report is replay else 114)
 
     def test_scalar_replay_table(self):
         from build import scalar_tape_table

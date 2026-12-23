@@ -83,3 +83,18 @@ class SeriesBoundaries(unittest.TestCase):
                 self.assertEqual([e['draws'] for e in run['trace']], [e['draws'] for e in changed['trace']])
                 suffix = '.length' if p['kind'] in ('filter', 'dict') else ''
                 self.assertEqual(compare(run, changed)['category'], 'generate:.choice_nodes' + suffix)
+
+    def test_repeated_positions(self):
+        p = dict(kind='subsequence', values=['a', 'a', 'b'], minimum=1, maximum=3)
+        first, second = record(p, 42, 13)['trace'][:2]
+        self.assertEqual(first['draws'], [['a']])
+        self.assertEqual(second['draws'], [['a', 'a', 'b']])
+        nodes = second['choice_nodes']
+        self.assertEqual([n['value'] for n in nodes], [True, 0, True, 0, True, 0])
+        self.assertEqual([n['constraints']['max_value'] for n in nodes[1::2]], [2, 1, 0])
+
+    def test_count_changes_bounds(self):
+        from counted_replay import oracle_check, raw
+        p = dict(kind='counted', lo=0, hi=8, sized=True, fail_at=1)
+        oracle_check(p, 42, raw([1, 8, 0]), [1, 8])
+        oracle_check(p, 42, raw([2, 8, 0]), None)

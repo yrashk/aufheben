@@ -1629,6 +1629,27 @@
       "case": "With seed 42 the first two attempts to draw an odd integer both exhaust their three retries. Neither callback counts toward the budget.",
       "body": "**Reproduce** with an integer filter that discards multiples of two.\n\n```json\n{\"program\":{\"kind\":\"filter\",\"lo\":0,\"hi\":1,\"divisor\":2},\"seed\":42,\"budget\":13}\n```\n\nThe first callback records three zeros, reports no draw and ends with `interrupted`. The pinned reference needs **18 callbacks** for 13 successes. Reducing the upper bound to zero makes success impossible. The filter health check fires at 50 interrupted callbacks. With `suppress_filter` enabled, exhaustion occurs after 459 callbacks instead.\n\nAll 33 paths matched the [86 cases](properties/reports/series-boundaries.json), including changes in behavior around ten valid callbacks. The [negative controls](properties/test_series_boundaries.py) hide a discarded retry, change the position of an equal item or append a stop marker after a dictionary fills its last position. Each edit leaves the callback value unchanged and still fails the trace comparison.",
       "matrix": "series-boundaries-matrix.json"
+    },
+    {
+      "id": "F203",
+      "category": "Collections",
+      "title": "A subsequence can select the same value twice",
+      "case": "The two copies of a occupy distinct positions. Removing one leaves the other available.",
+      "body": "Try a population with repeated values.\n\n```json\n{\"program\":{\"kind\":\"subsequence\",\"values\":[\"a\",\"a\",\"b\"],\"minimum\":1,\"maximum\":3},\"seed\":42,\"budget\":13}\n```\n\nThe first callback returns `[\"a\"]`. The second returns `[\"a\",\"a\",\"b\"]`. Its three index choices are all zero.\n\n| Remaining positions before the draw | Index | Value |\n| --- | ---: | --- |\n| 0, 1, 2 | 0 | a |\n| 1, 2 | 0 | a |\n| 2 | 0 | b |\n\nThe reference removes a position after each choice. Deduplicating by value would lose the second **a** and change the next index bound. At capacity the reference stops without drawing another continuation flag.\n\nAll 33 paths matched the 1,472 histories below. These campaigns also cover derived bounds, retries and collection sizes. Each row compares the same inputs across implementations.",
+      "matrix": "series-generation-matrix.json",
+      "campaigns": {
+        "blood-series.json": "448 dependent, filter and collection histories",
+        "blood-positions.json": "320 position and dictionary histories",
+        "clever-series.json": "416 dependent, filter and collection histories",
+        "clever-positions.json": "288 position, palette and dictionary histories"
+      }
+    },
+    {
+      "id": "F204",
+      "category": "Replay",
+      "title": "Changing the count can invalidate the next choice",
+      "case": "An element of 8 fits when the count is one. With two elements the upper bound falls to 4.",
+      "body": "Replay this program with seed 42.\n\n```json\n{\"kind\":\"counted\",\"lo\":0,\"hi\":8,\"sized\":true,\"fail_at\":1}\n```\n\n| Recorded integers | Element limit | Reference outcome |\n| --- | ---: | --- |\n| `[1,8,0]` | 8 | Reproduces with `[1,8]`. The last zero is unused. |\n| `[2,8,0]` | 4 | Cannot reproduce. The first element exceeds the new limit. |\n\nFor a positive count the sized generator divides the upper bound by that count and rounds down. A reader must recompute this bound before accepting the next element. Both tapes have enough bytes.\n\nAll 33 paths agreed on [493 replay checks per path](properties/reports/series-counted-replay.json) from [32 fresh failures](properties/reports/series-counted.json) and three historical controls. These include truncated tapes, wrong choice types, changed thresholds and removed predicates.\n\nA separate comparison covered Blood, Clever, V and Racket. Each reproduced [401 historical failures](properties/reports/new-ports-sequence-replay.json) and passed 401 changed predicates. The [focused list run](properties/reports/new-ports-list-replay.json) also checks forced stops and unused choices. These replay checks do not measure how the implementations shrink new failures."
     }
   ]
 }

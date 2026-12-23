@@ -1,0 +1,4726 @@
+{
+  "seed": 1452381,
+  "cases": 48,
+  "control": false,
+  "batches": [
+    {
+      "family": "palette",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480666,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 10372713005361725288,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 10372713005362480920,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 10372712988182611482,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 10372713005350449799,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480667,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 8074031068347070948,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 10372713005362484403,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 10372713005362697471,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14984399023789868570,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 10372713005362447627,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 10372713005362480687,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 10372713005362480658,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372713005362510309,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480717,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 10372713005362479786,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 10372713005362491580,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 10372713005362670964,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 10372713005362480667,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372713005362820753,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 4
+          },
+          "seed": 10372713005362480744,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 10372713005157219568,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 8074031068347070948,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 10372713005362480671,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 10372713005363190262,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480661,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372713005362481637,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 10372713005362484942,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 10372713005362480941,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 10372712998632935221,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480658,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 10372713005360375185,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 5
+          },
+          "seed": 17297403105201846757,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 10372713005362480663,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 10372713005362382573,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372712995631191270,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 10372713005362488858,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 10372713005362479698,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 6
+          },
+          "seed": 10372713005359044089,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 10372713005362480865,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 10372713005362546203,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 10372713005339948822,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 4
+          },
+          "seed": 10372713005363898834,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372713005362480741,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0"
+              ]
+            },
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 10372713142801434138,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 10372729521649363417,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4"
+              ]
+            },
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 10372713005362480943,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "sequence",
+            "element": {
+              "kind": "sample",
+              "values": [
+                "v0",
+                "v1",
+                "v2",
+                "v3"
+              ]
+            },
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 10372713005362480664,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "permutation",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13699396756337155820,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ]
+          },
+          "seed": 13699396756337283623,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13699396756337155816,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13699396613607028940,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ]
+          },
+          "seed": 13699396756337153166,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 13699396756337242903,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13554321414431296268,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396756336516012,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13699396756337202177,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ]
+          },
+          "seed": 13699396756337155827,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ]
+          },
+          "seed": 13699396756335325129,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ]
+          },
+          "seed": 13699396758737883885,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396754758539400,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337155756,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ]
+          },
+          "seed": 13806889396778053132,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ]
+          },
+          "seed": 13699252679037624595,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ]
+          },
+          "seed": 11519486261977505516,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337155652,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ]
+          },
+          "seed": 13699396756337166858,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396756337265923,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756337156047,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337155044,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337154323,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ]
+          },
+          "seed": 13699396756337155820,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ]
+          },
+          "seed": 13699396756337155731,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337150120,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396756337155777,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 13699396756337155812,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ]
+          },
+          "seed": 13699396756337155860,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337983981,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 13699396756337156044,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756337304207,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396754864246613,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756337155811,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 13699399526749050002,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ]
+          },
+          "seed": 13699396756337154796,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 13699396756327426055,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396756337159080,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756337277752,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756337155821,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ]
+          },
+          "seed": 13699396756337155835,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 13699396756337155218,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756337090626,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ]
+          },
+          "seed": 13699396756336614453,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ]
+          },
+          "seed": 13699396756336005812,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ]
+          },
+          "seed": 13699396756337155146,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 13699396756371314602,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ]
+          },
+          "seed": 13699396756365063059,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "subsequence",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950802689,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 7,
+            "maximum": 7
+          },
+          "seed": 6653367501950802697,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 6653367502112355317,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 6653367501950802174,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950801636,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ],
+            "minimum": 4,
+            "maximum": 9
+          },
+          "seed": 6653367501950800667,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 6653367501950802551,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 6653367501944017737,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 6653367501950798593,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501950705056,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367500908299337,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 6653367501950802718,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 6653367501950820604,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 6653367501950807037,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 6,
+            "maximum": 9
+          },
+          "seed": 6653367500276245758,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 6,
+            "maximum": 7
+          },
+          "seed": 6653367501948239487,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 6653367501950803444,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501931340911,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 6653367501950523562,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 6653367501950802508,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950802508,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501950803694,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 6653367501950785216,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 6,
+            "maximum": 7
+          },
+          "seed": 6653367501950803713,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 6653367501950801998,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 6653367501950801150,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 6653367501950801150,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950803935,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 6,
+            "maximum": 6
+          },
+          "seed": 6653367502166419816,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 2,
+            "maximum": 4
+          },
+          "seed": 6653367501950802609,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 6653367501950751441,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 6653367501950443241,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 6653367501950802103,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 6653367501950802689,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 6653367501598621073,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 6653367501981026772,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950802702,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 6653367433231325953,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501950802688,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501950803692,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501950800646,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 9,
+            "maximum": 9
+          },
+          "seed": 6653367496492559131,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 6653367501951739393,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 6653367501951739393,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 6653367501951739393,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 6653367501950802598,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 6653367501950802657,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ],
+            "minimum": 1,
+            "maximum": 10
+          },
+          "seed": 6653367501950802861,
+          "budget": 31
+        }
+      ]
+    },
+    {
+      "family": "repeated-populations",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 17904098877925162905,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925990910,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162086,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 17904098877925162777,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 17904098877925162754,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877923749179,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 17904098877925162578,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 17905094572267701782,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162777,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1"
+            ],
+            "minimum": 6,
+            "maximum": 11
+          },
+          "seed": 17904098877925160293,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 15506126782639241625,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925955848,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162886,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925159622,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 17904098877925153381,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 17904098877925101323,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 17904098877925162854,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162907,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 7,
+            "maximum": 7
+          },
+          "seed": 17904098877925162899,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162686,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": []
+          },
+          "seed": 17904098877582934118,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 17904098877894288905,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 17904098877925162843,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925975437,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877924048620,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": []
+          },
+          "seed": 17904098877925162908,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 17904507056606759543,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 17904507056606759543,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162918,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877999735353,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 17904098877925136309,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162889,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 17904098877925290899,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925161799,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162820,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162252,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2"
+            ]
+          },
+          "seed": 17904098877925157394,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162889,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": []
+          },
+          "seed": 17904098877925150826,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ],
+            "minimum": 1,
+            "maximum": 13
+          },
+          "seed": 17904098877925161835,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162075,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162777,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925315995,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": []
+          },
+          "seed": 17904098875361390390,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v0"
+            ]
+          },
+          "seed": 17904098877925162342,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0"
+            ]
+          },
+          "seed": 17904098877924990259,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "subsequence",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1",
+              "v2",
+              "v0",
+              "v1"
+            ],
+            "minimum": 2,
+            "maximum": 6
+          },
+          "seed": 17904098877925162940,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "permutation",
+            "values": [
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1",
+              "v0",
+              "v1"
+            ]
+          },
+          "seed": 17904098877925162918,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "dict",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274001174,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321274001065,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321274001169,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 18054082321274139187,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 18054082321274001024,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321274218124,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 1,
+            "maximum": 3
+          },
+          "seed": 18054082321274000948,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 3,
+            "maximum": 9
+          },
+          "seed": 18054082321274001198,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 18054082321318391707,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 18054082321274401342,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 4,
+            "maximum": 7
+          },
+          "seed": 18054077923227490071,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321273995946,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 18054082321274062716,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 18054082321274001391,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321273990609,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 18054082321273990609,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 4,
+            "maximum": 7
+          },
+          "seed": 18068032720384113858,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7"
+            ],
+            "minimum": 3,
+            "maximum": 6
+          },
+          "seed": 18054082321274000617,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274000617,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 4,
+            "maximum": 7
+          },
+          "seed": 18054082321273997059,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 18054082321274000179,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 1,
+            "maximum": 5
+          },
+          "seed": 18054082321274000520,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274001170,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 1,
+            "maximum": 4
+          },
+          "seed": 18054082321274001158,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 6,
+            "maximum": 9
+          },
+          "seed": 392661752435550441,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ],
+            "minimum": 2,
+            "maximum": 5
+          },
+          "seed": 18054082321274002734,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 4,
+            "maximum": 9
+          },
+          "seed": 18054082321272006954,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321274004408,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274004408,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 18054082321274016420,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 8,
+            "maximum": 9
+          },
+          "seed": 18054082321273996706,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274001302,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 1,
+            "maximum": 8
+          },
+          "seed": 18054082321274009017,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 18054082321274001282,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1"
+            ],
+            "minimum": 0,
+            "maximum": 0
+          },
+          "seed": 18054082321274001282,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6"
+            ],
+            "minimum": 6,
+            "maximum": 6
+          },
+          "seed": 18054082321274001232,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ],
+            "minimum": 2,
+            "maximum": 8
+          },
+          "seed": 18054082321343660874,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 18054082649343325002,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 18054082321274000206,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 3,
+            "maximum": 6
+          },
+          "seed": 18054082321274001129,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4"
+            ],
+            "minimum": 5,
+            "maximum": 5
+          },
+          "seed": 18054082321274001185,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 18054280415425823754,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 18054082321273919054,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5"
+            ],
+            "minimum": 6,
+            "maximum": 6
+          },
+          "seed": 18054082235755343130,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "seed": 18054082321274001175,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2",
+              "v3",
+              "v4",
+              "v5",
+              "v6",
+              "v7",
+              "v8",
+              "v9"
+            ],
+            "minimum": 4,
+            "maximum": 5
+          },
+          "seed": 18054082321274001171,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 0,
+            "maximum": 2
+          },
+          "seed": 18054082321274157328,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "v0",
+              "v1",
+              "v2"
+            ],
+            "minimum": 2,
+            "maximum": 2
+          },
+          "seed": 18054082321274157328,
+          "budget": 12
+        }
+      ]
+    },
+    {
+      "family": "dict-capacity",
+      "cases": 48,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513484928,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 14184753374513286218,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 14184753374513484927,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513593147,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513469764,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374508050513,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 14184753374513489714,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6"
+            ],
+            "minimum": 6,
+            "maximum": 7
+          },
+          "seed": 14184753381870776991,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513485440,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513525737,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6"
+            ],
+            "minimum": 7,
+            "maximum": 7
+          },
+          "seed": 14184753374513484064,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6"
+            ],
+            "minimum": 7,
+            "maximum": 7
+          },
+          "seed": 14184753374513484914,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374513484928,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 9,
+            "maximum": 9
+          },
+          "seed": 14184753374513484866,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 14184753374513495576,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 14184753374510143158,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 8,
+            "maximum": 9
+          },
+          "seed": 14184753374513484991,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374513484960,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "seed": 14184753374513200342,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15"
+            ],
+            "minimum": 16,
+            "maximum": 16
+          },
+          "seed": 14184753374513484935,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 3,
+            "maximum": 4
+          },
+          "seed": 14184753374513984327,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374513484930,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 14184753374513484930,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 14184753374513484934,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374514538401,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15"
+            ],
+            "minimum": 16,
+            "maximum": 16
+          },
+          "seed": 14184753374513480832,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 14184753374513534853,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374513474431,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 14184753374513485019,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15"
+            ],
+            "minimum": 16,
+            "maximum": 16
+          },
+          "seed": 14184753374513484800,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15"
+            ],
+            "minimum": 15,
+            "maximum": 16
+          },
+          "seed": 14184753374513993441,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 9,
+            "maximum": 9
+          },
+          "seed": 14184753342712285940,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 14184753374513484999,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 14184753374513484935,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 14184753367209496568,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1"
+            ],
+            "minimum": 1,
+            "maximum": 2
+          },
+          "seed": 14184753374513574520,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 9,
+            "maximum": 9
+          },
+          "seed": 14184753374513483711,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2"
+            ],
+            "minimum": 2,
+            "maximum": 3
+          },
+          "seed": 14184753374509986405,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3"
+            ],
+            "minimum": 4,
+            "maximum": 4
+          },
+          "seed": 14184753374513484928,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 8,
+            "maximum": 9
+          },
+          "seed": 14184294523927381018,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 14184753376693978728,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15"
+            ],
+            "minimum": 15,
+            "maximum": 16
+          },
+          "seed": 14184753374781302933,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0"
+            ],
+            "minimum": 1,
+            "maximum": 1
+          },
+          "seed": 14184753374513576474,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8"
+            ],
+            "minimum": 8,
+            "maximum": 9
+          },
+          "seed": 14184753374513484943,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6"
+            ],
+            "minimum": 6,
+            "maximum": 7
+          },
+          "seed": 14184753373439743105,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7"
+            ],
+            "minimum": 8,
+            "maximum": 8
+          },
+          "seed": 14184751015559684336,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6"
+            ],
+            "minimum": 6,
+            "maximum": 7
+          },
+          "seed": 14184753374513484657,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "dict",
+            "values": [
+              "k0",
+              "k1",
+              "k2"
+            ],
+            "minimum": 3,
+            "maximum": 3
+          },
+          "seed": 14184753374513483615,
+          "budget": 3
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

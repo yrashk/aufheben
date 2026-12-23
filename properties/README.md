@@ -4448,3 +4448,70 @@ cmp /tmp/series-boundaries.json reports/series-boundaries.json
 python -m unittest test_series_boundaries
 python report_matrix.py reports/series-boundaries.json --out /tmp/series-boundaries-matrix.json "${all[@]}"
 ```
+
+## Sequence comparisons
+
+Use the same Bash `all` array as the scalar tape comparison. Each triple
+contains `--worker`, the implementation ID and its command. The four
+source files retain the family order, seeds, budgets and input programs.
+To regenerate them with hegeltest 0.6.1 and libhegel 0.53.8, run from
+`properties/` with the native workers built.
+
+```bash
+sources=(reports/{clever-series,clever-positions,blood-series,blood-positions}.json)
+for src in "${sources[@]}"; do
+    name=${src##*/}
+    read -ra opts < <(python - "$src" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print('--seed', d['seed'], '--cases', d['cases'],
+      *('--family ' + b['family'] for b in d['batches']))
+PY
+    )
+    python differential.py "${opts[@]}" --vary-budget --out "/tmp/$name" \
+        --worker "../implementations/${name%%-*}/worker"
+    cmp "$src" "/tmp/$name"
+done
+python report_matrix.py "${sources[@]}" --out /tmp/series-generation-matrix.json "${all[@]}"
+```
+
+The [matrix](reports/series-generation-matrix.json) covers 416 and 288
+Clever inputs plus 448 and 320 Blood inputs. Every path matched all
+1,472 histories. Repeated values test position selection, including the
+final singleton choice. The seed-42 examples in F203 and F204 run in
+`python -m unittest test_series_boundaries`.
+
+```bash
+paths=()
+cohort=()
+for ((i=0; i<${#all[@]}; i+=3)); do
+    cohort+=("${all[i+1]}")
+    paths+=(--worker "${all[i+2]}")
+done
+python counted_replay.py /tmp/series-counted.json --seed 1452161 --cases 32 --shrink \
+    --worker ../implementations/blood/worker
+cmp reports/series-counted.json /tmp/series-counted.json
+python counted_replay.py reports/series-counted.json "${paths[@]}" \
+    --record /tmp/series-counted-replay.json --ids "${cohort[@]}"
+```
+
+Each path passed [490 checks on 32 failures and three historical controls](reports/series-counted-replay.json).
+The live oracle checks the outcome of each tape edit. The comparator also
+checks the returned event and consumed choices. Full shrink histories are
+outside this replay measurement.
+
+```bash
+b=../implementations
+w=(--worker "$b/clever/worker" --worker "$b/blood/worker"
+   --worker "$b/v/build/worker" --worker "racket $b/racket/worker.rkt")
+names=(clever blood v racket)
+python list_replay.py "${w[@]}" --record /tmp/new-ports-list-replay.json --ids "${names[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,typescript-counted}.json \
+    --replay-only --check-fixed "${w[@]}" --record /tmp/new-ports-sequence-replay.json --ids "${names[@]}"
+```
+
+The [list comparison](reports/new-ports-list-replay.json) has 55 failures,
+55 changed predicates and seven focused checks per worker, skipping 59
+nonfailures. The [nine-source run](reports/new-ports-sequence-replay.json)
+has 401 failures and 401 changed predicates per worker, skipping 244
+nonfailures. The campaigns overlap and their counts should stay separate.

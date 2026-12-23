@@ -1,0 +1,755 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "26d2e98714a5dc1fd57f23611ce9a442d117813f",
+  "sources": {
+    "blood-positions.json": {
+      "count": 320,
+      "sha256": "899018d1aec060c78d78161b582dbdb8570c96f60a7c726c9b982f0f7d924441",
+      "start": 1152
+    },
+    "blood-series.json": {
+      "count": 448,
+      "sha256": "bf67a74dbb36bd6da747e33566d6fe7a22d04fbcba8660eaa3e85218221008ff",
+      "start": 704
+    },
+    "clever-positions.json": {
+      "count": 288,
+      "sha256": "a970453d09bc6df53cecf1e6e9abfaefff023b884c69f0eefed0b117eae7f1f7",
+      "start": 416
+    },
+    "clever-series.json": {
+      "count": 416,
+      "sha256": "795d2c5bb812e65b4f4435477ef86d0d8f377e0eef3dfbf44f94ca762605a767",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "clever": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "clojure": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "clojure-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "cpp": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "cpp-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "csharp": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "elixir": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "elixir-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "erlang": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "fsharp": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "go": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "haskell": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "java": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "julia": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "lean": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "nassersala": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "nim": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "ocaml": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "ocaml-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "odin": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "python": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "python-frontend": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "racket": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "ruby": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "rust": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "rust-adapted": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "sbcl": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "semantical": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "typescript": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "v": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    },
+    "zig": {
+      "blood-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "blood-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 448
+      },
+      "clever-positions.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "clever-series.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      }
+    }
+  }
+}

@@ -3507,3 +3507,19 @@ not count as complete. Clever verified 544 frozen histories, 18,627
 callbacks and 134 independent failure replays, skipping 195 histories.
 Blood verified 572 histories, 19,462 callbacks and 134 replays, skipping
 167. All 33 paths matched the [86 scheduler and exhaustion checks](properties/README.md#series-generation).
+
+### Position selection and sequence replay
+
+The [generation comparison](properties/reports/series-generation-matrix.json)
+at 26d2e98 matched 1,472 histories on each of 33 paths across 19 families.
+The [counted replay comparison](properties/reports/series-counted-replay.json)
+at 05c497e matched 493 checks per path, including three historical
+regressions. Both used hegeltest 0.6.1 and libhegel 0.53.8.
+
+Blood 0.0.19, Clever 0.4.0, V 0.5.3 and Racket each passed 401 historical
+failure replays and 401 changed predicates. The first three native
+verifiers now check 198 tapes each, including 64 list failures whose
+generation remains unsupported. V and Blood checked 572 of 739 frozen
+histories (19,462 callbacks). Clever checked 544 (18,627 callbacks).
+These supplemental runs leave the six-per-family ranking unchanged.
+[Commands and scope](properties/README.md#sequence-comparisons)
