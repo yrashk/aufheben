@@ -62,6 +62,7 @@ public final class Check {
             case "sequence" -> p.size()==4 && p.has("element") && p.has("minimum") && p.has("maximum");
             case "sample" -> p.size()==2 && p.has("values");
             case "constant" -> p.size()==2 && p.has("value");
+            case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (p.size()==5 || p.size()==6 && p.has("fail_at") &&
                  (p.get("minimum").getAsInt()<p.get("maximum").getAsInt() || p.get("minimum").getAsInt()==2 && p.get("maximum").getAsInt()==2) &&
@@ -293,22 +294,32 @@ public final class Check {
         return nodes;
     }
 
+    private static BigInteger drawCounted(TestCase tc, JsonObject p) {
+        return BigInteger.valueOf(tc.drawCounted(number(p.get("hi")).intValueExact(),
+            p.has("sized") && p.get("sized").getAsBoolean()).size());
+    }
+
     static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
-        if (!list && !scalar && !Set.of("tuple", "tree").contains(p.get("kind").getAsString()))
+        boolean counted = p.get("kind").getAsString().equals("counted");
+        if (counted && (!supported(p) || !p.has("fail_at")))
+            throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
+        if (!counted && !list && !scalar && !Set.of("tuple", "tree").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
-        var generator = compile(p);
+        var generator = counted ? null : compile(p);
         var output = new JsonObject();
         var failure = new AssertionError("program replay");
         try {
             var report = Hegel.run(tc -> {
-                var draw = tc.draw(generator);
-                output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc)),
+                var draw = counted ? drawCounted(tc,p) : tc.draw(generator);
+                var draws = counted ? tc.draws.values().stream().map(Check::encoded).toList()
+                    : List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc));
+                output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
-                if (scalar || list) {
-                    BigInteger value = scalar ? (BigInteger)draw : ((List<?>)draw).stream()
+                if (scalar || list || counted) {
+                    BigInteger value = scalar || counted ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
                     predicate(p,tc,value,failure);
                     if (p.has("fail_at"))
@@ -330,13 +341,18 @@ public final class Check {
 
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
-        Generator<?> gen = compile(p);
+        boolean counted = p.get("kind").getAsString().equals("counted");
+        Generator<?> gen = counted ? null : compile(p);
         var trace = new JsonArray();
         var failure = new AssertionError("counterexample");
         var settings = new Settings().seed(seed).testCases(budget);
         if (p.has("suppress_filter") && p.get("suppress_filter").getAsBoolean())
             settings = settings.suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
         var report = Hegel.run(tc -> {
+            if (counted) {
+                predicate(p,tc,drawCounted(tc,p),failure);
+                return;
+            }
             if (p.get("kind").getAsString().equals("dependent")) {
                 var source = integers(p);
                 BigInteger a = tc.draw(source), b = tc.draw(source);

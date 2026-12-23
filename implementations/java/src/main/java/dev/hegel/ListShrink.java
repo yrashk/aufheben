@@ -7,10 +7,7 @@ import static java.math.BigInteger.*;
 import static dev.hegel.IntegerShrink.*;
 
 /** Reduction passes for one fixed pair or variable-length list of nonnegative integers. */
-final class ListShrink {
-    private final Consumer<TestCase> body;
-    private final Hegel.Observer observer;
-    private final Throwable original;
+final class ListShrink extends ShrinkTrials {
     private final Stream rng;
     private final BigInteger hi;
     private final long maximum;
@@ -18,7 +15,6 @@ final class ListShrink {
     private final Set<List<Object>> partials = new HashSet<>();
     private final double probability;
     private int improvements;
-    private long valid, invalid, interrupted, interesting = 1;
     private final Map<List<BigInteger>,Boolean> seen = new HashMap<>();
     private final Set<Integer> changed = new HashSet<>();
     private List<BigInteger> best, checkpoint;
@@ -43,12 +39,8 @@ final class ListShrink {
 
     ListShrink(TestCase tc, Stream rng, Consumer<TestCase> body, Hegel.Observer observer,
                Throwable failure, long valid, long invalid) {
+        super(body,observer,failure,valid,invalid);
         this.rng = rng;
-        this.body = body;
-        this.observer = observer;
-        original = failure;
-        this.valid = valid;
-        this.invalid = invalid;
         maximum = tc.variableListLimit();
         minimum = tc.variableListMinimum();
         probability = minimum==maximum ? 0 : ((TestCase.Choice)tc.choices.getFirst()).p();
@@ -67,33 +59,6 @@ final class ListShrink {
         }
         result.add(false);
         return result;
-    }
-
-    private record Trial(TestCase tc, Throwable failure) {}
-
-    private Trial evaluate(List<Object> prefix, String phase, boolean eligible) {
-        var tc = TestCase.shrinking(prefix);
-        Throwable failure = null;
-        CaseOutcome outcome;
-        try {
-            body.accept(tc);
-            outcome = CaseOutcome.VALID;
-            valid++;
-        } catch (TestCase.Overrun e) {
-            outcome = CaseOutcome.OVERRUN;
-            interrupted++;
-        } catch (AssumeRejected e) {
-            outcome = CaseOutcome.INVALID;
-            invalid++;
-        } catch (HegelException e) {
-            throw e;
-        } catch (RuntimeException | AssertionError e) {
-            outcome = CaseOutcome.INTERESTING;
-            interesting++;
-            if (original.getClass()==e.getClass() && prefix.equals(Mutations.values(tc))) failure = e;
-        }
-        observer.record(tc,phase,outcome,eligible && failure!=null);
-        return new Trial(tc,failure);
     }
 
     private enum Mode { REDUCE, INSPECT, PROBE, CONTINUATION }
@@ -477,13 +442,6 @@ final class ListShrink {
                 replace(i,best.get(i).add(valueOf(d)),Mode.INSPECT);
                 replace(i,best.get(i).subtract(valueOf(d)),Mode.INSPECT);
             }
-    }
-
-    private RunStatistics stats() { return new RunStatistics(valid,invalid,interrupted,interesting); }
-
-    private RunReport flaky() {
-        return new RunReport(RunStatus.ERROR,stats(),"List failure changed during replay",
-                             RunErrorKind.FLAKY,null,List.of());
     }
 
     RunReport run() {

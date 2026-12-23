@@ -7,6 +7,31 @@ import java.math.BigInteger;
 import com.google.gson.JsonParser;
 
 class NativeTest {
+    @Test void countedCallbacks() {
+        var calls = new java.util.ArrayList<Integer>();
+        var report = Hegel.run(tc -> {
+            calls.add(tc.choices.size());
+            tc.drawCounted(11,false);
+            throw new AssertionError();
+        }, new Settings().seed(16).testCases(1));
+        assertEquals(74,calls.size());
+        assertEquals(BigInteger.ZERO,report.failures().getFirst().draws().get("draw_1"));
+    }
+
+    @Test void countedReplay() {
+        java.util.function.Consumer<TestCase> body = tc -> {
+            var xs=tc.drawCounted(6,true);
+            tc.assume(xs.size()%3==0);
+            if (!xs.isEmpty()) throw new AssertionError();
+        };
+        var failure=Hegel.run(body,new Settings().seed(55).testCases(32)).failures().getFirst();
+        assertEquals(java.util.List.of(BigInteger.valueOf(3),BigInteger.ZERO,BigInteger.ZERO,BigInteger.ZERO),
+            java.util.List.copyOf(failure.draws().values()));
+        var replay=new Settings().reproduceFailure(failure.reproduceBlob().orElseThrow());
+        assertEquals(failure.draws(),Hegel.run(body,replay).failures().getFirst().draws());
+        assertThrows(DidNotReproduceException.class,() -> Hegel.run(tc -> tc.drawCounted(6,true),replay));
+    }
+
     @Test void monotoneAndDeterministic() {
         Hegel.test(tc -> {
             int k=0;

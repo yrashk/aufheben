@@ -60,6 +60,24 @@ public final class TestCase {
         this.tape = tape;
     }
 
+    int countMaximum = -1;
+    boolean sizedCount;
+
+    /** Draw a count and that many elements. Shrinking assumes a count-only predicate. */
+    public List<BigInteger> drawCounted(int maximum, boolean sized) {
+        if (!choices.isEmpty() || maximum < 0 || maximum > 65)
+            throw new InvalidArgument("Expected a single counted draw with maximum 0..65");
+        countMaximum = maximum;
+        sizedCount = sized;
+        var source = Generators.bigIntegers().min(BigInteger.ZERO).max(BigInteger.valueOf(maximum));
+        int n = draw(source).intValueExact();
+        int limit = sized ? maximum / Math.max(1,n) : maximum;
+        var element = Generators.bigIntegers().min(BigInteger.ZERO).max(BigInteger.valueOf(limit));
+        var xs = new ArrayList<BigInteger>(n);
+        for (int i=0;i<n;i++) xs.add(draw(element));
+        return xs;
+    }
+
     public long generateInteger(long min, long max) {
         return generateIntegerBig(BigInteger.valueOf(min), BigInteger.valueOf(max)).longValueExact();
     }

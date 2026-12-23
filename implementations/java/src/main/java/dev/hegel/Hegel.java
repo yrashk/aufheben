@@ -68,6 +68,8 @@ public final class Hegel {
                 throw e;
             } catch (RuntimeException | AssertionError failure) {
                 observer.record(tc,"generate",CaseOutcome.INTERESTING,false);
+                if (tc.countMaximum>=0 && tc.choices.size()==1+((TestCase.IntegerChoice)tc.choices.getFirst()).value().intValueExact())
+                    return new CountedShrink(tc,root,body,observer,failure,valid,invalid).run();
                 if (tc.choices.size()==1 && tc.choices.getFirst() instanceof TestCase.IntegerChoice node)
                     return new IntegerShrink(body,observer,failure,node,valid,invalid).run();
                 if (ListShrink.supports(tc))

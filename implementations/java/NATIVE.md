@@ -36,3 +36,9 @@ choices, then passes that changed values, then idle passes. Ties keep
 their earlier order. The worker records completed list callbacks even
 when a raised threshold lets the property pass. Public reproduction
 still requires a failure.
+
+The local [counted reducer](src/main/java/dev/hegel/CountedShrink.java)
+uses the same [callback evaluation](src/main/java/dev/hegel/ShrinkTrials.java)
+as the list reducer. It probes smaller counts, continues truncated prefixes
+on independent child streams and reduces repeated elements together. The
+worker uses the public draw method during generation and replay.

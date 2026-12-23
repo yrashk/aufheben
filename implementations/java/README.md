@@ -238,3 +238,23 @@ matched, including the probe after deleting an item at seed 1451900.
 All 55 failure tapes reproduced and showed a passing callback when the
 threshold increased. The seven focused checks also exercise unused
 choices, malformed tapes, changed bounds and a missing predicate.
+
+### Counted sequences
+
+The local extension `tc.drawCounted(maximum, sized)` returns a list of
+big integers. Its size is drawn first and recorded separately from the
+elements. With sizing enabled each element is bounded by the maximum
+divided by the count, rounded down.
+
+```java
+var report = Hegel.run(tc -> {
+    var xs = tc.drawCounted(6, true);
+    tc.assume(xs.size() % 3 == 0);
+    if (!xs.isEmpty()) throw new AssertionError();
+}, new Settings().seed(55).testCases(32));
+```
+
+This failure reduces to three zeros. Use one sequence and a predicate on
+the count alone. The reducer handles maxima through 65 when zero fails
+and through ten for positive minima. The [native tests](src/test/java/dev/hegel/NativeTest.java)
+check replay of the reduced failure and all 74 callbacks at seed 16.
