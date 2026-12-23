@@ -1724,6 +1724,13 @@
         "clever-shrink.json": "Fresh Clever programs",
         "v-shrink.json": "Fresh V programs"
       }
+    },
+    {
+      "id": "F210",
+      "category": "Generation",
+      "title": "Copy proposals change the eleventh dependent draw",
+      "case": "Draw two integers in [0, 1] and a third between them, using seed 15755400392279383411 and budget 11.",
+      "body": "The [initial executable-subset comparison](implementations/rattle/witnesses/dependent-before.json) found two mismatches in twelve examples. With the reduced input the Rust-backed oracle produced three zeros on callback 11. The early rustc harness for Rattle produced three ones. It always spawned a fresh child without first proposing copies from repeated generator spans.\n\n[50bd16f](https://github.com/yrashk/aufheben/commit/50bd16f) added proposals, duplicate suppression and parent-stream consumption. The native Rattle worker at fadd92d matched all twelve inputs, the reduction and the [fresh comparison](properties/reports/rattle-native.json). The sampler’s local interval contracts do not establish correctness of the mutation schedule."
     }
   ]
 }

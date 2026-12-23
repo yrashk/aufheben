@@ -3579,12 +3579,16 @@ payload bytes and do not establish arbitrary DEFLATE equivalence.
 
 ## Experimental Rattle
 
-[Rattle](implementations/rattle/README.md) has a standalone verifier and
-a JSON-lines worker. At c415498 the supplementary rustc build matched
-477 frozen generation histories and skipped 262. It separately replayed
-all 198 frozen failures. The two fresh campaigns matched 1,040 generated
-requests. The [dependent mutation witness](implementations/rattle/witnesses/dependent-before.json)
-records the pre-fix discrepancy. The contract-free build supplies no
-evidence of AnTT proof discharge. Rattle remains unranked pending native
-worker measurements. Collection shrinking, compressed tapes, wide domains
-and floating-point choices remain open.
+At fadd92d, [Rattle](implementations/rattle/README.md) passed 15 native
+tests and the linked worker verdict. AnTT checked the 17 total functions
+and methods in the library, including signed replay, forced Boolean
+choices, bounded interval projection, offset round trips and local shrink
+ordering. The contracts do not cover the full generator or shrink schedule.
+
+The standalone verifier matched 477 frozen generation histories, skipped
+262 and independently replayed all 198 failures. The native worker matched
+[608 fresh runs](properties/reports/rattle-native.json) across 19 families.
+On the shared sample it matched 223 inputs, returned unsupported errors
+for 785 and differed on none of the returned traces. It matched all six
+inputs for 29 of 168 families. Collection shrinking, compressed tapes,
+wide domains and floating-point choices remain open.

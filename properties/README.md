@@ -4702,3 +4702,15 @@ python matrix.py --out /tmp/rattle-native.json \
 Review the input triples, worker revision, unsupported requests and
 differing events before merging evidence. The matrix measures sampled
 trace agreement. It does not assess proofs.
+
+The [native comparison](reports/rattle-native.json) used fadd92d,
+hegeltest 0.6.1 and libhegel 0.53.8. Reproduce its 608 inputs with
+
+```sh
+python differential.py --seed 13767128339819841347 --vary-budget --cases 32 \
+  --family boolean --family integer --family dependent --family list --family flags \
+  --family palette --family product --family branch --family records --family nested \
+  --family weighted --family threshold --family even --family mapped --family mapped-even \
+  --family sparse --family window --family divisible --family exhausted \
+  --out /tmp/rattle-fresh.json --worker ../implementations/rattle/bazel-bin/worker/worker
+```

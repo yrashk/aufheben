@@ -1,6 +1,6 @@
 # Rattle
 
-This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The proposed build places both in one Rattle crate. There is no dependency on the Hegel core.
+This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The checked build places both in one Rattle crate. There is no dependency on the Hegel core.
 
 ## Draw two examples
 
@@ -22,15 +22,40 @@ The budget determines whether to start at the simplest example. With budget one,
 
 Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. For absolute integer choices, `replay_integer` specifies identity inside the inclusive interval and rejection below, above or on reversed bounds. The `simplest` clauses specify projection of zero for ordered endpoints. These functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
 
-**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The initial environment had a 16 GiB memory limit. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
+## Checked native results
+
+At [fadd92d](https://github.com/yrashk/aufheben/commit/fadd92dfaadb38d25e055d0f1d2e57a9aa270117),
+the pinned source bootstrap produced byte-identical stages 4 and 5 on
+x86-64 Linux with AVX2, 64 GiB of pod memory and 12 build jobs. The
+compiler SHA-256 was
+`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+Bazel 9.3.1 checked the linked worker theorem and verdict with
+`--define=checked=off` (recompute proofs). The default AnTT tactic
+discharged the contracts of all 17 total functions and methods in
+[src/lib.rt](src/lib.rt). As a proof control, changing the conclusion
+for an in-range signed replay to `result ≡ None` in a separate copy
+failed at `replay_integer-returns`. The Rust-dialect modules receive the
+ordinary Rattle checks, with no general panic-freedom or functional
+correctness claim for their bodies.
+
+Separately, all eight native library tests and seven worker tests passed.
+The standalone verifier matched 477 of 739 frozen generation histories,
+skipped 262 and matched all 198 failure replays. The [native matrix](../../properties/reports/matrix.json)
+records 223 matches, 785 unsupported responses and zero differing responses
+over 1,008 requests. All six inputs matched in 29 of 168 families.
+The [fresh native campaign](../../properties/reports/rattle-native.json)
+matched all 608 programs in 19 families. The native worker matched all
+12 earlier dependent cases and the reduced mutation witness as well.
+These observations do not imply full conformance.
 
 ## Native build to reproduce
 
 Use x86-64 Linux with AVX2. Follow the [upstream bootstrap](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) at revision `3237c1496bb7566637d2bacf51c67d8c984d4e56`. Set `RATTLE` to the absolute path of the checkout's `rattle/` directory containing `build/rattle`. From this directory, use Bazelisk with the pinned Bazel version.
 
 ```sh
-bazel build --override_module=rattle="$RATTLE" //:aufheben
-bazel test --override_module=rattle="$RATTLE" //:aufheben_test
+bazel build --define=checked=off --override_module=rattle="$RATTLE" //:aufheben //worker:worker
+bazel test --define=checked=off --override_module=rattle="$RATTLE" //:aufheben_test //worker:worker_test
+./verify.sh ./bazel-bin/worker/worker
 ```
 
 These targets request the normal proof checks. The upstream research preview is unaudited. Its [threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) describes known limitations.
@@ -47,7 +72,7 @@ The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, 
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Remaining work includes compiling with Rattle and checking all proof obligations, compressed failure tapes, collection shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
+Open areas include compressed failure tapes, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
 
 ## JSON-lines worker
 
@@ -61,7 +86,7 @@ Unsupported requests can return an error. Budgets are limited to 10,000,
 collection lengths to 1,024 and each callback to 4,096 generator visits.
 The JSON parser preserves numeric text and limits nesting to 96.
 
-The intended Bazel targets are `//worker:worker` and `//worker:worker_test`.
+The Bazel targets are `//worker:worker` and `//worker:worker_test`.
 For a **supplementary rustc comparison only**, activate the pinned oracle
 environment and run from this directory with a new report path.
 
@@ -137,10 +162,10 @@ result using mathematical addition, including when the sum would overflow
 a machine word. The implementation compares the offset to the remaining
 span before adding. In contrast, `round_trip` composes encoding with
 strict decoding and specifies the identity on the interval and rejection
-outside. These are requested obligations. The signed translation, gamma
+outside. AnTT checked these obligations. The signed translation, gamma
 loop, distribution, PRNG and mutation schedule have no such proof.
 
-A checked build would still trust the pinned AnTT kernel, elaborator,
+The checked build still trusts the pinned AnTT kernel, elaborator,
 native extensions, interfaces and cache, the source and dialect lowering
 to MIR, logic, library specifications and theorem statements, the driver,
 bootstrap toolchain (including Rust, AnTT and musl), Bazel rules, hashes
