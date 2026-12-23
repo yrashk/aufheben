@@ -24,3 +24,12 @@ It drew 208145950648348576. Using the corresponding system `log2` and
 The native test guards that specific draw. The [differential command](README.md)
 also matched 192 fresh histories over eight scalar families with
 hegeltest 0.6.1 and libhegel 0.53.8.
+
+## Tuple generation
+
+[The product module](products.f90) parses the nesting once and records
+a sequence of leaf probabilities and a layout. Each callback uses one
+case for all leaves. The reported draw follows that layout and the
+choice nodes remain flat. [Native tests](tests.f90) compare a nested
+product with and without a forced prefix, including the next integer
+draw to detect any change to the random stream.

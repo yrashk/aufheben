@@ -1,5 +1,6 @@
 program tests
   use aufheben
+  use products
   implicit none
   type(runner) :: r
   type(test_case) :: tc
@@ -26,8 +27,35 @@ program tests
      if(check(in_range,int(i,wide),100)/=0)error stop 'bad interval'
   end do
   if(check(always_zero,0_wide,32)/=2)error stop 'negative control'
+  call product_checks()
   print '(a)', 'Fortran properties passed'
 contains
+  subroutine product_checks()
+    type(boolean_product) :: product
+    type(test_case) :: plain,prefixed
+    type(runner) :: sequence
+    character(:),allocatable :: value,nodes
+    logical :: ok,first,fair,weighted
+    integer :: k
+    call product%compile('{"parts":[{"kind":"weighted","p":0.0},{"p":1.0,"kind":"weighted"},'// &
+         '{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":0.25}]}],"kind":"tuple"}',ok)
+    if(.not.ok)error stop 'nested product not recognized'
+    call sequence%start(1465061_wide,10)
+    do k=1,10
+       call sequence%next_case(plain)
+       prefixed=plain
+       call product%draw(prefixed,value,nodes,first)
+       fair=plain%boolean()
+       weighted=plain%boolean(0.25d0)
+       if(first.or.value/='[false,true,['//trim(merge('true ','false',fair))//','// &
+            trim(merge('true ','false',weighted))//']]')error stop 'wrong product shape or draw'
+       if(index(nodes,'"p":0.0},"was_forced":true,"value":false')==0)error stop 'missing forced false'
+       if(index(nodes,'"p":1.0},"was_forced":true,"value":true')==0)error stop 'missing forced true'
+       if(prefixed%integer(-limit,limit)/=plain%integer(-limit,limit))error stop 'forced prefix advanced RNG'
+    end do
+    call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":0,"hi":1}]}',ok)
+    if(ok)error stop 'accepted non-Boolean leaf'
+  end subroutine
   logical function in_range(c)
     type(test_case), intent(inout) :: c
     integer(wide) :: a,b,x
