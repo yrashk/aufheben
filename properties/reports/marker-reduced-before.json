@@ -1,0 +1,50 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b1fbb4abe9d5a41f8bf4e128279ba3baf7a76ea4",
+  "sha256": "cb15b09d88741a570ec36bf1ff6810b3ab3186f76fd72810f62e5a1a9029d07c",
+  "workers": {
+    "zig": {
+      "66": {
+        "full": "exact"
+      },
+      "67": {
+        "full": "replay:error"
+      },
+      "96": {
+        "full": "replay:error"
+      },
+      "97": {
+        "full": "replay:error"
+      }
+    },
+    "cobol": {
+      "66": {
+        "full": "exact"
+      },
+      "67": {
+        "full": "exact"
+      },
+      "96": {
+        "full": "exact"
+      },
+      "97": {
+        "full": "replay:error"
+      }
+    },
+    "lira": {
+      "66": {
+        "full": "exact"
+      },
+      "67": {
+        "full": "exact"
+      },
+      "96": {
+        "full": "exact"
+      },
+      "97": {
+        "full": "replay:error"
+      }
+    }
+  }
+}
