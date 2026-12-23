@@ -476,3 +476,20 @@ sized_replay_test() ->
         Bad = hegel_tape:encode(Xs),
         ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(P,Bad))
     end,[[],[{string,<<"ab">>}],[{bytes,B}],[{bytes,B},{bytes,<<"aaa">>}],[{bytes,B},{string,<<"aab">>}]]).
+
+floating_replay_test() ->
+    hegel:check(fun(TC) ->
+        X = hegel:draw(TC,hegel_gen:float(32,-1,1)),
+        ?assert(is_float(X) andalso X >= -1 andalso X =< 1)
+    end,opts()),
+    ?assertError(badarg,hegel_gen:float(+0.0,-0.0)),
+    Blob = <<"AAEAAAACNQXqTEdiT84=">>,
+    Draw = fun(TC) -> hegel:draw(TC,hegel_gen:float(32,undefined,undefined)) end,
+    ?assertError({found,16#47ed891d20000000},
+                 hegel:reproduce(fun(TC) -> error({found,hegel_floats:bits(Draw(TC))}) end,Blob)),
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Draw,Blob)),
+    lists:foreach(fun(N) ->
+        V = {ieee,N}, B = hegel_tape:encode([V]),
+        ?assertEqual([V],hegel_tape:decode(B)),
+        ?assertError({found,V},hegel:reproduce(fun(TC) -> error({found,Draw(TC)}) end,B))
+    end,[16#7ff0000000000123,16#fff8000000000123]).

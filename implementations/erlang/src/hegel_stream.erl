@@ -1,4 +1,5 @@
 -module(hegel_stream).
+-export([between/3,float_weights/1]).
 -export([word/1,unit/1,pick/2,index/2]).
 -export([root/1,copy_pair/3,child/2,close/1,coin/2,tree_target/2,continue_list/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
@@ -26,10 +27,12 @@ child(S,R) ->
     W = [gamma(R,K) || K <- [0.08,0.8,0.12,2.2]],
     Total = lists:sum(W),
     %% Float mixture parameters are sampled even on integer-only paths.
-    [gamma(R,if I == 16 -> 4.0; I >= 9, I =< 13 -> 0.125; true -> 0.25 end)
+    FW = [gamma(R,if I == 16 -> 4.0; I >= 9, I =< 13 -> 0.125; true -> 0.25 end)
      || I <- lists:seq(0,16)],
+    Sum = lists:sum(FW), put({?MODULE,R,float},[X/Sum || X <- FW]),
     {{R,[X/Total || X <- W]},Parent}.
-close(R) -> erase({?MODULE,R}).
+float_weights(R) -> get({?MODULE,R,float}).
+close(R) -> erase({?MODULE,R,float}),erase({?MODULE,R}).
 word(R) ->
     {X,S} = next(get({?MODULE,R})), put({?MODULE,R},S), X.
 unit(R) -> (word(R) bsr 11)/9007199254740992.
@@ -52,12 +55,14 @@ coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
 %% Multiply a full word by the interval size. The low half can require
 %% another word to resolve the carry, even for narrow ranges.
 tree_target(simple,_) -> 2;
-tree_target({R,_},Max) ->
-    N = Max-1,
+tree_target({R,_},Max) -> between(R,2,Max).
+
+between(R,Low,High) ->
+    N = High-Low+1,
     X = word(R)*N,
     Y = if X band ?M > (1 bsl 64)-N -> X+((N*word(R)) bsr 64);
            true -> X end,
-    2+(Y bsr 64).
+    Low+(Y bsr 64).
 
 %% Collection continuation uses the low byte, not the boolean sampler.
 continue_list({R,_},P) ->

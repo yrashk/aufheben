@@ -68,7 +68,7 @@ covers a single integer, fixed pairs, selected variable lists and counted draws.
 final replay. General reduction for mapped, filtered and dependent generators remains open.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
-Upstream float, event, target, database, multiple failures,
+General float shrinking, event, target, database, multiple failures,
 Antithesis reporting and full settings and printer compatibility remain
 open. Location is accepted for macro compatibility and has no effect.
 
@@ -356,3 +356,21 @@ python address_replay.py reports/clojure-sized.json --out /tmp/beam-sized-replay
   --worker elixir ../implementations/elixir/worker.sh \
   --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
 ```
+
+### Floating choices
+
+`hegel_gen:float()` retains the upstream finite interval from −1 million
+to 1 million. Use `hegel_gen:float(Low,High)` for custom bounds. The native
+extension `hegel_gen:float(32,undefined,undefined)` selects an unbounded
+binary32 draw. Width 64 is also supported. OTP 28 represents finite results
+as floats and this API returns `{ieee,Bits}` for NaNs and infinities. A
+binary32 result can be finite even when the original binary64 choice
+exceeds the binary32 range. The tape stores all 64 original bits.
+
+With OTP 28.5.0.9 the worker matched all 288 varied-budget float histories
+at seed 1452093 (32 per family), 864 standalone replay probes, 36 paired
+boundary checks and the frozen suite of 739 runs, 25,261 callbacks and
+198 failure replays. Run `./test.sh` for native and frozen checks. The
+child VM seed test may need extra startup time on busy machines. Its
+isolated rerun uses `eunit:test({timeout,180,fun hegel_tests:env_seed_reproduces_draws_test/0})`.
+These checks do not cover general float shrinking.

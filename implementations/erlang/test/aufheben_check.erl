@@ -7,6 +7,8 @@ decode(X) when is_map(X) -> maps:map(fun(_,V) -> decode(V) end,X);
 decode(X) -> X.
 encode(X) when is_integer(X), abs(X) >= 1 bsl 63 -> [<<"integer">>,integer_to_binary(X)];
 encode(#{type := bytes,value := X}=Node) -> Node#{value := [<<"bytes">>,base64:encode(X)]};
+encode({ieee,N}) -> [<<"float">>,encode(N)];
+encode(X) when X =:= -0.0 -> [<<"float">>,encode(1 bsl 63)];
 encode(X) when is_tuple(X) -> encode(tuple_to_list(X));
 encode(X) when is_list(X) -> lists:map(fun encode/1,X);
 encode(X) when is_map(X) -> maps:map(fun(_,V) -> encode(V) end,X);
@@ -16,6 +18,9 @@ ip_text(Tuple) when tuple_size(Tuple) == 4 -> list_to_binary(inet:ntoa(Tuple));
 ip_text(Tuple) ->
     binary:encode_hex(<< <<N:16>> || N <- tuple_to_list(Tuple) >>,lowercase).
 
+generator(#{<<"kind">> := <<"float">>,<<"width">> := W}=P) ->
+    G = hegel_gen:float(W,maps:get(<<"lo">>,P,undefined),maps:get(<<"hi">>,P,undefined)),
+    hegel_gen:map(fun(X) -> [<<"f64">>,binary:encode_hex(<<(hegel_floats:bits(X)):64>>,lowercase)] end,G);
 generator(#{<<"kind">> := <<"binary">>,<<"minimum">> := A,<<"maximum">> := B}) ->
     hegel_gen:map(fun(X) -> [<<"bytes">>,base64:encode(X)] end,hegel_gen:binary(A,B));
 generator(#{<<"kind">> := <<"text">>,<<"minimum">> := A,<<"maximum">> := B}=P) ->
@@ -180,7 +185,7 @@ supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
 supported(#{<<"kind">> := K,<<"parts">> := Parts}) when K == <<"tuple">>; K == <<"branch">> ->
     lists:all(fun supported/1, Parts);
 supported(#{<<"kind">> := Kind}) ->
-    lists:member(Kind,[<<"binary">>,<<"text">>,<<"characters">>,<<"ipv4">>,<<"ipv6">>,<<"uuid">>,<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
+    lists:member(Kind,[<<"float">>,<<"binary">>,<<"text">>,<<"characters">>,<<"ipv4">>,<<"ipv6">>,<<"uuid">>,<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
                        <<"affine">>,<<"sample">>,<<"constant">>,<<"set">>,<<"unique">>,
                        <<"filter">>,<<"flatmap">>,<<"permutation">>,<<"subsequence">>,<<"dict">>]).
 
