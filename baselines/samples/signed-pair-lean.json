@@ -1,0 +1,22 @@
+{
+  "families": {
+    "signed-cardinality": {
+      "counts": {
+        "run": 1
+      },
+      "run_difference": {
+        "actual": 170141183460469231731687303715884105728,
+        "field": ".trace[0].draws[0]",
+        "index": 0,
+        "oracle": 170141183460469231731687303715884105727
+      }
+    }
+  },
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "inputs_sha256": "3ca58dcdca62d266271ce0380ded20464af70bc7e47cb51d7ad72fe623636abb",
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+}

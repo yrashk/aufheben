@@ -32,7 +32,7 @@
       "run_difference": {
         "actual": -566704701370922551705246567274409004530,
         "field": ".trace[1].draws[0]",
-        "index": 991,
+        "index": 997,
         "oracle": -510423550381407695195061911148964927860
       }
     },
@@ -1142,6 +1142,18 @@
         "oracle": 1
       }
     },
+    "signed-cardinality": {
+      "counts": {
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 246474480108422333967571871969264964737,
+        "field": ".trace[2].draws[0]",
+        "index": 991,
+        "oracle": 3732
+      }
+    },
     "signed-endpoints": {
       "counts": {
         "replay": 4,
@@ -1620,7 +1632,7 @@
     "core": "0.44.1",
     "runtime": "1.19.7"
   },
-  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
   "project": "elixir",
   "revision": "82706da487e508097b87bebd283b0daf02149ecb"
 }

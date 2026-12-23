@@ -803,11 +803,13 @@ the historical and negative controls.
 
 For an integer or affine output x, or a failing count x, `--check-fixed` sends
 the original blob with a singleton failure interval one step away from x.
-The bounds and mapping remain unchanged. A worker should either report a
-passing event or reject the request because the failure no longer reproduces.
-This control detects unconditional failure. It does not distinguish different
-reasons for rejecting the modified request. The original replay must still
-match the event and tape exactly.
+The bounds and mapping remain unchanged. Integer and list workers must
+return the passing callback and consumed tape. For other kinds, use
+`--replay-only --check-fixed` to require the same strict evidence.
+The combined generation and replay check for those other kinds still
+accepts rejection of a changed request, which cannot distinguish a
+decoder error from disappearance of the failure. The original replay
+must always match the event and tape exactly.
 
 ```bash
 python recheck.py reports/lean-scalars.json --family bounded-integral \
@@ -3543,3 +3545,110 @@ one failing draw per signed C++ input, including the reduction. It checks
 the returned event, tape, envelope handling and a missing final marker.
 One of 65 stops was forced. The [eleven focused probes](reports/tree-markers-all.json)
 reuse the same tapes as the earlier forced-decision experiment.
+
+### Signed cardinality and integer replay
+
+The ranked `signed-cardinality` generator draws an interval
+crossing 2¹²⁷ or its negative counterpart. It varies the number of legal
+integers by one on either side of powers of two, and places the boundary
+near either endpoint or in the middle. Reflection uses −x−1 to preserve
+two’s-complement width. This exercises the switch between bounded and
+large integer sampling. It is the 168th ranked family. The preceding 167 families retain their
+seed assignments.
+
+At d4dc4d0, Odin rejected [49 of 96 inputs](reports/signed-cardinality-before.json).
+The reduction took 81 attempts and left the pair −2¹²⁷−1 and −2¹²⁷.
+The [intermediate worker](reports/odin-wide-padding.json) supported both
+values but exposed a decimal formatting issue in two cases in this
+campaign and six more in `bigint`. Two reductions isolated a padded
+constraint after 169 attempts and a padded draw after 240. The latter
+is a singleton −680564733841876926926749214863536422913. To reproduce
+the intermediate formatting at a87bdec, return the string from
+`big.int_to_string` directly after checking its error in
+`implementations/odin/hegel/big.odin`. The corrected worker removes
+padding after the sign while preserving zero.
+
+The [second seed](reports/signed-cardinality-extra.json) includes
+2¹²⁷−1 legal values, missing in the first sample. The [combined report](reports/signed-wide-matrix.json)
+counts 547 entries per worker, including the same 96 boundary programs
+before and during the Odin fix. There are 451 distinct combinations of
+program, seed and budget. Each of the three reduced witnesses is included.
+A [separate historical run](reports/signed-wide-history.json) checked
+1,122 examples each on Odin, Zig and both Swift paths.
+
+For a minimal changed-predicate example, draw an integer between 2¹²⁷−1
+and 2¹²⁷, seed 4054718678240620815, budget 1. Fail at 2¹²⁷.
+Replay the resulting tape with the failure interval restricted to the
+smaller endpoint. The saved value is the larger endpoint and must pass.
+The public reference runner signals `DidNotReproduce`. We verify that
+signal separately. The protocol requires a worker to expose the final
+callback and consumed tape, including when this predicate passes.
+The expected passing event comes from the original final event with
+only the verdict changed. We compare the decompressed tape bytes.
+
+The [initial errors](reports/signed-wide-errors.json) record the first
+changed request, first error and total per affected path. The 18 paths
+returned errors on every changed predicate. The remaining 12 supplied
+a passing callback on every change. The [strict rerun](reports/signed-wide-replay.json)
+uses the same [112 programs](reports/signed-wide.json). Only failures
+supply replay tapes. This experiment checks the comparison workers.
+Public runner behavior is unchanged.
+
+From `properties/`, build the [worker arrays](#checking-the-saved-list-regressions).
+Use the older Odin worker for the initial discrepancy and the intermediate
+formatting described above for the second. Current builds should match.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go199 ./cmd/worker)
+cmds[9]=/tmp/go199
+args=()
+four=()
+for i in "${!ids[@]}"; do
+  triple=(--worker "${ids[i]}" "${cmds[2*i+1]}")
+  args+=("${triple[@]}")
+  case ${ids[i]} in zig|odin|semantical|nassersala) four+=("${triple[@]}") ;; esac
+done
+python matrix.py --out /tmp/ranked.json "${args[@]}"
+python report_matrix.py reports/{bigint-before,bigint,wide-offset-before,wide-residue-local,ocaml-block-before}.json \
+  --out /tmp/older.json "${four[@]}"
+python differential.py --family signed-cardinality --cases 96 --vary-budget \
+  --seed 1451990 --out /tmp/boundary.json --worker ../implementations/odin/build/check
+python differential.py --family signed-cardinality --family bigint --family integer-i128-seam \
+  --cases 96 --vary-budget --seed 1451990 --out /tmp/padding.json --worker ../implementations/odin/build/check
+python differential.py --family signed-cardinality --cases 48 --vary-budget \
+  --seed 1452002 --out /tmp/extra.json --worker ../implementations/zig/zig-out/bin/worker
+python differential.py --cases 16 --seed 1451999 --vary-budget --family integer-i128-seam \
+  --family i128-failure --family bigint --family wide-offset-failure --family wide-residue \
+  --family replay-block-width --family replay-block-pattern --out /tmp/wide.json \
+  --worker racket ../implementations/racket/worker.rkt
+python report_matrix.py reports/{signed-cardinality-before,odin-wide-padding,signed-cardinality-extra,signed-wide}.json \
+  --out /tmp/generation.json "${args[@]}"
+python recheck.py reports/signed-wide.json --replay-only --check-fixed "${cmds[@]}" \
+  --ids "${ids[@]}" --record /tmp/strict.json
+```
+
+### Declared records after a wide scalar
+
+Use the same worker array as above. The two intervals each contain one
+signed 128-bit endpoint and its nearest neighbor outside that range.
+The predicate forces the 17-byte neighbor to be the only failure, so
+shrinking cannot move it back into 16 bytes.
+
+```bash
+python scalar_replay.py --signed-boundary "${cmds[@]}"
+```
+
+The [58 variants](scalar_replay.py) include 26 compatible and 32
+incompatible requests. Both raw and zlib envelopes go through explicit
+reference replay. The positive value also fits a legacy unsigned
+128-bit field. The negative value has no legacy representation.
+At b029e11, Zig accepted an unknown tag or a truncated clone after
+the integer. SBCL rejected a valid empty or nonempty clone in that
+position. Each behavior caused eight discrepancies across signs and
+envelopes. The other 28 paths matched every case.
+
+A shorter example uses the range 0 through 2¹²⁷ and fails at 0. The raw
+tape starts with a count of two and a legacy signed byte zero. With no
+second record (`AAIAAAAAAAA=`) the reference raises `InvalidArgument`.
+Appending an empty clone (`AAIAAAAAAAAFAAAAAA==`) produces a valid
+failure at 0. The worker must re-encode just the zero it consumed.

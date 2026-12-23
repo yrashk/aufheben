@@ -702,6 +702,32 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
+def strict_replay_summary(directory, matrix_name, filename):
+    require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid replay report name')
+    generation = json.loads((directory / matrix_name).read_text())
+    replay = json.loads((directory / filename).read_text())
+    revision = replay['revision']
+    require(re.fullmatch('[0-9a-f]{40}', revision) and
+            all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Bad replay metadata')
+    workers = json.loads((directory / 'matrix.json').read_text())['workers']
+    require(workers.keys() == generation['workers'].keys() == replay['workers'].keys(),
+            'Missing strict replay worker')
+    sources = replay['sources']
+    require(sources and sources.keys() <= generation['sources'].keys() and
+            all(generation['sources'][name]['sha256'] == digest for name, digest in sources.items()),
+            'Stale replay input')
+    size = sum(generation['sources'][name]['count'] for name in sources)
+    counts = next(iter(replay['workers'].values()))
+    n = counts['replays']
+    require(all(type(x) is int and x >= 0 for x in counts.values()) and
+            0 < n == counts['changed'] and n + counts['skipped'] == size and
+            all(row == counts for row in replay['workers'].values()), 'Inconsistent strict replay counts')
+    return (f'<p><a href="{BLOB}/properties/reports/{filename}">Strict replay results</a> at '
+            f'<a href="{REPO}/commit/{revision}">{revision[:7]}</a>. Each of the {len(workers)} paths '
+            f'matched {n} failures and {n} changed predicates. The other {size-n} inputs produced no '
+            'failure tape.</p>')
+
+
 def tree_marker_table(directory):
     generation = json.loads((directory / 'tree-native-matrix.json').read_text())
     rows, sample = [], None
@@ -830,6 +856,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e.get('strict_replay'):
+            extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay']) + extra
         if e.get('tree_replay'):
             extra = tree_marker_table(ROOT / 'properties/reports') + extra
         if e.get('signed_tree_replay'):

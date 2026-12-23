@@ -961,6 +961,12 @@
         "oracle": 1
       }
     },
+    "signed-cardinality": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
     "signed-endpoints": {
       "counts": {
         "replay": 4,
@@ -1341,7 +1347,7 @@
     "core": "0.43.7",
     "runtime": "28"
   },
-  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
   "project": "erlang",
   "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
 }

@@ -977,6 +977,12 @@
         "oracle": 1
       }
     },
+    "signed-cardinality": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
     "signed-endpoints": {
       "counts": {
         "replay": 4,
@@ -1333,7 +1339,7 @@
     "compiler": "dev-2026-08",
     "core": "0.43.7"
   },
-  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
   "project": "odin",
   "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
 }

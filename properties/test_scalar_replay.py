@@ -1,7 +1,7 @@
 import unittest
 
 from mixed_campaign import payload
-from scalar_replay import probes, programs
+from scalar_replay import probes, programs, signed_boundaries
 
 
 class ScalarReplay(unittest.TestCase):
@@ -31,6 +31,17 @@ class ScalarReplay(unittest.TestCase):
         self.assertEqual(payload(req["blob"])[-2:], bytes([127, 255]))
         self.assertEqual(expected["result"]["draws"], [261])
         self.assertEqual(expected["trace"][-1]["choice_nodes"][0]["value"], -129)
+
+    def test_wide_choices_keep_sign_after_replay(self):
+        for (p, seed), value in zip(signed_boundaries(), (2**127, -2**127-1), strict=True):
+            checks = {name: result for name, _, result in probes(p, seed)}
+            for form in ("raw", "zlib"):
+                for name in ("original", "sign-extension", "unused"):
+                    result = checks[f"{name}/{form}"]["result"]
+                    self.assertEqual(result["draws"], [["integer", str(value)]])
+                    self.assertEqual(payload(result["blob"])[10:], value.to_bytes(17, "little", signed=True))
+                for name in ("above", "below", "truncated"):
+                    self.assertIsNone(checks[f"{name}/{form}"])
 
     def test_fresh_inputs_repeat(self):
         cases = programs(738991, 16)

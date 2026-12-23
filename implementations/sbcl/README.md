@@ -234,3 +234,19 @@ checks 198 callbacks. After accepting a deletion on callback 131,
 the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
 The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
 also cover fixed pairs and cases where optional elements are necessary.
+
+### Unused clone records
+
+The scalar decoder validates nested choice sequences through depth 100.
+A well-formed clone after the requested scalar is unused. A missing child
+invalidates the tape. The decoder retains a marker for each outer clone
+so it cannot silently substitute a subsequent scalar for a requested clone.
+Generating independent cloned streams remains open.
+
+From `properties/`, the [boundary checks](../../properties/scalar_replay.py) matched all
+58 probes. Another 630 matched with `--cases 12` at the default seed.
+
+```sh
+python scalar_replay.py --signed-boundary --worker ../implementations/sbcl/worker.sh
+python scalar_replay.py --cases 12 --worker ../implementations/sbcl/worker.sh
+```

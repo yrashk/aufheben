@@ -30,9 +30,8 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
 MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer", "unique-precision", "nested-alias-paths", "signed-endpoints", "dependent-compact", "dependent-pool")
-SUPPLEMENTAL = ("signed-cardinality",)
-SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + SUPPLEMENTAL
-FAMILIES += ADDITIONAL + MORE
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("signed-cardinality",)
+FAMILIES += ADDITIONAL + MORE + ("signed-cardinality",)
 
 
 def program(tc, family):
@@ -1270,7 +1269,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + SUPPLEMENTAL, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     budgets = parser.add_mutually_exclusive_group()

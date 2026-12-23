@@ -95,14 +95,23 @@ def programs(seed, count):
     return items
 
 
+def signed_boundaries():
+    edge = 1 << 127
+    return [(dict(kind="integer", lo=edge-1, hi=edge, fail_at=edge), 4054718678240620815),
+            (dict(kind="integer", lo=-edge-1, hi=-edge, fail_at=-edge-1, fail_through=-edge-1), 1)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", action="append", required=True)
     parser.add_argument("--seed", type=int, default=328826904109)
     parser.add_argument("--cases", type=int, default=32)
+    parser.add_argument("--signed-boundary", action="store_true",
+                        help="use the two signed 128-bit boundary intervals instead of random cases")
     args = parser.parse_args()
     ref.corpus(seeds=())
-    cases = [case for p, seed in programs(args.seed, args.cases) for case in probes(p, seed)]
+    inputs = signed_boundaries() if args.signed_boundary else programs(args.seed, args.cases)
+    cases = [case for p, seed in inputs for case in probes(p, seed)]
     failures = Counter()
     for command in args.worker:
         with subprocess.Popen(shlex.split(command), text=True, stdin=subprocess.PIPE,

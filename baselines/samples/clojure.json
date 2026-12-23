@@ -1019,6 +1019,12 @@
         "oracle": 1
       }
     },
+    "signed-cardinality": {
+      "counts": {
+        "skipped": 6
+      },
+      "skip": "outside_i64"
+    },
     "signed-endpoints": {
       "counts": {
         "replay": 4,
@@ -1468,7 +1474,7 @@
     "java": "25.0.5.1",
     "runtime": "1.12.6"
   },
-  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
   "project": "clojure",
   "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5"
 }

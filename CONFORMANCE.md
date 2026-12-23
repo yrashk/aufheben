@@ -3119,3 +3119,26 @@ integers and supports compressed bodies up to 146 bytes. Swift and
 Odin can represent larger individual integers. The reducers translate
 one-sided windows to bounded distances. General large-span shrinking
 and wide values nested inside other generators remain open.
+
+### Property 168 and strict scalar replay
+
+The [signed-cardinality property](properties/README.md#signed-cardinality-and-integer-replay)
+adds six inputs to the previous sample. Rebuilding all 30 paths against
+the expanded matrix preserved the earlier 1,002 programs, seeds, budgets
+and per-family outcome counts. All 30 matched all six new examples.
+The matrix covers 30,240 comparisons with 22,764 matches, 7,476 unsupported
+or errored requests and zero completed trace differences. All 30 paths
+matched 101 of 168 families in full. The worker revision b029e11 already
+contains the generator as a supplemental family. The matrix uses its
+new catalog registration for the expanded run.
+
+The 30 paths matched 16,410 generation comparisons, including repeated
+inputs and three reductions. Odin, Zig and both Swift paths matched
+another 4,488 historical examples. The original 77 failures and
+77 changed predicates per worker each matched on all paths after
+18 worker paths began returning the complete passing event. The
+[declared suffix check](properties/README.md#declared-records-after-a-wide-scalar)
+added 58 raw and compressed variants per path. Zig and SBCL initially
+missed eight each. All 1,740 checks matched after correction.
+The [19 unmodified bindings](baselines/README.md#two-integers-across-the-signed-limit)
+were measured separately. Their adapters and core versions differ.

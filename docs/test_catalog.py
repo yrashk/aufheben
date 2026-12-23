@@ -169,6 +169,54 @@ class CatalogTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Stale signed tree replay'):
                 signed_tree_table(root)
 
+    def test_signed_pair_baselines(self):
+        import hashlib
+        directory = DOCS.parent / 'baselines/samples'
+        batch, = json.loads((directory / 'signed-pair-input.json').read_text())['batches']
+        inputs = [dict(case, family=batch['family']) for case in batch['inputs']]
+        digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+        for key in ('python', 'lean', 'elixir'):
+            row = json.loads((directory / f'signed-pair-{key}.json').read_text())
+            full = json.loads((directory / f'{key}.json').read_text())
+            self.assertEqual(row['inputs_sha256'], digest)
+            for field in ('project', 'revision', 'identity'):
+                self.assertEqual(row[field], full[field])
+            family = row['families']['signed-cardinality']
+            self.assertEqual(family['counts']['run'], 1)
+            if key == 'python':
+                self.assertEqual(family['counts']['run_matches'], 1)
+            else:
+                self.assertEqual(family['run_difference'],
+                                 dict(field='.trace[0].draws[0]', index=0, actual=2**127, oracle=2**127-1))
+
+    def test_signed_integer_evidence(self):
+        from build import supplemental_data, strict_replay_summary
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        directory = DOCS.parent / 'properties/reports'
+        matrix_name = 'signed-wide-matrix.json'
+        replay_name = 'signed-wide-replay.json'
+        report = json.loads((directory / matrix_name).read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 547)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 451)
+        self.assertEqual(len(workers), 30)
+        self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
+        old = json.loads((directory / 'signed-wide-errors.json').read_text())
+        self.assertEqual(old['sha256'], report['sources'][old['source']]['sha256'])
+        self.assertTrue(old['errors'].keys() <= workers.keys())
+        self.assertEqual(len(old['errors']), 18)
+        self.assertTrue(all(row['count'] == 77 and row['example'] for row in old['errors'].values()))
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ('matrix.json', matrix_name):
+                (root / name).write_bytes((directory / name).read_bytes())
+            replay = json.loads((directory / replay_name).read_text())
+            replay['workers']['odin']['changed'] -= 1
+            (root / replay_name).write_text(json.dumps(replay))
+            with self.assertRaisesRegex(ValueError, 'Inconsistent strict replay counts'):
+                strict_replay_summary(root, matrix_name, replay_name)
+
     def test_saved_list_order_regression(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -322,6 +370,8 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('50 saved examples', pages['findings.html'])
         self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
         self.assertIn('226 saved examples', pages['findings.html'])
+        self.assertIn('id="result-odin--F172"', pages['findings.html'])
+        self.assertIn('matched 77 failures and 77 changed predicates', pages['findings.html'])
         self.assertIn('id="result-lean--F170"', pages['findings.html'])
         self.assertIn('id="result-haskell--F169"', pages['findings.html'])
         self.assertIn('Matching tree replays', pages['findings.html'])

@@ -1,0 +1,689 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
+  "sources": {
+    "odin-wide-padding.json": {
+      "count": 290,
+      "sha256": "314775f3b50444c154f937ba94997afad86ec7efc99f93b0ace1eaa231aa0d50",
+      "start": 97
+    },
+    "signed-cardinality-before.json": {
+      "count": 97,
+      "sha256": "f040352720c5f9d627ed01facfc4b88478f38de441612ed3a91eee7ec9b48d47",
+      "start": 0
+    },
+    "signed-cardinality-extra.json": {
+      "count": 48,
+      "sha256": "0d6e2817737fb2612d2bd1d4ae61bf17a574ec3395c328341ac6772df1b2c9e8",
+      "start": 387
+    },
+    "signed-wide.json": {
+      "count": 112,
+      "sha256": "6353f6725d4febfb852222560f96aa72e8fa7ed65d93934cef8c9bb33c94df19",
+      "start": 435
+    }
+  },
+  "workers": {
+    "clojure": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "clojure-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "cpp": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "cpp-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "csharp": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "elixir": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "elixir-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "erlang": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "fsharp": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "go": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "haskell": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "java": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "julia": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "lean": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "nassersala": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "nim": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "ocaml": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "ocaml-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "odin": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "python": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "python-frontend": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "racket": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "ruby": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "rust": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "rust-adapted": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "sbcl": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "semantical": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "typescript": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    },
+    "zig": {
+      "odin-wide-padding.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      }
+    }
+  }
+}

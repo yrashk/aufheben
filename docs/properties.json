@@ -66,6 +66,12 @@
     "reviewed": "dc9f8d42c973bc37066c2e34fad0034cf45279332d9d02b07d886d297b7fb71b"
   },
   {
+    "id": "signed-cardinality",
+    "group": "Integers",
+    "description": "Cross the positive or negative signed 128-bit limit. Vary the number of possible integers around powers of two and move the boundary from the middle to either end. Check the sampled values and exact decimal bounds.",
+    "reviewed": "dfa70ee91972ba2fcc2322e8b1cb41da148cc6e60c3bfcc698decdcea5a8b0ff"
+  },
+  {
     "id": "bigint",
     "group": "Integers",
     "description": "Draw near powers of two up to 1,024 bits. Check the exact magnitude for narrow intervals and very wide ones.",

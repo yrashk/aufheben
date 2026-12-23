@@ -32,7 +32,7 @@
       "run_difference": {
         "actual": -619296486647426683373005688205288253967,
         "field": ".trace[1].draws[0]",
-        "index": 991,
+        "index": 997,
         "oracle": -510423550381407695195061911148964927860
       }
     },
@@ -741,7 +741,7 @@
       "run_difference": {
         "actual": 9223372036854775807,
         "field": ".trace[0].draws[0]",
-        "index": 996,
+        "index": 1002,
         "oracle": 9223372036854775808
       }
     },
@@ -1067,6 +1067,18 @@
         "field": ".trace[2].draws.length",
         "index": 540,
         "oracle": 1
+      }
+    },
+    "signed-cardinality": {
+      "counts": {
+        "run": 6,
+        "run_matches": 1
+      },
+      "run_difference": {
+        "actual": 6,
+        "field": ".trace[1].draws[0]",
+        "index": 991,
+        "oracle": 5
       }
     },
     "signed-endpoints": {
@@ -1458,7 +1470,7 @@
     "compiler": "4.37.1",
     "core": "0.43.1"
   },
-  "inputs_sha256": "221cde0ace78af9b0b5ab47cebf092917011b92dca56e2f65d861feaaa243673",
+  "inputs_sha256": "dff0adb2e1390deffbc8b9c7ead6ec29ddb21a5bdad27b1e2819b2cedb2e7710",
   "project": "lean",
   "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
 }

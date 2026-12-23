@@ -1232,6 +1232,50 @@
         "cpp-tree-integers-before.json": "Signed leaves and the reduced pair",
         "tree-integers-control.json": "Unmodified rerun of the control inputs and reduction"
       }
+    },
+    {
+      "id": "F171",
+      "category": "Generation",
+      "title": "A leading zero changed the recorded Odin integer",
+      "case": "Fix a draw at −680564733841876926926749214863536422913. The callback returned the right number, but its tagged decimal string began with −06.",
+      "body": "The [first Odin run](properties/reports/signed-cardinality-before.json) rejected 49 of 96 programs. Hegel reduced one to the two integers −2¹²⁷−1 and −2¹²⁷. Adding wider arithmetic exposed a second problem.\n\n| Scalar encoding | Decimal text |\n| --- | --- |\n| Rust choice node | `-680564733841876926926749214863536422913` |\n| Intermediate Odin worker | `-0680564733841876926926749214863536422913` |\n\nThe intermediate worker used the decimal string from Odin’s big integer library directly. Its most significant group could start with zero. Two programs in the new campaign and six in the existing big integer family exposed the discrepancy. In one reduced case only the lower bound differed, so checking the returned value alone would have missed it.\n\n[Odin now normalizes the text](implementations/odin/hegel/big.odin) before recording bounds and draws. The [campaign](properties/README.md#signed-cardinality-and-integer-replay) varies how many choices fall on either side of the signed 128-bit boundary. The table rechecks five earlier campaigns on Odin, Zig and the two Swift paths. [F172](#F172) covers the new inputs across all 30 paths.",
+      "matrix": "signed-wide-history.json",
+      "campaigns": {
+        "bigint-before.json": "Original large-integer examples and reduction",
+        "bigint.json": "Additional large-integer examples",
+        "wide-offset-before.json": "Offset failures and reductions",
+        "wide-residue-local.json": "Residue constraints on wide integers",
+        "ocaml-block-before.json": "Saved replay compression cases"
+      }
+    },
+    {
+      "id": "F172",
+      "category": "Replay",
+      "title": "An error hid whether the changed integer predicate ran",
+      "case": "Replay the value 2¹²⁷. Move the only failing value down by one. The same draw must now pass.",
+      "body": "All 30 workers reproduced the 77 original failures. On the same tapes with changed predicates, 12 returned the passing event and [18 returned errors](properties/reports/signed-wide-errors.json). The older check accepted either response. A broken decoder could therefore satisfy the control.\n\n| Check | Expected outcome |\n| --- | --- |\n| Original predicate | The final callback fails at 2¹²⁷ |\n| Changed predicate | The final callback passes at 2¹²⁷ |\n| Truncated integer | The worker rejects the tape |\n\nThe public reference runner raises `DidNotReproduce` when the failure disappears. The portable worker provides a closer look at the callback. We require the same draws, choice nodes and consumed tape with only the verdict changed. This changes the comparison protocol while preserving public reproduction behavior.\n\nThe [reproducer and commands](properties/README.md#signed-cardinality-and-integer-replay) cover the two-value example and the wider campaign. The generation table includes 547 entries per path, with 451 distinct combinations of program, seed and budget. The two Odin runs share 96 inputs.",
+      "matrix": "signed-wide-matrix.json",
+      "strict_replay": "signed-wide-replay.json",
+      "campaigns": {
+        "signed-cardinality-before.json": "Original Odin inputs and unsupported pair",
+        "odin-wide-padding.json": "Wider Odin run including the same 96 boundary programs and two reductions",
+        "signed-cardinality-extra.json": "Second seed including a range of exactly 2¹²⁷ − 1 values",
+        "signed-wide.json": "Seven fresh wide integer families with varied budgets"
+      }
+    },
+    {
+      "id": "F173",
+      "category": "Replay",
+      "title": "An unused choice must still be well formed",
+      "case": "Replay a single integer from a tape declaring two records. Is it safe to stop decoding after the first?",
+      "body": "**Rust checks both records.** Draw from 0 through 2¹²⁷ and fail at zero. Both tapes below begin with the same signed byte zero.\n\n| Tape | Second record | Reference |\n| --- | --- | --- |\n| `AAIAAAAAAAA=` | Missing | Invalid argument |\n| `AAIAAAAAAAAFAAAAAA==` | Empty clone | Reproduce the failure at zero |\n\nZig used to stop after the wide scalar. It could accept a missing or malformed second choice. SBCL rejected even a valid unused clone because its decoder only recognized scalar tags.\n\nThe corrected decoders validate the declared choices and return the tape for the consumed prefix. The [boundary experiment](properties/README.md#declared-records-after-a-wide-scalar) checks both signs and raw and compressed tapes. Accepting a valid unused clone leaves generation of independent streams as a separate property."
+    },
+    {
+      "id": "F174",
+      "category": "Integers",
+      "title": "Two older cores draw the opposite endpoint at seed 3",
+      "case": "Draw once from the two integers 2¹²⁷−1 and 2¹²⁷. Python selects the smaller one. The pinned Lean and Elixir bindings select the larger one.",
+      "body": "The [same request](baselines/samples/signed-pair-input.json) uses seed 3 and a one-case budget. Both endpoints are legal, so a range check alone would pass.\n\n| Unmodified binding | Rust core | First draw |\n| --- | --- | --- |\n| [Python](baselines/samples/signed-pair-python.json) | 0.53.8 | 2¹²⁷−1 |\n| [Lean](baselines/samples/signed-pair-lean.json) | 0.43.1 | 2¹²⁷ |\n| [Elixir](baselines/samples/signed-pair-elixir.json) | 0.44.1 | 2¹²⁷ |\n\nEach of these older combinations matched one of the six ranked examples. The other six bindings able to run the family matched all six. Eleven adapters skipped it. The [baseline commands](baselines/README.md#two-integers-across-the-signed-limit) preserve each binding’s own core. This is a reproducible difference across versions. Isolating a frontend defect would require holding the core constant."
     }
   ]
 }

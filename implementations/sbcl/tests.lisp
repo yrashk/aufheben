@@ -4,6 +4,15 @@
 (defun rejects (fn)
   (handler-case (progn (funcall fn) nil) (error () t)))
 
+(flet ((first-zero () (draw (integers 0 0)) (fail)))
+  ;; A legacy signed byte zero, followed by an empty clone.
+  (let ((valid (base64 #(0 2 0 0 0 0 0 0 5 0 0 0 0))))
+    (assert (equal '(0 :clone) (decode-tape valid)))
+    (assert (equal (encode-tape '(0)) (failure-blob (replay #'first-zero valid)))))
+  (dolist (bad '(#(0 2 0 0 0 0 0 0 5 1 0 0 0)
+                 #(0 1 0 0 0 5 0 0 0 0)))
+    (assert (rejects (lambda () (replay #'first-zero (base64 bad)))))))
+
 (defun dependent-property ()
   (let* ((g (integers 0 1)) (a (draw g)) (b (draw g)))
     (draw (integers (min a b) (max a b)))))

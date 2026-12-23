@@ -1,0 +1,103 @@
+{
+  "errors": {
+    "cpp": {
+      "count": 77,
+      "example": "failure did not reproduce"
+    },
+    "cpp-adapted": {
+      "count": 77,
+      "example": "failure did not reproduce"
+    },
+    "csharp": {
+      "count": 77,
+      "example": "Failure did not reproduce"
+    },
+    "fsharp": {
+      "count": 77,
+      "example": "DidNotReproduceException \"Failure disappeared\""
+    },
+    "go": {
+      "count": 77,
+      "example": "no reproduction blob reproduced the failure"
+    },
+    "java": {
+      "count": 77,
+      "example": "dev.hegel.DidNotReproduceException: Stored failures no longer reproduce"
+    },
+    "julia": {
+      "count": 77,
+      "example": "ArgumentError: did not reproduce"
+    },
+    "nim": {
+      "count": 77,
+      "example": "did not reproduce"
+    },
+    "ocaml": {
+      "count": 77,
+      "example": "Hegel.Did_not_reproduce"
+    },
+    "ocaml-adapted": {
+      "count": 77,
+      "example": "Hegel.Did_not_reproduce"
+    },
+    "python": {
+      "count": 77,
+      "example": "failure did not reproduce"
+    },
+    "python-frontend": {
+      "count": 77,
+      "example": "reproduce_failure: the supplied failure blob did not reproduce a failure. The failure may have been fixed, or, for a nondeterministic blob, it may not have recurred within the replay budget (a bug failing 10% of the time escapes it about 5% of the time). Re-run to retry, or remove the decorator once the failure is fixed."
+    },
+    "racket": {
+      "count": 77,
+      "example": "replay: failure did not reproduce"
+    },
+    "ruby": {
+      "count": 77,
+      "example": "reproduction passed instead of failing"
+    },
+    "ruby-meganemura-adapted": {
+      "count": 77,
+      "example": "reproduction passed instead of failing"
+    },
+    "rust": {
+      "count": 77,
+      "example": "failure did not reproduce"
+    },
+    "rust-adapted": {
+      "count": 77,
+      "example": "failure did not reproduce"
+    },
+    "typescript": {
+      "count": 77,
+      "example": "Error: reproduceFailure: the supplied failure blob did not reproduce a failure"
+    }
+  },
+  "example": {
+    "blob": "AXicY2QAAi5BBgzQwAAAA3cAnQ==",
+    "op": "replay",
+    "program": {
+      "fail_at": [
+        "integer",
+        "170141183460469231731687303715884105727"
+      ],
+      "fail_through": [
+        "integer",
+        "170141183460469231731687303715884105727"
+      ],
+      "hi": [
+        "integer",
+        "170141183460469231731687303715884105728"
+      ],
+      "kind": "integer",
+      "lo": [
+        "integer",
+        "170141183460469231731687303715884105727"
+      ]
+    }
+  },
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "6353f6725d4febfb852222560f96aa72e8fa7ed65d93934cef8c9bb33c94df19",
+  "source": "signed-wide.json"
+}

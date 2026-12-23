@@ -19683,6 +19683,99 @@
   },
   {
    "budget": 1,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "170141183460469231731687303715884105728"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "170141183460469231731687303715884105727"
+    ]
+   },
+   "seed": 3904735242909670119
+  },
+  {
+   "budget": 3,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "340282366920938463463374607431768211455"
+    ],
+    "kind": "integer",
+    "lo": 0
+   },
+   "seed": 3904735242909670115
+  },
+  {
+   "budget": 32,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "170141183460469231731687303715884105728"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "170141183460469231694793815568465002497"
+    ]
+   },
+   "seed": 3904735284376990174
+  },
+  {
+   "budget": 8,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "170141183460469231731687303715884105728"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "170141183460469231722463931679029329920"
+    ]
+   },
+   "seed": 3904735242909670120
+  },
+  {
+   "budget": 9,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "-170141183460469231731687303715884040195"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "-170141183460469231731687303715884105729"
+    ]
+   },
+   "seed": 3904735242909669991
+  },
+  {
+   "budget": 31,
+   "family": "signed-cardinality",
+   "program": {
+    "hi": [
+     "integer",
+     "170141183460469231731687303720179073022"
+    ],
+    "kind": "integer",
+    "lo": [
+     "integer",
+     "170141183460469231731687303715884105727"
+    ]
+   },
+   "seed": 3904735242909707503
+  },
+  {
+   "budget": 1,
    "family": "bigint",
    "program": {
     "hi": [
@@ -19857,39 +19950,7 @@
   }
  ],
  "libhegel": "0.53.8",
- "revision": "26c43dced3fb9a5480c271b4f58eec2d7388b69d",
- "revisions": {
-  "clojure": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "clojure-adapted": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "cpp": "784fccb83b5725c8630d8ae1e4dae6de2cfc0c71",
-  "cpp-adapted": "6854be2e2fe6876c3b874eb0a22b156427410967",
-  "csharp": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "elixir": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "elixir-adapted": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "erlang": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "fsharp": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "go": "1af9d127e1d323f179597361162923f3afd8dbac",
-  "haskell": "2bc6d0ed249253051cd86612a2d0c0a4f6c054a3",
-  "java": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "julia": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "lean": "4072eda22688f20046bd4e501ce52b3c8d4a33d2",
-  "nassersala": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
-  "nim": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "ocaml": "cfcf3fd80b4cc74c2edc6a11a9fb2217bfdee254",
-  "ocaml-adapted": "cfcf3fd80b4cc74c2edc6a11a9fb2217bfdee254",
-  "odin": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
-  "python": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "python-frontend": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "racket": "1af9d127e1d323f179597361162923f3afd8dbac",
-  "ruby": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "ruby-meganemura-adapted": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
-  "rust": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "rust-adapted": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "sbcl": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "semantical": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
-  "typescript": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "zig": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86"
- },
+ "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "seed": 8019339572,
  "workers": {
   "clojure": {
@@ -20778,6 +20839,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -21887,6 +21953,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -22920,6 +22991,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -23933,6 +24009,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -24942,6 +25023,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -26027,6 +26113,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -27136,6 +27227,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -28241,6 +28337,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -29274,6 +29375,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -30111,6 +30217,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -31196,6 +31307,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -32229,6 +32345,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -33066,6 +33187,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -34079,6 +34205,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35116,6 +35247,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -35969,6 +36105,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -37050,6 +37191,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -38159,6 +38305,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -39196,6 +39347,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -40053,6 +40209,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -40886,6 +41047,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -41727,6 +41893,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -42564,6 +42735,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -43397,6 +43573,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -44478,6 +44659,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -45587,6 +45773,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -46692,6 +46883,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -47729,6 +47925,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -48758,6 +48959,11 @@
     "errors": 0,
     "matched": 6
    },
+   "signed-cardinality": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "signed-endpoints": {
     "differences": 0,
     "errors": 0,
@@ -49771,6 +49977,11 @@
     "matched": 6
    },
    "shifted-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "signed-cardinality": {
     "differences": 0,
     "errors": 0,
     "matched": 6

@@ -1,0 +1,142 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
+  "sources": {
+    "bigint-before.json": {
+      "count": 251,
+      "sha256": "f03e61d0b399c484bf864e0eeace13b49837aee04f4dcec7dc9e403c06a9c161",
+      "start": 0
+    },
+    "bigint.json": {
+      "count": 600,
+      "sha256": "82c79990789e4302c7e438f4ee7942a15a659a33b689a538834dedf9525e7258",
+      "start": 251
+    },
+    "ocaml-block-before.json": {
+      "count": 13,
+      "sha256": "598fc2220caa6f1222e3658b65afbbe0d3428b77a4dc9e9ac5c08602a5ea8663",
+      "start": 1109
+    },
+    "wide-offset-before.json": {
+      "count": 129,
+      "sha256": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+      "start": 851
+    },
+    "wide-residue-local.json": {
+      "count": 129,
+      "sha256": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6",
+      "start": 980
+    }
+  },
+  "workers": {
+    "nassersala": {
+      "bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 251
+      },
+      "bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 600
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "odin": {
+      "bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 251
+      },
+      "bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 600
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "semantical": {
+      "bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 251
+      },
+      "bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 600
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "zig": {
+      "bigint-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 251
+      },
+      "bigint.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 600
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    }
+  }
+}

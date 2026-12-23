@@ -506,7 +506,26 @@ for name in cpp csharp elixir erlang fsharp go haskell java lean ocaml odin \
 done
 ```
 
-The 167-family sample produced 6,951 seeded runs and 2,940 replays.
-4,948 runs and 2,420 replays matched. Inspect the first difference or
+The 168-family sample produced 6,999 seeded runs and 2,940 replays.
+4,986 runs and 2,420 replays matched. Inspect the first difference or
 error for each family before attributing a discrepancy to a binding.
 The site checks each report against the pinned version and input digest.
+
+### Two integers across the signed limit
+
+Eight original bindings ran all six `signed-cardinality` inputs. C#, F#,
+Java, meganemura Ruby, Python and TypeScript matched all six. Lean and
+Elixir each matched one. The other eleven adapters skipped this family.
+
+The [two-value control](samples/signed-pair-input.json) holds the budget
+at one and seed at three. Draw an integer from 2¹²⁷−1 through 2¹²⁷.
+Python with core 0.53.8 returns the lower endpoint. Lean with 0.43.1
+and Elixir with 0.44.1 return the upper endpoint. The versions differ,
+so these results alone cannot isolate a binding error.
+
+```bash
+for name in python lean elixir; do
+  python sample.py "$name" --campaign samples/signed-pair-input.json --out "/tmp/pair-$name.json"
+  diff -u "samples/signed-pair-$name.json" "/tmp/pair-$name.json"
+done
+```
