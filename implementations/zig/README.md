@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 40 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 41 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
 
 ## Native properties
 
@@ -384,4 +384,19 @@ python differential.py --family bigint --family replay-block-width \
   --family replay-block-pattern --cases 64 --seed 1452001 --vary-budget \
   --out /tmp/zigwide200b.json --worker "$w"
 python recheck.py /tmp/zigwide200b.json --worker "$w" --replay --check-fixed
+```
+
+Integer and affine replay validate every declared record, including unused
+clones up to depth 100. An unknown tag or truncated child invalidates the
+tape. Extra bytes after the declared records are ignored. Re-encoding
+includes only the consumed scalar. This validation does not add support
+for generating clones.
+
+From `properties/`, the signed boundary check matched 58 raw and zlib
+variants. The seeded scalar campaign matched another 1,522 variants.
+
+```sh
+w=../implementations/zig/zig-out/bin/worker
+python scalar_replay.py --signed-boundary --worker "$w"
+python scalar_replay.py --seed 328826904109 --cases 32 --worker "$w"
 ```

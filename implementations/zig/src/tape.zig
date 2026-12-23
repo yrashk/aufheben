@@ -92,6 +92,48 @@ pub fn decodeWide(input: []const u8) !i1088 {
 pub fn read(input: []const u8) !Records {
     return readImpl(input, null);
 }
+fn take(data: *[]const u8, n: usize) ![]const u8 {
+    if (n > data.len) return error.BadTape;
+    const bytes = data.*[0..n];
+    data.* = data.*[n..];
+    return bytes;
+}
+fn length(data: *[]const u8) !usize {
+    return std.mem.readInt(u32, (try take(data, 4))[0..4], .little);
+}
+fn integerSize(data: *[]const u8, sub: u8) !usize {
+    if (sub > 10) return error.BadTape;
+    if (sub == 10) return length(data);
+    return @as(usize, 1) << @intCast(sub % 5);
+}
+
+// A scalar reads only its first choice, but the entire declared record
+// list must be well formed. Bytes after that list are outside the tape.
+fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!void {
+    if (depth > 100) return error.BadTape;
+    for (0..count) |_| {
+        const tag = (try take(data, 1))[0];
+        switch (tag) {
+            0 => {
+                const sub = (try take(data, 1))[0];
+                _ = try take(data, try integerSize(data, sub));
+            },
+            1 => _ = try take(data, 1),
+            2 => _ = try take(data, 8),
+            3 => _ = try take(data, try length(data)),
+            4 => {
+                const n = try length(data);
+                for (0..n) |_| {
+                    const cp = try length(data);
+                    if (cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff)) return error.BadTape;
+                }
+            },
+            5 => try validateSuffix(data, try length(data), depth + 1),
+            else => return error.BadTape,
+        }
+    }
+}
+
 fn readImpl(input: []const u8, wide: ?*i1088) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     const len = try codec.Decoder.calcSizeForSlice(input);
@@ -120,13 +162,8 @@ fn readImpl(input: []const u8, wide: ?*i1088) !Records {
             records.append(.{ .boolean = sub != 0 });
             continue;
         }
-        if (kind != 0 or sub > 10) return error.BadTape;
-        const n: usize = if (sub == 10) blk: {
-            if (data.len < 4) return error.BadTape;
-            const size = std.mem.readInt(u32, data[0..4], .little);
-            data = data[4..];
-            break :blk size;
-        } else @as(usize, 1) << @intCast(sub % 5);
+        if (kind != 0) return error.BadTape;
+        const n = try integerSize(&data, sub);
         if (n > data.len) return error.BadTape;
         const unsigned = sub >= 5 and sub <= 9;
         if (wide) |value| {
@@ -134,6 +171,8 @@ fn readImpl(input: []const u8, wide: ?*i1088) !Records {
             var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
             @memcpy(bytes[0..n], data[0..n]);
             value.* = std.mem.readInt(i1088, &bytes, .little);
+            data = data[n..];
+            try validateSuffix(&data, count - 1, 0);
             return records;
         }
         if (n > 16) return error.BadTape;
@@ -343,4 +382,14 @@ fn pack(data: []const u8, out: *[256]u8) []const u8 {
     @memcpy(out[2 .. 2 + n], bits.bytes[0..n]);
     std.mem.writeInt(u32, out[2 + n ..][0..4], std.hash.Adler32.hash(data), .big);
     return out[0 .. n + 6];
+}
+
+test "scalar prefix validates nested records but ignores undeclared bytes" {
+    const prefix = [_]u8{ 0, 2, 0, 0, 0, 0, 0, 42 };
+    const nested = [_]u8{ 5, 2, 0, 0, 0, 1, 1, 0, 10, 1, 0, 0, 0, 7 };
+    var buf: [100]u8 = undefined;
+    try std.testing.expectEqual(42, try decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested ++ .{255}))));
+    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested[0 .. nested.len - 1].*))));
+    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 255, 1 }))));
+    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
 }

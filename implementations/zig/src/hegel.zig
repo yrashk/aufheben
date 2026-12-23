@@ -429,6 +429,11 @@ pub const tape = @import("tape.zig");
 // can consume a prefix of a longer tape, including the empty prefix.
 pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
     try p.validate();
+    if (p.kind == .integer or p.kind == .affine) {
+        const x = std.math.cast(i128, try tape.decodeWide(blob)) orelse return error.InvalidReplay;
+        const runner = Runner{ .p = p, .settings = settings };
+        return runner.invoke(.final, null, .{ .values = scalar(x), .count = 1 }, false);
+    }
     const records = try tape.read(blob);
     var prefix = Prefix{ .values = zeros, .count = 0 };
     var pos: usize = 0;
