@@ -14,7 +14,7 @@ static bool more(ah_case *tc, unsigned n, unsigned minimum, unsigned maximum) {
     choice *slot = &tc->tape[tc->used++];
     bool value;
     if (forced) value = n < minimum;
-    else if (tc->replay) {
+    else if (tc->replay || (tc->proposal && tc->used <= tc->prefix)) {
         if (!slot->flag || slot->unsupported) {
             tc->invalid = true;
             return false;
@@ -43,7 +43,16 @@ unsigned ah_int_list(ah_case *tc, unsigned minimum, unsigned maximum,
     return n;
 }
 
-/* Copy one element onto another in a homogeneous list. Compare the
+/* Repeated integer draws have both generator and primitive spans.
+   A list additionally has marker choices outside its element spans. */
+static bool copyable(const ah_case *tc) {
+    if (tc->list_end) return tc->list_end == tc->used;
+    if (tc->used < 2) return false;
+    for (unsigned i=0; i<tc->used; i++) if (tc->tape[i].flag) return false;
+    return true;
+}
+
+/* Copy one element onto another with the same constraints. Compare the
    complete tape before spending a child stream on a new candidate. */
 typedef struct history {
     struct history *next;
@@ -79,11 +88,14 @@ static bool copy_element(ah_case *tc, stream *parent, cache *seen) {
     unsigned a = index_of(parent, n), b = index_of(parent, n-1);
     if (b >= a) b++;
     if (b < a) { unsigned t = a; a = b; b = t; }
+    choice x = tc->tape[positions[a]], y = tc->tape[positions[b]];
+    if (x.lo != y.lo || x.hi != y.hi) return false;
     if (word(parent) >> 63) tc->tape[positions[b]] = tc->tape[positions[a]];
     else tc->tape[positions[a]] = tc->tape[positions[b]];
     if (known(tc, *bucket(seen, tc))) return false;
-    tc->replay = true;
-    tc->limit = tc->used;
+    tc->proposal = true;
+    tc->prefix = tc->used;
+    tc->list_end = 0;
     tc->used = tc->markers = 0;
     return true;
 }

@@ -148,3 +148,16 @@ requests. The reduced maximum was 32. With a separate marker allowance,
 all 24 passed. The full_list regression replays 129 records occupying
 1030 uncompressed bytes. Both guide mutations and changed-predicate
 replay retained the outcomes above. Rebuild callers for the larger result.
+
+## Dependent integers
+
+GCC 14.2.0 passed make test and the address and undefined behavior
+sanitizer run. The two manual tasks passed. Their mutations returned
+one with the original zero-index and one-row recordings. The one-row
+replay failed before repair and passed afterward. The verifier compared
+348 successful generation runs and 174 final failure replays, skipping
+zero runs in fixtures.json and extra.json. It does not compare shrink
+traces for those failures. The worker supports signed bounds, filters
+and threshold replay on the third draw. Dependent shrink searches and
+unsigned bounds above INT64_MAX remain unsupported. See the
+[dependent histories](../../properties/README.md#dependent-interval-histories).

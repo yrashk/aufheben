@@ -34,3 +34,10 @@ The list marker allowance adds 65 Boolean slots to the 64 ordinary
 choices. The result buffer now holds 1376 base64 characters and a
 terminator for the largest raw recording. Rebuild C callers because
 the size of `ah_result` has changed.
+
+The copy pass in [list.inc](list.inc) also handles plain sequences of
+bounded integer draws. Only matching constraints can donate a value.
+The case distinguishes generated proposals from strict replay. A changed
+interval can repair a proposal while the same recorded choice is invalid.
+This implements the single-draw spans of the pinned
+[mutation loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3680).

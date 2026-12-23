@@ -7,6 +7,20 @@ import java.math.BigInteger;
 import com.google.gson.JsonParser;
 
 class NativeTest {
+    @Test void dependentPredicate() {
+        var p = JsonParser.parseString("""
+            {"kind":"dependent","lo":0,"hi":4,"multiple_of":2}
+            """).getAsJsonObject();
+        var trace = Check.run(p,0,11).getAsJsonArray("trace");
+        assertEquals(17,trace.size());
+        assertEquals("pass",trace.get(3).getAsJsonObject().get("verdict").getAsString());
+        String blob = "AXicY2YAAi5GIMEMoRghFBMAAkUAKw==";
+        p.addProperty("fail_at",2);
+        assertEquals("fail",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        p.addProperty("fail_at",3);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+    }
+
     @Test void filteredListBudget() {
         var p = JsonParser.parseString("""
             {"kind":"list","minimum":1,"maximum":2,"lo":-3,"hi":3,"multiple_of":2,"suppress_filter":true}

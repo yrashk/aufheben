@@ -228,3 +228,13 @@ These are overlapping negative controls run on separate copies of the
 native package. The diagnostic comparisons cover sequential V1 replay.
 They do not verify concurrent output, an output callback that raises,
 forced choices or nondeterministic graphs.
+
+## Dependent integers
+
+On CPython 3.12.14 the two test modules above passed 64 tests with -S.
+Both manual snippets passed. Strict picker comparisons failed at zero
+and adding a dollar failed at zero cents. Replaying AAEAAAAACgEAAAAA
+failed again and raised DidNotReproduce after repair. The engine now
+tests the third value. Both workers replay the three recorded choices
+and evaluate a changed predicate. These checks leave dependent shrink
+schedules open. See the [law](../../properties/README.md#dependent-interval-histories).

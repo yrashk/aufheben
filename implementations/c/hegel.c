@@ -13,8 +13,8 @@ typedef struct { bool flag; i64 value, lo, hi; bool unsupported; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
-    bool simple, replay, invalid, rejected;
-    unsigned used, limit, list_end, markers;
+    bool simple, replay, proposal, invalid, rejected;
+    unsigned used, limit, list_end, markers, prefix;
     choice tape[129];
 };
 
@@ -215,6 +215,11 @@ static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
             tc->invalid = true;
             return flag ? 0 : lo;
         }
+    } else if (tc->proposal && tc->used <= tc->prefix && !flag && !item->flag) {
+        // A copied endpoint may narrow the next interval. Repair only
+        // proposals. A saved recording must still fit the actual bounds.
+        v = item->value;
+        if (v < lo || v > hi) v = lo > 0 ? lo : hi < 0 ? hi : 0;
     } else if (flag) {
         v = p == 1 || (p > 0 && !tc->simple && word(&tc->rng) < (u64)(p * 0x1p64));
     } else {
@@ -453,7 +458,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         bool pass = property(&tc, ctx);
         result.cases++;
         if (tc.invalid) return result;
-        if (tc.used && tc.list_end == tc.used && cases > 10 && !known(&tc, *bucket(seen, &tc))) {
+        if (cases > 10 && copyable(&tc) && !known(&tc, *bucket(seen, &tc))) {
             history *entry = malloc(sizeof(*entry) + tc.used * sizeof(i64));
             if (!entry) return result;
             history **head = bucket(seen, &tc);
@@ -477,7 +482,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         }
         valid++;
         if (pass && !tc.used) break;
-        if (pass && !tc.replay && tc.list_end == tc.used && valid >= 10) {
+        if (pass && !tc.proposal && copyable(&tc) && valid >= 10) {
             base = tc;
             attempts = 5;
         }

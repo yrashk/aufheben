@@ -352,3 +352,13 @@ reductions. Seed zero with maximum four and failure only at length three
 gave 41 callbacks instead of 42. After retaining the unreduced prefix,
 84 tests passed with the same frozen totals. The manual programs and
 mutations gave the same outcomes. General counted reduction remains open.
+
+## Dependent integers
+
+The worker now draws both endpoints and applies the predicate to the
+third draw in generation and replay. The new test checks the 17 calls
+needed for 11 valid cases and replays the same blob after raising the
+threshold. OpenJDK 21 and ECJ 3.40.0 passed 85 tests, 739 frozen runs,
+25,261 callbacks and 198 replays. The previously compiled edition 2
+examples passed. BadBooking lost minutes at 1 and BadOverlap collided
+at 30. Dependent shrink searches remain outside this worker path.

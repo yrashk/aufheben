@@ -11,7 +11,7 @@ typedef json_object json;
 typedef struct {
     int64_t lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
-    bool integer, first, even, list, bounded, threshold;
+    bool integer, first, even, list, dependent, bounded, threshold;
     int64_t values[64];
     unsigned minimum, maximum, size;
 } program;
@@ -49,7 +49,11 @@ static bool rejected(const program *p) {
 
 static bool evaluate(ah_case *tc, void *ctx) {
     program *p = ctx;
-    if (p->list) {
+    if (p->dependent) {
+        int64_t a = p->values[0] = ah_int(tc,p->lo,p->hi);
+        int64_t b = p->values[1] = ah_int(tc,p->lo,p->hi);
+        p->value = ah_int(tc,a < b ? a : b,a < b ? b : a);
+    } else if (p->list) {
         p->size = ah_int_list(tc, p->minimum, p->maximum, p->lo, p->hi, p->values);
         // Up to 64 signed 64-bit elements. Test the sum before narrowing.
         __int128 sum = 0;
@@ -106,7 +110,14 @@ static void emit(const program *p, const char *phase, const char *verdict, bool 
         emit_list(p);
         return;
     }
-    if (p->integer) {
+    if (p->dependent) {
+        int64_t a = p->values[0], b = p->values[1];
+        integer(a); putchar(','); integer(b); putchar(','); integer(p->value);
+        printf("],\"choice_nodes\":[");
+        integer_node(p,a); putchar(','); integer_node(p,b); putchar(',');
+        program bounds = {.lo=a < b ? a : b, .hi=a < b ? b : a};
+        integer_node(&bounds,p->value);
+    } else if (p->integer) {
         integer(p->value);
         printf("],\"choice_nodes\":[");
         integer_node(p, p->raw);
@@ -144,7 +155,9 @@ static bool request(json *input) {
     bool suppress = false;
     bool affine = !strcmp(name, "affine");
     p.list = !strcmp(name, "list");
-    if (!strcmp(name, "integer") || affine || p.list) {
+    p.dependent = !strcmp(name, "dependent");
+    if (!strcmp(name, "integer") || affine || p.list || p.dependent) {
+        if (p.dependent && !op && json_object_object_get(obj, "fail_at")) return false;
         if (p.list) {
             int64_t min, max;
             if (!number(json_object_object_get(obj, "minimum"), &min) ||

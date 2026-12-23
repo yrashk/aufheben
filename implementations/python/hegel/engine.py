@@ -45,6 +45,8 @@ def verdict(p, draws):
         p = tuple_thresholds(p)
     # A replay prefix may create children without drawing from any of them.
     value = sum(draws) if p["kind"] == "streams" else draws[0]
+    if p["kind"] == "dependent":
+        value = draws[2]
     if p["kind"] == "counted-sum":
         value = sum(draws[1:])
     elif p["kind"] == "list":

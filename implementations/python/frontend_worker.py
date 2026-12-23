@@ -19,7 +19,7 @@ if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
 
 def replay_failure(p, encoded):
     from mixed_campaign import generator
-    multi = p["kind"] in ("streams", "counted", "counted-sum")
+    multi = p["kind"] in ("streams", "counted", "counted-sum", "dependent")
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
                              min_size=p["minimum"], max_size=p["maximum"])

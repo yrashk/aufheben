@@ -183,7 +183,37 @@ static void list_tests(void) {
     assert(ah_check(sum_below,settings,0,1).status == AH_INVALID);
 }
 
+typedef struct { int calls, threshold; bool filter; } interval;
+
+static bool dependent(ah_case *tc, void *ctx) {
+    interval *settings = ctx;
+    int64_t a = ah_int(tc,0,4), b = ah_int(tc,0,4);
+    int64_t x = ah_int(tc,a < b ? a : b,a < b ? b : a);
+    settings->calls++;
+    if (settings->filter && x%2) return ah_reject(tc);
+    if (!settings->filter && settings->calls == 10) assert(a == 2 && b == 1 && x == 2);
+    if (!settings->filter && settings->calls == 11) assert(a == 1 && b == 1 && x == 1);
+    return x < settings->threshold;
+}
+
+static void dependent_tests(void) {
+    interval settings = {.threshold=5};
+    assert(ah_check(dependent,&settings,0,11).status == AH_PASS && settings.calls == 11);
+    settings.filter = true;
+    ah_result r = ah_check(dependent,&settings,0,11);
+    assert(r.status == AH_PASS && r.cases == 17 && r.rejected == 6);
+    const char *saved = "AXicY2YAAi5GIMEMoRghFBMAAkUAKw==";
+    settings.threshold = 2;
+    r = ah_replay(dependent,&settings,saved);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,saved));
+    settings.threshold++;
+    assert(ah_replay(dependent,&settings,saved).status == AH_PASS);
+    // A saved [1,1,2] must not receive the repair used for a copy proposal.
+    assert(ah_replay(dependent,&settings,"AXicY2YAAi5GIMGIQjEBAAInACk=").status == AH_INVALID);
+}
+
 int main(void) {
+    dependent_tests();
     list_tests();
     scalar_history();
     rejection_tests();

@@ -100,7 +100,8 @@ public final class Check {
             case "filter" -> p.has("lo") && p.has("hi") && p.has("divisor") &&
                 (p.size()==4 || p.size()==5 && p.has("suppress_filter"));
             case "flatmap" -> p.size()==3 && p.has("lo") && p.has("hi");
-            case "dependent" -> p.has("lo") && p.has("hi") && p.size()==3;
+            case "dependent" -> p.has("lo") && p.has("hi") &&
+                Set.of("kind","lo","hi","multiple_of","even_only","suppress_filter").containsAll(p.keySet());
             case "integer", "affine" -> p.has("lo") && p.has("hi") &&
                 Set.of("kind","lo","hi","scale","offset","even_only","multiple_of","fail_at",
                        "fail_through","suppress_filter").containsAll(p.keySet());
@@ -381,31 +382,40 @@ public final class Check {
             : BigInteger.valueOf(readings.size());
     }
 
+    private static BigInteger dependent(TestCase tc, JsonObject p) {
+        var source = integers(p);
+        BigInteger a = tc.draw(source), b = tc.draw(source);
+        return tc.draw(Generators.bigIntegers().min(a.min(b)).max(a.max(b)));
+    }
+
     static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
         boolean counted = Set.of("counted", "counted-sum").contains(p.get("kind").getAsString());
+        boolean interval = p.get("kind").getAsString().equals("dependent");
         if (counted && (number(p.get("lo")).signum()!=0 ||
                 number(p.get("hi")).intValueExact()<0 || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
         boolean branches = p.get("kind").getAsString().equals("streams");
-        if (!branches && !counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))
+        boolean multi = branches || counted || interval;
+        if (!multi && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
-        var generator = branches || counted ? null : compile(p);
+        var generator = multi ? null : compile(p);
         var output = new JsonObject();
         var failure = new AssertionError("program replay");
         try {
             var report = Hegel.run(tc -> {
-                var draw = branches ? streams(tc,p) : counted ? drawCounted(tc,p) : tc.draw(generator);
-                var draws = branches || counted ? tc.draws.values().stream().map(Check::encoded).toList()
+                var draw = branches ? streams(tc,p) : counted ? drawCounted(tc,p)
+                    : interval ? dependent(tc,p) : tc.draw(generator);
+                var draws = multi ? tc.draws.values().stream().map(Check::encoded).toList()
                     : List.of(list || scalar ? encoded(draw) :
                         Set.of("ipv6", "uuid").contains(p.get("kind").getAsString())
                             ? specialValue(draw) : portableDraw(draw,tc));
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
-                if (branches || scalar || list || counted) {
-                    BigInteger value = branches || scalar || counted ? (BigInteger)draw : ((List<?>)draw).stream()
+                if (multi || scalar || list) {
+                    BigInteger value = multi || scalar ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
                     predicate(p,tc,value,failure);
                     if (p.has("fail_at"))
@@ -448,9 +458,7 @@ public final class Check {
                 return;
             }
             if (p.get("kind").getAsString().equals("dependent")) {
-                var source = integers(p);
-                BigInteger a = tc.draw(source), b = tc.draw(source);
-                tc.draw(Generators.bigIntegers().min(a.min(b)).max(a.max(b)));
+                predicate(p,tc,dependent(tc,p),failure);
                 return;
             }
             Object value = tc.draw(gen);

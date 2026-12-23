@@ -11,6 +11,19 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_dependent_predicate(self):
+        p = dict(kind="dependent", lo=0, hi=4, multiple_of=2)
+        trace, _ = run_program(p, 0, 11)
+        self.assertEqual(len(trace), 17)
+        self.assertEqual(trace[3]["draws"], [3,1,2])
+        self.assertEqual(trace[3]["verdict"], "pass")
+        for endpoints in ([3,1], [1,3]):
+            saved = blob(endpoints+[2])
+            self.assertEqual(replay(dict(p, fail_at=2), saved)["verdict"], "fail")
+            self.assertEqual(replay(dict(p, fail_at=3), saved)["verdict"], "pass")
+        with self.assertRaises(ValueError):
+            replay(p, blob([1,1,2]))
+
     def test_counted_total(self):
         receipt = blob([2, 3, 4, 8])
         p = dict(kind="counted-sum", lo=0, hi=8, sized=True, fail_at=7, fail_through=7)

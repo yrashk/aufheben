@@ -31,7 +31,7 @@ typedef struct {
     json *trace;
     size_t seen;
     int64_t lo, hi, threshold, observed;
-    bool boolean, filtered, list;
+    bool boolean, filtered, list, dependent;
     unsigned minimum, maximum;
     json *expected;
 } comparison;
@@ -52,7 +52,16 @@ static bool generate(ah_case *tc, void *data) {
     assert(c->seen < length(c->trace));
     json *event = at(c->trace, c->seen++);
     json *draws = field(event, "draws");
-    assert(length(draws) == 1 && !strcmp(string(field(event, "verdict")), "pass"));
+    assert(!strcmp(string(field(event, "verdict")), "pass"));
+    if (c->dependent) {
+        assert(length(draws) == 3);
+        int64_t a = ah_int(tc,c->lo,c->hi);
+        int64_t b = ah_int(tc,c->lo,c->hi);
+        assert(a == integer(at(draws,0)) && b == integer(at(draws,1)));
+        assert(ah_int(tc,a < b ? a : b,a < b ? b : a) == integer(at(draws,2)));
+        return true;
+    }
+    assert(length(draws) == 1);
     if (c->list) compare_list(tc,c,at(draws,0));
     else if (c->boolean) {
         assert(json_object_is_type(at(draws, 0), json_type_boolean));
@@ -82,11 +91,12 @@ int main(int argc, char **argv) {
             json *run = at(runs, j), *p = field(run, "program"), *result = field(run, "result");
             const char *kind = string(field(p, "kind"));
             comparison c = {.trace=field(run, "trace"), .boolean=!strcmp(kind, "boolean")};
+            c.dependent = !strcmp(kind,"dependent");
             c.list = !strcmp(kind, "list");
             if (c.list) {
                 c.minimum = integer(field(p,"minimum"));
                 c.maximum = integer(field(p,"maximum"));
-            } else if (!c.boolean && strcmp(kind, "integer")) {
+            } else if (!c.boolean && !c.dependent && strcmp(kind, "integer")) {
                 skipped++;
                 continue;
             }
