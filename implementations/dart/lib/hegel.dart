@@ -3,6 +3,7 @@ import 'dart:math';
 class _Stream {
   final List<int> state;
   _Stream(this.state);
+  late final List<double> weights;
   factory _Stream.seeded(int seed) {
     return _Stream(
       List.generate(4, (_) {
@@ -52,6 +53,7 @@ class _Stream {
 
   _Stream spawn() {
     final child = _Stream(List.generate(4, (_) => word()));
+    final params = <double>[];
     for (final a in const <double>[
       .08,
       .8,
@@ -75,8 +77,10 @@ class _Stream {
       .25,
       4,
     ]) {
-      child.gamma(a);
+      params.add(child.gamma(a));
     }
+    final total = params.take(4).reduce((a, b) => a + b);
+    child.weights = params.take(3).map((x) => x / total).toList();
     return child;
   }
 }
@@ -85,7 +89,9 @@ class _Stream {
 // Match its density at ±256 so intervals can straddle the join.
 abstract final class _Distribution {
   static double outer(double x) {
-    final z = log(1 + x.abs()) / ln2 / 13;
+    final magnitude = 1 + x.abs();
+    final exponent = BigInt.from(magnitude).bitLength - 1;
+    final z = (exponent + log(magnitude / pow(2.0, exponent)) / ln2) / 13;
     return .5 + x.sign * .5 * z / sqrt(2 + z * z);
   }
 
@@ -94,7 +100,7 @@ abstract final class _Distribution {
       .35355339059327423 *
       pow(1 + pow(log(257) / ln2 / 13, 2) / 2, -1.5) /
       (13 * 257 * ln2);
-  static final alpha = 1 / (512 * density + 1 - (right - outer(-256)));
+  static final alpha = 1 / (512 * density + (1 - (right - outer(-256))));
   static final beta = alpha * density * 512;
   static final edge = alpha * outer(-256);
   static double cdf(double x) {
@@ -103,14 +109,124 @@ abstract final class _Distribution {
     return edge + beta + alpha * (outer(x) - right);
   }
 
-  static int sample(int lo, int hi, double u) {
-    final a = cdf(lo - .5);
-    final x = a + u * (cdf(hi + .5) - a);
-    if (x > edge && x < edge + beta)
-      return (-256 + 512 * ((x - edge) / beta)).round().clamp(lo, hi);
-    final p = x > edge ? right + (x - edge - beta) / alpha : x / alpha;
-    final y = 13 * ((2 * p - 1) / sqrt(2 * p * (1 - p)));
-    return (y.sign * (exp(y.abs() * ln2) - 1)).round().clamp(lo, hi);
+  // SunPro expm1 reduction for positive quantiles. See LICENSE.expm1.
+  static double expMinusOne(double v) {
+    final k = (v * 1.4426950408889634).round();
+    final hi = v - k * .6931471803691238, lo = k * 1.9082149292705877e-10;
+    final x = hi - lo, c = hi - x - lo, h = .5 * x * x;
+    final poly =
+        1 +
+        h *
+            (-.03333333333333313 +
+                h *
+                    (.0015873015872548146 +
+                        h *
+                            (-7.936507578674879e-5 +
+                                h *
+                                    (4.008217827329362e-6 +
+                                        h * (-2.0109921818362437e-7)))));
+    final t = 3 - poly * .5 * x,
+        e = x * (h * ((poly - t) / (6 - x * t)) - c) - c - h;
+    final scale = pow(2.0, k).toDouble();
+    if (k > 56) return (x - e + 1) * scale - 1;
+    if (k < 20) return (x - e + (1 - 1 / scale)) * scale;
+    return (x - (e + 1 / scale) + 1) * scale;
+  }
+
+  static BigInt continuous(BigInt lo, BigInt hi, _Stream s) {
+    final a = cdf(lo.toDouble() - .5), b = cdf(hi.toDouble() + .5);
+    if (b - a < 1e-13) {
+      BigInt next() =>
+          BigInt.from(s.word()).toUnsigned(64) |
+          (BigInt.from(s.word()).toUnsigned(64) << 64);
+      final size = hi - lo + BigInt.one,
+          product = next() * size,
+          residue = product.toUnsigned(128);
+      final carry = residue > (BigInt.one << 128) - size
+          ? (residue + ((next() * size) >> 128)) >> 128
+          : BigInt.zero;
+      return lo + (product >> 128) + carry;
+    }
+    final x = a + s.unit() * (b - a);
+    double v;
+    if (x > edge && x < edge + beta) {
+      v = -256 + 512 * ((x - edge) / beta);
+    } else {
+      final p = x > edge ? right + (x - edge - beta) / alpha : x / alpha;
+      final y = 13 * ((2 * p - 1) / sqrt(2 * p * (1 - p)));
+      v = y.sign * expMinusOne(y.abs() * ln2);
+    }
+    final rounded = BigInt.from(v.roundToDouble());
+    return rounded < lo
+        ? lo
+        : rounded > hi
+        ? hi
+        : rounded;
+  }
+
+  static final landmarks = <BigInt>{
+    for (int i = -8; i <= 8; i++) BigInt.from(i),
+    for (int i = 4; i <= 13; i++)
+      for (final x in [BigInt.one << i]) ...[
+        -x,
+        BigInt.one - x,
+        x - BigInt.one,
+        x,
+      ],
+    for (int i in [15, 31, 63]) ...[
+      -(BigInt.one << i),
+      (BigInt.one << i) - BigInt.one,
+    ],
+  }.toList()..sort();
+
+  static List<BigInt> buildDiffuse() {
+    final bases = {
+      for (int i = 16; i <= 65; i++) BigInt.one << i,
+      for (int i = 5; i <= 19; i++) BigInt.from(10).pow(i),
+      ...[
+        '510510',
+        '6469693230',
+        '304250263527210',
+        '32589158477190044730',
+      ].map(BigInt.parse),
+    };
+    var factorial = BigInt.one;
+    for (int i = 1; i <= 20; i++) {
+      factorial *= BigInt.from(i);
+      if (i >= 9) bases.add(factorial);
+    }
+    return {
+      for (final b in bases)
+        for (final d in [b - BigInt.one, b, b + BigInt.one]) ...[d, -d],
+    }.toList()..sort();
+  }
+
+  static final diffuse = buildDiffuse();
+
+  static BigInt sample(BigInt lo, BigInt hi, _Stream s) {
+    final u = s.unit(), w = s.weights;
+    bool inside(BigInt n) => n >= lo && n <= hi;
+    BigInt pick(List<BigInt> values) => values[s.index(values.length)];
+    if (hi - lo < BigInt.from(256)) {
+      final pool = {
+        lo,
+        hi,
+        ...landmarks.where(inside),
+        ...diffuse.where(inside),
+      }.toList()..sort();
+      if (u < min(.5, .01 * pool.length)) return pick(pool);
+    } else {
+      if (u < w[0]) return pick([lo, hi, lo + BigInt.one, hi - BigInt.one]);
+      if (u < w[0] + w[1]) {
+        final pool = landmarks.where(inside).toList();
+        if (pool.isNotEmpty) return pick(pool);
+      }
+      if (u < w[0] + w[1] + w[2]) {
+        final pool = diffuse.where(inside).toList();
+        if (pool.isNotEmpty) return pick(pool);
+      }
+    }
+    return continuous(lo, hi, s);
   }
 }
 
@@ -159,36 +275,27 @@ class TestCase {
     return _record('boolean', value, {'p': probability}, forced: forced);
   }
 
-  int integer(int lo, int hi) => _integer(lo, hi, null);
+  int integer(int lo, int hi) =>
+      bigInteger(BigInt.from(lo), BigInt.from(hi)).toInt();
 
-  int _integer(int lo, int hi, int? copied) {
-    if (lo < -32768 || hi > 32767 || lo > hi || hi - lo >= 256) {
-      throw RangeError(
-        'Use 1 to 256 consecutive values within -32768 through 32767',
-      );
+  BigInt bigInteger(BigInt lo, BigInt hi) => _wide(lo, hi, null);
+
+  BigInt _wide(BigInt lo, BigInt hi, BigInt? copied) {
+    if (lo > hi || lo < -(BigInt.one << 127) || hi >= BigInt.one << 127) {
+      throw ArgumentError('Expected ordered signed 128-bit bounds');
     }
     final s = _stream;
-    int v = 0.clamp(lo, hi);
+    var v = lo.isNegative ? (hi.isNegative ? hi : BigInt.zero) : lo;
     if (copied != null) {
       if (copied >= lo && copied <= hi) {
         v = copied;
       } else if (v < hi) {
-        v++;
+        v += BigInt.one;
       } else if (v > lo) {
-        v--;
+        v -= BigInt.one;
       }
     } else if (s != null && lo != hi) {
-      final pool = <int>{
-        -32768,
-        32767,
-        lo,
-        hi,
-        for (int i = -8; i <= 8; i++) i,
-        for (int x = 16; x <= 8192; x *= 2) ...[-x, 1 - x, x - 1, x],
-      }.where((i) => lo <= i && i <= hi).toList()..sort();
-      v = s.unit() < min(.5, .01 * pool.length)
-          ? pool[s.index(pool.length)]
-          : _Distribution.sample(lo, hi, s.unit());
+      v = _Distribution.sample(lo, hi, s);
     }
     return _record('integer', v, {
       'min_value': lo,
@@ -196,6 +303,53 @@ class TestCase {
       'weights': null,
       'shrink_towards': 0,
     });
+  }
+
+  BigInt _bits(int bits) =>
+      bigInteger(BigInt.zero, (BigInt.one << bits) - BigInt.one);
+  BigInt _words() => (_bits(64) << 64) | _bits(64);
+  String _hex(BigInt bits) => bits.toRadixString(16).padLeft(32, '0');
+
+  /// The result has no separators. The choices retain the unmasked words.
+  String uuid({int version = 0, bool allowNil = false}) {
+    if (version < 0 || version > 5 || (version != 0 && allowNil))
+      throw ArgumentError('Invalid UUID settings');
+    if (allowNil && boolean(.1)) return _hex(BigInt.zero);
+    var raw = _words();
+    if (version == 0) return _hex(raw == BigInt.zero ? BigInt.one : raw);
+    raw &= ~((BigInt.from(15) << 76) | (BigInt.from(3) << 62));
+    return _hex(raw | (BigInt.from(version) << 76) | (BigInt.two << 62));
+  }
+
+  String ipv4({int? base, int? prefix}) {
+    int x;
+    if (base != null || prefix != null) {
+      if (base == null ||
+          prefix == null ||
+          prefix < 0 ||
+          prefix > 32 ||
+          base < 0 ||
+          base > 0xffffffff ||
+          base % (1 << (32 - prefix)) != 0)
+        throw ArgumentError('Expected an aligned network');
+      x = integer(base, base + (1 << (32 - prefix)) - 1);
+    } else if (integer(0, 1) == 0) {
+      x = 0;
+      for (var i = 0; i < 4; i++) {
+        x = x * 256 + integer(0, 255);
+      }
+    } else {
+      final (start, bits) = _v4[integer(0, _v4.length - 1)];
+      x = start + _bits(bits).toInt();
+    }
+    return [for (int i = 24; i >= 0; i -= 8) (x >> i) & 255].join('.');
+  }
+
+  String ipv6({bool mixed = false}) {
+    if (mixed && integer(0, 1) == 0) return ipv4();
+    if (integer(0, 1) == 0) return _hex(_words());
+    final (start, bits) = _v6[integer(0, _v6.length - 1)];
+    return _hex(BigInt.parse(start, radix: 16) + _bits(bits));
   }
 }
 
@@ -241,7 +395,7 @@ TestCase? checkProduct(
       spans.add(('raw', start, 1));
       return 'b';
     }
-    if (part is (int, int)) {
+    if (part is (int, int) || part is (BigInt, BigInt)) {
       fields.add(part);
       spans.add(('integer', start, 1));
       spans.add(('rawInteger', start, 1));
@@ -298,7 +452,27 @@ TestCase? checkProduct(
     final values = <Object>[];
     for (final p in fields) {
       if (p is (int, int)) {
-        values.add(tc._integer(p.$1, p.$2, proposal?[values.length] as int?));
+        final copy = proposal?[values.length];
+        values.add(
+          tc
+              ._wide(
+                BigInt.from(p.$1),
+                BigInt.from(p.$2),
+                copy == null ? null : BigInt.parse(copy.toString()),
+              )
+              .toInt(),
+        );
+        continue;
+      }
+      if (p is (BigInt, BigInt)) {
+        final copy = proposal?[values.length];
+        values.add(
+          tc._wide(
+            p.$1,
+            p.$2,
+            copy == null ? null : BigInt.parse(copy.toString()),
+          ),
+        );
         continue;
       }
       p as double;
@@ -321,3 +495,53 @@ TestCase? checkProduct(
   }
   return null;
 }
+
+// Network order from Hegel special.rs (LICENSE.hegel).
+const _v4 = [
+  (0x00000000, 24),
+  (0x0a000000, 24),
+  (0x64400000, 22),
+  (0x7f000000, 24),
+  (0xa9fe0000, 16),
+  (0xac100000, 20),
+  (0xc0000000, 8),
+  (0xc0000000, 3),
+  (0xc0000008, 0),
+  (0xc0000009, 0),
+  (0xc000000a, 0),
+  (0xc00000aa, 0),
+  (0xc00000ab, 0),
+  (0xc0000200, 8),
+  (0xc01fc400, 8),
+  (0xc034c100, 8),
+  (0xc0586300, 8),
+  (0xc0a80000, 16),
+  (0xc0af3000, 8),
+  (0xc6120000, 17),
+  (0xc6336400, 8),
+  (0xcb007100, 8),
+  (0xf0000000, 28),
+  (0xffffffff, 0),
+];
+const _v6 = [
+  ('00000000000000000000000000000001', 0),
+  ('00000000000000000000000000000000', 0),
+  ('00000000000000000000ffff00000000', 32),
+  ('0064ff9b000000000000000000000000', 32),
+  ('0064ff9b000100000000000000000000', 80),
+  ('01000000000000000000000000000000', 64),
+  ('20010000000000000000000000000000', 105),
+  ('20010000000000000000000000000000', 96),
+  ('20010001000000000000000000000001', 0),
+  ('20010001000000000000000000000002', 0),
+  ('20010002000000000000000000000000', 80),
+  ('20010003000000000000000000000000', 96),
+  ('20010004011200000000000000000000', 80),
+  ('20010010000000000000000000000000', 100),
+  ('20010020000000000000000000000000', 100),
+  ('20010db8000000000000000000000000', 96),
+  ('20020000000000000000000000000000', 112),
+  ('2620004f800000000000000000000000', 80),
+  ('fc000000000000000000000000000000', 121),
+  ('fe800000000000000000000000000000', 118),
+];

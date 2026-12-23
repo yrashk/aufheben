@@ -95,4 +95,71 @@ void main() {
         rows.last.toString() != '[[false, 35], [false, ${66 * sign}]]')
       throw StateError('wrong copied integer');
   }
+
+  final raw = <String>[];
+  final ids = <String>[];
+  for (final version in [0, 4]) {
+    check(
+      (tc) {
+        final id = tc.uuid(version: version);
+        (version == 0 ? raw : ids).add(id);
+        if (tc.choices.length != 2 ||
+            tc.choices[0]['constraints']['max_value'] !=
+                (BigInt.one << 64) - BigInt.one)
+          throw StateError('lost word bounds');
+        if (ids.length == 11 &&
+            (tc.choices[0]['value'] != BigInt.from(2048) ||
+                tc.choices[1]['value'] != BigInt.from(31)))
+          throw StateError('masked choice');
+        return true;
+      },
+      seed: 1,
+      cases: 11,
+    );
+  }
+  if (raw.first != '00000000000000000000000000000001' ||
+      ids.first != '00000000000040008000000000000000' ||
+      ids.last != '0000000000004800800000000000001f')
+    throw StateError('UUID masks');
+  final last = (BigInt.one << 64) - BigInt.one;
+  final pair = (BigInt.zero, last);
+  final tuples = <List<Object>>[];
+  checkProduct(
+    [pair, pair],
+    (row, tc) {
+      tuples.add(row);
+      return true;
+    },
+    seed: 1,
+    cases: 11,
+  );
+  if (tuples.last.toString() != '[18402, 18402]')
+    throw StateError('missing pair copy');
+  check(
+    (tc) {
+      if (tc.ipv4(base: 0xffffffff, prefix: 32) != '255.255.255.255')
+        throw StateError('IPv4 singleton');
+      return true;
+    },
+    seed: 3,
+    cases: 12,
+  );
+  try {
+    check((tc) => tc.ipv4(base: 1, prefix: 24).isNotEmpty, seed: 1);
+    throw StateError('accepted unaligned prefix');
+  } on ArgumentError {
+    /* expected */
+  }
+
+  final tail = <int>[];
+  check(
+    (tc) {
+      tail.add(tc.integer(-4611686018427387904, -2251799813685248));
+      return true;
+    },
+    seed: BigInt.parse('16633418754874844009').toSigned(64).toInt(),
+    cases: 8,
+  );
+  if (tail[3] != -2755565807181461504)
+    throw StateError('tail rounding: ${tail[3]}');
 }
