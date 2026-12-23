@@ -1,0 +1,43 @@
+# Blood
+
+Build with [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19). The Linux x86-64 release used here has SHA-256 `1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8`. Blood reports compiler `5e13f0cd`. Tests ran on x86-64 Linux with Clang 21.0.0.
+
+```sh
+blood check
+blood test
+blood build --dev -o worker
+printf '%s\n' '{"program":{"kind":"integer","lo":-5,"hi":6},"budget":2,"seed":1}' | ./worker
+```
+
+The first call in this example draws zero, and the second draws one. The stream API also works without the worker.
+
+```blood
+let root = hegel.Stream.new(1)
+let s = root.child(false)
+let x = s.integer(-5,6)
+let y = s.integer(x,6)
+assert x <= y
+```
+
+Blood's built-in property runner supplies seeds and test domains through `std.Tape`. The Hegel sampler maintains its own state. Four native tests cover deterministic draws, dependent bounds, signed integer encoding, exact replay and changed predicates. To replay a saved scalar failure, send the following line to the worker.
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
+```
+
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. Replay accepts one signed 64-bit choice in raw or zlib envelopes and rejects unsupported layouts. General failure generation and shrinking, arbitrary-width integers, floats, recursive generators, collections beyond flatmap flags, cloned streams and database support remain open.
+
+## Differential checks
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run the following Bash commands.
+
+```bash
+families=()
+for k in boolean integer weighted wide dependent flatmap filter sparse exhausted discard integer-edges integer-int63 integer-landmarks integer-tails probability-edges probability-neighbors probability-mantissa probability-half dependent-edges dependent-compact filter-boundaries; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452111 --vary-budget \
+  --out /tmp/blood211.json --worker ../implementations/blood/worker
+```
+
+All 672 varied-budget histories matched. Earlier programs revealed missed copies of repeated choices after ten valid examples, and a rounding discrepancy in the integer distribution's tails. The worker now keeps a history of typed draw positions and performs the same range reduction as the other engines. These are finite comparisons.

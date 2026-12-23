@@ -1,0 +1,278 @@
+namespace hegel
+
+// A property owns a root. Every non-minimal callback consumes four words
+// to seed a new generator. Only the stream arithmetic wraps.
+pub struct Stream {
+    a: u64
+    b: u64
+    c: u64
+    d: u64
+    edge: f64 = 0.0
+    special: f64 = 0.0
+    diffuse: f64 = 0.0
+    minimal: bool = false
+}
+
+@overflow(wrap)
+fn split(seed: u64, i: u64) -> u64 {
+    let x = seed + i * 0x9e3779b97f4a7c15
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9
+    x = (x ^ (x >> 27)) * 0x94d049bb133111eb
+    x ^ (x >> 31)
+}
+
+pub fn Stream.new(seed: u64) -> Stream {
+    Stream { a: split(seed,1), b: split(seed,2), c: split(seed,3), d: split(seed,4) }
+}
+
+@overflow(wrap)
+fn Stream.word(mut s: Stream) -> u64 {
+    let answer = (s.a + s.d).rotate_left(23) + s.a
+    let t = s.b << 17
+    s.c = s.c ^ s.a
+    s.d = s.d ^ s.b
+    s.b = s.b ^ s.c
+    s.a = s.a ^ s.d
+    s.c = s.c ^ t
+    s.d = s.d.rotate_left(45)
+    answer
+}
+
+fn Stream.unit(mut s: Stream) -> f64 {
+    (s.word() >> 11).to_f64() / 9007199254740992.0
+}
+
+fn Stream.gamma(mut s: Stream, a: f64) -> f64 {
+    if a < 1.0 {
+        let x = s.gamma(1.0 + a)
+        return x * s.unit().pow(1.0 / a)
+    }
+    let d = a - 1.0 / 3.0
+    let c = 1.0 / (9.0 * d).sqrt()
+    loop {
+        let radius = (-2.0 * (1.0 - s.unit()).ln()).sqrt()
+        let x = radius * (std.f64.TAU * s.unit()).cos()
+        let t = 1.0 + c*x
+        if t <= 0.0 { continue }
+        let v = t*t*t
+        let u = s.unit()
+        if u < 1.0 - 0.0331*x*x*x*x || u.ln() < 0.5*x*x + d*(1.0-v+v.ln()) {
+            break d*v
+        }
+    }
+}
+
+pub fn Stream.child(mut root: Stream, minimal: bool) -> Stream {
+    if minimal { return Stream { a:0,b:0,c:0,d:0,minimal:true } }
+    let a = root.word()
+    let b = root.word()
+    let c = root.word()
+    let d = root.word()
+    let s = Stream { a,b,c,d }
+    let edge = s.gamma(0.08)
+    let special = s.gamma(0.8)
+    let diffuse = s.gamma(0.12)
+    let total = edge + special + diffuse + s.gamma(2.2)
+    s.edge = edge / total
+    s.special = special / total
+    s.diffuse = diffuse / total
+    // Preparing all 17 floating weights also advances integer-only cases.
+    for i in 0..17 {
+        let shape = if i == 16 { 4.0 } else if i >= 9 && i <= 13 { 0.125 } else { 0.25 }
+        let _ = s.gamma(shape)
+    }
+    s
+}
+
+pub fn Stream.boolean(mut s: Stream, p: f64) -> bool requires p >= 0.0 && p <= 1.0 {
+    if p == 0.0 || p == 1.0 || s.minimal { return p == 1.0 }
+    s.word() < (p * 18446744073709551616.0).to_u64()
+}
+
+fn Stream.index(mut s: Stream, n: u64) -> u64 requires n > 0 && n <= 0xffffffff {
+    let x = (s.word() >> 32) * n
+    if (x & 0xffffffff) > 0x100000000 - n {
+        x = x + (((s.word() >> 32) * n) >> 32)
+    }
+    x >> 32
+}
+
+fn add(mut pool: Vec<i64>, x: i64, lo: i64, hi: i64) {
+    if x >= lo && x <= hi && !pool.contains(x) { pool.push(x) }
+}
+
+fn landmark(mut pool: Vec<i64>, n: i64, lo: i64, hi: i64) {
+    for d in 0..3 {
+        let x = n - 1 + d.to_i64()
+        add(mut pool, x, lo, hi)
+        add(mut pool, -x, lo, hi)
+    }
+}
+
+fn specials(mut pool: Vec<i64>, lo: i64, hi: i64) {
+    for i in 0..17 { add(mut pool, i.to_i64() - 8, lo, hi) }
+    for i in 4..14 {
+        let x: i64 = 1 << i.to_i64()
+        add(mut pool, x, lo, hi)
+        add(mut pool, x - 1, lo, hi)
+        add(mut pool, -x, lo, hi)
+        add(mut pool, 1 - x, lo, hi)
+    }
+    for j in [32767i64,2147483647,9223372036854775807] {
+        add(mut pool, j, lo, hi)
+        add(mut pool, -j - 1, lo, hi)
+    }
+}
+
+fn landmarks(mut pool: Vec<i64>, lo: i64, hi: i64) {
+    if lo > -65535 && hi < 65535 { return }
+    for i in 16..63 { landmark(mut pool, 1 << i.to_i64(), lo, hi) }
+    let ten: i64 = 10000
+    for i in 5..19 {
+        ten = ten * 10
+        landmark(mut pool, ten, lo, hi)
+    }
+    let f: i64 = 40320
+    for i in 9..21 {
+        f = f * i.to_i64()
+        landmark(mut pool, f, lo, hi)
+    }
+    for n in [510510i64,6469693230,304250263527210] { landmark(mut pool, n, lo, hi) }
+    add(mut pool, 9223372036854775807, lo, hi)
+    add(mut pool, -9223372036854775807, lo, hi)
+    add(mut pool, -9223372036854775807-1, lo, hi)
+}
+
+const EDGE: f64 = 0.4544300216602538
+const BETA: f64 = 0.09113995667949251
+const ALPHA: f64 = 1.5128493557095921
+const RIGHT: f64 = 0.6996197804195076
+
+fn cdf(x: f64) -> f64 {
+    if x.abs() <= 256.0 { return EDGE + BETA*((x+256.0)/512.0) }
+    let z = (1.0 + x.abs()).log2()/13.0
+    let p = 0.5 + std.f64.copysign(0.5,x) * (z/(2.0+z*z).sqrt())
+    if x < 0.0 { ALPHA*p } else { EDGE + BETA + ALPHA*(p-RIGHT) }
+}
+
+fn inverse(u: f64) -> f64 {
+    if u > EDGE && u < EDGE+BETA { return -256.0 + 512.0*((u-EDGE)/BETA) }
+    let p = if u <= EDGE { u/ALPHA } else { RIGHT+(u-EDGE-BETA)/ALPHA }
+    let y = 13.0*((2.0*p-1.0)/(2.0*p*(1.0-p)).sqrt())
+    positive_expm1(y.abs()*0.6931471805599453).copysign(y)
+}
+
+// Scale a 128-bit sample with a pair of native wide multiplies. A carry
+// from the fractional half may require a second sample.
+fn Stream.product(mut s: Stream, n: u64) -> (u64,u64,u64) {
+    let a = s.word().mul_wide(n)
+    let b = s.word().mul_wide(n)
+    let mid = b.lo.wrapping_add(a.hi)
+    (b.hi + (if mid < b.lo { 1 } else { 0 }), mid, a.lo)
+}
+
+pub fn Stream.integer(mut s: Stream, lo: i64, hi: i64) -> i64 requires lo <= hi {
+    if lo == hi { return lo }
+    if s.minimal { return std.num.clamp(0,lo,hi) }
+    let u = s.unit()
+    let pool = Vec.new<i64>()
+    let span = hi.to_u64().wrapping_sub(lo.to_u64())
+    if span < 256 {
+        add(mut pool,lo,lo,hi)
+        add(mut pool,hi,lo,hi)
+        specials(mut pool,lo,hi)
+        landmarks(mut pool,lo,hi)
+        if u < (pool.len().to_f64()*0.01).min(0.5) {
+            pool.sort()
+            return pool[s.index(pool.len())]
+        }
+    } else {
+        if u < s.edge {
+            let limits = [lo,hi,lo+1,hi-1]
+            return limits[s.index(4)]
+        }
+        if u < s.edge+s.special { specials(mut pool,lo,hi) }
+        if pool.is_empty() && u < s.edge+s.special+s.diffuse { landmarks(mut pool,lo,hi) }
+        if !pool.is_empty() {
+            pool.sort()
+            return pool[s.index(pool.len())]
+        }
+    }
+    let low = cdf(lo.to_f64()-0.5)
+    let high = cdf(hi.to_f64()+0.5)
+    if high-low < 1.0e-13 {
+        let n = span+1
+        let product = s.product(n)
+        let i = product.0
+        if product.1 == 0xffffffffffffffff && product.2 > 0xffffffffffffffff - n + 1 {
+            if s.product(n).0 > 0xffffffffffffffff - product.2 { i = i+1 }
+        }
+        return lo.to_u64().wrapping_add(i).to_i64()
+    }
+    let x = inverse(low+s.unit()*(high-low)).round()
+    if x >= 9223372036854775808.0 { return hi }
+    if x <= -9223372036854775808.0 { return lo }
+    std.num.clamp(x.to_i64(),lo,hi)
+}
+
+// Use the same positive-tail reduction as the other ports. One bit of
+// error in expm1 changes wide integer draws. See LICENSE.expm1.
+fn positive_expm1(v: f64) -> f64 {
+    let k = (v*1.4426950408889634).round()
+    let hi = v - k*0.6931471803691238
+    let lo = k*1.9082149292705877e-10
+    let x = hi-lo
+    let c = hi-x-lo
+    let h = 0.5*x*x
+    let poly: f64 = -2.0109921818362437e-7
+    poly = 4.008217827329362e-6 + h*poly
+    poly = -7.936507578674879e-5 + h*poly
+    poly = 0.0015873015872548146 + h*poly
+    poly = -0.03333333333333313 + h*poly
+    poly = 1.0 + h*poly
+    let t = 3.0-poly*0.5*x
+    let e = x*(h*((poly-t)/(6.0-x*t))-c)-c-h
+    let scale = k.exp2()
+    if k > 56.0 { return (x-e+1.0)*scale-1.0 }
+    if k < 20.0 { return (x-e+(1.0-1.0/scale))*scale }
+    (x-(e+1.0/scale)+1.0)*scale
+}
+
+// Repeated draws have separate labels for their generator and primitive
+// spans. A filter additionally groups attempts; a flatmap only repeats flags.
+struct Mutations {
+    seen: Vec<Vec<i64>>
+    source: Vec<i64>
+    remaining: u64 = 0
+}
+
+fn Mutations.record(mut m: Mutations, xs: Vec<i64>, fresh: bool, first: u64) {
+    if xs.len() >= 2 {
+        m.seen.push(xs.clone())
+        if fresh && xs.len() >= first + 2 {
+            m.source = xs.clone()
+            m.remaining = 5
+        }
+    }
+}
+
+fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: str, lo: i64, hi: i64) -> Vec<i64> {
+    let first: u64 = if kind == "flatmap" { 1 } else { 0 }
+    while m.remaining > 0 {
+        m.remaining = m.remaining - 1
+        let n = m.source.len() - first
+        let _ = r.index(if kind == "filter" { 3 } else { 2 })
+        let i = first + r.index(n)
+        let k = first + r.index(n-1)
+        let j = if k < i { k } else { k+1 }
+        if kind == "dependent" && (i == 2 || j == 2) {
+            if lo != std.num.min(m.source[0],m.source[1]) || hi != std.num.max(m.source[0],m.source[1]) { continue }
+        }
+        let source = if (r.word() >> 63) == 1 { std.num.min(i,j) } else { std.num.max(i,j) }
+        let candidate = m.source.clone()
+        candidate[i] = m.source[source]
+        candidate[j] = m.source[source]
+        if !m.seen.contains(candidate) { return candidate }
+    }
+    []
+}

@@ -1,0 +1,59 @@
+namespace hegel
+
+/// Single-integer v1 failure tape. Encode a minimal signed LE byte string,
+/// including an extra sign byte where a positive value has its high bit set.
+pub fn integer_blob(x: i64) -> str {
+    let bytes = std.bytes.Bytes.new()
+    bytes.push_byte(0)
+    bytes.push_u32_le(1)
+    bytes.push_byte(0)
+    bytes.push_byte(10)
+    let size: u64 = 1
+    while size < 8 {
+        let limit: i64 = 1 << (8*size-1).to_i64()
+        if x >= -limit && x < limit { break }
+        size = size+1
+    }
+    bytes.push_u32_le(size.to_u32())
+    for i in 0..size {
+        bytes.push_byte(((x.to_u64() >> (i*8)) & 255).to_u8())
+    }
+    std.enc.base64_str(bytes, .Standard)
+}
+
+fn integer_record(raw: [u8]) -> Option<i64> {
+    if raw.len < 7 || raw[0] != 1 || raw[1] != 0 || raw[2] != 0 || raw[3] != 0 || raw[4] != 0 { return .None }
+    let code = raw[5]
+    let start: u64 = 6
+    let size: u64 = 0
+    if code == 10 {
+        if raw.len < 10 || raw[7] != 0 || raw[8] != 0 || raw[9] != 0 { return .None }
+        start = 10
+        size = raw[6].to_u64()
+    } else if code < 10 {
+        size = 1 << (code.to_u64() % 5)
+    } else { return .None }
+    if size > 8 || raw.len != start + size { return .None }
+    let bits: u64 = 0
+    if (code < 5 || code == 10) && size > 0 && raw[raw.len-1] >= 128 { bits = 0xffffffffffffffff }
+    for j in 0..size { bits = (bits << 8) | raw[raw.len-j-1].to_u64() }
+    if code >= 5 && code < 10 && bits > 9223372036854775807 { return .None }
+    .Some(bits.to_i64())
+}
+
+/// Reject stale tapes if their domain or property has changed.
+pub fn reproduce(blob: str, lo: i64, hi: i64, fails_at: i64 -> bool) -> Option<i64> {
+    if blob.len() > 4096 { return .None }
+    let data = std.enc.base64_decode_vec(blob,.Standard) ?? []
+    if data.len() < 2 { return .None }
+    let raw = data.view_of()
+    let content = raw[1..raw.len]
+    let decoded = if raw[0] == 0 { integer_record(content) }
+        else if raw[0] == 1 {
+            let plain = std.compress.deflate.inflate_zlib(content, std.compress.deflate.Options { max_out: 32 }) ?? []
+            integer_record(plain)
+        } else { Option<i64>.None }
+    let .Some(x) = decoded else { return .None }
+    if x < lo || x > hi || !fails_at(x) { return .None }
+    .Some(x)
+}

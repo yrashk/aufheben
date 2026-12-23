@@ -1,0 +1,160 @@
+namespace hegel
+
+const BAD: str = "{\"error\":\"unsupported or invalid request\"}"
+
+fn parse_seed(c: std.json.Cursor) -> u64 fails { std.json.Bad } {
+    if c.index(0)?.as_str()? != "integer" { return c.as_u64()? }
+    std.num.parse_u64(c.index(1)?.as_str()?) ?? c.as_u64()?
+}
+
+fn int_wire(x: i64) -> str {
+    if x == -9223372036854775807-1 { return "[\"integer\",\"-9223372036854775808\"]" }
+    std.json.encode(x)
+}
+
+fn integer(c: std.json.Cursor) -> i64 fails { std.json.Bad } {
+    if (try c.as_i64()) is .Ok(x) { return x }
+    if c.index(0)?.as_str()? == "integer" && c.index(1)?.as_str()? == "-9223372036854775808" {
+        return -9223372036854775807-1
+    }
+    c.as_i64()?
+}
+
+fn int_node(x: i64, lo: i64, hi: i64) -> str {
+    "{\"type\":\"integer\",\"value\":${int_wire(x)},\"was_forced\":false,\"constraints\":{\"min_value\":${int_wire(lo)},\"max_value\":${int_wire(hi)},\"shrink_towards\":0,\"weights\":null}}"
+}
+
+fn bool_node(x: bool, p: f64) -> str {
+    let forced = p == 0.0 || p == 1.0
+    "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":${std.json.encode(p)}}}"
+}
+
+fn handle(line: str) -> str fails { std.json.Bad } {
+    let req = std.json.Cursor.new(line)
+    let p = req.field("program")?
+    let kind = p.field("kind")?.as_str()?
+    let op = req.str_or("op","run")?
+    if op == "replay" && kind == "integer" {
+        let lower = integer(p.field("lo")?)?
+        let upper = integer(p.field("hi")?)?
+        let at = integer(p.field("fail_at")?)?
+        let through = p.i64_or("fail_through",upper)?
+        let even = p.bool_or("even_only",false)?
+        let m = p.i64_or("multiple_of",1)?
+        if m < 1 { return BAD.clone() }
+        let value = reproduce(req.field("blob")?.as_str()?,lower,upper) { x =>
+            x >= at && x <= through && (!even || x % 2 == 0) && x % m == 0
+        }
+        let .Some(x) = value else { return "{\"error\":\"did not reproduce\"}" }
+        return "{\"event\":{\"phase\":\"final\",\"verdict\":\"fail\",\"draws\":[${int_wire(x)}],\"choice_nodes\":[${int_node(x,lower,upper)}]},\"blob\":\"${integer_blob(x)}\"}"
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let root = Stream.new(seed)
+    let probability = p.f64_or("p",0.5)?
+    if probability < 0.0 || probability > 1.0 { return BAD.clone() }
+    let scalar = kind == "integer" || kind == "dependent" || kind == "filter" || kind == "flatmap"
+    let lo: i64 = if scalar { integer(p.field("lo")?)? } else { 0 }
+    let hi: i64 = if scalar { integer(p.field("hi")?)? } else { 0 }
+    let multiple = p.i64_or("multiple_of",1)?
+    let divisor = p.i64_or("divisor",1)?
+    let suppress = p.bool_or("suppress_filter",false)?
+    if lo > hi || multiple < 1 || divisor < 1 { return BAD.clone() }
+    if kind == "flatmap" && (lo < 0 || hi > 1024) { return BAD.clone() }
+    let out = "{\"trace\":["
+    let status = "{\"status\":\"pass\"}"
+    let history = Mutations { source: [], seen: [] }
+    let valid: u64 = 0
+    let rejected: u64 = 0
+    while valid < budget {
+        if valid + rejected > 0 { out.push(",") }
+        let prefix = history.prefix(mut root,kind,lo,hi)
+        let tape = Vec.new<i64>()
+        let s = root.child(valid + rejected == 0 && budget > 1)
+        let verdict = "pass"
+        let draws = ""
+        let nodes = ""
+        if kind == "boolean" || kind == "weighted" {
+            let b = s.boolean(probability)
+            draws = std.json.encode(b)
+            nodes = bool_node(b,probability)
+        } else if scalar {
+            let x = if prefix.is_empty() { s.integer(lo,hi) } else { prefix[0] }
+            tape.push(x)
+            nodes = int_node(x,lo,hi)
+            if kind == "filter" {
+                for i in 0..2 {
+                    if x % divisor != 0 { break }
+                    x = if tape.len() < prefix.len() { prefix[tape.len()] } else { s.integer(lo,hi) }
+                    tape.push(x)
+                    nodes.push(",")
+                    nodes.push(int_node(x,lo,hi))
+                }
+                if x % divisor == 0 { verdict = "interrupted" }
+            }
+            if verdict == "pass" { draws = int_wire(x) }
+            if kind == "dependent" {
+                let y = if prefix.is_empty() { s.integer(lo,hi) } else { prefix[1] }
+                let a = std.num.min(x,y)
+                let b = std.num.max(x,y)
+                let z = if prefix.is_empty() { s.integer(a,b) }
+                        else if prefix[2] >= a && prefix[2] <= b { prefix[2] }
+                        else { std.num.clamp(0,a,b) }
+                tape.push(y)
+                tape.push(z)
+                nodes.push(",${int_node(y,lo,hi)},${int_node(z,a,b)}")
+                draws.push(",${int_wire(y)},${int_wire(z)}")
+            }
+            if kind == "flatmap" {
+                let flags = Vec.new<bool>()
+                for i in 0..x.to_u64() {
+                    let b = if prefix.is_empty() { s.boolean(0.5) } else { prefix[i+1] != 0 }
+                    tape.push(if b { 1 } else { 0 })
+                    flags.push(b)
+                    nodes.push(",${bool_node(b,0.5)}")
+                }
+                draws = "[$x,${std.json.encode(flags)}]"
+            }
+            if x % multiple != 0 { verdict = "reject" }
+        } else { return BAD.clone() }
+        history.record(tape, prefix.is_empty() && valid >= 9 && verdict == "pass", if kind == "flatmap" { 1 } else { 0 })
+        out.push("{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":[$draws],\"choice_nodes\":[$nodes]}")
+        if verdict == "pass" {
+            valid = valid + 1
+        } else {
+            rejected = rejected + 1
+            if !suppress && valid < 10 && rejected >= 50 {
+                status = "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"
+                break
+            }
+            if rejected > 458 + 100*valid {
+                if valid == 0 { status = "{\"status\":\"unsatisfiable\"}" }
+                break
+            }
+        }
+    }
+    out.push("],\"result\":$status}")
+    out
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let chunk = std.bytes.Bytes.new()
+    let line = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut chunk)? > 0 {
+        for b in chunk.view_of() {
+            if b == 10 {
+                let input = line.to_str() ?? ""
+                let response = handle(input) ?? BAD.clone()
+                std.sys.Stdio.write_out(response)?
+                std.sys.Stdio.write_out("\n")?
+                line.clear()
+            } else {
+                line.push_byte(b)
+            }
+        }
+        chunk.clear()
+    }
+}

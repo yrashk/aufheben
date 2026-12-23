@@ -1,0 +1,45 @@
+namespace hegel
+
+test "same seed and draws reproduce across fresh streams" (seed: u64, mut random: std.Tape) {
+    let radius = random.pick(8192).to_i64()+1
+    let left = Stream.new(seed)
+    let right = Stream.new(seed)
+    for i in 0..4 {
+        let a = left.child(i==0)
+        let b = right.child(i==0)
+        let x = a.integer(-radius,radius)
+        assert x >= -radius && x <= radius
+        assert x == b.integer(-radius,radius)
+        assert a.boolean(0.51) == b.boolean(0.51)
+        let y = a.integer(x,radius)
+        assert y >= x && y <= radius
+        assert y == b.integer(x,radius)
+    }
+}
+
+test "scalar tapes preserve signed bytes and reject a stale predicate" (seed: u64, mut random: std.Tape) {
+    let x = random.pick(65536).to_i64() - 32768
+    let encoded = integer_blob(x)
+    let actual = reproduce(encoded,-32768,32767) { v => v == x }
+    assert actual == Option.Some(x)
+    let changed = reproduce(encoded,-32768,32767) { v => v != x }
+    assert changed.is_none()
+}
+
+test "reference blob and incompatible bounds" {
+    let blob = "AAEAAAAACgEAAAAD"
+    let actual = reproduce(blob,1,4) { x => x >= 3 }
+    assert actual == Option.Some(3)
+    assert integer_blob(3) == blob
+    let changed = reproduce(blob,1,2) { x => x >= 3 }
+    assert changed.is_none()
+    let empty = reproduce("AAAAAAA=",1,4) { x => x >= 3 }
+    assert empty.is_none()
+}
+
+test "signed endpoints and sign bytes" {
+    for x in [-9223372036854775807i64-1,-129,-128,-1,0,127,128,255,9223372036854775807] {
+        let actual = reproduce(integer_blob(x),x,x) { y => y == x }
+        assert actual == Option.Some(x)
+    }
+}
