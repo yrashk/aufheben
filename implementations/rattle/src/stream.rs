@@ -1,6 +1,7 @@
 // SplitMix64 and xoshiro256++ with Hegel's per-example initialization.
 // See LICENSE.hegel. No I/O or dependencies on the reference engine.
-use crate::{cap_offset, contains_offset};
+#[cfg(test)]
+use crate::cap_offset;
 
 struct Words {
     s: [u64; 4],
@@ -156,7 +157,7 @@ impl Case {
         let quantile = left + (right - left) * self.words.fraction();
         let rounded = (-256.0 + 512.0 * ((quantile - EDGE) / MASS)).round() as i32;
         let offset = if rounded < lo { 0 } else { (rounded - lo) as u32 };
-        Some(lo + cap_offset(offset, (hi - lo) as u32) as i32)
+        crate::sample_interval((lo + 255) as u32, (hi + 255) as u32, offset).map(|x| x as i32 - 255)
     }
 }
 
@@ -164,8 +165,8 @@ pub fn replay_offset(lo: i32, hi: i32, offset: u32) -> Option<i32> {
     if lo > hi || lo < -255 || hi > 255 || hi - lo >= 256 {
         return None;
     }
-    if contains_offset(offset, (hi - lo) as u32) {
-        Some(lo + offset as i32)
+    if let Some(x) = crate::decode_offset((lo + 255) as u32, (hi + 255) as u32, offset) {
+        Some(x as i32 - 255)
     } else {
         None
     }

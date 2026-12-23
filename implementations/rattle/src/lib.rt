@@ -79,6 +79,41 @@ pub fn read_flag(byte: u8) -> Option<bool>
     if byte == 0 { Some(false) } else if byte == 1 { Some(true) } else { None }
 }
 
+use std::marker::Model;
+
+// Model an admitted coordinate by its mathematical distance. Only the
+// constructor can produce a witness of the small-domain bound.
+#[derive(Drop)]
+pub struct Distance {
+    value: u32,
+    ghost small: { value ≤ 255 },
+}
+
+impl Model for Distance {
+    ghost Value = { ℕ };
+    ghost Distance = { λ value. value };
+}
+
+impl Distance {
+    #[total]
+    pub fn from_offset(value: u32) -> Distance
+        requires { value ≤ 255 }
+        ensures { result ≡ value }
+    {
+        Distance { value }
+    }
+
+    #[total]
+    pub fn rank(self, positive: bool) -> u32
+        ensures { result ≤ 510 }
+        ensures { self ≡ 0 → result ≡ 0 }
+        ensures { positive ≡ false → result ≡ self + self }
+        ensures { positive ≡ true → 0 < self → result + 1 ≡ self + self }
+    {
+        shrink_rank(self.value, positive)
+    }
+}
+
 // For a failing candidate, acceptance requires a strict descent. Zero has
 // rank 0, then positive and negative magnitudes alternate.
 #[total]
@@ -108,5 +143,60 @@ pub fn checked_rank(magnitude: u32, positive: bool) -> Option<u32>
     ensures { 255 < magnitude → result ≡ None }
     ensures { magnitude ≤ 255 → (rank : ℕ) × (result ≡ Some rank) × (rank ≤ 510) }
 {
-    if magnitude > 255 { None } else { Some(shrink_rank(magnitude, positive)) }
+    if magnitude > 255 { None } else { Some(Distance::from_offset(magnitude).rank(positive)) }
+}
+
+// Both operations use a translated interval [base, base+span] in ℕ.
+// Offsets cannot wrap, even at the upper edge of the u32 representation.
+#[total]
+pub fn decode_offset(base: u32, end: u32, offset: u32) -> Option<u32>
+    ensures { end < base → result ≡ None }
+    ensures { end < base + offset → result ≡ None }
+    ensures { base + offset ≤ end → result ≡ Some (base + offset) }
+{
+    if end < base { return None; }
+    if contains_offset(offset, end - base) { Some(base + offset) } else { None }
+}
+
+#[total]
+pub fn encode_offset(base: u32, end: u32, value: u32) -> Option<u32>
+    ensures { value < base → result ≡ None }
+    ensures { end < value → result ≡ None }
+    ensures { base ≤ value → value ≤ end → result ≡ Some (value - base) }
+{
+    if value < base || end < value { None } else { Some(value - base) }
+}
+
+#[total]
+pub fn round_trip(base: u32, end: u32, value: u32) -> Option<u32>
+    ensures { value < base → result ≡ None }
+    ensures { end < value → result ≡ None }
+    ensures { base ≤ value → value ≤ end → result ≡ Some value }
+{
+    match encode_offset(base, end, value) {
+        Some(offset) => decode_offset(base, end, offset),
+        None => None,
+    }
+}
+
+// Map the quantile proposal to [base,end], including the upper endpoint.
+// The specification uses addition instead of the executable subtraction.
+#[total]
+pub fn project(base: u32, end: u32, offset: u32) -> u32
+    requires { base ≤ end }
+    ensures { (base ≤ result) × (result ≤ end) }
+    ensures { base + offset ≤ end → result ≡ base + offset }
+    ensures { end < base + offset → result ≡ end }
+{
+    base + cap_offset(offset, end - base)
+}
+
+#[total]
+pub fn sample_interval(base: u32, end: u32, offset: u32) -> Option<u32>
+    ensures { end < base → result ≡ None }
+    ensures { base ≤ end → (n : ℕ) × (result ≡ Some n) × (base ≤ n) × (n ≤ end) }
+    ensures { base + offset ≤ end → result ≡ Some (base + offset) }
+    ensures { base ≤ end → end < base + offset → result ≡ Some end }
+{
+    if end < base { None } else { Some(project(base, end, offset)) }
 }

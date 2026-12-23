@@ -88,3 +88,30 @@ fn shrink_order_matches_interleaving() {
     }
     assert_eq!(crate::checked_rank(256, true), None);
 }
+
+#[test]
+fn translated_interval_against_widened_arithmetic() {
+    let points = [0, 1, 2, 254, 255, 256, u32::MAX - 1, u32::MAX];
+    for a in points {
+        for b in points {
+            for x in points {
+                let sum = u64::from(a) + u64::from(x);
+                assert_eq!(
+                    crate::decode_offset(a, b, x),
+                    if sum <= u64::from(b) {
+                        Some(sum as u32)
+                    } else {
+                        None
+                    }
+                );
+                assert_eq!(
+                    crate::round_trip(a, b, x),
+                    if a <= x && x <= b { Some(x) } else { None }
+                );
+                if a <= b {
+                    assert_eq!(crate::sample_interval(a, b, x).unwrap(), sum.min(u64::from(b)) as u32);
+                }
+            }
+        }
+    }
+}

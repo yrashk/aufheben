@@ -43,7 +43,7 @@ These targets request the normal proof checks. The upstream research preview is 
 ./test.sh --fresh
 ```
 
-The script strips only the `#[total]` annotations and the `requires` and `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Seven library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, ghost fields, the model implementation and the Rattle Drop derive into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Eight library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
@@ -127,3 +127,35 @@ python ../../properties/differential.py --seed 4160793309093709897 --cases 64 --
 python ../../properties/differential.py --control --seed 4160793309093709897 --cases 32 \
   --family integer --out /tmp/rattle-compat-control.json --worker ./compat-worker.sh
 ```
+
+## Contract scope and trust
+
+The `Distance` model is a natural number with a ghost bound of 255.
+Its constructor requires that bound. The quantile path translates signed
+endpoints by 255 and calls `sample_interval`. Its contract specifies the
+result using mathematical addition, including when the sum would overflow
+a machine word. The implementation compares the offset to the remaining
+span before adding. In contrast, `round_trip` composes encoding with
+strict decoding and specifies the identity on the interval and rejection
+outside. These are requested obligations. The signed translation, gamma
+loop, distribution, PRNG and mutation schedule have no such proof.
+
+A checked build would still trust the pinned AnTT kernel, elaborator,
+native extensions, interfaces and cache, the source and dialect lowering
+to MIR, logic, library specifications and theorem statements, the driver,
+bootstrap toolchain (including Rust, AnTT and musl), Bazel rules, hashes
+and caches. We use no local proof axioms. A source bootstrap checks
+agreement of two optimized stages, not correctness of the compiler binary.
+Do not substitute prechecked proof outputs. Check the linked worker,
+since library checks alone do not cover all final obligations.
+
+The [upstream assumptions and known holes](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)
+apply, including stale caches, changes during builds and misleading
+specifications. The model assumes x86-64-v3 and Linux 6.18 semantics,
+normal signals, open standard descriptors, sufficient resources, no
+outside modification or special file access and no blocking of required
+system calls. The build pod runs kernel 6.8.0-136-generic with the default
+container seccomp profile. Equivalence to the model is unverified. Resource
+exhaustion can abort even a total function. No IO or whole-worker
+termination theorem is claimed. Differential evidence separately trusts
+the pinned oracle, serialized observations, harness and comparator.
