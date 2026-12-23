@@ -239,3 +239,11 @@ matched all 432 SBCL and Rust cases, 64 complete shrink histories, 975
 shrunk tape checks and 1,799 unshrunk tape checks. The [native tests](Check/Program.fs)
 include direct failure replay, a changed threshold and the repeated-element
 regression at seed 16.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text
+word, 0xD800. A property drawing only the integer can replay the zero.
+Drawing the text rejects the surrogate. Truncating the last word makes
+even the integer replay invalid because every record must be complete.
+The [native tests](Check/Program.fs) also cover 0x110000 and 0xFFFFFFFF.
