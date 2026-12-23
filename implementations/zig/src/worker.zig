@@ -390,22 +390,34 @@ const FloatWire = struct {
         try js.write(.{ "float", num(raw) });
     }
 };
+fn floatDomain(p: J) !h.floats.Domain {
+    const width = std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth;
+    const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
+    const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
+    const low = if (flag(get(p, "lo_open"))) try inside(width, lo, std.math.inf(f64)) else lo;
+    const high = if (flag(get(p, "hi_open"))) try inside(width, hi, -std.math.inf(f64)) else hi;
+    return h.floats.Domain.init(width, low, high);
+}
+
+fn inside(width: usize, x: f64, direction: f64) !f64 {
+    if (!std.math.isFinite(x)) return error.InvalidBounds;
+    if (width == 32) return std.math.nextAfter(f32, @floatCast(x), @floatCast(direction));
+    return std.math.nextAfter(f64, x, direction);
+}
+
 fn floatRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const p = get(req, "program");
     const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
     const replay = eq(op, "replay");
     if (!replay and !eq(op, "run")) return error.Unsupported;
-    const width = std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth;
-    const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
-    const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
-    const d = try h.floats.Domain.init(width, lo, hi);
+    const d = try floatDomain(p);
     const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
     const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
     if (budget > 100000) return error.InvalidBudget;
     var g = try h.floats.Generator.init(seed, budget, d);
     var out = std.ArrayList(u8).init(a);
     const w = out.writer();
-    const constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() };
+    const constraints = .{ .min_value = FloatWire{ .x = d.low }, .max_value = FloatWire{ .x = d.high }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() };
     const phase: []const u8 = if (replay) "final" else "generate";
     const verdict: []const u8 = if (replay) "fail" else "pass";
     try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
@@ -759,12 +771,10 @@ fn tupleRun(a: Allocator, req: J, parts: []const J, default_budget: usize) ![]co
                 try std.json.stringify(x, .{}, w);
                 try std.json.stringify(.{ .type = "boolean", .value = x, .was_forced = false, .constraints = .{ .p = @as(f64, 0.5) } }, .{}, nw);
             } else if (eq(tag, "float")) {
-                const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
-                const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
-                const d = try h.floats.Domain.init(std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth, lo, hi);
+                const d = try floatDomain(p);
                 const draw = if (record) |b| try d.replay(b) else d.draw(rng);
                 try w.print("[\"f64\",\"{x:0>16}\"]", .{@as(u64, @bitCast(draw.value))});
-                try std.json.stringify(.{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() } }, .{}, nw);
+                try std.json.stringify(.{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = .{ .min_value = FloatWire{ .x = d.low }, .max_value = FloatWire{ .x = d.high }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() } }, .{}, nw);
             } else {
                 const k: h.sized.Kind = if (eq(tag, "binary")) .binary else .{ .text = if (get(p, "alphabet") == .null) null else try str(get(p, "alphabet")) };
                 const low = std.math.cast(usize, try int(get(p, "minimum"))) orelse return error.InvalidBounds;

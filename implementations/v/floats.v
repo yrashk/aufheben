@@ -22,11 +22,20 @@ fn float_wire(x f64) string {
 	return strconv.f64_to_str(x, 18)
 }
 
+fn float_endpoint(p Object, name string, width int, fallback f64) !f64 {
+	x := if name in p { decimal(p[name]!.str()) } else { fallback }
+	if !(p[name + '_open'] or { return x }).bool() { return x }
+	if math.is_inf(x, 0) { return error('missing open endpoint') }
+	if width == 32 { return f64(math.nextafter32(f32(x), f32(-fallback))) }
+	return math.nextafter(x, -fallback)
+}
+
 fn float_run(s hegel.Settings, p Object, req Object, op string) !string {
+	width := p['width']!.int()
 	g := hegel.Floats{
-		width:          p['width']!.int()
-		low:            if 'lo' in p { decimal(p['lo']!.str()) } else { math.inf(-1) }
-		high:           if 'hi' in p { decimal(p['hi']!.str()) } else { math.inf(1) }
+		width:          width
+		low:            float_endpoint(p, 'lo', width, math.inf(-1))!
+		high:           float_endpoint(p, 'hi', width, math.inf(1))!
 		allow_nan:      if 'allow_nan' in p { p['allow_nan']!.bool() } else { none }
 		allow_infinity: if 'allow_infinity' in p { p['allow_infinity']!.bool() } else { none }
 		minimum:        if 'snm' in p { decimal(p['snm']!.str()) } else { none }

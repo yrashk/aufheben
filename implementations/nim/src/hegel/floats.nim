@@ -20,8 +20,18 @@ proc drawFloat(tc:TestCase,p:JsonNode):JsonNode =
   let (e,m,largest) = if narrow: (127,23,maxSingle) else: (1023,52,maxDouble)
   let normal = pow(2.0,float(1-e))
   let tiny = pow(2.0,float(1-e-m))
-  let lo = p{"lo"}.getFloat(-Inf)
-  let hi = p{"hi"}.getFloat(Inf)
+  # Excluding zero skips both signs. The sampling neighbor below has
+  # different semantics for negative zero in a binary64 domain.
+  proc inward(x:float):float =
+    if not x.finite: raise newException(ValueError,"missing open endpoint")
+    if x == 0: return tiny
+    real(if x < 0: bits(x,narrow)-1 else: bits(x,narrow)+1,narrow)
+
+  var lo = p{"lo"}.getFloat(-Inf)
+  var hi = p{"hi"}.getFloat(Inf)
+  if p{"lo_open"}.getBool: lo = inward(lo)
+  if p{"hi_open"}.getBool: hi = -inward(-hi)
+  if lo > hi: raise newException(ValueError,"empty float interval")
   let nanOK = p{"allow_nan"}.getBool(lo == -Inf and hi == Inf)
   let infOK = p{"allow_infinity"}.getBool(lo == -Inf or hi == Inf)
   let snm = p{"snm"}.getFloat(if lo < normal and hi > -normal: tiny else: normal)

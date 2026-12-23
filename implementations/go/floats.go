@@ -154,6 +154,22 @@ func (tc *testCase) floating(p object) float64 {
 	}
 	normal, tiny := math.Ldexp(1, 1-e), math.Ldexp(1, 1-e-m)
 	lo, hi := floatValue(p["lo"], math.Inf(-1)), floatValue(p["hi"], math.Inf(1))
+	// Exclusive endpoints step at the public width and skip both zeros.
+	if p["lo_open"] == true {
+		if !finite(lo) {
+			panic("missing lower endpoint")
+		}
+		lo = nextWidth(lo, math.Inf(1), narrow)
+	}
+	if p["hi_open"] == true {
+		if !finite(hi) {
+			panic("missing upper endpoint")
+		}
+		hi = nextWidth(hi, math.Inf(-1), narrow)
+	}
+	if lo > hi || lo == 0 && hi == 0 && !math.Signbit(lo) && math.Signbit(hi) {
+		panic("empty float interval")
+	}
 	nan, ok := p["allow_nan"].(bool)
 	if !ok {
 		nan = math.IsInf(lo, -1) && math.IsInf(hi, 1)

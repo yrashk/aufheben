@@ -16,7 +16,17 @@ domain :: proc(p:j.Object) -> (h.Float_Domain,bool) {
         }
         return math.nan_f64()
     }
-    return h.float_domain(int(num(p["width"])),bound(p,"lo",math.inf_f64(-1)),bound(p,"hi",math.inf_f64(1)))
+    inward :: proc(x,direction:f64,width:int) -> f64 {
+        if math.is_inf(x) {return math.nan_f64()}
+        if width==32 {return f64(math.nextafter_f32(f32(x),f32(direction)))}
+        return math.nextafter_f64(x,direction)
+    }
+    width:=int(num(p["width"]))
+    lo:=bound(p,"lo",math.inf_f64(-1))
+    hi:=bound(p,"hi",math.inf_f64(1))
+    if p["lo_open"].(bool) or_else false {lo=inward(lo,math.inf_f64(1),width)}
+    if p["hi_open"].(bool) or_else false {hi=inward(hi,math.inf_f64(-1),width)}
+    return h.float_domain(width,lo,hi)
 }
 
 wire_float :: proc(x:f64) -> string {
