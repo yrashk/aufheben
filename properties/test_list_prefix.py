@@ -1223,6 +1223,67 @@ class ListPrefix(TestCase):
         with self.assertRaisesRegex(ValueError, 'wrong retained pair'):
             validate(case['program'], 8, run)
 
+    def test_group_count_histories(self):
+        from count_groups import examples
+        self.check_count_history('count-groups', examples, 8423281, 16,
+                                 ('plain', 'filtered', 'shared'), 72, prior=7)
+
+    def test_group_exact_replay(self):
+        from recheck import cases
+        source = REPORTS/'count-groups-before.json'
+        matrix = json.loads(source.read_text())
+        selected = list(cases(matrix, ['shared']))
+        self.assertEqual(len(selected), 16)
+        self.assertEqual(selected[0], ('generated', dict(
+            seed=275, budget=1, program=dict(kind='counted', lo=0, hi=10,
+                sized=True, fail_at=1, fail_through=3, multiple_of=3))))
+        evidence = json.loads((REPORTS/'count-groups-exact.json').read_text())
+        self.assertIs(evidence['exact_blob'], True)
+        self.assertEqual(evidence['sources'], {source.name: hashlib.sha256(source.read_bytes()).hexdigest()})
+        self.assertEqual(evidence['workers'], {path: dict(replays=41, changed=41, skipped=7)
+                                               for path in matrix['workers']})
+
+    def test_group_count_controls(self):
+        from copy import deepcopy
+        from count_groups import cycle, validate
+        from conformance import compare
+
+        plain, filtered, shared = cycle(275, 10, 3, 3, 3, 1)
+        self.assertEqual([len(row[2]['trace']) for row in (plain, filtered, shared)],
+                         [110, 110, 388])
+        for row, verdict, first in [(plain, 'pass', [3, 7, 3, 3]),
+                                    (filtered, 'reject', [3, 7, 3, 3]),
+                                    (shared, 'reject', [3, 2, 1, 1])]:
+            trace = row[2]['trace']
+            self.assertEqual(trace[0]['draws'], first)
+            self.assertEqual(next(e for e in trace if e['draws'][0] == 2)['verdict'], verdict)
+            self.assertEqual([e['draws'] for e in trace if e.get('accepted')],
+                             [[3, first[1], 0, 0], [3, 0, 0, 0]])
+            bad = deepcopy(row[2])
+            next(e for e in bad['trace'] if e.get('accepted'))['accepted'] = False
+            with self.assertRaisesRegex(ValueError, 'wrong duplicate group'):
+                validate(row[1]['program'], 1, bad, 3)
+            self.assertTrue(compare(row[2], bad))
+
+        # The count and first reading coincide. Clearing that reading
+        # was already tried once. Only the next change gets a callback.
+        _, case, run = next(cycle(8431473, 6, 5, 6, 5, 7))
+        first = [e for e in run['trace'] if e['draws'] == [5, 0, 4, 0, 3, 2]]
+        self.assertEqual(len(first), 1)
+        self.assertFalse(first[0]['accepted'])
+        self.assertEqual(next(e['draws'] for e in run['trace'] if e.get('accepted')),
+                         [5, 0, 0, 0, 3, 2])
+        first[0]['accepted'] = True
+        with self.assertRaisesRegex(ValueError, 'wrong individual reduction'):
+            validate(case['program'], 7, run, 5)
+
+        _, case, run = next(cycle(11370793, 8, 3, 7, 3, 14))
+        first = next(e for e in run['trace'] if e.get('accepted'))
+        self.assertEqual(first['draws'], [3, 5, 2, 7])
+        first['accepted'] = False
+        with self.assertRaisesRegex(ValueError, 'wrong retained prefix'):
+            validate(case['program'], 14, run, 3)
+
     def test_pair_replay_evidence(self):
         from collections import Counter
         from counted_replay import variants
@@ -1232,13 +1293,13 @@ class ListPrefix(TestCase):
         paths = read('count-pairs-before.json')['workers'].keys()
         controls = Counter(label for run in runs for label, *_ in variants(run))
         controls['removed-regression'] = len(read('removed-predicate-before.json')['cases'])
-        for minimum in (1, 2):
-            report = read(f'count-pairs-replay-{minimum}.json')
+        for minimum in (1, 2, None):
+            report = read(f'count-pairs-replay-{minimum}.json' if minimum else 'count-groups-replay.json')
             self.assertEqual(report['workers'].keys(), paths)
             self.assertEqual(report['sources'], {
                 name: hashlib.sha256((REPORTS/name).read_bytes()).hexdigest()
                 for name in ('counted-replay-shrunk.json', 'removed-predicate-before.json')})
-            controls['history'] = sum(r['program']['fail_at'] == minimum for r in runs)
+            controls['history'] = sum(minimum is None or r['program']['fail_at'] == minimum for r in runs)
             self.assertGreater(controls['history'], 0)
             for path, counts in report['workers'].items():
                 self.assertEqual(counts, dict(controls), path)

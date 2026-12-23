@@ -90,7 +90,17 @@ def cycle(seed, hi, size, end, divisor, budget):
 
 
 def examples(seed):
-    return [case for row in programs(seed) for case in cycle(*row)]
+    cases = []
+    for i, row in enumerate(programs(seed)):
+        for case in cycle(*row):
+            if i < 8:
+                first = case[2]['trace'][0]
+                n, *readings = first['draws']
+                if (n != i+3 or first['verdict'] != 'fail'
+                        or not any(x and readings.count(x) >= 2 for x in readings)):
+                    raise ValueError('opening failure needs repeated nonzero readings')
+            cases.append(case)
+    return cases
 
 
 def main():

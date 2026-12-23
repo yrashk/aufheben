@@ -1431,6 +1431,44 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def count_groups_law(data):
+    summary, comparison = count_comparison(data, 'count-groups')
+    return f'''<details class="prose" id="count-groups">
+    <summary>Which threes can disappear? · {summary}</summary>
+    <p>A meter drops packets with exactly three readings. The first number
+    tells us how many readings follow. Seed 275 gives us three copies of
+    the number 3, but only two are measurements.</p>
+    <table><thead><tr><th>Attempt</th><th>Count</th><th>Readings</th><th>Outcome</th></tr></thead>
+    <tbody><tr><th>First packet</th><td>3</td><td>7, 3, 3</td><td>Fails</td></tr>
+    <tr><th>Drop the last reading</th><td>2</td><td>7, 3</td><td>Passes</td></tr>
+    <tr><th>Clear both matching readings</th><td>3</td><td>7, 0, 0</td><td>Still fails</td></tr>
+    <tr><th>Clear the remaining reading</th><td>3</td><td>0, 0, 0</td><td>Smallest failure</td></tr></tbody></table>
+    <p>These are four of the 110 callbacks. The
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L469-L536">reference shrinker</a>
+    tries equal integers together. The count must stay at three for the bug to survive.</p>
+    <p>Run this example in <a href="implementation-dart.html#guide-which-threes-can-disappear">Dart</a> or
+    <a href="implementation-lira.html#guide-can-two-readings-shrink-together">Lira</a>. Try different inputs in
+    <a href="implementation-pascal.html#guide-what-if-exactly-three-readings-cause-a-failure">Pascal</a>,
+    <a href="implementation-fortran.html#guide-what-if-exactly-three-readings-cause-a-failure">Fortran</a> or
+    <a href="implementation-prolog.html#guide-keep-exactly-three-readings">SWI-Prolog</a>.
+    See what happens when the matches are separated in
+    <a href="implementation-ada.html#guide-why-did-two-readings-change-together">Ada</a> and
+    <a href="implementation-cobol.html#guide-why-did-two-readings-change-together">COBOL</a>,
+    or try a <a href="implementation-logtalk.html#guide-reproduce-a-three-item-checkout-bug">three-item checkout in Logtalk</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>Require batches in multiples of three and the two-reading packet gets rejected.
+    Then divide the maximum of ten among the readings. The first packet now holds
+    2, 1 and 1. Every reading must fit its new range as the count changes.
+    The run takes 388 callbacks and reaches the same smallest failure.</p>
+    <p>We check the complete history for each rule, from three through ten retained readings.
+    The two sets share 24 fixed requests and add 48 generated ones. These checks overlap
+    ten ranked families and add no points. See the
+    <a href="{BLOB}/properties/reports/count-groups-replay.json">64 saved histories</a> and
+    <a href="{BLOB}/properties/reports/count-groups-exact.json">41 exact replays with changed predicates</a>
+    for each of the eight updated paths. Seven requests in the first run produced no failure to replay.</p>
+    {comparison}</details></details>'''
+
+
 def count_pairs_law(data):
     summary, comparison = count_comparison(data, 'count-pairs')
     return f'''<details class="prose" id="count-pairs">
@@ -2633,6 +2671,7 @@ def guide(items, branches, source, data):
     {count_empty_law(data)}
     {count_single_law(data)}
     {count_pairs_law(data)}
+    {count_groups_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

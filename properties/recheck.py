@@ -21,6 +21,13 @@ def cases(report, families):
             if not families or case["program"]["kind"] in families:
                 yield "witness", case
         return
+    if "inputs" in report and "workers" in report and "batches" not in report:
+        # A matrix keeps its family label alongside each request.
+        # Strip only that label and preserve the original generation budget.
+        for row in report["inputs"]:
+            if not families or row["family"] in families:
+                yield "generated", {k: v for k, v in row.items() if k != "family"}
+        return
     for batch in report["batches"]:
         if families and batch["family"] not in families:
             continue

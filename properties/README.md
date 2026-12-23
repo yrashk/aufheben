@@ -7276,3 +7276,56 @@ there are 80 distinct requests. The comparison overlaps the ranked
 The [one-reading](reports/count-pairs-replay-1.json) and
 [two-reading](reports/count-pairs-replay-2.json) reports use the same
 recording edits. Only their full generation and shrink histories differ.
+
+### Which threes can disappear?
+
+A packet starts with the number of readings that follow. With seed 275,
+a single case and a maximum of ten, the first packet is `[3, 7, 3, 3]`.
+Suppose only packets with exactly three readings fail.
+
+| Rule | First failure | Try two readings | First improvement | Callbacks |
+| --- | --- | --- | --- | ---: |
+| Any count | `[3, 7, 3, 3]` | Pass | `[3, 7, 0, 0]` | 110 |
+| Multiples of three | `[3, 7, 3, 3]` | Reject | `[3, 7, 0, 0]` | 110 |
+| Multiples of three, shared limit | `[3, 2, 1, 1]` | Reject | `[3, 2, 0, 0]` | 388 |
+
+Every rule reaches `[3, 0, 0, 0]`. The first 3 has to stay. Watch the
+two equal measurements change together in [Dart](../implementations/dart/groups.dart).
+
+[The comparison](count_groups.py) fixes one opening failure at each
+length from three through ten. Hegel also generates seeds, maxima,
+failure windows, divisors and case budgets. Each program runs with
+three rules. The filtered window starts just above the previous multiple
+so that the minimum failing count stays the same. A shared limit bounds
+each reading by the maximum divided by the current count, rounded down.
+
+Run from this directory with a built worker.
+
+```sh
+w=../implementations/lira/build/worker
+for seed in 8423281 8423282; do
+  python count_groups.py --seed "$seed" --worker lira "$w" --out "/tmp/groups-$seed.json"
+done
+python recheck.py reports/count-groups-before.json \
+  --replay-only --exact-blob --check-fixed --worker "$w"
+python recheck.py reports/counted-three-starts.json \
+  --replay --exact-blob --check-fixed --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_group_count_histories \
+  test_list_prefix.ListPrefix.test_group_exact_replay \
+  test_list_prefix.ListPrefix.test_group_count_controls \
+  test_list_prefix.ListPrefix.test_pair_replay_evidence
+```
+
+Compare the [original eight paths](reports/count-groups-before.json),
+[the same requests](reports/count-groups.json), [a second seed](reports/count-groups-fresh.json)
+and [saved histories and replay edits](reports/count-groups-replay.json).
+The two batches share 24 fixed requests and cover 72 distinct inputs.
+These checks supplement the ranked length families without extra points.
+They cover failures determined by count alone. A rule that depends on
+the sum of the readings could require a different minimum.
+
+The [strict replay report](reports/count-groups-exact.json) uses the
+first batch. All eight paths replayed each of its 41 failing tapes, then
+passed with the failure interval moved below the count. Both callbacks
+had to return the original bytes. Seven inputs produced no failure.

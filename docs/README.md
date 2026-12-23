@@ -79,7 +79,9 @@ before the shared guide.
 
 Start the first README with the package title, a level-two heading naming
 a property and one paragraph explaining the experiment. Include one fenced
-example in the language of the implementation. Follow it with a level-three
+example in the language of the implementation. Before the example, link
+to a setup or usage heading below the horizontal rule so a new reader
+can get the example running. Follow the example with a level-three
 heading `What to expect`, the expected result and a horizontal rule (`---`).
 Where possible, show a small change that breaks the property. Put setup,
 API details, limitations and longer experiments below the rule.
@@ -88,6 +90,13 @@ The page renders the example next to its explanation and links directly
 to the source lines. Keep the example runnable. When the code is also
 checked into a source file, add the path to `test_guide_lexers.py` so
 the build will catch changes to either copy.
+
+Write headings around a question the reader can answer by running the
+example. Mention the public function in the text or code. The guide
+searches both and shows the matching phrase beside the heading. For
+example, enter `checkReadingCount` in the [Dart guide](https://yrashk.com/aufheben/implementation-dart.html)
+to find examples of empty samples and repeated readings. Press Enter to
+open the first match. Clear the search to restore the chapter list.
 
 Property totals and links come from the same worker report as the property
 guide. Both Python workers link to a single API page. The shared Ruby
