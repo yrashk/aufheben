@@ -192,6 +192,26 @@ class NativeTest {
         assertEquals(7,event.getAsJsonArray("choice_nodes").size());
     }
 
+    @Test void sortingAPairDoesNotPromoteDeletionProbes() {
+        var gen = lists(integers().min(0).max(9)).minSize(2).maxSize(2);
+        var calls = new java.util.ArrayList<java.util.List<Integer>>();
+        var report = Hegel.run(tc -> {
+            var xs = tc.draw(gen);
+            if (xs.getFirst()+xs.getLast()>=7) throw new AssertionError(xs);
+        }, new Settings().seed(8802065995614469676L).testCases(3), (tc,phase,outcome,accepted) -> {
+            if (calls.size()==34 || calls.size()==35) {
+                assertEquals(CaseOutcome.OVERRUN,outcome);
+                assertFalse(accepted);
+            }
+            calls.add(tc.choices.stream().map(c -> ((TestCase.IntegerChoice)c).value().intValueExact()).toList());
+        });
+        assertEquals(37,calls.size());
+        assertEquals(java.util.List.of(0,1),calls.get(33));
+        assertEquals(java.util.List.of(7),calls.get(34));
+        assertEquals(java.util.List.of(7),calls.get(35));
+        assertEquals(java.util.List.of(0,7),report.failures().getFirst().draws().get("draw_1"));
+    }
+
     @Test void repeatedRequiredChoices() {
         var gen = lists(integers().min(0).max(2)).minSize(3).maxSize(4);
         for (int threshold : new int[]{1,2}) {

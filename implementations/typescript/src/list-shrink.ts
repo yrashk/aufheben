@@ -311,21 +311,18 @@ export function shrinkList(
     } while (!pair && previous !== best);
   }
   function reorder() {
+    if (best.length > 1) attempt(best.toSorted((a, b) => Number(a - b)));
+  }
+  // Sorting can advance on the next sweep without advancing the deletion probes.
+  function deleteBlocks() {
     if (pair) {
-      if (attempt(best.toSorted((a, b) => Number(a - b)))) {
-        replace(0, 0n);
-        replace(1, 0n);
-      }
+      replace(0, 0n);
+      replace(1, 0n);
       const tail = best[1];
       if (improvements < 500 && ![...seen.values()].some(entry => entry.values[0] === tail)) {
         for (let i = 0; i < 2; i++) evaluate([tail], false, true);
       }
-    } else if (best.length > 1) {
-      attempt(best.toSorted((a, b) => Number(a - b)));
-    }
-  }
-  function deleteBlocks() {
-    if (!pair && best.length > 1) chunks();
+    } else if (best.length > 1) chunks();
   }
   function bisect() {
     let old;

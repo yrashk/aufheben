@@ -462,17 +462,19 @@ final class ListShrink extends ShrinkTrials {
             } while (!fixed && previous!=best);
         });
         passes.add(() -> {
-            if (fixed) {
-                if (attempt(best.stream().sorted().toList()))
-                    for (int i=0;i<2;i++) replace(i,ZERO,Mode.REDUCE);
+            if (best.size()>1) attempt(best.stream().sorted().toList());
+        });
+        // Sorting can advance on the next sweep without advancing the deletion probes.
+        if (fixed) {
+            passes.add(() -> {
+                for (int i=0; i<2; i++) replace(i,ZERO,Mode.REDUCE);
                 var tail = best.getLast();
                 if (improvements < 500 && seen.keySet().stream().noneMatch(xs -> xs.getFirst().equals(tail)))
-                    for (int i=0;i<2;i++) evaluate(List.of(tail),"shrink",false);
-            } else if (best.size()>1) {
-                attempt(best.stream().sorted().toList());
-            }
-        });
-        if (!fixed) passes.add(() -> { if (best.size()>1) chunks(); });
+                    for (int i=0; i<2; i++) evaluate(List.of(tail),"shrink",false);
+            });
+        } else {
+            passes.add(() -> { if (best.size()>1) chunks(); });
+        }
         passes.add(this::binary);
         passes.add(this::bisect);
         passes.add(this::offset);

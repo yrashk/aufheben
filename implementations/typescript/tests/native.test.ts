@@ -159,6 +159,23 @@ test("fixed pairs shrink to a two-integer tape", () => {
   expect(seen).toEqual([[3, 9]]);
 });
 
+test("sorting a pair does not promote deletion probes", () => {
+  const { trace } = run({
+    seed: 8802065995614469676n,
+    budget: 3,
+    program: { kind: "list", lo: 0n, hi: 9n, minimum: 2, maximum: 2, fail_at: 7n },
+  });
+  expect(trace).toHaveLength(37);
+  expect(trace[33].draws).toEqual([[0n, 1n]]);
+  for (const event of trace.slice(34, 36)) {
+    expect(event).toMatchObject({
+      phase: "shrink", verdict: "interrupted", draws: [], accepted: false,
+      choice_nodes: [{ value: 7n }],
+    });
+  }
+  expect(trace[36].draws).toEqual([[0n, 7n]]);
+});
+
 test("distinct cuts can exhaust the same required list prefix", () => {
   for (const fail_at of [1n, 2n]) {
     const { trace, result } = run({
