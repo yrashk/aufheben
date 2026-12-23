@@ -1270,6 +1270,87 @@ def count_results(data, stem, script, steps, size, rerun=None):
     return matched, rows, code
 
 
+def count_schedule_law(data):
+    def load(suffix):
+        path = ROOT / f'properties/reports/count-schedule{suffix}.json'
+        return json.loads(path.read_text())
+
+    before, repeat, fresh = (load(s) for s in ('-before', '', '-fresh'))
+    require(before['inputs'] == repeat['inputs'] and before['sha256'] == repeat['sha256']
+            and repeat['seed'] != fresh['seed'], 'Count schedules do not align')
+    labels, profiles = worker_labels(data), profile_links(data)
+    require(before['workers'].keys() <= repeat['workers'].keys()
+            == fresh['workers'].keys() <= labels.keys(), 'Missing counted generator')
+
+    def score(batch, key):
+        if key not in batch['workers']:
+            return '<td>Unmeasured</td>', False
+        groups = Counter(case['family'] for case in batch['inputs'])
+        row = batch['workers'][key]
+        require(groups.keys() == row.keys(), 'Missing schedule group')
+        details = []
+        for family, n in groups.items():
+            r = row[family]
+            require(r['matched'] + r['errors'] + r['differences'] == n, 'Incomplete schedule')
+            if r['matched'] != n:
+                details.append(f'{esc(family)} · {r["errors"]} errors · {r["differences"]} differences')
+        total = sum(r['matched'] for r in row.values())
+        if sum(r['errors'] for r in row.values()) == len(batch['inputs']):
+            return f'<td>0 / {len(batch["inputs"])}<br><small>All requests returned errors</small></td>', False
+        issues = '<br><small>' + '<br>'.join(details) + '</small>' if details else ''
+        return f'<td>{total} / {len(batch["inputs"])}{issues}</td>', not details
+
+    rows, matched = [], 0
+    for key in sorted(repeat['workers'], key=lambda k: (k not in before['workers'], labels[k])):
+        cells, exact = zip(*(score(batch, key) for batch in (before, repeat, fresh)))
+        matched += all(exact[1:])
+        rows.append(f'<tr><th>{worker_link(labels[key], key, profiles)}</th>{"".join(cells)}</tr>')
+    source = (ROOT / 'properties/count_schedule.py').read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'count_schedule.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                   and node.name in ('programs', 'validate', 'schedule'))
+    return f'''<details class="prose" id="count-schedule">
+    <summary>What changes after ten passing samples? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>A meter can send up to eight readings. With seed 0, the tenth sample contains four.
+    Hegel copies the third reading into the count. Now the meter needs eight readings.
+    Where do the extra four come from?</p>
+    <table><thead><tr><th>Sample</th><th>Count</th><th>Readings</th></tr></thead><tbody>
+    <tr><th>10</th><td>4</td><td>3, 7, <strong>8</strong>, 2</td></tr>
+    <tr><th>11</th><td><strong>8</strong></td><td>3, 7, 8, 2, <strong>5, 2, 8, 3</strong></td></tr>
+    </tbody></table>
+    <p>The runner keeps the four saved readings and draws four fresh ones. Try it in
+    <a href="implementation-dart.html#guide-what-happens-when-the-count-changes">Dart</a> or
+    <a href="implementation-lira.html#guide-what-happens-when-the-count-changes">Lira</a>.
+    Give the readings a shared allowance of eight and the eleventh sample changes to
+    <code>[2, 2, 2, 0]</code>. Its count stays at four.</p>
+    <ol><li>Ask for one passing sample. Check that the first random draw matches the one
+    after the opening zero of a longer run.</li>
+    <li>Ask for ten. Change the allowance and check that the counts agree through
+    the tenth pass or an early health check. Rejections consume draws and leave the budget intact.</li>
+    <li>Raise the budget again. Keep the entire earlier history, then compare each
+    additional choice, bound and verdict with the reference.</li></ol>
+    <details><summary>Try the property in six more languages</summary>
+    <ul><li>Follow a meter from one reading to four in
+    <a href="implementation-ada.html#guide-how-can-one-reading-turn-into-four">Ada</a> or
+    <a href="implementation-cobol.html#guide-how-can-one-reading-turn-into-four">COBOL</a>.</li>
+    <li>Check the length and each reading in
+    <a href="implementation-fortran.html#guide-what-happens-when-the-count-changes">Fortran</a> or
+    <a href="implementation-pascal.html#guide-what-happens-when-the-count-changes">Pascal</a>.</li>
+    <li>Check a total in
+    <a href="implementation-prolog.html#guide-can-the-readings-add-up-to-more-than-ten">SWI-Prolog</a>
+    or a receipt in
+    <a href="implementation-logtalk.html#guide-can-a-generated-receipt-exceed-the-budget">Logtalk</a>.</li></ul></details>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>Each cell counts complete histories. Only the eight newer generators have a before run.
+    Both batches include the same three fixed examples. These checks add no ranking points.</p>
+    <table><thead><tr><th>Path</th><th>Before</th><th>First run</th><th>Fresh seed</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/count-schedule-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/count-schedule.json">First run</a> ·
+    <a href="{BLOB}/properties/reports/count-schedule-fresh.json">Fresh seed</a></p>
+    {code}</details></details>'''
+
+
 def count_span_law(data):
     directory = ROOT / 'properties/reports'
 
@@ -2427,6 +2508,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {count_schedule_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

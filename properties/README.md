@@ -7098,3 +7098,43 @@ share six cases, giving 14 distinct inputs. These comparisons contribute
 no ranking points.
 The eight recently added readers also passed the [original](reports/count-expanded-strict.json)
 and [reduced](reports/count-expanded-shrunk-strict.json) recording suites.
+
+### What changes after ten passing samples?
+
+Run [the schedule law](count_schedule.py) against a worker. From this directory,
+with the pinned oracle installed and Dart on your path, try the following.
+
+```sh
+w='dart ../implementations/dart/worker.dart'
+for seed in 8423241 8423242; do
+  python count_schedule.py --seed "$seed" --worker dart "$w" --out "/tmp/schedule-$seed.json"
+done
+python recheck.py reports/pharo-counted.json --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_count_schedule_reports \
+  test_list_prefix.ListPrefix.test_count_schedule_controls
+```
+
+Follow the [Dart example](../implementations/dart/readings.dart) to see why
+a valid count and valid elements alone are insufficient. For seed 0 and
+maximum 8 the tenth tape is `[4, 3, 7, 8, 2]`. The next count grows to
+eight. The final new reading must be 3. Substituting 4 in both the value
+and its choice node passes the independent bounds check and fails the
+trace comparison. Other controls change a bound and remove the rejection
+that should trigger a health check.
+
+For each of three fixed examples and eight Hegel-generated combinations,
+run both ordinary and shared element bounds with three passing budgets.
+The first random child must agree across budgets. A budget above ten
+must retain the ten-pass history, including rejections. The two ways
+of bounding elements must agree on the counts through ten passes or
+the filter stop. The remaining choices may differ between programs.
+Compare each complete history independently against the pinned reference.
+
+The [before run](reports/count-schedule-before.json) measures eight workers
+at 941f2bb. The [first run](reports/count-schedule.json) and
+[fresh seed](reports/count-schedule-fresh.json) use a2f281b. Each includes
+66 histories. The three fixed examples contribute 18 shared histories,
+leaving 114 distinct requests. These overlap the ranked `counted-draws`,
+`sized-draws` and `counted-filter` families. Run `matrix.py` separately
+to measure those families. This law does not exercise failure thresholds
+or shrinking.

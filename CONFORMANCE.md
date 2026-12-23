@@ -4671,7 +4671,7 @@ needed a correction for missing scalar predicates (F268).
 [Longer recordings](properties/README.md#how-many-readings-fit-in-a-recording)
 still reach six storage limits. At 0be65f2, Dart and Free Pascal matched
 all ten sampled lengths through 1,024, including the compression boundary
-at 584 readings (F270). The eight new paths still need counted generation
+at 584 readings (F270). At that revision the eight new paths still needed counted generation
 and shrinking. The replay results do not cover those capabilities.
 
 ### Long counted recordings
@@ -4688,4 +4688,33 @@ on both seeds and both fixed distance witnesses. The two seeded batches
 share six of their ten cases. The tests include an 8,192-byte body
 and a repeated reading 8,171 bytes away. These results cover replay.
 They leave open longer recordings, arbitrary compression patterns and
-counted generation and shrinking in the eight newer paths.
+counted shrinking in the eight newer paths.
+
+### Counted generation across a change of budget
+
+At 941f2bb eight workers refused all 66 requests in the first
+[schedule comparison](properties/README.md#what-changes-after-ten-passing-samples).
+At a2f281b all 42 tested paths matched both seeded batches, including the
+early filter stop, changes of count and shared bounds. Rattle was outside
+the run. All eight changed paths also matched 192 historical programs
+from [Pharo's sample](properties/reports/pharo-counted.json).
+
+Rerunning all 1,020 matrix inputs per changed worker added three complete
+families to each path. Each family has six cases. The schedule comparison
+adds no points of its own.
+
+| Native path | Before (of 170) | After (of 170) |
+| --- | ---: | ---: |
+| Ada, Fortran, Free Pascal (each) | 26 | 29 |
+| GnuCOBOL | 11 | 14 |
+| Dart | 40 | 43 |
+| Lira | 9 | 12 |
+| SWI-Prolog and Logtalk (each, shared engine) | 43 | 46 |
+
+The common generation sample uses zero-based counts through 32.
+For seed 0, maximum 8 and eleven passes, the tenth count of four
+grows to eight. The eleventh callback must retain four readings and
+draw four fresh ones. The same seed with shared bounds keeps a count
+of four. The test checks both traces. All eight still need general
+counted failure histories and shrinking. SWI-Prolog and Logtalk also
+match some inputs in threshold families where no failure occurs.

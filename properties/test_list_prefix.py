@@ -1047,3 +1047,56 @@ class ListPrefix(TestCase):
                 self.assertEqual(result['counts'], {step: {'exact': len(rows)}
                                  for step, _, _ in rows[0][1]}, key)
         self.assertEqual(len(seen), 14)
+
+    def test_count_schedule_reports(self):
+        from collections import Counter
+        from count_schedule import examples
+        before = json.loads((REPORTS/'count-schedule-before.json').read_text())
+        paths = json.loads((REPORTS/'count-span.json').read_text())['workers'].keys()
+        self.assertEqual(set(before['workers']), set('ada cobol dart fortran lira logtalk pascal prolog'.split()))
+        distinct = set()
+        for suffix, seed in [('', 8423241), ('-fresh', 8423242)]:
+            report = json.loads((REPORTS/f'count-schedule{suffix}.json').read_text())
+            cases = examples(seed)
+            digest = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
+            self.assertEqual(report['seed'], seed)
+            self.assertEqual(report['sha256'], digest)
+            self.assertEqual(report['inputs'], [dict(family=f, **case) for f, case, _ in cases])
+            self.assertEqual(paths, report['workers'].keys())
+            groups = Counter(f for f, _, _ in cases)
+            self.assertEqual(set(groups), {'one', 'ten', 'extended', 'health',
+                                           'one-filtered', 'ten-filtered', 'extended-filtered'})
+            for name, result in report['workers'].items():
+                self.assertEqual(result, {k: dict(matched=n, differences=0, errors=0)
+                                          for k, n in groups.items()}, name)
+            distinct.update(json.dumps(case, sort_keys=True) for _, case, _ in cases)
+            if not suffix:
+                self.assertEqual(before['sha256'], digest)
+                self.assertEqual(before['inputs'], report['inputs'])
+                for result in before['workers'].values():
+                    self.assertEqual({k: row['errors'] for k, row in result.items()}, groups)
+        self.assertEqual(len(distinct), 114)
+
+    def test_count_schedule_controls(self):
+        from copy import deepcopy
+        from count_schedule import schedule, validate
+        from conformance import compare
+        rows = list(schedule(0, 8, 1, 16))
+        _, case, run = rows[2]
+        self.assertEqual(run['trace'][9]['draws'], [4, 3, 7, 8, 2])
+        self.assertEqual(run['trace'][10]['draws'], [8, 3, 7, 8, 2, 5, 2, 8, 3])
+        self.assertEqual(rows[5][2]['trace'][10]['draws'], [4, 2, 2, 2, 0])
+        bad = deepcopy(run)
+        # A different in-range tail still satisfies the bounds and budget.
+        bad['trace'][10]['draws'][-1] = 4
+        bad['trace'][10]['choice_nodes'][-1]['value'] = 4
+        validate(case['program'], case['budget'], bad)
+        self.assertTrue(compare(run, bad))
+        bad['trace'][10]['choice_nodes'][-1]['constraints']['max_value'] = 7
+        with self.assertRaisesRegex(ValueError, 'wrong counted choice'):
+            validate(case['program'], case['budget'], bad)
+        _, case, health = list(schedule(1, 32, 33, 11))[1]
+        self.assertEqual(health['result']['check'], 'filter_too_much')
+        health['trace'].pop()
+        with self.assertRaisesRegex(ValueError, 'incorrect stop'):
+            validate(case['program'], case['budget'], health)

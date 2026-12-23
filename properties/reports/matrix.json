@@ -20138,32 +20138,32 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
+  "ada": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
+  "cobol": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
-  "fortran": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
+  "dart": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
+  "fortran": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "lira": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
-  "logtalk": "e2311ac922e19cbb41a845752467fec048ec3e0c",
+  "lira": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
+  "logtalk": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "nim": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "pascal": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
-  "prolog": "e2311ac922e19cbb41a845752467fec048ec3e0c",
+  "pascal": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
+  "prolog": "a2f281bf795d369d37f5ba27f85b68bca490f1a5",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "a80675dc9d319d906142655fd24aa524b9d5389b",
@@ -20523,12 +20523,8 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported Ada program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
@@ -20550,12 +20546,8 @@
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported Ada program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
@@ -21293,12 +21285,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported Ada program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -25359,12 +25347,8 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
@@ -25386,12 +25370,8 @@
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
@@ -26181,12 +26161,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -29392,25 +29368,21 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29419,25 +29391,21 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29446,7 +29414,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29455,7 +29423,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29464,7 +29432,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29473,7 +29441,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29482,7 +29450,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29491,7 +29459,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29500,7 +29468,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29509,7 +29477,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29518,7 +29486,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29527,7 +29495,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -29536,7 +29504,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: counted generation without failure predicates only"
     },
     "errors": 6,
     "matched": 0
@@ -30117,12 +30085,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -33331,12 +33295,8 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
@@ -33358,12 +33318,8 @@
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
@@ -34101,12 +34057,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -39864,25 +39816,21 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39891,25 +39839,21 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39918,7 +39862,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39927,7 +39871,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39936,7 +39880,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39945,7 +39889,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39954,7 +39898,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39963,7 +39907,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39972,7 +39916,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39981,7 +39925,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39990,7 +39934,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -39999,7 +39943,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -40008,7 +39952,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "unsupported program"
+     "message": "unsupported counted program"
     },
     "errors": 6,
     "matched": 0
@@ -40697,12 +40641,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -41363,75 +41303,67 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
     "error": {
-     "index": 846,
+     "index": 847,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-exact-length": {
     "differences": 0,
     "error": {
-     "index": 930,
+     "index": 931,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
     "error": {
-     "index": 804,
+     "index": 805,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "counted-five": {
     "differences": 0,
     "error": {
-     "index": 828,
+     "index": 829,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-four": {
     "differences": 0,
     "error": {
-     "index": 822,
+     "index": 823,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-nine": {
     "differences": 0,
     "error": {
-     "index": 852,
+     "index": 853,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-one": {
     "differences": 0,
@@ -41445,29 +41377,29 @@
    "counted-seven": {
     "differences": 0,
     "error": {
-     "index": 840,
+     "index": 841,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-six": {
     "differences": 0,
     "error": {
-     "index": 834,
+     "index": 839,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 1,
+    "matched": 5
    },
    "counted-ten": {
     "differences": 0,
     "error": {
-     "index": 858,
+     "index": 859,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-three": {
     "differences": 0,
@@ -41490,11 +41422,11 @@
    "counted-two": {
     "differences": 0,
     "error": {
-     "index": 798,
+     "index": 800,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-zero": {
     "differences": 0,
@@ -42073,12 +42005,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -46987,12 +46915,8 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
@@ -47014,12 +46938,8 @@
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
@@ -47757,12 +47677,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -48411,75 +48327,67 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
     "error": {
-     "index": 846,
+     "index": 847,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-exact-length": {
     "differences": 0,
     "error": {
-     "index": 930,
+     "index": 931,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
     "error": {
-     "index": 804,
+     "index": 805,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 3,
+    "matched": 3
    },
    "counted-five": {
     "differences": 0,
     "error": {
-     "index": 828,
+     "index": 829,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-four": {
     "differences": 0,
     "error": {
-     "index": 822,
+     "index": 823,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-nine": {
     "differences": 0,
     "error": {
-     "index": 852,
+     "index": 853,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-one": {
     "differences": 0,
@@ -48493,29 +48401,29 @@
    "counted-seven": {
     "differences": 0,
     "error": {
-     "index": 840,
+     "index": 841,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-six": {
     "differences": 0,
     "error": {
-     "index": 834,
+     "index": 839,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 1,
+    "matched": 5
    },
    "counted-ten": {
     "differences": 0,
     "error": {
-     "index": 858,
+     "index": 859,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "counted-three": {
     "differences": 0,
@@ -48538,11 +48446,11 @@
    "counted-two": {
     "differences": 0,
     "error": {
-     "index": 798,
+     "index": 800,
      "message": "unsupported or invalid request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "counted-zero": {
     "differences": 0,
@@ -49121,12 +49029,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
