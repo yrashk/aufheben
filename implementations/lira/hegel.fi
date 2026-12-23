@@ -1,0 +1,118 @@
+; Lira. s0 points to a parent (four words) followed by a child (four words).
+; All random words, retry decisions, callbacks and verdicts live here.
+seed_stream:
+    mov r1, s0
+    set r2, 4
+seed_loop:
+    set r3, 0x9e3779b97f4a7c15
+    add r0, r3
+    mov r3, r0
+    shr r3, 30
+    xor r3, r0
+    mul r3, 0xbf58476d1ce4e5b9
+    mov r4, r3
+    shr r4, 27
+    xor r3, r4
+    mul r3, 0x94d049bb133111eb
+    mov r4, r3
+    shr r4, 31
+    xor r3, r4
+    st [r1 + 0], r3
+    add r1, 8
+    sub r2, 1
+    jne r2, 0, seed_loop
+    return
+
+; xoshiro256++ on the state addressed by r0.
+next_word:
+    ld r1, [r0 + 0]
+    ld r2, [r0 + 8]
+    ld r3, [r0 + 16]
+    ld r4, [r0 + 24]
+    mov r5, r1
+    add r5, r4
+    mov r6, r5
+    shl r5, 23
+    shr r6, 41
+    or r5, r6
+    add r5, r1
+    xor r3, r1
+    xor r4, r2
+    xor r1, r4
+    st [r0 + 0], r1
+    mov r6, r2
+    shl r6, 17
+    xor r2, r3
+    xor r3, r6
+    st [r0 + 8], r2
+    st [r0 + 16], r3
+    mov r6, r4
+    shl r4, 45
+    shr r6, 19
+    or r4, r6
+    st [r0 + 24], r4
+    mov r0, r5
+    return
+
+child_word:
+    mov r0, s0
+    add r0, 32
+    jmp next_word
+
+; Consume the Dirichlet draws even for a Boolean-only program. The native
+; device evaluates floating-point functions. It cannot access the state.
+spawn:
+    set s3, 32
+copy_loop:
+    mov r0, s0
+    call next_word
+    mov r1, s0
+    add r1, s3
+    st [r1 + 0], r0
+    add s3, 8
+    jlt s3, 64, copy_loop
+    set s3, 0
+proposal:
+    call child_word
+    push r0
+    call child_word
+    mov r1, r0
+    pop r0
+    mov r2, s3
+    dev 0
+    jeq r0, 0, proposal
+    push r0
+    call child_word
+    mov r1, r0
+    pop r0
+    dev 1
+    jeq r0, 0, proposal
+    jeq s3, 3, accepted
+    jeq s3, 20, accepted
+    call child_word
+accepted:
+    add s3, 1
+    jlt s3, 21, proposal
+    return
+
+; r0 = seed, s1 = budget. The simplest case consumes no
+; parent words. A budget of one starts immediately with a random child.
+check_boolean:
+    call seed_stream
+    jeq s1, 1, random_case
+    set r0, 0
+    jmp evaluate
+random_case:
+    call spawn
+    call child_word
+    cset.ge r0, r0, 0
+evaluate:
+    call evaluate_property
+    jeq r0, 0, failed
+    sub s1, 1
+    jne s1, 0, random_case
+    set r0, 1
+    return
+failed:
+    set r0, 0
+    return

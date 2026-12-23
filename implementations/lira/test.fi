@@ -1,0 +1,19 @@
+include "lib/lira-x64.fi"
+include "lib/elf-obj.fi"
+obj.func "check"
+    c.enter
+    mov s0, r1
+    mov s1, r3
+    mov r0, r2
+    set s4, 0
+    call check_boolean
+    st [s0 + 0], s4
+    c.leave
+
+; Deliberately false property. All generated Booleans should be false.
+evaluate_property:
+    add s4, 1
+    xor r0, 1
+    return
+include "hegel.fi"
+obj.end

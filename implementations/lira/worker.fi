@@ -1,0 +1,14 @@
+include "lib/lira-x64.fi"
+include "lib/elf-obj.fi"
+obj.func "check"
+    c.enter
+    mov s0, r1
+    mov s1, r3
+    mov r0, r2
+    call check_boolean
+    c.leave
+evaluate_property:
+    dev 2
+    return
+include "hegel.fi"
+obj.end
