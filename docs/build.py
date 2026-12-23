@@ -1145,6 +1145,63 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def signed_list_law(data):
+    def load(suffix):
+        return json.loads((ROOT / f'properties/reports/signed-lists{suffix}.json').read_text())
+
+    before, first, after, other = map(load, ('-before', '', '-recheck', '-alternate'))
+    labels, profiles = worker_labels(data), profile_links(data)
+    keys = after['workers'].keys()
+    require(keys == first['workers'].keys() == other['workers'].keys() and
+            before['workers'].keys() <= keys <= labels.keys(), 'Signed replay paths differ')
+    require(before['sha256'] == first['sha256'] == after['sha256'] and
+            after['examples'][:33] == other['examples'][:33], 'Signed replay controls changed')
+
+    def totals(report, key):
+        return sum((Counter(row['counts']) for group in report['workers'][key].values()
+                    for row in group.values()), Counter())
+
+    def cell(report, key):
+        if key not in report['workers']:
+            return '<td>—</td>'
+        counts = totals(report, key)
+        require(sum(counts.values()) == 171, 'Incomplete signed replay')
+        require(counts.keys() <= {'exact', 'replay:envelope', 'replay:error'}, 'Unknown signed replay outcome')
+        return f'<td>{counts["exact"]} / {counts["replay:envelope"]} / {counts["replay:error"]}</td>'
+
+    rows = []
+    matched = 0
+    for key in sorted(keys, key=lambda k: (totals(after, k)['exact'], labels[k])):
+        name = worker_link(labels[key], key, profiles)
+        cells = ''.join(cell(report, key) for report in (before, first, after, other))
+        matched += all(totals(r, key)['exact'] == 171 for r in (after, other))
+        rows.append(f'<tr><th>{name}</th>{cells}</tr>')
+    source = (ROOT / 'properties/signed_lists.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'signed_lists.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    links = ' · '.join(f'<a href="{BLOB}/properties/reports/signed-lists{s}.json">{r["revision"][:8]}{tag}</a>'
+                       for s, r, tag in [('-before', before, ''), ('', first, ''),
+                                         ('-recheck', after, ''), ('-alternate', other, ' alternate')])
+    return f'''<details class="prose" id="signed-lists">
+    <summary>Can a shorter recording still expose a compression bug? · {matched} of {len(keys)} paths matched both batches</summary>
+    <p>Start with 64 signed numbers. Delete 33 and the remaining 31 still produce a different
+    recording on some paths. Remove <em>any one more</em> and the difference disappears on
+    the six paths tested before the repair. <a href="findings.html#F258">See why seven bits matter</a>.</p>
+    <p>Each batch includes the original, the reduction, all 31 single deletions and 24 generated
+    lists. For each list we replay the saved bytes, raise the threshold by one to make it pass,
+    then try an extra unread zero with the original threshold. Only the consumed choices should
+    come back. The two batches share 34 lists, leaving 80 distinct inputs. These checks are unranked.</p>
+    <details><summary>Compare paths · 171 requests per column</summary>
+    <p>Each cell shows exact matches / different bytes with identical choices / errors.
+    A dash means the path was absent from the early sample. The alternate batch changes
+    the generation seed. <a href="findings.html#F259">Read about the length and range limits</a>.</p>
+    <table><thead><tr><th>Path</th><th>Early sample</th><th>First full run</th><th>Rerun</th>
+    <th>Alternate</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Reports · {links}</p></details>
+    <details><summary>Read the signed-list checks</summary>{code}</details></details>'''
+
+
 def list_prefix_law(data):
     def report(name):
         return json.loads((ROOT / f'properties/reports/{name}.json').read_text())
@@ -1157,7 +1214,11 @@ def list_prefix_law(data):
             for r in (main, fresh, long)) and retry['workers'].keys() <= keys <= labels.keys(),
             'List replay samples or paths changed')
     require(all(long[k] == retry[k] for k in ('program', 'seed', 'result')), 'Signed list changed')
-    signed = long['workers'] | retry['workers']
+    historical = report('long-list-recording-final')
+    require(all(historical[k] == long[k] for k in ('program', 'seed', 'result')),
+            'Original signed list replay changed')
+    signed = historical['workers']
+    require(signed.keys() == keys, 'Missing signed replay path')
     outcomes = {'exact': 'Exact', 'replay:envelope': 'Encoding differs', 'replay:error': 'Error'}
     rows = []
     for key in sorted(keys, key=labels.get):
@@ -1169,7 +1230,8 @@ def list_prefix_law(data):
                                            for k in ('matched', 'different', 'untested'))
             require(matched + different + missing == len(r['cases']) * 18, 'Incomplete replay sample')
             cells += f'<td>{matched} / {different} / {missing}</td>'
-        rows.append(f'<tr><th>{name}</th>{cells}<td>{outcomes[signed[key]["category"]]}</td></tr>')
+        category = signed[key]['category']
+        rows.append(f'<tr><th>{name}</th>{cells}<td>{outcomes[category]}</td></tr>')
     source = (ROOT / 'properties/list_prefix.py').read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, 'list_prefix.py')
@@ -1821,6 +1883,7 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {signed_list_law(data)}
     {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}

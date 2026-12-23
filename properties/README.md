@@ -6499,3 +6499,40 @@ when the predicate changes. A separate reference run writes the consumed
 choices as singleton integers so we can check the returned bytes independently.
 The signed example checks a single 64-item recording and distinguishes
 a changed callback from different compression of identical choices.
+
+### Replay signed lists across a compression boundary
+
+A reader can recover the right numbers and still produce a different recording.
+To isolate that distinction, [signed_lists.py](signed_lists.py) checks the
+callback first, then the uncompressed choices, then the exact bytes.
+Run a single witness or all 171 requests from this directory.
+
+```sh
+worker='../implementations/sbcl/worker.sh'
+python signed_lists.py --worker sbcl "$worker" --group reduced --change raised --out /tmp/reduced.json
+python signed_lists.py --worker sbcl "$worker" --out /tmp/signed.json
+python signed_lists.py --worker sbcl "$worker" --seed 8423129 --out /tmp/alternate.json
+```
+
+Choose a group with `--group`.
+
+| Group | What it tests |
+| --- | --- |
+| `original` | The 64 integer choices from seed 713414. |
+| `reduced` | Keep 31 choices after deleting contiguous chunks of 16, 8, 4, 2 and 1 while retaining the header discrepancy. |
+| `delete` | Remove each of those 31 choices in turn. This checks local minimality under single deletions. |
+| `generated` | Hegel chooses the signed width, list length and values together. Widths range from 8 to 32 bits and lengths from 16 to 96. |
+
+Each list runs three ways. With `--change saved`, the sum equals the failure
+threshold. With `raised`, the threshold increases by one so the check passes.
+With `suffix`, append an unread zero to the raw recording and keep the
+original threshold. All three should return the same canonical bytes.
+The reference replay checks the verdict and failing draws. An independent
+sum and choice model supplies the expected callback, and the pinned writer
+encodes the consumed values.
+
+A report's `first` indices refer to its zero-based `examples` array.
+For example, index 43 of the [default run](reports/signed-lists.json)
+uses nine-bit integers. A `replay:envelope` difference means the callback
+and decoded choices matched. A `replay:error` means the worker refused
+the request. Check these categories even when the command exits successfully.

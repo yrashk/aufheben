@@ -4479,3 +4479,25 @@ A [separate 64-item signed recording](properties/reports/long-list-recording.jso
 exposed 39 encoding differences and one error. [Four reruns](properties/reports/long-list-recording-recheck.json)
 at 3979e33 matched after length limiting in Python (both paths), Dart and COBOL.
 These supplemental checks leave the ranked property totals unchanged.
+
+### Signed list replay under a changed predicate
+
+The [signed-list comparison](properties/README.md#replay-signed-lists-across-a-compression-boundary)
+uses hegeltest 0.6.1 and libhegel 0.53.8. The six paths in the
+[early sample](properties/reports/signed-lists-before.json) each differed on
+nine encodings. Three lists triggered the mismatch, each in three replay modes.
+All 31 single deletions from the reduced example matched on those paths.
+
+At 88c0952, [20 of 42 paths](properties/reports/signed-lists.json) matched
+all 171 requests. At c37ca4b, 30 matched all 171 on both
+[seed 8423121](properties/reports/signed-lists-recheck.json) and
+[seed 8423129](properties/reports/signed-lists-alternate.json). The batches
+share the 33 regression and deletion cases and the simplest generated list.
+They cover 80 distinct lists. The 240 refusals in the first full run are
+resolved on these inputs.
+
+C#, F#, Haskell, Lean, both Swift paths, Blood, Odin, V, Clever, Smalltalk
+and Ada still differ in compressed bytes on nine requests in the first
+batch and six in the second. All callbacks and decoded choices matched on
+both reruns. These are unranked checks of fixed-list replay within a single
+1,024-byte block. They do not establish generation or shrinking equivalence.

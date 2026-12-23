@@ -81,7 +81,9 @@ class ListPrefix(TestCase):
         run = witness()
         before, retry = [json.loads((REPORTS / f'long-list-recording{s}.json').read_text())
                          for s in ('', '-recheck')]
-        for report in before, retry:
+        final = json.loads((REPORTS / 'long-list-recording-final.json').read_text())
+        self.assertEqual(final['workers'].keys(), before['workers'].keys())
+        for report in before, retry, final:
             for key in ('program', 'seed', 'result'):
                 self.assertEqual(report[key], run[key])
         self.assertEqual(before['workers'].keys(),
@@ -136,3 +138,53 @@ class ListPrefix(TestCase):
         from wide_replay import envelope
         raw = dict(event=event, blob=envelope(body(rows[0][1])))
         self.assertEqual(replay_difference(saved[2], raw, exact_blob=True)['category'], 'replay:envelope')
+
+    def test_signed_reports(self):
+        from collections import Counter
+        from signed_lists import campaign
+        early, initial, fixed, alternate = (json.loads((REPORTS / f'signed-lists{s}.json').read_text())
+                                             for s in ('-before', '', '-recheck', '-alternate'))
+        workers = json.loads((REPORTS / 'long-list-recording.json').read_text())['workers']
+        seen = set()
+        for seed, reports in [(8423121, (early, initial, fixed)), (8423129, (alternate,))]:
+            rows, cases, digest = campaign(seed)
+            self.assertEqual(len(rows), 57)
+            self.assertEqual(len({tuple(xs) for _, xs, _ in rows}), len(rows))
+            seen.update(tuple(xs) for _, xs, _ in rows)
+            self.assertEqual({bits for g, _, bits in rows if g == 'generated'}, {8, 9, 15, 16, 17, 24, 32})
+            small = rows[1][1]
+            self.assertEqual([xs for g, xs, _ in rows if g == 'delete'],
+                             [small[:i]+small[i+1:] for i in range(len(small))])
+            for report in reports:
+                self.assertEqual(report['seed'], seed)
+                self.assertEqual(report['sha256'], digest)
+                self.assertEqual(report['examples'], json.loads(json.dumps(rows)))
+                if report is not early:
+                    self.assertEqual(report['workers'].keys(), workers.keys())
+                for groups in report['workers'].values():
+                    self.assertEqual(set(groups), {'original', 'reduced', 'delete', 'generated'})
+                    for group, checks in groups.items():
+                        self.assertEqual(set(checks), {'saved', 'raised', 'suffix'})
+                        for row in checks.values():
+                            self.assertEqual(sum(row['counts'].values()), sum(g == group for g, _ in cases))
+                            self.assertEqual(set(row.get('first', {})), set(row['counts']) - {'exact'})
+                            for i in row.get('first', {}).values():
+                                self.assertEqual(cases[i][0], group)
+        self.assertEqual(len(seen), 80)  # Both campaigns start at the simplest list.
+        self.assertEqual(len(early['workers']), 6)
+        for key, groups in early['workers'].items():
+            self.assertEqual(groups['generated']['saved']['first'], {'replay:envelope': 43})
+            self.assertEqual(groups['delete']['saved']['counts'], {'exact': 31})
+            self.assertEqual(initial['workers'][key], fixed['workers'][key])
+        historical = json.loads((REPORTS / 'long-list-recording-final.json').read_text())
+        for key, groups in fixed['workers'].items():
+            self.assertEqual(groups['original']['saved']['counts'],
+                             {historical['workers'][key]['category']: 1})
+            for g in ('original', 'reduced', 'delete'):
+                self.assertEqual(groups[g], alternate['workers'][key][g])
+        def scores(report):
+            return Counter(sum(c['counts'].get('exact', 0) for g in w.values() for c in g.values())
+                           for w in report['workers'].values())
+        self.assertEqual(scores(initial), {171: 20, 162: 19, 132: 2, 0: 1})
+        self.assertEqual(scores(fixed), {171: 30, 162: 12})
+        self.assertEqual(scores(alternate), {171: 30, 165: 12})
