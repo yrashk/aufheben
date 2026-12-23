@@ -134,6 +134,21 @@ def probes(rows=None):
         yield group, len(body), ref.encode(p), alternate, expected
 
 
+def raised_edges():
+    """Move the threshold while keeping the same choices and both envelopes."""
+    from counted_replay import oracle_check
+    for (_, case), (_, size, _, alternate, expected) in zip(
+            compression_edges(), probes(compression_edges()), strict=True):
+        program = case['program']
+        raised = dict(program, fail_at=program['lo'] + 1)
+        # The reference signals DidNotReproduce. The portable worker must
+        # additionally return the passing callback and consumed recording.
+        for blob in (expected['result']['blob'], alternate):
+            oracle_check(raised, case['seed'], blob, None)
+        expected['trace'][0]['verdict'] = 'pass'
+        yield 'raised', size, ref.encode(raised), alternate, expected
+
+
 def measure(worker, probes):
     rows = {}
     with subprocess.Popen(shlex.split(worker), text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as w:
@@ -168,6 +183,7 @@ if __name__ == '__main__':
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
     subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--raised-edges', action='store_true')
     subset.add_argument('--suite', action='store_true')
     subset.add_argument('--distances', action='store_true')
     subset.add_argument('--signed-distances', action='store_true')
@@ -181,7 +197,7 @@ if __name__ == '__main__':
               signed_distances() if args.signed_distances else
               long_distances() if args.distances else
               decimal_edges() if args.decimal else None)
-    items = list(probes(sample))
+    items = list(raised_edges() if args.raised_edges else probes(sample))
     report = summary(items)
     print(report, flush=True)
     report['revision'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
