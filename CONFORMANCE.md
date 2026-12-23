@@ -4554,11 +4554,27 @@ See F261–F263 and the [reproduction instructions](properties/README.md#how-man
 The [extended comparison](properties/reports/marker-extended.json) keeps
 the previous 92 requests and adds 72 checks over repeated groups of four
 readings. It verifies the reference distance codes, a shortened replay and
-a changed failure threshold. The size subset now has 638 exact matches out
+a changed failure threshold. The size subset then had 638 exact matches out
 of 672, with 34 differences in saved bytes. Across all 164 checks, 32 of
 42 paths match everything. The other ten paths have 1,094 encoding
 differences. All 6,888 requests match on events and decoded choices.
 
-Remaining paths are Blood, Clever, Haskell, Lean, Nim, Odin, Smalltalk,
+The ten affected paths were Blood, Clever, Haskell, Lean, Nim, Odin, Smalltalk,
 both Swift APIs and V. These supplementary results do not change ranks.
 See F264 and the [distance examples](properties/README.md#how-far-back-can-a-recording-copy).
+
+## Replaying the worker’s own recording
+
+At a89fa0f the [repeat comparison](properties/reports/marker-recheck.json)
+matched the previous request hashes and all 6,888 responses. That closes
+the 1,094 saved-byte differences above for the tested inputs.
+
+The [chained comparison](properties/reports/marker-chain.json) adds
+12 recordings with seven steps each, including replay after an expected
+error. All 42 paths matched all 84 steps. Of the 3,528 requests, 504
+required a rejection because the saved list was too short. These compare
+rejection behavior, without requiring identical error messages.
+See [the procedure](properties/README.md#can-a-discarded-reading-come-back)
+and F265. These tests exercise replay only. The Pharo standalone fixture
+run still skips 412 histories, and the single-block checks do not establish
+general compression or multi-block compatibility.

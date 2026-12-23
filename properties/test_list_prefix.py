@@ -437,3 +437,72 @@ class ListPrefix(TestCase):
             self.assertIsNone(replay_difference(expected, response))
             self.assertEqual(replay_difference(expected, response, exact_blob=True)['category'],
                              'replay:envelope')
+
+    def test_replay_uses_actual_saved_recording(self):
+        from marker_chain import chain, compare
+        from wide_replay import envelope
+
+        steps = chain([-2, 3, 7, -4]*24, [-2, 3, 7, -4], False)
+        row = [('example', steps)]
+        sent = []
+
+        def alternate(request):
+            index = len(sent)
+            sent.append(request)
+            name, _, result = steps[index]
+            if name == 'missing':
+                return {'error': 'missing integer'}
+            blob = result['result']['blob']
+            if name == 'restore':
+                blob = envelope(payload(blob), False)
+            return dict(event=result['trace'][0], blob=blob)
+
+        report = compare(row, alternate)
+        self.assertEqual(report['first'], {'replay:envelope': ['example', 'restore']})
+        self.assertNotEqual(sent[1]['blob'], steps[1][1]['blob'])
+        self.assertEqual(payload(sent[1]['blob']), payload(steps[1][1]['blob']))
+        self.assertEqual(sent[0], sent[-1])
+        self.assertEqual(sent[4]['blob'], sent[5]['blob'])
+        self.assertNotEqual(sent[0]['blob'], sent[4]['blob'])
+        self.assertEqual(steps[1][2]['trace'][0]['draws'], steps[2][2]['trace'][0]['draws'])
+        self.assertTrue(steps[1][2]['trace'][0]['choice_nodes'][-1]['was_forced'])
+        self.assertFalse(steps[2][2]['trace'][0]['choice_nodes'][-1]['was_forced'])
+
+        sent.clear()
+        def accept_missing(request):
+            answer = alternate(request)
+            return {} if 'error' in answer else answer
+
+        self.assertEqual(compare(row, accept_missing)['counts']['missing'], {'accepted-missing': 1})
+        failed = compare(row, lambda req: {'error': 'unsupported'})
+        self.assertEqual(failed['counts']['missing'], {'untested': 1})
+        self.assertEqual(failed['counts']['restart'], {'replay:error': 1})
+
+    def test_marker_chain_reports(self):
+        from marker_chain import campaign
+
+        def report(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        original = report('marker-extended')
+        current = report('marker-recheck')
+        self.assertEqual(current['sha256'], original['sha256'])
+        self.assertEqual(current['workers'].keys(), original['workers'].keys())
+        for key, prior in original['workers'].items():
+            self.assertEqual(current['workers'][key], {group: dict.fromkeys(pair, 'exact')
+                                                       for group, pair in prior.items()}, key)
+
+        before, after = report('marker-chain-before'), report('marker-chain')
+        cases, digest = campaign(8423171)
+        self.assertEqual(len(cases), 12)
+        self.assertEqual(len({case for case, _ in cases}), 12)
+        self.assertEqual({d['seed'] for d in (before, after)}, {8423171})
+        self.assertEqual({d['sha256'] for d in (before, after)}, {digest})
+        self.assertEqual(sum(g.get('replay:envelope', 0)
+                             for g in before['workers']['lean']['counts'].values()), 30)
+        names = ['restore', 'cut', 'reopen', 'one', 'reopen-one', 'missing', 'restart']
+        for _, steps in cases:
+            self.assertEqual([name for name, _, _ in steps], names)
+        self.assertEqual(after['workers'].keys(), current['workers'].keys())
+        for key, row in after['workers'].items():
+            self.assertEqual(row, dict(counts={name: {'exact': 12} for name in names}, first={}), key)

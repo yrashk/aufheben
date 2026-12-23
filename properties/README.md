@@ -6659,3 +6659,39 @@ The [initial results](reports/marker-distance-before.json) and
 [current comparison](reports/marker-extended.json) use the same first
 seed. The hash covers the full requests and expected responses. This
 test does not cover multi-block streams or the entire DEFLATE window.
+
+## Can a discarded reading come back?
+
+A saved list ends with a stop. When you shorten it and save the result,
+that new stop belongs to the recording. Raising the limit again should
+keep the shorter list. Requiring a missing reading should reject the
+replay. Starting over with the original must still work after the error.
+
+```sh
+python marker_chain.py --seed 8423171 --worker lean ../implementations/lean/.lake/build/bin/checker --out /tmp/chain.json
+python marker_sizes.py --extended --worker lean ../implementations/lean/.lake/build/bin/checker --out /tmp/sizes.json
+```
+
+The [chain](marker_chain.py) starts with 12 recordings from three
+Hegel-generated patterns at four distances. Six inputs are compressed.
+The first marker says to stop even though one reading is mandatory.
+The reader must correct that marker when it saves the list.
+
+| Step | Input | What to look for |
+| --- | --- | --- |
+| Restore | Original | Read the first value despite its stop |
+| Cut | Output of Restore | Remove the final four values |
+| Reopen | Output of Cut | Keep the shorter list, turn the forced stop into an ordinary stop and pass |
+| One | Output of Reopen | Save a single reading without compression |
+| Reopen one | Output of One | Allow three, still read one and pass |
+| Missing | Output of Reopen one | Reject a minimum of two |
+| Restart | Original | Recover the full list on the same worker |
+
+A different encoding of the right choices counts as a difference.
+The next step still uses those bytes. A wrong event, damaged tape or
+missing response cannot supply the next step, so dependent steps are
+marked untested. A worker that exits without replying aborts the run.
+The final step always starts again from the original recording.
+
+[Before repair](reports/marker-chain-before.json) · [All paths](reports/marker-chain.json)
+· [Earlier checks rerun](reports/marker-recheck.json)

@@ -1145,6 +1145,61 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def marker_chain_law(data):
+    latest = json.loads((ROOT / 'properties/reports/marker-chain.json').read_text())
+    history = json.loads((ROOT / 'properties/reports/marker-recheck.json').read_text())
+    labels, profiles = worker_labels(data), profile_links(data)
+    require(latest['workers'].keys() == history['workers'].keys() <= labels.keys(),
+            'Missing chain comparison')
+    steps = ('restore', 'cut', 'reopen', 'one', 'reopen-one', 'missing', 'restart')
+    rows, matched = [], 0
+    for key in sorted(latest['workers'], key=labels.get):
+        groups = latest['workers'][key]['counts']
+        require(set(groups) == set(steps) and all(sum(g.values()) == 12 for g in groups.values()),
+                f'Incomplete recording chain for {key}')
+        cells = [f'<td>{groups[name].get("exact", 0)}</td>' for name in steps]
+        matched += all(groups[name].get('exact') == 12 for name in steps)
+        name = worker_link(labels[key], key, profiles)
+        rows.append(f'<tr><th>{name}</th>{"".join(cells)}</tr>')
+    source = (ROOT / 'properties/marker_chain.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'marker_chain.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="marker-chain">
+    <summary>Can discarded readings come back? · {matched} of {len(rows)} paths matched all 84 checks</summary>
+    <p>A meter repeats its first four readings at the end of the day. Trim those four
+    readings and save the result. If you raise the limit tomorrow, the missing readings
+    should stay gone. Only the original recording can recover them.</p>
+    <p>The first six steps use the recording saved by the previous step, starting with
+    either a raw or a compressed input. The last step starts over in the same worker.</p>
+    <table><thead><tr><th>Step</th><th>Change</th><th>Expected result</th></tr></thead><tbody>
+    <tr><th>1</th><td>Require the first reading despite a stop</td><td>Read the full list and save a corrected start</td></tr>
+    <tr><th>2</th><td>Lower the maximum by four</td><td>Save the shorter list with a forced stop</td></tr>
+    <tr><th>3</th><td>Restore the maximum and raise the failure threshold</td><td>Pass with the same shorter list and an ordinary stop</td></tr>
+    <tr><th>4</th><td>Keep one reading</td><td>Save it uncompressed</td></tr>
+    <tr><th>5</th><td>Allow three readings and raise the threshold</td><td>Pass with one reading</td></tr>
+    <tr><th>6</th><td>Require two readings</td><td>Reject the missing second value</td></tr>
+    <tr><th>7</th><td>Replay the original recording</td><td>Recover every reading after the error</td></tr>
+    </tbody></table>
+    <details><summary>Compare paths · 12 recordings per step</summary>
+    <table><thead><tr><th>Path</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Each column counts exact results. An alternative encoding can feed the next step.
+    A missing or incorrect recording leaves dependent steps untested. These checks carry no ranking points.</p>
+    <p><a href="{BLOB}/properties/reports/marker-chain-before.json">Original Lean and Python results</a> ·
+    <a href="{BLOB}/properties/reports/marker-chain.json">All paths at {latest['revision'][:8]}</a></p></details>
+    <p>Explore the saved bytes in <a href="implementation-lean.html#guide-can-a-larger-number-take-less-space">Lean</a>,
+    <a href="implementation-haskell.html#guide-can-different-recordings-contain-the-same-choice">Haskell</a>
+    and <a href="implementation-swift-semantical.html#guide-can-different-recordings-contain-the-same-choice">Swift</a>.
+    Try distant copies in <a href="implementation-odin.html#guide-how-far-apart-are-the-two-copies">Odin</a>,
+    <a href="implementation-nim.html#guide-how-far-apart-are-the-two-copies">Nim</a>,
+    <a href="implementation-v.html#guide-how-far-apart-are-the-two-copies">V</a>,
+    <a href="implementation-blood.html#guide-how-far-back-can-a-recording-copy">Blood</a>,
+    <a href="implementation-clever.html#guide-how-far-back-can-a-recording-copy">Clever</a>
+    or <a href="implementation-smalltalk.html#guide-how-far-back-can-a-recording-copy">Smalltalk</a>.</p>
+    <details><summary>Read the replay loop and checks</summary>{code}</details></details>'''
+
+
 def variable_marker_law(data):
     def load(name):
         return json.loads((ROOT / 'properties/reports' / f'{name}.json').read_text())
@@ -1153,7 +1208,7 @@ def variable_marker_law(data):
     previous = load('list-markers-expanded')['workers']
     sizes, retry = load('marker-sizes'), load('marker-sizes-recheck')
     require(sizes['sha256'] == retry['sha256'], 'Changed marker boundary inputs')
-    latest = load('marker-extended')
+    latest = load('marker-recheck')
     distance_rows, distance_complete = [], 0
     require(latest['sha256']['size'] == sizes['sha256'], 'Missing historical marker sizes')
     edges = latest['workers']
@@ -1207,7 +1262,7 @@ def variable_marker_law(data):
                        for file, label in [('list-markers-expanded', 'Earlier cases'),
                                            ('variable-markers', 'A'), ('variable-markers-fresh', 'B'),
                                            ('marker-sizes', 'Size checks'), ('marker-sizes-recheck', 'Six reruns'),
-                                           ('marker-extended', 'Current results')])
+                                           ('marker-recheck', 'Current results')])
     return f'''<details class="prose" id="variable-markers">
     <summary>When can a list ignore a stop? · {complete} of {len(edges)} paths also match every size check</summary>
     <p>A statement records a debit of 3 and a deposit of 5. Before each entry the recording
@@ -1242,7 +1297,7 @@ def variable_marker_law(data):
     Counts show exact matches and leave the ranking unchanged.</p>
     <table><thead><tr><th>Path</th><th>Size</th><th>Zeros</th><th>8423151</th><th>8423159</th></tr></thead>
     <tbody>{''.join(capacity_rows)}</tbody></table>
-    <p><a href="findings.html#F263">Why these counts?</a> · <a href="{BLOB}/properties/reports/marker-extended.json">Results at {latest['revision'][:8]}</a></p></details>
+    <p><a href="findings.html#F263">Why these counts?</a> · <a href="{BLOB}/properties/reports/marker-recheck.json">Results at {latest['revision'][:8]}</a></p></details>
     <details id="marker-distances"><summary>How far back can a recording copy? · {distance_complete} of {len(edges)} paths matched all 164 checks</summary>
     <p>Four signed readings occur twice in a long list. A compressor can save space by
     pointing back to the first copy. At 1,025 bytes that pointer needs a different code.
@@ -1260,7 +1315,7 @@ def variable_marker_law(data):
     <a href="implementation-fortran.html#guide-how-many-digits-fit-in-a-short-recording">Fortran</a>
     or <a href="implementation-pascal.html#guide-how-many-digits-fit-in-a-short-recording">Free Pascal</a>.</p>
     <p><a href="{BLOB}/properties/reports/marker-distance-before.json">Initial comparison</a> ·
-    <a href="{BLOB}/properties/reports/marker-extended.json">Both seeds and historical checks</a></p></details>
+    <a href="{BLOB}/properties/reports/marker-recheck.json">Both seeds and historical checks</a></p></details>
     <details><summary>Read the generated checks</summary>{''.join(code)}</details></details>'''
 
 
@@ -2050,6 +2105,7 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {marker_chain_law(data)}
     {variable_marker_law(data)}
     {signed_battery_law(data)}
     {signed_list_law(data)}
