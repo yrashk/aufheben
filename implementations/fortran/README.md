@@ -1,0 +1,52 @@
+# Fortran
+
+Fortran 2018 with GNU Fortran 14.2.0 on Linux x86-64. Run `make test` here.
+The compiler must support 128-bit integers and wraparound arithmetic.
+The Makefile supplies `-fwrapv` and disables floating-point contraction.
+
+## Write a property
+
+A test receives a mutable case. Each call to a generator advances only
+that case. The runner returns zero on success or the first failing callback
+number. This example checks a property of two bounded integers.
+
+```fortran
+program example
+  use aufheben
+  implicit none
+  integer :: failed
+  failed=check(addition_commutes,seed=42_wide,budget=100)
+  if(failed/=0)error stop 'addition property failed'
+contains
+  logical function addition_commutes(tc)
+    type(test_case), intent(inout) :: tc
+    integer(wide) :: x,y
+    x=tc%integer(-100_wide,100_wide)
+    y=tc%integer(-100_wide,100_wide)
+    addition_commutes=x+y==y+x
+  end function
+end program
+```
+
+See [the executable example](example.f90) and [the tests](tests.f90).
+For a negative control, the tests require the claim that every number
+is zero to fail on the second callback with seed zero and budget 32.
+A budget of one draws randomly straight away. Larger budgets start with
+the simplest example. Use `tc%boolean()` for a fair coin or
+`tc%boolean(0.125d0)` to specify its probability.
+
+## Compare traces
+
+Build with `make`. From `properties/`, run
+
+```sh
+python matrix.py --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-matrix.json
+python differential.py --family boolean --family integer --family wide --family weighted --family integer-tails --family integer-seam --family sparse --family exhausted --seed 1465051 --vary-budget --cases 24 --out /tmp/fortran.json --worker ../implementations/fortran/build/worker
+```
+
+The [worker](worker.f90) accepts flat scalar programs with integer
+endpoints between −2⁶⁶ and 2⁶⁶ inclusive. It supports Boolean probabilities,
+integer divisibility filters, health checks and rejection exhaustion.
+The protocol adapter handles generated scalar requests up to 8,192
+characters and budgets through 1,000. Failure shrinking, replay tapes,
+compound generators and standalone corpus verification remain open.
