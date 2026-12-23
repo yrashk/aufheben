@@ -34,13 +34,16 @@ def verify(worker, item):
     case = dict(program=item["program"], seed=item["seed"])
     check(worker, ref.encode(case), item["event"], item["blob"], case)
     check_envelopes(worker, ref.encode(item))
-    # Removing the finish marker must fail even when the returned tree
-    # could be reconstructed from the preceding choices.
+    # An ordinary finish marker is required. A forced third stop is
+    # reconstructed by the engine even if the recorded tape ends early.
     n = len(item["event"]["choice_nodes"])
     truncated = prefix_payload(payload(item["blob"]), n - 1)
     blob = base64.b64encode(bytes([0]) + truncated).decode()
     response = request(worker, dict(op="replay", program=ref.encode(item["program"]), blob=blob))
-    if not response.get("error"):
+    if item["event"]["choice_nodes"][-1]["was_forced"]:
+        if difference(item["event"], response.get("event")) or payload(response["blob"]) != payload(item["blob"]):
+            raise ValueError(("missing forced stop", case, response))
+    elif not response.get("error"):
         raise ValueError(("missing finish marker", case, response))
 
 

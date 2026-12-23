@@ -92,6 +92,8 @@ class Recursion:
             boundary, middle, _ = profile(self.effective, self.arity, tail, self.depth)
             q = 0.95 if depth < boundary else middle if depth == boundary else tail
         with tc.span("bool"):
+            if q == 0:
+                tc.forced_tree.add(len(tc.nodes))
             branch = tc.boolean(q, False if q == 0 else None)
         if branch:
             self.open.append([depth, 0])
@@ -123,6 +125,7 @@ class Recursion:
         with tc.span("bool"):
             forced = self.reprices >= 2
             if forced:
+                tc.forced_tree.add(len(tc.nodes))
                 retry = False
             elif len(tc.nodes) < len(tc.prefix):
                 retry = tc.prefix[len(tc.nodes)] is not False

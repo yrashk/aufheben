@@ -1,0 +1,834 @@
+{
+  "cases": {
+    "branch-int": {
+      "blob": "AAMAAAAACgEAAAACAAoBAAAAAQEA",
+      "expected": {
+        "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "branch-true": {
+      "blob": "AAMAAAABAQAKAQAAAAEBAA==",
+      "expected": {
+        "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "forced-int": {
+      "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAAoBAAAAAg==",
+      "expected": {
+        "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "forced-true": {
+      "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQE=",
+      "expected": {
+        "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "omit-1": {
+      "blob": "AAIAAAABAAAKAQAAAAE=",
+      "expected": null
+    },
+    "omit-2": {
+      "blob": "AAUAAAABAAAKAQAAAAEBAQEAAAoBAAAAAg==",
+      "expected": null
+    },
+    "omit-3": {
+      "blob": "AAgAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAAD",
+      "expected": {
+        "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "stop-1": {
+      "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+      "expected": {
+        "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "stop-2": {
+      "blob": "AAYAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEA",
+      "expected": {
+        "blob": "AAYAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEA",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            2
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "stop-3": {
+      "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+      "expected": {
+        "blob": "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAQA=",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 2,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": true,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 3,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            }
+          ],
+          "draws": [
+            3
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    },
+    "suffix": {
+      "blob": "AAQAAAABAAAKAQAAAAEBAAEB",
+      "expected": {
+        "blob": "AAMAAAABAAAKAQAAAAEBAA==",
+        "event": {
+          "choice_nodes": [
+            {
+              "constraints": {
+                "p": 0.0
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": true
+            },
+            {
+              "constraints": {
+                "max_value": 3,
+                "min_value": 1,
+                "shrink_towards": 0,
+                "weights": null
+              },
+              "type": "integer",
+              "value": 1,
+              "was_forced": false
+            },
+            {
+              "constraints": {
+                "p": 0.5
+              },
+              "type": "boolean",
+              "value": false,
+              "was_forced": false
+            }
+          ],
+          "draws": [
+            1
+          ],
+          "phase": "final",
+          "verdict": "fail"
+        }
+      }
+    }
+  },
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "program": {
+    "depth": 0,
+    "hi": 3,
+    "kind": "tree",
+    "leaves": 1,
+    "lo": 1
+  },
+  "revision": "2bc6d0ed249253051cd86612a2d0c0a4f6c054a3",
+  "workers": {
+    "clojure": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "clojure-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "cpp": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "cpp-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "csharp": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "elixir": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "elixir-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "erlang": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "fsharp": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "go": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "haskell": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "java": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "julia": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "nassersala": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "nim": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "ocaml": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "ocaml-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "python": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "python-frontend": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "racket": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "ruby": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "ruby-meganemura-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "rust": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "rust-adapted": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "sbcl": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "semantical": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    },
+    "typescript": {
+      "branch-int": "rejected",
+      "branch-true": "rejected",
+      "forced-int": "rejected",
+      "forced-true": "rejected",
+      "omit-3": "rejected"
+    }
+  }
+}

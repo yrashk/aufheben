@@ -219,7 +219,8 @@ binaryTree depth limit leaf combine
             | otherwise = tailP
           -- Keep the last decision when there is no room for its leaf.
           subtree level used = do
-            split <- flag (probability level)
+            split <- if level >= depth then forcedTreeFlag (BoolNode 0 False)
+                     else flag (probability level)
             if split then grouped "tree-pair" $ do
               let child = grouped "tree" . subtree (level+1)
               child used >>= \case
@@ -250,6 +251,7 @@ treeTarget limit = grouped "int" $ extract <$> choose (Number 2) (Number (P.min 
 
 -- Retry markers have a Boolean encoding but consume no random word.
 treeRetry :: Bool -> Bool -> Gen Bool
+treeRetry True _ = forcedTreeFlag (ContinuationNode 0.5 True False)
 treeRetry forced proposed = grouped "bool" $
   (== Flag True) <$> choose (Flag False) (Flag (not forced)) draw valid
   where

@@ -70,3 +70,15 @@ choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
   case validate x of
     Nothing -> throwIO Overrun
     Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,listBounds=Nothing} >> pure x
+
+-- A forced tree decision reserves one position but does not inspect the
+-- recorded value. An exhausted replay can still supply the forced stop.
+forcedTreeFlag :: Node -> Gen Bool
+forcedTreeFlag node = grouped "bool" $ Gen $ ReaderT $ \tc -> do
+  modifyIORef' tc $ \ctx ->
+    let next = case ctx.source of
+          Replay xs -> Replay (drop 1 xs)
+          Prefix xs s -> Prefix (drop 1 xs) s
+          other -> other
+    in ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,listBounds=Nothing}
+  pure False

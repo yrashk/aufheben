@@ -56,6 +56,7 @@ class Case:
     def __init__(self, r, prefix=()):
         self.r = r
         self.prefix = prefix
+        self.forced_tree = set()
         self.nodes = []
         self.spans = {}
         self.depth = 0
@@ -382,10 +383,13 @@ def mutate(case, rng, seen):
             yield prefix
 
 
-def matches(tape, consumed):
-    if len(tape) < len(consumed):
-        return False
-    for x, y in zip(tape, consumed):
+def matches(tape, consumed, forced_tree=()):
+    for i, y in enumerate(consumed):
+        if i in forced_tree:
+            continue
+        if i >= len(tape):
+            return False
+        x = tape[i]
         if type(x) is not type(y):
             return False
         if type(x) is tuple:
@@ -400,7 +404,7 @@ def replay(p, encoded, *, fail_always=False):
     tape = choices(encoded)
     case = Case(None, tape)
     event = case.event(p, "final", fail_always=fail_always)
-    if not matches(tape, node_values(case.nodes)):
+    if not matches(tape, node_values(case.nodes), case.forced_tree):
         raise ValueError("invalid choice shape or value")
     return event
 

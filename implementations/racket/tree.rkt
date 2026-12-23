@@ -28,7 +28,8 @@
                                (< (r) (floor (* (inexact->exact q) (expt 2 64))))
                                decided)))
                     (lambda (v) (bool-node v q forced?))
-                    (lambda (v) (and (not forced?) (not (eq? v #f))))))))
+                    (lambda (v) (and (not forced?) (not (eq? v #f))))
+                    #:forced? forced?))))
   (define target
     (if (and (>= limit 2) (decision 0.75))
         (wrap 'int

@@ -8,6 +8,18 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_only_forced_tree_stops_can_be_omitted(self):
+        p = dict(kind="tree", depth=0, leaves=1, lo=1, hi=3)
+        attempts = [False, 1, True, False, 2, True, False, 3]
+        for suffix in ([], [True], [2]):
+            e = replay(p, blob(attempts + suffix), fail_always=True)
+            self.assertEqual(e["draws"], [3])
+            self.assertEqual([n["value"] for n in e["choice_nodes"]], attempts + [False])
+            self.assertTrue(e["choice_nodes"][-1]["was_forced"])
+        for length in (2, 5):
+            with self.assertRaises(ValueError):
+                replay(p, blob(attempts[:length]), fail_always=True)
+
     def test_recursive_replay_preserves_completed_retry(self):
         p = dict(kind="tree", depth=2, leaves=11, lo=-3, hi=3)
         tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="

@@ -161,7 +161,7 @@ class TestCase(Case):
     def record_node(self, node):
         if self.choice_limit is not None and len(self.nodes) >= self.choice_limit:
             raise StopTest
-        if self.replaying:
+        if self.replaying and len(self.nodes) not in self.forced_tree:
             from .engine import key
             i = len(self.nodes)
             if i >= len(self.prefix) or key(self.prefix[i:i+1]) != key(node_values([node])):
@@ -241,7 +241,7 @@ class TestCase(Case):
         self.notes.append(message)
 
     def boolean(self, q, forced=None, collection=False):
-        if self.strict_prefix and len(self.nodes) == len(self.prefix):
+        if self.strict_prefix and len(self.nodes) >= len(self.prefix) and len(self.nodes) not in self.forced_tree:
             raise StopTest
         return super().boolean(q, forced, collection)
 
@@ -394,7 +394,7 @@ class Run:
             case.strict_prefix = True
             case.replaying = True
             outcome = callback(case)
-            if not matches(prefix, node_values(case.nodes)):
+            if not matches(prefix, node_values(case.nodes), case.forced_tree):
                 return None
             return outcome.exception, self.encoded
         if not options["phases"] & PHASE_GENERATE:

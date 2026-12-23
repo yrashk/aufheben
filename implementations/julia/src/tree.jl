@@ -28,6 +28,18 @@ function profile(target,depth,tail)
     boundary,tail+(grow-tail)*((target-lo)/(hi-lo)),Float64(target)
 end
 
+# Forced positions ignore the recorded value. Normalize only the local
+# replay buffer so strict validation still checks all ordinary choices.
+function forced_tree_stop!(tc)
+    tc.strict || return
+    i = length(tc.nodes)+1
+    if i == length(tc.prefix)+1
+        push!(tc.prefix,false)
+    else
+        tc.prefix[i] = false
+    end
+end
+
 function tree!(tc,p)
     maximum,depth = p["leaves"],p["depth"]
     target,attempt,reprices,leaves = 1,0,0,0
@@ -56,6 +68,7 @@ function tree!(tc,p)
             boundary,middle,_ = profile(effective(),depth,tail)
             level < boundary ? 0.95 : level == boundary ? middle : tail
         end
+        q == 0 && forced_tree_stop!(tc)
         branch = span(()->flag!(tc,q,q == 0 ? false : nothing),tc,"bool")
         if !branch
             leaves >= maximum && throw(Retry())
@@ -73,6 +86,7 @@ function tree!(tc,p)
             forced = reprices >= 2
             retry = leaves*2 < effective() <= 2*last(profile(effective(),depth,0.0))
             if forced
+                forced_tree_stop!(tc)
                 retry = false
             elseif length(tc.nodes)<length(tc.prefix)
                 retry = tc.prefix[length(tc.nodes)+1] !== false

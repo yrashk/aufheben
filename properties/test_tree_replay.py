@@ -12,7 +12,8 @@ REPORTS = Path(__file__).parent / "reports"
 
 class RecursiveCampaign(unittest.TestCase):
     def test_regenerate_inputs(self):
-        for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values", "ocaml-trees", "ocaml-root-before"):
+        for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values", "ocaml-trees", "ocaml-root-before",
+                     "haskell-trees", "swift-trees"):
             report = json.loads((REPORTS / (name + ".json")).read_text())
             for batch in report["batches"]:
                 family = batch["family"]
@@ -22,6 +23,31 @@ class RecursiveCampaign(unittest.TestCase):
                       seed=salt, test_cases=report["cases"], phases=[h.Phase.generate],
                       database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
                 self.assertEqual(batch["inputs"], inputs)
+
+    def test_forced_replay_decisions(self):
+        import tree_markers as markers
+        saved = json.loads((REPORTS / "tree-markers-before.json").read_text())
+        cases = {label: dict(blob=blob, expected=expected) for label, blob, expected in markers.probes()}
+        self.assertEqual(cases, saved["cases"])
+        self.assertEqual(saved["program"], markers.PROGRAM)
+        self.assertEqual(len(cases), 11)
+        for label in ("omit-1", "omit-2"):
+            self.assertIsNone(cases[label]["expected"])
+        last = cases["stop-3"]["expected"]
+        for label in ("omit-3", "forced-true", "forced-int"):
+            self.assertEqual(cases[label]["expected"], last)
+        self.assertEqual(last["event"]["draws"], [3])
+        self.assertIsNone(markers.mismatch(last, last))
+        bad = dict(last, blob=cases["omit-3"]["blob"])
+        self.assertEqual(markers.mismatch(bad, last), "incorrect consumed tape")
+        item = dict(program=markers.PROGRAM, seed=0, **last)
+        with patch("tree_replay.check"), patch("tree_replay.check_envelopes"), \
+             patch("tree_replay.request", return_value=last) as replay:
+            verify(None, item)
+            self.assertEqual(replay.call_args.args[1]["blob"], cases["omit-3"]["blob"])
+            replay.return_value = {"error": "short tape"}
+            with self.assertRaisesRegex(ValueError, "missing forced stop"):
+                verify(None, item)
 
     def test_reduced_discard_control(self):
         report = json.loads((REPORTS / "tree-discard-control.json").read_text())

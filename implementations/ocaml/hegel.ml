@@ -86,10 +86,16 @@ let compatible a b = match a,b with
 
 module Generators = struct
   let composite draw tc = ensure_open tc; draw tc
+  (* A forced tree choice owns its position even if replay has no value
+     there. The decision is supplied by the generator. *)
+  let forced_tree tc =
+    ensure_open tc;
+    match tc.tape with Some (_::xs) -> tc.tape <- Some xs | _ -> ()
+
   let flag ?(labeled=false) p =
     fun tc ->
       if not (p >= 0. && p <= 1.) then raise (Usage_error "requires a probability in [0.0, 1.0]");
-      let v = match next tc with
+      let v = if not labeled && p = 0. then (forced_tree tc; false) else match next tc with
         | Some (Tape.Flag b) when (p > 0. && p < 1.) || b = (p = 1.) -> b
         | Some _ when tc.phase = Generate -> p > 0.
         | Some _ -> raise Did_not_reproduce
@@ -122,8 +128,8 @@ module Generators = struct
   (* A completed attempt ends with a recorded decision, without a new
      random draw. A replayed flag takes precedence over recomputation. *)
   let tree_retry tc forced proposed =
-    let x = match next tc with
-      | Some (Tape.Flag b) when not forced || not b -> b
+    let x = if forced then (forced_tree tc; false) else match next tc with
+      | Some (Tape.Flag b) -> b
       | Some _ when tc.phase = Generate -> not forced
       | Some _ -> raise Did_not_reproduce
       | None -> not forced && Option.is_some tc.rng && proposed

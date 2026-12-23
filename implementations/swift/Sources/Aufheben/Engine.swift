@@ -207,7 +207,8 @@ public final class Draws {
     private func flag(_ p: Double, labeled: Bool = false) throws -> Bool {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
         let x: Bool
-        if let tape, stream == nil || nodes.count < tape.count {
+        if !labeled && p == 0 { x = false }
+        else if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
             if stream != nil {
                 x = p == 1 || (p != 0 && tape[nodes.count] != .boolean(false))
@@ -249,15 +250,16 @@ public final class Draws {
     // The marker records a decision without sampling another random word.
     private func treeRetry(_ proposed: Bool, forced: Bool) throws -> Bool {
         let retry: Bool
-        if let tape, stream == nil || nodes.count < tape.count {
+        if forced { retry = false }
+        else if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
-            if stream != nil { retry = !forced && tape[nodes.count] != .boolean(false) }
+            if stream != nil { retry = tape[nodes.count] != .boolean(false) }
             else {
-                guard case .boolean(let b) = tape[nodes.count], !forced || !b
+                guard case .boolean(let b) = tape[nodes.count]
                     else { throw EngineError.invalidTape }
                 retry = b
             }
-        } else { retry = !forced && stream != nil && proposed }
+        } else { retry = stream != nil && proposed }
         spans.single(.rawBoolean,nodes.count)
         nodes.append(.continuation(retry,0.5,forced:forced))
         return retry
