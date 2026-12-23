@@ -90,7 +90,8 @@ pub struct Runner {
 pub struct Case {
     words: Words,
     weights: [f64; 4],
-    minimal: bool,
+    pub float_weights: [f64; 17],
+    pub minimal: bool,
 }
 
 impl Runner {
@@ -115,6 +116,7 @@ impl Runner {
             return Case {
                 words: Words { s: [0; 4] },
                 weights: [0.0; 4],
+                float_weights: [0.; 17],
                 minimal: true,
             };
         }
@@ -132,15 +134,37 @@ impl Runner {
         for weight in &mut weights {
             *weight /= total;
         }
-        for i in 0..16 {
-            words.gamma(if i >= 9 && i <= 13 { 0.125 } else { 0.25 });
+        let mut float_weights = [0.; 17];
+        let mut sum = 0.;
+        for (i, w) in float_weights.iter_mut().enumerate() {
+            *w = words.gamma(match i {
+                9..=13 => 0.125,
+                16 => 4.,
+                _ => 0.25,
+            });
+            sum += *w;
         }
-        words.gamma(4.0);
+        for w in &mut float_weights {
+            *w /= sum;
+        }
         Case {
             words,
             weights,
+            float_weights,
             minimal: false,
         }
+    }
+}
+
+impl Case {
+    pub fn unit(&mut self) -> f64 {
+        self.words.fraction()
+    }
+    pub fn word(&mut self) -> u64 {
+        self.words.next()
+    }
+    pub fn index(&mut self, n: usize) -> usize {
+        self.words.index(n as u64)
     }
 }
 
@@ -433,6 +457,7 @@ impl Case {
         Case {
             words: Words { s },
             weights: self.weights,
+            float_weights: self.float_weights,
             minimal: self.minimal,
         }
     }

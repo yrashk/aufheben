@@ -4,6 +4,7 @@ use super::{Json, Runner};
 
 #[derive(Clone, PartialEq)]
 pub enum Value {
+    Float(u64),
     Bytes(Vec<u8>),
     Text(Vec<u32>),
     Child(Vec<Value>),
@@ -13,6 +14,7 @@ pub enum Value {
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Bounds {
+    Float(u32, u64, u64),
     Bytes(usize, usize),
     Text(usize, usize),
     Child,

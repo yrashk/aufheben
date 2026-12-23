@@ -55,3 +55,9 @@ landmarks and adapts the [Rust port's](../rust/src/sized.rs) alphabet
 construction. These ports share assumptions about interval boundaries.
 Native tests exercise non-BMP replay, invalid scalars, binary length
 mismatches and permutation coverage around alphabet sizes 256 and 257.
+
+Float categories and projection adapt [the Rust port](../rust/src/floats.rs).
+The Rattle stream retains all 17 category weights, and uses the verified
+integer sampler for exponent and mantissa intervals. Native regression
+tests check distinct zero signs, subnormal rejection and exact replay of
+NaN payloads. They do not establish distributional equivalence.

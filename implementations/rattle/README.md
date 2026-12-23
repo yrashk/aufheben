@@ -154,9 +154,8 @@ It accepts canonical base64 envelopes up to 1 MiB of text, with
 Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
 Integer and affine replay accept signed 64-bit bounds and checked affine
 results. Lists and dependent draws share the signed 64-bit sampler.
-Unused trailing fields can include floats, bytes and text nested in clones
-through depth 100. They are checked for framing and skipped. Requesting
-one of these unsupported kinds fails. As in the oracle, bytes beyond
+Float, byte and text records can also appear inside clone tapes through
+depth 100. Unused fields are checked for framing. As in the oracle, bytes beyond
 the declared record count are ignored.
 
 Native builds decode zlib inputs up to 16 KiB compressed with the pinned
@@ -467,3 +466,15 @@ lengths and membership before preserving the original scalar sequence.
 AnTT checks the piecewise rank and its bounds in `scalar_rank`.
 Range construction, the landmark pool, random selection, serialization
 and replay of variable-length sequences remain empirical.
+
+## Binary floating point
+
+The [float generator](worker/src/floats.rs) records the original binary64
+choice and rounds only the public binary32 result. Negative zero and
+nonfinite choices retain their wire tags and exact bits. The AnTT
+contracts in [lib.rt](src/lib.rt) specify the order key and exact
+acceptance or rejection of a bit pattern given its key, ordered bounds,
+minimum magnitude and NaN permission. The caller supplies those keys
+and derives policy from the domain. That wiring, the interpretation of
+IEEE encodings, category probabilities, arithmetic, width conversion and
+JSON number conversion remain trusted or experimentally tested.

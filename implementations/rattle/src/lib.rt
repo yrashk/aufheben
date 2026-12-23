@@ -632,3 +632,35 @@ pub fn scalar_rank(size: u32, start: u32, stop: u32, index: u32) -> Option<u32>
     else if index < stop { Some(stop - 1 - index) }
     else { Some(index) }
 }
+
+// Order binary64 encodings, including distinct signed zeros. NaNs are
+// handled separately by the replay policy before interval comparisons.
+#[total]
+pub fn float_key(bits: u64) -> u64
+    ensures { bits < 9223372036854775808 → result ≡ bits + 9223372036854775808 }
+    ensures { 9223372036854775808 ≤ bits → result + bits ≡ 18446744073709551615 }
+{
+    if bits < 9223372036854775808 { bits + 9223372036854775808 }
+    else { 18446744073709551615 - bits }
+}
+
+// Interval endpoints are ordered keys. A zero magnitude is always allowed
+// within the interval, even below the smallest nonzero magnitude.
+#[total]
+pub fn replay_float(bits: u64, key: u64, lo: u64, hi: u64, minimum: u64, nan: bool) -> Option<u64>
+    ensures { 9218868437227405312 < bits % 9223372036854775808 → nan ≡ true → result ≡ Some bits }
+    ensures { 9218868437227405312 < bits % 9223372036854775808 → nan ≡ false → result ≡ None }
+    ensures { bits % 9223372036854775808 ≤ 9218868437227405312 → key < lo → result ≡ None }
+    ensures { bits % 9223372036854775808 ≤ 9218868437227405312 → hi < key → result ≡ None }
+    ensures { bits % 9223372036854775808 ≤ 9218868437227405312 → 0 < bits % 9223372036854775808 → bits % 9223372036854775808 < minimum → result ≡ None }
+    ensures { bits % 9223372036854775808 ≤ 9218868437227405312 → lo ≤ key → key ≤ hi → minimum ≤ bits % 9223372036854775808 → result ≡ Some bits }
+    ensures { bits % 9223372036854775808 ≡ 0 → lo ≤ key → key ≤ hi → result ≡ Some bits }
+{
+    let magnitude = bits % 9223372036854775808;
+    if magnitude > 9218868437227405312 {
+        if nan { return Some(bits); }
+        return None;
+    }
+    if key < lo || hi < key || (magnitude > 0 && magnitude < minimum) { None }
+    else { Some(bits) }
+}

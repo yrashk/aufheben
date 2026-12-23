@@ -2,6 +2,7 @@ mod blob;
 mod collections;
 mod counted;
 mod deflate;
+mod floats;
 mod json;
 mod leaves;
 mod mutation;
@@ -89,6 +90,7 @@ impl Draw {
         self.remaining = self.remaining.checked_sub(1)?;
         let kind = p.get("kind")?.text()?;
         match kind {
+            "float" => self.float(p),
             "binary" | "text" | "characters" => self.sized(p, kind),
             "boolean" | "weighted" => {
                 let prob = if kind == "boolean" {

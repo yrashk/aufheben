@@ -55,6 +55,10 @@ fn write_records(values: &[Value], bytes: &mut Vec<u8>) {
     bytes.extend_from_slice(&(values.len() as u32).to_le_bytes());
     for v in values {
         match *v {
+            Value::Float(bits) => {
+                bytes.push(2);
+                bytes.extend_from_slice(&bits.to_le_bytes());
+            }
             Value::Bytes(ref data) => {
                 bytes.push(3);
                 bytes.extend_from_slice(&(data.len() as u32).to_le_bytes());
@@ -137,52 +141,42 @@ impl Input<'_> {
 
 // Only a prefix can be requested. Validate the full declared structure,
 // including nested clones, without interpreting unused text as Unicode.
-// Once an unsupported type appears, no later record can be consumed.
 fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option<()> {
     if depth > 100 {
         return None;
     }
     let count = src.size()?;
-    let mut keep = true;
     for _ in 0..count {
         match src.byte()? {
             0 => {
                 let x = src.integer()?;
-                if keep {
-                    prefix.push(Value::Int(x));
-                }
+                prefix.push(Value::Int(x));
             }
             1 => {
                 let x = aufheben::read_flag(src.byte()?)?;
-                if keep {
-                    prefix.push(Value::Flag(x));
-                }
+                prefix.push(Value::Flag(x));
             }
             2 => {
-                keep = false;
-                src.take(8)?;
+                let bits = u64::from_le_bytes(src.take(8)?.try_into().ok()?);
+                prefix.push(Value::Float(bits));
             }
             tag @ (3 | 4) => {
                 let n = src.size()?;
                 let bytes = src.take(if tag == 4 { n.checked_mul(4)? } else { n })?;
-                if keep {
-                    if tag == 3 {
-                        prefix.push(Value::Bytes(bytes.to_vec()));
-                    } else {
-                        let mut codes = Vec::new();
-                        for chunk in bytes.chunks(4) {
-                            codes.push(u32::from_le_bytes(chunk.try_into().ok()?));
-                        }
-                        prefix.push(Value::Text(codes));
+                if tag == 3 {
+                    prefix.push(Value::Bytes(bytes.to_vec()));
+                } else {
+                    let mut codes = Vec::new();
+                    for chunk in bytes.chunks(4) {
+                        codes.push(u32::from_le_bytes(chunk.try_into().ok()?));
                     }
+                    prefix.push(Value::Text(codes));
                 }
             }
             5 => {
                 let mut child = Vec::new();
                 records(src, depth + 1, &mut child)?;
-                if keep {
-                    prefix.push(Value::Child(child));
-                }
+                prefix.push(Value::Child(child));
             }
             _ => return None,
         }
