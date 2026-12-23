@@ -12,8 +12,8 @@ for line in sys.stdin:
             p = case["program"]
             if p["kind"] not in ("tree", "tuple", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float", "integer", "affine", "list", "streams", "counted"):
                 raise ValueError("unsupported replay program")
-            event = replay(p, case["blob"], fail_always=p["kind"] in ("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"))
-            passing_replay = p["kind"] in ("list", "integer", "affine", "counted", "streams") and "fail_at" in p and event["verdict"] == "pass"
+            event = replay(p, case["blob"], fail_always=(p["kind"] == "tuple" and "fail_at" not in p) or p["kind"] in ("tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"))
+            passing_replay = p["kind"] in ("tuple", "list", "integer", "affine", "counted", "streams") and "fail_at" in p and event["verdict"] == "pass"
             if event["verdict"] != "fail" and not passing_replay:
                 raise ValueError("failure did not reproduce")
             response = encode(dict(event=event, blob=blob(node_values(event["choice_nodes"]))))

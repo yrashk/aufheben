@@ -32,7 +32,17 @@ def label(p):
     return kind
 
 
+def tuple_thresholds(p):
+    """Restore the nested tuple ordering of JSON predicate bounds."""
+    def restore(x):
+        return tuple(map(restore, x)) if isinstance(x, list) else x
+
+    return {k: restore(v) if k in ("fail_at", "fail_through") else v for k, v in p.items()}
+
+
 def verdict(p, draws):
+    if p["kind"] == "tuple" and "fail_at" in p:
+        p = tuple_thresholds(p)
     # A replay prefix may create children without drawing from any of them.
     value = sum(draws) if p["kind"] == "streams" else draws[0]
     if p["kind"] == "list":

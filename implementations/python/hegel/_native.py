@@ -385,13 +385,18 @@ class Run:
         options = self.settings.options
         if self.encoded is not None:
             prefix = choices(self.encoded)
-            case = TestCase(None, prefix)
-            case.strict_prefix = True
-            case.replaying = True
-            outcome = callback(case)
-            if not matches(prefix, node_values(case.nodes), case.forced_slots):
-                return None
-            return outcome.exception, self.encoded
+            # V1_BLOB_REPLAYS is independent of the generation budget. A
+            # different branch in a later call may consume the saved choices.
+            for _ in range(4):
+                case = TestCase(None, prefix)
+                case.strict_prefix = True
+                case.replaying = True
+                outcome = callback(case)
+                if outcome.exception is not None and matches(
+                    prefix, node_values(case.nodes), case.forced_slots
+                ):
+                    return outcome.exception, self.encoded
+            return None
         if not options["phases"] & PHASE_GENERATE:
             return None
         seed = options["seed"]

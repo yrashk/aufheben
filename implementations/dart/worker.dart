@@ -103,8 +103,61 @@ Map replay(Map p, String blob) {
   };
 }
 
+int compareTuple(List left, List right) {
+  for (var i = 0; i < left.length && i < right.length; i++) {
+    final x = left[i], y = right[i];
+    final order = x is List
+        ? compareTuple(x, y)
+        : (x as BigInt).compareTo(big(y));
+    if (order != 0) return order;
+  }
+  return left.length.compareTo(right.length);
+}
+
+Map replayTuple(Map program, String blob) {
+  final p = Map.of(program)
+    ..remove('fail_at')
+    ..remove('fail_through');
+  // Reuse the generator's field validation before decoding any choices.
+  compile(p);
+  final bounds = <(BigInt, BigInt)>[];
+  Object Function(List<BigInt>) field(Map part) {
+    if (part['kind'] == 'tuple') {
+      final parts = (part['parts'] as List).cast<Map>().map(field).toList();
+      return (raw) => [for (final apply in parts) apply(raw)];
+    }
+    if (!{'integer', 'affine'}.contains(part['kind'])) {
+      throw UnsupportedError('Expected an integer tuple');
+    }
+    final i = bounds.length;
+    bounds.add((big(part['lo']), big(part['hi'])));
+    if (part['kind'] == 'integer') return (raw) => raw[i];
+    return (raw) => raw[i] * big(part['scale']) + big(part['offset']);
+  }
+
+  final project = field(p);
+  final (raw, tc) = replayIntegers(blob, bounds);
+  final value = project(raw) as List;
+  final fails =
+      !program.containsKey('fail_at') ||
+      (compareTuple(value, program['fail_at']) >= 0 &&
+          (!program.containsKey('fail_through') ||
+              compareTuple(value, program['fail_through']) <= 0));
+  return {
+    'event': {
+      'phase': 'final',
+      'draws': [value],
+      'choice_nodes': tc.choices,
+      'verdict': fails ? 'fail' : 'pass',
+    },
+    'blob': integerRecording(raw),
+  };
+}
+
 Map run(Map r) {
   final p = r['program'] as Map;
+  if (r['op'] == 'replay' && p['kind'] == 'tuple')
+    return replayTuple(p, r['blob']);
   final affine = p['kind'] == 'affine';
   if (r['op'] == 'replay' && (p['kind'] == 'integer' || affine)) {
     if (!p.keys.every(

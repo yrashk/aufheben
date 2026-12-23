@@ -6,6 +6,21 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_replay_stops_on_first_reproduced_failure(self):
+        for fail_on in (1, 3, 4, 5):
+            seen = []
+
+            def check(tc):
+                a = g.integers(-9, 9).map(lambda x: 2 - 2*x)
+                seen.append(tc.draw(g.tuples(a, a)))
+                if len(seen) == fail_on:
+                    raise ValueError(seen[-1])
+
+            with self.assertRaises(ValueError if fail_on <= 4 else hegel.DidNotReproduce):
+                hegel.run(check, test_cases=1, database=None, reproduce_blob=blob([2, 1]))
+            self.assertEqual(seen, [(-2, 0)] * min(4, fail_on))
+
+
     def test_counted_shrink_uses_fresh_continuations(self):
         attempts = []
 

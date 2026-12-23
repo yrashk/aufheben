@@ -1,23 +1,31 @@
 part of 'hegel.dart';
 
 /// Encode one V1 integer using the shortest signed little-endian representation.
-String integerBlob(BigInt value) {
-  // BigInt.bitLength excludes the sign bit, including for negative values.
-  final width = value.bitLength ~/ 8 + 1;
-  final raw = Uint8List(11 + width);
-  final view = ByteData.sublistView(raw);
-  view.setUint32(1, 1, Endian.little);
-  raw[6] = 10;
-  view.setUint32(7, width, Endian.little);
-  final hex = value
-      .toUnsigned(width * 8)
-      .toRadixString(16)
-      .padLeft(width * 2, '0');
-  for (var i = 0; i < width; i++) {
-    final end = hex.length - i * 2;
-    raw[11 + i] = int.parse(hex.substring(end - 2, end), radix: 16);
+String integerBlob(BigInt value) => integerRecording([value]);
+
+/// Serialize the consumed integer prefix in draw order.
+String integerRecording(List<BigInt> values) {
+  final out = BytesBuilder();
+  final header = ByteData(5)..setUint32(1, values.length, Endian.little);
+  out.add(header.buffer.asUint8List());
+  for (final value in values) {
+    // BigInt.bitLength excludes the sign bit, including for negative values.
+    final width = value.bitLength ~/ 8 + 1;
+    final raw = Uint8List(6 + width);
+    final view = ByteData.sublistView(raw);
+    raw[1] = 10;
+    view.setUint32(2, width, Endian.little);
+    final hex = value
+        .toUnsigned(width * 8)
+        .toRadixString(16)
+        .padLeft(width * 2, '0');
+    for (var i = 0; i < width; i++) {
+      final end = hex.length - i * 2;
+      raw[6 + i] = int.parse(hex.substring(end - 2, end), radix: 16);
+    }
+    out.add(raw);
   }
-  return base64Encode(raw);
+  return base64Encode(out.takeBytes());
 }
 
 // Validate every declared record, even if the callback reads only the
@@ -69,6 +77,15 @@ class _Tape {
 /// Read a single integer choice. Replaying a value outside the new domain
 /// is an error, even if the property would have failed on that value.
 (BigInt, TestCase) replayInteger(String blob, BigInt low, BigInt high) {
+  final (values, tc) = replayIntegers(blob, [(low, high)]);
+  return (values.single, tc);
+}
+
+/// Read one raw integer per interval, checking every remaining record.
+(List<BigInt>, TestCase) replayIntegers(
+  String blob,
+  List<(BigInt, BigInt)> bounds,
+) {
   final bytes = base64Decode(blob);
   if (bytes.isEmpty) throw const FormatException('Missing tape envelope');
   final raw = switch (bytes.first) {
@@ -78,24 +95,31 @@ class _Tape {
   };
   final tape = _Tape(ByteData.sublistView(raw));
   final count = tape.count();
-  if (count == 0 || tape.byte() != 0)
-    throw const FormatException('Expected an integer choice');
-  final tag = tape.byte();
-  final width = tape.integerWidth(tag);
-  final start = tape.take(width);
-  tape.skip(count - 1, 0);
-  var x = BigInt.zero;
-  if (width != 0) {
-    final hex = StringBuffer();
-    for (var i = start + width - 1; i >= start; i--) {
-      hex.write(raw[i].toRadixString(16).padLeft(2, '0'));
-    }
-    x = BigInt.parse(hex.toString(), radix: 16);
-    if (tag < 5 || tag == 10) x = x.toSigned(8 * width);
-  }
-  if (x < low || x > high) throw ArgumentError('Integer outside replay domain');
+  if (count < bounds.length) throw const FormatException('Not enough choices');
+  final values = <BigInt>[];
   final tc = TestCase._(null);
-  return (tc._wide(low, high, x), tc);
+  for (final (low, high) in bounds) {
+    if (tape.byte() != 0)
+      throw const FormatException('Expected an integer choice');
+    final tag = tape.byte();
+    final width = tape.integerWidth(tag);
+    final start = tape.take(width);
+
+    var x = BigInt.zero;
+    if (width != 0) {
+      final hex = StringBuffer();
+      for (var i = start + width - 1; i >= start; i--) {
+        hex.write(raw[i].toRadixString(16).padLeft(2, '0'));
+      }
+      x = BigInt.parse(hex.toString(), radix: 16);
+      if (tag < 5 || tag == 10) x = x.toSigned(8 * width);
+    }
+    if (x < low || x > high)
+      throw ArgumentError('Integer outside replay domain');
+    values.add(tc._wide(low, high, x));
+  }
+  tape.skip(count - bounds.length, 0);
+  return (values, tc);
 }
 
 /// Dart may return output before seeing the entire zlib checksum. A complete
