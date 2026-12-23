@@ -272,6 +272,7 @@ class CatalogTest(unittest.TestCase):
         directory = DOCS.parent / 'properties/reports'
         data = ports(json.loads((DOCS / 'ports.json').read_text()))
         table = address_replay_table(directory, data)
+        self.assertIn('44 special network checks', table)
         self.assertEqual(table.count('<td>0 / 289</td>'), 16)
         self.assertEqual(table.count('<td>289 / 289</td>'), 44)
         path = directory / 'addresses-replay-current.json'

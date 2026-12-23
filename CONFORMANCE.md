@@ -3285,3 +3285,8 @@ incomplete tape. The post-fix generation comparison at dbd2d4c matched
 all 35,760 cases again. See [F180](https://yrashk.com/aufheben/findings.html#F180)
 for the individual results. These unconditional failure callbacks do
 not establish general address shrinking or changed-predicate support.
+
+The separate [boundary check](properties/README.md#special-network-replay-bounds)
+at dbd2d4c also passed 1,320 last-host replays and 1,320 invalid-offset
+controls across all 24 special IPv4 networks and all 20 IPv6 networks.
+The largest offset used 121 bits.

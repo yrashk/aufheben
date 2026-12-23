@@ -3851,3 +3851,23 @@ comparison to fail even when the projected value is unchanged.
 The probes are unconditional. They do not test general address
 predicates or shrinking. A worker error on a missing field alone does
 not establish why the worker rejected it.
+
+### Special network replay bounds
+
+[The boundary probe](address_bounds.py) constructs two tapes per
+special network. Both select the special branch and the same network.
+The first uses the largest legal host offset and the second increments
+it by one. For `fc00::/7`, this means 2¹²¹ − 1 and 2¹²¹. A singleton
+network still consumes a zero offset and rejects one. The pinned
+reference must reproduce the first failure and reject the second.
+Each worker must also preserve the exact event and consumed bytes of
+the valid tape. The [report](reports/address-bounds.json) stores both
+tapes, the expected event and a map of failed networks per worker.
+An empty map indicates that all 44 pairs passed.
+
+Use the same worker array as the [failure replay check](#ip-and-uuid-failure-replay).
+
+```bash
+python address_bounds.py --out /tmp/address-bounds.json "${args[@]}"
+python -m unittest test_address_bounds
+```

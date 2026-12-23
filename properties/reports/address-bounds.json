@@ -1,0 +1,2343 @@
+{
+  "examples": [
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAAAKBAAAAP///wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 16777215,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 16777215,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "0.255.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAAAKBAAAAAAAAAE=",
+      "network": "0.0.0.0/8",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAQAKBAAAAP///wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 16777215,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 16777215,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "10.255.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAQAKBAAAAAAAAAE=",
+      "network": "10.0.0.0/8",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAgAKAwAAAP//Pw==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 2,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 4194303,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 4194303,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "100.127.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAgAKAwAAAAAAQA==",
+      "network": "100.64.0.0/10",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAwAKBAAAAP///wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 3,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 16777215,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 16777215,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "127.255.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAwAKBAAAAAAAAAE=",
+      "network": "127.0.0.0/8",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABAAKAwAAAP//AA==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 4,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 65535,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 65535,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "169.254.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABAAKAwAAAAAAAQ==",
+      "network": "169.254.0.0/16",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABQAKAwAAAP//Dw==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 5,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 1048575,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1048575,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "172.31.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABQAKAwAAAAAAEA==",
+      "network": "172.16.0.0/12",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABgAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 6,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABgAKAgAAAAAB",
+      "network": "192.0.0.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABwAKAQAAAAc=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 7,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 7,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 7,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.7"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABwAKAQAAAAg=",
+      "network": "192.0.0.0/29",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACAAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 8,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.8"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACAAKAQAAAAE=",
+      "network": "192.0.0.8/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACQAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 9,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.9"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACQAKAQAAAAE=",
+      "network": "192.0.0.9/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACgAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 10,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.10"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACgAKAQAAAAE=",
+      "network": "192.0.0.10/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACwAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 11,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.170"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACwAKAQAAAAE=",
+      "network": "192.0.0.170/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADAAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 12,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.0.171"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADAAKAQAAAAE=",
+      "network": "192.0.0.171/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADQAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 13,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.0.2.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADQAKAgAAAAAB",
+      "network": "192.0.2.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADgAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 14,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.31.196.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADgAKAgAAAAAB",
+      "network": "192.31.196.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADwAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 15,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.52.193.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADwAKAgAAAAAB",
+      "network": "192.52.193.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEAAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 16,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.88.99.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEAAKAgAAAAAB",
+      "network": "192.88.99.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEQAKAwAAAP//AA==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 17,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 65535,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 65535,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.168.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEQAKAwAAAAAAAQ==",
+      "network": "192.168.0.0/16",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEgAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 18,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "192.175.48.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEgAKAgAAAAAB",
+      "network": "192.175.48.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEwAKAwAAAP//AQ==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 19,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 131071,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 131071,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "198.19.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEwAKAwAAAAAAAg==",
+      "network": "198.18.0.0/15",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAFAAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 20,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "198.51.100.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAFAAKAgAAAAAB",
+      "network": "198.51.100.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAFQAKAgAAAP8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 21,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 255,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 255,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "203.0.113.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAFQAKAgAAAAAB",
+      "network": "203.0.113.0/24",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAFgAKBAAAAP///w8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 22,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 268435455,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 268435455,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "255.255.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAFgAKBAAAAAAAABA=",
+      "network": "240.0.0.0/4",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAFwAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 23,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 23,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "255.255.255.255"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAFwAKAQAAAAE=",
+      "network": "255.255.255.255/32",
+      "program": {
+        "kind": "ipv4"
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAAAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "00000000000000000000000000000001"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAAAKAQAAAAE=",
+      "network": "::1/128",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAQAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "00000000000000000000000000000000"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAQAKAQAAAAE=",
+      "network": "::/128",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAgAKBQAAAP////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 2,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 4294967295,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 4294967295,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "00000000000000000000ffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAgAKBQAAAAAAAAAB",
+      "network": "::ffff:0.0.0.0/96",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAAwAKBQAAAP////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 3,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 4294967295,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 4294967295,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "0064ff9b0000000000000000ffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAAwAKBQAAAAAAAAAB",
+      "network": "64:ff9b::/96",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABAAKCwAAAP////////////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 4,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1208925819614629174706175"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1208925819614629174706175"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "0064ff9b0001ffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABAAKCwAAAAAAAAAAAAAAAAAB",
+      "network": "64:ff9b:1::/48",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABQAKCQAAAP//////////AA==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 5,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "18446744073709551615"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "18446744073709551615"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "0100000000000000ffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABQAKCQAAAAAAAAAAAAAAAQ==",
+      "network": "100::/64",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABgAKDgAAAP////////////////8B",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 6,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "40564819207303340847894502572031"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "40564819207303340847894502572031"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "200101ffffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABgAKDgAAAAAAAAAAAAAAAAAAAAAC",
+      "network": "2001::/23",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAABwAKDQAAAP///////////////wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 7,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "79228162514264337593543950335"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "79228162514264337593543950335"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "20010000ffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAABwAKDQAAAAAAAAAAAAAAAAAAAAE=",
+      "network": "2001::/32",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACAAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 8,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "20010001000000000000000000000001"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACAAKAQAAAAE=",
+      "network": "2001:1::1/128",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACQAKAQAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 9,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "20010001000000000000000000000002"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACQAKAQAAAAE=",
+      "network": "2001:1::2/128",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACgAKCwAAAP////////////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 10,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1208925819614629174706175"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1208925819614629174706175"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "200100020000ffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACgAKCwAAAAAAAAAAAAAAAAAB",
+      "network": "2001:2::/48",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAACwAKDQAAAP///////////////wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 11,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "79228162514264337593543950335"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "79228162514264337593543950335"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "20010003ffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAACwAKDQAAAAAAAAAAAAAAAAAAAAE=",
+      "network": "2001:3::/32",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADAAKCwAAAP////////////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 12,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1208925819614629174706175"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1208925819614629174706175"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "200100040112ffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADAAKCwAAAAAAAAAAAAAAAAAB",
+      "network": "2001:4:112::/48",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADQAKDQAAAP///////////////w8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 13,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1267650600228229401496703205375"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1267650600228229401496703205375"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "2001001fffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADQAKDQAAAAAAAAAAAAAAAAAAABA=",
+      "network": "2001:10::/28",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADgAKDQAAAP///////////////w8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 14,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1267650600228229401496703205375"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1267650600228229401496703205375"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "2001002fffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADgAKDQAAAAAAAAAAAAAAAAAAABA=",
+      "network": "2001:20::/28",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAADwAKDQAAAP///////////////wA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 15,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "79228162514264337593543950335"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "79228162514264337593543950335"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "20010db8ffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAADwAKDQAAAAAAAAAAAAAAAAAAAAE=",
+      "network": "2001:db8::/32",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEAAKDwAAAP//////////////////AA==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 16,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "5192296858534827628530496329220095"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "5192296858534827628530496329220095"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "2002ffffffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEAAKDwAAAAAAAAAAAAAAAAAAAAAAAQ==",
+      "network": "2002::/16",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEQAKCwAAAP////////////8A",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 17,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "1208925819614629174706175"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "1208925819614629174706175"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "2620004f8000ffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEQAKCwAAAAAAAAAAAAAAAAAB",
+      "network": "2620:4f:8000::/48",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEgAKEAAAAP///////////////////wE=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 18,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "2658455991569831745807614120560689151"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "2658455991569831745807614120560689151"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "fdffffffffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEgAKEAAAAAAAAAAAAAAAAAAAAAAAAAI=",
+      "network": "fc00::/7",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    },
+    {
+      "blob": "AAMAAAAACgEAAAABAAoBAAAAEwAKDwAAAP//////////////////Pw==",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 1,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 1,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": 19,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 19,
+            "was_forced": false
+          },
+          {
+            "constraints": {
+              "max_value": [
+                "integer",
+                "332306998946228968225951765070086143"
+              ],
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": [
+              "integer",
+              "332306998946228968225951765070086143"
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          "febfffffffffffffffffffffffffffff"
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "invalid": "AAMAAAAACgEAAAABAAoBAAAAEwAKDwAAAAAAAAAAAAAAAAAAAAAAQA==",
+      "network": "fe80::/10",
+      "program": {
+        "kind": "ipv6",
+        "mixed": false
+      }
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "dbd2d4c27aa9f3afaaaf2d60722490f60efbb549",
+  "workers": {
+    "clojure": {},
+    "clojure-adapted": {},
+    "cpp": {},
+    "cpp-adapted": {},
+    "csharp": {},
+    "elixir": {},
+    "elixir-adapted": {},
+    "erlang": {},
+    "fsharp": {},
+    "go": {},
+    "haskell": {},
+    "java": {},
+    "julia": {},
+    "lean": {},
+    "nassersala": {},
+    "nim": {},
+    "ocaml": {},
+    "ocaml-adapted": {},
+    "odin": {},
+    "python": {},
+    "python-frontend": {},
+    "racket": {},
+    "ruby": {},
+    "ruby-meganemura-adapted": {},
+    "rust": {},
+    "rust-adapted": {},
+    "sbcl": {},
+    "semantical": {},
+    "typescript": {},
+    "zig": {}
+  }
+}

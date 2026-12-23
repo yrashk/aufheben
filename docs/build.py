@@ -767,12 +767,22 @@ def address_replay_table(directory, data):
         counts.append(stage_counts)
         headers.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{label}</a> · '
                        f'<a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>')
+    bounds = json.loads((directory / 'address-bounds.json').read_text())
+    require(all(bounds[k] == replay[k] for k in ('revision', 'hegeltest', 'libhegel')),
+            'Different address boundary revision or oracle')
+    require(bounds['workers'].keys() == workers.keys() and
+            all(row == {} for row in bounds['workers'].values()), 'Incomplete address boundary checks')
+    require(len(bounds['examples']) == len({x['network'] for x in bounds['examples']}) == 44,
+            'Missing special network')
     rows = []
     for key in sorted(workers, key=lambda k: (counts[0][k], labels[k])):
         title = worker_link(labels[key], key, links)
         rows.append(f'<tr><th scope="row">{title}</th><td>{counts[0][key]} / {size}</td>'
                     f'<td>{counts[1][key]} / {size}</td></tr>')
-    return ('<div class="prose"><table><thead><tr><th>Native path</th>'
+    return (f'<p>All {len(workers)} paths also passed the '
+            f'<a href="{BLOB}/properties/reports/address-bounds.json">44 special network checks</a>. '
+            'Each path reproduced the final address in each range and rejected the next offset.</p>'
+            '<div class="prose"><table><thead><tr><th>Native path</th>'
             f'{"".join(headers)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
