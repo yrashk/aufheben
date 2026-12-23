@@ -91,7 +91,7 @@ The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, 
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Open areas include multi-block DEFLATE output, general list shrinking, wider numeric domains, floating-point choices, clones and general predicates.
+Open areas include multi-block DEFLATE output, general list shrinking, wider numeric domains, floating-point choices, arbitrary clone reduction and general predicates.
 
 ## JSON-lines worker
 
@@ -154,7 +154,7 @@ It accepts canonical base64 envelopes up to 1 MiB of text, with
 Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
 Integer and affine replay accept signed 64-bit bounds and checked affine
 results. Lists and dependent draws share the signed 64-bit sampler.
-Unused trailing fields can include floats, bytes, text and nested clones
+Unused trailing fields can include floats, bytes and text nested in clones
 through depth 100. They are checked for framing and skipped. Requesting
 one of these unsupported kinds fails. As in the oracle, bytes beyond
 the declared record count are ignored.
@@ -379,3 +379,14 @@ The verifier matched 609 histories, skipped 130 and matched 198 failure
 replays. All [256 fresh vector histories](../../properties/reports/rattle-vectors.json)
 matched. The matrix reached 88 of 170 complete families with 539 matches,
 481 unsupported requests and no differing returned responses.
+
+## Child streams
+
+Creating a child reserves one node in the owner's tape and consumes
+four words from that owner in random cases. A child inherits the
+mixture weights. The [worker](worker/src/streams.rs) visits streams in
+callback order, then fills reserved slots in reverse creation order.
+The span labels are wire constants from the pinned oracle. Each nested
+tape has its own cursor during replay. AnTT checked the depth increment
+and rejection at depth 100. Scheduling, span attribution and tree
+serialization rely on tests. Scores and values must fit signed 64 bits.

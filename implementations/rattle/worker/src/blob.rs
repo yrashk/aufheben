@@ -47,9 +47,18 @@ fn unbase64(text: &str) -> Option<Vec<u8>> {
 
 fn raw(values: &[Value]) -> Vec<u8> {
     let mut bytes = vec![0];
+    write_records(values, &mut bytes);
+    bytes
+}
+
+fn write_records(values: &[Value], bytes: &mut Vec<u8>) {
     bytes.extend_from_slice(&(values.len() as u32).to_le_bytes());
     for v in values {
         match *v {
+            Value::Child(ref child) => {
+                bytes.push(5);
+                write_records(child, bytes);
+            }
             Value::Flag(x) => bytes.extend_from_slice(&[1, aufheben::flag_byte(x)]),
             Value::Int(x) => {
                 bytes.extend_from_slice(&[0, 10]);
@@ -59,7 +68,6 @@ fn raw(values: &[Value]) -> Vec<u8> {
             }
         }
     }
-    bytes
 }
 
 #[cfg(test)]
@@ -123,7 +131,7 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
         return None;
     }
     let count = src.size()?;
-    let mut keep = depth == 0;
+    let mut keep = true;
     for _ in 0..count {
         match src.byte()? {
             0 => {
@@ -148,8 +156,11 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
                 src.take(if tag == 4 { n.checked_mul(4)? } else { n })?;
             }
             5 => {
-                keep = false;
-                records(src, depth + 1, prefix)?;
+                let mut child = Vec::new();
+                records(src, depth + 1, &mut child)?;
+                if keep {
+                    prefix.push(Value::Child(child));
+                }
             }
             _ => return None,
         }
