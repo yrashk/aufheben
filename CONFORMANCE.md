@@ -3991,6 +3991,13 @@ matched 368 fresh cases. The [full interval comparison](properties/reports/rattl
 matched all 490 edits across seven shapes. The depth check has an AnTT contract.
 Clone scheduling, ownership and complete shrink traces have test evidence.
 
+At a26eb50 the [collection and tree comparisons](properties/README.md#rattle-selection-and-tree-campaigns)
+brought the native matrix to 124 of 170 complete families. There were
+758 matches, 262 unsupported responses and zero differences. The verifier
+matched 638 generation histories and 198 failure replays. A separate
+Rattle check of the 256 fresh Boolean boundary cases and 192 nested
+Boolean products matched all 448. Earlier cohorts remain unchanged.
+
 ### Six initial generator comparisons
 
 The 170-family sample at 598d6f4 and c968889 measured 1,020 programs per
