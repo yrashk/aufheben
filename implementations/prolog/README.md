@@ -28,6 +28,23 @@ and the next draw is −1. Each callback receives a fresh child stream.
 Generators also include `boolean(P)`, `affine(G,A,B)`, `sample(Values)`
 and `pair(G,H)`. Pairs produce terms of the form `X-Y`.
 
+## Nested products
+
+Tuples return nested lists. Every leaf draws from the same child stream.
+A forced endpoint records a choice without consuming a random word.
+
+```prolog
+endpoints([false, [true, _], _]).
+
+check_endpoints :-
+    G = tuple([boolean(0.0), tuple([boolean(1.0), boolean(0.5)]), boolean(0.25)]),
+    check(G, 42, 24, endpoints, passed(24)).
+```
+
+The [product runner](products.pl) keeps the callback structure separate
+from the flat choice sequence. After ten valid cases it tries copying
+compatible spans. A copied integer is mapped again at its destination.
+
 ## Reproduce
 
 With SWI-Prolog 9.2.9 and its core packages, run from this directory.
@@ -38,10 +55,13 @@ swipl -q -s tests.pl -g verify -t halt -- ../../fixtures/*.json ../../fixtures/o
 ./worker.sh
 ```
 
-The [verifier](tests.pl) matched 264 frozen histories and 8,679 callbacks,
-skipping 475 histories. The JSON-lines worker supports scalar generation,
+The [verifier](tests.pl) matched 269 frozen histories and 8,840 callbacks,
+skipping 470 histories. The JSON-lines worker supports scalar generation,
 weighted Booleans, filters and exhaustion. It matched 126 generated
 inputs from 21 ranked families including integer tails and tagged wide
-bounds. The [Logtalk API](../logtalk/README.md) shares this engine.
-Counterexamples are unshrunk. Failure tapes, replay, mutation and compound
-program traces are still open.
+bounds. It also matched all 18 sampled product, affine-copy and tuple-copy
+histories. The four Boolean stream campaigns matched 192 histories and
+1,024 callbacks. With each budget raised to 24, the same 192 histories
+matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.
+Counterexamples are unshrunk. Failure tapes, replay, variable-length collection
+mutation and sequence traces are still open.

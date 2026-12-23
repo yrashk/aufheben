@@ -36,6 +36,25 @@ in [properties.lgt](properties.lgt) include replay against a changed
 predicate. This replay checks a value directly. It does not decode
 failure blobs or shrink counterexamples.
 
+## Nested Boolean properties
+
+A tuple sends a nested list to the property. This check fixes two Boolean
+endpoints and leaves the other choices free.
+
+```logtalk
+:- object(endpoints).
+    :- public(holds/1).
+    holds([false, [true, _], _]).
+:- end_object.
+
+:- object(product_example).
+    :- public(run/0).
+    run :-
+        G = tuple([boolean(0.0), tuple([boolean(1.0), boolean(0.5)]), boolean(0.25)]),
+        hegel::check(G, 42, 24, endpoints, passed(24)).
+:- end_object.
+```
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard
@@ -48,6 +67,7 @@ swipl -q -f none -s "$LOGTALKHOME/integration/logtalk_swi.pl" -s loader.pl -g te
 
 The worker matched 126 inputs across 21 sampled generation families.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
-The object tests exercise property dispatch separately. Scalar filters
+The four Boolean stream campaigns matched 192 histories and
+1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters
 and exhaustion are supported by the shared endpoint. Failure blobs,
-general shrinking and compound traces remain open.
+general shrinking and variable-length sequences remain open.

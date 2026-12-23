@@ -7,3 +7,8 @@ property loop calls its sampler and sends `holds/1` to a Logtalk object.
 The JSON-lines tests call the same Prolog protocol through a Logtalk
 message. These results measure a shared engine. There is no upstream
 Logtalk binding in the pinned inventory.
+
+The [product runner](../prolog/products.pl) handles nested tuples in the
+shared engine. The loader routes property callbacks back through Logtalk's
+message dispatch. This lets the public API observe copy proposals in the
+same order as the JSON-lines endpoint.
