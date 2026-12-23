@@ -14,6 +14,7 @@ Value :: struct {
     flag: bool,
     // Only true for the positive half of u128 beyond max(i128).
     high: bool,
+    wide: string,
     clone_record: string, // Validated child tape, including its count.
 }
 
@@ -35,6 +36,11 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
         if len(v.clone_record)>0 {
             append(&raw,5)
             append(&raw,..transmute([]byte)v.clone_record)
+        } else if v.wide!="" {
+            data := signed_bytes(big_number(v.wide))
+            append(&raw,0,10)
+            put32(&raw,len(data))
+            append(&raw,..data)
         } else if v.flag {
             append(&raw,1,byte(v.x))
         } else {
@@ -114,12 +120,21 @@ records :: proc(input: []byte,depth: int) -> ([]Value,[]byte,bool) {
             n = get32(raw)
             raw = raw[4:]
         }
-        if n>len(raw) || n>17 || (n==17 && raw[16]!=0) {return nil,nil,false}
-        neg := (tag<5 || tag==10) && n>0 && raw[n-1]>=128
-        x := i128(-1) if neg else i128(0)
-        #reverse for digit in raw[:n] {x = (x << 8) | i128(digit)}
-        v = Value{x=x,high=x<0 && !neg}
+        if n>len(raw) || n>4096 {return nil,nil,false}
+        data := raw[:n]
         raw = raw[n:]
+        // Accept sign extensions and strip them before width dispatch.
+        if tag==10 {
+            for n>1 && ((data[n-1]==0 && data[n-2]<128) || (data[n-1]==255 && data[n-2]>=128)) {n-=1}
+        }
+        if n>17 || (n==17 && data[16]!=0) {
+            v.wide=big_text(signed_number(data[:n]))
+            continue
+        }
+        neg := (tag<5 || tag==10) && n>0 && data[n-1]>=128
+        x := i128(-1) if neg else i128(0)
+        #reverse for digit in data[:n] {x = (x << 8) | i128(digit)}
+        v = Value{x=x,high=x<0 && !neg}
     }
     return values,raw,true
 }

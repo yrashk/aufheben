@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 51 tests passed, including selected upstream tests and native
+All 53 tests passed, including selected upstream tests and native
 regressions. The verifier compared 643 runs with 22,250 callbacks and
 replayed 198 blobs. It skipped 96 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -190,12 +190,44 @@ python tree_replay.py reports/haskell-trees.json --worker "$w"
 python tree_markers.py --worker odin "$w" --out /tmp/odin-markers.json
 ```
 
+## Signed integers beyond i128
+
+Use `big_integers` to draw a `^big.Int` from two inclusive bounds.
+The generator copies both endpoints. For example, this interval has
+only two choices and straddles the lower signed 128-bit limit.
+
+```odin
+lo := hegel.big_number("-170141183460469231731687303715884105729")
+hi := hegel.big_number("-170141183460469231731687303715884105728")
+x := hegel.draw(tc,hegel.big_integers(lo,hi))
+hegel.expect(tc,hegel.big_cmp(lo,x)<=0 && hegel.big_cmp(x,hi)<=0)
+```
+
+Use `big_text(x)` for exact decimal output. For wide draws, observer
+nodes expose decimal strings in `value.wide`, `bounds.lo` and `bounds.hi`.
+The worker accepts endpoints up to 4,096 decimal characters including
+the sign. The decoder allows 4,096 bytes per integer. Wide scalar
+generation and replay can cross zero. Shrinking outside i128 currently
+covers one-sided ranges with a distance of at most 2^128 − 1 between
+endpoints. Wide divisibility checks accept positive i64 divisors.
+
+From `properties/`, these checks matched 576 programs, 263 failure
+replays and 263 changed predicates. The bigint family includes bounds
+near 2¹⁰²⁴.
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family signed-cardinality --family bigint --family integer-i128-seam --seed 1451990 --cases 96 --vary-budget --out /tmp/odin-wide.json --worker "$w"
+python differential.py --family i128-failure --family wide-offset-failure --family wide-residue --seed 1451990 --cases 96 --vary-budget --out /tmp/odin-offsets.json --worker "$w"
+python recheck.py /tmp/odin-wide.json /tmp/odin-offsets.json --worker "$w" --replay --check-fixed
+```
+
 ## Scope
 
 The public API includes typed integers through i128 and u128, booleans,
 mapping, filtering, sampling, composite generators, assertions and
-reproduction. The worker exercises signed 128-bit endpoints and a subset
-of unsigned generation. It assumes affine arithmetic fits i128. It
+reproduction. The worker supports wide scalar integers and assumes
+affine arithmetic fits i128. It
 supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
@@ -203,8 +235,7 @@ Count-based reduction covers empty minima through upper bound 32 and
 positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 General multi-choice shrinking, other fixed-length sums, floats,
-text, arbitrary-size integers and full unsigned sampling parity
-are open. Single integer shrinking groups failures by source location.
+text and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,
 filter health checks and explicit replay have engine support. Database
 storage, profiles, statistics, verbosity, unbounded settings, targeting,

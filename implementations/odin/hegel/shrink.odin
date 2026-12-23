@@ -8,6 +8,7 @@ Reducer :: struct {
     list: ^List_Search,
     index: int,
     origin: i128,
+    wide_origin: string,
     reflected, unsigned, coarse: bool,
     left,right: u128,
     best: u128,
@@ -39,6 +40,7 @@ attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
     fails,known := s.seen[x]
     if !known {
         tape := [1]Value{{x=x,high=s.unsigned && x<0}}
+        if s.wide_origin!="" {tape[0]=wide_candidate(s.wide_origin,n,s.reflected)}
         eligible := better && mode!=.Inspect && !(s.coarse && x==0)
         fails = execute(s.engine,"shrink",tape=tape[:],eligible=eligible).kind==.Failed
         s.seen[x] = fails
@@ -176,7 +178,12 @@ run_pass :: proc(s: ^Reducer,p: Pass) {
 reduce_integer :: proc(e: ^Engine,node: Node) -> Value {
     x := node.value.x
     s := Reducer{engine=e,unsigned=node.unsigned,coarse=node.lo==0 && u128(x)<=10}
-    if node.unsigned || node.lo>=0 {
+    if node.value.wide!="" {
+        wide,ok := wide_reducer(e,node)
+        if !ok {return node.value}
+        s = wide
+        x = restore(&s,s.best,false)
+    } else if node.unsigned || node.lo>=0 {
         s.origin = node.lo
         s.right = u128(node.hi)-u128(node.lo)
         s.best = u128(x)-u128(node.lo)
@@ -214,6 +221,7 @@ reduce_integer :: proc(e: ^Engine,node: Node) -> Value {
         if n==0 {break}
         copy(passes[n:],idle[:m])
     }
+    if s.wide_origin!="" {return wide_candidate(s.wide_origin,s.best,s.reflected)}
     best := restore(&s,s.best,s.negative)
     return {x=best,high=s.unsigned && best<0}
 }

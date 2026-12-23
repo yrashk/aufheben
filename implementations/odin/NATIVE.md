@@ -54,3 +54,15 @@ and replay tape. The [worker](check/collections.odin) converts integer
 leaves to wire values within the leaf span so that serialization
 doesn't add a new mutation group. The [native tests](tests/native_test.odin)
 exercise F166, F168 and F169 directly through the public API.
+
+## Signed integers beyond i128
+
+[big.odin](hegel/big.odin) adds a generator based on Odin's
+`core:math/big`. Its sampling order follows [the Go sampler](../go/big.go).
+The original typed `integers` API uses this same sampler for u128
+intervals extending above the signed maximum. The [codec](hegel/tape.odin)
+records minimal signed little-endian bytes for each wide choice.
+The [reducer](hegel/shrink.odin) searches distances from the nearest
+endpoint and reconstructs each trial using the full-precision origin.
+[Regression tests](tests/native_test.odin) pin four failure blobs on
+both sides of the signed boundary and verify changed predicates.

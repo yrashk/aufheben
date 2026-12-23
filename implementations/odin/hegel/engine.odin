@@ -9,6 +9,7 @@ import "core:strings"
 Node :: struct {
     value: Value,
     lo,hi: i128,
+    bounds: Big_Bounds,
     unsigned,forced: bool,
     p: f64,
 }
@@ -32,7 +33,7 @@ integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
         v := next_value(tc)
         x = v.x
         valid := unsigned ? u128(lo)<=u128(x) && u128(x)<=u128(hi) : lo<=x && x<=hi
-        if !valid || v.flag || v.high != (unsigned && x<0) {
+        if !valid || v.wide!="" || v.flag || v.high != (unsigned && x<0) {
             if s.stream==nil {abort(tc,.Overrun)}
             // Only generation may repair a mutation that changed the bounds.
             x = unsigned ? lo : clamp(i128(0),lo,hi)
@@ -104,6 +105,12 @@ execute :: proc(e: ^Engine,phase: string,stream: ^Stream=nil,tape: []Value=nil,e
     if phase=="generate" && (outcome.kind==.Failed || len(state.nodes)>0) {
         trial.nodes = make([]Node,len(state.nodes))
         copy(trial.nodes,state.nodes[:])
+        for &node in trial.nodes {
+            if node.value.wide!="" {
+                node.value.wide = strings.clone(node.value.wide)
+                node.bounds = {strings.clone(node.bounds.lo),strings.clone(node.bounds.hi)}
+            }
+        }
         if outcome.kind==.Failed || outcome.kind==.Passed && tape==nil {
             trial.spans = make([]Span,len(state.spans))
             copy(trial.spans,state.spans[:])
@@ -265,7 +272,7 @@ proposal :: proc(c: ^Copies,r: ^Root) -> []Value {
         left,right := group[i],group[j]
         if left.start==left.end || right.start==right.end {continue}
         a,b := c.source[left.start],c.source[right.start]
-        if a.value.flag!=b.value.flag || a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
+        if a.bounds!=b.bounds || a.value.flag!=b.value.flag || a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
         xs := make([dynamic]Value,0,len(c.source)*2)
         if right.end<=left.end {
             for node in c.source[:right.start] {append(&xs,node.value)}

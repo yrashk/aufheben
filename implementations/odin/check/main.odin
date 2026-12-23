@@ -44,6 +44,24 @@ wire :: proc(x: i128, high:=false) -> string {
     return fmt.tprintf("%d",x)
 }
 
+integer_text :: proc(v: j.Value) -> string {
+    if n,ok := v.(i64); ok {return fmt.tprintf("%d",n)}
+    a,ok := v.(j.Array)
+    if !ok || len(a)!=2 || (a[0].(string) or_else "")!="integer" {return ""}
+    s := a[1].(string) or_else ""
+    if len(s)==0 || len(s)>4096 {return ""}
+    digits := s
+    if s[0]=='-' {digits=s[1:]}
+    if len(digits)==0 {return ""}
+    for d in digits {if d<'0' || d>'9' {return ""}}
+    return s
+}
+
+wire_decimal :: proc(s: string) -> string {
+    if x,ok := strconv.parse_i64(s); ok && x!=min(i64) && fmt.tprintf("%d",x)==s {return fmt.tprintf("%d",x)}
+    return fmt.tprintf(`["integer","%s"]`,s)
+}
+
 Data :: struct {
     p: j.Object,
     replay: bool,
@@ -62,10 +80,9 @@ draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
     }
     lo,lh,a := number(p["lo"])
     hi,hh,b := number(p["hi"])
-    if !a || !b {h.fail(tc,"unsupported bounds")}
-    if hh || lh {
-        x := h.draw(tc,h.integers(u128,u128(lo),u128(hi)))
-        return wire(i128(x),x>=1<<127),i128(x)
+    if !a || !b || lh || hh {
+        gen := h.big_integers(h.big_number(integer_text(p["lo"])),h.big_number(integer_text(p["hi"])))
+        return wire_decimal(h.big_text(h.draw(tc,gen))),0
     }
     gen := h.integers(i128,lo,hi)
     x: i128
@@ -87,6 +104,28 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
     p := d.p
     d.draws = "[]"
     x: i128
+    if p["kind"].(string)=="integer" && wide_program(p) {
+        lo,hi := h.big_number(integer_text(p["lo"])),h.big_number(integer_text(p["hi"]))
+        value := h.draw(tc,h.big_integers(lo,hi))
+        text := h.big_text(value)
+        d.draws = fmt.aprintf("[%s]",wire_decimal(text),allocator=d.allocator)
+        divisor := num(p["multiple_of"])
+        if p["even_only"].(bool) or_else false {h.assume(tc,(text[len(text)-1]-'0')%2==0)}
+        if divisor>0 {
+            remainder: i128
+            for digit in text {
+                if digit!='-' {remainder=(remainder*10+i128(digit-'0'))%divisor}
+            }
+            h.assume(tc,remainder==0)
+        }
+        fails := d.replay
+        if "fail_at" in p {
+            fails = h.big_cmp(value,h.big_number(integer_text(p["fail_at"])))>=0 &&
+                    ("fail_through" not_in p || h.big_cmp(value,h.big_number(integer_text(p["fail_through"])))<=0)
+        }
+        if fails {h.fail(tc,"counterexample")}
+        return
+    }
     if p["kind"].(string)=="counted" {
         xs := h.counted_integers(tc,int(num(p["hi"])),p["sized"].(bool) or_else false)
         x = i128(xs[0])
@@ -167,8 +206,13 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
                 fmt.sbprintf(b,`{{"type":"boolean","value":%v,"was_forced":%v,"constraints":{{"p":%s}}}}`,
                              v.x==1,node.forced || node.p==0 || node.p==1,text[1:])
             } else {
+                val := wire(v.x,v.high)
+                lo,hi := wire(node.lo,node.unsigned && node.lo<0),wire(node.hi,node.unsigned && node.hi<0)
+                if v.wide!="" {
+                    val,lo,hi = wire_decimal(v.wide),wire_decimal(node.bounds.lo),wire_decimal(node.bounds.hi)
+                }
                 fmt.sbprintf(b,`{{"type":"integer","value":%s,"was_forced":false,"constraints":{{"min_value":%s,"max_value":%s,"shrink_towards":0,"weights":null}}}}`,
-                             wire(v.x,v.high),wire(node.lo,node.unsigned && node.lo<0),wire(node.hi,node.unsigned && node.hi<0))
+                             val,lo,hi)
             }
         }
         strings.write_byte(b,']')
@@ -176,6 +220,15 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
     if phase=="shrink" {fmt.sbprintf(b,`,"accepted":%v`,accepted)}
     strings.write_byte(b,'}')
     d.last = strings.to_string(b^)[start:]
+}
+
+wide_program :: proc(p: j.Object) -> bool {
+    for key in ([]string{"lo","hi","fail_at","fail_through"}) {
+        if key not_in p {continue}
+        _,high,ok := number(p[key])
+        if !ok || high {return true}
+    }
+    return false
 }
 
 supported :: proc(p: j.Object,replay:=false) -> bool {
@@ -217,15 +270,26 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if kind=="flatmap" && (num(p["lo"])<0 || num(p["hi"])>1024) {return false}
         lo,lh,a := number(p["lo"])
         hi,hh,b := number(p["hi"])
-        if !a || !b || (lh && !hh) || (hh && !lh && lo<0) {return false}
+        if kind=="integer" && wide_program(p) {
+            for k in ([]string{"lo","hi","fail_at","fail_through"}) {
+                if k in p && integer_text(p[k])=="" {return false}
+            }
+            if "multiple_of" in p {
+                n,high,ok := number(p["multiple_of"])
+                if !ok || high || n<1 || n>i128(max(i64)) {return false}
+            }
+            if "lo" not_in p || "hi" not_in p {return false}
+            l,r := h.big_number(integer_text(p["lo"])),h.big_number(integer_text(p["hi"]))
+            return h.big_cmp(l,r)<=0 && (replay || "fail_at" not_in p || h.can_reduce_big(l,r))
+        }
+        if !a || !b || lh || hh {return false}
         for k in ([]string{"scale","offset","fail_at","fail_through","multiple_of"}) {
             if k in p {
                 _,high,ok := number(p[k])
                 if !ok || high {return false}
             }
         }
-        if hh && ("fail_at" in p || p["kind"].(string)!="integer") {return false}
-        return hh ? u128(lo)<=u128(hi) : lo<=hi
+        return lo<=hi
     case "counted":
         hi,high,ok := number(p["hi"])
         return num(p["lo"])==0 && ok && !high && hi>=0 && hi<=1024

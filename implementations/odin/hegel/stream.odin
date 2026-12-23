@@ -161,34 +161,13 @@ sample_magnitude :: proc(x: f64) -> u128 {
     return u128(significand) << uint((bits>>52)-1023-52)
 }
 
-wide_unsigned :: proc(r: ^Root,lo,hi: u128) -> u128 {
-    span := hi-lo
-    v := sample(r,cdf(-0.5),cdf(f64(span)+0.5))
-    bits := min(width(span), width(sample_magnitude(min(v, f64(1<<127)))))
-    if bits == 0 {
-        word(r)
-        return lo
-    }
-    floor := u128(1) << (bits-1)
-    room := min(floor-1,span-floor)
-    w := width(room)
-    for {
-        n: u128
-        for i := uint(0); i < w; i += 8 {
-            n |= u128((word(r) >> 32) & 255) << i
-        }
-        n &= (u128(1) << w)-1
-        if n <= room {return lo+floor+n}
-    }
-}
-
 integer_sample :: proc(s: ^Stream, lo,hi: i128, unsigned: bool) -> i128 {
     if lo == hi {return lo}
+    if unsigned && hi<0 {return i128(sample_u128(s,u128(lo),u128(hi)))}
     r := &s.root
     u := unit(r)
     span := u128(hi)-u128(lo)
-    big := unsigned && hi < 0
-    small := !big && span < 256
+    small := span < 256
     pool: [dynamic]i128
     include :: proc(xs: ^[dynamic]i128, lo,hi,x: i128) {
         if lo <= x && x <= hi {append(xs,x)}
@@ -202,42 +181,24 @@ integer_sample :: proc(s: ^Stream, lo,hi: i128, unsigned: bool) -> i128 {
         if span >= 3 {append(&pool,hi-1)}
         return pick(r,pool[:])
     }
-    upper := big ? max(i128) : hi
-    if (!big || lo >= 0) && (small || u < a+b) {
-        for i in -8..=8 {include(&pool,lo,upper,i128(i))}
-        for i in 4..=13 {
-            x := i128(1) << uint(i)
-            for y in ([4]i128{x,x-1,-x,1-x}) {include(&pool,lo,upper,y)}
-        }
-        for i in ([3]uint{15,31,63}) {
-            x := i128(1) << i
-            include(&pool,lo,upper,-x)
-            include(&pool,lo,upper,x-1)
-        }
+    if small || u < a+b {
+        for x in SPECIAL_INTEGERS {include(&pool,lo,hi,x)}
     }
     if small || (len(pool)==0 && u < a+b+c) {
-        if big {
-            for i := uint(1); i <= min(width(span),127); i += 1 {
-                x := u128(1)<<i
-                if u128(lo)<=x && x<=u128(hi) {append(&pool,i128(x))}
-            }
-            if len(pool)>0 {return pick(r,pool[:])}
-        } else {
-            landmarks: [dynamic]i128
-            for i in 16..=65 {append(&landmarks,i128(1)<<uint(i))}
-            ten, fact := i128(1), i128(1)
-            for i in 1..=20 {
-                ten *= 10
-                fact *= i128(i)
-                if i >= 5 && i <= 19 {append(&landmarks,ten)}
-                if i >= 9 {append(&landmarks,fact)}
-            }
-            append(&landmarks,510510,6469693230,304250263527210,32589158477190044730)
-            for x in landmarks {
-                for d in -1..=1 {
-                    include(&pool,lo,hi,x+i128(d))
-                    include(&pool,lo,hi,-x-i128(d))
-                }
+        landmarks: [dynamic]i128
+        for i in 16..=65 {append(&landmarks,i128(1)<<uint(i))}
+        ten, fact := i128(1), i128(1)
+        for i in 1..=20 {
+            ten *= 10
+            fact *= i128(i)
+            if i >= 5 && i <= 19 {append(&landmarks,ten)}
+            if i >= 9 {append(&landmarks,fact)}
+        }
+        append(&landmarks,510510,6469693230,304250263527210,32589158477190044730)
+        for x in landmarks {
+            for d in -1..=1 {
+                include(&pool,lo,hi,x+i128(d))
+                include(&pool,lo,hi,-x-i128(d))
             }
         }
     }
@@ -249,7 +210,6 @@ integer_sample :: proc(s: ^Stream, lo,hi: i128, unsigned: bool) -> i128 {
         }
         if !small || u < min(0.5,0.01*f64(count)) {return pick(r,pool[:count])}
     }
-    if big {return i128(wide_unsigned(r,u128(lo),u128(hi)))}
     l,h := cdf(f64(lo)-0.5),cdf(f64(hi)+0.5)
     if h-l < 1e-13 {return lo+i128(uniform(r,span+1))}
     x := sample(r,l,h)
@@ -257,4 +217,17 @@ integer_sample :: proc(s: ^Stream, lo,hi: i128, unsigned: bool) -> i128 {
     if x <= -f64(1<<127) {return lo}
     n := i128(sample_magnitude(abs(x)))
     return clamp(x < 0 ? -n : n,lo,hi)
+}
+
+// Sorted union of -8..8, the inner neighbors of ±2^4 through ±2^13,
+// and signed 16-, 32- and 64-bit endpoints. Both samplers use this order.
+@(private)
+SPECIAL_INTEGERS :: [?]i128{
+    -9223372036854775808,-2147483648,-32768,-8192,-8191,-4096,-4095,-2048,-2047,
+    -1024,-1023,-512,-511,-256,-255,-128,-127,-64,
+    -63,-32,-31,-16,-15,-8,-7,-6,-5,
+    -4,-3,-2,-1,0,1,2,3,4,
+    5,6,7,8,15,16,31,32,63,
+    64,127,128,255,256,511,512,1023,1024,
+    2047,2048,4095,4096,8191,8192,32767,2147483647,9223372036854775807,
 }

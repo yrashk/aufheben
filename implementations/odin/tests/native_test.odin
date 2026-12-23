@@ -463,3 +463,43 @@ binary_tree_forced_stop :: proc(t: ^testing.T) {
     defer h.destroy_run_result(&short)
     testing.expect_value(t,short.status,h.Run_Status.Error)
 }
+
+@(test)
+big_integer_round_trip :: proc(t: ^testing.T) {
+    // Reference failures for singleton ranges, seed 3 and budget 1.
+    Example :: struct {decimal,blob: string, changed: bool}
+    property :: proc(tc: ^h.Test_Case,data: ^Example) {
+        x := h.big_number(data.decimal)
+        draw := h.draw(tc,h.big_integers(x,x))
+        if (h.big_cmp(draw,x)==0)!=data.changed {h.fail(tc,"wide")}
+    }
+    for &item in ([]Example{
+        {decimal="170141183460469231731687303715884105728",blob="AXicY2QAAi5BBgzQwAAAA3cAnQ=="},
+        {decimal="-170141183460469231731687303715884105729",blob="AXicY2QAAi5BIPEfFdT/BwCZ3hCM"},
+        {decimal="115792089237316195423570985008687907853269984665640564039457584007913129639973",blob="AXicY2QAAi5FIKHKgB8wAgALXQBT"},
+        {decimal="-115792089237316195423570985008687907853269984665640564039457584007913129639974",blob="AXicY2QAAi5FIHHrP37wDwAwviDm"},
+    }) {
+        r := h.run_with_data(&item,property,{seed=3,test_cases=1})
+        defer h.destroy_run_result(&r)
+        testing.expect(t,r.status==.Failed && r.failures[0].blob==item.blob)
+        replay := h.run_with_data(&item,property,{reproduce=item.blob})
+        defer h.destroy_run_result(&replay)
+        testing.expect(t,replay.status==.Failed && replay.failures[0].blob==item.blob)
+        item.changed=true
+        changed := h.run_with_data(&item,property,{reproduce=item.blob})
+        defer h.destroy_run_result(&changed)
+        testing.expect_value(t,changed.status,h.Run_Status.Passed)
+    }
+}
+
+@(test)
+big_integer_signed_interval :: proc(t: ^testing.T) {
+    h.test(t,proc(tc: ^h.Test_Case) {
+        low :: "-850705917302346158658436518579420528639"
+        lo,hi := h.big_number(low),h.big_number("340282366920938463463374607431768211456")
+        h.expect(tc,h.big_text(lo)==low)
+        x := h.draw(tc,h.big_integers(lo,hi))
+        h.expect(tc,h.big_cmp(lo,x)<=0 && h.big_cmp(x,hi)<=0)
+        h.expect(tc,h.big_cmp(x,h.big_number(h.big_text(x)))==0)
+    },{seed=1451990,test_cases=256})
+}
