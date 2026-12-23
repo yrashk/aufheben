@@ -231,6 +231,34 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
     return render(intro[:titles[1]] + tokens[end+1:]), headings[:1] + headings[3:], lesson
 
 
+def receipt():
+    prices = [2, 3, 7]
+    rows = []
+    for n in range(1, 4):
+        total = sum(prices[:n])
+        for limit in (5, 6):
+            verdict = 'Pass' if total < limit else 'Fail'
+            rows.append(f'<tr data-read="{n}" data-limit="{limit}"><td>{n}</td>'
+                        f'<td>{total}</td><td>{limit}</td><td>{verdict}</td></tr>')
+    return f'''<details class="receipt" id="replay-example">
+    <summary>New to replay? Try a saved shopping list</summary>
+    <div class="receipt-body"><div>
+    <h3>Keep the total below the limit</h3>
+    <p>A property is a claim we test on many inputs. Here the claim fails when the total
+    reaches the limit. The runner saves the choices that led to that failure.</p>
+    <p>Replay reads those choices in order. Try reading just two prices, then raise the
+    limit by one. The saved prices stay the same.</p>
+    <a href="properties.html#list-prefix">How we check replay across implementations →</a>
+    </div><div class="slip">
+    <div class="kicker">Reference example</div>
+    <ol aria-label="Recorded prices">{''.join(f'<li>{x}</li>' for x in prices)}</ol>
+    <div class="receipt-controls" hidden>
+    <label>Prices to read <select name="read"><option>1</option><option selected>2</option><option>3</option></select></label>
+    <label>Limit <select name="limit"><option>5</option><option>6</option></select></label></div>
+    <table><thead><tr><th>Read</th><th>Total</th><th>Limit</th><th>Result</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table><div role="status"></div></div></div></details>'''
+
+
 def profile(p, data, report, items):
     folder = ROOT/'implementations'/p['directory']
     siblings = [s for s in data if s['directory'] == p['directory']]
@@ -305,6 +333,7 @@ def profile(p, data, report, items):
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
     {opening}
+    {receipt()}
     <div class="reading"><aside aria-label="Guide contents">
     <div class="chapter-search" hidden><label for="chapter-filter">Find a section</label>
     <input type="search" id="chapter-filter" placeholder="Search headings">

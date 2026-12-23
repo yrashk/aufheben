@@ -176,3 +176,32 @@ if (finder && chapters.length) {
     }
   });
 }
+
+// The full set of reference outcomes remains readable without scripting.
+const receipt = document.querySelector('.receipt');
+if (receipt) {
+  const controls = receipt.querySelector('.receipt-controls');
+  const prices = receipt.querySelectorAll('li');
+  const table = receipt.querySelector('table');
+  const status = receipt.querySelector('[role=status]');
+  function replayReceipt() {
+    const n = Number(controls.querySelector('[name=read]').value);
+    const limit = controls.querySelector('[name=limit]').value;
+    const row = table.querySelector(`[data-read="${n}"][data-limit="${limit}"]`);
+    prices.forEach((price, i) => {
+      price.classList.toggle('unused', i >= n);
+      price.setAttribute('aria-label', price.textContent + (i >= n ? ' unread' : ' read'));
+    });
+    const sum = Array.from(prices).slice(0, n).map(el => el.textContent).join(' + ');
+    const result = row.cells[3].textContent;
+    const total = row.cells[1].textContent;
+    status.dataset.result = result;
+    status.textContent = result + ' · ' + (n > 1 ? sum + ' = ' : '') + total +
+      (result === 'Pass' ? ' < ' : ' ≥ ') + limit;
+  }
+  replayReceipt();
+  table.hidden = true;
+  controls.hidden = false;
+  controls.addEventListener('change', replayReceipt);
+  window.addEventListener('pageshow', replayReceipt);
+}

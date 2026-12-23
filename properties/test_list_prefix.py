@@ -93,3 +93,23 @@ class ListPrefix(TestCase):
         for k, row in retry['workers'].items():
             self.assertEqual(before['workers'][k]['category'], 'replay:envelope')
             self.assertEqual(row, {'category': 'exact'})
+
+    def test_reader_example(self):
+        import re
+        import sys
+        from unittest.mock import patch
+        from counted_replay import oracle_check
+        with patch.object(sys, 'path', [str(REPORTS.parents[1] / 'docs'), *sys.path]):
+            from build import receipt
+        html = receipt()
+        prices = [int(x) for x in re.findall(r'<li>(\d+)</li>', html)]
+        self.assertEqual(prices, [2, 3, 7])
+        saved = canonical(tuple(prices))
+        for n in range(1, 4):
+            total = sum(prices[:n])
+            for limit in (5, 6):
+                p = dict(kind='list', lo=0, hi=7, minimum=n, maximum=n, fail_at=limit)
+                fail = total >= limit
+                oracle_check(p, 0, saved, [prices[:n]] if fail else None)
+                self.assertIn(f'<tr data-read="{n}" data-limit="{limit}"><td>{n}</td>'
+                              f'<td>{total}</td><td>{limit}</td><td>{"Fail" if fail else "Pass"}</td>', html)

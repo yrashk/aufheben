@@ -266,3 +266,18 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .reading .listing{margin:1.25em 0 1.5em}
 .lesson-copy .lesson-link{display:inline-flex;align-items:baseline;gap:.55em;font-size:16px;font-weight:600;text-underline-offset:4px}
 .lesson-link::after{content:"↓";font-family:var(--mono)}
+.receipt{border-bottom:1px solid var(--line)}
+.receipt summary{position:relative;padding:18px 46px 18px 0;font-size:18px;font-weight:600}
+.receipt summary:after{top:10px}
+.receipt-body{display:grid;grid-template-columns:1.35fr 1fr;gap:5%;padding:16px 0 36px;font-size:18px}
+.receipt-body h3{font-size:32px;margin:0}
+.slip{align-self:start;background:#efece2;padding:clamp(14px,2vw,26px);border-block:1px dashed #918d82}
+.slip ol,.receipt-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;list-style:none;padding:0}
+.slip li{font:22px var(--mono);padding:9px 20px;background:var(--ink);color:var(--paper);border:1px solid}
+.slip li.unused{background:transparent;border:dashed 1px;color:var(--dim);text-decoration:line-through}
+.slip select{padding:5px 9px;border:1px solid var(--dim);background:var(--paper);font:16px var(--mono)}
+.slip [role=status]:not(:empty){margin-top:20px;border-top:1px dashed var(--dim);padding-top:14px;font:18px var(--mono);color:#215f51}
+.slip [data-result=Fail]{color:var(--red)}
+.slip table:not([hidden]){display:block;overflow:auto}
+.slip td,.slip th{font:15px var(--mono);padding:6px}
+@media(max-width:800px){.receipt-body{grid-template-columns:minmax(0,1fr);gap:22px}}
