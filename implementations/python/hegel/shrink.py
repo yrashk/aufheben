@@ -709,12 +709,14 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
     def reorder_list():
         if len(best) > 1:
             attempt(tuple(sorted(best)))
-            if fixed_pair:
-                for i in range(2):
-                    replace(i, 0)
-                # Two deletion passes can exhaust the same unseen prefix.
-                for _ in range(2):
-                    interrupted(nodes(best[1:]))
+
+    def fixed_probes():
+        # An improving sort must not promote these probes on the next sweep.
+        if fixed_pair:
+            for i in range(2):
+                replace(i, 0)
+            for _ in range(2):
+                interrupted(nodes(best[1:]))
 
     def delete_blocks():
         if not fixed_pair and len(best) > 1:
@@ -754,7 +756,7 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         if fixed_pair:
             attempt((0, 0))
         structural = [] if fixed_pair else [delete_spans]
-        schedule(structural + [duplicates, simplify_list, reorder_list, delete_blocks,
+        schedule(structural + [duplicates, simplify_list, reorder_list, fixed_probes, delete_blocks,
                                binary, bisect, lower_offset, transfer_values,
                                lower_together, neighbors])
     final = event(best, "final")

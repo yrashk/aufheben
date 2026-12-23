@@ -726,7 +726,8 @@
         (when (negative? (list-ref best i)) (replace i (- (list-ref best i)))))
       (when (and list-mode? (not fixed-pair?) (not (equal? before best))) (simplify))))
   (define (order-list)
-    (when (and list-mode? (> (length best) 1)) (try (sort best <)))
+    (when (and list-mode? (> (length best) 1)) (try (sort best <))))
+  (define (fixed-probes)
     (when fixed-pair?
       ;; The fixed-size tape contains no continuation flags. A deletion
       ;; reaching an unseen prefix interrupts both structural passes.
@@ -780,7 +781,7 @@
       (by-index i (* sign delta))))
   (define (list-sweep)
     (schedule (append (if fixed-pair? '() (list delete-spans))
-                      (list duplicates simplify-list order-list delete-blocks
+                      (list duplicates simplify-list order-list fixed-probes delete-blocks
                             binary-pass bisect-pass lower-common-offset
                             transfer-values lower-together probe-neighbors))))
   (cond

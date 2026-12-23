@@ -773,15 +773,17 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 				xs := slices.Clone(s.best)
 				slices.Sort(xs)
 				s.attempt(xs, reduce)
-				if s.fixedPair {
-					for i := range s.best {
-						s.replace(i, 0, reduce)
-					}
-					s.shortPair()
-				}
 			}
 		})
-		if !s.fixedPair {
+		if s.fixedPair {
+			// Sorting can improve independently of the following probes.
+			passes = append(passes, func() {
+				for i := range s.best {
+					s.replace(i, 0, reduce)
+				}
+				s.shortPair()
+			})
+		} else {
 			passes = append(passes, func() {
 				if len(s.best) > 1 {
 					s.chunks()
