@@ -311,8 +311,13 @@ class HarnessTests(unittest.TestCase):
             for mode in ("ok", "error", "missing"):
                 result = subprocess.run([sys.executable, root / "recheck.py", path / "case.json",
                                          "--worker", f"{sys.executable} {worker} {mode}",
-                                         "--replay-only", "--check-fixed"], text=True, capture_output=True)
+                                         "--replay-only", "--check-fixed", "--ids", "test",
+                                         "--record", path / mode], text=True, capture_output=True)
                 self.assertEqual(result.returncode, int(mode != "ok"), result.stderr)
+                self.assertEqual((path / mode).exists(), mode == "ok")
+                if mode == "ok":
+                    recorded = json.loads((path / mode).read_text())
+                    self.assertEqual(recorded["workers"]["test"], dict(replays=1, changed=1, skipped=0))
                 if mode != "ok":
                     self.assertIn("replay:fixed", result.stdout)
 
@@ -586,6 +591,42 @@ class HarnessTests(unittest.TestCase):
                              bytes([1,0,0,0,0,10]) + size.to_bytes(4,"little") +
                              target.to_bytes(size,"little",signed=True))
         self.assertEqual(signs, {True,False})
+
+    def test_signed_cardinality(self):
+        import json
+        from pathlib import Path
+        from differential import SALT_ORDER, oracle
+        sizes, signs = set(), set()
+        for name in ("signed-cardinality-before", "odin-wide-padding", "signed-cardinality-extra", "signed-wide"):
+            report = json.loads((Path(__file__).parent / "reports" / (name + ".json")).read_text())
+            for batch in report["batches"]:
+                family = batch["family"]
+                salt = (report["seed"] + SALT_ORDER.index(family) * 0x9e3779b97f4a7c15) % 2**64
+                inputs = []
+                h.run(lambda tc: inputs.append(draw(tc, family, salt, vary_budget=True)),
+                      seed=salt, test_cases=report["cases"], phases=[h.Phase.generate],
+                      database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
+                self.assertEqual(batch["inputs"], inputs)
+                probes = [f["reduced"] for f in batch["findings"]]
+                if family == "signed-cardinality" and name != "signed-cardinality-before":
+                    probes.extend(inputs)
+                for case in probes:
+                    p = case["program"]
+                    lo, hi = p["lo"], p["hi"]
+                    if family == "signed-cardinality":
+                        self.assertTrue(lo < 2**127 <= hi or lo < -(2**127) <= hi)
+                        sizes.add(hi - lo + 1)
+                        signs.add(hi < 0)
+                    for event in oracle.record(p, case["seed"], case["budget"])["trace"]:
+                        value, = event["draws"]
+                        node, = event["choice_nodes"]
+                        self.assertTrue(lo <= value <= hi)
+                        self.assertEqual(node["value"], ref.encode(value))
+                        self.assertEqual(node["constraints"]["min_value"], ref.encode(lo))
+                        self.assertEqual(node["constraints"]["max_value"], ref.encode(hi))
+        self.assertEqual(signs, {False, True})
+        for bits in (8, 64, 127, 128, 129):
+            self.assertTrue({2**bits + delta for delta in (-1, 0, 1)} <= sizes)
 
     def test_wide_signed_seam(self):
         import oracle

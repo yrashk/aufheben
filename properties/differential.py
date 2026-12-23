@@ -30,7 +30,8 @@ ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
 MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer", "unique-precision", "nested-alias-paths", "signed-endpoints", "dependent-compact", "dependent-pool")
-SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE
+SUPPLEMENTAL = ("signed-cardinality",)
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + SUPPLEMENTAL
 FAMILIES += ADDITIONAL + MORE
 
 
@@ -379,6 +380,18 @@ def program(tc, family):
             return dict(kind="integer", lo=-hi-1, hi=-lo-1,
                         fail_at=-hi-1, fail_through=-edge-1)
         return dict(kind="integer", lo=lo, hi=hi, fail_at=edge)
+    if family == "signed-cardinality":
+        # Crossing i128 changes the sampler. Independently vary the number
+        # of legal choices around a power of two and the split at the seam.
+        edge = 1 << 127
+        bits = tc.draw(g.sampled_from([1, 7, 8, 16, 32, 63, 64, 65, 126, 127, 128, 129]))
+        count = max(2, (1 << bits) + num(-1, 1))
+        below = tc.draw(g.sampled_from([1, count // 2, count - 1]))
+        lo = edge - below
+        hi = lo + count - 1
+        if tc.draw(g.booleans()):
+            lo, hi = -hi-1, -lo-1
+        return dict(kind="integer", lo=lo, hi=hi)
     if family == "integer-i128-seam":
         # Mirroring with -x-1 preserves signed two's-complement width.
         # Include the last in-range endpoint and the first wider choice.
@@ -1257,7 +1270,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--seed", type=int, default=secrets.randbits(64))
     parser.add_argument("--cases", type=int, default=40)
-    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL, action="append")
+    parser.add_argument("--family", choices=FAMILIES + EXPERIMENTAL + SUPPLEMENTAL, action="append")
     parser.add_argument("--extended", action="store_true", help="only new generator families")
     parser.add_argument("--out", type=Path, default=Path("campaign.json"))
     budgets = parser.add_mutually_exclusive_group()

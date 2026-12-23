@@ -1,6 +1,7 @@
 """Compare both generated and reduced report cases across native workers."""
 import argparse
 from contextlib import ExitStack
+import hashlib
 import json
 from pathlib import Path
 import shlex
@@ -57,7 +58,7 @@ def changed_predicate(case, result):
         value = sum(draws) if program["kind"] == "streams" else draws[0]
         target = value-1 if value > 0 else value+1
         edited = dict(program, fail_at=target, fail_through=target)
-    if program["kind"] in ("counted", "streams", "list"):
+    if program["kind"] in ("counted", "streams", "list", "integer"):
         oracle_check(edited, case["seed"], result["blob"], None)
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
@@ -76,16 +77,31 @@ def main():
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
                         help="replay scalar, list, counted and cloned failures with a changed predicate that passes")
+    parser.add_argument("--record", type=Path, help="save a successful full strict replay comparison")
+    parser.add_argument("--ids", nargs="+", help="worker identifiers in command order")
     args = parser.parse_args()
+    if args.record:
+        if not (args.replay_only and args.check_fixed) or args.family or args.reduced_only:
+            parser.error("--record requires --replay-only --check-fixed without input filters")
+        if not args.ids or len(args.ids) != len(args.worker) or len(set(args.ids)) != len(args.ids):
+            parser.error("supply one distinct ID per worker")
+        if len({p.name for p in args.reports}) != len(args.reports) or any(
+                p.resolve() == args.record.resolve() for p in args.reports):
+            parser.error("input names must be unique and output must be separate")
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    elif args.ids:
+        parser.error("--ids requires --record")
     args.replay = args.replay or args.replay_only
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay or --replay-only")
     versions = h.__version__, h._native.version()
     if versions != ("0.6.1", "0.53.8"):
         parser.error("wrong oracle versions")
-    inputs = []
+    inputs, sources = [], {}
     for path in args.reports:
-        report = json.loads(path.read_text())
+        raw = path.read_bytes()
+        sources[path.name] = hashlib.sha256(raw).hexdigest()
+        report = json.loads(raw)
         if (report["hegeltest"], report["libhegel"]) != versions:
             parser.error(f"{path} uses a different oracle")
         inputs.extend((origin, case) for origin, case in cases(report, args.family)
@@ -128,7 +144,7 @@ def main():
                         failures += 1
                     if fixed:
                         response = request(worker, fixed)
-                        if args.replay_only or case["program"]["kind"] == "list":
+                        if args.replay_only or case["program"]["kind"] in ("list", "integer"):
                             # A decoder error must not count as successful predicate repair.
                             passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
                             invalid = replay_difference(passing, response)
@@ -152,6 +168,11 @@ def main():
             parser.error("no eligible failures for changed-predicate controls")
         print(f"{controls} changed predicates per worker")
     if args.replay_only:
+        if args.record and failures == 0:
+            counts = dict(replays=replays, changed=controls, skipped=len(inputs)-replays)
+            report = dict(revision=revision, hegeltest=versions[0], libhegel=versions[1],
+                          sources=sources, workers=dict.fromkeys(args.ids, counts))
+            args.record.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         print(f"Replay only, {len(inputs)-replays} nonfailures skipped, {len(workers)} workers, "
               f"{failures} differences")
         return int(bool(failures))
