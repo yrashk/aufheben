@@ -43,3 +43,11 @@ test "signed endpoints and sign bytes" {
         assert actual == Option.Some(x)
     }
 }
+
+test "worker reports repaired predicate as pass, preserving the failure tape" {
+    let response = handle("{\"op\":\"replay\",\"program\":{\"kind\":\"integer\",\"lo\":1,\"hi\":4,\"fail_at\":4},\"blob\":\"AAEAAAAACgEAAAAD\"}")?
+    let replay = std.json.Cursor.new(response)
+    assert replay.field("blob")?.as_str()? == "AAEAAAAACgEAAAAD"
+    assert replay.field("event")?.field("verdict")?.as_str()? == "pass"
+    assert replay.field("event")?.field("draws")?.index(0)?.as_i64()? == 3
+}

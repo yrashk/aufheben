@@ -42,11 +42,12 @@ fn handle(line: str) -> str fails { std.json.Bad } {
         let even = p.bool_or("even_only",false)?
         let m = p.i64_or("multiple_of",1)?
         if m < 1 { return BAD.clone() }
-        let value = reproduce(req.field("blob")?.as_str()?,lower,upper) { x =>
-            x >= at && x <= through && (!even || x % 2 == 0) && x % m == 0
-        }
+        let value = reproduce(req.field("blob")?.as_str()?,lower,upper) { v => true }
         let .Some(x) = value else { return "{\"error\":\"did not reproduce\"}" }
-        return "{\"event\":{\"phase\":\"final\",\"verdict\":\"fail\",\"draws\":[${int_wire(x)}],\"choice_nodes\":[${int_node(x,lower,upper)}]},\"blob\":\"${integer_blob(x)}\"}"
+        let verdict = if (even && x % 2 != 0) || x % m != 0 { "reject" }
+                      else if x >= at && x <= through { "fail" }
+                      else { "pass" }
+        return "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[${int_wire(x)}],\"choice_nodes\":[${int_node(x,lower,upper)}]},\"blob\":\"${integer_blob(x)}\"}"
     }
     if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
     let c = req.field("seed")?
@@ -140,7 +141,12 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     out
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+pub fn main() needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() > 0 && args[0] == "--verify" {
+        verify()
+        return
+    }
     let chunk = std.bytes.Bytes.new()
     let line = std.bytes.Bytes.new()
     while std.sys.Stdio.read_in(mut chunk)? > 0 {
