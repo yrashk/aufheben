@@ -78,8 +78,33 @@ static void rejection_tests(void) {
     assert(ah_replay(positive_fails, NULL, "AAEAAAAACgEAAAAA").status == AH_REJECT);
 }
 
+static void compressed_replay(void) {
+    // Both inputs start with a recording of -1. The second member
+    // encodes zero or carries a broken checksum, respectively.
+    const char *valid[] = {
+        "AXicY2QAAi5GIPEfAAFWAQx4nGNkAAIuRhAJAABXAA0=",
+        "AXicY2QAAi5GIPEfAAFWAQx4nGNkAAIuRiDxHwABVgEN"
+    };
+    for (unsigned i = 0; i < 2; ++i) {
+        int64_t pair[] = {0, -1};
+        ah_result r = ah_replay(monotone, pair, valid[i]);
+        assert(r.status == AH_FAIL && pair[0] == -1);
+        assert(!strcmp(r.blob, "AAEAAAAACgEAAAD/"));
+        pair[1] = 0;
+        assert(ah_replay(monotone, pair, valid[i]).status == AH_PASS);
+    }
+    // A second member cannot rescue a bad checksum or finish a short record.
+    int64_t untouched[] = {42, 0};
+    assert(ah_replay(monotone, untouched,
+        "AXicY2QAAi5GIPEfAAFWAQ14nGNkAAIuRiDxHwABVgEM").status == AH_INVALID);
+    assert(ah_replay(monotone, untouched,
+        "AXicY2QAAi5GIAEAAEoADXic+w8AAQABAA==").status == AH_INVALID);
+    assert(untouched[0] == 42);
+}
+
 int main(void) {
     rejection_tests();
+    compressed_replay();
     int64_t pair[] = {0, 17};
     ah_result r = ah_check(monotone, pair, 123, 100);
     assert(r.status == AH_FAIL && pair[0] == 17);

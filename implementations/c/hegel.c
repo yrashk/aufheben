@@ -354,8 +354,8 @@ static bool decode(ah_case *tc, const char *blob) {
     n--;
     if (raw[0]) {
         uLongf size = sizeof plain;
-        uLong consumed = n;
-        if (uncompress2(plain, &size, data, &consumed) != Z_OK || consumed != n)
+        // Only the first zlib stream belongs to this V1 envelope.
+        if (uncompress(plain, &size, data, n) != Z_OK)
             return false;
         n = size;
         data = plain;

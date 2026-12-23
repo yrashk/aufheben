@@ -1,5 +1,7 @@
 """Shrink an affine failure, then change the map, filter and domain independently."""
 import argparse
+import base64
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
 import hashlib
@@ -57,6 +59,30 @@ def tails(row):
             yield name + '_pass', dict(changed, fail_at=5, fail_through=6), encoded, 'pass'
 
 
+def frames(row):
+    """The first zlib member must stand alone, even inside a choice record."""
+    _, changed, _, _ = next(v for v in variants(row) if v[0] == 'filtered')
+    raw = tape(row['raw'])
+    complete = next(body for name, body, _ in suffixes(raw) if name == 'complete_child')
+    body = complete if row['compressed'] else raw
+    first = zlib.compress(body)
+    second = zlib.compress(tape(0))
+    damaged = first[:-1] + bytes([first[-1] ^ 1])
+    for name, data, valid in [
+        ('single', first, True),
+        ('extra_byte', first + b'X', True),
+        ('second_stream', first + second, True),
+        ('bad_second', first + damaged, True),
+        ('bad_first', damaged + first, False),
+        ('missing_checksum', first[:-1], False),
+        ('split_record', zlib.compress(body[:-1]) + zlib.compress(body[-1:]), False),
+    ]:
+        blob = base64.b64encode(b'\1' + data).decode()
+        yield name, changed, blob, 'fail' if valid else 'malformed'
+        if valid:
+            yield name + '_pass', dict(changed, fail_at=5, fail_through=6), blob, 'pass'
+
+
 def probes(row, generate=variants):
     x = row['raw']
     for name, p, blob, outcome in generate(row):
@@ -106,16 +132,20 @@ def main():
     parser.add_argument('--seed', type=int, default=1473101)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
-    parser.add_argument('--tails', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--tails', action='store_true')
+    mode.add_argument('--frames', action='store_true')
     parser.add_argument('--subset')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
     rows = samples(args.seed)
-    generate = tails if args.tails else variants
+    generate = frames if args.frames else tails if args.tails else variants
     if args.subset and args.subset not in {v[0] for v in generate(rows[0])}:
         parser.error('unknown subset for this schedule')
     control = 'complete_child' if args.tails and args.subset in (None, 'short_child') else 'filtered'
+    if args.frames:
+        control = 'single'
     cases = [[v for v in probes(row, generate) if args.subset in (None, v[0]) or v[0] == control]
              for row in rows]
     data = dict(seed=args.seed, examples=rows, inputs=inputs(rows), hegeltest=ref.h.__version__,

@@ -1,7 +1,9 @@
+import base64
 from copy import deepcopy
+import zlib
 import unittest
 
-from projection_replay import inputs, probes, samples, tails, variants
+from projection_replay import frames, inputs, probes, samples, tails, variants
 from test_wide_replay import report
 from wide_replay import envelope, mismatch, payload, tape
 
@@ -30,6 +32,40 @@ class ProjectionReplay(unittest.TestCase):
             else:
                 bad['blob'] = envelope(tape(4))
             self.assertTrue(mismatch(bad, expected, raw))
+
+    def test_first_stream_is_independent(self):
+        row = samples(1473611)[0]
+        for nested in (False, True):
+            cases = {k: (req, result, raw) for k, req, result, raw
+                     in probes(dict(row, compressed=nested), frames)}
+
+            def streams(name):
+                data = base64.b64decode(cases[name][0]['blob'], validate=True)
+                self.assertEqual(data[0], 1)
+                return data[1:]
+
+            first = streams('single')
+            body = zlib.decompress(first)
+            self.assertEqual(int.from_bytes(body[:4], 'little'), 2 if nested else 1)
+            self.assertEqual(streams('extra_byte'), first + b'X')
+            self.assertEqual(streams('second_stream'), first + zlib.compress(tape(0)))
+            self.assertEqual(streams('missing_checksum'), first[:-1])
+            bad = streams('bad_second')[len(first):]
+            self.assertEqual(streams('bad_first'), bad + first)
+            with self.assertRaises(zlib.error):
+                zlib.decompress(bad)
+            # Joining the two members would restore the entire valid recording.
+            split = zlib.decompressobj()
+            self.assertEqual(split.decompress(streams('split_record')), body[:-1])
+            self.assertEqual(zlib.decompress(split.unused_data), body[-1:])
+            _, event, raw = cases['single']
+            good = dict(event=event, blob=envelope(raw))
+            for name in ('single', 'extra_byte', 'second_stream', 'bad_second'):
+                self.assertIsNone(mismatch(good, *cases[name][1:]))
+                self.assertTrue(mismatch(good, *cases[name + '_pass'][1:]))
+            for name in ('bad_first', 'missing_checksum', 'split_record'):
+                self.assertIsNone(cases[name][1])
+                self.assertTrue(mismatch(good, *cases[name][1:]))
 
     def test_declared_tail(self):
         row = samples(1473413)[0]
