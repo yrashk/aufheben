@@ -54,7 +54,8 @@ give the seeds and family counts. These finite comparisons leave other
 seeds, program shapes and larger inputs open.
 
 The [signed sampler](#checked-signed-sampling) and [V1 decoder](#v1-boolean-replay)
-extensions bring the total to 66 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
+extensions plus [tail-swap eligibility](#list-tail-proposals) bring the total
+to 67 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
 These include interval membership and projection, multiply-high sampling,
 local shrink ordering, scalar ranks, ordered floating keys, replay policy
 and per-byte arithmetic. The native build checked the linked worker verdict.
@@ -587,3 +588,26 @@ passed 648 and 426 published inputs. Fresh runs at seed 5611006 with
 fixed controls. The historical signed and unsigned formats must emit
 minimal signed records. These checks compare decoded payloads and events
 and allow different compression of the same payload.
+
+## List tail proposals
+
+A 32-case run at seed 1013621233 found one difference in 5,440 histories.
+The final minimum and failure blob matched. The order of two shrinking
+proposals differed. The [reduction](witnesses/sum-window-before.json)
+used the supplementary harness for 6,701 attempts. A native run
+independently reproduced the reduced input at b73a1aa.
+
+For a six-element list ending in four twos the
+[reference block pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/sequence.rs)
+can exchange the final two pairs of integer and continuation records.
+The first changed choice is then a stop flag. At trace index 170 the
+four-element proposal must precede the next attempt to lower an integer.
+The native reducer now considers tail blocks of two through four elements
+after the single-step flag move.
+
+AnTT checks `tail_swap` against a mathematical predicate over list
+length, forced prefix, maximum and block width. Its returned starting
+position leaves room for two complete blocks. The first moved flag
+is outside the forced prefix and the new length is legal and strictly
+smaller. Comparing candidate contents and scheduling the passes remain
+empirical. The native build checked 17 library and 27 worker tests.
