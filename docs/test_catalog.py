@@ -475,6 +475,24 @@ class CatalogTest(unittest.TestCase):
                 path: dict(replays=replays, changed=replays, skipped=skipped)
                 for path in ('blood', 'v', 'clever', 'racket')})
 
+    def test_v_wide_replay(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'v-wide-replay.json').read_text())
+        total = 0
+        self.assertEqual(set(report['sources']), {'signed-wide.json', 'wide-offset-before.json',
+                                                 'wide-residue-local.json', 'ocaml-block-before.json'})
+        for name, digest in report['sources'].items():
+            raw = (directory / name).read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), digest)
+            data = json.loads(raw)
+            for field in ('hegeltest', 'libhegel'):
+                self.assertEqual(data[field], report[field])
+            total += sum(len(b['inputs']) + len(b['findings']) for b in data['batches'])
+        self.assertEqual(total, 383)
+        self.assertEqual(report['workers'], {
+            path: dict(replays=323, changed=323, skipped=60) for path in ('v', 'racket')})
+
     def test_sequence_replay_inputs(self):
         from hashlib import sha256
         directory = DOCS.parent / 'properties/reports'

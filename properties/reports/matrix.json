@@ -19952,8 +19952,8 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "blood": "26d2e98714a5dc1fd57f23611ce9a442d117813f",
-  "clever": "c5f3b1782fb537a4fab0fe1e6c054c0edb53d975",
+  "blood": "e902034142f9fda7444ff19317921a3518be6114",
+  "clever": "523d06ae46c55b873e89d923c1ade70d10d88da6",
   "clojure": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "clojure-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
@@ -19975,7 +19975,7 @@
   "sbcl": "cda19da36ee82354ccf0767d03489d986090f61a",
   "semantical": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "typescript": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
-  "v": "26d2e98714a5dc1fd57f23611ce9a442d117813f",
+  "v": "e902034142f9fda7444ff19317921a3518be6114",
   "zig": "ff5550d24cac80b85308723358f5decc559093f5"
  },
  "seed": 8019339572,
@@ -20011,12 +20011,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 996,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -20466,30 +20462,18 @@
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 985,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 398,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -20695,12 +20679,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -20714,12 +20694,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1002,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -20733,12 +20709,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -20940,12 +20912,8 @@
    },
    "signed-cardinality": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-endpoints": {
     "differences": 0,
@@ -20954,12 +20922,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -21188,12 +21152,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,
@@ -21269,12 +21229,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 996,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -21724,30 +21680,18 @@
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 985,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 398,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -21953,12 +21897,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -21972,12 +21912,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1002,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -21991,12 +21927,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -22198,12 +22130,8 @@
    },
    "signed-cardinality": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-endpoints": {
     "differences": 0,
@@ -22212,12 +22140,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -22446,12 +22370,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,
@@ -48157,12 +48077,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 996,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -48612,30 +48528,18 @@
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 985,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 398,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -48841,12 +48745,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -48860,12 +48760,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1002,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -48879,12 +48775,8 @@
    },
    "integer-upper-seam": {
     "differences": 0,
-    "error": {
-     "index": 474,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "ipv4": {
     "differences": 0,
@@ -49086,12 +48978,8 @@
    },
    "signed-cardinality": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-endpoints": {
     "differences": 0,
@@ -49100,12 +48988,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 642,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -49334,12 +49218,8 @@
    },
    "unsigned64": {
     "differences": 0,
-    "error": {
-     "index": 240,
-     "message": "outside signed 64-bit range"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "uuid": {
     "differences": 0,

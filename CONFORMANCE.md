@@ -3537,3 +3537,18 @@ an out-of-range emoji. Text and byte shrinking remain open.
 All 33 paths matched 480 fresh histories across ten families and 63
 alphabet checks. Clever and Racket matched 2,082 historical inputs.
 [Commands, versions and reports](properties/README.md#alphabet-equivalence-and-sized-choices)
+
+### Wide scalar generation and replay
+
+The ranked sample at e902034 for Blood 0.0.19 and V 0.5.3, and at
+523d06a for Clever 0.4.0, covers 74 of 168 complete families on each
+path. Each matched 444 of 1,008 histories and returned worker errors
+for the other 564. Each native verifier matched 577 of 739 frozen
+histories (19,509 callbacks), skipped 162 histories for generation
+and reproduced 198 failure tapes independently.
+
+All 33 paths matched [2,070 unsigned and dependent histories](properties/README.md#unsigned-wire-boundaries).
+V and Racket also [replayed 323 historical failures](properties/reports/v-wide-replay.json)
+and checked 323 changed predicates each. They skipped 60 nonfailures.
+V does not yet shrink failures outside its signed scalar domain.
+See the [V replay instructions](implementations/v/README.md#wide-failure-tapes).
