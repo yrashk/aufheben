@@ -190,7 +190,7 @@ def withSpan (label : String) (gen : Gen α) : Gen α :=
 /-- Delay construction, useful on recursive edges in a strict language. -/
 def defer (f : Unit → Gen α) : Gen α := ofRun fun s ↦ f () s
 
-def bool (probability : Float := 0.5) : Gen Bool := withSpan "raw.bool" <| ofRun fun ref => do
+private def fieldBool (probability : Float) : Gen Bool := ofRun fun ref => do
   unless probability >= 0 && probability <= 1 do throw (.error "Invalid probability")
   let s ← ref.get
   let mut rng := s.rng
@@ -212,6 +212,8 @@ def bool (probability : Float := 0.5) : Gen Bool := withSpan "raw.bool" <| ofRun
   ref.set { s with rng, nodes := s.nodes.push (.boolean x probability) }
   return x
 
+def bool (probability : Float := 0.5) : Gen Bool := withSpan "raw.bool" (fieldBool probability)
+
 /-- Encode a signed integer in two's-complement little-endian bytes. -/
 def encodeInt (n : Int) : ByteArray := Id.run do
   let mut value := n
@@ -230,7 +232,7 @@ def decodeInt (bytes : ByteArray) : Int := Id.run do
     return (value : Int) - (256 : Int) ^ bytes.size
   return value
 
-def int (lo hi : Int) : Gen Int := withSpan "raw.int" <| ofRun fun ref => do
+private def fieldInt (lo hi : Int) : Gen Int := ofRun fun ref => do
   if lo > hi then throw (.error "Gen.int: minimum exceeds maximum")
   let s ← ref.get
   let mut rng := s.rng
@@ -249,6 +251,101 @@ def int (lo hi : Int) : Gen Int := withSpan "raw.int" <| ofRun fun ref => do
     rng := some { stream with root := r }
   ref.set { s with rng, nodes := s.nodes.push (.integer x lo hi) }
   return x
+
+def int (lo hi : Int) : Gen Int := withSpan "raw.int" (fieldInt lo hi)
+
+-- Ordered special-purpose networks from Hegel special.rs (LICENSE.hegel).
+-- Store the base and host bit count. Component fields have no copy spans.
+private def v4Networks : Array (Nat × Nat) := #[
+  (0x00000000, 24),
+  (0x0a000000, 24),
+  (0x64400000, 22),
+  (0x7f000000, 24),
+  (0xa9fe0000, 16),
+  (0xac100000, 20),
+  (0xc0000000, 8),
+  (0xc0000000, 3),
+  (0xc0000008, 0),
+  (0xc0000009, 0),
+  (0xc000000a, 0),
+  (0xc00000aa, 0),
+  (0xc00000ab, 0),
+  (0xc0000200, 8),
+  (0xc01fc400, 8),
+  (0xc034c100, 8),
+  (0xc0586300, 8),
+  (0xc0a80000, 16),
+  (0xc0af3000, 8),
+  (0xc6120000, 17),
+  (0xc6336400, 8),
+  (0xcb007100, 8),
+  (0xf0000000, 28),
+  (0xffffffff, 0)]
+private def v6Networks : Array (Nat × Nat) := #[
+  (0x00000000000000000000000000000001, 0),
+  (0x00000000000000000000000000000000, 0),
+  (0x00000000000000000000ffff00000000, 32),
+  (0x0064ff9b000000000000000000000000, 32),
+  (0x0064ff9b000100000000000000000000, 80),
+  (0x01000000000000000000000000000000, 64),
+  (0x20010000000000000000000000000000, 105),
+  (0x20010000000000000000000000000000, 96),
+  (0x20010001000000000000000000000001, 0),
+  (0x20010001000000000000000000000002, 0),
+  (0x20010002000000000000000000000000, 80),
+  (0x20010003000000000000000000000000, 96),
+  (0x20010004011200000000000000000000, 80),
+  (0x20010010000000000000000000000000, 100),
+  (0x20010020000000000000000000000000, 100),
+  (0x20010db8000000000000000000000000, 96),
+  (0x20020000000000000000000000000000, 112),
+  (0x2620004f800000000000000000000000, 80),
+  (0xfc000000000000000000000000000000, 121),
+  (0xfe800000000000000000000000000000, 118)]
+
+
+private def component (hi : Nat) : Gen Nat := ofRun fun ref => do
+  return (← fieldInt 0 hi ref).toNat
+
+private def specialIP (networks : Array (Nat × Nat)) : Gen Nat := ofRun fun ref => do
+  let (base,bits) := networks[← component (networks.size-1) ref]!
+  return base + (← component (2^bits-1) ref)
+
+/-- IPv4 in network byte order, including special-purpose ranges. -/
+def ipv4 : Gen UInt32 := ofRun fun ref => do
+  if (← component 1 ref) == 1 then return (← specialIP v4Networks ref).toUInt32
+  let mut x : UInt32 := 0
+  for _ in [:4] do x := x * 256 + (← component 255 ref).toUInt32
+  return x
+
+/-- Both endpoints of a canonical IPv4 network are eligible. -/
+def ipv4In (base : UInt32) (bits : Nat) : Gen UInt32 := ofRun fun ref => do
+  let size := 2^(32-bits)
+  if bits > 32 || base.toNat % size != 0 then throw (.error "Invalid IPv4 subnet")
+  return (← fieldInt base.toNat (base.toNat + size - 1 : Nat) ref).toNat.toUInt32
+
+private def words128 : Gen Nat := ofRun fun ref => do
+  let hi ← component (2^64-1) ref
+  return hi * 2^64 + (← component (2^64-1) ref)
+
+/-- IPv6 as a 128-bit unsigned value. -/
+def ipv6 : Gen Nat := ofRun fun ref => do
+  if (← component 1 ref) == 0 then words128 ref else specialIP v6Networks ref
+
+def ipAddress : Gen (Sum UInt32 Nat) := ofRun fun ref => do
+  if (← component 1 ref) == 0 then return .inl (← ipv4 ref)
+  return .inr (← ipv6 ref)
+
+/-- Version zero leaves the version and variant unrestricted. -/
+def uuid (version : Nat := 0) (allowNil : Bool := false) : Gen Nat := ofRun fun ref => do
+  if version > 5 || (version != 0 && allowNil) then throw (.error "Invalid UUID options")
+  if allowNil then
+    if ← fieldBool 0.1 ref then return 0
+  let x ← words128 ref
+  if version == 0 then return max 1 x
+  let hi := x / 2^80 * 16 + version
+  let mid := x / 2^64 % 2^12
+  return hi * 2^76 + mid * 2^64 + 2^63 + x % 2^62
 
 def nat (min max : Nat) : Gen Nat := Int.toNat <$> int min max
 

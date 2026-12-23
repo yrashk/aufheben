@@ -58,3 +58,9 @@ continuation flags.
 product, retains partial subtree spans on budget overflow and records
 forced stops at the depth and retry limits. The [worker](Main.lean)
 uses the same generator as the [native tests](Tests.lean).
+
+The local address extensions in [Gen.lean](Hegel/Gen.lean) share
+integer and Boolean choice recording with the ordinary generators.
+They omit separate mutation spans for internal fields. The ordered
+network ranges follow Hegel special.rs under [MIT](LICENSE.hegel).
+The checker formats the results for comparison.

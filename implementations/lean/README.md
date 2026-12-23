@@ -226,3 +226,17 @@ python tree_replay.py reports/haskell-trees.json --worker "$w"
 python tree_replay.py /tmp/lean198fresh.json --worker "$w"
 python tree_markers.py --worker lean "$w" --out /tmp/lean198markers.json
 ```
+
+### Network addresses and UUIDs
+
+`Gen.ipv4` and `Gen.ipv4In 0xc0000200 24` produce network-order
+`UInt32` values. `Gen.ipv6` produces a 128-bit value as a `Nat`,
+and `Gen.ipAddress` tags the family with `Sum UInt32 Nat`.
+`Gen.uuid 4` sets the version and variant. `Gen.uuid 0 true` allows
+nil. The default leaves bits unrestricted except for excluding nil.
+
+Lean 4.37.1 passed the 128-example address property in `lake test`
+and 256 fresh [generation comparisons](../../properties/reports/lean-addresses.json)
+at seed 1452041 with 64 cases per family and varied budgets. The
+checker matched 679 frozen runs, 23,402 callbacks and 198 replays
+with 60 runs skipped. General address shrinking remains unverified.

@@ -249,7 +249,16 @@ private def binaryTrees : IO Unit := do
     let result ← replay (Internal.encode (xs.extract 0 n)) (sum 0 1 1 3)
     ensure (result.status == .overrun) "accepted missing ordinary stop"
 
+private def addressLaws : Property Unit := do
+  let x ← draw (Gen.ipv4In 0xc0000200 24)
+  let y ← draw Gen.ipv6
+  let v ← draw (Gen.nat 1 5)
+  let z ← draw (Gen.uuid v)
+  assertThat (x / 256 == 0xc00002 && y < 2^128) "address bounds"
+  assertThat (z / 2^76 % 16 == v && z / 2^62 % 4 == 2) "UUID version or variant"
+
 def main : IO UInt32 := do
+  check! "address fields" addressLaws {seed := some 1452041, maxExamples := 128}
   binaryTrees
   collectionChecks
   Tests.Replay.run

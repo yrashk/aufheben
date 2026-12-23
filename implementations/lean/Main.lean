@@ -146,7 +146,28 @@ private def recipe (p : Json) : Nat → Option (String × Gen Json)
         return .arr (values.map wire)
     | _ => return wrap kind (← scalar p)
 
+private def hex128 (n : Nat) : Json := .str <| String.ofList <|
+  (List.range 32).reverse.map fun i =>
+    let d := n / 16^i % 16
+    Char.ofNat (if d < 10 then 48+d else 87+d)
+
+private def dotted (n : UInt32) : Json :=
+  .str <| String.intercalate "." <| [3,2,1,0].map fun i => toString (n.toNat / 256^i % 256)
+
 private def generator (p : Json) : Option (Gen Json) := do
+  if text p "kind" == "ipv4" then
+    if getVal p "base" == .null then return dotted <$> Gen.ipv4
+    let base ← (getVal p "base").getNat?.toOption
+    let bits ← (getVal p "prefix").getNat?.toOption
+    guard (base < 2^32 && bits <= 32 && base % 2^(32-bits) == 0)
+    return dotted <$> Gen.ipv4In base.toUInt32 bits
+  if text p "kind" == "ipv6" then
+    if flag p "mixed" then return Sum.elim dotted hex128 <$> Gen.ipAddress
+    return hex128 <$> Gen.ipv6
+  if text p "kind" == "uuid" then
+    let version ← (getVal p "version").getNat?.toOption
+    guard (version <= 5 && (version == 0 || !flag p "allow_nil"))
+    return hex128 <$> Gen.uuid version (flag p "allow_nil")
   if text p "kind" == "tree" then
     let lo ← number (getVal p "lo")
     let hi ← number (getVal p "hi")
