@@ -5,6 +5,7 @@
 #include "generators/collections.h"
 #include "generators/primitives.h"
 #include "generators/combinators.h"
+#include "generators/recursive.h"
 
 namespace hegel {
 using Settings = aufheben_cpp::Settings;

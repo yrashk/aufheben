@@ -186,6 +186,22 @@ TEST(Validation, VectorsUniqueAndUniqueByTogether) {
 
 struct Found { int value; };
 int main() {
+    auto tree_sum = [](auto child) {
+        return gs::tuples(child,child).map([](auto pair) {
+            return std::get<0>(pair)+std::get<1>(pair);
+        });
+    };
+    auto leaf=gs::integers<int>({-3,3});
+    EXPECT_THROW(gs::recursive(leaf,tree_sum,{2,0}),std::invalid_argument);
+    auto tree=gs::recursive(leaf,tree_sum,{2,11});
+    try {
+        hegel::test([&](hegel::TestCase& tc) {
+            int value=tc.draw(tree);
+            assert(tc.state().consumed().size()==11);
+            throw Found{value};
+        },{},{"AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="});
+        assert(false);
+    } catch (const Found& f) { assert(f.value==3); }
     Arrays_DrawsExactlyNInRange();
     Arrays_NestsInsideOtherGenerators();
     Validation_VectorsMaxSizeLessThanMinSize();

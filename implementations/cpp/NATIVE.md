@@ -103,3 +103,11 @@ worker](check.cpp) and [the adapted worker](adapted/worker.cpp) capture
 list replay data inside the callback, leaving the public reproduction
 contract unchanged. The [worker regression](test_list_replay.sh) runs
 against both paths.
+
+### Recursive generators
+
+The [local recursive adapter](adapted/include/hegel/generators/recursive.h)
+passes adapted handles to the shared C++ tree generator. The adapted
+tuple generator draws the two child handles. Its JSON conversion must
+preserve the original tuple span. An additional map changed later
+mutations in [12 of 48 histories](../../properties/reports/cpp-tree-map-before.json).

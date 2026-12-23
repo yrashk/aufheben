@@ -31,3 +31,8 @@ fi
 grep -q mismatch "$negative/error"
 
 sh test_list_replay.sh build/adapted-worker
+
+# F167. Both paths yield 0, but only the correct last callback has a retry.
+tree='{"program":{"kind":"tree","depth":2,"leaves":1,"lo":0,"hi":0},"seed":["integer","15998078693349660343"],"budget":12}'
+printf '%s\n' "$tree" | build/adapted-worker |
+    grep -Eq '"p":0\.2\}[^]]*\],"draws":\[0\],"phase":"generate","verdict":"pass"\}\]\}$'

@@ -126,6 +126,10 @@ void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
 void validate(const json& p, bool child = false) {
     const auto& kind = p.at("kind");
     if (!child && collection_program(kind)) return;
+    if (!child && kind=="tree" && p.size()==5) {
+        validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
+        return;
+    }
     if (kind=="sequence" && p.size()==4) {
         validate(p.at("element"),true);
     } else if ((kind=="tuple" || kind=="branch") && p.size()==2 && p.at("parts").is_array()) {
@@ -172,6 +176,13 @@ template<class T> Handle compiled_integer(const json& p) {
 
 Handle compile(const json& p) {
     const auto& kind=p.at("kind");
+    if (kind=="tree") {
+        auto leaf=compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
+        return gs::recursive(leaf,[](auto child) {
+            // Project directly. A map span would change later mutation proposals.
+            return project(gs::tuples(child,child));
+        },{number(p.at("depth")),number(p.at("leaves"))});
+    }
     if (kind=="sequence") {
         auto elements=compile(p.at("element"));
         return project(gs::vectors(elements,{number(p.at("minimum")),number(p.at("maximum"))}));
@@ -237,7 +248,7 @@ json execute(const json& request) {
     const auto& p = request.at("program");
     validate(p);
     std::optional<Handle> composite;
-    if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence")
+    if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree")
         composite=compile(p);
     json draws, trace = json::array(), result = {{"status","pass"}};
     auto property = [&](hegel::TestCase& tc) {
@@ -251,7 +262,7 @@ json execute(const json& request) {
         struct Replay { json event; std::string blob; };
         try {
             hegel::test([&](hegel::TestCase& tc) {
-                bool failed = false;
+                bool failed = p.at("kind")=="tree";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
                 if (!failed && (p.at("kind") != "list" || !p.contains("fail_at"))) return;
@@ -288,7 +299,7 @@ json execute(const json& request) {
 // Reject unknown kinds even when the test directory contains valid cases.
 bool in_scope(const json& p) {
     static const std::set<std::string> excluded={"uuid","text","binary",
-        "ipv4","tree","ipv6"};
+        "ipv4","ipv6"};
     if (excluded.contains(p.at("kind").get<std::string>())) return false;
     if (p.at("kind")=="sequence") return in_scope(p.at("element"));
     if (p.at("kind")=="tuple" || p.at("kind")=="branch") {

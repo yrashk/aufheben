@@ -32,7 +32,7 @@ outside signed or unsigned 64-bit ranges, the worker draws through
 values. Both C++ paths use the same underlying reducer and encoder.
 The public API also includes compose, map, flat_map, filter, one_of,
 sampled_from and deferred. Reflection, full pretty printing, label reporting,
-recursive generators and upstream test framework integration
+and upstream test framework integration
 remain outside this subset. See [source changes and attribution](../NATIVE.md#cpp-adapted).
 
 ## Collections and failure replay
@@ -64,7 +64,7 @@ stale blob after raising the threshold. See the [saved list checks](../../../pro
 After building, run `implementations/cpp/build/adapted-worker fixtures`
 from the repository root for standalone verification. It compares full
 traces and independently replays the failures. The selection omits text,
-binary, network and UUID programs and trees, including
+binary, network and UUID programs, including
 composites containing excluded generators.
 
 The [collection campaign](../../../properties/README.md#precision-in-unique-collections)
@@ -111,3 +111,11 @@ as the other C++ frontend. It observes the actual call through the
 adapted generator when a raised sum threshold makes a previously
 failing list pass. The worker returns the passing verdict, choices and
 consumed prefix. Public `hegel::test` still reports a stale failure.
+
+## Recursive generators
+
+`gs::recursive(leaf, branch, {.max_depth=2, .max_leaves=11})` passes
+a child generator to the branch factory. Both arms must produce the
+same type. The [native test](test.cpp) sums two child values and
+replays a discarded first leaf. The [worker](worker.cpp) retains the
+whole tree and projects each tuple to JSON without a mapping span.
