@@ -803,7 +803,7 @@ the historical and negative controls.
 
 For an integer or affine output x, or a failing count x, `--check-fixed` sends
 the original blob with a singleton failure interval one step away from x.
-The bounds and mapping remain unchanged. Integer and list workers must
+The bounds and mapping remain unchanged. Integer, counted and list workers must
 return the passing callback and consumed tape. For other kinds, use
 `--replay-only --check-fixed` to require the same strict evidence.
 The combined generation and replay check for those other kinds still
@@ -3652,3 +3652,81 @@ tape starts with a count of two and a legacy signed byte zero. With no
 second record (`AAIAAAAAAAA=`) the reference raises `InvalidArgument`.
 Appending an empty clone (`AAIAAAAAAAAFAAAAAA==`) produces a valid
 failure at 0. The worker must re-encode just the zero it consumed.
+
+### Counted draws across nineteen paths
+
+The shared matrix uses eighteen counted families. A program draws a count
+and then that many integers, with a constant upper bound or a bound
+divided by the count. This differs from drawing a list with a Boolean
+continuation before each element. The checks include interrupted draws,
+rejection and the sequence of accepted and rejected shrink proposals.
+
+The [Erlang experiment](reports/erlang-counted-before.json) found three
+discrepancies in 48 continuation programs. With one test case and seed
+7624080738303461111, the first count is 11. The reference zeroes three
+copies of 13 together, then two copies of 8, before trying count zero.
+The intermediate worker skipped both groups. Hegel retained the same
+witness after 1,318 attempts. A [separate test](test_counted_replay.py)
+uses maximum 11 and seed 16. The groups are 9, 3 and 1. Removing only
+these attempts preserves the final result and fails trace comparison.
+
+The [joint comparison](reports/counted-joint-matrix.json) combines those
+Erlang cases with an [SBCL campaign](reports/sbcl-counted.json) and
+[one-case budgets](reports/counted-one-single.json). The 585 entries
+include 583 distinct combinations of program, seed and budget. The
+[initial replay controls](reports/counted-pass-errors.json) showed nine
+workers that returned errors on all 76 changed predicates. The [strict
+comparison](reports/counted-joint-replay.json) requires the complete
+passing event and consumed tape. The reference public runner reports
+that the failure disappeared. The portable comparison also verifies
+the callback against the original with only the verdict changed.
+
+The [replay checker](counted_replay.py) tests a raised lower threshold
+and, for positive counts, a lowered upper threshold. With a positive
+count it also places the final element exactly at its legal maximum,
+then one beyond it. Only the latter tape should be rejected. A missing
+predicate remains an error, including on scalar and affine requests.
+
+Build the [worker arrays](#checking-the-saved-list-regressions) in
+`properties/` and select the paths measured at d302341.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go200 ./cmd/worker)
+cmds[9]=/tmp/go200
+counted=()
+commands=()
+names=()
+new=()
+for i in "${!ids[@]}"; do
+  name=${ids[i]}
+  cmd=${cmds[2*i+1]}
+  case $name in
+    clojure*|sbcl|elixir*|erlang) new+=(--worker "$name" "$cmd") ;;
+    lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
+    *) continue ;;
+  esac
+  names+=("$name")
+  commands+=(--worker "$cmd")
+  counted+=(--worker "$name" "$cmd")
+done
+python matrix.py --out /tmp/six.json "${new[@]}"
+python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single}.json \
+  --out /tmp/generation.json "${counted[@]}"
+python recheck.py reports/counted-one-single.json --replay-only --check-fixed \
+  "${commands[@]}" --ids "${names[@]}" --record /tmp/replay.json
+python counted_replay.py reports/counted-replay.json "${commands[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${commands[@]}"
+python -m unittest test_counted_replay
+```
+
+To regenerate the new campaigns on the corrected workers, use the
+[SBCL commands](../implementations/sbcl/README.md#counted-integer-draws)
+and the following five families. The original Erlang reduction is stored
+in the report because the corrected worker no longer produces it.
+
+```bash
+python differential.py --seed 1452003 --cases 48 --vary-budget \
+  --family counted-draws --family sized-draws --family counted-filter \
+  --family counted-zero --family counted-continuation \
+  --out /tmp/erlang.json --worker ../implementations/erlang/worker.sh
+```

@@ -1,0 +1,347 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d302341db5b39a0818a9a26b5576596f9cc5af0f",
+  "sources": {
+    "counted-one-single.json": {
+      "count": 128,
+      "sha256": "f0165023eadbfe3c6d4e160c95865c6466b3a6500cb36a7eb1405e62dc0419da",
+      "start": 457
+    },
+    "erlang-counted-before.json": {
+      "count": 241,
+      "sha256": "ee16e33b2e8714f2344d6a5b42e290321f269cd926c765987da0ce1dc11968f1",
+      "start": 0
+    },
+    "sbcl-counted.json": {
+      "count": 216,
+      "sha256": "9b9d05feefca1c226d72a396319ca9900becc3f333735345b6e276c55e5b9b3c",
+      "start": 241
+    }
+  },
+  "workers": {
+    "clojure": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "clojure-adapted": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "elixir": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "elixir-adapted": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "erlang": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "go": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "julia": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "lean": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "nassersala": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "nim": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "odin": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "python": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "python-frontend": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "racket": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "ruby": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "sbcl": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "semantical": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "zig": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    }
+  }
+}

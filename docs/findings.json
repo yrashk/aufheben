@@ -1276,6 +1276,28 @@
       "title": "Two older cores draw the opposite endpoint at seed 3",
       "case": "Draw once from the two integers 2¹²⁷−1 and 2¹²⁷. Python selects the smaller one. The pinned Lean and Elixir bindings select the larger one.",
       "body": "The [same request](baselines/samples/signed-pair-input.json) uses seed 3 and a one-case budget. Both endpoints are legal, so a range check alone would pass.\n\n| Unmodified binding | Rust core | First draw |\n| --- | --- | --- |\n| [Python](baselines/samples/signed-pair-python.json) | 0.53.8 | 2¹²⁷−1 |\n| [Lean](baselines/samples/signed-pair-lean.json) | 0.43.1 | 2¹²⁷ |\n| [Elixir](baselines/samples/signed-pair-elixir.json) | 0.44.1 | 2¹²⁷ |\n\nEach of these older combinations matched one of the six ranked examples. The other six bindings able to run the family matched all six. Eleven adapters skipped it. The [baseline commands](baselines/README.md#two-integers-across-the-signed-limit) preserve each binding’s own core. This is a reproducible difference across versions. Isolating a frontend defect would require holding the core constant."
+    },
+    {
+      "id": "F175",
+      "category": "Shrinking",
+      "title": "Erlang skipped two accepted reductions before reaching zero",
+      "case": "The count is 11 and the elements include three copies of 13 and two copies of 8. Both engines eventually shrink the count to zero. How do they get there?",
+      "body": "The [initial Erlang run](properties/reports/erlang-counted-before.json) diverged in three of 48 continuation programs. Use seed 7624080738303461111, budget 1 and integers from 0 through 15. Fail for counts up to 11. In this case, the reference first tries individual substitutions and then zeroes repeated values in groups.\n\n| Callback | Reference draws, with the count first |\n| --- | --- |\n| Initial failure | `[11, 13, 0, 2, 12, 8, 8, 13, 9, 6, 0, 13]` |\n| 12 | `[11, 0, 0, 2, 12, 8, 8, 0, 9, 6, 0, 0]` |\n| 13 | `[11, 0, 0, 2, 12, 0, 0, 0, 9, 6, 0, 0]` |\n| 14 | `[0]` |\n\nThe intermediate Erlang worker jumped to `[0]` at callback 12. Comparing final tapes alone would miss the difference. Hegel tried 1,318 reductions and retained the original witness. [The corrected reducer](implementations/erlang/src/hegel_counted.erl) processes repeated values in first-occurrence order. [F176](#F176) includes the rerun."
+    },
+    {
+      "id": "F176",
+      "category": "Replay",
+      "title": "A passing count still requires its elements",
+      "case": "Replay the count 1 followed by 0. Change the failure interval so only count 0 fails. A complete replay draws both integers and passes.",
+      "body": "The original failure tape is `AAIAAAAACgEAAAABAAoBAAAAAA==`. Its count determines the number of draws. The predicate applies to the count after the element has been read.\n\n| Edit | Expected worker response |\n| --- | --- |\n| Change the failing count to zero | Return both draws, verdict pass and the consumed tape |\n| Remove the failure predicate | Reject the reproduction request |\n| Omit the element or exceed its bound | Reject the tape |\n\n[Nine of the thirteen earlier paths](properties/reports/counted-pass-errors.json) returned an error for all 76 changed predicates. That response did not establish whether the property ran. Separately, the [removed predicate probes](properties/reports/removed-predicate-before.json) caught an unconditional failure in Odin, Lean and both Swift workers. The public reference runner signals that the failure disappeared. The comparison protocol also checks the completed callback for a changed predicate.\n\nThe [new checks](properties/README.md#counted-draws-across-nineteen-paths) cover the paths that match the ranked counted-draw property. The generation table counts the saved reduction separately, even though it repeats the original Erlang witness.",
+      "matrix": "counted-joint-matrix.json",
+      "strict_replay": "counted-joint-replay.json",
+      "replay_family": "counted-draws",
+      "campaigns": {
+        "erlang-counted-before.json": "Erlang generation and continuation cases with the retained witness",
+        "sbcl-counted.json": "All eighteen counted families with fresh seeds and budgets",
+        "counted-one-single.json": "One-case budgets with a minimum count of one"
+      }
     }
   ]
 }

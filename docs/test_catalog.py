@@ -189,6 +189,27 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(family['run_difference'],
                                  dict(field='.trace[0].draws[0]', index=0, actual=2**127, oracle=2**127-1))
 
+    def test_counted_replay_evidence(self):
+        from build import supplemental_data, strict_replay_summary
+        directory = DOCS.parent / 'properties/reports'
+        matrix_name = 'counted-joint-matrix.json'
+        replay_name = 'counted-joint-replay.json'
+        report = json.loads((directory / matrix_name).read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 585)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 583)
+        self.assertEqual(len(workers), 19)
+        self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
+        old = json.loads((directory / 'counted-pass-errors.json').read_text())
+        self.assertEqual(old['sha256'], report['sources'][old['source']]['sha256'])
+        self.assertTrue(old['errors'].keys() <= workers.keys())
+        self.assertEqual(len(old['errors']), 9)
+        self.assertTrue(all(row['count'] == 76 and row['example'] for row in old['errors'].values()))
+        summary = strict_replay_summary(directory, matrix_name, replay_name, 'counted-draws')
+        self.assertIn('matched 76 failures and 76 changed predicates', summary)
+        with self.assertRaisesRegex(ValueError, 'Missing strict replay worker'):
+            strict_replay_summary(directory, matrix_name, replay_name)
+
     def test_signed_integer_evidence(self):
         from build import supplemental_data, strict_replay_summary
         from pathlib import Path
@@ -370,6 +391,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('50 saved examples', pages['findings.html'])
         self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
         self.assertIn('226 saved examples', pages['findings.html'])
+        self.assertIn('id="result-sbcl--F176"', pages['findings.html'])
         self.assertIn('id="result-odin--F172"', pages['findings.html'])
         self.assertIn('matched 77 failures and 77 changed predicates', pages['findings.html'])
         self.assertIn('id="result-lean--F170"', pages['findings.html'])

@@ -19,6 +19,24 @@ class CountedReplay(unittest.TestCase):
             self.assertEqual(actual["result"], expected["result"])
             self.assertEqual(bool(compare(expected, actual)), hi > 16)
 
+    def test_equal_elements_reduce_before_count_zero(self):
+        from differential import compare, oracle
+        p = dict(kind="counted", lo=0, hi=11, sized=False, fail_at=0)
+        run = oracle.record(p, 16, 1)
+        validate_history(p, run)
+        accepted = [event["draws"] for event in run["trace"] if event.get("accepted")]
+        self.assertEqual(accepted, [
+            [11, 0, 3, 3, 1, 1, 3, 4, 6, 0, 8, 7],
+            [11, 0, 0, 0, 1, 1, 0, 4, 6, 0, 8, 7],
+            [11, 0, 0, 0, 0, 0, 0, 4, 6, 0, 8, 7],
+            [0],
+        ])
+        # Omitting only the group reductions preserves the final tape.
+        shortened = [event for event in run["trace"]
+                     if not event.get("accepted") or event["draws"] == [0]]
+        mismatch = compare(run, dict(run, trace=shortened))
+        self.assertEqual((mismatch["call"], mismatch["category"]), (17, "shrink:.choice_nodes"))
+
     def test_count_search_order(self):
         import reference as ref
         # After the minimum has all-zero elements, keep complete, shorter

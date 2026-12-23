@@ -702,14 +702,18 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
-def strict_replay_summary(directory, matrix_name, filename):
+def strict_replay_summary(directory, matrix_name, filename, family=None):
     require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid replay report name')
     generation = json.loads((directory / matrix_name).read_text())
     replay = json.loads((directory / filename).read_text())
     revision = replay['revision']
     require(re.fullmatch('[0-9a-f]{40}', revision) and
             all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Bad replay metadata')
-    workers = json.loads((directory / 'matrix.json').read_text())['workers']
+    ranked = json.loads((directory / 'matrix.json').read_text())
+    workers = ranked['workers']
+    if family:
+        require(family in {row['family'] for row in ranked['inputs']}, 'Unknown replay family')
+        workers = {k: rows for k, rows in workers.items() if rows[family]['matched'] == ranked['count']}
     require(workers.keys() == generation['workers'].keys() == replay['workers'].keys(),
             'Missing strict replay worker')
     sources = replay['sources']
@@ -857,7 +861,8 @@ def findings():
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
         if e.get('strict_replay'):
-            extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay']) + extra
+            extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
+                                          e.get('replay_family')) + extra
         if e.get('tree_replay'):
             extra = tree_marker_table(ROOT / 'properties/reports') + extra
         if e.get('signed_tree_replay'):

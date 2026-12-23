@@ -3142,3 +3142,30 @@ added 58 raw and compressed variants per path. Zig and SBCL initially
 missed eight each. All 1,740 checks matched after correction.
 The [19 unmodified bindings](baselines/README.md#two-integers-across-the-signed-limit)
 were measured separately. Their adapters and core versions differ.
+
+### Counted sequences on six more native paths
+
+At 5258daa the Clojure and Elixir pairs, Erlang and SBCL each matched
+714 of 1,008 ranked programs, up from 606. Each reached 119 of 168
+families. The 648 additional matches bring the total to 23,412 of
+30,240, with 6,828 unsupported or errored inputs and zero completed
+trace differences. The six workers were tested with Clojure 1.12.6
+on OpenJDK 21.0.13, Elixir 1.19.7, OTP 28.5.0.9 and SBCL 2.5.2.
+The remaining eleven paths without full counted coverage are the two
+C++ paths, C#, F#, Haskell, Java, both OCaml paths, both Rust paths
+and TypeScript.
+
+At d302341, the [joint campaign](properties/README.md#counted-draws-across-nineteen-paths)
+matched all 11,115 generation comparisons across the 19 paths. On each
+path the 128 unshrunk tapes supplied 1,799 checks and the 64 shrunk tapes
+supplied 975, including repeated historical controls. All 52,706 replay
+checks passed. All 1,216 complete shrink histories matched. The separate
+one-case campaign supplied 76 failures per path. All original replays
+and changed predicates matched.
+
+The positive-minimum reducers target a single counted draw with an
+upper bound through ten. Zero minima were tested through 65. Shrinking
+a property that depends on arbitrary element values or multiple counted
+draws remains open. The ranked sample still has 101 families matched by
+every path. See F175 and F176 for the grouped reductions, changed
+predicates and the distinction between passing and missing predicates.
