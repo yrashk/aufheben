@@ -149,32 +149,70 @@ if (finder && chapters.length) {
   finder.hidden = false;
   const input = finder.querySelector('input');
   const status = finder.querySelector('[role=status]');
+  // Read each section once. Include fenced examples and inline API names,
+  // but leave the copy controls and the results tables out of the index.
+  const records = new Map();
+  function index(link, nodes) {
+    const body = nodes.map(node => (node.querySelector('pre') || node).textContent)
+      .join(' ').replace(/\s+/g, ' ').trim();
+    records.set(link, { title: link.textContent.toLowerCase(), body, lower: body.toLowerCase() });
+  }
+  for (const link of finder.parentElement.querySelectorAll('a[href^="#"]')) {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target?.id === 'start') {
+      index(link, [...target.querySelectorAll('.lesson-copy, pre')]);
+    } else if (target && link.closest('.chapters')) {
+      const nodes = [];
+      for (let node = target.nextElementSibling; node && !/^H[1-6]$/.test(node.tagName);
+           node = node.nextElementSibling) nodes.push(node);
+      index(link, nodes);
+    } else if (target && ['frontend', 'guide', 'native'].includes(target.id)) {
+      const nodes = [];
+      for (const node of target.children) {
+        if (/^H[3-6]$/.test(node.tagName)) break;
+        if (!node.matches('.docbar')) nodes.push(node);
+      }
+      index(link, nodes);
+    }
+  }
   let expanded;
   function findChapter() {
     const term = input.value.trim().toLowerCase();
     if (term && !expanded) expanded = chapters.map(section => section.open);
     let count = 0;
+    for (const [link, { title, body, lower }] of records) {
+      link.querySelector('.match')?.remove();
+      const offset = lower.indexOf(term);
+      const heading = title.includes(term);
+      const found = heading || offset >= 0;
+      if (link.closest('.chapters')) link.hidden = !found;
+      link.classList.toggle('found', Boolean(term && found));
+      if (!found) continue;
+      count++;
+      if (heading) continue;
+      const snippet = document.createElement('small');
+      snippet.className = 'match';
+      const start = Math.max(0, offset - 24);
+      const end = offset + term.length;
+      const mark = document.createElement('mark');
+      mark.textContent = body.slice(offset, end);
+      snippet.append((start ? '…' : '') + body.slice(start, offset), mark,
+        body.slice(end, end + 36) + (body.length > end + 36 ? '…' : ''));
+      link.append(snippet);
+    }
     chapters.forEach((section, i) => {
-      let found = false;
-      for (const link of section.querySelectorAll('a')) {
-        link.hidden = !link.textContent.toLowerCase().includes(term);
-        if (!link.hidden) {
-          count++;
-          found = true;
-        }
-      }
-      section.hidden = !found;
-      if (term) section.open = found;
+      section.hidden = !section.querySelector('a:not([hidden])');
+      if (term) section.open = !section.hidden;
       else if (expanded) section.open = expanded[i];
     });
     if (!term) expanded = undefined;
-    status.textContent = term ? (count ? count + (count === 1 ? ' section' : ' sections') : 'No matching headings') : '';
+    status.textContent = term ? (count ? count + (count === 1 ? ' section' : ' sections') : 'No matching sections') : '';
   }
   input.addEventListener('input', findChapter);
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      document.querySelector('.chapters a:not([hidden])')?.click();
+      finder.parentElement.querySelector('a.found')?.click();
     }
   });
 }

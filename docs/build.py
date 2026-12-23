@@ -336,7 +336,7 @@ def profile(p, data, report, items):
     {receipt()}
     <div class="reading"><aside aria-label="Guide contents">
     <div class="chapter-search" hidden><label for="chapter-filter">Find a section</label>
-    <input type="search" id="chapter-filter" placeholder="Search headings">
+    <input type="search" id="chapter-filter" placeholder="Search text and code">
     <span role="status"></span></div>{''.join(menu)}{related}</aside>
     <div class="prose">{"".join(content[:-1])}<section id="sample"><div class="kicker">Property results</div>
     <div class="workers">{''.join(samples)}</div>

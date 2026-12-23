@@ -281,3 +281,6 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .slip table:not([hidden]){display:block;overflow:auto}
 .slip td,.slip th{font:15px var(--mono);padding:6px}
 @media(max-width:800px){.receipt-body{grid-template-columns:minmax(0,1fr);gap:22px}}
+.reading aside a.found{border-left:2px solid var(--red);padding-left:10px}
+.reading aside .match{display:block;color:var(--dim);font:13px/1.5 var(--mono);margin:4px 0;overflow-wrap:anywhere}
+.reading aside mark{background:#f6d9a2;color:var(--ink)}

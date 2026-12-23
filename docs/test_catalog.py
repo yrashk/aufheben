@@ -1677,6 +1677,7 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(build.esc(p['upstream_bridge']), pages['baselines.html'])
             self.assertIn('/' + p['entry'] + '"', body)
             self.assertIn('id="native"', body)
+            self.assertIn('placeholder="Search text and code"', body)
             self.assertLess(body.index('id="start"'), body.index('id="sample"'))
             self.assertLess(body.index('id="sample"'), body.index('id="native"'))
             lesson = body.split('id="start"', 1)[1].split('</section>', 1)[0]
