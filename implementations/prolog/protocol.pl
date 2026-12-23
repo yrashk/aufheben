@@ -27,6 +27,10 @@ decode(V,X) :- is_dict(V), !, dict_pairs(V,_,Pairs), maplist(dec,Pairs,Out), dic
 decode(V,V).
 dec(K-V,K-X) :- decode(V,X).
 
+generator("ipv4",P,G) :-
+    ( get_dict(base,P,Base) -> G=ipv4(Base,P.prefix) ; G=ipv4 ).
+generator("ipv6",P,ipv6(Mixed)) :- Mixed=P.mixed.
+generator("uuid",P,uuid(Version,Nil)) :- Version=P.version, Nil=P.allow_nil.
 generator("integer",P,integer(L,H)) :- L=P.lo, H=P.hi.
 generator("boolean",_,boolean(0.5)).
 generator("weighted",P,boolean(Q)) :- Q=P.p.

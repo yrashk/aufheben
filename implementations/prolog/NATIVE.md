@@ -28,3 +28,17 @@ values back to nested lists. The copy scheduler follows the local
 so a successful copy advances the parent stream before the next proposal.
 Integer and Boolean constraints, including forced endpoints, are applied
 at each destination. The public runner and the protocol share this path.
+
+## IP address and UUID choices
+
+The [address grammar](addresses.pl) threads the same child stream
+through each field and emits raw integer and Boolean choices. Network
+tables follow Hegel’s special.rs ordering. A fixed IPv4 prefix draws
+one address directly. For a special range the generator records the
+network index and a host offset, which can span 121 bits for fc00::/7.
+
+UUID generation draws two unsigned 64-bit words. The version and
+variant masks affect the displayed UUID only. With nil enabled, a true
+Boolean gate skips both words. At seed 42 the ninth callback of a
+nine-case run takes this branch. [Tests](tests.pl) also pin all four
+combinations of mixed family and special range at that seed.

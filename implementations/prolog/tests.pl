@@ -12,7 +12,28 @@ boolean_value(B) :- memberchk(B,[false,true]).
 endpoints([false,[true,_],_]).
 always_pass(_,pass).
 
+version_four(X) :-
+    sub_string(X,12,1,19,"4"),
+    sub_string(X,16,1,15,Variant), sub_string("89ab",_,1,_,Variant).
+
+address_tests :-
+    check(uuid(4,false),42,32,version_four,passed(32)),
+    run(uuid(0,true),42,9,always_pass,[First|Rest],passed(9)),
+    First=trial("00000000000000000000000000000001",pass,
+                [boolean(0.1,false),integer(0,_,0),integer(0,_,0)]),
+    last(Rest,trial("00000000000000000000000000000000",pass,[boolean(0.1,true)])),
+    check(ipv4(0xffffffff,32),42,12,=("255.255.255.255"),passed(12)),
+    \+ check(ipv4(1,31),42,1,_,_),
+    run(ipv6(true),42,5,always_pass,[_,A,B,C,D],passed(5)),
+    A=trial("118.211.136.32",pass,[integer(0,1,0),integer(0,1,0),_,_,_,_]),
+    B=trial("00000000000002c3000000000000000f",pass,[integer(0,1,1),integer(0,1,0),_,_]),
+    C=trial("192.52.193.56",pass,[_,integer(0,1,1),integer(0,23,15),integer(0,255,56)]),
+    Max is (1<<121)-1,
+    D=trial("fc00000000000000000000000000002a",pass,
+        [_,integer(0,1,1),integer(0,19,18),integer(0,Max,42)]).
+
 tests :-
+    address_tests,
     Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
     check(Nested,42,24,endpoints,passed(24)),
     run(Nested,42,14,always_pass,Trace,passed(14)),
