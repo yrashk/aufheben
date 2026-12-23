@@ -1,0 +1,51 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "5be010400ad8e690b50590d26ef1ed6e46ab4ec7",
+  "sources": {
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 0
+    },
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 322
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 129
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 321
+    }
+  },
+  "workers": {
+    "rattle": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      }
+    }
+  }
+}

@@ -104,6 +104,13 @@ impl Domain {
             f64::from_bits(n)
         }
     }
+    fn open_lower(&self, x: f64) -> Option<f64> {
+        if x == f64::INFINITY {
+            return None;
+        }
+        let sign = self.bits(-0.);
+        Some(self.real(aufheben::open_lower_bits(self.bits(x), sign)))
+    }
     fn next(&self, x: f64) -> f64 {
         if self.mantissa == 52 && x.to_bits() == NEG_ZERO {
             return 0.;
@@ -336,7 +343,20 @@ impl Draw {
         };
         let lo = bound("lo", f64::NEG_INFINITY)?;
         let hi = bound("hi", f64::INFINITY)?;
-        let d = Domain::new(width, lo, hi)?;
+        let mut d = Domain::new(width, lo, hi)?;
+        let open = |k: &str| match p.get(k) {
+            None => Some(false),
+            Some(Json::Bool(b)) => Some(*b),
+            _ => None,
+        };
+        let lower = open("lo_open")?;
+        let upper = open("hi_open")?;
+        if lower || upper {
+            let a = if lower { d.open_lower(lo)? } else { lo };
+            let b = if upper { -d.open_lower(-hi)? } else { hi };
+            d = Domain::new(width, a, b)?;
+        }
+        let (lo, hi) = (d.lo, d.hi);
         let x = match self.prefix.get(self.tape.values.len()) {
             Some(Value::Float(bits)) if d.valid(f64::from_bits(*bits)) => f64::from_bits(*bits),
             Some(_) if self.case.is_some() => d.simplest(),
@@ -372,4 +392,21 @@ fn replay_preserves_payload_and_distinguishes_signed_zero() {
     }
     assert!(replay(&positive, vec![Value::Float(0)]).is_some());
     assert!(replay(&positive, vec![Value::Float(1)]).is_none());
+}
+
+#[test]
+fn exclusive_float_replay() {
+    use super::{json, replay};
+    for width in [32, 64] {
+        let p = json::parse(&format!(
+            r#"{{"kind":"float","width":{width},"lo":-0.0,"lo_open":true,"hi":1,"hi_open":true}}"#
+        )).unwrap();
+        for x in [-0.0f64, 0.0, 1.0] {
+            assert!(replay(&p, vec![Value::Float(x.to_bits())]).is_none());
+        }
+        let d = Domain::new(width, 0., 1.).unwrap();
+        for x in [d.tiny, -d.open_lower(-1.).unwrap()] {
+            assert!(replay(&p, vec![Value::Float(x.to_bits())]).is_some());
+        }
+    }
 }
