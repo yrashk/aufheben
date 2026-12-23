@@ -170,6 +170,13 @@ the reducer must try `[0, 1]` before two interrupted attempts. Scheduling
 the probes separately keeps them in order even when sorting moves earlier
 on the next sweep. Both orders produce the same final pair `[0, 7]`.
 
+The worker checks list sums against both inclusive bounds when
+`fail_through` is supplied. The test for seed 9, budget 16 and two
+integers in 0…9 checks the window 7…9. The pair `[8, 3]` passes above
+the window, `[7, 2]` fails on the upper bound, and the minimum `[0, 7]`
+fails on the lower bound. Replaying its blob after changing the window
+to 5…6 or 8…9 must pass without changing the consumed tape.
+
 ## Repeated choices during list shrinking
 
 Variable lists with more than two required elements now enter the

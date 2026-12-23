@@ -144,6 +144,9 @@ let run (request:JsonNode) (budget:int) replay =
     let kind = p["kind"].GetValue<string>()
     let flag (key:string) = not (isNull p[key]) && p[key].GetValue<bool>()
     let num (key:string) = number p[key]
+    let checkFailure value =
+        if not (isNull p["fail_at"]) && value>=num "fail_at" &&
+           (isNull p["fail_through"] || value<=num "fail_through") then raise Counterexample
     let mixedReplay = List.contains kind ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float"] && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
     if standalone && (kind="list" || kind="counted" || kind="streams") && isNull p["fail_at"] then
@@ -167,8 +170,7 @@ let run (request:JsonNode) (budget:int) replay =
                         let lo,hi = if a.Count=4 then number a[2],number a[3] else num "lo",num "hi"
                         total <- total + source.Draw(IntegerGenerator<bigint>(id,id,lo,hi))
                     | _ -> invalidArg "steps" "Unknown operation"
-                if not (isNull p["fail_at"]) && total>=num "fail_at" &&
-                   (isNull p["fail_through"] || total<=num "fail_through") then raise Counterexample
+                checkFailure total
         | "weighted" | "boolean" ->
             let g = if kind="boolean" then Gen.bool else Gen.weightedBool (p["p"].GetValue<float>())
             fun tc -> tc.Draw g |> ignore
@@ -196,8 +198,7 @@ let run (request:JsonNode) (budget:int) replay =
                 let x = tc.Draw g
                 if flag "even_only" then tc.Assume x.IsEven
                 if not (isNull p["multiple_of"]) then tc.Assume (x % num "multiple_of" = 0I)
-                if not (isNull p["fail_at"]) && x>=num "fail_at" &&
-                   (isNull p["fail_through"] || x<=num "fail_through") then raise Counterexample
+                checkFailure x
         | "counted" ->
             if num "lo"<>0I then invalidArg "lo" "Expected count minimum zero"
             let g = Gen.counted (int (num "hi")) (flag "sized")
@@ -205,14 +206,11 @@ let run (request:JsonNode) (budget:int) replay =
                 let n = bigint (tc.Draw(g).Length)
                 if flag "even_only" then tc.Assume n.IsEven
                 if not (isNull p["multiple_of"]) then tc.Assume (n % num "multiple_of" = 0I)
-                if not (isNull p["fail_at"]) && n>=num "fail_at" &&
-                   (isNull p["fail_through"] || n<=num "fail_through") then raise Counterexample
+                checkFailure n
         | "list" when not (isNull p["fail_at"]) ->
             let g = IntegerGenerator<bigint>(id,id,num "lo",num "hi")
             let values = (Gen.list g).MinSize(int (num "minimum")).MaxSize(int (num "maximum"))
-            fun tc ->
-                let xs = tc.Draw values
-                if List.sum xs >= num "fail_at" then raise Counterexample
+            fun tc -> tc.Draw values |> List.sum |> checkFailure
         | _ ->
             let g = compile p
             fun tc ->
@@ -562,6 +560,22 @@ let tests () =
     for i in 34..35 do
         require (pairOrder[i].Verdict="interrupted")
         require (Array.map (fun (n:Node) -> n.Value) pairOrder[i].Case.Nodes = [|Number 7I|])
+    // Exercise the worker's bounded sum through generation, shrinking and replay.
+    let window = JsonNode.Parse """{"seed":9,"program":{"kind":"list","lo":0,"hi":9,
+        "minimum":2,"maximum":2,"fail_at":7,"fail_through":9}}"""
+    let bounded = run window 16 None
+    let attempts = bounded["trace"].AsArray()
+    require (attempts.Count=31)
+    require (same attempts[1].["draws"] (JsonNode.Parse "[[8,3]]") && string attempts[1].["verdict"]="pass")
+    require (same attempts[7].["draws"] (JsonNode.Parse "[[7,2]]") && string attempts[7].["verdict"]="fail")
+    require (same bounded["result"].["draws"] (JsonNode.Parse "[[0,7]]"))
+    let blob = bounded["result"].["blob"].GetValue<string>()
+    window["op"] <- JsonValue.Create "replay"
+    for low,high,verdict in [(7,7,"fail"); (6,7,"fail"); (5,6,"pass"); (8,9,"pass")] do
+        window["program"].["fail_at"] <- JsonValue.Create low
+        window["program"].["fail_through"] <- JsonValue.Create high
+        let replayed = run window 16 (Some blob)
+        require (string replayed["event"].["verdict"]=verdict && string replayed["blob"]=blob)
     let pairSum (tc:TestCase) =
         if List.sum (tc.Draw(pair,"pair")) >= 12 then raise Counterexample
     for seed in 1UL..16UL do
