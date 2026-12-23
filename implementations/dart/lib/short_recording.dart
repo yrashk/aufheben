@@ -54,6 +54,10 @@ const _distanceBases = [
   385,
   513,
   769,
+  1025,
+  1537,
+  2049,
+  3073,
 ];
 const _headerOrder = [
   16,

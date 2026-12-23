@@ -48,6 +48,12 @@ void main() {
   if (integerBlob(wide) != tape || replayInteger(tape, wide, wide).$1 != wide) {
     throw StateError('Incorrect 1,000-byte match distance');
   }
+  final far = marker | (marker << 32400) | (BigInt.one << 32680);
+  const distant =
+      'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW';
+  if (integerBlob(far) != distant || replayInteger(distant, far, far).$1 != far) {
+    throw StateError('Incorrect 4,050-byte match distance');
+  }
   final quantities = [BigInt.from(-129), BigInt.one << 160];
   final recording = integerRecording(quantities);
   final (prefix, _) = replayInteger(recording, low, high);

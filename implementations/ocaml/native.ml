@@ -287,6 +287,20 @@ let () =
     "-163125943942895219097636324559741255680"])
 
 let () =
+  let marker = Z.of_string "91020243411355680035258945" in
+  let x = Z.(marker + shift_left marker 32400 + shift_left one 32680) in
+  let blob = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW" in
+  let exception Found of string in
+  let property tc =
+    assert (Z.equal (draw tc (wide_integers ~lo:x ~hi:x)) x);
+    raise (Found (failure_blob tc))
+  in
+  List.iter (fun failure_blobs ->
+    match run_hegel_test ~failure_blobs property with
+    | exception Found encoded -> assert (encoded=blob)
+    | () -> failwith "missing wide failure") [[];[blob]]
+
+let () =
   let x = Z.add (Z.shift_left Z.one 511) (Z.of_int 2) in
   let blob = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==" in
   let exception Found of string in

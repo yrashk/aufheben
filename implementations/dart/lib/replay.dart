@@ -44,7 +44,7 @@ String _recordIntegers(List<BigInt> values, bool variable) {
   }
   if (variable) out.add(const [1, 0]);
   final raw = out.takeBytes();
-  if (raw.length - 1 <= 1024) {
+  if (raw.length - 1 <= 4096) {
     final packed = _packShort(Uint8List.sublistView(raw, 1));
     if (packed.length < raw.length) return base64Encode(packed);
   }

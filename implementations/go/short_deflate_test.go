@@ -45,6 +45,16 @@ func TestSingleBlockLimit(t *testing.T) {
 	}
 }
 
+func TestLongDistanceBlock(t *testing.T) {
+	prefix, _ := new(big.Int).SetString("91020243411355680035258945", 10)
+	x := new(big.Int).Lsh(prefix, 32400)
+	x.Add(x, prefix).SetBit(x, 32680, 1)
+	got, err := blob([]any{x})
+	if err != nil || got != "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW" {
+		t.Fatal(got, err)
+	}
+}
+
 func TestWideOffsetShrink(t *testing.T) {
 	edge := new(big.Int).Lsh(big.NewInt(1), 511)
 	for _, negative := range []bool{false, true} {

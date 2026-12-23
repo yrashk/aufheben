@@ -40,6 +40,14 @@ test("300-byte body emits length 258 without extra bits", () => {
   );
 });
 
+test("a repeated prefix 4,050 bytes away uses the final distance slot", () => {
+  const prefix = 91020243411355680035258945n;
+  const x = prefix + (prefix << 32400n) + (1n << 32680n);
+  expect(encode([x])).toBe(
+    "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW",
+  );
+});
+
 test("1,024-byte body uses the reference dynamic block", () => {
   expect(encode([1n << 8104n])).toBe(
     "AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg==",

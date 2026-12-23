@@ -92,7 +92,7 @@ def campaign(seed=None):
     return cases, digest
 
 
-def battery():
+def battery(extended=False):
     cases, digests = [], {}
     for label, (rows, digest) in [
         ('size', campaign()), ('reduced', reduced_counts()),
@@ -100,6 +100,11 @@ def battery():
     ]:
         digests[label] = digest
         cases.extend((f'{label}/{name}', checks) for name, checks in rows)
+    if extended:
+        import marker_distances
+        for seed in (8423161, 8423169):
+            rows, digests[str(seed)] = marker_distances.campaign(seed)
+            cases.extend((f'{seed}/{name}', checks) for name, checks in rows)
     return cases, digests
 
 
@@ -109,6 +114,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--distances', type=int, metavar='SEED')
+    mode.add_argument('--extended', action='store_true')
     mode.add_argument('--battery', action='store_true')
     mode.add_argument('--reduced-counts', action='store_true')
     mode.add_argument('--equal-size-seed', type=int, help='vary entry counts at fixed byte sizes')
@@ -118,8 +124,8 @@ if __name__ == '__main__':
     if args.distances is not None:
         import marker_distances
         cases, digest = marker_distances.campaign(args.distances)
-    elif args.battery:
-        cases, digest = battery()
+    elif args.battery or args.extended:
+        cases, digest = battery(args.extended)
     elif args.reduced_counts:
         cases, digest = reduced_counts()
     else:
