@@ -396,7 +396,7 @@ Changing only one number can change the format of the entire recording.
 
 The [standalone tests](test.dart) check the exact bytes for these pairs,
 negative numbers and values that need an extra sign byte. The writer
-tries compression for bodies through 4,096 bytes. Larger bodies remain
+tries compression for bodies through 8,192 bytes. Larger bodies remain
 readable but can differ from the reference byte for byte.
 
 ## Read just the first two prices

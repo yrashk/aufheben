@@ -128,7 +128,7 @@ begin
   First := ReplayInteger(Blob, IntToStr(Lower), IntToStr(Upper));
   Count := StrToInt64(First.Value);
   { Reserve one of the fixed reader's slots for the count itself. }
-  Require(Count <= 1023);
+  Require(Count <= 1024);
   ElementLimit := Upper;
   if Sized then begin
     Lower := 0;
@@ -248,7 +248,7 @@ var
   end;
 
 begin
-  Require((Minimum >= 0) and (Minimum <= Maximum) and (Maximum <= 1024));
+  Require((Minimum >= 0) and (Minimum <= Maximum) and (Maximum <= 1025));
   Require(CompareInteger(Lower, Upper) <= 0);
   Data := Unpack(Blob);
   SetLength(Result.Values, Maximum);

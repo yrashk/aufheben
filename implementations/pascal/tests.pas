@@ -37,6 +37,7 @@ end;
 
 procedure CheckCounted;
 const
+  Distant = 'AXic7dm5DcAwEANBniE/UP8FW8AVIQWTcAKWsDWSzGtNRmYt7uZp3uY77ysAAAAAAAAAAABgI+d3tR9cwTEe';
   Pair = 'AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==';
 var
   Tape: TRecordedList;
@@ -51,6 +52,8 @@ var
     end;
   end;
 begin
+  Tape := ReplayCounted(Distant, 0, 8192, True, Limit);
+  Assert((Limit = 8) and (Length(Tape.Values) = 1025) and (Tape.Blob = Distant));
   Tape := ReplayCounted(Pair, 0, 66, True, Limit);
   Assert((Limit = 33) and (Length(Tape.Values) = 3));
   Assert((Tape.Values[0] = '2') and (Tape.Values[1] = '1') and (Tape.Values[2] = '33'));

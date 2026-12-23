@@ -566,6 +566,14 @@ void checkVariableReplay() {
 }
 
 void checkCountedReplay() {
+  // The first 24 readings repeat 7,000 bytes later.
+  const distant =
+      "AXic7dm5DcAwEANBniE/UP8FW8AVIQWTcAKWsDWSzGtNRmYt7uZp3uY77ysAAAAAAAAAAABgI+d3tR9cwTEe";
+  final (many, _) = replayCounted(distant, BigInt.from(8192), sized: true);
+  if (many.length != 1024 ||
+      integerRecording([BigInt.from(1024), ...many]) != distant) {
+    throw StateError('Long counted recording changed');
+  }
   String saved(int count) =>
       integerRecording([count, 1, 5, 0].map(BigInt.from).toList());
   final (values, tc) = replayCounted(saved(2), BigInt.from(10), sized: true);

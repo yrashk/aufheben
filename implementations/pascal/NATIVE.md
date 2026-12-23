@@ -23,7 +23,7 @@ The decoded tape limit is 1 MiB and each consumed integer may use up to
 4,096 bytes. The worker also supports checked signed 64-bit affine
 projections. Generation still uses the existing bounded sampler.
 
-The [worker](worker.pas) replays integer lists with length bounds from zero through 1,024. It
+The [worker](worker.pas) replays integer lists with length bounds from zero through 1,025. It
 checks the interval on the consumed prefix only, returns one list draw,
 and evaluates the sum against an inclusive failure window. List elements
 and running sums must fit signed 64-bit integers. An empty list sums to zero.
@@ -57,7 +57,7 @@ may follow each fresh callback starting with the tenth.
 
 [ShortDeflate](shortdeflate.pas) follows the Python port of
 [miniz_oxide 0.8.9](LICENSE.miniz) in Object Pascal. It tries a single
-block for 9 through 4,096 bytes. A body under 48 bytes uses fixed codes.
+block for 9 through 8,192 bytes. A body under 48 bytes uses fixed codes.
 Longer bodies use dynamic tables. The writer keeps the raw body if
 compression fails to save space.
 
@@ -65,5 +65,22 @@ The writer limits codes to 15 bits for data and seven bits for the
 header. When a code exceeds the limit, it redistributes lengths by
 frequency and symbol order as miniz_oxide does. The regression test
 uses 31 signed integers reduced from seed 713414. Two header symbols
-would otherwise need eight bits. Bodies over 4,096 bytes stay raw and
+would otherwise need eight bits. Bodies over 8,192 bytes stay raw and
 can differ from the reference.
+
+## Counted replay
+
+[Try the meter example](README.md#how-many-readings-fit). `ReplayCounted`
+reads the count first, then reopens the recording for exactly that many
+readings plus the count. `Values[0]` is the count. `ElementLimit` returns
+the upper bound used for the readings. Bounds are nonnegative signed
+64-bit integers. One of the 1,025 slots holds the count itself, so a
+count of 1,024 fits. A larger count raises `ERecording`. The existing
+8,192-byte compression limit also applies to counted tapes.
+
+The worker checks the failure window against the count. Changing the
+window can yield a pass. Removing the predicate returns an error for
+counted, scalar integer and affine replay. Both [division boundary
+batches](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
+matched, as did edits to 128 original and 64 reduced recordings.
+Counted generation and shrink histories remain open.

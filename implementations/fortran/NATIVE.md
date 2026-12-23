@@ -145,3 +145,19 @@ The sum fails inside the inclusive window from `fail_at` through
 The [marker comparison](../../properties/variable_markers.py) matched
 432 requests per seed at 8423141 and 8423149. List generation, shrinking
 and filtered replay remain open.
+
+## Counted replay
+
+[Try the meter example](README.md#how-many-readings-fit). `replay_counted`
+reads the count first, then reopens the recording for exactly that many
+readings plus the count. `values(0)` is the count and `values(1:)` holds
+the readings. Only use the outputs when `ok` is true. Bounds are
+nonnegative signed 64-bit integers. The fixed reader has 255 slots,
+so the count can reach 254. The maximum never sets the allocation size.
+
+The worker checks the failure window against the count. Changing the
+window can yield a pass. Removing the predicate returns an error for
+counted, scalar integer and affine replay. Both [division boundary
+batches](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
+matched, as did edits to 128 original and 64 reduced recordings.
+Counted generation and shrink histories remain open.

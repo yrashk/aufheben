@@ -80,13 +80,13 @@ worker matched 48 varied-budget `affine-copies` histories at seed 1473073.
 ## Short integer recordings
 
 [The short recording writer](lib/short_recording.dart) implements the
-fixed DEFLATE codes below 48 bytes and dynamic codes through 4,096 bytes. It follows
+fixed DEFLATE codes below 48 bytes and dynamic codes through 8,192 bytes. It follows
 the match selection of miniz_oxide 0.8.9 and the project's short-tape
 implementation. See [the miniz license](LICENSE.miniz). All matching,
 bit packing and checksums run in Dart. The reader accepts longer recordings.
 The writer caps the code lengths at 15 bits for data and seven bits for
 the header. It redistributes longer codes in frequency and symbol order
-as miniz_oxide does. Above 4,096 bytes it uses plain records, which can
+as miniz_oxide does. Above 8,192 bytes it uses plain records, which can
 differ from the reference.
 
 ### Counted replay
