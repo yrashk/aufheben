@@ -4426,3 +4426,25 @@ The [separate replay report](reports/clever-scalar-replay.json) records
 747 independent failure replays and 747 changed predicates per worker
 in Clever, Blood, V and Racket. Those checks already matched before
 the V generation fix. The other 261 programs had no failure to replay.
+
+## Series generation
+
+The [boundary comparison](reports/series-boundaries-matrix.json) at
+26d2e98 uses 12 programs with seed 42 and budgets 1, 9, 10, 11, 12, 13
+and 24, plus two impossible filters. A budget of one bypasses the
+minimal draw. Larger budgets count valid callbacks. At ten valid
+callbacks the runner can start copying compatible choices.
+The [independent checks](test_series_boundaries.py) test prefix stability,
+derived bounds, retry limits, sampling by position and dictionary
+capacity. Negative controls alter the choice history while preserving
+the values returned to the callback.
+
+From this directory, use hegeltest 0.6.1, libhegel 0.53.8 and the
+33-worker Bash array from the scalar tape comparison.
+
+```bash
+python series_boundaries.py /tmp/series-boundaries.json
+cmp /tmp/series-boundaries.json reports/series-boundaries.json
+python -m unittest test_series_boundaries
+python report_matrix.py reports/series-boundaries.json --out /tmp/series-boundaries-matrix.json "${all[@]}"
+```

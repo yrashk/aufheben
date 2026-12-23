@@ -1621,6 +1621,14 @@
         "v-landmarks-fresh.json": "384 new byte and signed boundary programs",
         "landmark-pools.json": "84 endpoint and interior placements near signed limits"
       }
+    },
+    {
+      "id": "F202",
+      "category": "Generation",
+      "title": "Thirteen valid draws can take eighteen callbacks",
+      "case": "With seed 42 the first two attempts to draw an odd integer both exhaust their three retries. Neither callback counts toward the budget.",
+      "body": "**Reproduce** with an integer filter that discards multiples of two.\n\n```json\n{\"program\":{\"kind\":\"filter\",\"lo\":0,\"hi\":1,\"divisor\":2},\"seed\":42,\"budget\":13}\n```\n\nThe first callback records three zeros, reports no draw and ends with `interrupted`. The pinned reference needs **18 callbacks** for 13 successes. Reducing the upper bound to zero makes success impossible. The filter health check fires at 50 interrupted callbacks. With `suppress_filter` enabled, exhaustion occurs after 459 callbacks instead.\n\nAll 33 paths matched the [86 cases](properties/reports/series-boundaries.json), including changes in behavior around ten valid callbacks. The [negative controls](properties/test_series_boundaries.py) hide a discarded retry, change the position of an equal item or append a stop marker after a dictionary fills its last position. Each edit leaves the callback value unchanged and still fails the trace comparison.",
+      "matrix": "series-boundaries-matrix.json"
     }
   ]
 }

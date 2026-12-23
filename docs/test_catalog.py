@@ -371,6 +371,7 @@ class CatalogTest(unittest.TestCase):
         for name, size, paths in [
                 ('seed-boundaries', 60, cohort),
                 ('short-tapes', 154, cohort),
+                ('series-boundaries', 86, cohort),
                 ('clever-scalar-before', 1008, cohort),
                 ('v-landmarks', 566, cohort),
                 ('clever-scalar', 1008, cohort),

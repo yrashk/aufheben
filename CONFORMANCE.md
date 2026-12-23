@@ -3496,3 +3496,14 @@ where raw and compressed payloads tied in length.
 At cbd79be the 33 paths each matched 1,008 scalar histories and 566
 supplemental boundary checks. The latter include 96 repeated histories.
 The generation ranking is based on the separate six-per-family sample.
+
+### Multi-draw generation
+
+At 26d2e98 the six-per-family comparison measured Clever 0.4.0 at 54 of
+168 complete families (332 histories), Blood 0.0.19 at 64 (392), and
+V 0.5.3 at 64 (392). Each supported four of six histories in each of
+the dependent-pool and dependent-span families. Partial results do
+not count as complete. Clever verified 544 frozen histories, 18,627
+callbacks and 134 independent failure replays, skipping 195 histories.
+Blood verified 572 histories, 19,462 callbacks and 134 replays, skipping
+167. All 33 paths matched the [86 scheduler and exhaustion checks](properties/README.md#series-generation).
