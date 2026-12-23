@@ -1,0 +1,43 @@
+with Hegel; use Hegel;
+with Hegel.Dependents; use Hegel.Dependents;
+with Ada.Text_IO; use Ada.Text_IO;
+procedure Tests is
+   R : Runner := Start (0, 12);
+   TC : Test_Case;
+   Values : constant array (1 .. 12) of Number :=
+     [-1, -22, -63, -38, -36, -11, -66, -15, -39, -46, -8, -42];
+   Count : Natural := 0;
+   procedure Visit (T : Triple) is
+   begin
+      Count := Count + 1;
+      pragma Assert (T (3) in Number'Min (T (1), T (2)) .. Number'Max (T (1), T (2)));
+      if Count = 11 then pragma Assert (T = [0, 0, 0]); end if;
+   end Visit;
+   function Stable (C : in out Test_Case) return Boolean is
+      First : constant Number := Draw_Integer (C, -2**63, 2**63 - 1);
+      Last  : constant Number := Draw_Integer (C, 2**63 - 50, 2**63 + 50);
+      Lo    : constant Number := Number'Min (First, Last);
+      Hi    : constant Number := Number'Max (First, Last);
+   begin
+      return Draw_Integer (C, Lo, Hi) in Lo .. Hi;
+   end Stable;
+   function Only_False (C : in out Test_Case) return Boolean is (not Draw_Boolean (C));
+   Result : Outcome;
+begin
+   for V of Values loop
+      TC := Next_Case (R);
+      pragma Assert (Draw_Integer (TC, -100, -1) = V);
+   end loop;
+   R := Start (0, 1);
+   TC := Next_Case (R);
+   pragma Assert (Draw_Integer (TC, 1, 1) = 1);
+   pragma Assert (Draw_Integer (TC, -100, -1) = -22);
+   R := Start (15755400392279383411, 11);
+   Generate (R, 0, 1, 11, Visit'Access);
+   pragma Assert (Count = 11);
+   Check (123, 512, Stable'Access, Result);
+   pragma Assert (Result = Passed);
+   Check (0, 4, Only_False'Access, Result);
+   pragma Assert (Result = Falsified);
+   Put_Line ("Ada stream, dependent copy, range property and negative control passed");
+end Tests;

@@ -1,0 +1,52 @@
+# Ada
+
+This from-scratch Ada 2022 implementation uses GNAT's 128-bit integers for
+intermediate arithmetic. A property receives a mutable test case. It can
+make multiple draws and use one result to bound the next.
+
+```ada
+with Hegel; use Hegel;
+with Ada.Text_IO; use Ada.Text_IO;
+procedure Example is
+   function In_Range (TC : in out Test_Case) return Boolean is
+      X : constant Number := Draw_Integer (TC, -100, 100);
+   begin
+      return X in -100 .. 100 and -(-X) = X;
+   end In_Range;
+   Result : Outcome;
+begin
+   Check (42, 100, In_Range'Access, Result);
+   Put_Line (Result'Image);
+end Example;
+```
+
+## Build and check
+
+Tested with GNAT 14.2.0 on x86-64 Linux. From this directory run
+
+```sh
+./build.sh
+build/example
+build/tests
+```
+
+The tests check deterministic draws, a budget of one, singleton entropy,
+the eleventh dependent callback from F221, a 512-case range property and
+an intentionally false Boolean property.
+
+The JSON-lines worker at `build/worker` accepts Boolean, integer, divisibility
+filter and dependent triple generation programs. It emits the callback
+history including choice constraints and supports lossless tagged numbers.
+In the 170-family sample it matched 108 inputs, including 17 complete
+families. A fresh comparison from the repository's properties directory
+matched 204 histories with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+args=()
+for family in boolean integer wide dependent sparse exhausted integer-edges dependent-edges unsigned64 integer-tails dependent-unsigned integer-landmarks dependent-span integer-upper-seam integer-int63 dependent-compact dependent-pool; do
+    args+=(--family "$family")
+done
+python differential.py "${args[@]}" --cases 12 --seed 1452901 --vary-budget --out /tmp/ada-fresh.json --worker ../implementations/ada/build/worker
+```
+
+See [implementation notes](NATIVE.md) for coverage limits.

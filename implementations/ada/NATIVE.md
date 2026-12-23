@@ -1,0 +1,17 @@
+# Ada implementation notes
+
+**From scratch.** There is no upstream Ada binding involved. The public
+`Hegel` package, dependent mutation logic and worker are written in Ada.
+The sampler follows the algorithms in Aufheben's Go implementation and
+the pinned Hegel behavior. [Hegel's MIT notice](LICENSE.hegel) is retained.
+GNAT's runtime and the system math library provide containers and
+elementary functions. No Rust library, other language worker or fixture
+lookup participates at runtime.
+
+`Check` stops at the first false callback. It does not yet shrink or save
+a replay blob. `Hegel.Dependents.Generate` specializes copying to the
+three-draw dependent interval. Arbitrary user callbacks do not receive
+structural mutations. The sampler targets signed and unsigned 64-bit
+intervals. Wider numbers, composite generators, failing worker predicates,
+standalone corpus verification and replay remain open. The wire reader
+handles the generated protocol's ASCII keys and decimal integers.
