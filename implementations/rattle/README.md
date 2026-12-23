@@ -1,0 +1,50 @@
+# Rattle
+
+This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. Both compile as one Rattle crate in the proposed build. There is no dependency on the Hegel core.
+
+## Draw two examples
+
+```rust
+use aufheben::stream::Runner;
+
+let mut runner = Runner::new(0, 32);
+assert_eq!(runner.next_case().integer(-100, -1), Some(-1));
+assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
+```
+
+The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
+
+- `boolean(p)` accepts probabilities in the closed unit interval.
+- `integer(lo, hi)` accepts inclusive intervals inside −255 through 255 with at most 256 values. It combines the central linear distribution and a sorted pool of landmarks.
+- Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
+
+## What the contracts say
+
+Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. Both functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
+
+**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The test environment had 17 GiB. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
+
+## Native build to reproduce
+
+Use x86-64 Linux with AVX2. Follow the [upstream bootstrap](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) at revision `3237c1496bb7566637d2bacf51c67d8c984d4e56`. Set `RATTLE` to the absolute path of the checkout's `rattle/` directory containing `build/rattle`. From this directory, use Bazelisk with the pinned Bazel version.
+
+```sh
+bazel build --override_module=rattle="$RATTLE" //:aufheben
+bazel test --override_module=rattle="$RATTLE" //:aufheben_test
+```
+
+These targets request the normal proof checks. The upstream research preview is unaudited. Its [threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) describes known limitations.
+
+## Compatibility checks performed
+
+```sh
+./test.sh
+# Optional, in the repository's pinned Python oracle environment
+./test.sh --fresh
+```
+
+The script strips only the two `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.100.1, including the unchanged stream module. Four tests cover budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+
+The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
+
+Remaining work includes compiling with Rattle and checking all proof obligations, recording choice nodes, implementing complete failure tapes, shrinking and exposing the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.

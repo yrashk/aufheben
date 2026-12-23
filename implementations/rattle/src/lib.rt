@@ -1,0 +1,20 @@
+// The public generators live in Rattle's Rust dialect.
+pub mod stream;
+
+// A rounded quantile may land outside the interval by one. Keep the
+// arithmetic unsigned here so the proof speaks about natural numbers.
+#[total]
+pub fn cap_offset(offset: u32, span: u32) -> u32
+    ensures { (result ≤ span) × (offset ≤ span → result ≡ offset) × (span < offset → result ≡ span) }
+{
+    if span < offset { span } else { offset }
+}
+
+// Excluding the endpoints would bias selection. A replay can use this
+// predicate too, without invoking the sampler or consuming a word.
+#[total]
+pub fn contains_offset(offset: u32, span: u32) -> bool
+    ensures { (offset ≤ span → result ≡ true) × (span < offset → result ≡ false) }
+{
+    offset <= span
+}
