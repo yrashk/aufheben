@@ -30,4 +30,4 @@ bazel test "${flags[@]}" --test_output=errors //:aufheben_test //worker:worker_t
 bazel build "${flags[@]}" //:aufheben //worker:worker
 ./verify.sh ./bazel-bin/worker/worker | tee "$scratch/check"
 awk '{split($2,m,"="); split($4,r,"="); matched+=m[2]; replayed+=r[2]}
-     END {exit !(matched >= 609 && replayed >= 198)}' "$scratch/check"
+     END {exit !(matched >= 632 && replayed >= 198)}' "$scratch/check"

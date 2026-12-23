@@ -424,3 +424,18 @@ w = (B−1)/3 and e = B−1, for which the correction raises zero to one.
 The unchanged build checked 46 total declarations and passed 31 native
 tests. All 656 previously matched matrix requests and all 198 frozen
 replays still matched.
+
+## Selection, filtering and duplicates
+
+The [collection worker](worker/src/collections.rs) samples positions
+without replacement, preserving repeated values at different positions.
+Subsequences sort positions before projection. Dictionary values draw
+a Boolean after each key. A filter can interrupt after three misses.
+Unique lists and sets retain duplicate attempts on the tape and may
+stop early after more than max(3, 2 × distinct count) duplicates.
+
+AnTT checked the exact duplicate cutoff and the inclusive upper bound
+for each remaining position. The cutoff uses rounded-up division, so
+doubling the count cannot overflow. These local checks leave the order
+of retries, collection contents and mutation behavior to native tests
+and differential comparisons.

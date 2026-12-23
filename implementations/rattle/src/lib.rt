@@ -575,3 +575,23 @@ pub fn translate64(lo: i64, hi: i64, offset: u128) -> Option<i64>
     if offset >= cardinality64(lo, hi) { return None; }
     Some(((lo as i128) + (offset as i128)) as i64)
 }
+
+// Duplicate attempts remain visible even when they cannot extend the
+// collection. The counter is cumulative across successful insertions.
+#[total]
+pub fn retries_exhausted(distinct: u32, duplicates: u32) -> bool
+    ensures { duplicates ≤ 3 → result ≡ false }
+    ensures { duplicates ≤ distinct + distinct → result ≡ false }
+    ensures { 3 < duplicates → distinct + distinct < duplicates → result ≡ true }
+    ensures { result ≡ true → (3 < duplicates) × (distinct + distinct < duplicates) }
+{
+    duplicates > 3 && duplicates / 2 + duplicates % 2 > distinct
+}
+
+#[total]
+pub fn selector_maximum(population: u32, taken: u32) -> Option<u32>
+    ensures { population ≤ taken → result ≡ None }
+    ensures { taken < population → (x : ℕ) × (result ≡ Some x) × (x + taken + 1 ≡ population) }
+{
+    if taken >= population { None } else { Some(population - taken - 1) }
+}

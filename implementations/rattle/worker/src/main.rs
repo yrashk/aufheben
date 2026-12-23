@@ -1,4 +1,5 @@
 mod blob;
+mod collections;
 mod counted;
 mod deflate;
 mod json;
@@ -185,27 +186,7 @@ impl Draw {
                 let prob = 1.0 - 1.0 / (2.0 + (min.max(5) as f64).min((max - min) as f64 / 2.0));
                 let mut values = Vec::new();
                 for i in 0..=max {
-                    if min != max {
-                        let forced = i < min || i == max;
-                        let more = if self.case.is_none() {
-                            let slot = match self.prefix.get(self.tape.values.len()) {
-                                Some(Value::Flag(bit)) => Some(*bit),
-                                _ => None,
-                            };
-                            aufheben::final_marker(min as u32, max as u32, i as u32, slot)?
-                        } else if forced {
-                            i < min
-                        } else {
-                            match self.prefix.get(self.tape.values.len()) {
-                                Some(Value::Flag(b)) => *b,
-                                Some(_) => true,
-                                None => self.case.as_mut()?.continuation(prob),
-                            }
-                        };
-                        if !self.flag(prob, more, forced) {
-                            break;
-                        }
-                    } else if i == max {
+                    if !self.more(min, max, i, prob)? {
                         break;
                     }
                     values.push(if kind == "sequence" {
@@ -286,13 +267,18 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
             nodes: Vec::new(),
             remaining: 4096,
         };
-        let values = draw.draws(p)?;
+        let completed = draw.callback(p)?;
         let empty = draw.nodes.is_empty();
-        let outcome = verdict(p, &values, false)?;
+        let (values, outcome) = if let Some(values) = completed {
+            let outcome = verdict(p, &values, false)?;
+            (values, outcome)
+        } else {
+            ("[]".to_string(), "interrupted")
+        };
         let nodes = draw.nodes.join(",");
         trace.push(format!(r#"{{"phase":"generate","verdict":"{outcome}","draws":{values},"choice_nodes":[{nodes}]}}"#));
         match outcome {
-            "reject" => {
+            "reject" | "interrupted" => {
                 rejected += 1;
                 if valid < 10
                     && rejected >= 50
@@ -451,7 +437,7 @@ fn replay(p: &Json, prefix: Vec<Value>) -> Option<String> {
         nodes: Vec::new(),
         remaining: 4096,
     };
-    let draws = draw.draws(p)?;
+    let draws = draw.callback(p)??;
     let outcome = verdict(p, &draws, true)?;
     if outcome == "reject" {
         return None;
