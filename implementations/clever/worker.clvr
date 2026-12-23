@@ -425,7 +425,8 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
             val expected = run.get("result") ?: return null
             val kind = token(program,"kind") ?: return null
             val scalar = kind == "integer" || kind == "affine"
-            if (scalar && (token(expected,"status") ?: "") == "fail" &&
+            val sequence = kind == "list" || kind == "counted"
+            if ((scalar || sequence) && (token(expected,"status") ?: "") == "fail" &&
                 signed(token(program,"lo") ?: "") != null && signed(token(program,"hi") ?: "") != null) {
                 val blob = token(expected,"blob") ?: return null
                 val replay = replayEvent(program,blob) ?: return null
@@ -436,7 +437,9 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
                 val last = trace.at(trace.size()-1) ?: return null
                 if (!same(last,event,32)) { return null }
                 val outputBlob = token(checked,"blob") ?: return null
-                if (decodeInteger(blob) != decodeInteger(outputBlob)) { return null }
+                val original = decodeTape(blob) ?: return null
+                val consumed = decodeTape(outputBlob) ?: return null
+                if (original != consumed) { return null }
                 replays = replays+1
             }
             val response = generate(run,budget)
@@ -476,6 +479,10 @@ fun main(io: Io): U8 {
                 return 1
             }
         }
+        if (!listPredicates() || !countedBounds()) {
+            io.out.println("List or counted replay control failed")
+            return 1
+        }
         io.out.println("64 seeds passed dependent bounds, filter controls and positional sampling")
         io.out.println("4096 seeds passed ordering, shrinking and tape round trips")
         return 0
@@ -505,7 +512,8 @@ fun main(io: Io): U8 {
 }
 // RFC 1950 and 1951. Limit expanded tapes to 4 KiB, including unused
 // suffixes, and check backreferences before copying overlapping bytes.
-const TAPE_LIMIT: U64 = 4096
+// Enough for 1,024 i64 choices, length markers, and a bounded suffix.
+const TAPE_LIMIT: U64 = 32768
 data BitCursor(val pos: U64)
 
 fun BitCursor.take(&mut this, src: &Bytes, n: U64): U64? {
@@ -643,7 +651,7 @@ fun BitCursor.block(&mut this, src: &Bytes, out: &mut Buf<U8>, kind: U64): Bool 
 }
 
 fun inflate(src: &Bytes): Bytes? {
-    if (src.len < 8 || src.len > 4096 || (src[0] & 15u8) != 8u8 ||
+    if (src.len < 8 || src.len > TAPE_LIMIT || (src[0] & 15u8) != 8u8 ||
         src[0] >= 128u8 || (src[1] & 32u8) != 0u8 ||
         (src[0].toU64()*256 + src[1].toU64())%31 != 0) { return null }
     var bits = BitCursor(16)
@@ -733,14 +741,13 @@ fun Tape.skip(&mut this, src: &Bytes, count: U64, depth: U64): Bool decreases (d
     true
 }
 
-fun integerRecord(src: &Bytes): I64? {
-    if (src.len < 6 || src[4] != 0u8) { return null }
-    val count = src.getLe32(0) ?: return null
-    if (count == 0u32) { return null }
-    val signedTag = src[5] < 5u8 || src[5] == 10u8
-    var tape = Tape(5)
-    val n = tape.integerSize(src) ?: return null
-    val start = tape.at
+fun Tape.integer(&mut this, src: &Bytes): I64? {
+    if (this.at+2 > src.len || src[this.at] != 0u8) { return null }
+    val tag = src[this.at+1]
+    val signedTag = tag < 5u8 || tag == 10u8
+    this = Tape(this.at+1)
+    val n = this.integerSize(src) ?: return null
+    val start = this.at
     if (start+n > src.len) { return null }
     val negative = signedTag && n > 0 && src[start+n-1] >= 128u8
     var value = if (negative) { 0xffffffffffffffffu64 } else { 0u64 }
@@ -750,23 +757,31 @@ fun integerRecord(src: &Bytes): I64? {
         value = (value << 8) | byte.toU64()
     }
     if ((value.truncI64() < 0) != negative) { return null }
-    tape = Tape(start+n)
-    if (!tape.skip(src,count.toU64()-1,100)) { return null }
+    this = Tape(start+n)
     value.truncI64()
 }
 
-fun decodeInteger(blob: &String): I64? {
-    if (blob.utf8.len > 5500) { return null }
+fun decodeTape(blob: &String): Bytes? {
+    if (blob.utf8.len > ((TAPE_LIMIT+3)/3)*4) { return null }
     val envelope = tapeDecode(blob.utf8) ?: return null
     if (envelope.len < 2 || envelope.len > TAPE_LIMIT+1 || tapeEncode(envelope) != blob) { return null }
     if (envelope[0] == 0u8) {
-        return integerRecord(envelope.sub(1,envelope.len-1))
+        var plain = Bytes()
+        plain.append(envelope.sub(1,envelope.len-1))
+        return plain
     }
-    if (envelope[0] == 1u8) {
-        val plain = inflate(envelope.sub(1,envelope.len-1)) ?: return null
-        return integerRecord(plain)
-    }
+    if (envelope[0] == 1u8) { return inflate(envelope.sub(1,envelope.len-1)) }
     null
+}
+
+fun decodeInteger(blob: &String): I64? {
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    val count = tape.size(src) ?: return null
+    if (count == 0) { return null }
+    val x = tape.integer(src) ?: return null
+    if (!tape.skip(src,count-1,100)) { return null }
+    x
 }
 
 data Integers(val lo: I64, val hi: I64, val scale: I64, val offset: I64)
@@ -787,6 +802,7 @@ fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
 
 fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     val kind = token(p,"kind") ?: return null
+    if (kind == "list" || kind == "counted") { return replaySequence(p,kind,blob) }
     if (kind != "integer" && kind != "affine") { return null }
     val lo = signed(token(p,"lo") ?: "") ?: return null
     val hi = signed(token(p,"hi") ?: "") ?: return null
@@ -1287,7 +1303,7 @@ law smallestThreshold(seed: U64): thresholdMinimum(seed)
 
 // Homogeneous lists and multi-draw generators retain primitive choices,
 // even when the callback sees just one filtered value or no value at all.
-enum Shape { Dependent, Filter, FlatMap, Numbers, Flags, Palette, Permutation, Subsequence, Dictionary }
+enum Shape { Dependent, Filter, FlatMap, Numbers, Flags, Palette, Permutation, Subsequence, Dictionary, Counted, SizedCounted }
 data Series(val shape: Shape, val lo: I64, val hi: I64, val minimum: U64, val maximum: U64, val divisor: I64)
 data Row(val words: Buf<I64>, val interrupted: Bool)
 data History(val rows: Buf<Row>, val health: Bool, val exhausted: Bool)
@@ -1308,6 +1324,7 @@ fun Series.booleanAt(&this, i: U64): Bool =
 
 fun Series.domain(&this, words: &Buf<I64>, i: U64): Domain {
     if (this.booleanAt(i)) { return Domain(0,1) }
+    if (this.shape == Shape.SizedCounted && i > 0) { return Domain(0,this.hi / words[0]) }
     if (this.positional()) { return Domain(0,this.hi-(i/this.stride()).truncI64()) }
     if (this.shape == Shape.Dependent && i == 2) {
         val a = words[0]
@@ -1400,6 +1417,7 @@ fun Copies.next(&mut this, root: &mut Stream, g: &Series, seen: &HashSet<Bytes>)
 }
 
 fun Series.generate(&this, seed: U64, budget: U64, suppress: Bool): History? {
+    if (this.counted()) { return null }
     if ((!this.positional() && this.lo > this.hi) || this.minimum > this.maximum || this.maximum > 1024 ||
         this.divisor <= 0 || budget == 0 || budget > 10000) { return null }
     if (this.positional() && (this.hi < -1 || this.hi >= 1024 ||
@@ -1453,7 +1471,12 @@ fun Series.positions(&this, row: &Row): Buf<U64> {
 
 fun Series.writeEvent(&this, row: &Row, population: &Buf<String>, out: &mut Buf<U8>) {
     val verdict = if (row.interrupted) { "interrupted" } else { "pass" }
-    val start = "{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":["
+    this.writeCallback(row,population,"generate",verdict,out)
+}
+
+fun Series.writeCallback(&this, row: &Row, population: &Buf<String>, phase: &String,
+                         verdict: &String, out: &mut Buf<U8>) {
+    val start = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":["
     out.append(start.utf8)
     val n = row.words.len
     val flat = this.shape == Shape.FlatMap
@@ -1598,3 +1621,144 @@ fun seriesControls(seed: U64): Bool {
     }
     run.rows.len == 24
 }
+
+// Integer lists use continuation markers only for variable lengths.
+// Counted callbacks draw the count itself before any elements.
+fun Series.counted(&this): Bool = this.shape == Shape.Counted || this.shape == Shape.SizedCounted
+
+fun Series.inspectList(&this, blob: &String): Row? {
+    if (this.lo > this.hi) { return null }
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    var left = tape.size(src) ?: return null
+    var xs = Buf<I64>()
+    if (this.counted()) {
+        if (this.lo < 0 || left == 0) { return null }
+        val count = tape.integer(src) ?: return null
+        if (count < this.lo || count > this.hi || count > 1024) { return null }
+        xs.push(count)
+        left = left-1
+        for (i in 0u64 until count.truncU64()) {
+            if (left == 0) { return null }
+            val bounds = this.domain(xs,i+1)
+            val x = tape.integer(src) ?: return null
+            if (x < bounds.lo || x > bounds.hi) { return null }
+            xs.push(x)
+            left = left-1
+        }
+    } else {
+        if (this.shape != Shape.Numbers || this.minimum > this.maximum || this.maximum > 1024) { return null }
+        for (i in 0u64 until this.maximum+1) {
+            if (this.variable()) {
+                if (left == 0 || tape.at+2 > src.len || src[tape.at] != 1u8) { return null }
+                val more = src[tape.at+1] != 0u8
+                tape = Tape(tape.at+2)
+                left = left-1
+                if ((i < this.minimum && !more) || (i == this.maximum && more)) { return null }
+                if (!more) { break }
+            } else if (i == this.maximum) { break }
+            if (left == 0) { return null }
+            val x = tape.integer(src) ?: return null
+            if (x < this.lo || x > this.hi) { return null }
+            xs.push(x)
+            left = left-1
+        }
+    }
+    if (!tape.skip(src,left,100)) { return null }
+    Row(xs,false)
+}
+
+fun Series.replayList(&this, blob: &String, fails: (&Buf<I64>) -> Bool): Bool {
+    val row = this.inspectList(blob) ?: return false
+    fails(row.words)
+}
+
+fun Series.listBlob(&this, row: &Row): String {
+    val n = row.words.len
+    val count = if (this.variable()) { 2*n+1 } else { n }
+    var out = Bytes.zeros(5)
+    for (i in 0u64 until 4u64) { out[i+1] = (count >> (8*i)).truncU8() }
+    for (i in 0u64 until n) {
+        if (this.variable()) { out.append(b"\x01\x01") }
+        val choice = integerEnvelope(row.words[i])
+        out.append(choice.sub(5,choice.len-5))
+    }
+    if (this.variable()) { out.append(b"\x01\x00") }
+    tapeEncode(out)
+}
+
+// The sum of 1,024 signed 64-bit choices fits in I128. Saturating
+// thresholds outside that interval preserves the comparison.
+fun listThreshold(text: &String): I128? = thresholdBytes(text.utf8)
+
+fun thresholdBytes(text: &Bytes): I128? {
+    val negative = text.len > 0 && text[0] == 45u8
+    val start = if (negative) { 1u64 } else { 0u64 }
+    if (start == text.len) { return null }
+    val limit = MAX.toI128()*2048
+    var x = 0i128
+    for (i in start until text.len) {
+        val c = text[i]
+        if (c < 48u8 || c > 57u8) { return null }
+        if (x < limit) { x = x*10+(c-48u8).toI128() }
+    }
+    if (negative) { -x } else { x }
+}
+
+fun replaySequence(p: &JsonValue, kind: &String, blob: &String): Bytes? {
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val start = listThreshold(token(p,"fail_at") ?: "") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    if (divisor < 1) { return null }
+    val counted = kind == "counted"
+    var shape = Shape.Numbers
+    var minimum = 0u64
+    var maximum = 0u64
+    if (counted) {
+        shape = if (flag(p,"sized")) { Shape.SizedCounted } else { Shape.Counted }
+    } else {
+        minimum = unsigned(token(p,"minimum") ?: "") ?: return null
+        maximum = unsigned(token(p,"maximum") ?: "") ?: return null
+    }
+    val g = Series(shape,lo,hi,minimum,maximum,1)
+    val row = g.inspectList(blob) ?: return null
+    var value = 0i128
+    if (counted) { value = row.words[0].toI128() }
+    else {
+        for (i in 0u64 until row.words.len) { value = value+row.words[i].toI128() }
+    }
+    if ((flag(p,"even_only") && value%2 != 0) || value%divisor.toI128() != 0) { return null }
+    var failed = value >= start
+    if (p.get("fail_through") != null) {
+        val end = listThreshold(token(p,"fail_through") ?: "") ?: return null
+        failed = failed && value <= end
+    }
+    val verdict = if (failed) { "fail" } else { "pass" }
+    var out = Bytes()
+    out.append(b"{\"event\":")
+    g.writeCallback(row,Buf<String>(),"final",verdict,out)
+    val tape = g.listBlob(row)
+    val tail = ",\"blob\":\"$tape\"}"
+    out.append(tail.utf8)
+    out
+}
+
+fun listPredicates(): Bool {
+    val g = Series(Shape.Numbers,0,9,1,3,1)
+    val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
+    val row = g.inspectList(blob) ?: return false
+    if (g.listBlob(row) != blob) { return false }
+    val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
+    fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
+}
+law listReplay(): listPredicates()
+
+fun countedBounds(): Bool {
+    val blob = "AAMAAAAACgEAAAACAAoBAAAABAAKAQAAAAE="
+    val g = Series(Shape.SizedCounted,0,8,0,0,1)
+    val narrowed = g.copy(hi = 7)
+    val fails = g.replayList(blob) { xs -> xs.len == 3 && xs[0] == 2 && xs[1] == 4 }
+    fails && narrowed.inspectList(blob) == null
+}
+law countedReplay(): countedBounds()

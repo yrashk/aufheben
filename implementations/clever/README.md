@@ -142,8 +142,9 @@ Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
 limit for the largest frozen input. It matched 544 histories and 18,627
 callbacks, skipping 195 unsupported histories. It also independently
-replayed 134 saved failures, comparing the last event and consumed
-integer. The native self-test checks ordering, signed tape round trips
+replayed 198 saved failures, comparing the last event and consumed
+choices. These include 64 list failures. Generating and shrinking those
+list failures is still unsupported. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
 ## Limits
@@ -153,9 +154,9 @@ This first version generates Booleans, weighted Booleans, signed
 It supports parity and divisibility rejection and the corresponding
 filter health check. It accepts unsigned 64-bit seeds and test budgets
 from 1 through 10,000. Unsupported requests return a worker error.
-Replay accepts raw and zlib envelopes with one signed 64-bit integer
-or affine draw. The worker uses zlib when the compressed
-payload is shorter. Failure shrinking currently requires a domain
+Replay accepts raw and zlib envelopes for integers, affine draws,
+integer lists and counted sequences. The scalar writer uses zlib when
+the compressed payload is shorter. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 Series generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
@@ -189,6 +190,46 @@ bounds −4611686018428828416 through −4035225266125404928, the first draw
 was −4476545115284343808. The reference returned −4476545115284280320.
 Extracting the integral exponent before calling `log2` on the normalized
 fraction fixed the rounding of both endpoints.
+
+## Replay an integer list
+
+The saved choices encode a variable list containing 1 and 3. Its sum
+fails a threshold of four. Changing the threshold to five makes
+the original example pass.
+
+```clever
+fun listPredicates(): Bool {
+    val g = Series(Shape.Numbers,0,9,1,3,1)
+    val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
+    val row = g.inspectList(blob) ?: return false
+    if (g.listBlob(row) != blob) { return false }
+    val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
+    fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
+}
+law listReplay(): listPredicates()
+```
+
+For a counted sequence, the first draw is the count. It selects the
+number of elements that follow. Here a count of two gives each
+element an upper bound of 8 / 2. Lowering the original bound to
+seven makes the first element, four, invalid.
+
+```clever
+fun countedBounds(): Bool {
+    val blob = "AAMAAAAACgEAAAACAAoBAAAABAAKAQAAAAE="
+    val g = Series(Shape.SizedCounted,0,8,0,0,1)
+    val narrowed = g.copy(hi = 7)
+    val fails = g.replayList(blob) { xs -> xs.len == 3 && xs[0] == 2 && xs[1] == 4 }
+    fails && narrowed.inspectList(blob) == null
+}
+law countedReplay(): countedBounds()
+```
+
+Both kinds accept at most 1,024 elements. Use `inspectList` to read a
+compatible tape and `replayList` to require a failing predicate.
+The worker returns the final event and a raw envelope containing
+only the consumed choices. Tests compare decoded payloads. Counted
+generation and collection shrinking remain open.
 
 ## Replay controls
 

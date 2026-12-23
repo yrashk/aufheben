@@ -25,7 +25,7 @@ outgoing trace, the minimum signed integer uses the tagged
 as a variable-length integer in two's complement or a legacy
 fixed-width signed or unsigned choice that fits `I64`. The worker checks
 declared trailing choices and unused child tapes through depth 100.
-The decoder bounds both compressed and plain payloads at 4 KiB.
+The decoder bounds both compressed and plain payloads at 32 KiB.
 It validates the zlib header, stored and Huffman-coded DEFLATE blocks,
 and the Adler-32 trailer. The scalar Base64 codec avoids the 48-lane
 vector operations in Clever 0.4.0’s standard encoder, which GCC 14.2
@@ -59,3 +59,12 @@ Variable lists reconstruct continuation nodes from the element count.
 Forced markers do not consume entropy. Positional sampling removes
 indices, then sorts the selected indices for subsequences. Dictionaries
 stop when the population is exhausted without adding a stop marker.
+
+**List and counted replay.** The typed reader follows the
+[V replay rules](../v/hegel/list_replay.v). Variable integer lists
+validate the forced and optional continuation markers. A counted
+suffix uses a count choice instead of markers. The sum of up to
+1,024 signed 64-bit elements fits in an `I128`. Decimal thresholds
+outside the reachable range retain their sign and order relative
+to every possible sum. The decoder validates unused declared records
+before the writer emits the consumed prefix.
