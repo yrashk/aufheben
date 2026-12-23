@@ -369,3 +369,71 @@ class ListPrefix(TestCase):
                         if result == 'exact':
                             self.assertEqual(current['workers'][key][label+'/'+group][change], 'exact',
                                              (key, label, group, change))
+
+    def test_recorded_match_distances(self):
+        from marker_distances import distances
+        from marker_sizes import battery
+        from collections import Counter
+        cases, hashes = battery(extended=True)
+        prior = json.loads((REPORTS / 'marker-battery.json').read_text())
+        before = json.loads((REPORTS / 'marker-distance-before.json').read_text())
+        latest = json.loads((REPORTS / 'marker-extended.json').read_text())
+        self.assertEqual(latest['sha256'], hashes)
+        self.assertEqual(hashes['8423161'], before['sha256'])
+        self.assertNotEqual(hashes['8423161'], hashes['8423169'])
+        self.assertEqual(latest['workers'].keys(), prior['workers'].keys())
+        self.assertEqual(len(cases), len(dict(cases)))
+        self.assertEqual(sum(len(checks) for _, checks in cases), 164)
+        exercised = Counter()
+        for key, checks in cases:
+            batch, name = key.split('/')
+            if batch in prior['sha256']:
+                self.assertEqual(hashes[batch], prior['sha256'][batch])
+                continue
+            distance = int(name.split('-')[1])
+            exercised[batch, distance] += 1
+            full, cut, outside = [exp for _, _, exp in checks]
+            self.assertEqual(len({req['blob'] for _, req, _ in checks}), 1)
+            blob = full['result']['blob']
+            self.assertIn(distance, set(distances(blob)))
+            self.assertNotIn(distance, set(distances(cut['result']['blob'])))
+            xs, = full['trace'][0]['draws']
+            self.assertEqual(xs[:4], xs[-4:])
+            self.assertEqual(cut['trace'][0]['draws'], [xs[:-4]])
+            self.assertEqual(outside['trace'][0], dict(full['trace'][0], verdict='pass'))
+            stale = dict(event=cut['trace'][0], blob=blob)
+            self.assertEqual(replay_difference(cut, stale)['category'], 'replay:tape')
+        self.assertEqual(exercised, {(seed, d): 3 for seed in ('8423161', '8423169')
+                                     for d in (1023, 1024, 1025, 1404)})
+        for key, row in latest['workers'].items():
+            self.assertEqual({g: set(c) for g, c in row.items()},
+                             {g: {change for change, _, _ in checks} for g, checks in cases})
+            for group, changes in prior['workers'][key].items():
+                for change, previous in changes.items():
+                    if previous == 'exact':
+                        self.assertEqual(row[group][change], 'exact', (key, group, change))
+        unresolved = {'haskell', 'lean', 'nassersala', 'semantical', 'blood', 'odin', 'nim', 'v',
+                      'clever', 'smalltalk'}
+        kinds = {key: {v for changes in row.values() for v in changes.values()}
+                 for key, row in latest['workers'].items()}
+        self.assertEqual({k for k, v in kinds.items() if v != {'exact'}}, unresolved)
+        for k in unresolved:
+            self.assertEqual(kinds[k], {'exact', 'replay:envelope'})
+        self.assertEqual(Counter(v for row in latest['workers'].values()
+                                 for pair in row.values() for v in pair.values()),
+                         {'exact': 5794, 'replay:envelope': 1094})
+
+    def test_same_number_three_encodings(self):
+        prefix = int.from_bytes(bytes([0, 1])*5, 'little')
+        x = prefix + (prefix << 8032) + (1 << 8112)
+        rust = canonical((x,))
+        self.assertEqual(len(payload(rust)), 1025)
+        self.assertEqual(rust, 'AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER')
+        event = dict(draws=[x], phase='final', verdict='fail')
+        expected = dict(trace=[event], result=dict(blob=rust))
+        for alternate in ('AXicY2QAAq7vzECSEQ5HwSgYBcMZwPM6IwAnCgER',
+                          'AXicY2RgYGDg+s7MwMDACIejYBSMguEM4HmdEQAnCgER'):
+            response = dict(event=event, blob=alternate)
+            self.assertIsNone(replay_difference(expected, response))
+            self.assertEqual(replay_difference(expected, response, exact_blob=True)['category'],
+                             'replay:envelope')

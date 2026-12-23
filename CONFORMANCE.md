@@ -4548,3 +4548,17 @@ and no errors. Four all-zero lists now match on all 42 paths. Across the
 full 92 requests per path, 16 paths match every check. The remaining
 26 return the expected choices and verdicts with some different encodings.
 See F261–F263 and the [reproduction instructions](properties/README.md#how-many-entries-fit-in-the-same-space).
+
+## Distant copies in signed recordings
+
+The [extended comparison](properties/reports/marker-extended.json) keeps
+the previous 92 requests and adds 72 checks over repeated groups of four
+readings. It verifies the reference distance codes, a shortened replay and
+a changed failure threshold. The size subset now has 638 exact matches out
+of 672, with 34 differences in saved bytes. Across all 164 checks, 32 of
+42 paths match everything. The other ten paths have 1,094 encoding
+differences. All 6,888 requests match on events and decoded choices.
+
+Remaining paths are Blood, Clever, Haskell, Lean, Nim, Odin, Smalltalk,
+both Swift APIs and V. These supplementary results do not change ranks.
+See F264 and the [distance examples](properties/README.md#how-far-back-can-a-recording-copy).

@@ -6633,3 +6633,29 @@ raise the minimum and then move the upper failure limit. Changing the
 minimum changes the forced flags even if the numbers stay the same.
 The last edit changes only the verdict. The 16 earlier requests appear
 once in the combined [report](reports/marker-battery.json).
+
+## How far back can a recording copy?
+
+A repeated sequence may compress in more than one way. To verify the
+actual distance, [the oracle](marker_distances.py) reads the dynamic
+Huffman codes in Rust's single DEFLATE block. It checks that the stream
+contains a back-reference at the intended distance. A separate byte count
+checks the position of the repeated sequence in the decoded choices.
+
+```sh
+python marker_sizes.py --distances 8423161 --worker typescript 'node ../implementations/typescript/dist/worker.js' --out /tmp/distance.json
+python marker_sizes.py --extended --worker typescript 'node ../implementations/typescript/dist/worker.js' --out /tmp/extended.json
+```
+
+The first command covers one seed. The second includes the earlier 92
+checks and two batches of 36 from seeds 8423161 and 8423169. Each batch
+uses three Hegel-generated four-integer patterns. The second occurrence
+starts 1,023, 1,024, 1,025 or 1,404 bytes after the first. Each recording
+is read in full, shortened by four entries and read in full again with
+a higher failure threshold. The shortened output must lose the distant
+copy. Only the verdict may change on the last read relative to the first.
+
+The [initial results](reports/marker-distance-before.json) and
+[current comparison](reports/marker-extended.json) use the same first
+seed. The hash covers the full requests and expected responses. This
+test does not cover multi-block streams or the entire DEFLATE window.

@@ -1153,7 +1153,8 @@ def variable_marker_law(data):
     previous = load('list-markers-expanded')['workers']
     sizes, retry = load('marker-sizes'), load('marker-sizes-recheck')
     require(sizes['sha256'] == retry['sha256'], 'Changed marker boundary inputs')
-    latest = load('marker-battery')
+    latest = load('marker-extended')
+    distance_rows, distance_complete = [], 0
     require(latest['sha256']['size'] == sizes['sha256'], 'Missing historical marker sizes')
     edges = latest['workers']
     capacity_rows, capacity_complete = [], 0
@@ -1179,14 +1180,25 @@ def variable_marker_law(data):
             capacity.append(f'<td>{tally["exact"]} / {n}</td>')
             passed &= tally['exact'] == n
         counts = results('size')
-        capacity_complete += passed and counts['exact'] == 16
+        passed &= counts['exact'] == 16
+        capacity_complete += passed
+        gaps = []
+        for distance in (1023, 1024, 1025, 1404):
+            tally = Counter(v for case, pair in edges[key].items()
+                            if case.startswith(('8423161/', '8423169/')) and case.endswith(f'-{distance}')
+                            for v in pair.values())
+            require(sum(tally.values()) == 18, 'Incomplete distance controls')
+            gaps.append(f'<td>{tally["exact"]} / 18</td>')
+            passed &= tally['exact'] == 18
+        distance_complete += passed
+        distance_rows.append(f'<tr><th>{name}</th>{"".join(gaps)}</tr>')
         capacity_rows.append(f'<tr><th>{name}</th><td>{counts["exact"]} / 16</td>{"".join(capacity)}</tr>')
         require(sum(counts.values()) == 16, 'Incomplete marker size report')
         complete += counts['exact'] == 16
         cells.extend(f'<td>{counts[k]}</td>' for k in ('exact', 'replay:envelope', 'replay:error'))
         rows.append(f'<tr><th>{name}</th>{"".join(cells)}</tr>')
     code = []
-    for filename in ('variable_markers.py', 'marker_sizes.py'):
+    for filename in ('variable_markers.py', 'marker_sizes.py', 'marker_distances.py'):
         source = (ROOT / 'properties' / filename).read_text()
         lines = source.splitlines(keepends=True)
         code.extend(excerpt(lines, node, node.name, filename) for node in ast.parse(source).body
@@ -1195,7 +1207,7 @@ def variable_marker_law(data):
                        for file, label in [('list-markers-expanded', 'Earlier cases'),
                                            ('variable-markers', 'A'), ('variable-markers-fresh', 'B'),
                                            ('marker-sizes', 'Size checks'), ('marker-sizes-recheck', 'Six reruns'),
-                                           ('marker-battery', 'Current results')])
+                                           ('marker-extended', 'Current results')])
     return f'''<details class="prose" id="variable-markers">
     <summary>When can a list ignore a stop? · {complete} of {len(edges)} paths also match every size check</summary>
     <p>A statement records a debit of 3 and a deposit of 5. Before each entry the recording
@@ -1230,7 +1242,25 @@ def variable_marker_law(data):
     Counts show exact matches and leave the ranking unchanged.</p>
     <table><thead><tr><th>Path</th><th>Size</th><th>Zeros</th><th>8423151</th><th>8423159</th></tr></thead>
     <tbody>{''.join(capacity_rows)}</tbody></table>
-    <p><a href="findings.html#F263">Why these counts?</a> · <a href="{BLOB}/properties/reports/marker-battery.json">Results at {latest['revision'][:8]}</a></p></details>
+    <p><a href="findings.html#F263">Why these counts?</a> · <a href="{BLOB}/properties/reports/marker-extended.json">Results at {latest['revision'][:8]}</a></p></details>
+    <details id="marker-distances"><summary>How far back can a recording copy? · {distance_complete} of {len(edges)} paths matched all 164 checks</summary>
+    <p>Four signed readings occur twice in a long list. A compressor can save space by
+    pointing back to the first copy. At 1,025 bytes that pointer needs a different code.
+    The oracle reads the compressed data to verify that Rust used the requested distance.</p>
+    <p>Each column shows 18 checks. Two seeds each generate three patterns. For each pattern,
+    read the entire list, drop the repeated ending, then read everything again with a higher
+    failure threshold. The summary includes the earlier 92 size and count checks once.</p>
+    <table><thead><tr><th>Path</th><th>1,023 bytes</th><th>1,024 bytes</th>
+    <th>1,025 bytes</th><th>1,404 bytes</th></tr></thead><tbody>{''.join(distance_rows)}</tbody></table>
+    <p>Compare two encodings of one number in
+    <a href="implementation-typescript.html#guide-can-two-recordings-hold-the-same-number">TypeScript</a>,
+    <a href="implementation-erlang.html#guide-can-different-recordings-contain-the-same-choice">Erlang</a>
+    or <a href="implementation-elixir.html#guide-can-different-recordings-contain-the-same-choice">Elixir</a>.
+    Inspect a longer copy in <a href="implementation-ada.html#guide-how-many-digits-fit-in-a-short-recording">Ada</a>,
+    <a href="implementation-fortran.html#guide-how-many-digits-fit-in-a-short-recording">Fortran</a>
+    or <a href="implementation-pascal.html#guide-how-many-digits-fit-in-a-short-recording">Free Pascal</a>.</p>
+    <p><a href="{BLOB}/properties/reports/marker-distance-before.json">Initial comparison</a> ·
+    <a href="{BLOB}/properties/reports/marker-extended.json">Both seeds and historical checks</a></p></details>
     <details><summary>Read the generated checks</summary>{''.join(code)}</details></details>'''
 
 
