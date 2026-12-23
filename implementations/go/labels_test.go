@@ -80,3 +80,36 @@ func TestDrawLabelsInnerGenerator(t *testing.T) {
 		t.Fatalf("span labels = %v, want %v", tc.labels, want)
 	}
 }
+
+func TestBooleanProbabilityIsNotPartOfSpanLabel(t *testing.T) {
+	fair := object{"kind": "boolean"}
+	if labelFor(Booleans()) != labelFor(WeightedBooleans(0.25)) {
+		t.Fatal("public Boolean generators use different span labels")
+	}
+	tuple := func(leaf object) object {
+		return object{"kind": "tuple", "parts": []any{fair, leaf}}
+	}
+	for _, p := range []float64{0, 0.25, 0.5, 1} {
+		weighted := object{"kind": "weighted", "p": p}
+		if labelKey(tuple(fair)) != labelKey(tuple(weighted)) {
+			t.Fatalf("probability %v split the enclosing tuple span", p)
+		}
+	}
+}
+
+func TestBooleanCopyAfterTenCases(t *testing.T) {
+	fair := object{"kind": "boolean"}
+	p := object{"kind": "tuple", "parts": []any{
+		object{"kind": "weighted", "p": 0.0},
+		object{"kind": "weighted", "p": 1.0},
+		fair, fair, fair,
+	}}
+	trace := program(p, 1465061, 24)["trace"].([]object)
+	// The first ten use fresh draws. Grouping by wire kind instead of
+	// generator type produces three true values in the trailing positions.
+	got := trace[10]["draws"].([]any)[0].([]any)
+	want := []any{false, true, false, true, false}
+	if !slices.Equal(got, want) {
+		t.Fatalf("callback 11 got %v, want %v", got, want)
+	}
+}

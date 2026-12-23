@@ -13,6 +13,10 @@ import (
 func labelKey(p object) string {
 	k := p["kind"].(string)
 	switch k {
+	case "weighted":
+		// Booleans and WeightedBooleans share a generator type. Group
+		// their spans before comparing probability constraints in mutate.
+		return "boolean"
 	case "branch", "tuple":
 		var b strings.Builder
 		b.WriteString(k)

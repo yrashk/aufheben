@@ -93,3 +93,16 @@ The local [host field reader](ipv6.go) consumes 64-bit words and wider
 IPv6 offsets from the supplied tape. The runner checks every consumed
 field against the original before accepting a failure. The comparison
 worker also exposes unconditional IP address and UUID replays.
+
+## Boolean copy proposals
+
+[The portable runner](program.go) groups fair and weighted Boolean spans
+under the same generator label, including inside tuple labels. This
+matches the public Go API, where `Booleans()` calls
+`WeightedBooleans(0.5)`. Donors still need matching choice constraints.
+
+For seed 1465061 and budget 24, put a forced false and a forced true
+before three fair Booleans. Previously callback 11 returned three true
+values at the end. The [regression](labels_test.go) checks the expected
+suffix of false, true and false. The first ten draws alone do not
+exercise this distinction.
