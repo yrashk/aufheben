@@ -304,17 +304,32 @@ procedure Worker is
         ("{""trace"":[" & To_String (Trace) & "],""result"":" & Result & "}");
       Sized : constant Boolean := Wire.Field (P, "sized") = "true";
       Status : Hegel.Counted.Status;
-      procedure Counted (Values : Hegel.Counted.Readings; Accepted : Boolean) is
-         N : constant Number := Values'Length;
+      procedure Counted
+        (Count : Hegel.Counted.Size; Values : Hegel.Counted.Readings;
+         Stage : Hegel.Counted.Phase; Outcome : Hegel.Counted.Verdict; Improved : Boolean)
+      is
+         use Hegel.Counted;
+         N : constant Number := Number (Count);
          Cap : constant Number := (if Sized and N > 0 then Hi / N else Hi);
       begin
          if Length (Trace) > 0 then Append (Trace, ","); end if;
          Append (Trace, "{""draws"":[" & Image (N));
          for X of Values loop Append (Trace, "," & Image (Number (X))); end loop;
-         Append (Trace, "],""choice_nodes"":[" & Node (0, Hi, N));
-         for X of Values loop Append (Trace, "," & Node (0, Cap, Number (X))); end loop;
-         Append (Trace, "],""phase"":""generate"",""verdict"":""" &
-                 (if Accepted then "pass" else "reject") & """}");
+         Append (Trace, "],""choice_nodes"":");
+         if Stage = Unreported then
+            Append (Trace, "null");
+         else
+            Append (Trace, "[" & Node (0, Hi, N));
+            for X of Values loop Append (Trace, "," & Node (0, Cap, Number (X))); end loop;
+            Append (Trace, "]");
+         end if;
+         if Stage = Shrink then Append (Trace, ",""accepted"":" & Image (Improved)); end if;
+         Append (Trace, ",""phase"":""" &
+                 (case Stage is when Generating => "generate", when Shrink => "shrink",
+                  when Unreported => "unreported", when Final => "final") &
+                 """,""verdict"":""" &
+                 (case Outcome is when Pass => "pass", when Reject => "reject",
+                  when Fail => "fail", when Interrupted => "interrupted") & """}");
       end Counted;
       procedure Dependent (T : Triple) is
          X : constant Number := T (1);
@@ -327,7 +342,7 @@ procedure Worker is
            & "],""phase"":""generate"",""verdict"":""pass""}");
       end Dependent;
    begin
-      if Wire.Field (P, "fail_at") /= "" or
+      if (Wire.Field (P, "fail_at") /= "" and Kind /= "counted") or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
          Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent" and Kind /= "counted")
       then
@@ -340,9 +355,18 @@ procedure Worker is
          if Lo /= 0 or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= "" then
             raise Unsupported;
          end if;
-         Hegel.Counted.Generate (Seed, Budget, Hegel.Counted.Size (Hi), Sized,
-                                 Counted'Access, Status, Positive (Modulus), Even, Suppress_Filter);
+         declare
+            Through : constant Natural := Natural (Parse (Wire.Field (P, "fail_through", Wire.Field (P, "hi"))));
+         begin
+            if Wire.Field (P, "fail_at", "0") /= "0" then raise Unsupported; end if;
+            Hegel.Counted.Run (Seed, Budget, Hegel.Counted.Size (Hi), Sized, Counted'Access,
+                               Status, Positive (Modulus), Even, Suppress_Filter,
+                               (if Wire.Field (P, "fail_at") = "" then -1 else Through));
+         end;
          case Status is
+            when Hegel.Counted.Failed =>
+               return Finish ("{""status"":""fail"",""draws"":[0],""blob"":""" &
+                              To_String (Hegel.Recordings.Save_Small (0)) & """}");
             when Hegel.Counted.Complete => return Finish ("{""status"":""pass""}");
             when Hegel.Counted.Too_Many_Filters =>
                return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");

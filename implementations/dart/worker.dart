@@ -294,10 +294,52 @@ Map run(Map r) {
       : seed as int;
   if (p['kind'] == 'counted') {
     if (p['lo'] != 0 ||
-        !p.keys.every({'kind', 'lo', 'hi', 'sized', 'multiple_of'}.contains)) {
-      throw UnsupportedError(
-        'counted generation without failure predicates only',
+        !p.keys.every(
+          {
+            'kind',
+            'lo',
+            'hi',
+            'sized',
+            'multiple_of',
+            'fail_at',
+            'fail_through',
+          }.contains,
+        )) {
+      throw UnsupportedError('unsupported counted program');
+    }
+    if (p.containsKey('fail_at')) {
+      if (p['fail_at'] != 0) throw UnsupportedError('positive failure minimum');
+      final status = checkReadingCount(
+        maximum: p['hi'],
+        seed: signedSeed,
+        cases: r['budget'],
+        multipleOf: p['multiple_of'] ?? 1,
+        sized: p['sized'] ?? false,
+        minimumExclusive: p['fail_through'] ?? p['hi'],
+        observe: (e) => trace.add({
+          'draws': e.tape,
+          'phase': e.phase,
+          'verdict': e.verdict,
+          'choice_nodes': e.phase == 'unreported' ? null : e.testCase.choices,
+          if (e.phase == 'shrink') 'accepted': e.accepted,
+        }),
       );
+      return {
+        'trace': trace,
+        'result': status == 'filter_too_much'
+            ? {'status': 'health_check', 'check': status}
+            : {
+                'status': status,
+                if (status == 'fail') ...{
+                  'draws': trace.last['draws'],
+                  'blob': integerRecording(
+                    (trace.last['draws'] as List<int>)
+                        .map(BigInt.from)
+                        .toList(),
+                  ),
+                },
+              },
+      };
     }
     final status = generateCounted(
       (_) {},

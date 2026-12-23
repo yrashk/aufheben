@@ -4,6 +4,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 part 'floats.dart';
+part 'counted.dart';
 part 'replay.dart';
 part 'short_recording.dart';
 
@@ -671,12 +672,32 @@ String generateCounted(
   bool sized = false,
   void Function(TestCase, List<int>, bool)? observe,
 }) {
+  return _generateCounted(
+    _Stream.seeded(seed),
+    accept,
+    maximum: maximum,
+    cases: cases,
+    multipleOf: multipleOf,
+    sized: sized,
+    observe: observe,
+  );
+}
+
+String _generateCounted(
+  _Stream parent,
+  void Function(List<int>) accept, {
+  required int maximum,
+  required int cases,
+  required int multipleOf,
+  required bool sized,
+  int? failThrough,
+  void Function(TestCase, List<int>, bool)? observe,
+}) {
   if (maximum < 0 || maximum > 65 || cases < 1 || multipleOf <= 0) {
     throw ArgumentError(
       'Expected a maximum in 0..65 and positive budget and divisor',
     );
   }
-  final parent = _Stream.seeded(seed);
   final seen = <String>{};
   var source = <int>[];
   var attempts = 0, valid = 0, rejected = 0;
@@ -717,6 +738,7 @@ String generateCounted(
     final passed = n % multipleOf == 0;
     observe?.call(tc, List.unmodifiable(tape), passed);
     if (passed) {
+      if (failThrough != null && n <= failThrough) return 'fail';
       accept(values);
       valid++;
       if (proposal == null && valid >= 10 && n > 0) {

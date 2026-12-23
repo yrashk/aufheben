@@ -86,6 +86,30 @@ sum can exceed the limit. To discard a case, move zero to `ah-accepted`
 before `ah-finish-counted`. The [tests](tests.cob) show how four accepted
 cases can take ten attempts.
 
+## Why does the seventeenth reading go missing?
+
+Suppose every sample of up to 17 readings fails. Try a single random
+case so the engine can start with a nonempty sample.
+
+```sh
+make build/worker
+build/worker <<'EOF'
+{"seed":0,"budget":1,"program":{"kind":"counted","lo":0,"hi":17,"sized":true,"fail_at":0,"fail_through":17}}
+EOF
+```
+
+The first case has 14 readings. During shrinking the engine twice asks
+for 17 readings with room for only 16 fresh draws. Both attempts end
+with `interrupted`. Look for a count of 17 followed by 16 values in
+`draws`. The smallest failure is the empty sample, saved as
+`AAEAAAAACgEAAAAA`. Its only choice is the count zero.
+
+Include [the reducer](counted-reduce.cpy) and supply the paragraph
+`ah-observe-counted`. Set `ah-fail-through` to 17. After a failing draw,
+perform `ah-reduce-counted`. Inside the observer, read only the first
+`ah-consumed` entries, even when `ah-count` is larger. The [native test](tests.cob)
+counts 69 callbacks, including both interrupted extensions.
+
 ## Replay a negative balance
 
 Suppose an account used to allow an overdraft of 20. A saved balance
@@ -306,7 +330,7 @@ hegeltest 0.6.1 and libhegel 0.53.8. Integer intervals can span the
 full signed 16-bit range from −32,768 through 32,767. The protocol adapter targets
 scalar requests below 8,192 characters with budgets through 1,000.
 It includes rejection filters, health checks and exhaustion. Wider
-intervals, arbitrary compound generators, shrinking, multi-draw replay and independent
+intervals, arbitrary compound generators, general shrinking and independent
 corpus verification remain open.
 
 ## Keep a Boolean stream across tuple levels

@@ -12,13 +12,14 @@ struct list_request {
     // Mode 1 reads a count, mode 2 also divides the maximum by it.
     U counted, element_limit;
     int32_t values[COUNT_LIMIT + 1];
+    U divisor;
 };
 struct workspace { U remaining[101]; unsigned char tape[TAPE_BYTES]; };
 // Offsets and bounds used by replay.fi.
 _Static_assert(offsetof(struct list_request, minimum)==56 &&
                offsetof(struct list_request, twice_denominator)==80 &&
                offsetof(struct list_request, element_limit)==96 &&
-               offsetof(struct list_request, values)==104, "list layout");
+               offsetof(struct list_request, divisor)==4208 && offsetof(struct list_request, values)==104, "list layout");
 _Static_assert(6 + 12*LIST_LIMIT <= sizeof(((struct workspace *)0)->tape), "marked tape capacity");
 struct replay_devices {
     void (*load)(const unsigned char *,U,U);

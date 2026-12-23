@@ -148,6 +148,31 @@ The [native test](tests.f90) shows how to process the filter.
 Count only accepted samples toward the budget. At seed zero the
 first 18 calls yield 13 accepted samples and five rejections.
 
+### Can the failure survive an empty sample?
+
+Suppose a meter needs at least 15 readings. The [native test](tests.f90)
+asks for a single random sample at seed zero. It gets 14. Try the
+reduction with `make test`.
+
+```fortran
+type(counted_series) :: series
+type(counted_probe), allocatable :: history(:)
+integer, allocatable :: xs(:)
+logical :: accepted
+
+call series%start(0_wide, 1, 17, .true.)
+call series%next(xs, accepted)
+if (accepted.and.size(xs)<=14) call series%reduce_to_empty(14, history)
+```
+
+Two changes survive. First, the eight readings equal to one become
+zeros. Then the count drops to zero. The final recording
+`AAEAAAAACgEAAAAA` holds that count alone.
+
+Look for an interrupted attempt with a count of 17. The reducer can
+generate only 16 extra readings per attempt. The missing reading keeps
+the predicate from running.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

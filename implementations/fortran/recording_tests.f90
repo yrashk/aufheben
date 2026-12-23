@@ -21,6 +21,8 @@ program recording_tests
   integer(int64) :: upper
   character(*),parameter :: pair='AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=='
 
+  if(record_small_integers([2,1,33,66])/=pair)error stop 'small integer encoding'
+  if(record_small_integers([0])/='AAEAAAAACgEAAAAA')error stop 'empty sample encoding'
   call replay_counted(pair,0_int64,66_int64,.true.,readings,upper,blob,ok)
   if(.not.ok)error stop 'counted replay'
   if(upper/=33.or.lbound(readings,1)/=0.or.size(readings)/=3)error stop 'counted shape'

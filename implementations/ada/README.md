@@ -66,6 +66,29 @@ To see a failure, remove the filter, choose seed 1 and replace the
 assertion with `pragma Assert (Sum < 6);`. The second case draws three
 readings of 2 and uses the entire allowance.
 
+## Why does the seventeenth reading go missing?
+
+Suppose every sample of up to 17 readings fails. Try a single random
+case so the engine can start with a nonempty sample.
+
+```sh
+./build.sh
+build/worker <<'EOF'
+{"seed":0,"budget":1,"program":{"kind":"counted","lo":0,"hi":17,"sized":true,"fail_at":0,"fail_through":17}}
+EOF
+```
+
+The first case has 14 readings. During shrinking the engine twice asks
+for 17 readings with room for only 16 fresh draws. Both attempts end
+with `interrupted`. Look for a count of 17 followed by 16 values in
+`draws`. The smallest failure is the empty sample, saved as
+`AAEAAAAACgEAAAAA`. Its only choice is the count zero.
+
+Call `Hegel.Counted.Run` with `Fail_Through => 17` to observe this
+directly. Compare `Count` with `Values'Length` in the callback. A shorter
+array indicates an interrupted attempt. The [native test](tests.adb)
+counts 69 callbacks, including both interrupted extensions.
+
 ## Read a saved counterexample
 
 A temperature alarm went off below −100. Run [replay.adb](replay.adb)

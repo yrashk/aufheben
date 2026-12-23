@@ -49,7 +49,7 @@ copy "recordings-data.cpy".
 01 lo-text pic -(5)9.
 01 hi-text pic -(5)9.
 01 value-text pic x(6).
-01 result-text pic x(64).
+01 result-text pic x(128).
 01 parse-error usage binary-char.
 01 pos-in-program usage binary-long.
 01 depth-now usage binary-long.
@@ -126,8 +126,6 @@ request-case.
     if field-token not = space and field-token not = '"run"'
         perform unsupported exit paragraph
     end-if
-    move '"fail_at":' to field-name perform extract-field
-    if field-token not = space perform unsupported exit paragraph end-if
     *> Locate products before looking up kind. Object member order can put
     *> a nested leaf's kind before that of its parent.
     move '"parts":' to field-name perform extract-field
@@ -174,6 +172,21 @@ request-case.
       when other
         perform unsupported exit paragraph
     end-evaluate
+    move -1 to ah-fail-through
+    move '"fail_at":' to field-name perform extract-field
+    if field-token not = space
+        if boolean-case not = 3 or field-token not = '0'
+            perform unsupported exit paragraph
+        end-if
+        move ah-maximum to ah-fail-through
+        move '"fail_through":' to field-name perform extract-field
+        if field-token not = spaces
+            if function length(function trim(field-token)) > 9 or function trim(field-token) is not numeric
+                perform unsupported exit paragraph
+            end-if
+            compute ah-fail-through = function numval(field-token)
+        end-if
+    end-if
     move '"seed":' to field-name perform extract-field
     if function test-numval(field-token) not = 0 or function numval(field-token) < 0
        or function numval(field-token) >= ah-base
@@ -470,7 +483,13 @@ unsupported.
     display '{"error":"unsupported scalar request"}'.
 
 run-property.
-    if boolean-case = 3 perform ah-start-counted else perform ah-start end-if
+    if boolean-case = 3
+        move divisor to ah-divisor
+        move require-even to ah-even
+        perform ah-start-counted
+    else
+        perform ah-start
+    end-if
     move 0 to valid-count rejected
     move '{"status":"pass"}' to result-text
     display '{"trace":[' with no advancing
@@ -499,8 +518,20 @@ run-property.
         end-if
         if boolean-case = 3
             if verdict-text = 'reject' move 0 to ah-accepted end-if
-            perform ah-finish-counted
+            move 'generate' to ah-phase
+            move ah-count to ah-consumed
+            perform ah-judge-counted
             perform emit-counted
+            if ah-verdict = 'fail'
+                perform ah-reduce-counted
+                move ah-count to rec-small
+                perform rec-save-small
+                move spaces to result-text
+                string '{"status":"fail","draws":[0],"blob":"' function trim(rec-canonical) '"}'
+                    into result-text end-string
+                exit perform
+            end-if
+            perform ah-finish-counted
         else
             perform emit-event
         end-if
@@ -515,17 +546,25 @@ run-property.
     end-perform
     display '],"result":' function trim(result-text) '}'.
 
+ah-observe-counted.
+    display ',' with no advancing
+    perform emit-counted.
+
 emit-counted.
-    display '{"phase":"generate","verdict":"' function trim(verdict-text)
+    display '{"phase":"' function trim(ah-phase) '","verdict":"' function trim(ah-verdict)
             '","draws":[' with no advancing
-    perform varying item-at from 1 by 1 until item-at > ah-count + 1
+    perform varying item-at from 1 by 1 until item-at > ah-consumed + 1
         if item-at > 1 display ',' with no advancing end-if
         move ah-slot(item-at) to output-number
         display function trim(output-number) with no advancing
     end-perform
+    if ah-phase = 'unreported'
+        display '],"choice_nodes":null}' with no advancing
+        exit paragraph
+    end-if
     display '],"choice_nodes":[' with no advancing
     move ah-maximum to hi-text
-    perform varying item-at from 1 by 1 until item-at > ah-count + 1
+    perform varying item-at from 1 by 1 until item-at > ah-consumed + 1
         if item-at > 1 display ',' with no advancing end-if
         move ah-slot(item-at) to output-number
         display '{"type":"integer","value":' function trim(output-number)
@@ -533,7 +572,13 @@ emit-counted.
             function trim(hi-text) ',"weights":null,"shrink_towards":0}}' with no advancing
         move ah-limit to hi-text
     end-perform
-    display ']}' with no advancing.
+    if ah-phase = 'shrink'
+        move 'false' to forced-text
+        if ah-improved = 1 move 'true' to forced-text end-if
+        display '],"accepted":' function trim(forced-text) '}' with no advancing
+    else
+        display ']}' with no advancing
+    end-if.
 
 emit-event.
     display '{"phase":"generate","verdict":"' function trim(verdict-text)
@@ -549,6 +594,7 @@ emit-event.
     end-if.
 copy "aufheben.cpy".
 copy "counted.cpy".
+copy "counted-reduce.cpy".
 
 copy "recordings.cpy".
 

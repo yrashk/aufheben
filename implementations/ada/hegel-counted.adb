@@ -4,11 +4,13 @@ package body Hegel.Counted is
    use type Seed_Type;
    package History is new Ada.Containers.Indefinite_Ordered_Sets (Readings);
 
-   procedure Generate
+   procedure Run
      (Seed : Seed_Type; Budget : Positive; Maximum : Size; Sized : Boolean;
-      Visit : not null access procedure (Values : Readings; Accepted : Boolean);
+      Observe : not null access procedure
+        (Count : Size; Values : Readings; Stage : Phase; Outcome : Verdict; Improved : Boolean);
       Result : out Status; Multiple_Of : Positive := 1;
-      Even_Only : Boolean := False; Suppress_Filter : Boolean := False)
+      Even_Only : Boolean := False; Suppress_Filter : Boolean := False;
+      Fail_Through : Integer := -1)
    is
       R : Runner := Start (Seed, Budget);
       TC : Test_Case;
@@ -17,7 +19,71 @@ package body Hegel.Counted is
       Remaining, Valid, Invalid : Natural := 0;
       Prefix : Natural;
       N, Cap : Size;
-      Accepted : Boolean;
+      Decision : Verdict;
+
+      function Judge (Count : Size) return Verdict is
+        (if Count mod Multiple_Of /= 0 or (Even_Only and Count mod 2 /= 0) then Reject
+         elsif Count <= Fail_Through then Fail else Pass);
+
+      procedure Reduce (Initial : Readings) is
+         Best, Probe : Readings := Initial;
+         Empty : constant Readings := [];
+         Frequencies : array (Size) of Natural := [others => 0];
+
+         procedure Attempt (Count : Size; Values : Readings; Improved : Boolean := False) is
+         begin
+            Observe (Count, Values, Shrink,
+                     (if Values'Length < Count then Interrupted else Judge (Count)), Improved);
+         end Attempt;
+
+         procedure Extend (Count : Positive) is
+            Child : Test_Case := Next_Case (R);
+            Limit : constant Number := Number (if Sized then Maximum / Count else Maximum);
+            Suffix : Readings (1 .. Positive'Min (16, Count));
+         begin
+            for X of Suffix loop X := Size (Draw_Integer (Child, 0, Limit)); end loop;
+            Attempt (Count, Suffix);
+         end Extend;
+      begin
+         for Repeat in 1 .. 5 loop
+            Observe (N, Initial, Unreported, Fail, False);
+         end loop;
+         if N in 1 .. 10 then
+            Attempt (0, Empty);
+         elsif N > 10 then
+            for I in Initial'Range loop
+               Frequencies (Initial (I)) := Frequencies (Initial (I)) + 1;
+               if Initial (I) in 1 .. 10 then
+                  Probe (I) := 0;
+                  Attempt (N, Probe);
+                  Probe (I) := Initial (I);
+               end if;
+            end loop;
+            --  The count itself comes first in the duplicate scan.
+            if Frequencies (N) = 0 then
+               for X of Initial loop
+                  if X > 0 and Frequencies (X) > 1 then
+                     for V of Best loop
+                        if V = X then V := 0; end if;
+                     end loop;
+                     Attempt (N, Best, True);
+                     Frequencies (X) := 0;
+                  end if;
+               end loop;
+            end if;
+            Attempt (0, Empty, True);
+         end if;
+         for Sweep in 1 .. (if N > 10 then 2 else 1) loop
+            if Maximum > 0 then Extend (1); end if;
+            if Maximum > 1 then Extend (Maximum); end if;
+            for Repeat in 1 .. 6 loop
+               for K in 2 .. Natural'Min (Maximum, 6) - 1 loop
+                  if K /= N then Attempt (K, Empty); end if;
+               end loop;
+            end loop;
+         end loop;
+         Observe (0, Empty, Final, Fail, False);
+      end Reduce;
 
       procedure Propose is
          --  Each integer has a generator span and a primitive span.
@@ -62,13 +128,18 @@ package body Hegel.Counted is
             end if;
          end loop;
          Seen.Include (Trial (1 .. N + 1));
-         Accepted := N mod Multiple_Of = 0 and (not Even_Only or N mod 2 = 0);
+         Decision := Judge (N);
          declare
             Values : constant Readings (1 .. N) := Trial (2 .. N + 1);
          begin
-            Visit (Values, Accepted);
+            Observe (N, Values, Generating, Decision, False);
+            if Decision = Fail then
+               Reduce (Values);
+               Result := Failed;
+               return;
+            end if;
          end;
-         if Accepted then
+         if Decision = Pass then
             Valid := Valid + 1;
             if Prefix = 0 and Valid >= 10 and N > 0 then
                Donor (1 .. N + 1) := Trial (1 .. N + 1);
@@ -85,5 +156,22 @@ package body Hegel.Counted is
             end if;
          end if;
       end loop;
+   end Run;
+
+   procedure Generate
+     (Seed : Seed_Type; Budget : Positive; Maximum : Size; Sized : Boolean;
+      Visit : not null access procedure (Values : Readings; Accepted : Boolean);
+      Result : out Status; Multiple_Of : Positive := 1;
+      Even_Only : Boolean := False; Suppress_Filter : Boolean := False)
+   is
+      procedure Observe
+        (Count : Size; Values : Readings; Stage : Phase; Outcome : Verdict; Improved : Boolean)
+      is
+         pragma Unreferenced (Count, Stage, Improved);
+      begin
+         Visit (Values, Outcome = Pass);
+      end Observe;
+   begin
+      Run (Seed, Budget, Maximum, Sized, Observe'Access, Result, Multiple_Of, Even_Only, Suppress_Filter);
    end Generate;
 end Hegel.Counted;

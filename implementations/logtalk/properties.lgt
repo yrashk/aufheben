@@ -54,6 +54,15 @@
         total(Rest, Next, Total).
 :- end_object.
 
+% A receipt needs two complete groups of three or more.
+:- object(two_triples).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N mod 3 =\= 0 -> Verdict = reject(false)
+        ; N < 6 -> Verdict = fail
+        ; Verdict = pass ).
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -85,6 +94,14 @@
         hegel::replay_list(integer(-5,5), sizes(2,3), Marked, [-3,5]),
         hegel::marked_blob([-3,5], "AAUAAAABAQAKAQAAAP0BAQAKAQAAAAUBAA=="),
         \+ hegel::replay_list(integer(-5,4), sizes(2,3), Marked, _),
+        hegel::run_counted(counted(17,shared), 42, 1, two_triples,
+                           History, counterexample([], Token)),
+        Token = "AAEAAAAACgEAAAAA",
+        hegel::replay_counted(integer(0,17), shared, Token, []),
+        {length(History,30)},
+        History = [step(generate,none,[4|_],reject(false),_),
+                   step(generate,none,[14|_],reject(false),_),
+                   step(generate,none,[3,4,3,1],fail,_)|_],
         hegel::check(counted(10,shared), 42, 100, under_budget(11), passed(100)),
         hegel::check(counted(10,each), 42, 100, under_budget(11),
                      counterexample([5,2,3,1,5,10,9,1])),

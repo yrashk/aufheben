@@ -150,8 +150,21 @@ a fresh passing case can supply five copy attempts. A copied count can
 discard readings or require fresh choices. The [native tests](tests.pl)
 cover both directions at seeds 16 and 8.
 
-A native property returns its first counterexample. Counted shrinking
-and portable failure histories remain open. SWI-Prolog 9.2.9 aborted in
+`check/5` returns the first counterexample. SWI-Prolog 9.2.9 aborted in
 `trie_gen_compiled/2` when backtracking over the tabled integer landmarks
 during the copy tests. The sampler now computes the same two sorted sets
 once at load time and stores them together as a ground fact.
+
+## Shrinking a count to zero
+
+The [count reducer](counted.pl) uses the parent random state left by
+generation. `run_counted/6` calls a count judge for each complete attempt.
+Its history contains `step(Phase,Accepted,Draws,Verdict,Nodes)` terms.
+Five confirmation attempts have no reported nodes. Size probes can draw
+up to 16 fresh readings. A short recording can interrupt an attempt
+before the judge runs. The final step reopens a recording of count zero.
+
+Shrinking supports maxima through 65 when the empty sequence fails.
+Positive failing minima and element-dependent shrinking remain open.
+The [tests](tests.pl) check a filtered run at seed 42 and two successive
+reductions of repeated values at seed 7624080738303461111.

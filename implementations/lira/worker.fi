@@ -261,6 +261,7 @@ evaluate_property:
     dev 2
     return
 include "counted.fi"
+include "reduce.fi"
 include "integer.fi"
 include "hegel.fi"
 obj.end

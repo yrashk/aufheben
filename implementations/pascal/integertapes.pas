@@ -16,6 +16,7 @@ type
     Blob: String;
   end;
 
+function RecordSmallIntegers(const Values: array of Byte): String;
 function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
                        out ElementLimit: Int64): TRecordedList;
 function ReplayIntegerList(const Blob, Lower, Upper: String; Minimum, Maximum: Integer): TRecordedList;
@@ -116,6 +117,20 @@ begin
   Result := UIntToStr(Parts[N-1]);
   for I := N-2 downto 0 do Result := Result + Format('%.9d', [Parts[I]]);
   if Negative then Result := '-' + Result;
+end;
+
+function RecordSmallIntegers(const Values: array of Byte): String;
+var
+  Body: String;
+  I: Integer;
+begin
+  Require(Length(Values) <= 255);
+  Body := Chr(Length(Values)) + #0#0#0;
+  for I := 0 to High(Values) do begin
+    Require(Values[I] <= 127);
+    Body := Body + #0#10#1#0#0#0 + Chr(Values[I]);
+  end;
+  Result := EncodeStringBase64(Envelope(Body));
 end;
 
 function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;

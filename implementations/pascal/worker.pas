@@ -178,7 +178,8 @@ var
   History: array of TTriple;
   Current: TTriple;
   Counts: TCountedSeries;
-  Share: Boolean;
+  Share, Failed: Boolean;
+  Through: Integer;
 
   function Key(const S: String): QWord;
   begin
@@ -224,24 +225,53 @@ var
       + '],"phase":"generate","verdict":"' + Verdict + '"}';
   end;
 
+  procedure CountedFields(const Row: TReadings; out Draws, Nodes: String);
+  var I, Limit: Integer;
+  begin
+    Draws := IntToStr(Row[0]);
+    Nodes := Node(0, Hi, Row[0]);
+    Limit := Hi;
+    if Share and (Row[0] > 0) then Limit := Limit div Row[0];
+    for I := 1 to High(Row) do begin
+      Draws := Draws + ',' + IntToStr(Row[I]);
+      Nodes := Nodes + ',' + Node(0, Limit, Row[I]);
+    end;
+  end;
+
   procedure EmitCounted;
+  const Bool: array[Boolean] of String = ('false','true');
   var
-    Values: TReadings;
+    Values, Row: TReadings;
     Accepted: Boolean;
-    N, I, Limit: Integer;
-    Draws, Nodes: String;
+    I: Integer;
+    Draws, Nodes, Flag: String;
+    Steps: TCountedHistory;
   begin
     Counts.Next(Values, Accepted);
-    N := Length(Values);
-    Draws := IntToStr(N);
-    Nodes := Node(0, Hi, N);
-    Limit := Hi;
-    if Share and (N > 0) then Limit := Limit div N;
-    for I := 0 to N-1 do begin
-      Draws := Draws + ',' + IntToStr(Values[I]);
-      Nodes := Nodes + ',' + Node(0, Limit, Values[I]);
+    SetLength(Row, Length(Values) + 1);
+    Row[0] := Length(Values);
+    for I := 0 to High(Values) do Row[I+1] := Values[I];
+    CountedFields(Row, Draws, Nodes);
+    Failed := Accepted and (Length(Values) <= Through);
+    if not Failed then begin
+      Emit(Draws, Nodes, not Accepted);
+      Exit;
     end;
-    Emit(Draws, Nodes, not Accepted);
+    if Trace <> '' then Trace := Trace + ',';
+    Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
+      + '],"phase":"generate","verdict":"fail"}';
+    Steps := Counts.ReduceToEmpty(Through);
+    for I := 0 to High(Steps) do begin
+      CountedFields(Steps[I].Draws, Draws, Nodes);
+      if Steps[I].Phase = 'unreported' then Nodes := 'null'
+      else Nodes := '[' + Nodes + ']';
+      Flag := '';
+      if Steps[I].Phase = 'shrink' then Flag := ',"accepted":' + Bool[Steps[I].Accepted];
+      Trace := Trace + ',{"phase":"' + Steps[I].Phase + '","draws":[' + Draws +
+        '],"choice_nodes":' + Nodes + ',"verdict":"' + Steps[I].Verdict + '"' + Flag + '}';
+    end;
+    Status := '{"status":"fail","draws":[' + Draws + '],"blob":"'
+      + RecordSmallIntegers(Steps[High(Steps)].Draws) + '"}';
   end;
 
   procedure Scalar;
@@ -411,8 +441,15 @@ begin
     if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
     Exit(Replay(P, Input.Strings['blob']));
   end;
-  if (P.Find('fail_at') <> nil)
-     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'counted'))
+  Failed := False;
+  Through := -1;
+  if P.Find('fail_at') <> nil then begin
+    if (Kind <> 'counted') or (Digits(P.Elements['fail_at']) <> '0') then
+      raise EUnsupported.Create('failure predicate');
+    Through := P.Get('fail_through', MaxGeneratedCount);
+    if Through < 0 then raise EUnsupported.Create('negative upper threshold');
+  end;
+  if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'counted'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
@@ -468,6 +505,7 @@ begin
       else Rejected := Rejected or (V mod QWord(Modulus) <> 0);
       Emit(Image(V),Node(Lo,Hi,V),Rejected);
     end;
+    if Failed then Break;
     if (Invalid >= 50) and (Valid < 10) and not Suppressed then begin
       Status := '{"status":"health_check","check":"filter_too_much"}';
       Break;

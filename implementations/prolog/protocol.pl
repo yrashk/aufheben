@@ -48,10 +48,6 @@ generator("tuple",P,tuple(Parts)) :- maplist(component,P.parts,Parts).
 component(P,G) :- generator(P.kind,P,G).
 
 judge(P,X,V) :-
-    ( get_dict(kind,P,"counted"), is_list(X) -> length(X,N) ; N=X ),
-    judge_number(P,N,V).
-
-judge_number(P,X,V) :-
     ( (get_dict(even_only,P,true), X mod 2 =\= 0 ; get_dict(multiple_of,P,D), X mod D =\= 0) ->
         (get_dict(suppress_filter,P,true) -> V=reject(true) ; V=reject(false))
     ; get_dict(fail_at,P,L), X >= L, (\+get_dict(fail_through,P,_) ; X =< P.fail_through) -> V=fail
@@ -70,12 +66,13 @@ event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:Draws, choice_nodes:Node
     ; Draws=[X] ),
     ( V=reject(_) -> T=reject ; T=V ), maplist(node,Ns,Nodes).
 
-generated(counted(_,_),trial(Xs,V,Ns),Event) :- !,
-    length(Xs,N),
-    event(trial(Xs,V,Ns),Grouped),
-    Event=Grouped.put(draws,[N|Xs]).
-generated(_,Trial,Event) :- event(Trial,Event).
+counted_event(step(Phase,Accepted,Draws,V,Ns),Event) :-
+    ( V=reject(_) -> Verdict=reject ; Verdict=V ),
+    ( Ns=null -> Nodes=null ; maplist(node,Ns,Nodes) ),
+    Base=_{phase:Phase,draws:Draws,verdict:Verdict,choice_nodes:Nodes},
+    ( Phase=shrink -> Event=Base.put(accepted,Accepted) ; Event=Base ).
 
+result(counterexample([],Blob),_{status:fail,draws:[0],blob:Blob}).
 result(passed(_), _{status:pass}).
 result(unsatisfiable, _{status:unsatisfiable}).
 result(filtered, _{status:health_check,check:filter_too_much}).
@@ -109,8 +106,11 @@ answer(Q,_{event:Event,blob:Blob}) :-
 answer(Q,_{trace:Trace,result:Result}) :-
     (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
     (get_dict(budget,Q,Budget) -> true ; Budget=32),
-    run(G,Q.seed,Budget,judge(P),Trials,Outcome),
-    result(Outcome,Result), maplist(generated(G),Trials,Trace).
+    ( G=counted(_,_) ->
+        run_counted(G,Q.seed,Budget,judge(P),Steps,Outcome),
+        maplist(counted_event,Steps,Trace)
+    ; run(G,Q.seed,Budget,judge(P),Trials,Outcome), maplist(event,Trials,Trace) ),
+    result(Outcome,Result).
 
 integer_choice(L,H,X,integer(L,H,X)).
 

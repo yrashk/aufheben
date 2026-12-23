@@ -160,6 +160,45 @@ procedure Tests is
       Invalid ("AAMAAAABAAAKAQAAAP8BAQ==", "9", 1, 2);        -- missing element
       Invalid (Full, "3", 1, 2);
    end Check_List;
+   procedure Check_Empty_Minimum is
+      use Hegel.Counted;
+      Result : Status;
+      Calls, Successes, Cut_Short, Retried, Extended : Natural := 0;
+      procedure Observe
+        (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
+         Decision : Verdict; Improved : Boolean)
+      is
+      begin
+         Calls := Calls + 1;
+         if Stage = Generating then
+            pragma Assert (N = 14 and Values'Length = N and Decision = Fail);
+         elsif Stage = Unreported then
+            Retried := Retried + 1;
+         elsif Stage = Final then
+            pragma Assert (N = 0 and Values'Length = 0 and Decision = Fail);
+         elsif Decision = Interrupted then
+            Cut_Short := Cut_Short + 1;
+            if N = 17 then
+               Extended := Extended + 1;
+               pragma Assert (Values'Length = 16);
+            else
+               pragma Assert (Values'Length = 0);
+            end if;
+         end if;
+         if Improved then
+            Successes := Successes + 1;
+            pragma Assert (Stage = Shrink and (N = 14 or N = 0));
+            pragma Assert (for all X of Values => X = 0);
+         end if;
+      end Observe;
+   begin
+      Hegel.Counted.Run (0, 1, 17, True, Observe'Access, Result, Fail_Through => 17);
+      pragma Assert (Result = Failed and Calls = 69 and Retried = 5);
+      pragma Assert (Cut_Short = 50 and Extended = 2 and Successes = 2);
+      pragma Assert (Ada.Strings.Unbounded.To_String (Hegel.Recordings.Save_Small (0)) =
+                     "AAEAAAAACgEAAAAA");
+   end Check_Empty_Minimum;
+
    procedure Check_Counted is
       use Hegel.Counted;
       Result : Status;
@@ -196,6 +235,7 @@ procedure Tests is
    end Check_Counted;
 begin
    Check_Counted;
+   Check_Empty_Minimum;
    Check_Replay;
    Check_List;
    for V of Values loop

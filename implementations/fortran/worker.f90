@@ -242,6 +242,49 @@ contains
          ',"weights":null,"shrink_towards":0}}]}}'
   end function
 
+  subroutine counted_fields(draws,hi,sized,value,nodes)
+    integer,intent(in)::draws(:)
+    integer(wide),intent(in)::hi
+    logical,intent(in)::sized
+    character(:),allocatable,intent(out)::value,nodes
+    integer::i
+    integer(wide)::upper,x
+    x=draws(1)
+    value=decimal(x)
+    nodes=integer_node(x,0_wide,hi)
+    upper=hi
+    if(sized)upper=upper/max(1_wide,x)
+    do i=2,size(draws)
+       x=draws(i)
+       value=value//','//decimal(x)
+       nodes=nodes//','//integer_node(x,0_wide,upper)
+    end do
+  end subroutine
+
+  subroutine counted_failure(series,hi,sized,through,trace,status)
+    type(counted_series),intent(inout)::series
+    integer(wide),intent(in)::hi
+    logical,intent(in)::sized
+    integer,intent(in)::through
+    character(:),allocatable,intent(inout)::trace
+    character(:),allocatable,intent(out)::status
+    type(counted_probe),allocatable::steps(:)
+    character(:),allocatable::value,nodes,flag,blob
+    integer::i
+    call series%reduce_to_empty(through,steps)
+    do i=1,size(steps)
+       call counted_fields(steps(i)%draws,hi,sized,value,nodes)
+       nodes='['//nodes//']'
+       if(steps(i)%phase=='unreported')nodes='null'
+       flag=''
+       if(steps(i)%phase=='shrink')flag=',"accepted":'//trim(merge('true ','false',steps(i)%accepted))
+       trace=trace//',{"phase":"'//trim(steps(i)%phase)//'","draws":['//value//'],"choice_nodes":'//nodes// &
+            ',"verdict":"'//trim(steps(i)%verdict)//'"'//flag//'}'
+    end do
+    blob=record_small_integers(steps(size(steps))%draws)
+    status='{"status":"fail","draws":['//value//'],"blob":"'//blob//'"}'
+  end subroutine
+
   function run(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,kind,program,node,value,status,trace,verdict
@@ -250,8 +293,8 @@ contains
     type(dependent_series)::series
     type(counted_series)::counts
     integer,allocatable::readings(:)
-    integer::i,upper
-    logical::sized,accepted
+    integer::through
+    logical::sized,accepted,failing
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid
@@ -261,9 +304,16 @@ contains
        json=replay(s)
        return
     end if
-    if(field(s,'op','"run"')/='"run"'.or.index(s,'"fail_at":')/=0)return
+    if(field(s,'op','"run"')/='"run"')return
     program=field(s,'program','')
     kind=field(program,'kind','')
+    through=-1
+    if(index(s,'"fail_at":')/=0)then
+       if(kind/='"counted"'.or.field(program,'fail_at','')/='0')return
+       x=number(field(program,'fail_through','65'),ok)
+       if(.not.ok.or.x<0)return
+       through=int(min(x,int(max_generated_count,wide)))
+    end if
     seed=number(field(s,'seed',''))
     budget=number(field(s,'budget','32'))
     if(seed<0.or.seed>=2_wide**64.or.budget<1.or.budget>1000)return
@@ -307,14 +357,7 @@ contains
        if(kind=='"counted"')then
           call counts%next(readings,accepted)
           x=size(readings)
-          value=decimal(x)
-          node=integer_node(x,0_wide,hi)
-          upper=int(hi)
-          if(sized)upper=upper/max(1,size(readings))
-          do i=1,size(readings)
-             value=value//','//decimal(int(readings(i),wide))
-             node=node//','//integer_node(int(readings(i),wide),0_wide,int(upper,wide))
-          end do
+          call counted_fields([size(readings),readings],hi,sized,value,node)
        else if(kind=='"dependent"')then
           call series%next(row)
           value=decimal(row(1))//','//decimal(row(2))//','//decimal(row(3))
@@ -335,7 +378,10 @@ contains
           node=integer_node(x,lo,hi)
        end if
        if(kind/='"counted"')accepted=mod(x,multiple)==0
-       if(accepted)then
+       failing=through>=0.and.accepted.and.x<=through
+       if(failing)then
+          verdict='fail'
+       else if(accepted)then
           verdict='pass'
           valid=valid+1
        else
@@ -344,6 +390,10 @@ contains
        end if
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
+       if(failing)then
+          call counted_failure(counts,hi,sized,through,trace,status)
+          exit
+       end if
        if(valid<10.and.invalid>=50.and..not.suppress)then
           status='{"status":"health_check","check":"filter_too_much"}'
           exit

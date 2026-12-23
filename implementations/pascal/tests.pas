@@ -70,6 +70,7 @@ end;
 procedure CheckCountedSeries;
 var
   Series: TCountedSeries;
+  Steps: TCountedHistory;
   Values: TReadings;
   Accepted: Boolean;
   I, J, Valid: Integer;
@@ -102,6 +103,28 @@ begin
   end;
   Assert(Valid = 13);
   Expect([1,1,0,0,0,1]);
+
+  { One random case hits 14. Replace repeated ones, then empty the sample. }
+  Series.Init(0, 1, 17, True);
+  Series.Next(Values, Accepted);
+  Assert(Accepted and (Length(Values) = 14));
+  Steps := Series.ReduceToEmpty(14);
+  Assert(Length(Steps) = 68);
+  for I := 0 to 4 do Assert(Steps[I].Phase = 'unreported');
+  for I := 0 to High(Steps) do Assert(Steps[I].Accepted = (I in [13,14]));
+  for I := 1 to 14 do Assert(Steps[13].Draws[I] = 0);
+  Assert((Length(Steps[14].Draws) = 1) and (Steps[14].Draws[0] = 0));
+  Assert((Steps[15].Draws[1] = 6) and (Steps[41].Draws[1] = 11));
+  Assert((Steps[16].Verdict = 'interrupted') and (Length(Steps[16].Draws) = 17));
+  Assert(Steps[67].Phase = 'final');
+  Assert(RecordSmallIntegers(Steps[67].Draws) = 'AAEAAAAACgEAAAAA');
+  Assert(RecordSmallIntegers([2,1,33,66]) = 'AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw==');
+
+  Series.Init(0, 2, 16, False, 2);
+  Series.Next(Values, Accepted);
+  Steps := Series.ReduceToEmpty(0);
+  Assert((Steps[5].Verdict = 'reject') and (Steps[6].Verdict = 'pass'));
+  Assert(Steps[7].Verdict = 'interrupted');
 end;
 
 procedure CheckListReplay;

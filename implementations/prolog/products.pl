@@ -1,8 +1,9 @@
-:- module(products, [product_run/6, product_draw/4]).
+:- module(products, [product_run/6, product_run/7, product_draw/4]).
 :- use_module(sampler).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 :- meta_predicate product_run(+, +, +, 2, -, -).
+:- meta_predicate product_run(+, +, +, 2, -, -, -).
 
 % Compile a fixed product once. Leaves map the flat tape to callback fields.
 % Labels describe generator shapes, independently of individual bounds.
@@ -115,26 +116,29 @@ next(tries(N,Source,Slots,Groups),Seen,Prefix,Pending,R0,R) :-
     ; next(tries(Left,Source,Slots,Groups),Seen,Prefix,Pending,R4,R) ).
 
 product_run(G,R0,Budget,Judge,Trace,Result) :-
-    plan(G,Pairs,Slots), groups(Pairs,Groups),
-    loop(plan(G,Slots,Groups,Judge,Budget),R0,none,[],0,0,Trace,Result).
+    product_run(G,R0,Budget,Judge,Trace,Result,_).
 
-loop(Plan,R0,Pending,Seen,Valid,Invalid,[trial(X,V,Nodes)|Trace],Result) :-
+product_run(G,R0,Budget,Judge,Trace,Result,State) :-
+    plan(G,Pairs,Slots), groups(Pairs,Groups),
+    loop(plan(G,Slots,Groups,Judge,Budget),R0,none,[],0,0,Trace,Result,State).
+
+loop(Plan,R0,Pending,Seen,Valid,Invalid,[trial(X,V,Nodes)|Trace],Result,State) :-
     Plan=plan(G,Slots,Fixed,Judge,Budget),
     next(Pending,Seen,Prefix,Remaining,R0,R1),
     ( Seen=[], Budget>1 -> Child=simple, R=R1 ; spawn(R1,R,Child) ),
     materialize(G,Slots,Prefix,Child,X,Values,Nodes,Bounds),
     once(call(Judge,X,V)),
-    ( V=fail -> Trace=[], Result=counterexample(X)
+    ( V=fail -> Trace=[], Result=counterexample(X), State=R
     ; V=pass ->
         Count is Valid+1,
-        ( (Count=Budget ; Slots=[]) -> Trace=[], Result=passed(Count)
+        ( (Count=Budget ; Slots=[]) -> Trace=[], Result=passed(Count), State=R
         ; ( Count >= 10, Prefix=fresh,
             copy_groups(G,Fixed,Values,Groups), Groups \= [] ->
               Next=tries(5,Values,Bounds,Groups)
           ; Next=Remaining ),
-          loop(Plan,R,Next,[Values|Seen],Count,Invalid,Trace,Result) )
+          loop(Plan,R,Next,[Values|Seen],Count,Invalid,Trace,Result,State) )
     ; V=reject(Suppress) ->
         Missed is Invalid+1,
-        ( rejection_limit(Valid,Missed,Suppress,Outcome) -> Trace=[], Result=Outcome
-        ; loop(Plan,R,Remaining,[Values|Seen],Valid,Missed,Trace,Result) )
+        ( rejection_limit(Valid,Missed,Suppress,Outcome) -> Trace=[], Result=Outcome, State=R
+        ; loop(Plan,R,Remaining,[Values|Seen],Valid,Missed,Trace,Result,State) )
     ).

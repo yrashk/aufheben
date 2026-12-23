@@ -4,7 +4,7 @@ module recordings
   use iso_fortran_env, only: int64
   implicit none
   private
-  public :: replay_integer, replay_list, replay_counted, less, valid_decimal
+  public :: replay_integer, replay_list, replay_counted, record_small_integers, less, valid_decimal
   type,public :: recorded_integer
      character(:),allocatable :: value
   end type
@@ -39,6 +39,19 @@ contains
        k=1+shiftl(bits,6-n)
        text(j+1:j+1)=alphabet(k:k)
     end if
+  end function
+
+  ! Canonical signed-byte integer choices for generated small counts.
+  function record_small_integers(values)result(blob)
+    integer,intent(in)::values(:)
+    character(:),allocatable::blob,body
+    integer::i
+    if(size(values)>255.or.any(values<0).or.any(values>127))error stop 'small integer tape overflow'
+    body=achar(size(values))//repeat(achar(0),3)
+    do i=1,size(values)
+       body=body//achar(0)//achar(10)//achar(1)//repeat(achar(0),3)//achar(values(i))
+    end do
+    blob=encode(envelope(body))
   end function
 
   subroutine unpack_blob(text,data)

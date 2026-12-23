@@ -527,3 +527,36 @@ most two. Sample eleven becomes `[2, 2, 2, 0]`. To process only pairs,
 add `multipleOf: 2`. The callback receives accepted samples, including
 empty ones. Check the returned status because a restrictive filter can
 stop the run early.
+
+## Why does the seventeenth reading go missing?
+
+A meter promises at least one reading. An empty sample breaks the promise.
+Run [`dart empty.dart`](empty.dart) to see why the runner still asks for
+a much larger sample while shrinking.
+
+```dart
+checkReadingCount(
+  maximum: 17,
+  seed: 0,
+  cases: 2,
+  observe: (event) {
+    if (event.tape.first == 17 || event.phase == 'final') {
+      final supplied = event.tape.length - 1;
+      print('${event.phase}  $supplied of ${event.tape.first}  ${event.verdict}');
+    }
+  },
+);
+```
+
+```text
+shrink  16 of 17  interrupted
+final  0 of 0  fail
+```
+
+The first entry is the requested count. The remaining entries are readings.
+This probe can draw only sixteen fresh readings, so it stops before the
+property can inspect the incomplete sample. The final sample is complete.
+It asks for zero readings and receives zero, which breaks the promise.
+
+Change both occurrences of 17 to 16. The probe now returns `pass`.
+Set `cases: 1` to start with a random count instead of an empty sample.

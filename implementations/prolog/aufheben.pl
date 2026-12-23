@@ -5,6 +5,7 @@
 :- use_module(floats).
 :- reexport(float_tape,[float_blob/2]).
 :- reexport(integer_tape).
+:- reexport(counted).
 :- use_module(library(lists)).
 :- meta_predicate check(+, +, +, 1, -).
 :- meta_predicate run(+, +, +, 2, -, -).

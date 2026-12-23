@@ -41,6 +41,12 @@ module aufheben
   end type
   ! Each row begins with a count, followed by that many readings.
   integer, parameter, public :: max_generated_count=65
+  type, public :: counted_probe
+     character(10) :: phase
+     character(11) :: verdict
+     logical :: accepted=.false.
+     integer,allocatable :: draws(:)
+  end type
   type, public :: counted_series
      private
      type(runner) :: root
@@ -51,6 +57,7 @@ module aufheben
    contains
      procedure :: start => start_counted
      procedure :: next => next_counted
+     procedure :: reduce_to_empty
   end type
   abstract interface
      logical function property(tc)
@@ -563,5 +570,92 @@ contains
        self%source(:n)=row(:n)
        self%remaining=5
     end if
+  end subroutine
+
+  ! Minimize a failure whose count lies in the inclusive window 0..through.
+  subroutine reduce_to_empty(self,through,history)
+    class(counted_series),intent(inout)::self
+    integer,intent(in)::through
+    type(counted_probe),allocatable,intent(out)::history(:)
+    type(counted_probe),allocatable::steps(:)
+    integer,allocatable::original(:),candidate(:)
+    integer::n,i,k,x,pass,retry,used
+    if(self%calls==0)error stop 'no counted sample'
+    n=self%seen(0,self%calls)
+    if(n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
+    original=self%seen(0:n,self%calls)
+    ! Five confirmations, at most two passes per choice, an empty
+    ! candidate, two sweeps of 26 neighbors and a final reproduction.
+    allocate(steps(5+2*size(original)+1+2*26+1))
+    used=0
+    do i=1,5
+       call emit(original,'unreported',.false.)
+    end do
+    if(n>0.and.n<=10)then
+       call emit([0],'shrink',.false.)
+    else if(n>10)then
+       do i=2,size(original)
+          if(original(i)<1.or.original(i)>10)cycle
+          candidate=original
+          candidate(i)=0
+          call emit(candidate,'shrink',.false.)
+       end do
+       ! Remove repeated values in first-appearance order. When the
+       ! count itself repeats, replacing it changes the whole shape.
+       candidate=original
+       do i=1,size(original)
+          x=original(i)
+          if(x==0.or.any(original(:i-1)==x))cycle
+          if(count(original==x)<2)cycle
+          if(x==n)exit
+          where(candidate==x)candidate=0
+          call emit(candidate,'shrink',.true.)
+       end do
+       call emit([0],'shrink',.true.)
+    end if
+    do pass=1,merge(2,1,n>10)
+       if(self%maximum>0)call extend(1)
+       if(self%maximum>1)call extend(self%maximum)
+       do retry=1,6
+          do k=2,min(self%maximum-1,5)
+             if(k/=n)call emit([k],'shrink',.false.)
+          end do
+       end do
+    end do
+    call emit([0],'final',.false.)
+    history=steps(:used)
+  contains
+    subroutine extend(amount)
+      integer,intent(in)::amount
+      type(test_case)::tc
+      integer::row(1+min(16,amount)),j,upper
+      call self%root%next_case(tc)
+      upper=self%maximum
+      if(self%sized)upper=upper/amount
+      row(1)=amount
+      do j=2,size(row)
+         row(j)=int(tc%integer(0_wide,int(upper,wide)))
+      end do
+      call emit(row,'shrink',.false.)
+    end subroutine
+
+    subroutine emit(draws,phase,accepted)
+      integer,intent(in)::draws(:)
+      character(*),intent(in)::phase
+      logical,intent(in)::accepted
+      used=used+1
+      steps(used)%phase=phase
+      steps(used)%draws=draws
+      steps(used)%accepted=accepted
+      if(size(draws)/=draws(1)+1)then
+         steps(used)%verdict='interrupted'
+      else if(mod(draws(1),self%divisor)/=0)then
+         steps(used)%verdict='reject'
+      else if(draws(1)<=through)then
+         steps(used)%verdict='fail'
+      else
+         steps(used)%verdict='pass'
+      end if
+    end subroutine
   end subroutine
 end module

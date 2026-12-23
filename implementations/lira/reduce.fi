@@ -1,0 +1,210 @@
+; r0 tape, r1 consumed length including count, r2 callback phase.
+; Verdict order matters. Incomplete probes never reach the predicate.
+report_count:
+    ld r3, [r0 + 0]
+    ld r4, [s0 + 2208]
+    jeq r3, 0, report_limit
+    ld r5, [s0 + 2216]
+    jeq r5, 0, report_limit
+    div r4, r3
+report_limit:
+    st [s0 + 2256], r4
+    set r4, 3
+    jle r1, r3, report_ready
+    mov r5, r3
+    ld r6, [s0 + 2200]
+    rem r5, r6
+    set r4, 1
+    jne r5, 0, report_ready
+    ld r5, [s0 + 2240]
+    set r4, 2
+    jle r3, r5, report_ready
+    set r4, 0
+report_ready:
+    st [s0 + 2248], r4
+    mov r3, s0
+    dev 3
+    return
+
+; The lower end of the failure interval is zero. Keep the failing tape
+; in s1 and use the proposal buffer in s4 for all reductions.
+reduce_count:
+    mov s1, s3
+    ld s2, [s1 + 0]
+    ld s4, [s0 + 656]
+    set s3, 5
+repeat_count:
+    mov r0, s1
+    mov r1, s2
+    add r1, 1
+    set r2, 1
+    call report_count
+    sub s3, 1
+    jne s3, 0, repeat_count
+    jeq s2, 0, begin_sweeps
+    jle s2, 10, reduce_small
+    ; Probe one small element at a time, restoring it after the call.
+    mov r0, s1
+    mov r1, s4
+    mov r2, s2
+    add r2, 1
+    call copy_words
+    set s3, 1
+reduce_each:
+    mov r0, s3
+    shl r0, 3
+    add r0, s4
+    ld r1, [r0 + 0]
+    jeq r1, 0, reduce_advance
+    jgt r1, 10, reduce_advance
+    push r0
+    push r1
+    set r2, 0
+    st [r0 + 0], r2
+    mov r0, s4
+    mov r1, s2
+    add r1, 1
+    set r2, 2
+    call report_count
+    pop r1
+    pop r0
+    st [r0 + 0], r1
+reduce_advance:
+    add s3, 1
+    jle s3, s2, reduce_each
+    ; Group identical positive choices. Replacing a group containing
+    ; the leading count immediately shortens the whole tape.
+    set s3, 0
+reduce_group:
+    mov r0, s3
+    shl r0, 3
+    add r0, s4
+    ld r1, [r0 + 0]
+    jeq r1, 0, group_advance
+    mov r2, s3
+    set r3, 0
+find_equal:
+    add r2, 1
+    jgt r2, s2, group_result
+    add r0, 8
+    ld r4, [r0 + 0]
+    jne r4, r1, find_equal
+    jeq s3, 0, reduce_large
+    set r3, 1
+    set r4, 0
+    st [r0 + 0], r4
+    jmp find_equal
+group_result:
+    jeq r3, 0, group_advance
+    mov r0, s3
+    shl r0, 3
+    add r0, s4
+    set r1, 0
+    st [r0 + 0], r1
+    mov r0, s4
+    mov r1, s2
+    add r1, 1
+    set r2, 3
+    call report_count
+group_advance:
+    add s3, 1
+    jle s3, s2, reduce_group
+reduce_large:
+    set r2, 3
+    jmp reduce_empty
+reduce_small:
+    set r2, 2
+reduce_empty:
+    set r0, 0
+    st [s4 + 0], r0
+    mov r0, s4
+    set r1, 1
+    call report_count
+
+; A main-loop improvement restarts the sweep. Endpoints have up to
+; sixteen additional draws. Interior neighbors only have the count.
+begin_sweeps:
+    set s1, 1
+    jle s2, 10, sweep
+    set s1, 2
+sweep:
+    ld r0, [s0 + 2208]
+    jeq r0, 0, count_final
+    set r0, 1
+    call endpoint_count
+    ld r0, [s0 + 2208]
+    jeq r0, 1, count_final
+    call endpoint_count
+    set s3, 6
+neighbor_retry:
+    set s2, 2
+neighbor_count:
+    ld r0, [s0 + 2208]
+    jge s2, r0, next_retry
+    ld r0, [s0 + 648]
+    ld r0, [r0 + 0]
+    jeq s2, r0, next_neighbor
+    st [s4 + 0], s2
+    mov r0, s4
+    set r1, 1
+    set r2, 2
+    call report_count
+next_neighbor:
+    add s2, 1
+    jlt s2, 6, neighbor_count
+next_retry:
+    sub s3, 1
+    jne s3, 0, neighbor_retry
+    sub s1, 1
+    jne s1, 0, sweep
+count_final:
+    set r0, 0
+    st [s4 + 0], r0
+    mov r0, s4
+    set r1, 1
+    set r2, 4
+    call report_count
+    ; Uncompressed V1 envelope with a single one-byte integer.
+    set r0, 1
+    st4 [s0 + 2265], r0
+    set r1, 2560
+    st4 [s0 + 2269], r1
+    st4 [s0 + 2271], r0
+    ld r1, [s4 + 0]
+    st1 [s0 + 2275], r1
+    set r0, 3
+    c.leave
+
+endpoint_count:
+    st [s4 + 0], r0
+    ld r1, [s0 + 2208]
+    ld r2, [s0 + 2216]
+    jeq r2, 0, endpoint_limit
+    div r1, r0
+endpoint_limit:
+    st [s0 + 64], r1
+    call spawn
+    push s4
+    set s4, 1
+    set s3, 0
+endpoint_draw:
+    ld s2, [s0 + 64]
+    shl s2, 16
+    call draw_integer
+    add s3, 1
+    ld r1, [s0 + 656]
+    mov r2, s3
+    shl r2, 3
+    add r2, r1
+    st [r2 + 0], r0
+    ld r0, [r1 + 0]
+    jeq s3, 16, endpoint_done
+    jlt s3, r0, endpoint_draw
+endpoint_done:
+    pop s4
+    mov r0, s4
+    mov r1, s3
+    add r1, 1
+    set r2, 2
+    call report_count
+    return

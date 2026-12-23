@@ -41,7 +41,8 @@ static U compare_density(U unused, U b) {
     double u = unit(b);
     return u < 1-0.0331*x*x*x*x || log(u) < 0.5*x*x+d*(1-v+log(v));
 }
-struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,U); };
+struct plan;
+struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,struct plan*); };
 extern U check(struct devices *, U *, U, U);
 
 #ifdef SELF_TEST
@@ -122,7 +123,7 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     struct workspace work;
     const char *text=json_object_get_string(get(r,"blob"));
     if (!text || !kind || !get(p,"fail_at") || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list") && strcmp(kind,"counted")) ||
-        get(p,"multiple_of") || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
+        (get(p,"multiple_of") && strcmp(kind,"counted")) || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
         return 0;
     size_t len=strlen(text);
     if (len<4 || len%4 || len>2*TAPE_LIMIT) return 0;
@@ -144,6 +145,11 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     }
     if (!strcmp(kind,"counted")) {
         Json *sized=get(p,"sized");
+        if (get(p,"multiple_of")) {
+            int64_t divisor=json_object_get_int64(get(p,"multiple_of"));
+            if (divisor < 1) goto done;
+            list.divisor=divisor;
+        }
         if (!endpoints || mpz_sgn(slots[1]) || mpz_sgn(slots[2])<0 ||
             !mpz_fits_sint_p(slots[2]) || !mpz_fits_slong_p(slots[4]) ||
             !mpz_fits_slong_p(slots[5]) || (sized && json_object_get_type(sized)!=1)) goto done;
@@ -258,8 +264,11 @@ struct plan {
     U pool[64]; // endpoints plus landmarks within [-272,272]
     U scale[MAX_LEAVES], offset[MAX_LEAVES];
     U divisor, maximum, shared, rejected, mode;
+    int64_t fail_through;
+    U verdict, limit;
+    unsigned char envelope[16];
 };
-_Static_assert(sizeof(struct plan)==2240 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==2280 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
@@ -374,16 +383,23 @@ static U emit_event(U n, U forced, U mapped) {
     first = 0;
     return 1;
 }
-static U emit_count(U *row, U hi, U limit, U remainder) {
+static U emit_count(U *row, U length, U phase, struct plan *state) {
+    static const char *phases[]={"generate","unreported","shrink","shrink","final"};
+    static const char *verdicts[]={"pass","reject","fail","interrupted"};
     printf("%s{\"draws\":[", first ? "" : ",");
-    for (U i=0; i<=row[0]; i++) printf("%s%lu",i?",":"",row[i]);
-    printf("],\"phase\":\"generate\",\"verdict\":\"%s\",\"choice_nodes\":[",
-           remainder ? "reject" : "pass");
-    for (U i=0; i<=row[0]; i++)
-        printf("%s{\"type\":\"integer\",\"constraints\":{\"min_value\":0,\"max_value\":%lu,"
-               "\"shrink_towards\":0,\"weights\":null},\"value\":%lu,\"was_forced\":false}",
-               i ? "," : "", i ? limit : hi, row[i]);
-    fputs("]}",stdout);
+    for (U i=0; i<length; i++) printf("%s%lu",i?",":"",row[i]);
+    printf("],\"phase\":\"%s\",\"verdict\":\"%s\",",phases[phase],verdicts[state->verdict]);
+    if (phase==2 || phase==3) printf("\"accepted\":%s,",phase==3?"true":"false");
+    if (phase==1) {
+        fputs("\"choice_nodes\":null}",stdout);
+    } else {
+        fputs("\"choice_nodes\":[",stdout);
+        for (U i=0; i<length; i++)
+            printf("%s{\"type\":\"integer\",\"constraints\":{\"min_value\":0,\"max_value\":%lu,"
+                   "\"shrink_towards\":0,\"weights\":null},\"value\":%lu,\"was_forced\":false}",
+                   i ? "," : "", i ? state->limit : state->maximum, row[i]);
+        fputs("]}",stdout);
+    }
     first = 0;
     return 1;
 }
@@ -392,20 +408,28 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget)
     int64_t hi=json_object_get_int64(get(p,"hi"));
     int64_t divisor=get(p,"multiple_of") ? json_object_get_int64(get(p,"multiple_of")) : 1;
     if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
-        json_object_get_int64(get(p,"lo")) || divisor<1 || get(p,"fail_at") ||
+        json_object_get_int64(get(p,"lo")) || divisor<1 || json_object_get_int64(get(p,"fail_at")) ||
+        (get(p,"fail_through") && (!get(p,"fail_at") || json_object_get_int64(get(p,"fail_through"))<0)) ||
         get(p,"even_only") || get(p,"suppress_filter")) return 0;
     // Before a last rejection, at most 458 + 100 * valid rejects fit.
     U rows=459 + 101*budget;
     U *storage=calloc((rows+1)*66,sizeof(U));
     if (!storage) return 0;
     struct plan state={.history=storage, .candidate=storage, .proposal=storage+rows*66,
+        .fail_through=!get(p,"fail_at") ? -1 : get(p,"fail_through") ?
+            json_object_get_int64(get(p,"fail_through")) : hi,
         .divisor=divisor, .maximum=hi, .shared=json_object_get_int64(get(p,"sized"))};
     first=1;
     fputs("{\"trace\":[",stdout);
     U status=check(table,state.streams,json_object_get_uint64(seed),budget);
-    free(storage);
-    puts(status==2 ? "],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}"
+    if (status==3) {
+        unsigned char encoded[17];
+        EVP_EncodeBlock(encoded,state.envelope,12);
+        printf("],\"result\":{\"status\":\"fail\",\"draws\":[%lu],\"blob\":\"%s\"}}\n",
+               state.proposal[0],encoded);
+    } else puts(status==2 ? "],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}"
                    : "],\"result\":{\"status\":\"pass\"}}");
+    free(storage);
     return 1;
 }
 

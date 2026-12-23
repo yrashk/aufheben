@@ -39,6 +39,12 @@ package body Hegel.Recordings is
       return Text;
    end Encode;
 
+   function Save_Small (Value : Small_Natural) return Unbounded_String is
+      One : constant String := ASCII.SOH & ASCII.NUL & ASCII.NUL & ASCII.NUL;
+   begin
+      return Encode (Short_Envelope (One & ASCII.NUL & ASCII.LF & One & Character'Val (Value)));
+   end Save_Small;
+
    function Decode (Text : String) return String is
       Data : Unbounded_String;
       Bits, N, Pad : Natural := 0;

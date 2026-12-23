@@ -138,6 +138,34 @@ The [native test](tests.pas) shows how to process the filter.
 Count only accepted samples toward the budget. At seed zero the
 first 18 calls yield 13 accepted samples and five rejections.
 
+### Can the failure survive an empty sample?
+
+Suppose a meter needs at least 15 readings. The [native test](tests.pas)
+asks for a single random sample at seed zero. It gets 14. Try the
+reduction with `./build.sh && build/tests`.
+
+```pascal
+var
+  Series: TCountedSeries;
+  Steps: TCountedHistory;
+  Values: TReadings;
+  Accepted: Boolean;
+begin
+  Series.Init(0, 1, 17, True);
+  Series.Next(Values, Accepted);
+  if Accepted and (Length(Values) <= 14) then
+    Steps := Series.ReduceToEmpty(14);
+end.
+```
+
+Two changes survive. First, the eight readings equal to one become
+zeros. Then the count drops to zero. The final recording
+`AAEAAAAACgEAAAAA` holds that count alone.
+
+Look for an interrupted attempt with a count of 17. The reducer can
+generate only 16 extra readings per attempt. The missing reading keeps
+the predicate from running.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

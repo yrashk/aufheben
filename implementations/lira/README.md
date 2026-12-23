@@ -283,3 +283,27 @@ Sample eleven copies the third reading into the count. Follow
 readings and switches to fresh draws. Add `"sized":true` inside
 `program` and try again. Four readings now share eight units, so each
 can be at most two. Sample eleven returns `[4,2,2,2,0]`.
+
+## Does an empty sample count as a pair?
+
+Suppose a meter sends its readings in pairs. Ignore odd counts and
+require at least one pair. What happens if the meter sends nothing?
+
+After building the worker, replay the same recording with two rules.
+The recording contains one integer, the count zero.
+
+```sh
+for threshold in 0 1; do
+  printf '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"counted","lo":0,"hi":8,"multiple_of":2,"fail_at":%s,"fail_through":%s}}\n' "$threshold" "$threshold" |
+    build/worker
+done
+```
+
+| Rule | Filter | Verdict |
+| --- | --- | --- |
+| Fail only at zero | Zero is even | `fail` |
+| Fail only at one | Zero is even | `pass` |
+
+Both replies keep the same recording. The filter checks whether readings
+can be grouped in pairs. The first rule catches the empty batch because
+the meter sent no pairs. The second rule accepts it.

@@ -45,6 +45,7 @@ program tests
 contains
   subroutine counted_checks()
     type(counted_series) :: series
+    type(counted_probe),allocatable :: history(:)
     integer,allocatable :: xs(:)
     integer :: k,valid
     logical :: accepted
@@ -77,6 +78,26 @@ contains
     end do
     if(valid/=13.or.size(xs)/=6)error stop 'filtered count budget'
     if(any(xs/=[1,1,0,0,0,1]))error stop 'filtered copy'
+
+    ! One random case hits 14. Replace repeated ones, then empty the sample.
+    call series%start(0_wide,1,17,.true.)
+    call series%next(xs,accepted)
+    if(.not.accepted.or.size(xs)/=14)error stop 'initial count'
+    call series%reduce_to_empty(14,history)
+    if(size(history)/=68.or.count(history%accepted)/=2)error stop 'shrink attempts'
+    if(any(history(:5)%phase/='unreported'))error stop 'confirmations'
+    if(.not.history(14)%accepted.or.any(history(14)%draws(2:)/=0))error stop 'all copies of one'
+    if(.not.history(15)%accepted.or.any(history(15)%draws/=[0]))error stop 'empty accepted'
+    if(any(history(16)%draws/=[1,6]).or.any(history(42)%draws/=[1,11]))error stop 'two sweeps'
+    if(history(17)%verdict/='interrupted'.or.size(history(17)%draws)/=17)error stop 'continuation overrun'
+    if(history(68)%phase/='final'.or.any(history(68)%draws/=[0]))error stop 'minimum'
+
+    ! A complete rejected probe differs from an incomplete one.
+    call series%start(0_wide,2,16,.false.,multiple_of=2)
+    call series%next(xs,accepted)
+    call series%reduce_to_empty(0,history)
+    if(history(6)%verdict/='reject'.or.history(7)%verdict/='pass')error stop 'filtered shrink'
+    if(history(8)%verdict/='interrupted')error stop 'missing suffix'
   end subroutine
 
   subroutine dependent_checks()

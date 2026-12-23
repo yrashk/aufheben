@@ -22,3 +22,17 @@
 *> For a budget of 1000 the rejection cutoff is 458 + 100*999.
 01 ah-counted-history.
     02 ah-seen pic x(66) occurs 101500.
+
+*> Optional counted-reduce.cpy. A negative upper threshold disables failure.
+01 ah-fail-through binary-long value -1.
+01 ah-divisor binary-long value 1.
+01 ah-even binary-char value 0.
+01 ah-phase pic x(10).
+01 ah-verdict pic x(11).
+01 ah-consumed binary-long.
+01 ah-improved binary-char.
+01 ah-sweeps binary-long.
+01 ah-probe-value binary-long.
+01 ah-candidate binary-long.
+01 ah-frequencies.
+    02 ah-repeats binary-long occurs 66.

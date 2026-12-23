@@ -6,6 +6,11 @@ copy "aufheben-data.cpy".
 copy "counted-data.cpy".
 01 case-number usage binary-long.
 01 first-failure usage binary-long value 0.
+01 probe-count binary-long value 0.
+01 accepted-count binary-long value 0.
+01 interrupted-count binary-long value 0.
+01 confirmation-count binary-long value 0.
+01 extension-count binary-long value 0.
 procedure division.
     move -100 to ah-min
     move 100 to ah-max
@@ -114,7 +119,40 @@ procedure division.
         perform ah-finish-counted
     end-perform
     if ah-counted-valid not = 4 or ah-accepted not = 1 stop run returning 1 end-if
+    move 0 to ah-seed
+    move 1 to ah-budget ah-sized
+    move 17 to ah-maximum ah-fail-through
+    perform ah-start-counted
+    perform ah-next-counted
+    if ah-count not = 14 stop run returning 1 end-if
+    perform ah-reduce-counted
+    if ah-count not = 0 or ah-phase not = 'final' or ah-verdict not = 'fail'
+        or probe-count not = 68 or confirmation-count not = 5
+        or interrupted-count not = 50 or extension-count not = 2
+        or accepted-count not = 2 stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
 copy "counted.cpy".
+copy "counted-reduce.cpy".
+ah-observe-counted.
+    add 1 to probe-count
+    if ah-phase = 'unreported' add 1 to confirmation-count end-if
+    if ah-verdict = 'interrupted'
+        add 1 to interrupted-count
+        if ah-count = 17
+            add 1 to extension-count
+            if ah-consumed not = 16 stop run returning 1 end-if
+        else
+            if ah-consumed not = 0 stop run returning 1 end-if
+        end-if
+    end-if
+    if ah-improved = 1
+        add 1 to accepted-count
+        if ah-phase not = 'shrink' or (ah-count not = 14 and ah-count not = 0)
+            stop run returning 1
+        end-if
+        perform varying case-number from 1 by 1 until case-number > ah-count
+            if ah-reading(case-number) not = 0 stop run returning 1 end-if
+        end-perform
+    end-if.

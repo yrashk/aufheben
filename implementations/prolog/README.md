@@ -232,6 +232,37 @@ keep_triples(Xs,V) :-
 You get `Attempts = 31`. The first batch is empty and passes because zero
 is divisible by three. The next batch contains two readings and is rejected.
 
+### Shrink an incomplete delivery
+
+A delivery consists of groups of three readings. Ignore partial groups
+and require at least two full groups. Use `run_counted/6` when the rule
+depends only on the number of readings. The judge receives that number.
+
+```prolog
+two_triples(N,V) :-
+    ( N mod 3 =\= 0 -> V=reject(false)
+    ; N < 6 -> V=fail
+    ; V=pass ).
+```
+
+Load [tests.pl](tests.pl) and ask for one valid case. A budget of one
+starts with a random count.
+
+```prolog
+?- run_counted(counted(17,shared),42,1,two_triples,History,
+               counterexample([],Token)),
+   length(History,Steps),
+   replay_counted(integer(0,17),shared,Token,[]).
+```
+
+The judge rejects counts 4 and 14. Three readings, `[4,3,1]`, make a
+complete group but fail the minimum. Shrinking reaches an empty delivery.
+The recording `"AAEAAAAACgEAAAAA"` contains the single count zero.
+
+The history has 30 steps. At step 11 a probe asks for 17 readings with
+room to draw only 16. Look for `interrupted` there. The judge never
+receives a partial delivery.
+
 ## Let the first number tell you how many to read
 
 The meter now saves a count followed by its readings. The recording

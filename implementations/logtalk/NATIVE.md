@@ -59,4 +59,10 @@ sends the readings to `Property::holds/1`. The
 [shared scheduler](../prolog/NATIVE.md#counted-generation) supports integer
 maxima through 1,024, including copies that change the number of prices.
 The trace worker also supports count filters. The native check reports the
-first failure. Counted shrinking and portable failure histories remain open.
+first failure.
+
+`hegel::run_counted/6` sends `judge(Count, Verdict)` to the property
+object. It uses the [shared reducer](../prolog/NATIVE.md#shrinking-a-count-to-zero)
+when zero fails and the upper bound is at most 65. Positive failing
+minima and element-dependent shrinking remain open. The object tests
+check rejection, failure and replay of the final empty basket.

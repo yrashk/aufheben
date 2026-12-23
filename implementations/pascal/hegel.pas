@@ -39,6 +39,12 @@ type
 
   TReadings = array of Byte;
   TCountedRow = array[0..MaxGeneratedCount] of Byte;
+  TCountedProbe = record
+    Phase, Verdict: String;
+    Draws: TReadings;
+    Accepted: Boolean;
+  end;
+  TCountedHistory = array of TCountedProbe;
   TCountedSeries = record
   private
     Root: TRunner;
@@ -51,6 +57,7 @@ type
   public
     procedure Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64 = 1);
     procedure Next(out Values: TReadings; out Accepted: Boolean);
+    function ReduceToEmpty(Through: Integer): TCountedHistory;
   end;
 
   TProperty = function(var TC: TCase): Boolean;
@@ -523,6 +530,88 @@ begin
     Source := Row;
     Remaining := 5;
   end;
+end;
+
+{ Minimize a failure whose count lies in the inclusive window 0..Through. }
+function TCountedSeries.ReduceToEmpty(Through: Integer): TCountedHistory;
+var
+  Steps: TCountedHistory;
+  Original, Candidate: TCountedRow;
+  N, I, J, X, Pass, Retry, Used: Integer;
+  Frequencies: array[0..MaxGeneratedCount] of Integer;
+
+  procedure Emit(const Row: array of Byte; const Phase: String; Accepted: Boolean);
+  var K: Integer;
+  begin
+    Steps[Used].Phase := Phase;
+    Steps[Used].Accepted := Accepted;
+    SetLength(Steps[Used].Draws, Length(Row));
+    for K := 0 to High(Row) do Steps[Used].Draws[K] := Row[K];
+    if Length(Row) <> Row[0]+1 then Steps[Used].Verdict := 'interrupted'
+    else if Row[0] mod Divisor <> 0 then Steps[Used].Verdict := 'reject'
+    else if Row[0] <= Through then Steps[Used].Verdict := 'fail'
+    else Steps[Used].Verdict := 'pass';
+    Inc(Used);
+  end;
+
+  procedure Extend(Amount: Integer);
+  var
+    TC: TCase;
+    Row: TReadings;
+    K, Upper: Integer;
+  begin
+    TC := Root.NextCase;
+    Upper := Maximum;
+    if Sized then Upper := Maximum div Amount;
+    SetLength(Row, 1 + Min(16, Amount));
+    Row[0] := Amount;
+    for K := 1 to High(Row) do Row[K] := TC.DrawInteger(0, Upper);
+    Emit(Row, 'shrink', False);
+  end;
+
+begin
+  if Calls = 0 then raise ERangeError.Create('no counted sample');
+  Original := Seen[Calls-1];
+  N := Original[0];
+  if (N > Through) or (N mod Divisor <> 0) then raise ERangeError.Create('last sample did not fail');
+  { Five confirmations, two passes per choice, an empty candidate,
+    two sweeps of up to 26 neighbors and the final reproduction. }
+  SetLength(Steps, 5 + 2*(N+1) + 1 + 2*26 + 1);
+  Used := 0;
+  for I := 1 to 5 do Emit(Slice(Original,N+1), 'unreported', False);
+  if (N > 0) and (N <= 10) then Emit([0], 'shrink', False)
+  else if N > 10 then begin
+    FillChar(Frequencies, SizeOf(Frequencies), 0);
+    for I := 0 to N do begin
+      Inc(Frequencies[Original[I]]);
+      if (Original[I] = 0) or (Original[I] > 10) then Continue;
+      Candidate := Original;
+      Candidate[I] := 0;
+      Emit(Slice(Candidate,N+1), 'shrink', False);
+    end;
+    { Remove duplicates in first-appearance order. Stop at a repeated
+      count because replacing that value changes the whole shape. }
+    Candidate := Original;
+    for I := 0 to N do begin
+      X := Original[I];
+      if (X = 0) or (Frequencies[X] < 2) then Continue;
+      if X = N then Break;
+      Frequencies[X] := 0;
+      for J := 1 to N do if Candidate[J] = X then Candidate[J] := 0;
+      Emit(Slice(Candidate,N+1), 'shrink', True);
+    end;
+    Emit([0], 'shrink', True);
+  end;
+  for Pass := 1 to 1+Ord(N>10) do begin
+    if Maximum > 0 then Extend(1);
+    if Maximum > 1 then Extend(Maximum);
+    for Retry := 1 to 6 do
+      for I := 2 to Min(5, Maximum-1) do
+        if I <> N then Emit([I], 'shrink', False);
+  end;
+  Emit([0], 'final', False);
+  SetLength(Steps, Used);
+  Result := Steps;
 end;
 
 function Check(Seed: QWord; Budget: LongWord; Prop: TProperty): Boolean;

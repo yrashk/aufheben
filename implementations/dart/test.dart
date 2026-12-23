@@ -3,6 +3,7 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  checkEmptySample();
   checkCountedSchedule();
   checkCountedReplay();
   checkListReplay();
@@ -641,4 +642,37 @@ void checkCountedSchedule() {
   );
   if (health != 'filter_too_much' || rejected != 50)
     throw StateError('counted filter');
+}
+
+void checkEmptySample() {
+  for (final maximum in [16, 17]) {
+    final events = <CountedEvent>[];
+    final status = checkReadingCount(
+      maximum: maximum,
+      seed: 0,
+      cases: 2,
+      minimumExclusive: maximum,
+      observe: events.add,
+    );
+    final endpoint = events.singleWhere((e) => e.tape.first == maximum);
+    if (status != 'fail' ||
+        endpoint.tape.length != 17 ||
+        endpoint.verdict != (maximum == 16 ? 'fail' : 'interrupted') ||
+        events.last.phase != 'final' ||
+        events.last.tape.single != 0) {
+      throw StateError('wrong continuation limit');
+    }
+  }
+  final events = <CountedEvent>[];
+  checkReadingCount(
+    maximum: 17,
+    seed: 0,
+    cases: 1,
+    minimumExclusive: 17,
+    observe: events.add,
+  );
+  if (events.first.tape.first != 14 ||
+      !events.any((e) => e.accepted && e.tape.first == 0)) {
+    throw StateError('random count did not shrink');
+  }
 }

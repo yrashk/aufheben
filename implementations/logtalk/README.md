@@ -236,6 +236,33 @@ returns `Shared = passed(100)`.
 to 36 cents. The object receives just the prices. The count stays in
 the trace. The runner reports the first failure without shrinking it.
 
+### Shrink a basket to zero
+
+Suppose the shop sells items in packs of three and requires at least
+two packs. A count judge can ignore incomplete packs before checking
+that minimum. The [example objects](properties.lgt) include this judge.
+
+```logtalk
+:- object(two_triples).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N mod 3 =\= 0 -> Verdict = reject(false)
+        ; N < 6 -> Verdict = fail
+        ; Verdict = pass ).
+:- end_object.
+```
+
+```logtalk
+?- hegel::run_counted(counted(17,shared), 42, 1, two_triples,
+                      History, counterexample([], Token)),
+   hegel::replay_counted(integer(0,17), shared, Token, []).
+```
+
+The first two baskets have 4 and 14 items. Both are rejected. The third
+basket contains three prices, `[4,3,1]`. It fails the minimum. The runner
+reduces it to an empty basket and returns `Token = "AAEAAAAACgEAAAAA"`.
+The 30 steps in `History` include confirmations and incomplete reads.
+
 ## What if the receipt starts with a count?
 
 The till saves `[2,1,33,66]`. The first number says to read two prices.

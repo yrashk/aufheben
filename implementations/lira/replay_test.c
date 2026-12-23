@@ -118,6 +118,11 @@ int main(void) {
     list=(struct list_request){.counted=2,.high=10,.floor=2,.ceiling=2};
     assert(replay(&devices,readings,sizeof readings,&work)==2);
     assert(list.count==3 && list.element_limit==5 && work.tape[0]==3 && list.values[2]==5);
+    list.divisor=3;
+    assert(!replay(&devices,readings,sizeof readings,&work));
+    list.divisor=2;
+    assert(replay(&devices,readings,sizeof readings,&work)==2);
+    list.divisor=0;
     readings[6]=3;
     assert(!replay(&devices,readings,sizeof readings,&work));
     list.counted=1;

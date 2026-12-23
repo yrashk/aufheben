@@ -40,3 +40,13 @@ test "$(last_draw '{"kind":"counted","lo":0,"hi":8}')" = '[8,3,7,8,2,5,2,8,3]'
 test "$(last_draw '{"kind":"counted","lo":0,"hi":8,"sized":true}')" = '[4,2,2,2,0]'
 printf '%s\n' '{"seed":1,"budget":11,"program":{"kind":"counted","lo":0,"hi":32,"multiple_of":33}}' |
     build/worker | grep -q '"check":"filter_too_much"'
+
+# A 17th reading cannot fit in a 16-draw continuation. Keep the attempt.
+empty=$(printf '%s\n' '{"program":{"kind":"counted","lo":0,"hi":17,"fail_at":0,"multiple_of":2},"seed":0,"budget":2}' | build/worker)
+printf '%s\n' "$empty" | grep -q '"draws":\[17,.*"phase":"shrink","verdict":"interrupted"'
+printf '%s\n' "$empty" | grep -q '"result":{"status":"fail","draws":\[0\],"blob":"AAEAAAAACgEAAAAA"}'
+for floor in 0 1; do
+    case $floor in 0) verdict=fail;; 1) verdict=pass;; esac
+    printf '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"counted","lo":0,"hi":0,"multiple_of":2,"fail_at":%s}}\n' "$floor" |
+        build/worker | grep -q "\"verdict\":\"$verdict\""
+done

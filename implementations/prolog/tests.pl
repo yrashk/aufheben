@@ -72,6 +72,33 @@ keep_triples(Xs,V) :-
     length(Xs,N),
     ( N mod 3 =:= 0 -> V=pass ; V=reject(false) ).
 
+two_triples(N,V) :-
+    ( N mod 3 =\= 0 -> V=reject(false)
+    ; N < 6 -> V=fail
+    ; V=pass ).
+
+fail_count(_,fail).
+
+counted_failure_tests :-
+    run_counted(counted(17,shared),42,1,two_triples,History,counterexample([],Token)),
+    Token="AAEAAAAACgEAAAAA", replay_counted(integer(0,17),shared,Token,[]),
+    length(History,30),
+    History=[step(generate,none,[4|_],reject(false),_),
+             step(generate,none,[14|_],reject(false),_),
+             step(generate,none,[3,4,3,1],fail,_)|_],
+    nth1(9,History,step(shrink,false,[0],fail,_)),
+    nth1(10,History,step(shrink,false,[1,9],reject(false),_)),
+    nth1(11,History,step(shrink,false,[17|Partial],interrupted,_)),
+    Partial=[0,0,0,0,0,0,1,0,0,1,1,1,0,1,1,0],
+    last(History,step(final,none,[0],fail,[integer(0,17,0)])),
+    run_counted(counted(15,each),7624080738303461111,1,fail_count,Sweeps,counterexample([],Token)),
+    length(Sweeps,67),
+    findall(Xs,member(step(shrink,true,Xs,fail,_),Sweeps),
+            [[11,0,0,2,12,8,8,0,9,6,0,0],[11,0,0,2,12,0,0,0,9,6,0,0],[0]]),
+    run_counted(counted(0,each),0,1,fail_count,Zero,counterexample([],Token)),
+    length(Zero,7),
+    \+ run_counted(counted(66,each),0,2,fail_count,_,_).
+
 counted_generation_tests :-
     check(counted(10,shared),42,100,within_ten,passed(100)),
     check(counted(10,each),42,100,within_ten,counterexample([5,2,3,1,5,10,9,1])),
@@ -230,6 +257,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    counted_failure_tests,
     counted_generation_tests,
     counted_replay_tests,
     list_replay_tests,

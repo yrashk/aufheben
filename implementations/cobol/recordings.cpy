@@ -1,3 +1,14 @@
+*> Save one nonnegative integer with a one-byte signed representation.
+rec-save-small.
+    move 0 to rec-ok
+    move spaces to rec-canonical
+    if rec-small > 127 exit paragraph end-if
+    move x'0001000000000a01000000' to rec-envelope(1:11)
+    move function char(rec-small + 1) to rec-envelope(12:1)
+    move 12 to rec-written
+    perform rec-encode
+    move 1 to rec-ok.
+
 rec-replay.
     move 0 to rec-list-mode
     move 1 to rec-needed

@@ -8,6 +8,8 @@ package Hegel.Recordings is
       Blob : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
+   subtype Small_Natural is Natural range 0 .. 127;
+   function Save_Small (Value : Small_Natural) return Ada.Strings.Unbounded.Unbounded_String;
    --  Decode one integer, checking every declared record before returning.
    --  Constraint_Error indicates a malformed tape or an excluded value.
    function Replay_Integer (Blob : String; Lower, Upper : Integer_Value)

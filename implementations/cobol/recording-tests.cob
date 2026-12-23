@@ -226,6 +226,9 @@ procedure division.
     move 'AXic7cWxEQAgCASwh6Ni/4HVNbw0SU+S7UtNtt6SJEmSJEmSJEmS/ukAeS4wJA==' to rec-blob
     perform rec-replay-counted
     if rec-ok not = 0 stop run returning 41 end-if
+    move 0 to rec-small
+    perform rec-save-small
+    if rec-ok not = 1 or rec-canonical not = 'AAEAAAAACgEAAAAA' stop run returning 42 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

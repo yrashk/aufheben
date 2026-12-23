@@ -84,7 +84,7 @@ window can yield a pass. Removing the predicate returns an error for
 counted, scalar integer and affine replay. Both [division boundary
 batches](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
 matched, as did edits to 128 original and 64 reduced recordings.
-Counted failure generation and shrink histories remain open.
+Counted failures can now shrink to zero as described below.
 
 ## Counted generation
 
@@ -106,3 +106,21 @@ Both [the historical inputs](../../properties/reports/pharo-counted.json)
 and a fresh varied-budget run at seed 8423258 covered `counted-draws`,
 `sized-draws` and `counted-filter`. All 192 historical and 144 fresh
 programs matched.
+
+
+### Counted failures at zero
+
+[`ReduceToEmpty`](README.md#can-the-failure-survive-an-empty-sample)
+takes an inclusive upper threshold. The worker supports `fail_at = 0`
+and optional `fail_through` with the same generation limits and count
+filters. A one-case budget starts with a random sample. Larger budgets
+try zero first.
+
+The history begins after the failing draw. It includes five confirmations,
+each reduction attempt with its acceptance flag, and the final reproduction.
+Counts above ten trigger a second sweep of nearby sizes. Each continuation
+may draw up to 16 fresh readings. Positive failing minima and predicates
+on the readings themselves remain open.
+
+At seed 8423255 the varied-budget comparison matched 24 programs each
+for `counted-zero` and `counted-continuation`.

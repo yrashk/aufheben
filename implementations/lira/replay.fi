@@ -261,6 +261,12 @@ in_range:
     ; One of the 1,025 output slots belongs to the count itself.
     jlt r3, 0, invalid
     jgt r3, 1024, invalid
+    ld r0, [r2 + 4208]
+    jeq r0, 0, count_allowed
+    mov r6, r3
+    rem r6, r0
+    jne r6, 0, invalid
+count_allowed:
     ld r0, [s2 + 0]
     jgt r3, r0, invalid
     mov r6, r3

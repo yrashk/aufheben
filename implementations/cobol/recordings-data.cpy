@@ -1,4 +1,5 @@
 *> Public inputs and results. Only read the results when rec-ok is 1.
+01 rec-small binary-char unsigned.
 01 rec-blob pic x(16384).
 01 rec-low pic x(4096).
 01 rec-high pic x(4096).
