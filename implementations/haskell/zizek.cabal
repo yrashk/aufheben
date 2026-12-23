@@ -14,7 +14,7 @@ library
   import: defaults
   hs-source-dirs: src
   exposed-modules: Hegel, Hegel.Gen, Hegel.Settings, Hegel.Phase, Hegel.Seed, Hegel.Replay, Hegel.Report, Hegel.Property, Hegel.Runner
-  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.ListShrink, Hegel.Counted, Hegel.Sized, Hegel.Networks, Hegel.Tape, Hegel.Internal
+  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.ListShrink, Hegel.Counted, Hegel.Sized, Hegel.Floats, Hegel.Networks, Hegel.Tape, Hegel.Internal
   build-depends: binary, base64-bytestring, zlib, random, data-default-class
 executable check
   import: defaults
@@ -26,5 +26,5 @@ test-suite unit
   type: exitcode-stdio-1.0
   hs-source-dirs: test
   main-is: Spec.hs
-  other-modules: BasicProperties, TestSupport
+  other-modules: BasicProperties, FloatProperties, TestSupport
   build-depends: zizek, data-default-class, hspec

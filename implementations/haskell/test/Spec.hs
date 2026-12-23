@@ -1,6 +1,7 @@
 module Main where
 
 import BasicProperties qualified
+import FloatProperties qualified
 import Control.Monad
 import Control.Monad.IO.Class
 import Data.Bits qualified as Bits
@@ -11,6 +12,7 @@ import Data.IORef
 import Data.List (isSubsequenceOf, sort)
 import Data.Map.Strict qualified as Map
 import Data.Set qualified as Set
+import GHC.Float (castDoubleToWord64,float2Double)
 import Hegel.Runner qualified as R
 import Data.List.NonEmpty qualified as NE
 import Data.Text qualified as T
@@ -23,6 +25,41 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Zizek floating-point generators" FloatProperties.spec
+  describe "Floating choices" $ do
+    let opts = H.def{H.seed=Just (H.SeedFixed 1452096), H.testCases=Just 128}
+    it "applies typed bounds and permits overriding exclusive endpoints" $ H.check_ opts $ do
+      x <- H.forAll (G.float & G.exclusiveMin 1 & G.min (-1) & G.exclusiveMax 1 & G.build)
+      y <- H.forAll (G.double & G.disallowInfinity & G.disallowNan & G.build)
+      H.assert (x >= -1 && x < 1 && not (isNaN y || isInfinite y)) "bounds"
+    it "rejects a positive-zero lower bound above negative zero" $ do
+      H.Aborted (H.Errored _) <- H.result <$> H.check opts
+        (void (H.forAll (G.double & G.min 0 & G.max (-0.0) & G.build)))
+      pure ()
+    it "keeps payloads and zero signs through the raw tape codec" $ do
+      let inf = 1/0
+      forM_ [0,0x8000000000000000,0x7ff0000000000123,0xfff8000000000123] $ \bits -> do
+        events <- newIORef []
+        let nodes = [R.FloatNode (-inf) inf (encodeFloat 1 (-1074)) True True bits]
+            observe _ xs _ _ = writeIORef events xs
+        H.Failures fs <- H.result <$> R.replayBlob observe (R.consumedBlob nodes) (do
+          x <- H.forAll (G.build G.double)
+          H.assert (castDoubleToWord64 x /= bits) "payload")
+        readIORef events `shouldReturn` nodes
+        case (NE.head fs).failureEvidence of
+          H.Captured _ -> pure ()
+          _ -> expectationFailure "raw bits changed"
+    it "replays the raw choice before narrowing and rejects a changed predicate" $ do
+      let blob = "AAEAAAACNQXqTEdiT84="
+          body changed = do
+            x <- H.forAll (G.build G.float)
+            H.assert (changed || castDoubleToWord64 (float2Double x) /= 0x47ed891d20000000) "projection"
+      H.Failures fs <- H.result <$> R.replayBlob (\_ _ _ _ -> pure ()) blob (body False)
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures changed <- H.result <$> H.replay opts token (body True)
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        _ -> expectationFailure "changed predicate reproduced"
   describe "Opaque byte and scalar choices" $ do
     let opts = H.def{H.seed=Just (H.SeedFixed 1452059), H.testCases=Just 128}
     it "counts bytes and Unicode scalars independently" $ H.check_ opts $ do
