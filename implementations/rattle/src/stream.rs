@@ -452,3 +452,63 @@ impl Case {
         crate::target_index(first, next, count)
     }
 }
+
+impl Case {
+    pub fn sized_length(&mut self, lo: usize, hi: usize) -> usize {
+        if lo >= hi || self.minimal {
+            return lo;
+        }
+        let p = 1.0 - 1.0 / (2.0 + (lo.max(5) as f64).min((hi - lo) as f64 / 2.0));
+        let u = self.words.fraction();
+        if u == 0.0 {
+            hi
+        } else {
+            hi.min(lo.saturating_add((u.ln() / p.ln()) as usize))
+        }
+    }
+    pub fn sized_example(&mut self, n: usize) -> Option<usize> {
+        if n == 0 || n > u32::MAX as usize {
+            return None;
+        }
+        if self.minimal {
+            Some(0)
+        } else if self.words.fraction() < (n as f64 * 0.01).min(0.5) {
+            Some(self.words.index(n as u64))
+        } else {
+            None
+        }
+    }
+    pub fn bytes(&mut self, lo: usize, hi: usize) -> Option<Vec<u8>> {
+        if lo > hi || hi > 1048576 {
+            return None;
+        }
+        let mut examples = vec![vec![0; lo]];
+        if lo == 0 && hi > 0 {
+            examples.push(vec![0]);
+        }
+        if lo <= 1 && hi >= 1 {
+            examples.push(vec![255]);
+        }
+        if let Some(i) = self.sized_example(examples.len()) {
+            return Some(examples.remove(i));
+        }
+        let mut out = Vec::new();
+        for _ in 0..self.sized_length(lo, hi) {
+            out.push((self.words.next() >> 32) as u8);
+        }
+        Some(out)
+    }
+    pub fn alphabet_index(&mut self, size: u32, subset: bool) -> Option<u32> {
+        if size == 0 {
+            return None;
+        }
+        if !subset || size <= 256 {
+            return Some(self.words.index(size as u64) as u32);
+        }
+        if self.words.fraction() < 0.2 {
+            Some(256 + self.words.index((size - 256) as u64) as u32)
+        } else {
+            Some(self.words.index(256) as u32)
+        }
+    }
+}

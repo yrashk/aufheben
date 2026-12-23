@@ -3,7 +3,7 @@
 use super::Value;
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
-fn base64(bytes: &[u8]) -> String {
+pub(super) fn base64(bytes: &[u8]) -> String {
     let mut out = String::new();
     for block in bytes.chunks(3) {
         let bits = (u32::from(block[0]) << 16)
@@ -55,6 +55,18 @@ fn write_records(values: &[Value], bytes: &mut Vec<u8>) {
     bytes.extend_from_slice(&(values.len() as u32).to_le_bytes());
     for v in values {
         match *v {
+            Value::Bytes(ref data) => {
+                bytes.push(3);
+                bytes.extend_from_slice(&(data.len() as u32).to_le_bytes());
+                bytes.extend_from_slice(data);
+            }
+            Value::Text(ref codes) => {
+                bytes.push(4);
+                bytes.extend_from_slice(&(codes.len() as u32).to_le_bytes());
+                for c in codes {
+                    bytes.extend_from_slice(&c.to_le_bytes());
+                }
+            }
             Value::Child(ref child) => {
                 bytes.push(5);
                 write_records(child, bytes);
@@ -151,9 +163,19 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
                 src.take(8)?;
             }
             tag @ (3 | 4) => {
-                keep = false;
                 let n = src.size()?;
-                src.take(if tag == 4 { n.checked_mul(4)? } else { n })?;
+                let bytes = src.take(if tag == 4 { n.checked_mul(4)? } else { n })?;
+                if keep {
+                    if tag == 3 {
+                        prefix.push(Value::Bytes(bytes.to_vec()));
+                    } else {
+                        let mut codes = Vec::new();
+                        for chunk in bytes.chunks(4) {
+                            codes.push(u32::from_le_bytes(chunk.try_into().ok()?));
+                        }
+                        prefix.push(Value::Text(codes));
+                    }
+                }
             }
             5 => {
                 let mut child = Vec::new();

@@ -83,7 +83,9 @@ fn quote(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            '\0'..='\x1f' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            '\0'..='\x1f' | '\u{85}' | '\u{2028}' | '\u{2029}' => {
+                out.push_str(&format!("\\u{:04x}", c as u32))
+            }
             _ => out.push(c),
         }
     }

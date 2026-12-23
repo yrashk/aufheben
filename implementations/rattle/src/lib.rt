@@ -614,3 +614,21 @@ pub fn target_index(first: u64, second: u64, count: u64) -> u64
     let word = (first as u128) * 18446744073709551616 + next as u128;
     scale_word(word, count as u128).1 as u64
 }
+
+// Rotate the preferred interval to the front, then enumerate the earlier
+// scalars backwards. The tail keeps its ordinary scalar rank.
+#[total]
+pub fn scalar_rank(size: u32, start: u32, stop: u32, index: u32) -> Option<u32>
+    ensures { size ≤ index → result ≡ None }
+    ensures { stop < start → result ≡ None }
+    ensures { size < stop → result ≡ None }
+    ensures { start ≤ stop → stop ≤ size → index < size → (r : ℕ) × (result ≡ Some r) × (r < size) }
+    ensures { stop ≤ size → index + start < stop → result ≡ Some (index + start) }
+    ensures { start ≤ stop → stop ≤ size → stop ≤ index + start → index < stop → result ≡ Some (stop - 1 - index) }
+    ensures { start ≤ stop → stop ≤ index → index < size → result ≡ Some index }
+{
+    if stop < start || size < stop || index >= size { return None; }
+    if index < stop - start { Some(index + start) }
+    else if index < stop { Some(stop - 1 - index) }
+    else { Some(index) }
+}

@@ -457,3 +457,13 @@ and bounds the result. Branch probabilities, recursive retries and span
 accounting are tested empirically. All 96 fresh varied-budget tree
 histories matched, as did all 208 selection and filtering histories after
 the duplicate-stop fix.
+
+## Bytes and Unicode
+
+The native worker draws binary, text and filtered character choices.
+Lengths are capped at 1,048,576 and text lengths count Unicode scalars.
+Character filters cover ASCII, Latin-1 and UTF-8. Strict replay checks
+lengths and membership before preserving the original scalar sequence.
+AnTT checks the piecewise rank and its bounds in `scalar_rank`.
+Range construction, the landmark pool, random selection, serialization
+and replay of variable-length sequences remain empirical.
