@@ -3102,3 +3102,20 @@ integers. All 1,950 signed replay checks and 330 forced-decision probes
 passed. These experiments cover bounded binary trees, with a single
 failing draw per replay input. They leave general recursive shrinking,
 other tree shapes and arbitrary-precision leaf ranges open.
+
+### Signed scalar ranges across the 128-bit boundary
+
+At 6b72ed2, both Swift 6.4.2 paths, Zig 0.14.1 and Odin
+dev-2026-08-nightly 902106f matched 708 of 1,002 ranked inputs each
+(118 complete families). Rechecking these paths with hegeltest 0.6.1
+and libhegel 0.53.8 added 136 matches. Across all 30 paths the
+[matrix](properties/reports/matrix.json) now has 22,584 matches, 7,476
+unsupported or errored inputs and no differences on completed traces.
+All 30 paths matched all six examples for 100 of the 167 properties,
+including seven wide integer families.
+
+This evidence concerns scalar choices. Zig uses signed 1,088-bit
+integers and supports compressed bodies up to 146 bytes. Swift and
+Odin can represent larger individual integers. The reducers translate
+one-sided windows to bounded distances. General large-span shrinking
+and wide values nested inside other generators remain open.

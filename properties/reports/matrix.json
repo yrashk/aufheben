@@ -19873,11 +19873,11 @@
   "java": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "julia": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
   "lean": "4072eda22688f20046bd4e501ce52b3c8d4a33d2",
-  "nassersala": "2bc6d0ed249253051cd86612a2d0c0a4f6c054a3",
+  "nassersala": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
   "nim": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
   "ocaml": "cfcf3fd80b4cc74c2edc6a11a9fb2217bfdee254",
   "ocaml-adapted": "cfcf3fd80b4cc74c2edc6a11a9fb2217bfdee254",
-  "odin": "4072eda22688f20046bd4e501ce52b3c8d4a33d2",
+  "odin": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
   "python": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
   "python-frontend": "58920ff8dd34aaae5160ecbded1d4816c346aa0b",
   "racket": "1af9d127e1d323f179597361162923f3afd8dbac",
@@ -19886,9 +19886,9 @@
   "rust": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "rust-adapted": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
   "sbcl": "100add79d8c4916185a84fc4112873ebdaf84037",
-  "semantical": "2bc6d0ed249253051cd86612a2d0c0a4f6c054a3",
+  "semantical": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86",
   "typescript": "fab5a513e57850b5e1bfe6228300921a8b9f0957",
-  "zig": "4072eda22688f20046bd4e501ce52b3c8d4a33d2"
+  "zig": "6b72ed2b437f7ea83ae1818e95cd91fef4ce6f86"
  },
  "seed": 8019339572,
  "workers": {
@@ -34325,12 +34325,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -34900,12 +34896,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -34929,12 +34921,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -35105,21 +35093,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -35333,21 +35313,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 877,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "wide-residue": {
     "differences": 0,
-    "error": {
-     "index": 895,
-     "message": "unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,
@@ -38433,12 +38405,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -39008,12 +38976,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -39209,21 +39173,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -39437,21 +39393,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 877,
-     "message": "unsupported program"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "wide-residue": {
     "differences": 0,
-    "error": {
-     "index": 895,
-     "message": "unsupported program"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,
@@ -46990,12 +46938,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -47565,12 +47509,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -47594,12 +47534,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -47770,21 +47706,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -47998,21 +47926,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 877,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "wide-residue": {
     "differences": 0,
-    "error": {
-     "index": 895,
-     "message": "unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,
@@ -49064,12 +48984,8 @@
    },
    "bigint": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "binary": {
     "differences": 0,
@@ -49639,12 +49555,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -49668,12 +49580,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -49844,21 +49752,13 @@
    },
    "replay-block-pattern": {
     "differences": 0,
-    "error": {
-     "index": 888,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "replay-block-width": {
     "differences": 0,
-    "error": {
-     "index": 882,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "set": {
     "differences": 0,
@@ -50072,21 +49972,13 @@
    },
    "wide-offset-failure": {
     "differences": 0,
-    "error": {
-     "index": 877,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "wide-residue": {
     "differences": 0,
-    "error": {
-     "index": 895,
-     "message": "unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "window": {
     "differences": 0,
