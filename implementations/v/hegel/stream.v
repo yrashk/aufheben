@@ -127,8 +127,19 @@ fn diffuse_values() []i64 {
 const special = special_values()
 const diffuse = diffuse_values()
 
-fn subset(xs []i64, lo i64, hi i64) []i64 {
-	mut found := []i64{}
+const unsigned_special = special.filter(it >= 0).map(u64(it))
+const unsigned_diffuse = unsigned_landmarks()
+
+fn unsigned_landmarks() []u64 {
+	mut xs := diffuse.filter(it >= 0).map(u64(it))
+	sign := u64(1) << 63
+	decimal := u64(10000000000000000000)
+	xs << [sign, sign + 1, decimal - 1, decimal, decimal + 1, max_u64]
+	return xs
+}
+
+fn subset[T](xs []T, lo T, hi T) []T {
+	mut found := []T{}
 	for x in xs {
 		if x > hi { break }
 		if x >= lo { found << x }
@@ -165,16 +176,24 @@ fn (mut s Stream) uniform(n u64) u64 {
 }
 
 fn (mut s Stream) integer(lo i64, hi i64) i64 {
+	return s.sample[i64](lo, hi, special, diffuse, -9223372036854775808.0, 9223372036854775808.0)
+}
+
+fn (mut s Stream) unsigned(lo u64, hi u64) u64 {
+	return s.sample[u64](lo, hi, unsigned_special, unsigned_diffuse, 0.0, 18446744073709551616.0)
+}
+
+fn (mut s Stream) sample[T](lo T, hi T, common []T, rare []T, lower f64, upper f64) T {
 	if lo == hi { return lo }
 	u := s.unit()
 	span := u64(hi) - u64(lo)
 	if span < 256 {
 		mut pool := [lo, hi]
-		for xs in [special, diffuse] {
+		for xs in [common, rare] {
 			for x in xs {
 				if x >= hi { break }
 				// The narrow pool is a union. A signed boundary can also
-				// be a neighbor of a power of two in the diffuse set.
+				// be a neighbor of a power of two in the rare set.
 				if x > lo && x !in pool { pool << x }
 			}
 		}
@@ -187,21 +206,21 @@ fn (mut s Stream) integer(lo i64, hi i64) i64 {
 		b := a + s.weights[1]
 		if u < a { return [lo, hi, lo + 1, hi - 1][s.index(4)] }
 		if u < b {
-			pool := subset(special, lo, hi)
+			pool := subset[T](common, lo, hi)
 			if pool.len > 0 { return pool[s.index(pool.len)] }
 		}
 		if u < b + s.weights[2] {
-			pool := subset(diffuse, lo, hi)
+			pool := subset[T](rare, lo, hi)
 			if pool.len > 0 { return pool[s.index(pool.len)] }
 		}
 	}
 	low := cdf(f64(lo) - 0.5)
 	high := cdf(f64(hi) + 0.5)
-	if high - low < 1.0e-13 { return i64(u64(lo) + s.uniform(span + 1)) }
+	if high - low < 1.0e-13 { return T(u64(lo) + s.uniform(span + 1)) }
 	x := math.round(inverse(low + s.unit() * (high - low)))
-	if x >= 9223372036854775808.0 { return hi }
-	if x <= -9223372036854775808.0 { return lo }
-	return math.min(hi, math.max(lo, i64(x)))
+	if x >= upper { return hi }
+	if x <= lower { return lo }
+	return math.min(hi, math.max(lo, T(x)))
 }
 
 // SunPro positive-tail expm1 reduction, see LICENSE.expm1. The final

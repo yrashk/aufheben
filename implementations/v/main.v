@@ -116,6 +116,11 @@ fn execute(req Object) !string {
 		prob := if kind == 'boolean' { 0.5 } else { p['p']!.f64() }
 		return response(hegel.booleans(s, prob)!)
 	}
+	if op == 'run' && kind in ['integer', 'dependent'] && 'fail_at' !in p
+		&& 'multiple_of' !in p && 'even_only' !in p && number(p['hi']!)!.u64() > u64(max_i64)
+		&& !number(p['hi']!)!.starts_with('-') {
+		return unsigned_run(s, p, kind == 'dependent')!
+	}
 	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap', 'sequence',
 		'subsequence', 'permutation', 'dict'] {
 		return series(s, p, kind)!

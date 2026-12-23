@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 572 frozen runs, 19,462 callbacks
-and 198 independent failure replays. Of the 167 runs skipped for
+the directory argument it matched 577 frozen runs, 19,509 callbacks
+and 198 independent failure replays. Of the 162 runs skipped for
 generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
@@ -111,7 +111,7 @@ tests retain this case and a separate missing factorial landmark.
 
 ## Limits
 
-The scalar API uses signed 64-bit bounds and unsigned 64-bit seeds.
+The shrinking API uses signed 64-bit bounds and unsigned 64-bit seeds.
 Affine results must fit the signed range. Shrinking requires a span
 of at most `max_i64 - 5`. Scalar tape replay accepts raw and zlib
 envelopes. Exact compression for all short payloads is unverified.
@@ -175,3 +175,26 @@ raised thresholds. The pair campaign checked 42 reproductions and 42
 negative controls. Counted campaigns passed 1,799 and 975 checks.
 The overlapping strict recheck tested 401 failures and 401 changed
 predicates. Another 244 programs had no failure tape.
+
+## Unsigned draws
+
+Use `Unsigned.generate` with the second argument set to `true` for
+dependent triples. The first two choices bound the third. With `false`,
+each callback draws one unsigned integer.
+
+```v
+import hegel
+
+fn main() {
+    g := hegel.Unsigned{ low: u64(max_i64), high: max_u64 }
+    for row in g.generate(hegel.Settings{ seed: 1, budget: 32 }, true)! {
+        a, b, x := row[0].value, row[1].value, row[2].value
+        assert (a <= x && x <= b) || (b <= x && x <= a)
+    }
+}
+```
+
+The native tests exercise 32 seeds across four intervals and compare
+the signed and unsigned APIs on their common domain. Unsigned programs
+above the signed limit support generation only. They do not yet support
+rejection, failure shrinking or replay.

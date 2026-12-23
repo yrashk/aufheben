@@ -30,3 +30,10 @@ declared suffix before running the property. The [worker](list_replay.v)
 compares list sums and thresholds with V's standard big integers.
 The [native tests](hegel/list_replay_test.v) replay generated lists and
 check forced markers, changed predicates and count-dependent bounds.
+
+**Unsigned choices.** The V sampler shares a generic integer distribution
+across signed and unsigned domains, following [Go's sampler](../go/stream.go).
+The [unsigned API](hegel/unsigned.v) flips the high bit before passing
+bounds to the signed mutation scheduler. That transformation preserves
+order and equality. Sampling uses the original unsigned coordinates.
+The worker tags values and constraints at and above 2⁶³ as decimal strings.

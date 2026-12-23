@@ -69,7 +69,7 @@ fn (g Series) continuation_probability() f64 {
 	return 1 - 1 / (2 + math.min(f64(math.max(g.minimum, 5)), f64(g.maximum - g.minimum) / 2))
 }
 
-fn (g Series) event(mut rng Stream, minimal bool, prefix []i64) Event {
+fn (g Series) event(mut rng Stream, minimal bool, prefix []i64, unsigned_domain bool) Event {
 	mut nodes := []Choice{}
 	mut xs := []i64{}
 	positional := g.kind in [.permutation, .subsequence, .dict]
@@ -112,11 +112,13 @@ fn (g Series) event(mut rng Stream, minimal bool, prefix []i64) Event {
 			lo = math.min(xs[0], xs[1])
 			hi = math.max(xs[0], xs[1])
 		}
-		mut x := math.max(lo, math.min(hi, i64(0)))
+		mut x := if unsigned_domain { lo } else { math.max(lo, math.min(hi, i64(0))) }
 		if i < prefix.len {
 			if prefix[i] >= lo && prefix[i] <= hi { x = prefix[i] }
 		} else if !minimal {
-			x = if flag { i64(rng.coin(0.5)) } else { rng.integer(lo, hi) }
+			x = if unsigned_domain {
+				ordered(rng.unsigned(unorder(lo), unorder(hi)))
+			} else if flag { i64(rng.coin(0.5)) } else { rng.integer(lo, hi) }
 		}
 		nodes << Choice{ low: lo, high: hi, value: x, flag: flag, p: 0.5 }
 		if positional && !flag {
@@ -142,6 +144,10 @@ fn (g Series) event(mut rng Stream, minimal bool, prefix []i64) Event {
 }
 
 pub fn (g Series) generate(s Settings) !Report {
+	return g.generate_series(s, false)
+}
+
+fn (g Series) generate_series(s Settings, unsigned_domain bool) !Report {
 	if s.budget < 1 || g.minimum < 0 || g.minimum > g.maximum || g.maximum > 1024 || g.values.len > 1024 || g.low > g.high {
 		return error('invalid range')
 	}
@@ -167,7 +173,7 @@ pub fn (g Series) generate(s Settings) !Report {
 		}
 		minimal := s.budget > 1 && valid + bad == 0
 		mut rng := if minimal { Stream{} } else { root_rng.spawn_case() }
-		e := g.event(mut rng, minimal, prefix)
+		e := g.event(mut rng, minimal, prefix, unsigned_domain)
 		trace << e
 		if e.verdict == .interrupted {
 			bad++
