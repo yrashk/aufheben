@@ -1990,6 +1990,14 @@
           "boolean-fair-fresh.json": "Fair and half-weighted draws · fresh"
         }
       }
+    },
+    {
+      "id": "F230",
+      "category": "Generation",
+      "title": "Two older bindings disagree at the same Boolean transition",
+      "case": "Use seed 1464091, one case and a true probability of 0.1737823832911729.",
+      "body": "The original Python and Rust bindings drew **true**. Lean and Nassersala Swift drew **false**. Both use libhegel 0.43.1. The sample compares what the callback sees. It cannot identify which layer changed the random sequence.\n\nEach of those two bindings matched all 192 endpoint histories, 27 of 96 adjacent-probability histories and 24 of 96 fair or half-weighted histories. The fair draws show that decimal rounding alone cannot explain the difference.\n\nThe Elixir adapter ran only the 48 unweighted cases. The hiasinho Ruby adapter supports neither Boolean operation. Eight seeds exceeded the OCaml adapter’s range. See [how to repeat the comparison](baselines/README.md#boolean-decision-boundaries).",
+      "original_booleans": true
     }
   ]
 }

@@ -1,0 +1,51 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "skipped": 32
+      },
+      "skip": "weighted"
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "skipped": 64
+      },
+      "skip": "weighted"
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "skipped": 64
+      },
+      "skip": "weighted"
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "skipped": 128
+      },
+      "skip": "weighted"
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 16,
+        "run_matches": 16,
+        "skipped": 16
+      },
+      "skip": "weighted"
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32,
+        "skipped": 32
+      },
+      "skip": "weighted"
+    }
+  },
+  "identity": {
+    "core": "0.44.1",
+    "runtime": "1.19.7"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "elixir",
+  "revision": "82706da487e508097b87bebd283b0daf02149ecb"
+}

@@ -1,0 +1,48 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "run": 128,
+        "run_matches": 128
+      }
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    }
+  },
+  "identity": {
+    "binding": "0.6.1",
+    "core": "0.53.8",
+    "runtime": "3.12.14"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "python",
+  "revision": "hegeltest==0.6.1"
+}

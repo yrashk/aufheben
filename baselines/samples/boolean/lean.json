@@ -1,0 +1,71 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "run": 32,
+        "run_matches": 9
+      },
+      "run_difference": {
+        "actual": false,
+        "field": ".trace[0].draws[0]",
+        "index": 1,
+        "oracle": true
+      }
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 18
+      },
+      "run_difference": {
+        "actual": true,
+        "field": ".trace[0].draws[0]",
+        "index": 128,
+        "oracle": false
+      }
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "run": 128,
+        "run_matches": 128
+      }
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 32,
+        "run_matches": 10
+      },
+      "run_difference": {
+        "actual": true,
+        "field": ".trace[1].draws[0]",
+        "index": 98,
+        "oracle": false
+      }
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 14
+      },
+      "run_difference": {
+        "actual": true,
+        "field": ".trace[1].draws[0]",
+        "index": 322,
+        "oracle": false
+      }
+    }
+  },
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+}

@@ -104,19 +104,31 @@ def compare(name, worker, inputs, previous=None):
                 inputs_sha256=input_hash(inputs))
 
 
+def example_inputs(paths, matrix):
+    inputs = []
+    for path in paths:
+        data = json.loads(path.read_text())
+        if any(data[k] != matrix[k] for k in ('hegeltest', 'libhegel')):
+            raise ValueError(f'Oracle versions differ for {path}')
+        inputs.extend(dict(row['case'], family=path.stem) for row in data['examples'])
+    return inputs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", choices=sorted(PINS))
     parser.add_argument("--cache", type=Path, default=DEFAULT)
     parser.add_argument("--matrix", type=Path, default=ROOT/"properties/reports/matrix.json")
     parser.add_argument("--extend", type=Path, help="Append new families to an exact prefix from a previous sample")
-    parser.add_argument("--campaign", type=Path, help="Use generated inputs from a differential report")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--examples", nargs="+", type=Path, help="Ordered example reports, one subset per file")
+    group.add_argument("--campaign", type=Path, help="Use generated inputs from a differential report")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     matrix = json.loads(args.matrix.read_text())
     if (oracle.h.__version__, oracle.h._native.version()) != (matrix["hegeltest"], matrix["libhegel"]):
         raise ValueError("Oracle versions differ from matrix")
-    inputs = matrix["inputs"]
+    inputs = example_inputs(args.examples, matrix) if args.examples else matrix["inputs"]
     if args.campaign:
         batches = json.loads(args.campaign.read_text())["batches"]
         inputs = [dict(case, family=batch["family"]) for batch in batches for case in batch["inputs"]]

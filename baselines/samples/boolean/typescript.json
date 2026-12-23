@@ -1,0 +1,48 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "run": 128,
+        "run_matches": 128
+      }
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    }
+  },
+  "identity": {
+    "core": "0.53.8",
+    "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5",
+    "runtime": "v24.22.3"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "typescript",
+  "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f"
+}

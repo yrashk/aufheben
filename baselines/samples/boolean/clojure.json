@@ -1,0 +1,48 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "run": 128,
+        "run_matches": 128
+      }
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    }
+  },
+  "identity": {
+    "core": "0.51.0",
+    "java": "25.0.5.1",
+    "runtime": "1.12.6"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "clojure",
+  "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5"
+}
