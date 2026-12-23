@@ -15,7 +15,7 @@ namespace engine = hegel;
 bool supported(const json& p);
 bool composable(const json& p) {
     auto& k = p.at("kind");
-    if (k=="float" || k=="binary" || k=="text") return supported(p);
+    if (k=="float" || k=="binary" || k=="text" || k=="characters") return supported(p);
     if (k=="sequence") return p.size()==4 && composable(p.at("element"));
     if (k=="branch" || k=="tuple") {
         auto& parts = p.at("parts");
@@ -221,6 +221,14 @@ hegel::Labeled<json> compile(const json& p) {
         return {k,[gen](auto& tc){return encode_big(tc.draw(gen));}};
     }
     if (k=="float") return p.at("width")==32 ? float_generator<float>(p) : float_generator<double>(p);
+    if (k == "characters") {
+        auto gen = gs::characters({.codec=p.at("codec").get<std::string>(),
+            .min_codepoint=p.at("min_codepoint").get<uint32_t>(),
+            .max_codepoint=p.at("max_codepoint").get<uint32_t>(),
+            .include_characters=p.at("include_characters").get<std::string>(),
+            .exclude_characters=p.at("exclude_characters").get<std::string>()});
+        return {k,[gen](auto& tc){return json(tc.draw(gen));}};
+    }
     if (k=="binary") {
         auto gen = gs::binary({number(p.at("minimum")),number(p.at("maximum"))});
         return {k,[gen](auto& tc){return json::array({"bytes",hegel::detail::base64(tc.draw(gen))});}};
@@ -359,22 +367,8 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
-    if (kind=="float" || kind=="text" || kind=="binary" || address_program(kind))
+    if (kind=="float" || kind=="text" || kind=="binary" || kind=="characters" || address_program(kind))
         return vector_run(program,seed,budget);
-    if (kind == "characters") {
-        auto gen = gs::characters({.codec=program.at("codec").get<std::string>(),
-            .min_codepoint=program.at("min_codepoint").get<uint32_t>(),
-            .max_codepoint=program.at("max_codepoint").get<uint32_t>(),
-            .include_characters=program.at("include_characters").get<std::string>(),
-            .exclude_characters=program.at("exclude_characters").get<std::string>()});
-        auto trace = json::array();
-        hegel::test([&](hegel::TestCase& tc) {
-            auto value = tc.draw(gen);
-            trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
-                             {"phase","generate"},{"choice_nodes",nodes_of(tc)}});
-        }, {.test_cases=budget,.seed=seed});
-        return {{"trace",trace}, {"result",{{"status","pass"}}}};
-    }
     if (kind == "dependent") {
         if (bound(program.at("hi")) > INT64_MAX) return dependent_run<uint64_t>(program,seed,budget);
         return dependent_run<int64_t>(program,seed,budget);
@@ -455,7 +449,8 @@ json replay_program(const json& p, const std::string& blob) {
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
     bool counted = p.at("kind")=="counted";
     bool address = address_program(p.at("kind"));
-    bool probe = address || p.at("kind")=="tuple" || p.at("kind")=="tree";
+    bool probe = address || p.at("kind")=="binary" || p.at("kind")=="text" ||
+                 p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (!list && ((!scalar && !counted && !probe) || !supported(p)))
         throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
