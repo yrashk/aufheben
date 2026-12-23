@@ -6304,3 +6304,27 @@ reference trace. Every native failure has to replay its own blob twice,
 first under the original predicate and then with the first threshold
 raised above the saved price. The original wheel is a same-input baseline
 for generation and shrinking. It uses the same engine as the oracle.
+
+## Swap unequal fields and replay with tighter bounds
+
+The [unequal pair campaign](unequal_pairs.py) reuses the signed pair
+generator. Both domains start at zero. The second upper bound alternates
+between one third of the first, rounded down, and three times the first.
+The two schedules use seeds 1473601 and 1473727. Identical requests count
+once. Run from this directory with Dart on the path.
+
+```sh
+python unequal_pairs.py --dart "$(command -v dart)" --out /tmp/unequal-pairs.json
+python -m unittest test_unequal_pairs
+```
+
+The Python engine and public frontend must match the reference history
+including interrupted draws and cached outcomes. The unmodified wheel
+runs the same programs in isolation. Dart participates in replay only.
+Compare the exact recording and event under the original predicate, a
+passing threshold and two singleton domains. Exclude each quantity in turn
+and require refusal. Programs without failures have no replay score.
+
+CI regenerates the reference and Python results, checks the Dart report
+and exercises the replay edits against the reference on four witnesses.
+Use the command above to rerun Dart locally.

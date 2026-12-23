@@ -369,3 +369,29 @@ change the formula again without generating a new example. Add a third
 range to the call and the reader throws a `FormatException` because there
 is no third quantity. This example reads a failure already shrunk by
 the reference runner.
+
+## Why two equal quantities take fewer bytes
+
+Try these two pairs in [the Dart package](lib/replay.dart). Each has two
+small whole numbers, and both decode to exactly what you put in.
+
+```dart
+for (final first in [BigInt.one, BigInt.two]) {
+  final tape = integerRecording([first, BigInt.one]);
+  print(tape);
+}
+```
+
+| Quantities | Recording | Bytes before Base64 |
+| --- | --- | ---: |
+| 1, 1 | `AXicY2IAAi5GIMEIpQABDgAb` | 18 |
+| 2, 1 | `AAIAAAAACgEAAAACAAoBAAAAAQ==` | 19 |
+
+The first pair repeats the same integer record. Compression saves a byte.
+For the second pair it saves nothing, so the writer keeps the plain form.
+Changing only one number can change the format of the entire recording.
+
+The [standalone tests](test.dart) check the exact bytes for these pairs,
+negative numbers and values that need an extra sign byte. The writer
+tries compression for bodies shorter than 48 bytes. Larger bodies remain
+readable but can differ from the reference byte for byte.

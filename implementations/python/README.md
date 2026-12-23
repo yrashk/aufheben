@@ -280,3 +280,46 @@ tries it. A shrunk example can still have a smaller failing neighbor.
 The [standalone test](test_frontend.py) checks the attempts and recording.
 [Replay the pair with a different price rule](README.md#can-a-failure-come-back-on-the-third-try)
 to see which values the recording keeps.
+
+## Swap items between two baskets
+
+One basket holds 17 items. The other holds five. Let each pair of prices
+reflect a discount, four for the first basket and three for the second.
+What happens when the runner tries to put 11 items in the smaller basket?
+
+```python
+import hegel
+from hegel import generators as g
+
+large = g.integers(0, 17).map(lambda n: n - 4)
+small = g.integers(0, 5).map(lambda n: n - 3)
+
+def checkout(tc):
+    prices = tc.draw(g.tuples(large, small))
+    if prices >= (-3, -2):
+        raise ValueError(prices)
+
+try:
+    hegel.run(checkout, database=None, seed=1473982, test_cases=32)
+except ValueError as failure:
+    print(failure.args[0])
+```
+
+The first failure comes from quantities `(11, 5)`. Follow the first four
+shrink attempts in the [recorded comparison](../../properties/unequal_pairs.py).
+
+| Quantities | Prices | What happened |
+| --- | --- | --- |
+| 11, 0 | 7, −3 | A preliminary check still fails |
+| 0, 0 | −4, −3 | Checkout passes with both baskets empty |
+| 0, 5 | −4, 2 | Checkout passes with the first basket empty |
+| 0, 1 | −4, −2 | Swapping 11 and 0 puts one item in the small basket |
+
+The runner reuses the first attempt when it later needs a simpler
+failure. During the swap, 11 is outside the second interval. The runner
+tries the next choice after zero, which is one. The final failure uses
+one item in each basket and prints `(-3, -2)`.
+
+Replay is stricter. If you replay that final recording with a second
+basket of capacity zero, the recorded one no longer fits. The runner
+reports that it could not reproduce the failure.

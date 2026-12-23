@@ -55,3 +55,12 @@ choice bytes. The worker also supports affine projections of that first integer.
 primitive choice. Copy scheduling and duplicate detection use the raw
 integer. The destination applies its own mapping to that integer. The
 worker matched 48 varied-budget `affine-copies` histories at seed 1473073.
+
+## Short integer recordings
+
+[The short recording writer](lib/short_recording.dart) implements the
+fixed-code DEFLATE block used for V1 bodies below 48 bytes. It follows
+the match selection of miniz_oxide 0.8.9 and the project's short-tape
+implementation. See [the miniz license](LICENSE.miniz). All matching,
+bit packing and checksums run in Dart. The reader accepts longer recordings.
+For bodies at least 48 bytes long, the writer emits uncompressed records.

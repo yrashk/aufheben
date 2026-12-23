@@ -4374,3 +4374,16 @@ native paths also replayed every failure under both predicates. The
 [earlier workers](properties/reports/pair-shrink-before.json) could not
 shrink these pairs. This supplemental result covers equal symmetric bounds
 and two raw integer fields. It does not change the ranked scores.
+
+### Unequal pair domains
+
+[The saved programs](properties/reports/unequal-pairs.json) add 277
+distinct requests disjoint from the 230 signed histories. Both native
+Python paths and the unmodified wheel matched 8,774 shrink attempts across
+the run. Of 274 failures, 28 had two interrupted probes each. Three
+programs passed within budget. Both native Python paths and Dart matched
+all five replay checks per failure. Dart matched 199 of 274 previously.
+[The earlier comparison](properties/reports/unequal-pairs-before.json)
+uses the same ordered inputs. These are supplemental checks. Unequal
+signed lower bounds, general tuples and longer compressed Dart bodies
+still need coverage.

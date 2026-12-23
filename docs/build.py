@@ -1108,6 +1108,54 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def unequal_pair_law():
+    directory = ROOT / 'properties/reports'
+    before, after = [json.loads((directory / f'unequal-pairs{suffix}.json').read_text())
+                     for suffix in ('-before', '')]
+    cases = after['cases']
+    inputs = json.dumps([r['case'] for r in cases], sort_keys=True).encode()
+    require(hashlib.sha256(inputs).hexdigest() == before['inputs_sha256'], 'Unequal pair samples differ')
+    totals = Counter(r['group'] for r in cases)
+    failures = Counter(r['group'] for r in cases if r['status'] == 'fail')
+    rows = []
+    for key, name, scope in [('python', 'Python engine', 'Run and replay'),
+                             ('python-frontend', 'Python frontend', 'Run and replay'),
+                             ('original', 'Original Python wheel', 'Run only'),
+                             ('dart', 'Dart', 'Replay only')]:
+        sizes = failures if key == 'dart' else totals
+        old = before['workers'].get(key)
+        previous = f'{sum(r["matched"] for r in old.values())} / {sum(sizes.values())}' if old else '—'
+        current = after['workers'][key]
+        cells = ''.join(f'<td>{current[k]["matched"]} / {sizes[k]}</td>' for k in ('initial', 'fresh'))
+        rows.append(f'<tr><th>{name}</th><td>{scope}</td><td>{previous}</td>{cells}</tr>')
+    source = (ROOT / 'properties/unequal_pairs.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'unequal_pairs.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="unequal-pairs"><summary>Can eleven items fit in a basket of five?</summary>
+    <p>Start with two baskets holding 11 and 5 items. Empty the smaller one.
+    Swapping the quantities would put 11 in a basket that holds only five.
+    During shrinking the runner tries one item there. During replay the saved
+    quantity has to fit exactly.</p>
+    <p><a href="implementation-python.html#guide-swap-items-between-two-baskets">Follow four attempts in Python</a>
+    or <a href="implementation-dart.html#guide-why-two-equal-quantities-take-fewer-bytes">inspect the saved bytes in Dart</a>.</p>
+    <details><summary>{len(cases)} programs · five replay checks per failure</summary>
+    <p>Run comparisons include every callback and {sum(r['attempts'] for r in cases):,} shrink attempts.
+    {len(cases) - sum(failures.values())} programs passed within budget. Each of the remaining {sum(failures.values())} recordings
+    must reproduce, pass after a threshold change, and reproduce with both ranges narrowed
+    to the saved quantities. Then exclude the first or second quantity separately.
+    Each exclusion must be refused. All five checks must match to count the recording.</p>
+    <table><thead><tr><th>Path</th><th>Scope</th><th>Before</th><th>Initial</th><th>Fresh</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>The original wheel shares the reference core and has no earlier comparison here.
+    Dart’s earlier writer returned uncompressed bytes for
+    {sum(failures.values()) - sum(r["matched"] for r in before["workers"]["dart"].values())} repeated pairs.
+    These checks are separate from the rankings.</p>
+    <p><a href="{BLOB}/properties/reports/unequal-pairs-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/unequal-pairs.json">Recheck</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>"""
+
+
 def pair_shrink_law():
     directory = ROOT / 'properties/reports'
     before, after = [json.loads((directory / f'pair-shrink{suffix}.json').read_text())
@@ -1521,6 +1569,7 @@ def guide(items, branches, source, data):
     {mixed_block_law(data)}
     {mapped_product_law(data)}
     {pair_shrink_law()}
+    {unequal_pair_law()}
     {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}

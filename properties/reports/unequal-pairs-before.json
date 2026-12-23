@@ -1,0 +1,79 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "baseline": null,
+  "workers": {
+    "python": {
+      "initial": {
+        "matched": 1,
+        "first": {
+          "index": 0,
+          "difference": "expected an equal-domain integer pair"
+        }
+      },
+      "fresh": {
+        "matched": 2,
+        "first": {
+          "index": 78,
+          "difference": "expected an equal-domain integer pair"
+        }
+      }
+    },
+    "python-frontend": {
+      "initial": {
+        "matched": 1,
+        "first": {
+          "index": 0,
+          "difference": [
+            ".result.blob",
+            "AXicY2IAAi5GIMEIpQABDgAb",
+            "AAIAAAAACgEAAAACAAoBAAAAAA=="
+          ]
+        }
+      },
+      "fresh": {
+        "matched": 2,
+        "first": {
+          "index": 78,
+          "difference": [
+            ".trace[7].choice_nodes.length",
+            2,
+            1
+          ]
+        }
+      }
+    },
+    "dart": {
+      "initial": {
+        "matched": 55,
+        "first": {
+          "index": 0,
+          "difference": [
+            "original",
+            [
+              ".blob",
+              "AXicY2IAAi5GIMEIpQABDgAb",
+              "AAIAAAAACgEAAAABAAoBAAAAAQ=="
+            ]
+          ]
+        }
+      },
+      "fresh": {
+        "matched": 144,
+        "first": {
+          "index": 78,
+          "difference": [
+            "original",
+            [
+              ".blob",
+              "AXicY2IAAi5GIMEIpQABDgAb",
+              "AAIAAAAACgEAAAABAAoBAAAAAQ=="
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "revision": "c7e538500c4c266cca4436eb65274128361dd59c",
+  "inputs_sha256": "bccd7348938266cf5b40e58817dc73885fa64418a1742340433c68efb8f42838"
+}

@@ -71,10 +71,18 @@ Boolean and another fair Boolean. Callback 11 originally produced
 ## Which pairs use the integer shrinker?
 
 The frontend records the labels of the two fields inside a single draw.
-For two integers with identical constraints, the reducer can swap matching
+For two integers with identical constraints or a shared lower bound of zero, the reducer can swap matching
 fields early and try a later numeric swap even when the labels differ.
 It tests raw values and lets the callback project them again on each
 attempt. The [worker comparison](../../properties/pair_shrink.py) checks
 the direct engine and the public frontend separately. They share the
 [reducer](hegel/shrink.py). Wider tuples and arbitrary generators still
 need separate coverage.
+
+## When basket sizes differ
+
+The pair reducer also handles two integer domains that both start at zero
+and have different upper bounds. A swap between matching generator labels
+can replace an incompatible value with the next legal choice after zero.
+A numeric swap requires both values to fit. Replay checks both bounds
+against the saved quantities. See the [five replay variations](../../properties/unequal_pairs.py).

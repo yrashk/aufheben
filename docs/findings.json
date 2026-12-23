@@ -2226,6 +2226,20 @@
       "title": "A threshold between odd prices changes where shrinking stops",
       "case": "Repeat F247 with the lower bound (5, 4). Both fields still produce only odd prices.",
       "body": "The reference and both native Python paths stop at (7, 1). There is a smaller failure. Quantities (2, 2) give prices (5, 5).\n\nAt first price 5, the shrinker tries second prices 1, 3 and −1. None reaches the threshold. The runner never visits (5, 5). This is a limit of the search in this example. The comparison requires the actual attempts in order.\n\nThe [off-grid regression](properties/test_pair_shrink.py) checks the attempted prices and replays the native result. [Run the example](implementations/python/README.md#shrink-two-prices-to-the-first-failing-pair) with both thresholds."
+    },
+    {
+      "id": "F249",
+      "category": "Integers",
+      "title": "Swapping fields and replaying them obey different bounds rules",
+      "case": "At seed 1473982, draw from 0–17 and 0–5. Subtract four and three respectively. Fail at or above (−3, −2).",
+      "body": "The reference first fails on raw quantities (11, 5). It tests (11, 0) to see whether zero changes the draw structure. The observation says the attempt was unsuccessful as a shrink even though checkout failed. A later pass can reuse that cached failure.\n\nWhen the runner swaps (11, 0), the second field cannot hold 11. The span swap tries (0, 1). Clamping at five would repeat (0, 5). Replay with an incompatible bound must refuse the recording.\n\nThe native Python engine originally required equal intervals. Its frontend fell back to a different shrinker. [The comparison](properties/reports/unequal-pairs.json) now covers narrow and wide second fields through both paths. [The regression](properties/test_unequal_pairs.py) also covers two interrupted attempts at seed 488873."
+    },
+    {
+      "id": "F250",
+      "category": "Replay",
+      "title": "Dart reproduced the values but changed the recording",
+      "case": "Record two integers, both equal to one. Compare the returned blob with the original after replay.",
+      "body": "| Writer | Blob | Bytes |\n| --- | --- | ---: |\n| Reference | `AXicY2IAAi5GIMEIpQABDgAb` | 18 |\n| Earlier Dart | `AAIAAAAACgEAAAABAAoBAAAAAQ==` | 19 |\n\nBoth decode to the same signed integer records. The reference compresses this repeated pair because the compressed form saves one byte. Encoding with the default Dart compressor also produced a different stream.\n\nDart now writes the short fixed-code block locally for bodies under 48 bytes. Longer bodies still use plain records. On the [same 274 recordings](properties/reports/unequal-pairs.json), exact replay rose from [199 matches](properties/reports/unequal-pairs-before.json) to 274. The [standalone tests](implementations/dart/test.dart) include negative numbers and the 47-byte boundary."
     }
   ]
 }
