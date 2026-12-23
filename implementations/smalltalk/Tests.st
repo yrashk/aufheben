@@ -196,3 +196,30 @@ response := AufhebenProtocol answer: request.
     request at: 'blob' put: bad.
     rejects value: [AufhebenProtocol answer: request]].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!
+
+"Reinterpret a list as a count. Only the consumed prefix is saved."
+| p req result original rejects |
+original := AufhebenIntegerTape encodeAll: #(2 1 5 10).
+p := Dictionary newFrom: {'kind' -> 'counted'. 'lo' -> 0. 'hi' -> 10.
+    'sized' -> true. 'fail_at' -> 2}.
+req := Dictionary newFrom: {'op' -> 'replay'. 'program' -> p. 'blob' -> original}.
+result := AufhebenProtocol answer: req.
+((result at: 'blob') = (AufhebenIntegerTape encodeAll: #(2 1 5)) and: [
+    ((result at: 'event') at: 'draws') = #(2 1 5)])
+    ifFalse: [self error: 'Expected the count and exactly two entries'].
+rejects := [([AufhebenProtocol answer: req. false] on: Error do: [:error | true])
+    ifFalse: [self error: 'Expected an incompatible recording']].
+p at: 'hi' put: 9.
+rejects value.
+p at: 'hi' put: 10.
+req at: 'blob' put: (AufhebenIntegerTape encodeAll: #(2 1)).
+rejects value.
+req at: 'blob' put: original.
+p at: 'fail_at' put: 3.
+(((AufhebenProtocol answer: req) at: 'event') at: 'verdict') = 'pass'
+    ifFalse: [self error: 'Changed predicate must pass'].
+p removeKey: 'fail_at'.
+p at: 'offset' put: 1; at: 'scale' put: 2.
+#('counted' 'integer' 'affine') do: [:kind |
+    p at: 'kind' put: kind.
+    rejects value]!

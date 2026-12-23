@@ -66,9 +66,34 @@ replayList: p blob: blob
     ^ Dictionary newFrom: {'event' -> event.
         'blob' -> (AufhebenIntegerTape encodeAll: values withMarkers: minimum ~= maximum)}
 !
+replayCounted: p blob: blob
+    "The count is itself a choice. Recompute the suffix domain from it
+    before recording any values, even if the original program was unsized."
+    | low high n values stream verdict lower upper |
+    low := p at: 'lo'. high := p at: 'hi'.
+    n := AufhebenIntegerTape decode: blob.
+    ((n between: low and: high) and: [n >= 0])
+        ifFalse: [self error: 'Count outside interval'].
+    values := AufhebenIntegerTape decode: blob taking: n + 1.
+    stream := AufhebenStream new.
+    stream recordInteger: n from: low to: high.
+    lower := (p at: 'sized' ifAbsent: [false]) ifTrue: [0] ifFalse: [low].
+    upper := AufhebenCounted limitFor: n program: p.
+    values allButFirst do: [:x |
+        (x between: lower and: upper) ifFalse: [self error: 'Element outside count-dependent interval'].
+        stream recordInteger: x from: lower to: upper].
+    verdict := AufhebenCounted verdictFor: n program: p.
+    verdict = #reject ifTrue: [self error: 'Count rejected by filter'].
+    ^ Dictionary newFrom: {
+        'event' -> (Dictionary newFrom: {'phase' -> 'final'. 'draws' -> values.
+            'choice_nodes' -> stream nodes. 'verdict' -> verdict asString}).
+        'blob' -> (AufhebenIntegerTape encodeAll: values)}
+!
 replay: request
     | p choice x lo hi sample verdict event |
     p := request at: 'program'.
+    (p includesKey: 'fail_at') ifFalse: [self error: 'Missing replay predicate'].
+    (p at: 'kind') = 'counted' ifTrue: [^ self replayCounted: p blob: (request at: 'blob')].
     (p at: 'kind') = 'list' ifTrue: [^ self replayList: p blob: (request at: 'blob')].
     (#('integer' 'affine') includes: (p at: 'kind'))
         ifFalse: [self error: 'Expected scalar integer'].
@@ -93,10 +118,12 @@ replay: request
 !
 answer: request
     | p trace result budget dependent |
+    ((request at: 'program') at: 'kind') = 'streams' ifTrue: [^ AufhebenStreams answer: request].
     (request at: 'op' ifAbsent: ['run']) = 'replay' ifTrue: [^ self replay: request].
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.
+    (p at: 'kind') = 'counted' ifTrue: [^ AufhebenCounted answer: request].
     (p at: 'kind') = 'float' ifTrue: [^ AufhebenFloatGeneration answer: request].
     (#('binary' 'ipv4' 'ipv6' 'uuid' 'text') includes: (p at: 'kind'))
         ifTrue: [^ AufhebenByteGeneration answer: request].
