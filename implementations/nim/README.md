@@ -152,6 +152,21 @@ All 96 pair cases and 19 witnesses matched, with 33 replays and
 replays and 11 changed predicates. These require a sum beyond the
 maximum possible with only the mandatory elements.
 
+### Passing callbacks on replay
+
+When a changed list threshold lets a saved failure pass, the JSON worker
+returns the passing callback with its choices and the consumed tape.
+Missing thresholds, rejected callbacks and invalid list tapes still
+produce errors. This diagnostic behavior leaves the public reproduction
+API unchanged.
+
+```bash
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --worker ../implementations/nim/build/worker --replay-only --check-fixed
+```
+
+From `properties/`, this check matched 55 failing callbacks and 55 passing
+callbacks after raising the thresholds. It skipped 59 nonfailures.
+
 ### Counted draws
 
 The portable worker supports a zero-based count followed by that many

@@ -1,5 +1,6 @@
 import std/[os,json,strutils,unicode,base64]
 import aufheben, hegel/[stream,wire,generation]
+from ../worker import replayResponse
 
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
 var matched, calls, blobs = 0
@@ -173,6 +174,35 @@ block passOrderAfterDeletion:
   for i,values in [[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]]:
     doAssert trace[131+i]["draws"] == %*[values]
   doAssert replay(p,run["result"]["blob"].str) == trace[^1]
+
+block listThresholdReplay:
+  let p = %*{"kind":"list","lo":0,"hi":3,"minimum":3,"maximum":5,"fail_at":9}
+  let run = generate(p,seeded(1451900),3)
+  let encoded = run["result"]["blob"].str
+  let tape = choices(encoded)
+  let expected = run["trace"][^1].copy()
+  doAssert replayResponse(p,encoded)["event"] == expected
+  p["fail_at"] = %10
+  expected["verdict"] = %"pass"
+  let response = replayResponse(p,blob(tape & @[%1]))
+  doAssert response["event"] == expected
+  doAssert response["blob"].str == encoded
+
+  proc mustReject(program: JsonNode, saved: string) =
+    var rejected = false
+    try: discard replayResponse(program,saved)
+    except ValueError: rejected = true
+    doAssert rejected
+  mustReject(p,blob(tape[0..^2]))
+  p["hi"] = %2
+  mustReject(p,encoded)
+  p["hi"] = %3
+  p["even_only"] = %true
+  mustReject(p,encoded)
+  p.delete("even_only")
+  p.delete("fail_at")
+  mustReject(p,encoded)
+  mustReject(%*{"kind":"integer","lo":0,"hi":3,"fail_at":2},blob(@[%1]))
 
 block repeatedRedistribution:
   let p = %*{"kind":"list","lo":0,"hi":2,"minimum":5,"maximum":7,"fail_at":4}

@@ -1,24 +1,34 @@
 import std/json
-import hegel/[stream, wire, generation]
-for line in stdin.lines:
-  try:
-    let req = parseJson(line)
-    let p = req["program"]
-    case req{"op"}.getStr("run")
-    of "run": echo generate(p, seeded(req["seed"].asSeed), req["budget"].asInt)
-    of "replay":
-      let tc = initCase(nil,choices(req["blob"].getStr),true)
-      case p["kind"].str
-      of "streams", "list", "integer", "affine", "counted":
-        let e = tc.event(p,"final")
-        if e["verdict"].str != "fail": raise newException(ValueError,"did not reproduce")
-        echo %*{"event":e,"blob":tc.checkedTape}
-      of "tuple":
-        let value = tc.draw(p)
-        echo %*{"event":{"phase":"final","verdict":"fail","draws":[value],"choice_nodes":tc.nodes},
+import hegel/[wire, generation]
+
+proc replayResponse*(p: JsonNode, encoded: string): JsonNode =
+  let tc = initCase(nil,choices(encoded),true)
+  let kind = p["kind"].str
+  case kind
+  of "streams", "list", "integer", "affine", "counted":
+    let e = tc.event(p,"final")
+    # A changed list threshold may turn a saved failure into a pass.
+    # Keep the callback and validate the consumed prefix in both cases.
+    let passingList = kind == "list" and p.hasKey("fail_at") and e["verdict"].str == "pass"
+    if e["verdict"].str != "fail" and not passingList:
+      raise newException(ValueError,"did not reproduce")
+    result = %*{"event":e,"blob":tc.checkedTape}
+  of "tuple":
+    let value = tc.draw(p)
+    result = %*{"event":{"phase":"final","verdict":"fail","draws":[value],"choice_nodes":tc.nodes},
                 "blob":tc.checkedTape}
-      else: raise newException(ValueError,"unsupported replay")
-    else: raise newException(ValueError,"unsupported operation")
-  except CatchableError as exc:
-    echo %*{"error": exc.msg}
-  stdout.flushFile()
+  else: raise newException(ValueError,"unsupported replay")
+
+when isMainModule:
+  import hegel/stream
+  for line in stdin.lines:
+    try:
+      let req = parseJson(line)
+      let p = req["program"]
+      case req{"op"}.getStr("run")
+      of "run": echo generate(p, seeded(req["seed"].asSeed), req["budget"].asInt)
+      of "replay": echo replayResponse(p,req["blob"].getStr)
+      else: raise newException(ValueError,"unsupported operation")
+    except CatchableError as exc:
+      echo %*{"error": exc.msg}
+    stdout.flushFile()
