@@ -58,7 +58,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 67 tests passed, including selected upstream tests and native
+All 70 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -253,8 +253,10 @@ The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
 positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–1,024 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
-The dynamic encoder also falls back to zlib when its code-length
-alphabet needs more than seven bits.
+The dynamic encoder limits the header codes to seven bits. Try the
+[31-item regression](tests/compression_test.odin) with
+`odin test tests -define:ODIN_TEST_NAMES=hegel_tests.header_limit`.
+It checks that writing the same choices produces the original bytes.
 General multi-choice shrinking, other fixed-length sums, float shrinking,
 mixed text tapes and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,

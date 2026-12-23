@@ -74,6 +74,11 @@ procedure Tests is
       use Hegel.Recordings;
       use Ada.Strings.Unbounded;
       Saved : constant String := "AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY=";
+      --  F258. A 31-item recording requires a seven-bit header limit.
+      Reduced : constant String :=
+        "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd" &
+        "VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT" &
+        "W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=";
       Flag : constant String := "AAMAAAAACgEAAAAHAAoBAAAACQEB";
       Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
       Empty : constant List_Recording := Replay_List (Saved, "0", "9", 0);
@@ -93,6 +98,7 @@ procedure Tests is
       pragma Assert (Replay_List (Flag, "0", "9", 2).Blob = Pair.Blob);
       pragma Assert (Empty.Blob = "AAAAAAA=");
       pragma Assert (Replay_List (Saved, "0", "128", 3).Blob = Saved);
+      pragma Assert (Replay_List (Reduced, "-32768", "32767", 31).Blob = Reduced);
       Invalid (Flag, "128", 3);
       Invalid (Saved, "127", 3);
       Invalid (To_String (Pair.Blob), "128", 3);

@@ -47,3 +47,11 @@ fn test_v1_list_envelope() ! {
 	nodes := [more, value, more, value, Choice{ flag: true }]
 	assert encode(nodes)! == 'AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU='
 }
+
+// F258. A 31-item recording requires a seven-bit header limit.
+fn test_header_limit() ! {
+	saved := 'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw='
+	choices := decode(saved)!
+	assert choices.len == 31
+	assert encode(choices)! == saved
+}

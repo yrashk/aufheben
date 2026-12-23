@@ -123,6 +123,8 @@ function Short_Envelope (Data : String) return String is
    procedure Build (Book : out Alphabet; Freq : Symbols; Minimum, Max_Bits : Positive) is
       Weight, Parent : Numbers (0 .. 575) := [others => 0];
       A, B, Next_Node, J, Bits : Natural;
+      Bins : Numbers (1 .. Max_Bits) := [others => 0];
+      Occupied : Natural := 0;
    begin
       Book := (others => <>);
       Book.Size := Minimum;
@@ -162,10 +164,39 @@ function Short_Envelope (Data : String) return String is
                J := Parent (J);
                Bits := Bits + 1;
             end loop;
-            if Bits > Max_Bits then raise Use_Raw; end if;
-            Book.Width (I) := Natural'Max (1, Bits);
+            Bits := Natural'Min (Max_Bits, Natural'Max (1, Bits));
+            Book.Width (I) := Bits;
+            Bins (Bits) := Bins (Bits) + 1;
+            Occupied := Occupied + 2**(Max_Bits - Bits);
          end if;
       end loop;
+      --  At maximum depth each split preserves space. Dropping one
+      --  deepest leaf per split restores the budget after clamping.
+      if Occupied > 2**Max_Bits then
+         while Occupied > 2**Max_Bits loop
+            Bins (Max_Bits) := Bins (Max_Bits) - 1;
+            J := Max_Bits - 1;
+            while Bins (J) = 0 loop J := J - 1; end loop;
+            Bins (J) := Bins (J) - 1;
+            Bins (J + 1) := Bins (J + 1) + 2;
+            Occupied := Occupied - 1;
+         end loop;
+         --  Give longer codes to rarer symbols, then lower indices.
+         for W in reverse Bins'Range loop
+            for Leaf in 1 .. Bins (W) loop
+               A := Book.Size;
+               for I in 0 .. Book.Size - 1 loop
+                  if Freq (I) /= 0 and then Parent (I) /= 0 and then
+                    (A = Book.Size or else Freq (I) < Freq (A))
+                  then
+                     A := I;
+                  end if;
+               end loop;
+               Parent (A) := 0;
+               Book.Width (A) := W;
+            end loop;
+         end loop;
+      end if;
       Codes (Book, Max_Bits);
    end Build;
 

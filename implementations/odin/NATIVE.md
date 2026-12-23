@@ -131,6 +131,13 @@ shorter than 128 bytes. The writer uses fixed Huffman codes below
 48 bytes and dynamic codes through 1,024 bytes. The 258-byte match has
 its own length code with no extra bits.
 
+The [header regression](tests/compression_test.odin) for F258 needs a
+shorter code for a rare symbol. The writer limits header codes to seven
+bits and literal and distance codes to fifteen. It assigns the longest
+codes to the least frequent symbols first, breaking ties by symbol number.
+Both [signed-list batches](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
+matched all 171 requests each.
+
 ## Large dependent intervals
 
 The generation worker compares both endpoints with `big_cmp` and

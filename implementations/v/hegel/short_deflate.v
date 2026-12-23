@@ -28,7 +28,7 @@ fn (a HuffNode) < (b HuffNode) bool {
 }
 
 // Merge equal weights in symbol order, followed by creation order.
-fn block_widths(symbols []int, minimum int) []int {
+fn block_widths(symbols []int, minimum int, limit int) []int {
 	mut n := minimum
 	for x in symbols { n = math.max(n, x + 1) }
 	mut counts := []int{len: n}
@@ -46,6 +46,36 @@ fn block_widths(symbols []int, minimum int) []int {
 		for i in leaves { sizes[i]++ }
 		q[1] = HuffNode{q[0].weight + q[1].weight, serial, leaves}
 		q.delete(0)
+	}
+	if sizes.any(it > limit) {
+		// Count slots after clamping. A split plus removal frees one
+		// slot at maximum depth while keeping all the leaves.
+		mut bins := []int{len: limit + 1}
+		mut occupied := 0
+		mut ranked := []HuffNode{}
+		for i, w in sizes {
+			if w == 0 { continue }
+			k := math.min(limit, w)
+			bins[k]++
+			occupied += 1 << (limit - k)
+			ranked << HuffNode{weight: counts[i], serial: i}
+		}
+		for occupied > (1 << limit) {
+			bins[limit]--
+			mut k := limit - 1
+			for bins[k] == 0 { k-- }
+			bins[k]--
+			bins[k + 1] += 2
+			occupied--
+		}
+		// Reuse the same tie order, assigning longest codes first.
+		ranked.sort(a < b)
+		mut w := limit
+		for leaf in ranked {
+			for bins[w] == 0 { w-- }
+			sizes[leaf.serial] = w
+			bins[w]--
+		}
 	}
 	return sizes
 }
@@ -139,14 +169,12 @@ fn block_slot(bases []int, x int) int {
 	return i
 }
 
-// Emit the alphabet used by a dynamic block. Fall back to the regular
-// compressor if a code-length code would exceed the three-bit field.
-fn (mut w BitWriter) dynamic_header(lit []int, dist []int) bool {
+// Header widths fit a three-bit field.
+fn (mut w BitWriter) dynamic_header(lit []int, dist []int) {
 	mut widths := lit.clone()
 	widths << dist
 	packed := block_runs(widths)
-	sizes := block_widths(packed.map(it.symbol), 19)
-	if sizes.any(it > 7) { return false }
+	sizes := block_widths(packed.map(it.symbol), 19, 7)
 	table := block_codes(sizes)
 	mut n := 4
 	for i, symbol in code_order {
@@ -161,7 +189,6 @@ fn (mut w BitWriter) dynamic_header(lit []int, dist []int) bool {
 		w.emit(table[t.symbol], sizes[t.symbol])
 		w.emit(t.value, t.extra)
 	}
-	return true
 }
 
 fn short_deflate(data []u8) ?[]u8 {
@@ -209,9 +236,9 @@ fn short_deflate(data []u8) ?[]u8 {
 		}
 		dist = []int{len: 32, init: 5}
 	} else {
-		lit = block_widths(items.map(it.symbol), 257)
-		dist = block_widths(items.filter(it.extra > 0).map(block_slot(distance_bases, it.extra)), 1)
-		if !w.dynamic_header(lit, dist) { return none }
+		lit = block_widths(items.map(it.symbol), 257, 15)
+		dist = block_widths(items.filter(it.extra > 0).map(block_slot(distance_bases, it.extra)), 1, 15)
+		w.dynamic_header(lit, dist)
 	}
 	literals, offsets := block_codes(lit), block_codes(dist)
 	for t in items {

@@ -51,9 +51,14 @@ The [Ada writer](hegel-recordings-short_envelope.adb) follows the
 ([license](LICENSE.miniz)). It searches three-byte hash chains with lazy
 lookahead, uses fixed Huffman codes for 9–47 body bytes and builds dynamic
 tables for 48–1,024. Ada computes the Adler-32 checksum and selects the
-compressed envelope only when it is shorter. Larger bodies and code
-tables beyond DEFLATE width limits stay raw, which can change the exact
-recording relative to Rust.
+compressed envelope only when it is shorter. Larger bodies stay raw,
+which can change the exact recording relative to Rust.
+
+The [31-item test](tests.adb) for F258 replays a signed list and compares
+the saved bytes. Its original Huffman tree needs an eight-bit header code.
+Ada now redistributes the lengths to fit seven bits. The two
+[signed-list batches](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
+each matched 171 requests, including changed thresholds and unread suffixes.
 
 ## Fixed integer list replay
 

@@ -22,7 +22,7 @@ Alphabet :: struct {
     size: int,
 }
 
-build_codes :: proc(a: ^Alphabet,minimum: int) -> int {
+build_codes :: proc(a: ^Alphabet,minimum: int,limit:=15) {
     // Nodes created later lose ties to earlier leaves or branches.
     weights,parents: [576]int
     a.size=minimum
@@ -51,8 +51,40 @@ build_codes :: proc(a: ^Alphabet,minimum: int) -> int {
         a.width[i]=max(1,n)
         longest=max(longest,a.width[i])
     }
+    if longest>limit {
+        // After clamping, count occupied slots at maximum depth. A
+        // split plus removal frees one slot without losing a symbol.
+        bins: [16]int
+        occupied:=0
+        for w in a.width[:a.size] {
+            if w==0 {continue}
+            k:=min(w,limit)
+            bins[k]+=1
+            occupied+=1<<uint(limit-k)
+        }
+        for occupied>1<<uint(limit) {
+            bins[limit]-=1
+            k:=limit-1
+            for bins[k]==0 {k-=1}
+            bins[k]-=1
+            bins[k+1]+=2
+            occupied-=1
+        }
+        // Longest widths go to the lightest leaves in symbol order.
+        remaining:=a.frequency
+        for w:=limit; w>0; w-=1 {
+            for _ in 0..<bins[w] {
+                first:=-1
+                for f,i in remaining[:a.size] {
+                    if f>0 && (first<0 || f<remaining[first]) {first=i}
+                }
+                remaining[first]=0
+                a.width[first]=w
+            }
+        }
+        longest=limit
+    }
     assign_codes(a,longest)
-    return longest
 }
 
 assign_codes :: proc(a: ^Alphabet,longest: int) {
@@ -167,7 +199,7 @@ short_block :: proc(data: []byte) -> []byte {
             for _ in 0..<n {append(&runs,Run{symbol=w})}
         }
         for run in runs {tree.frequency[run.symbol]+=1}
-        if build_codes(&tree,19)>7 {return nil}
+        build_codes(&tree,19,7)
         count := len(order)
         for count>4 && tree.width[order[count-1]]==0 {count-=1}
         put_bits(&b,5,3)

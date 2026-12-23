@@ -54,3 +54,17 @@ short_blocks :: proc(t:^testing.T) {
         }
     }
 }
+
+// F258. A 31-item recording requires a seven-bit header limit.
+@(test)
+header_limit :: proc(t:^testing.T) {
+    arena:virtual.Arena
+    assert(virtual.arena_init_growing(&arena)==nil)
+    defer virtual.arena_destroy(&arena)
+    context.allocator=virtual.arena_allocator(&arena)
+    context.temp_allocator=context.allocator
+    saved :: "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="
+    raw,ok:=h.decode_envelope(saved)
+    testing.expect(t,ok)
+    testing.expect(t,base64.encode(h.short_block(raw))==saved)
+}

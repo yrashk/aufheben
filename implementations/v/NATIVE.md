@@ -83,6 +83,12 @@ The [single-block compressor](hegel/short_deflate.v) follows the Go port
 and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 1,024 payload bytes.
 Larger tapes may have different envelope bytes.
 
+The [F258 regression](hegel/short_deflate_test.v) decodes a 31-item
+signed list and writes it again. A header width of eight would overflow
+its three-bit field. V now redistributes the widths to keep them at
+seven or less. The original bytes come back exactly. V matched all
+171 requests in each [signed-list batch](../../properties/README.md#replay-signed-lists-across-a-compression-boundary).
+
 **Child streams.** [BranchPlan](hegel/branches.v) derives four state
 words from the selected parent and inherits the parent's weights. It
 groups parent choices for copy attempts and stores child choices by
