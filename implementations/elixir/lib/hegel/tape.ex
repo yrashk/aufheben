@@ -18,6 +18,7 @@ defmodule Hegel.Tape do
   def value(%{type: "bytes", value: v}), do: {:bytes, v}
   def value(%{value: v}), do: v
 
+  defp item(x) when is_float(x) or elem(x, 0) == :ieee, do: <<2, Hegel.Floats.bits(x)::little-64>>
   defp item({:bytes, b}), do: <<3, byte_size(b)::little-32, b::binary>>
 
   defp item({:string, s}) do
@@ -74,6 +75,9 @@ defmodule Hegel.Tape do
     {children, rest} = parse(data, count, [], depth + 1)
     parse(rest, n - 1, [{:clone, children} | acc], depth)
   end
+
+  defp parse(<<2, bits::little-64, rest::binary>>, n, acc, depth),
+    do: parse(rest, n - 1, [Hegel.Floats.real(bits) | acc], depth)
 
   defp parse(<<3, size::little-32, b::binary-size(size), rest::binary>>, n, acc, depth),
     do: parse(rest, n - 1, [{:bytes, b} | acc], depth)

@@ -9,6 +9,8 @@ defmodule Portable do
     do: ["integer", Integer.to_string(x)]
 
   defp encode(%{type: "bytes", value: x} = node), do: %{node | value: ["bytes", Base.encode64(x)]}
+  defp encode({:ieee, n}), do: ["float", encode(n)]
+  defp encode(x) when x === -0.0, do: ["float", encode(9_223_372_036_854_775_808)]
   defp encode(t) when is_tuple(t), do: encode(Tuple.to_list(t))
   defp encode(xs) when is_list(xs), do: Enum.map(xs, &encode/1)
   defp encode(m) when is_map(m), do: Map.new(m, fn {k, x} -> {k, encode(x)} end)
@@ -19,6 +21,14 @@ defmodule Portable do
   defp ip_text(ip) do
     bytes = for part <- Tuple.to_list(ip), into: <<>>, do: <<part::16>>
     Base.encode16(bytes, case: :lower)
+  end
+
+  defp generator(%{"kind" => "float"} = p) do
+    g = Generators.float(ieee: true, width: p["width"], min_value: p["lo"], max_value: p["hi"])
+
+    Generator.map(g, fn x ->
+      ["f64", Base.encode16(<<Hegel.Floats.bits(x)::64>>, case: :lower)]
+    end)
   end
 
   defp generator(%{"kind" => "binary", "minimum" => lo, "maximum" => hi}) do
@@ -266,6 +276,7 @@ defmodule Portable do
         "boolean",
         "weighted",
         "ipv4",
+        "float",
         "binary",
         "text",
         "characters",

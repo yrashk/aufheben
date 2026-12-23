@@ -148,4 +148,31 @@ defmodule Hegel.GeneratorsTest do
     end
   end
 
+  test "float/1 draws finite floats (the BEAM has no NaN or infinities)" do
+    Hegel.test!(
+      fn tc ->
+        bounded =
+          TestCase.draw!(
+            tc,
+            Generators.float(
+              min_value: 0.0,
+              max_value: 1.0,
+              exclude_min: true,
+              exclude_max: true
+            )
+          )
+
+        assert is_float(bounded) and bounded > 0.0 and bounded < 1.0
+
+        one_sided = TestCase.draw!(tc, Generators.float(min_value: 0.0))
+        assert is_float(one_sided) and one_sided >= 0.0
+
+        unbounded = TestCase.draw!(tc, Generators.float())
+        assert is_float(unbounded)
+      end,
+      database: false,
+      test_cases: 20
+    )
+  end
+
 end

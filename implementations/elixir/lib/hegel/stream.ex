@@ -30,21 +30,29 @@ defmodule Hegel.Stream do
     weights = Enum.map([0.08, 0.8, 0.12, 2.2], &gamma(ref, &1))
     total = Enum.sum(weights)
 
-    for i <- 0..16 do
-      shape =
-        cond do
-          i == 16 -> 4.0
-          i in 9..13 -> 0.125
-          true -> 0.25
-        end
+    floats =
+      for i <- 0..16 do
+        shape =
+          cond do
+            i == 16 -> 4.0
+            i in 9..13 -> 0.125
+            true -> 0.25
+          end
 
-      gamma(ref, shape)
-    end
+        gamma(ref, shape)
+      end
 
+    sum = Enum.sum(floats)
+    Process.put({__MODULE__, ref, :floats}, Enum.map(floats, &(&1 / sum)))
     {{ref, Enum.map(weights, &(&1 / total))}, parent}
   end
 
-  def close(ref), do: Process.delete({__MODULE__, ref})
+  def float_weights(ref), do: Process.get({__MODULE__, ref, :floats})
+
+  def close(ref) do
+    Process.delete({__MODULE__, ref, :floats})
+    Process.delete({__MODULE__, ref})
+  end
 
   @doc false
   def word(ref) do
@@ -78,8 +86,10 @@ defmodule Hegel.Stream do
   # A recursive generator draws its target uniformly, even for a singleton.
   def uniform_target(nil, _), do: 2
 
-  def uniform_target({r, _}, maximum) do
-    size = maximum - 1
+  def uniform_target({r, _}, maximum), do: between(r, 2, maximum)
+
+  def between(r, low, high) do
+    size = high - low + 1
     product = word(r) * size
 
     product =
@@ -87,7 +97,7 @@ defmodule Hegel.Stream do
         do: product + ((word(r) * size) >>> 64),
         else: product
 
-    2 + (product >>> 64)
+    low + (product >>> 64)
   end
 
   def continue_list({r, _}, p) do

@@ -862,3 +862,54 @@ defmodule Hegel.SizedTest do
     end
   end
 end
+
+defmodule Hegel.FloatsTest do
+  use ExUnit.Case, async: true
+  alias Hegel.{Generators, TestCase, Failure, Tape, EngineError}
+
+  test "public defaults are finite and exclusive bounds skip both zero signs" do
+    positive = Generators.float(min_value: -0.0, exclude_min: true)
+    negative = Generators.float(max_value: 0.0, exclude_max: true)
+
+    assert :ok ==
+             Hegel.test!(
+               fn tc ->
+                 assert is_float(TestCase.draw!(tc, Generators.float()))
+                 assert TestCase.draw!(tc, positive) > 0
+                 assert TestCase.draw!(tc, negative) < 0
+               end, seed: 1723, test_cases: 64)
+  end
+
+  test "float projection preserves binary64 tape bits and rejects changed domains" do
+    g = Generators.float(width: 32, ieee: true)
+    draw = fn tc -> TestCase.draw!(tc, g) end
+    blob = "AAEAAAACNQXqTEdiT84="
+
+    failure =
+      assert_raise Failure, ~r/found/, fn ->
+        Hegel.replay_blob!(
+          fn tc ->
+            if Hegel.Floats.bits(draw.(tc)) == 0x47ED891D20000000, do: raise("found")
+          end,
+          blob,
+          print_blob: false
+        )
+      end
+
+    assert failure.blob == blob
+    assert :ok == Hegel.replay_blob!(draw, blob)
+    assert_raise ArgumentError, fn -> Generators.float(min_value: +0.0, max_value: -0.0) end
+
+    for bits <- [0x7FF0000000000123, 0xFFF8000000000123] do
+      value = {:ieee, bits}
+      tape = Tape.encode([value])
+      assert [value] == Tape.decode(tape)
+      assert :ok == Hegel.replay_blob!(fn tc -> assert value == draw.(tc) end, tape)
+      bounded = Generators.float(min_value: 0.0)
+
+      assert_raise EngineError, fn ->
+        Hegel.replay_blob!(fn tc -> TestCase.draw!(tc, bounded) end, tape)
+      end
+    end
+  end
+end

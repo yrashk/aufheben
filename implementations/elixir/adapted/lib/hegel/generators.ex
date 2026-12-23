@@ -67,6 +67,9 @@ defmodule Hegel.Generator do
 end
 
 defmodule Hegel.Generators do
+  @doc "A finite float. Set :ieee to true for tagged non-finite values or :width to 32 for binary32."
+  def float(opts \\ []), do: Hegel.Floats.generator(opts)
+
   @doc "Arbitrary bytes with inclusive :min_size and :max_size."
   def binary(opts \\ []), do: Hegel.Sized.binary(opts)
   @doc "UTF-8 text with optional :alphabet and size bounds in codepoints."
