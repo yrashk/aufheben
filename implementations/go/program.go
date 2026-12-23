@@ -267,6 +267,21 @@ func (tc *testCase) event(p object, phase string) object {
 			}
 			DrawCounted(tc, int(p["hi"].(int64)), p["sized"] == true)
 		} else if p["kind"] == "dependent" {
+			loBig, hiBig := asBig(p["lo"]), asBig(p["hi"])
+			if !(loBig.IsInt64() && hiBig.IsInt64()) && !(loBig.IsUint64() && hiBig.IsUint64()) {
+				draw := func(lo, hi *big.Int) *big.Int {
+					tc.startSpan(labelFromName("integer"))
+					defer tc.stopSpan(false)
+					return tc.bigInteger(lo, hi)
+				}
+				a, b := draw(loBig, hiBig), draw(loBig, hiBig)
+				low, high := a, b
+				if low.Cmp(high) > 0 {
+					low, high = high, low
+				}
+				draws = []any{a, b, draw(low, high)}
+				return
+			}
 			if high, ok := p["hi"].(uint64); ok {
 				low := unsigned(p["lo"])
 				a, b := tc.unsignedDraw(low, high), tc.unsignedDraw(low, high)

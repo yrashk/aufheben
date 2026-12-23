@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"math"
+	"math/big"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -171,5 +172,30 @@ func TestListPassOrderAfterDeletion(t *testing.T) {
 				t.Fatalf("callback %d got %v want %v", 131+j, choices, want)
 			}
 		}
+	}
+}
+
+func TestTranslatedDependent(t *testing.T) {
+	var previous [][]string
+	for _, bits := range []int{200, 500, 1153} {
+		lo := power(bits)
+		hi := new(big.Int).Add(lo, big.NewInt(256))
+		p := object{"kind": "dependent", "lo": lo, "hi": hi}
+		trace := program(p, 688, 31)["trace"].([]object)
+		var got [][]string
+		for _, event := range trace {
+			row := []string{}
+			for _, x := range event["draws"].([]any) {
+				row = append(row, new(big.Int).Sub(asBig(x), lo).String())
+			}
+			if len(row) != 3 {
+				t.Fatalf("expected three draws, got %v", row)
+			}
+			got = append(got, row)
+		}
+		if previous != nil && !reflect.DeepEqual(previous, got) {
+			t.Fatalf("offsets changed at %d bits", bits)
+		}
+		previous = got
 	}
 }

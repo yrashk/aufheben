@@ -106,3 +106,11 @@ before three fair Booleans. Previously callback 11 returned three true
 values at the end. The [regression](labels_test.go) checks the expected
 suffix of false, true and false. The first ten draws alone do not
 exercise this distinction.
+
+## Dependent integer bounds
+
+The worker now uses the native `BigIntegers` sampler for endpoints that
+do not share a signed or unsigned 64-bit representation. It compares the
+two draws with `Cmp` before drawing a third number between them. Run
+`go test -run TestTranslatedDependent` to compare the same 257 positions
+starting at 2²⁰⁰, 2⁵⁰⁰ and 2¹¹⁵³.
