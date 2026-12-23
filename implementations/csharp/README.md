@@ -223,8 +223,10 @@ if (x >= 17) throw new InvalidOperationException();
 ```
 
 The child can also create children. Generation and replay support
-interleaved integer and Boolean draws. Shrinking covers a single integer
-at the end of a chain. Paired and mixed child shrinking remain open.
+interleaved integer and Boolean draws. Shrinking covers one integer or a pair at the end of a chain, and two
+siblings that each draw one integer. Pairs share bounds or both start at
+zero. Siblings may use distinct bounds and either callback order.
+Mixed child shrinking remains open.
 The native suite checks that the minimum is 17 across eight seeds and
 that the same tape stops failing when the threshold changes to 18.
 
@@ -237,6 +239,12 @@ for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,wind
   families+=(--family "$f")
 done
 python differential.py "${families[@]}" --vary-budget --seed 1452613 --cases 12 --out /tmp/csharp-streams.json --worker dotnet "$worker"
+pairs=()
+for f in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/erlang-pairs.json"))["batches"]))'); do
+  pairs+=(--family "$f")
+done
+python differential.py "${pairs[@]}" --vary-budget --seed 1452641 --cases 12 --out /tmp/csharp-pairs.json --worker dotnet "$worker"
+python recheck.py /tmp/csharp-pairs.json reports/{branch-blocks-shrink,child-limits}.json --replay-only --check-fixed --exact-blob --worker "dotnet $worker"
 python clone_prefix.py --worker csharp "dotnet $worker" --out /tmp/csharp-prefix.json
 python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json --worker csharp "dotnet $worker" --out /tmp/csharp-stream-check.json
 ```

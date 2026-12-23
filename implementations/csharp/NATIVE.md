@@ -52,3 +52,12 @@ child's choices at its creation point. [Scalar descent](Hegel/Scalar.cs) tries
 deletions at each level and reports interrupted attempts. These algorithms
 follow the pinned engine and Aufheben's V port. The short block writer
 now follows the bounded hash search and lazy matches of miniz_oxide.
+
+[ChildReducer](Hegel/ChildReducer.cs) follows the native Go and V
+reducers. Distances from the closest legal zero remain arbitrary precision.
+Pairs can transfer part of a sum between coordinates. Siblings reuse scalar
+search in child creation order, caching a verdict against both values.
+Structural cuts run the callback on the shortened tape, preserving the
+drawn prefix, interrupted spans and acceptance marker. [Tests](Check/Tests.cs)
+cover reversed siblings, nested limits, changed predicates and the
+[fixed-zero probe](https://yrashk.com/aufheben/findings.html#F214).

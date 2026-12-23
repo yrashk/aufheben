@@ -75,10 +75,52 @@ internal static class Tests
             "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa");
     }
 
+    static void ChildPairs()
+    {
+        foreach (var (siblings, nested, cap, calls, interrupted, accepted, x, y) in new[] {
+            (false, false, 100, 82, 46, 4, 0, 17),
+            (true, false, 100, 129, 82, 9, 17, 0),
+            (false, true, 9, 167, 108, 4, 8, 9)
+        })
+        {
+            void Body(TestCase tc, int target)
+            {
+                var first = tc.Clone();
+                if (nested) first = first.Clone();
+                var second = siblings ? tc.Clone() : first;
+                // Reverse sibling draw order to distinguish the child slots.
+                var a = second.Draw(Generators.BigIntegers().Min(0).Max(100));
+                var b = first.Draw(Generators.BigIntegers().Min(0).Max(cap));
+                if (a+b >= target) throw new InvalidOperationException();
+            }
+            var settings = new Settings { Seed = 42, TestCases = 32 };
+            List<(Outcome Result, bool? Accepted)> trace = [];
+            var report = new Engine(tc => Body(tc,17), settings, (o,_,ok) => trace.Add((o,ok))).Run();
+            Require(trace.Count == calls && trace.Count(t => t.Result.Verdict == "interrupted") == interrupted);
+            Require(trace.Count(t => t.Accepted == true) == accepted);
+            var failure = report.Failures.Single();
+            Require(failure.Draws.Values.Cast<BigInteger>().SequenceEqual(new BigInteger[] {x,y}));
+            var replay = new Settings { ReproduceFailure = [failure.ReproduceBlob] };
+            Require(Property.Run(tc => Body(tc,17), replay).Failures.Count == 1);
+            Throws<DidNotReproduceException>(() => Property.Run(tc => Body(tc,18), replay));
+        }
+        // F214: even an all-zero minimum must probe the other legal neighbor.
+        List<(Outcome Result, bool? Accepted)> history = [];
+        new Engine(tc => {
+            var child = tc.Clone();
+            child.Draw(Generators.BigIntegers().Min(0).Max(0));
+            child.Draw(Generators.BigIntegers().Min(0).Max(1));
+            throw new InvalidOperationException();
+        }, new Settings { Seed = 0, TestCases = 1 }, (o,_,ok) => history.Add((o,ok))).Run();
+        Require(history.Count == 20 && history[18].Accepted == false);
+        Require(history[18].Result.Case.Draws.Values.Cast<BigInteger>().SequenceEqual(new BigInteger[] {0,1}));
+    }
+
     public static int Run()
     {
         Counted();
         ChildStreams();
+        ChildPairs();
         const string tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
         var request = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}

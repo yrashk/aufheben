@@ -217,7 +217,7 @@ internal static class Program
             {
                 ["phase"] = phase,
                 ["verdict"] = o.Verdict,
-                ["draws"] = o.Verdict == "interrupted" && !counted ? Array.Empty<object>() : o.Case.Draws.Values,
+                ["draws"] = o.Verdict == "interrupted" && !counted && kind != "streams" ? Array.Empty<object>() : o.Case.Draws.Values,
                 ["choice_nodes"] = phase == "unreported" ? null : o.Case.Nodes
             };
             if (accepted != null) entry["accepted"] = accepted;

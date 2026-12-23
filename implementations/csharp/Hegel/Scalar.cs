@@ -68,10 +68,10 @@ internal static class Scalar
         }
     }
 
-    static I Rank(I x) => 2 * I.Abs(x) - (x > 0 ? 1 : 0);
-    static I Unrank(I x) => x.IsEven ? -(x / 2) : (x + 1) / 2;
+    internal static I Rank(I x) => 2 * I.Abs(x) - (x > 0 ? 1 : 0);
+    internal static I Unrank(I x) => x.IsEven ? -(x / 2) : (x + 1) / 2;
 
-    public static I Reduce(I initial, Bounds bounds, Func<I, bool, bool> evaluate, int depth = 0, Action<int>? cut = null)
+    public static I Reduce(I initial, Bounds bounds, Func<I, bool, bool> evaluate, int depth = 0, Action<int>? cut = null, bool startAtLeaf = false)
     {
         bool reflected = bounds.max_value < 0;
         I origin = I.Clamp(0, bounds.min_value, bounds.max_value);
@@ -127,24 +127,9 @@ internal static class Scalar
             () => { Neighbor(1, best); Replace(hi > -lo ? hi : lo, true); },
             Mutate
         ];
-        if (depth > 0) passes.Insert(1, () => Delete(depth));
-        void Delete(int level)
-        {
-            if (level > 0) for (int i=0; i<9; i++) cut!(level);
-        }
-        void Descend(int level)
-        {
-            if (level == depth) { Leaf(); return; }
-            Delete(level);
-            cut!(level + 1);
-            I start = best, old;
-            do { old = best; Descend(level + 1); } while (old != best);
-            if (start == best) return;
-            Descend(level + 1);
-            Delete(level);
-            cut!(level + 1);
-        }
-        Descend(0);
+        if (depth > 0) passes.Insert(1, () => { for (int i=0; i<9; i++) cut!(depth); });
+        if (depth == 0 || startAtLeaf) Leaf();
+        else Descend(depth, () => best, Leaf, cut!);
         return Restore(best);
 
         void Leaf()
@@ -168,5 +153,28 @@ internal static class Scalar
                 order = improved;
             }
         }
+    }
+
+    // Parent passes try structural edits before descent, then prioritize
+    // the productive descent pass before repeating all interrupted cuts.
+    internal static void Descend<T>(int depth, Func<T> current, Action leaf, Action<int> cut)
+    {
+        void Structural(int level)
+        {
+            if (level > 0) for (int i=0; i<9; i++) cut(level);
+            cut(level+1);
+        }
+        void Visit(int level)
+        {
+            if (level == depth) { leaf(); return; }
+            Structural(level);
+            var start = current();
+            T previous;
+            do { previous = current(); Visit(level+1); } while (!Equals(previous,current()));
+            if (Equals(start,current())) return;
+            Visit(level+1);
+            Structural(level);
+        }
+        Visit(0);
     }
 }
