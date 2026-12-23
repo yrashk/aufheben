@@ -96,6 +96,25 @@ checks the saved bytes against Rust. Run
 `swift test --filter distantIntegerCopies` to exercise the same case
 and a 4,096-byte body with a repeated pattern 4,050 bytes apart.
 
+### Do the first and last readings agree?
+
+Replace the code after the import in `Compare.swift` with this example.
+
+```swift
+let saved = "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"
+let choices = try Tape.decode(saved)
+let readings = choices.dropFirst()
+print(readings.count)
+print(readings.first == readings.last)
+print(Tape.encode(choices) == saved)
+```
+
+Expect `1024`, `true` and `true`. The first choice holds the count.
+The first and last readings are both 65,600. The final copy points
+8,171 bytes back into the 8,192-byte body. Run
+`swift test --filter distantCountedCopies` to check every reading
+and a second recording with a shorter distance of 5,579 bytes.
+
 ## Verification
 
 Tested on Linux x86-64 with Swift 6.4.2 and zlib. Run from this directory
@@ -109,7 +128,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 32 | 739 | 25,261 | 198 | 0 |
+| Shared engine | 35 | 739 | 25,261 | 198 | 0 |
 | Nassersala | 5 original + 13 local | 739 | 25,261 | 198 | 0 |
 | Semantical | 6 original + 14 local | 739 | 25,261 | 198 | 0 |
 
@@ -272,7 +291,7 @@ worker passes its own public integer generator. The reducer targets
 count-based predicates on a single sequence, with positive minima through
 ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
-[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 4,096 bytes. Longer
+[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 8,192 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
 
 ### Why does the third choice stop fitting?
@@ -425,7 +444,7 @@ width distribution uses a floating-point CDF. Reduction translates
 one-sided intervals to signed distances before calling the Int128
 reducer. The worker restricts generation of failing programs beyond Int128 to spans
 below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
-wide collection elements and exact compression for bodies over 4,096
+wide collection elements and exact compression for bodies over 8,192
 bytes remain open.
 
 Replay accepts wider intervals because it checks the recorded choice

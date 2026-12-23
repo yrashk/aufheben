@@ -350,6 +350,18 @@ let tests () =
     let encoded = Blob.encode far
     require (encoded = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW")
     require (Blob.decode encoded = far)
+    // The repeated 65,600 uses distances 5,579 and 8,171 (slots 24 and 25).
+    for count, saved in [
+        700, "AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q=="
+        1024, "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"
+    ] do
+        let readings = Array.init (count+1) (fun i ->
+            if i=0 then Number (bigint count)
+            elif i=1 || i=count then Number 65600I
+            elif i<=15 then Number 1I
+            else Number 128I)
+        require (Blob.decode saved = readings)
+        require (Blob.encode readings = saved)
     // F258. The reduced list forces eight-bit codes in a seven-bit header.
     let signed =
         [|

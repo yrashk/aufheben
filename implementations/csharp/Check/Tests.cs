@@ -90,6 +90,18 @@ internal static class Tests
         var encoded = Blob.Encode([far]);
         Require(encoded == "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW");
         Require((BigInteger)Blob.Decode(encoded).Single() == far);
+        // The repeated 65,600 uses distances 5,579 and 8,171 (slots 24 and 25).
+        foreach (var (count, saved) in new[] {
+            (700, "AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q=="),
+            (1024, "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"),
+        })
+        {
+            var readings = Enumerable.Range(0, count + 1).Select(i =>
+                (object)new BigInteger(i == 0 ? count : i == 1 || i == count ? 65600 : i <= 15 ? 1 : 128)
+            ).ToArray();
+            Require(Blob.Decode(saved).SequenceEqual(readings));
+            Require(Blob.Encode(readings) == saved);
+        }
         // F258. The reduced list forces eight-bit codes in a seven-bit header.
         int[] signed = [
             -63, -1811, 6103, 428, 28664, -128, -2603, -2218,

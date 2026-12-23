@@ -299,6 +299,22 @@ reading drops to 32. Replay raises `DidNotReproduceException`.
 Replay accepts maxima through `System.Int32.MaxValue` and checks that
 the tape contains enough choices before allocating the array.
 
+### Do the first and last readings agree?
+
+Try the same example with a longer recording. Replace the saved string
+with this one, use `tc.Draw(Gen.counted 65600 false, "readings")` and change the
+failure condition to `readings.Length = 1024`.
+
+```text
+AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4
+```
+
+The first and last readings are both **65,600**. Between them are
+fourteen ones and 1,008 copies of 128. The last reading repeats a
+pattern from 8,171 bytes earlier. The [native test](Check/Program.fs)
+checks all 1,024 readings and verifies that saving them again gives
+exactly this string.
+
 ### Unused text on a scalar tape
 
 `AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text

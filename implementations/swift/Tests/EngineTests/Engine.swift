@@ -530,3 +530,18 @@ private enum Bug: Error { case threshold }
     try verify(Array("ABCDEFGHIJK".utf8), distance: 4050, count: 4086,
                saved: "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW")
 }
+
+@Test func distantCountedCopies() throws {
+    // The repeated 65,600 uses distances 5,579 and 8,171 (slots 24 and 25).
+    for (count, saved) in [
+        (700, "AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q=="),
+        (1024, "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"),
+    ] {
+        var readings = [Value.integer(Int128(count)), .integer(65600)]
+        readings += Array(repeating: .integer(1), count: 14)
+        readings += Array(repeating: .integer(128), count: count - 16)
+        readings.append(.integer(65600))
+        #expect(try Tape.decode(saved) == readings)
+        #expect(Tape.encode(readings) == saved)
+    }
+}

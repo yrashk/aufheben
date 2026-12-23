@@ -91,7 +91,7 @@ Singleton integer ranges and samples still record a choice.
 
 The [mixed tuple campaign](../../properties/README.md#zig-mixed-tuples-and-empty-tapes)
 checks repeated integers, affine copies, booleans and mixed samples.
-The fixed-size `Values` array has 128 slots. Use `event.count` for the
+The fixed-size `Values` array has 1,025 slots. Use `event.count` for the
 active length and `h.scalar(x)` to prepare a single replay value.
 
 ## Nested weighted flags
@@ -233,12 +233,12 @@ python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --replay
 `replayBlob` requires a failing verdict. Use `replayEvent` to inspect a
 passing callback after changing the predicate. Replay checks the types
 and bounds of consumed choices and re-encodes only that prefix. A tape
-holds up to 1,024 integer or Boolean records, including decisions from
+holds up to 1,025 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 4,096 bytes. It redistributes overlong codes to fit the
+48 through 8,192 bytes. It redistributes overlong codes to fit the
 seven-bit header and fifteen-bit data limits. It keeps the raw body if
-compression saves no space or the body exceeds 4,096 bytes. Longer bodies
+compression saves no space or the body exceeds 8,192 bytes. Longer bodies
 can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
@@ -334,7 +334,7 @@ a caller-owned arena. A failing callback runs five confirmations and a
 final replay without minimization. The worker supports passing composite
 programs and explicit replay. Maximum recipe depth is 32 below the root,
 maximum collection length is 1,024, each case permits 65,536 recipe
-invocations and the blob codec accepts up to 1,024 choices. An impossible
+invocations and the blob codec accepts up to 1,025 choices. An impossible
 unique minimum can trigger a native filter health check. Python rejects
 that construction up front, so the health check is a Zig-only test.
 
@@ -373,7 +373,7 @@ requires a legal prefix and emits only the records it consumed.
 Interrupted shrink callbacks expose the count and all completed draws.
 The property runs only on complete inputs.
 
-Replay can use a much larger maximum. Its 128 slots hold the count and up to 127 elements. Try this in the Zig directory after building the worker.
+Replay can use a much larger maximum. Its 1,025 slots hold the count and up to 1,024 elements. Try this in the Zig directory after building the worker.
 
 ```bash
 printf '%s\n' '{"op":"replay","program":{"kind":"counted","lo":0,"hi":2147483647,"sized":true,"fail_at":2},"blob":"AAMAAAAACgEAAAACAAoBAAAAAQAKBAAAAP///z8="}' | zig-out/bin/worker

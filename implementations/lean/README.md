@@ -143,7 +143,7 @@ integers. With `sized`, the element bound is the upper count divided by
 the positive length, rounded down. The reducer targets count predicates
 with positive minima through ten and empty minima tested through an
 upper count of 32. An explicit replay never fills missing choices.
-Short dynamic DEFLATE blocks (48–4,096 bytes before compression) follow
+Short dynamic DEFLATE blocks (48–8,192 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 
 Generation supports `hi` through 1,024. To see how replay handles a larger bound, run the checker from this directory after building it.

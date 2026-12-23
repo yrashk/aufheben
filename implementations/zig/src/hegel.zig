@@ -76,7 +76,7 @@ pub const Program = struct {
             .dict => self.maximum * 2,
             // Replay can declare a much larger domain than the event buffer.
             // Only the count on the tape determines how many slots are used.
-            .counted => 1 + @as(usize, @intCast(@min(self.bounds.hi, replay_list_capacity - 1))),
+            .counted => 1 + @as(usize, @intCast(@min(self.bounds.hi, tape.capacity - 1))),
             .flatmap => 1 + @as(usize, @intCast(self.bounds.hi)),
             .dependent, .filter => 3,
             else => 1,
@@ -173,7 +173,7 @@ pub const Continuation = struct {
 // Replay reads directly into an event and never allocates a shrink mask.
 pub const fixed_list_capacity = 96;
 pub const replay_list_capacity = 128;
-pub const Values = [replay_list_capacity]i128;
+pub const Values = [tape.capacity]i128;
 const zeros: Values = @splat(0);
 pub fn scalar(x: i128) Values {
     var result = zeros;
@@ -235,7 +235,7 @@ pub const Event = struct {
     verdict: Verdict,
     values: Values,
     draws: Values,
-    bounds: [replay_list_capacity]Range,
+    bounds: [tape.capacity]Range,
     count: usize,
     accepted: bool = false,
     partial: enum { complete, marker, element } = .complete,
@@ -485,7 +485,7 @@ pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
             } else {
                 if (item != .integer) return error.InvalidReplay;
                 if ((p.kind == .flatmap or p.kind == .counted) and i == 0 and !p.bounds.valid(item.integer)) return error.InvalidReplay;
-                if (p.kind == .counted and i == 0 and item.integer >= replay_list_capacity) return error.Unsupported;
+                if (p.kind == .counted and i == 0 and item.integer >= tape.capacity) return error.Unsupported;
                 prefix.values[i] = item.integer;
             }
         }

@@ -120,7 +120,7 @@ spans, including zero-width spans at exhausted children.
 
 The [single-block writer](src/tape.zig) follows the bounded hash-chain
 and lookahead algorithm used by [native Python](../python/hegel/short_deflate.py)
-and miniz_oxide (see [license](LICENSE.miniz)). The 4,096-byte cutoff
+and miniz_oxide (see [license](LICENSE.miniz)). The 8,192-byte cutoff
 covers the tested pairs of wide integers and signed list recordings. Longer bodies use the raw
 envelope and can differ from the reference's compressed bytes.
 
