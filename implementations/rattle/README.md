@@ -397,3 +397,10 @@ from the interval point nearest zero must fit a 32-bit magnitude.
 The reducer reuses the checked `wide_rank` and `pair_precedes` helpers.
 Mapping steps to child slots, recovering signed coordinates, cache
 invalidation, shrink passes and exact trace agreement remain empirical.
+
+At df26c66 the native worker passed 30 tests and AnTT checked 41
+total declarations. It matched 656 of 1,020 matrix inputs across 107
+complete families. The 364 other requests were unsupported. All
+[368 fresh stream programs](../../properties/README.md#rattle-stream-reductions)
+matched as did all 128 Boolean boundary requests introduced in 4387d66.
+The verifier still skips 130 frozen generation histories.
