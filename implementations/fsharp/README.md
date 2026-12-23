@@ -1,6 +1,6 @@
 # F#
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A table of readings has numbered rows. Check the conversion between the one-based numbers a reader sees and zero-based array indices.
 
@@ -24,6 +24,7 @@ open Hegel.FSharp
 
 let settings = Settings(Seed = Nullable 42UL, TestCases = 80L)
 let rowNumber (tc: TestCase) =
+    // Row numbers start at one. Both endpoints can be drawn.
     let row = tc.Draw(Gen.int.Min(1).Max(500), "row")
     let index = row - 1
     if index + 1 <> row then failwithf "Lost row %d" row
@@ -62,6 +63,7 @@ open Hegel.FSharp
 let pageOf row = (row - 1) / 20 + 1
 
 let containsRow (tc: TestCase) =
+    // Reuse this row when checking the page that should contain it.
     let row = tc.Draw(Gen.int.Min(1).Max(500), "row")
     let page = pageOf row
     if row <= (page - 1) * 20 || row > page * 20 then

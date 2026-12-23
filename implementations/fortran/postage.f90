@@ -34,6 +34,7 @@ contains
   logical function covered(tc)
     type(test_case), intent(inout) :: tc
     integer(wide) :: n
+    ! Start at one so a parcel always needs at least one stamp.
     weight = tc%integer(1_wide, 500_wide)
     n = stamps(weight)
     covered = (n - 1) * 100 < weight .and. weight <= n * 100

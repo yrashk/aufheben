@@ -1,6 +1,6 @@
 # OCaml · printer-aware generators
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Model a shop that sells boxes of six or twelve eggs. A generator can describe the two sizes directly and carry a printer for each choice.
 
@@ -30,6 +30,7 @@ let boxes = one_of [size 6; size 12]
 let () =
   let settings = Settings.create ~seed:7 ~test_cases:30 () in
   run_hegel_test ~settings (fun tc ->
+    (* Drawing the generator selects one of the two legal box sizes. *)
     let eggs = draw tc boxes in
     assert (eggs mod 6 = 0));
   print_endline "Box sizes passed"
@@ -68,6 +69,7 @@ let () =
   let size n = with_printer Sexplib0.Sexp_conv.sexp_of_int (just n) in
   let settings = Settings.create ~seed:7 ~test_cases:30 () in
   run_hegel_test ~settings (fun tc ->
+    (* Keep the printer on each alternative so a failure can show its capacity. *)
     let capacity = draw tc (one_of [size 6; size 12]) in
     let n = cartons 25 capacity in
     assert (n * capacity >= 25 && (n - 1) * capacity < 25));

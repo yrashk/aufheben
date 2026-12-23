@@ -6,6 +6,7 @@ static int pages(int rows) {
 }
 
 static bool fits(ah_case *tc, void *ctx) {
+    // Draw inside the callback so replay supplies the original row count.
     int rows = ah_int(tc, 0, 200);
     *(int *)ctx = rows;
     return 10 * pages(rows) >= rows;

@@ -1,6 +1,6 @@
 # SWI-Prolog
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A lift stops at a floor between the start and destination. Does the extra stop change the distance travelled?
 
@@ -24,6 +24,7 @@ same_distance(triple(A,B,Stop)) :-
     abs(B-A) =:= abs(Stop-A) + abs(B-Stop).
 
 main :-
+    % The dependent generator chooses a stop between the two endpoints.
     check(dependent(-20,20), 42, 64, same_distance, Result),
     writeln(Result).
 ```
@@ -62,6 +63,7 @@ packed(Rolls) :-
     between(0, 11, Spare).
 
 main :-
+    % Include zero so the empty packing case can be tested.
     check(integer(0,120), 42, 64, packed, Result),
     writeln(Result).
 ```

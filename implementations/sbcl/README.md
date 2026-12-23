@@ -1,6 +1,6 @@
 # Common Lisp with SBCL
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A railway timetable includes trips before and after midnight. Common Lisp can split a minute offset into a day and a minute within that day in one operation. Check how it handles negative times.
 
@@ -23,6 +23,7 @@ Create `timetable.lisp`.
 
 (let ((offsets (integers -2880 2880)))
   (flet ((valid-time ()
+           ;; Draw inside the property so each trial gets its own offset.
            (let ((offset (draw offsets)))
              (multiple-value-bind (day minute) (floor offset 1440)
                (unless (and (<= 0 minute 1439)
@@ -64,6 +65,7 @@ Create `tickets.lisp`. Tickets come in books of ten. Test a function that rounds
   (ceiling tickets 10))
 
 (flet ((fits ()
+         ;; Include the empty order as well as partially filled groups.
          (let* ((tickets (draw (integers 0 500)))
                 (spare (- (* 10 (books-needed tickets)) tickets)))
            (unless (<= 0 spare 9) (fail)))))

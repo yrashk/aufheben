@@ -1,6 +1,6 @@
 # Rust adaptation
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Build a generator for a pair of page numbers. A one-page selection is valid, so the inclusive length should always be at least one.
 
@@ -27,6 +27,7 @@ fn pages(tc: TestCase) {
             gs::integers::<i16>().min_value(first).max_value(50)
                 .map(move |last| (first, last))
         });
+    // Drawing the composed generator keeps the page endpoints related.
     let (first, last) = tc.draw(span);
     assert!(last - first + 1 >= 1);
 }
@@ -64,6 +65,7 @@ fn stamps(grams: u32) -> u32 {
 #[test]
 fn postage() {
     Hegel::new(|tc| {
+        // The minimum of one makes the one-fewer-stamp check meaningful.
         let grams = tc.draw(gs::integers::<u32>().min_value(1).max_value(500));
         let n = stamps(grams);
         assert!(grams <= n * 100 && (n - 1) * 100 < grams, "{grams} g");

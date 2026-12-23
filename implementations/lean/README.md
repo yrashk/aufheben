@@ -1,6 +1,6 @@
 # Lean
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A clock wraps around after 24 hours. A generated check lets you explore that rule before committing to a proof.
 
@@ -22,6 +22,7 @@ import Hegel
 open Hegel Hegel.Property
 
 def fullDay : Property Unit := do
+  -- Exclude 24 because it represents the same instant as zero.
   let hour ← forAll (Gen.int 0 23)
   assertThat ((hour + 24) % 24 == hour) "clock changed"
 
@@ -61,6 +62,7 @@ def shift (hour offset : Int) : Int :=
   (hour + offset) % 24
 
 def roundTrip : Property Unit := do
+  -- Use the same generated hour for the shift and its inverse.
   let hour ← forAll (Gen.int 0 23)
   let localHour := shift hour 9
   assertThat (0 ≤ localHour ∧ localHour < 24) "out of range"

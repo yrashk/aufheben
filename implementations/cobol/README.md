@@ -1,6 +1,6 @@
 # COBOL
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Could a customer pay a different total if the cashier scans two items in reverse order? Check both orders for purchases and refunds.
 
@@ -30,6 +30,7 @@ procedure division.
     move 32 to ah-budget
     move -100 to ah-min
     move 100 to ah-max
+    *> Request two draws for each call to the addition property.
     move 2 to ah-arity
     perform ah-check
     if ah-passed
@@ -91,6 +92,7 @@ procedure division.
     move 9999 to ah-max
     accept ah-blob from command-line
     if ah-blob = spaces
+        *> Run the search only when no saved case was supplied.
         perform ah-check
     else
         perform ah-replay

@@ -1,6 +1,6 @@
 # Rattle
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Generate signed numbers and test an inclusive interval in Rattle’s executable test
 dialect.
@@ -21,6 +21,7 @@ Open [src/tests.rs](src/tests.rs) and find `negative_draws`.
 ```rust
 #[test]
 fn negative_draws() {
+    // The callback sees only negative values, including the upper bound of minus one.
     let failure = stream::check_integer(0, 32, -100, -1, |x| x <= -1).unwrap();
     assert_eq!(failure, None);
 }
@@ -56,6 +57,7 @@ legal position unchanged.
 ```rust
 #[test]
 fn legal_positions() {
+    // A false verdict lets the runner try smaller inputs with the same callback.
     let failure = stream::check_integer(0, 32, 0, 9, |x| {
         cap_offset(x as u32, 9) == x as u32
     }).unwrap();

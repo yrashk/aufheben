@@ -2,7 +2,7 @@
 
 ## Does moving forward keep an index inside a circular buffer?
 
-<!-- example:dependent-index:1 -->
+<!-- example:dependent-index:2 -->
 
 ### Motivation
 
@@ -25,6 +25,7 @@ of its upper bound. Both endpoints are inclusive.
 
 static bool wrap(ah_case *tc, void *ctx) {
     int length = ah_int(tc, 1, 20);
+    // The upper bound is inclusive. Recompute it whenever length changes.
     int i = ah_int(tc, 0, length - 1);
     int next = (i + 1) % length;
     int *pair = ctx;

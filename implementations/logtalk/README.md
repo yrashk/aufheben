@@ -1,6 +1,6 @@
 # Logtalk
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A traveller moves west across midnight. A clock should still display an hour from 0 through 23. Let a property object check that rule for positive and negative offsets.
 
@@ -26,6 +26,7 @@ Create `clock.lgt`.
         Hour >= 0, Hour < 24.
 
     run :-
+        % The clock object supplies the verdict for each generated value.
         hegel::check(integer(-2,4), 42, 2, clock, Result),
         write(Result), nl.
 :- end_object.
@@ -67,6 +68,7 @@ Create `seats.lgt`. A theatre groups seats into rows of ten. The `row/2` method 
         Ticket =< Row * 10.
 
     run :-
+        % The seats object checks the generated input through holds/1.
         hegel::check(integer(10,90), 42, 64, seats, Result),
         write(Result), nl.
 :- end_object.

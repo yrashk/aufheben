@@ -1,6 +1,6 @@
 # Julia
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Squaring a signed integer should give a nonnegative result. Choose a range small
 enough to avoid overflow.
@@ -22,6 +22,7 @@ Create `square.jl`.
 ```julia
 using Aufheben
 
+# The do block returns the verdict for one generated integer.
 check(integers(-100,100),seed=123) do x
     x*x >= 0
 end
@@ -56,6 +57,7 @@ using Aufheben
 
 distance(x) = abs(x)
 symmetric(x) = distance(x) == distance(-x)
+# Shrinking reruns symmetric, so keep it independent of earlier calls.
 check(symmetric, integers(-100, 100); seed=123, cases=100, shrink=true)
 ```
 

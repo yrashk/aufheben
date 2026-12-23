@@ -5,7 +5,7 @@ import re
 import sys
 
 from markdown_it import MarkdownIt
-from manuals import ROOT, PORTS
+from manuals import ROOT, PORTS, has_comment
 
 
 def contract():
@@ -54,6 +54,8 @@ def inspect(body, topic, language):
         elif t.type == 'fence':
             if not t.content.strip():
                 errors.append('Empty code block')
+            if t.info.strip() == language and not has_comment(language, t.content):
+                errors.append('Explain an API decision in a code comment')
             blocks.setdefault(section, []).append('native' if t.info.strip() == language else t.info.strip())
     if headings != list(rules) or prose != set(rules):
         errors.append('Provide prose in order under ' + ', '.join(rules))

@@ -1,6 +1,6 @@
 # Ruby · direct draws
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Roll two dice and check the total. Can a legal roll ever score less than two or more
 than twelve?
@@ -21,6 +21,7 @@ Open [dice.rb](dice.rb).
 require "hegel"
 
 Hegel.test(seed: 7, test_cases: 32) do |tc|
+  # Two draw calls give the dice separate choices in the recording.
   total = tc.draw_integer(1, 6) + tc.draw_integer(1, 6)
   raise "impossible roll" unless (2..12).cover?(total)
 end
@@ -58,6 +59,7 @@ def score(a, b)
 end
 
 Hegel.test(seed: 7, test_cases: 32) do |tc|
+  # Draw once per die and reuse the pair when reversing the order.
   a = tc.draw_integer(1, 6)
   b = tc.draw_integer(1, 6)
   raise "order matters" unless score(a, b) == score(b, a)

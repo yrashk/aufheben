@@ -1,6 +1,6 @@
 # Free Pascal
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Can you reverse an account adjustment twice without changing the balance? A sign error can turn a credit into a debt. Check the rule for credits, debts and zero.
 
@@ -26,6 +26,7 @@ function Reversible(var TC: TCase): Boolean;
 var
   Amount: Int64;
 begin
+  // Include negative balances so reversing a debit is tested too.
   Amount := TC.DrawInteger(-100, 100);
   Result := -(-Amount) = Amount;
 end;
@@ -77,6 +78,7 @@ function Fits(var TC: TCase): Boolean;
 var
   Spare: Int64;
 begin
+  // Starting at one excludes the separate empty-box policy.
   Eggs := TC.DrawInteger(1, 120);
   Spare := BoxesNeeded(Eggs) * 12 - Eggs;
   Result := (Spare >= 0) and (Spare < 12);

@@ -1,14 +1,20 @@
 # More examples
 
-Edition 1
+Edition 2
 
 A reader should be able to open any example after completing **Set up**.
 Use one level-two question per example. Put a stable topic ID and the
-edition immediately below it, for example `<!-- example:dependent-index:1 -->`.
+edition immediately below it, for example `<!-- example:dependent-index:2 -->`.
 Reuse the ID across languages when they teach the same lesson. The seven
 level-three headings below and their ordered fences are the contract.
 Write in the language's own idiom. A logic query, a test method and a
 callback can express the same law.
+
+Every native code block needs a comment at the API decision that matters.
+Explain why a bound depends on an earlier draw, which values are rejected,
+who owns the case, or what gets replayed when a predicate changes. Use
+ordinary comments in that language. A line such as “draw an integer” adds
+nothing to an integer draw. Keep the comments in the runnable file too.
 
 ### Motivation
 

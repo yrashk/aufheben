@@ -1,6 +1,6 @@
 # Nim
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Is a square always positive? A program that assumes so might divide by zero. Check a safer claim for positive numbers, negative numbers and zero.
 
@@ -20,6 +20,7 @@ Open [squares.nim](squares.nim). Keep a copy before making the edit below.
 ```nim
 import aufheben
 
+# The callback returns a verdict for each generated integer.
 integers(-100, 100).check(
   proc(x: int): bool = x * x >= 0,
   seed = 123, cases = 100)
@@ -63,6 +64,7 @@ proc enough(grams: int): bool =
   let n = stamps(grams)
   (n - 1) * 100 < grams and grams <= n * 100
 
+# Include exact stamp boundaries as well as partial weights.
 let weights = integers(1, 500)
 try:
   weights.check(enough, seed = 17, cases = 64)

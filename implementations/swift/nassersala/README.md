@@ -1,6 +1,6 @@
 # Swift · forAll
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Check a bicycle rental’s hourly billing. A ride lasting one minute still costs an hour, and an exact hour should never cost two.
 
@@ -27,6 +27,7 @@ private enum BillingError: Error {
 
 @Test func wholeHours() throws {
     let hours = Gen<Int>.int(in: 0...24)
+    // Each generated hour is passed to this throwing closure.
     try forAll(hours, testCases: 60, seed: 6) { h in
         let minutes = h * 60
         let billed = (minutes + 59) / 60
@@ -71,6 +72,7 @@ private enum RideError: Error {
 
 @Test func partialHours() throws {
     let duration = Gen<Int>.int(in: 1...1440)
+    // Generate minutes to reach partial hours as well as exact boundaries.
     try forAll(duration, testCases: 100, seed: 6) { minutes in
         let charged = bill(minutes)
         if charged * 60 < minutes || (charged - 1) * 60 >= minutes {

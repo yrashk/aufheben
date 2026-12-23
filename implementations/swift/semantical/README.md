@@ -1,6 +1,6 @@
 # Swift · property
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A parcel locker labels its slots from 0 to 23. Check that walking a full circuit brings you back to the same slot.
 
@@ -24,6 +24,7 @@ import Testing
 @Test(.hegel.seed(7).testCases(60))
 func fullCircuit() throws {
     try property { tc in
+        // Use a closed range so both midnight and the last hour are reachable.
         let slot = try tc.draw(.integers(in: 0...23))
         #expect((slot + 24) % 24 == slot)
     }
@@ -63,6 +64,7 @@ private func previous(_ slot: Int) -> Int {
 @Test(.hegel.seed(7).testCases(60))
 func backOneSlot() throws {
     try property { tc in
+        // Include zero to exercise the wrap to the previous day.
         let slot = try tc.draw(.integers(in: 0...23))
         let before = previous(slot)
         #expect((0...23).contains(before))

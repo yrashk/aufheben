@@ -1,6 +1,6 @@
 # Smalltalk · Pharo
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Check a rule on signed numbers using two blocks. One block draws an input. The other
 decides whether it passes.
@@ -22,6 +22,7 @@ Create `Square.st`. The launcher loads the package before evaluating your file.
 | result |
 result := Aufheben
     seed: 42 cases: 100
+    "The draw block supplies the argument to the check block."
     draw: [:sample | sample integerFrom: -100 to: 100]
     check: [:x | x * x >= 0].
 Stdio stdout nextPutAll: (result ifNil: ['Passed']) asString; lf!
@@ -55,6 +56,7 @@ opposite sides of zero.
 ```smalltalk
 | distance draw symmetric result |
 distance := [:x | x abs].
+"Record this draw so replay can pass it to the same predicate."
 draw := [:sample | sample integerFrom: -100 to: 100].
 symmetric := [:x | (distance value: x) = (distance value: x negated)].
 result := Aufheben recordSeed: 42 cases: 100 draw: draw check: symmetric.

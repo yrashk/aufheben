@@ -1,6 +1,6 @@
 # Erlang
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A wire protocol stores an event code in a single byte. Test that the receiver can read every event code the sender can produce.
 
@@ -24,6 +24,7 @@ Create `event_code.erl`.
 
 run() ->
     RoundTrip = fun(TC) ->
+        % The label identifies the byte in the failure report.
         Code = hegel:draw(TC, "code", hegel_gen:integer(0,255)),
         Packet = <<Code:8>>,
         <<Decoded:8>> = Packet,
@@ -65,6 +66,7 @@ encode(Data) ->
 
 run() ->
     LengthMatches = fun(TC) ->
+        % Draw the length first so the empty input is also reachable.
         N = hegel:draw(TC, "length", hegel_gen:integer(0,255)),
         Data = binary:copy(<<42>>, N),
         <<N:8, Data/binary>> = encode(Data)

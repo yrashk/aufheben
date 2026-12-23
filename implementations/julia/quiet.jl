@@ -1,6 +1,7 @@
 using Aufheben
 
 packet = chain(integers(0, 2)) do n
+    # When the reducer changes n, build exactly that many new draws.
     tuples(ntuple(_ -> integers(0, 2), n)...)
 end
 quiet(xs) = all(iszero, xs)

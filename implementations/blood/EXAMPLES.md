@@ -25,6 +25,7 @@ test "shrink and replay a square counterexample" {
     let last = report.trace[report.trace.len()-1]
     assert last.phase == .Final && last.draw == 2
     assert integers.replay(report.blob, divisible_by_eight).is_some()
+    // Use the same recording to check whether the correction removes the failure.
     let repaired = integers.replay(report.blob) { x =>
         if (x*x)%4 == 0 { Verdict.Pass } else { Verdict.Fail }
     }

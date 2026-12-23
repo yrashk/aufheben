@@ -289,6 +289,7 @@ fun bounded(seed: U64): Bool {
     var root = stream(seed)
     var s = root.child(false)
     val x = s.integer(-32,32)
+    // The first draw becomes the lower bound of the second.
     val y = s.integer(x,32)
     x >= -32 && x <= y && y <= 32
 }

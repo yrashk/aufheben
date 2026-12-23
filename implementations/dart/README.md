@@ -1,6 +1,6 @@
 # Dart
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A list index depends on the length of the list. Generate both together so even a
 one-element list gets a valid index.
@@ -24,6 +24,7 @@ void main() {
   final failure = check(
     (tc) {
       final length = tc.integer(1, 20);
+      // The upper endpoint is inclusive, so stop one short of the length.
       final index = tc.integer(0, length - 1);
       return index < length;
     },
@@ -67,6 +68,7 @@ int next(int index, int length) => (index + 1) % length;
 
 void main() {
   final failure = check((tc) {
+    // A positive length makes the last position a legal starting point.
     final length = tc.integer(1, 20);
     return next(length - 1, length) == 0;
   }, seed: 42, cases: 100);

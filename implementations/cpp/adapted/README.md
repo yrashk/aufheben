@@ -1,6 +1,6 @@
 # C++ adaptation
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A free event can have zero attendees. Check that rounding attendance up to whole tables seats everyone without reserving an extra table.
 
@@ -25,6 +25,7 @@ Create `tables.cpp` beside the `include` directory.
 int main() {
     namespace gs = hegel::generators;
     hegel::test([](hegel::TestCase& tc) {
+        // Zero guests tests whether the calculation allocates a needless table.
         int guests = tc.draw(gs::integers<int>({0, 100}));
         int tables = (guests + 7) / 8;
         assert(tables * 8 >= guests);
@@ -69,6 +70,7 @@ int billed_kilos(int grams) {
 int main() {
     namespace gs = hegel::generators;
     hegel::test([](hegel::TestCase& tc) {
+        // The inclusive range spans both sides of a kilogram boundary.
         int grams = tc.draw(gs::integers<int>({1, 5000}));
         int kg = billed_kilos(grams);
         assert((kg - 1) * 1000 < grams && grams <= kg * 1000);

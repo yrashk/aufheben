@@ -1,6 +1,6 @@
 # Fortran
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 How many minutes does a duration contain? Split seconds into whole minutes and a remainder, then check that the two pieces still describe the same duration.
 
@@ -29,6 +29,7 @@ contains
   logical function round_trip(tc)
     type(test_case), intent(inout) :: tc
     integer(wide) :: seconds, minutes, rest
+    ! Include 3600 so an exact hour is a possible input.
     seconds = tc%integer(0_wide, 3600_wide)
     minutes = seconds / 60
     rest = mod(seconds, 60_wide)
@@ -97,6 +98,7 @@ contains
   logical function covered(tc)
     type(test_case), intent(inout) :: tc
     integer(wide) :: n
+    ! Start at one so a parcel always needs at least one stamp.
     weight = tc%integer(1_wide, 500_wide)
     n = stamps(weight)
     covered = (n - 1) * 100 < weight .and. weight <= n * 100

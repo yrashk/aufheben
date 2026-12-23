@@ -1,6 +1,6 @@
 # C#
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A payment terminal stores whole cents. Splitting an amount into major and minor units should preserve every cent.
 
@@ -25,6 +25,7 @@ using Hegel;
 var settings = new Settings { Seed = 42, TestCases = 100 };
 Property.Test(tc =>
 {
+    // The name identifies this draw in a failure report.
     int cents = tc.Draw(Generators.Integers().Min(0).Max(9999), "cents");
     int whole = cents / 100;
     int rest = cents % 100;
@@ -64,6 +65,7 @@ static int Quarters(int cents) => cents / 25;
 
 Property.Test(tc =>
 {
+    // Include zero to catch code that always returns at least one quarter.
     int cents = tc.Draw(Generators.Integers().Min(0).Max(9999), "cents");
     int left = cents - 25 * Quarters(cents);
     if (left < 0 || left >= 25)

@@ -6,6 +6,7 @@ obj.func "check"
     mov s1, r3
     mov r0, r2
     set s4, 0
+    ; The runner invokes evaluate_property once per candidate.
     call check_boolean
     st [s0 + 0], s4
     c.leave

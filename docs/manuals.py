@@ -25,6 +25,24 @@ def contract():
     return edition, rules
 
 
+def has_comment(tag, source):
+    marks = {
+        '--': 'ada haskell lean lua',
+        ';;': 'clojure lisp racket',
+        '*>': 'cobolfree',
+        '!': 'fortran',
+        '%': 'erlang prolog logtalk',
+        '#': 'elixir python julia nim ruby',
+        ';': 'lira',
+        '(*': 'ocaml',
+        '"': 'smalltalk',
+    }
+    mark = next((m for m, langs in marks.items() if tag in langs.split()), '//')
+    return any(line.lstrip().startswith(mark) and
+               len(line.lstrip()[len(mark):].split()) >= 4
+               for line in source.splitlines())
+
+
 def inspect(name, text):
     edition, rules = contract()
     errors = []
@@ -60,6 +78,8 @@ def inspect(name, text):
             if not token.content.strip() or tag in ('', 'text', 'bash', 'shell'):
                 errors.append(f'{title} needs a runnable labeled example')
             if tag != 'sh':
+                if not has_comment(tag, token.content):
+                    errors.append(f'{title} needs a comment explaining an API decision')
                 language = language or tag
                 if language != tag:
                     errors.append('Both examples must use the same language')

@@ -1,6 +1,6 @@
 # Clever
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Choose two numbers in order by letting the first draw set the lower bound of the
 second. Can the two ever end up equal?
@@ -22,6 +22,7 @@ fun bounded(seed: U64): Bool {
     var root = stream(seed)
     var s = root.child(false)
     val x = s.integer(-32,32)
+    // The first draw becomes the lower bound of the second.
     val y = s.integer(x,32)
     x >= -32 && x <= y && y <= 32
 }
@@ -59,6 +60,7 @@ fun floorZero(x: I64): I64 = if (x < 0) { 0 } else { x }
 fun stable(seed: U64): Bool {
     var root = stream(seed)
     var s = root.child(false)
+    // Draw on both sides of zero to exercise both branches.
     val x = s.integer(-32,32)
     floorZero(floorZero(x)) == floorZero(x)
 }

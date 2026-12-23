@@ -1,6 +1,6 @@
 # Elixir
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A train timetable stores minutes after midnight. Check that splitting a time into an hour and a minute preserves the original value.
 
@@ -22,6 +22,7 @@ alias Hegel.{Generators, TestCase}
 
 times = Generators.integer(min_value: 0, max_value: 1439)
 property = fn tc ->
+  # Draw from the current case to keep the minute available for replay.
   time = TestCase.draw!(tc, times)
   hour = div(time, 60)
   minute = rem(time, 60)
@@ -62,6 +63,7 @@ defmodule Storage do
 end
 
 property = fn tc ->
+  # Keep the draw inside the callback so each case exercises a fresh input.
   n = TestCase.draw!(tc, Generators.integer(min_value: 0, max_value: 100))
   spare = 6 * Storage.bins(n) - n
   unless spare in 0..5, do: raise("wrong capacity for #{n} objects")

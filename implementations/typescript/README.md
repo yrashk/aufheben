@@ -1,6 +1,6 @@
 # TypeScript
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Can a lower bound survive a round trip through a generator when it is larger than a
 JavaScript number can represent exactly? Try a 201-bit integer.
@@ -25,6 +25,7 @@ import * as hegel from "@hegeldev/hegel";
 import * as gs from "@hegeldev/hegel/generators";
 
 hegel.test(tc => {
+  // Use a bigint bound so the generator never rounds through Number.
   const x = tc.draw(gs.bigIntegers({ minValue: 2n ** 200n }));
   if (x < 2n ** 200n) throw Error("below lower bound");
 }, { seed: 42n, testCases: 100 });
@@ -69,6 +70,7 @@ const property = (tc: hegel.TestCase) => {
   const [a, b] = split(amount);
   if (a + b !== amount) throw Error("lost a unit");
 };
+// Keep the result so a failure can print its recording before it is thrown.
 const result = hegel.execute(property, { seed: 42n, testCases: 100 });
 if (result.status === "fail") {
   console.log(result.blob);

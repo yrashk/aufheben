@@ -1,6 +1,6 @@
 # Binding manual template
 
-Edition 1
+Edition 2
 
 This file is the contract for every public API in [the catalog](../docs/ports.json).
 Its level-two headings are the required README sections, in order. The line
@@ -20,6 +20,12 @@ language that can mean a predicate. For a procedural language it might mean
 a subroutine with an output parameter. Each example must run using its own
 language's tools. A test driver that understands only the conformance
 protocol cannot stand in for a property API.
+
+Every native code block needs a comment at the API decision that matters.
+Explain why a bound depends on an earlier draw, which values are rejected,
+who owns the case, or what gets replayed when a predicate changes. Use
+ordinary comments in that language. A line such as “draw an integer” adds
+nothing to an integer draw. Keep the comments in the runnable file too.
 
 ## Set up
 
@@ -115,7 +121,7 @@ in `EXAMPLES.md`. Keep source ancestry, licenses and revision history in
 fixture commands, worker protocols and links to verification logs.
 
 The first line after the title in each manual is a hidden edition marker
-such as `<!-- manual:1 -->`. When changing this contract, increment the
+such as `<!-- manual:2 -->`. When changing this contract, increment the
 edition, run `python docs/manuals.py` from the repository root with the
 docs requirements installed, and work through every reported API. Each
 edition is a review of the examples and behavior. Updating a marker alone

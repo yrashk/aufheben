@@ -19,6 +19,13 @@ class BindingManualTest(unittest.TestCase):
             with patch.object(manuals, 'contract', return_value=change):
                 self.assertTrue(all(row['errors'] for row in manuals.audit()))
 
+    def test_api_comment_is_required_in_each_program(self):
+        text = (manuals.PORTS / 'python/README.md').read_text()
+        comments = [line for line in text.splitlines() if line.startswith('    # ')]
+        self.assertGreaterEqual(len(comments), 2)
+        for line in comments:
+            self.assertTrue(manuals.inspect('python', text.replace(line, '')))
+
     def test_invalid_manual_fails(self):
         source = (manuals.PORTS / 'python/README.md').read_text()
         for old, new in [

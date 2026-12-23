@@ -1,6 +1,6 @@
 # Ada
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Can a refund be reversed without changing its amount? A small signed range lets us explore both charges and refunds without overflowing on negation.
 
@@ -28,6 +28,7 @@ procedure Example is
    X : Number;
    function In_Range (TC : in out Test_Case) return Boolean is
    begin
+      -- The case records this signed draw so a failure can be replayed.
       X := Draw_Integer (TC, -100, 100);
       return X in -100 .. 100 and -(-X) = X;
    end In_Range;
@@ -82,6 +83,7 @@ procedure Trays is
    function Fits (TC : in out Test_Case) return Boolean is
       Count : Number;
    begin
+      -- Include zero to exercise the empty tray calculation.
       Items := Draw_Integer (TC, 0, 120);
       Count := Trays_Needed (Items);
       return Count * 6 >= Items and (Count - 1) * 6 < Items;

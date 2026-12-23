@@ -1,6 +1,6 @@
 # Zig
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A byte has 256 possible values. Split one into two four-bit fields and test whether recombining them recovers the original.
 
@@ -31,6 +31,7 @@ fn roundTrip(xs: []const i128) h.Verdict {
 test "byte round trip" {
     const p = h.Program{ .kind = .integer, .bounds = .{ .lo = 0, .hi = 255 } };
     const opts = h.Settings{ .seed = 7, .budget = 64, .property = roundTrip };
+    // The property receives this integer as the first element of its input slice.
     const result = try h.check(std.testing.allocator, p, opts);
     try std.testing.expect(result.status == .pass);
 }
@@ -74,6 +75,7 @@ fn fits(xs: []const i128) h.Verdict {
 test "sheets for labels" {
     const p = h.Program{ .kind = .integer, .bounds = .{ .lo = 1, .hi = 80 } };
     const opts = h.Settings{ .seed = 17, .budget = 64, .property = fits };
+    // Inspect the returned status separately from errors raised by try.
     const result = try h.check(std.testing.allocator, p, opts);
     if (result.final) |event| {
         std.debug.print("labels = {d}\n", .{event.draws[0]});

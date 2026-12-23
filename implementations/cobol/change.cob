@@ -13,6 +13,7 @@ procedure division.
     move 9999 to ah-max
     accept ah-blob from command-line
     if ah-blob = spaces
+        *> Run the search only when no saved case was supplied.
         perform ah-check
     else
         perform ah-replay

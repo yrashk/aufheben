@@ -8,6 +8,7 @@ procedure Example is
    X : Number;
    function In_Range (TC : in out Test_Case) return Boolean is
    begin
+      -- The case records this signed draw so a failure can be replayed.
       X := Draw_Integer (TC, -100, 100);
       return X in -100 .. 100 and -(-X) = X;
    end In_Range;

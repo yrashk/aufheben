@@ -2,7 +2,7 @@
 
 ## Which prices belong to the receipt?
 
-<!-- example:receipt-prefix:1 -->
+<!-- example:receipt-prefix:2 -->
 
 ### Motivation
 
@@ -21,6 +21,7 @@ using Aufheben
 
 tape = Aufheben.blob([2, 3, 4, 8])
 rule = Dict("kind"=>"counted-sum", "lo"=>0, "hi"=>8, "sized"=>true, "fail_at"=>7)
+# Replay consumes the count and two prices, leaving the spare eight unread.
 event = Aufheben.replay(rule, tape)
 println(event["draws"], " ", event["verdict"])
 ```
@@ -47,7 +48,7 @@ Replace the final eight with zero. Why do both thresholds give the same respecti
 
 ## Can a packet lose two readings?
 
-<!-- example:shorter-packet:1 -->
+<!-- example:shorter-packet:2 -->
 
 ### Motivation
 
@@ -71,6 +72,7 @@ end
 
 for shrink in (false, true)
     try
+        # Keep the seed fixed so both searches start with the same packet.
         check(isempty, packet; seed=275, cases=1, shrink)
         error("expected a nonempty packet")
     catch failure
@@ -102,7 +104,7 @@ Require fewer than three readings. Which parts of the original packet can still 
 
 ## Why replace a reading when shrinking a packet?
 
-<!-- example:fresh-suffix:1 -->
+<!-- example:fresh-suffix:2 -->
 
 ### Motivation
 
@@ -120,6 +122,7 @@ Open [quiet.jl](quiet.jl) after completing setup in the manual.
 using Aufheben
 
 packet = chain(integers(0, 2)) do n
+    # When the reducer changes n, build exactly that many new draws.
     tuples(ntuple(_ -> integers(0, 2), n)...)
 end
 quiet(xs) = all(iszero, xs)

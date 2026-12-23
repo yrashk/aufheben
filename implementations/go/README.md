@@ -1,6 +1,6 @@
 # Go
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Can a search return no matches? Generate slices of different lengths to catch the assumption that every result has a first element.
 
@@ -28,6 +28,7 @@ import (
 
 func TestSliceLimit(t *testing.T) {
     hegel.Test(t, func(tc *hegel.T) {
+        // Limit the length independently of the range of each element.
         xs := hegel.Draw(tc, hegel.Lists(hegel.Integers(-10, 10)).MaxSize(8))
         if len(xs) > 8 {
             tc.Fail()
@@ -73,6 +74,7 @@ func deliveryFee(items int) int {
 
 func TestDeliveryFee(t *testing.T) {
     hegel.Test(t, func(tc *hegel.T) {
+        // A zero item count exercises the empty order policy.
         n := hegel.Draw(tc, hegel.Integers(0, 20))
         fee := deliveryFee(int(n))
         if fee > 12 || (n <= 6 && fee != 2*int(n)) || (n > 6 && fee != 12) {

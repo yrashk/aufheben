@@ -1,6 +1,6 @@
 # Racket
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A map shows a stop between two towns. Check that travelling via the stop covers exactly the same distance as travelling straight to the destination.
 
@@ -22,6 +22,7 @@ Create `trip.rkt`.
 (require "hegel.rkt")
 
 (check-property
+ ;; The generator supplies two endpoints and a stop between them.
  (dependent -20 20)
  (lambda (a b stop)
    (= (abs (- b a))
@@ -61,6 +62,7 @@ Create `clock.rkt`. A countdown can move a clock back past midnight. Test that t
   (modulo offset 24))
 
 (check-property
+ ;; Negative and positive offsets exercise both directions of travel.
  (integers -48 48)
  (lambda (offset) (<= 0 (clock-hour offset) 23))
  #:seed 42 #:cases 64)

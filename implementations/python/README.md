@@ -1,6 +1,6 @@
 # Python
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A range picker lets users choose both endpoints. Can it return a value outside the
 range they chose?
@@ -26,6 +26,7 @@ from hegel import generators as g
 def check(tc):
     a = tc.draw(g.integers(-100, 0))
     b = tc.draw(g.integers(0, 100))
+    # Use the first two draws as bounds for the third, including equal endpoints.
     assert a <= tc.draw(g.integers(a, b)) <= b
 
 check()
@@ -68,6 +69,7 @@ def dollars(cents):
 
 @hegel.test(seed=42, test_cases=100, database=None)
 def check_price(tc):
+    # Generate whole cents to make the rounding error exactly measurable.
     cents = tc.draw(g.integers(0, 9999))
     assert 0 <= cents - 100 * dollars(cents) < 100
 

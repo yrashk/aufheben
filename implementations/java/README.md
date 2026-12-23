@@ -1,6 +1,6 @@
 # Java
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A booking system stores minutes as a `Duration`. Check that conversion to a duration and back preserves even the last minute of the day.
 
@@ -28,6 +28,7 @@ import static dev.hegel.Generators.integers;
 class Booking {
     public static void main(String[] args) {
         Hegel.test(tc -> {
+            // The inclusive endpoint also tests a complete day.
             int minutes = tc.draw(integers().min(0).max(1440));
             Duration stay = Duration.ofMinutes(minutes);
             if (stay.toMinutes() != minutes)
@@ -72,6 +73,7 @@ class Overlap {
 
     public static void main(String[] args) {
         Hegel.test(tc -> {
+            // Leave room for a full hour before midnight.
             int start = tc.draw(integers().min(0).max(1380));
             int change = start + 30;
             if (overlaps(start, change, change, change + 30))

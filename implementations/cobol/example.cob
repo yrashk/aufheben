@@ -10,6 +10,7 @@ procedure division.
     move 32 to ah-budget
     move -100 to ah-min
     move 100 to ah-max
+    *> Request two draws for each call to the addition property.
     move 2 to ah-arity
     perform ah-check
     if ah-passed

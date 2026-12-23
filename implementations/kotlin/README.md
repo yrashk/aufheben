@@ -1,6 +1,6 @@
 # Kotlin
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Can the day of a month survive conversion to text and back? Losing a digit
 turns the tenth into the first, even though both are valid days.
@@ -24,6 +24,7 @@ import aufheben.*
 
 fun main() {
     val failure = forAll(seed = 42u) {
+        // Include both single-digit and double-digit days.
         val day = integer(1, 31)
         day.toString().toLong() == day
     }
@@ -68,6 +69,7 @@ fun delivery(items: Long) = if (items >= 5) 0L else 3L
 
 fun main() {
     val discount: Trial.() -> Boolean = {
+        // Draw only orders that qualify for the discount, including exactly five.
         val count = integer(5, 50)
         delivery(count) == 0L
     }

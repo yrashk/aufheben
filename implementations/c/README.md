@@ -1,6 +1,6 @@
 # C
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 An eight-column display numbers its columns from zero. Does mirroring a
 pixel keep it on the display? Check the destination before using it as an
@@ -25,6 +25,7 @@ Open [mirror.c](mirror.c). Make a copy before experimenting.
 
 static bool mirror(ah_case *tc, void *ctx) {
     (void)ctx;
+    // Borrow the case only for this invocation of the callback.
     int i = ah_int(tc, 0, 7);
     int j = 7 - i;
     return 0 <= j && j < 8;
@@ -80,6 +81,7 @@ static int pages(int rows) {
 }
 
 static bool fits(ah_case *tc, void *ctx) {
+    // Draw inside the callback so replay supplies the original row count.
     int rows = ah_int(tc, 0, 200);
     *(int *)ctx = rows;
     return 10 * pages(rows) >= rows;

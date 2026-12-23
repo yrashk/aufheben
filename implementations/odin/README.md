@@ -1,6 +1,6 @@
 # Odin
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 How far can a player move in one turn? Draw a legal distance and check that the move
 stays within the board.
@@ -28,6 +28,7 @@ import "../hegel"
 @(test)
 bounded :: proc(t: ^testing.T) {
     hegel.test(t, proc(tc: ^hegel.Test_Case) {
+        // Both endpoints belong to the range recorded as n.
         n := hegel.draw(tc, hegel.integers(u64, 1, 100), "n")
         hegel.expect(tc, n <= 100)
     }, {seed = 42, test_cases = 32})
@@ -73,6 +74,7 @@ advance :: proc(pos, step: u64) -> u64 {
 @(test)
 finish :: proc(t: ^testing.T) {
     hegel.test(t, proc(tc: ^hegel.Test_Case) {
+        // Start at one so every step would cross the finish without a cap.
         step := hegel.draw(tc, hegel.integers(u64, 1, 10), "step")
         hegel.expect(tc, advance(100, step) == 100)
     }, {seed = 42, test_cases = 32})

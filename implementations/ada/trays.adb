@@ -12,6 +12,7 @@ procedure Trays is
    function Fits (TC : in out Test_Case) return Boolean is
       Count : Number;
    begin
+      -- Include zero to exercise the empty tray calculation.
       Items := Draw_Integer (TC, 0, 120);
       Count := Trays_Needed (Items);
       return Count * 6 >= Items and (Count - 1) * 6 < Items;

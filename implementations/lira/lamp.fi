@@ -11,6 +11,7 @@ obj.func "check"
     st [s0 + 0], r1
     c.leave
 replay_lamp:
+    ; Replay sends the saved Boolean through the same property.
     call replay_boolean
     c.leave
 

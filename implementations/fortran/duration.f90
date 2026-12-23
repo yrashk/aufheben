@@ -9,6 +9,7 @@ contains
   logical function round_trip(tc)
     type(test_case), intent(inout) :: tc
     integer(wide) :: seconds, minutes, rest
+    ! Include 3600 so an exact hour is a possible input.
     seconds = tc%integer(0_wide, 3600_wide)
     minutes = seconds / 60
     rest = mod(seconds, 60_wide)

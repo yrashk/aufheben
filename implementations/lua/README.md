@@ -1,6 +1,6 @@
 # Lua
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 How do you number the slots on each page of a report? A remainder can
 be zero. In a one-based Lua sequence that would leave a row out of the
@@ -25,6 +25,7 @@ The calculation should stay in that range across page boundaries.
 local h = require "hegel"
 
 local result = h.check({seed=42, cases=50}, function(tc)
+    -- This report numbers its first position one.
     local position = tc:integer(1, 200)
     local slot = (position - 1) % 10 + 1
     return slot >= 1 and slot <= 10
@@ -69,6 +70,7 @@ local function pages(rows)
 end
 
 local function fits(tc)
+    -- Exclude empty reports so every case needs at least one page.
     local rows = tc:integer(1, 1000)
     local n = pages(rows)
     return 10 * (n - 1) < rows and rows <= 10 * n

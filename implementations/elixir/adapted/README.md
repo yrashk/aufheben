@@ -1,6 +1,6 @@
 # Elixir with adapted generators
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A delivery may go to a home or a locker. Generate the destination and parcel weight together so the property sees a complete shipment.
 
@@ -20,6 +20,7 @@ Create `delivery.exs`.
 ```elixir
 alias Hegel.{Generators, TestCase}
 
+# One draw from this tuple supplies both the destination and the weight.
 shipment = Generators.tuple([
   Generators.sampled_from([:home, :locker]),
   Generators.integer(min_value: 1, max_value: 20)
@@ -66,6 +67,7 @@ defmodule Postage do
 end
 
 property = fn tc ->
+  # Include weights below and above the five kilogram boundary.
   kg = TestCase.draw!(tc, Generators.integer(min_value: 1, max_value: 19))
   extra = Postage.cents(kg + 1) - Postage.cents(kg)
   expected = if kg < 5, do: 0, else: 100

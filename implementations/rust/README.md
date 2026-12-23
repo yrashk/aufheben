@@ -1,6 +1,6 @@
 # Rust
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A booking can start and end on the same day. Generate the two dates together so every example represents a valid stay.
 
@@ -23,6 +23,7 @@ use hegel::{TestCase, generators as gs};
 #[hegel::test]
 fn booking(tc: TestCase) {
     let start = tc.draw(gs::integers::<i32>().min_value(0).max_value(30));
+    // Generate the end relative to the start to avoid invalid bookings.
     let end = tc.draw(gs::integers::<i32>().min_value(start).max_value(30));
     assert!(end - start >= 0);
 }
@@ -60,6 +61,7 @@ fn stamps(grams: u32) -> u32 {
 #[test]
 fn postage() {
     Hegel::new(|tc| {
+        // Start at one so the one-fewer-stamp check cannot underflow.
         let grams = tc.draw(gs::integers::<u32>().min_value(1).max_value(500));
         let n = stamps(grams);
         assert!(grams <= n * 100 && (n - 1) * 100 < grams, "{grams} g");

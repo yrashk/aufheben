@@ -1,6 +1,6 @@
 # V
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A clock can display exactly zero seconds. Check that the seconds field stays within its range when you split a duration into minutes and seconds.
 
@@ -29,6 +29,7 @@ fn valid_seconds(x i64) hegel.Verdict {
 
 fn test_clock() ! {
     g := hegel.Integers{low: 0, high: 3600}
+    // Pass the predicate itself so the runner can call it for every trial.
     r := g.check(hegel.Settings{seed: 7, budget: 64}, valid_seconds)!
     assert r.status == .pass
 }
@@ -72,6 +73,7 @@ fn covers_stay(minutes i64) hegel.Verdict {
 
 fn test_fare() ! {
     g := hegel.Integers{low: 1, high: 240}
+    // The returned report keeps the failing draws for inspection.
     r := g.check(hegel.Settings{seed: 17, budget: 64}, covers_stay)!
     if r.status == .fail {
         event := g.replay(r.blob, covers_stay)!

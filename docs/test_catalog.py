@@ -1501,7 +1501,7 @@ class CatalogTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch.object(build, "SITE", Path(directory)):
             build.page("index.html", "Test", "")
             body = (Path(directory) / "index.html").read_text()
-            for name in ("site.js", "style.css"):
+            for name in ("site.js", "style.css", "favicon.svg"):
                 version = hashlib.sha256((DOCS / name).read_bytes()).hexdigest()[:16]
                 self.assertIn(f'"{name}?v={version}"', body)
 

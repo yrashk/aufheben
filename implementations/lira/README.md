@@ -1,6 +1,6 @@
 # Lira
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 How many Boolean draws does it take to disprove “every draw is false”? Count the calls and stop when the first true value arrives. The example deliberately looks for a counterexample.
 
@@ -28,6 +28,7 @@ obj.func "check"
     mov s1, r3
     mov r0, r2
     set s4, 0
+    ; The runner invokes evaluate_property once per candidate.
     call check_boolean
     st [s0 + 0], s4
     c.leave
@@ -80,6 +81,7 @@ obj.func "check"
     st [s0 + 0], r1
     c.leave
 replay_lamp:
+    ; Replay sends the saved Boolean through the same property.
     call replay_boolean
     c.leave
 

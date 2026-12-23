@@ -1,6 +1,6 @@
 # Clojure
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A printer numbers labels from one, while a vector indexes them from zero. Check that converting between the two keeps every label within reach.
 
@@ -22,6 +22,7 @@ Create `labels.clj`.
 
 (def result
   (h/test! {:seed 7 :test-cases 64}
+    ;; Only the label is generated. The index follows from it.
     (h/let [label (g/long 1 100)
             index (dec label)]
       (assert (<= 0 index 99)))))
@@ -58,6 +59,7 @@ Create `parcels.clj`. A box holds twelve labels. Check that your packing calcula
 
 (def result
   (h/test! {:seed 7 :test-cases 64}
+    ;; Generate the item count once so capacity and spare space describe the same order.
     (h/let [n (g/long 0 120)
             spare (- (* 12 (boxes n)) n)]
       (assert (<= 0 spare 11)))))

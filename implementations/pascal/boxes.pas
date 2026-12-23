@@ -15,6 +15,7 @@ function Fits(var TC: TCase): Boolean;
 var
   Spare: Int64;
 begin
+  // Starting at one excludes the separate empty-box policy.
   Eggs := TC.DrawInteger(1, 120);
   Spare := BoxesNeeded(Eggs) * 12 - Eggs;
   Result := (Spare >= 0) and (Spare < 12);

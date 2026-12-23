@@ -5,6 +5,7 @@ local function pages(rows)
 end
 
 local function fits(tc)
+    -- Exclude empty reports so every case needs at least one page.
     local rows = tc:integer(1, 1000)
     local n = pages(rows)
     return 10 * (n - 1) < rows and rows <= 10 * n

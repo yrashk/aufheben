@@ -64,6 +64,7 @@ def page(file, title, body):
 <title>{title} · Aufheben</title>
 <meta name="description" content="An executable specification for Hegel. Explore native implementations, property generators and comparisons with original bindings.">
 <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/svg+xml" href="{asset_url("favicon.svg")}">
 <link rel="stylesheet" href="{asset_url("style.css")}">{script}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><a class="brand" href="index.html">{LOGO}Aufheben</a><nav>{links}</nav>
@@ -3301,7 +3302,7 @@ def main():
         path.write_text(json.dumps(items,indent=2,ensure_ascii=False)+'\n')
     SITE.mkdir(exist_ok=True)
     shutil.copytree(DOCS/"fonts", SITE/"fonts", dirs_exist_ok=True)
-    for asset in ('site.js','style.css'):
+    for asset in ('site.js','style.css','favicon.svg'):
         shutil.copyfile(DOCS/asset, SITE/asset)
     home(data,items)
     guide(items,branches,source,data)

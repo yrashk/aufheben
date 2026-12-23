@@ -7,6 +7,7 @@ end
 
 for shrink in (false, true)
     try
+        # Keep the seed fixed so both searches start with the same packet.
         check(isempty, packet; seed=275, cases=1, shrink)
         error("expected a nonempty packet")
     catch failure

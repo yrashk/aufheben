@@ -1,6 +1,6 @@
 # Blood
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 Even numbers have a factor of two. When you square one, does the result always have a
 factor of four?
@@ -23,6 +23,7 @@ namespace hegel
 test "the square of an even integer is divisible by four" {
     let integers = Integers { low: -255, high: 255 }
     let result = integers.check(Settings { seed: 42, budget: 128 }) { x =>
+        // Reject odd inputs before testing the claim about even numbers.
         if x%2 != 0 { Verdict.Reject }
         else if (x*x)%4 == 0 { Verdict.Pass }
         else { Verdict.Fail }
@@ -79,6 +80,7 @@ test "shrink and replay a square counterexample" {
     let last = report.trace[report.trace.len()-1]
     assert last.phase == .Final && last.draw == 2
     assert integers.replay(report.blob, divisible_by_eight).is_some()
+    // Use the same recording to check whether the correction removes the failure.
     let repaired = integers.replay(report.blob) { x =>
         if (x*x)%4 == 0 { Verdict.Pass } else { Verdict.Fail }
     }

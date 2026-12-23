@@ -1,6 +1,6 @@
 # OCaml
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A shopping cart can be empty. Exercise that case alongside ordinary quantities and check that adding an item and taking it back out leaves the original count.
 
@@ -26,6 +26,7 @@ open Generators
 let () =
   let settings = Settings.create ~seed:7 ~test_cases:50 () in
   run_hegel_test ~settings (fun tc ->
+    (* Draw the count once and derive the representation from it. *)
     let count = draw tc (integers ~min_value:0 ~max_value:99 ()) in
     let after_add = count + 1 in
     assert (after_add - 1 = count));
@@ -63,6 +64,7 @@ let reserve requested stock = min requested stock
 let () =
   let settings = Settings.create ~seed:7 ~test_cases:50 () in
   run_hegel_test ~settings (fun tc ->
+    (* Include zero to exercise a request for no items. *)
     let requested = draw tc (integers ~min_value:0 ~max_value:99 ()) in
     let held = reserve requested 12 in
     assert (held <= 12 && held <= requested);

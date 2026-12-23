@@ -1,6 +1,6 @@
 # C++
 
-<!-- manual:1 -->
+<!-- manual:2 -->
 
 A timer splits total seconds into minutes and leftover seconds. Check that putting the pieces back together always returns the original duration.
 
@@ -25,6 +25,7 @@ Create `timer.cpp`.
 int main() {
     namespace gs = hegel::generators;
     hegel::test([](hegel::TestCase& tc) {
+        // Include a complete hour to exercise the rollover.
         int seconds = tc.draw(gs::integers<int>({0, 3600}));
         int minutes = seconds / 60;
         int rest = seconds % 60;
@@ -69,6 +70,7 @@ int billed_kilos(int grams) {
 int main() {
     namespace gs = hegel::generators;
     hegel::test([](hegel::TestCase& tc) {
+        // Start at one because the lower bound assumes a nonempty parcel.
         int grams = tc.draw(gs::integers<int>({1, 5000}));
         int kg = billed_kilos(grams);
         assert((kg - 1) * 1000 < grams && grams <= kg * 1000);

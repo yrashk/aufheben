@@ -268,12 +268,14 @@ fn signed_sampler_endpoint_and_carry_cases() {
 
 #[test]
 fn negative_draws() {
+    // The callback sees only negative values, including the upper bound of minus one.
     let failure = stream::check_integer(0, 32, -100, -1, |x| x <= -1).unwrap();
     assert_eq!(failure, None);
 }
 
 #[test]
 fn legal_positions() {
+    // A false verdict lets the runner try smaller inputs with the same callback.
     let failure = stream::check_integer(0, 32, 0, 9, |x| {
         cap_offset(x as u32, 9) == x as u32
     }).unwrap();
