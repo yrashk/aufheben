@@ -1,0 +1,102 @@
+namespace hegel
+
+fn read_atom(c: std.json.Cursor) -> Atom fails { std.json.Bad } {
+    if c.kind()? == .Str { return .Text(c.as_str()?) }
+    if c.kind()? == .Bool { return .Flag(c.as_bool()?) }
+    .Number(integer(c)?)
+}
+
+fn read_shape(p: std.json.Cursor, depth: u64) -> Option<Shape> fails { std.json.Bad } {
+    if depth > 100 { return .None }
+    let name = p.field("kind")?.as_str()?
+    let kind = if name == "integer" { ShapeKind.Integer }
+        else if name == "boolean" { ShapeKind.Boolean }
+        else if name == "constant" { ShapeKind.Constant }
+        else if name == "sample" { ShapeKind.Sample }
+        else if name == "affine" { ShapeKind.Affine }
+        else if name == "tuple" { ShapeKind.Tuple }
+        else if name == "branch" { ShapeKind.Branch }
+        else if name == "sequence" { ShapeKind.Sequence }
+        else if name == "unique" { ShapeKind.Unique }
+        else if name == "set" { ShapeKind.Set }
+        else if name == "tree" { ShapeKind.Tree }
+        else { return .None }
+    let parts = Vec.new<Shape>()
+    let values = Vec.new<Atom>()
+    if kind == .Tuple || kind == .Branch {
+        let items = p.field("parts")?
+        while items.next_elem()? is .Some(item) {
+            let .Some(part) = read_shape(item,depth+1)? else { return .None }
+            parts.push(part)
+        }
+    } else if kind == .Sequence {
+        let .Some(part) = read_shape(p.field("element")?,depth+1)? else { return .None }
+        parts.push(part)
+    } else if kind == .Constant { values.push(read_atom(p.field("value")?)?) }
+    else if kind == .Sample {
+        let items = p.field("values")?
+        while items.next_elem()? is .Some(item) { values.push(read_atom(item)?) }
+    }
+    let bounded = kind == .Integer || kind == .Affine || kind == .Unique || kind == .Set || kind == .Tree
+    .Some(Shape {
+        kind, parts, values,
+        low: if bounded { integer(p.field("lo")?)? } else { 0 },
+        high: if bounded { integer(p.field("hi")?)? } else { 0 },
+        scale: p.i64_or("scale",1)?, offset: p.i64_or("offset",0)?,
+        minimum: p.u64_or("minimum",0)?, maximum: p.u64_or("maximum",0)?,
+        depth: p.u64_or("depth",0)?, leaves: p.u64_or("leaves",1)?,
+    })
+}
+
+fn append_value(mut out: str, v: Value) {
+    if v.kind == .Set {
+        let xs = Vec.new<i64>()
+        for item in v.items {
+            if item.atom is .Number(x) { xs.push(x) }
+        }
+        xs.sort()
+        out.push("[\"set\",[")
+        for i in 0..xs.len() {
+            if i > 0 { out.push(",") }
+            out.push(int_wire(xs[i]))
+        }
+        out.push("]]")
+    } else if v.kind == .Tuple || v.kind == .Sequence || v.kind == .Unique {
+        out.push("[")
+        for i in 0..v.items.len() {
+            if i > 0 { out.push(",") }
+            append_value(mut out,v.items[i])
+        }
+        out.push("]")
+    } else {
+        match v.atom {
+            .Number(x) => out.push(int_wire(x)),
+            .Flag(x) => out.push(if x { "true" } else { "false" }),
+            .Text(x) => out.push(std.json.encode(x)),
+        }
+    }
+}
+
+fn composition_run(p: std.json.Cursor, settings: Settings) -> str fails { std.json.Bad } {
+    let .Some(g) = read_shape(p,0)? else { return BAD.clone() }
+    let .Some(r) = g.generate(settings) else { return BAD.clone() }
+    let out = "{\"trace\":["
+    for i in 0..r.trace.len() {
+        let event = r.trace[i]
+        if i > 0 { out.push(",") }
+        let verdict = if event.interrupted { "interrupted" } else { "pass" }
+        out.push("{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":[")
+        if !event.interrupted { append_value(mut out,event.draw) }
+        out.push("],\"choice_nodes\":")
+        append_choices(mut out,event.choices)
+        out.push("}")
+    }
+    let status = match r.status {
+        .Pass => "{\"status\":\"pass\"}",
+        .Unsatisfiable => "{\"status\":\"unsatisfiable\"}",
+        .FilterTooMuch => "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}",
+        .Fail => return BAD.clone()
+    }
+    out.push("],\"result\":$status}")
+    out
+}

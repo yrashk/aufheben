@@ -129,7 +129,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, general recursive shrinking, nested lists, arbitrary map values and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, general recursive shrinking, arbitrary map values and database support remain open.
 
 ## Generate, shrink and replay wide integers
 
@@ -517,6 +517,57 @@ done
 python tree_markers.py --worker blood "$w" --out /tmp/blood-tree-markers.json
 ```
 
+## Structured draws
+
+`Shape.generate` combines tuples, branches, sequences and binary trees.
+Primitive fields can draw integers, booleans, constants, samples or affine
+maps. A repeated integer choice can move between fields even when the
+fields apply different transformations. This example checks the result of
+each map against its own raw choice.
+
+```blood
+test "each affinefield maps its own copied raw integer" {
+    let record = Shape { kind: .Tuple, parts: [
+        Shape { kind: .Affine, low: 0, high: 100, scale: 3 },
+        Shape { kind: .Affine, low: 0, high: 100, scale: -2, offset: 1 },
+    ] }
+    let .Some(r) = record.generate(Settings { seed: 1, budget: 48 }) else {
+        assert false
+        return
+    }
+    for event in r.trace {
+        let .Number(x) = event.draw.items[0].atom else { assert false
+            return }
+        let .Number(y) = event.draw.items[1].atom else { assert false
+            return }
+        assert x == 3*event.choices[0].value
+        assert y == 1-2*event.choices[1].value
+    }
+}
+```
+
+Use `.Unique` for distinct integers in draw order or `.Set` for the same
+generation rules with sorted wire output. Duplicate attempts still appear
+in the choices. The [native tests](composition_tests.blood) check adjacent
+integers near 2⁶⁰ and trace three paths to the same value.
+
+Shapes support generation through 100 nested levels with up to 1,024
+elements per sequence. General shrinking and replay of composed records
+remain open. The 14-family campaign matched 336 fresh programs. Extending
+the budget to 48 and adding flag and palette sequences matched 384 more.
+From `properties/` run the following checks.
+
+```bash
+w=../implementations/blood/worker
+shapes=()
+for f in product branch records mixed-records nested nested-limits tuple-copies affine-copies nested-alias-paths alias-branches unique set unique-precision unique-pressure; do
+  shapes+=(--family "$f")
+done
+python differential.py "${shapes[@]}" --vary-budget --cases 24 --seed 1452681 --out /tmp/blood-shapes268.json --worker "$w"
+python differential.py "${shapes[@]}" --family palette --family flags --budget 48 --cases 24 --seed 14526811 --out /tmp/blood-shapes-long268.json --worker "$w"
+python report_matrix.py reports/{v-shapes,v-shapes-long,blood-trees}.json --worker blood "$w" --out /tmp/blood-shapes-matrix.json
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 583 of 739 histories, comprising 19,701 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 156 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 607 of 739 histories, comprising 20,474 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 132 histories for generation. The skipped histories do not count as generation matches.

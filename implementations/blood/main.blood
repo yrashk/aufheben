@@ -61,6 +61,13 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     if budget == 0 || budget > 10000 { return BAD.clone() }
     if kind != "boolean" && kind != "weighted" {
         let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+        if kind == "tuple" || kind == "branch" || kind == "unique" || kind == "set" {
+            return composition_run(p,settings)?
+        }
+        if kind == "sequence" {
+            let item = p.field("element")?.field("kind")?.as_str()?
+            if item != "integer" && item != "boolean" && item != "sample" { return composition_run(p,settings)? }
+        }
         return series_run(p,kind,settings)?
     }
     let root = Stream.new(seed)

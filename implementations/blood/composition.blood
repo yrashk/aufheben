@@ -1,0 +1,201 @@
+namespace hegel
+
+@derive(Eq, Copy)
+pub enum ShapeKind { Integer, Boolean, Constant, Sample, Affine, Tuple, Branch, Sequence, Unique, Set, Tree }
+
+pub enum Atom { Number(i64), Flag(bool), Text(str) }
+
+pub struct Shape {
+    kind: ShapeKind
+    low: i64 = 0
+    high: i64 = 0
+    scale: i64 = 1
+    offset: i64 = 0
+    minimum: u64 = 0
+    maximum: u64 = 0
+    depth: u64 = 0
+    leaves: u64 = 1
+    values: Vec<Atom> = []
+    parts: Vec<Shape> = []
+}
+
+pub struct Value {
+    kind: ShapeKind
+    atom: Atom = .Number(0)
+    items: Vec<Value> = []
+}
+
+pub struct CompositionEvent {
+    draw: Value
+    choices: Vec<Choice>
+    interrupted: bool
+}
+
+pub struct CompositionReport {
+    trace: Vec<CompositionEvent>
+    status: Status
+}
+
+fn Shape.tree_spec(g: Shape) -> Trees {
+    Trees { depth: g.depth, leaves: g.leaves, low: g.low, high: g.high }
+}
+
+fn Shape.valid_at(g: Shape, depth: u64) -> bool {
+    if depth > 100 || g.low > g.high || g.minimum > g.maximum || g.maximum > 1024 { return false }
+    if g.kind == .Tree && !g.tree_spec().valid() { return false }
+    if g.kind == .Branch && g.parts.is_empty() { return false }
+    if g.kind == .Sequence && g.parts.len() != 1 { return false }
+    if (g.kind == .Sample || g.kind == .Constant) && g.values.is_empty() { return false }
+    if g.kind == .Affine {
+        let mapped = Integers { low: g.low, high: g.high, scale: g.scale, offset: g.offset }
+        if !mapped.valid() { return false }
+    }
+    for part in g.parts { if !part.valid_at(depth+1) { return false } }
+    true
+}
+
+// Generator labels describe structure. Constraints are compared separately
+// on the first primitive choice before copying a donor span.
+fn Shape.label(g: Shape) -> str {
+    let key = match g.kind {
+        .Integer => "integer", .Boolean => "boolean", .Constant => "constant",
+        .Sample => "sample", .Affine => "affine", .Tuple => "tuple",
+        .Branch => "branch", .Sequence => "sequence", .Unique => "unique",
+        .Set => "set", .Tree => "tree",
+    }
+    for part in g.parts {
+        key.push("(")
+        key.push(part.label())
+        key.push(")")
+    }
+    key
+}
+
+fn DrawCase.marker(mut c: DrawCase, p: f64, forced: bool, value: bool) -> bool {
+    let yes = value
+    if !forced {
+        let i = c.choices.len()
+        if i < c.prefix.len() { yes = !c.prefix[i].flag || c.prefix[i].value != 0 }
+        else { yes = !c.rng.minimal && (c.rng.word() & 255) >= std.num.clamp(256.0*(1.0-p),1.0,255.0).to_u64() }
+    }
+    c.choices.push(Choice { flag: true, value: if yes { 1 } else { 0 }, probability: p, forced })
+    yes
+}
+
+fn DrawCase.collection(mut c: DrawCase, g: Shape) -> Value {
+    let items = Vec.new<Value>()
+    let seen = Vec.new<i64>()
+    let rejects: u64 = 0
+    let spec = Series { kind: .List, minimum: g.minimum, maximum: g.maximum }
+    let p = spec.continuation_probability()
+    loop {
+        let n = items.len()
+        let stop = rejects > std.num.max(3u64,2*n)
+        if stop && n < g.minimum {
+            c.invalid = true
+            break
+        }
+        if g.minimum == g.maximum {
+            if n >= g.maximum { break }
+        } else if !c.marker(p,stop || n < g.minimum || n >= g.maximum,n < g.minimum) { break }
+        if g.kind == .Sequence {
+            let item = c.shape(g.parts[0])
+            if c.invalid { break }
+            items.push(item)
+        } else {
+            let slot = c.open("integer")
+            let x = c.bounded(g.low,g.high,false)
+            c.close(slot)
+            if seen.contains(x) {
+                rejects = rejects+1
+                continue
+            }
+            seen.push(x)
+            items.push(Value { kind: .Integer, atom: .Number(x) })
+        }
+    }
+    Value { kind: g.kind, items }
+}
+
+fn tree_value(nodes: Vec<TreeNode>, index: u64) -> Value {
+    let node = nodes[index]
+    if node.leaf { return Value { kind: .Integer, atom: .Number(node.value) } }
+    Value { kind: .Tuple, items: [tree_value(nodes,node.left),tree_value(nodes,node.right)] }
+}
+
+fn DrawCase.shape(mut c: DrawCase, g: Shape) -> Value {
+    if g.kind == .Tree {
+        c.g = g.tree_spec()
+        if !c.draw() {
+            c.invalid = true
+            return Value { kind: .Tree }
+        }
+        return tree_value(c.nodes,c.nodes.len()-1)
+    }
+    let slot = c.open(g.label())
+    let value = match g.kind {
+        .Tree => Value { kind: .Tree },
+        .Integer => Value { kind: .Integer, atom: .Number(c.bounded(g.low,g.high,false)) },
+        .Boolean => Value { kind: .Boolean, atom: .Flag(c.flag(0.5,false,false,false)) },
+        .Constant => Value { kind: .Constant, atom: g.values[0].clone() },
+        .Sample => {
+            let index = c.bounded(0,g.values.len().to_i64()-1,false)
+            Value { kind: .Sample, atom: g.values[index.to_u64()].clone() }
+        },
+        .Affine => {
+            let leaf = c.open("integer")
+            let x = c.bounded(g.low,g.high,false)
+            c.close(leaf)
+            Value { kind: .Affine, atom: .Number(g.scale*x+g.offset) }
+        },
+        .Branch => {
+            let index = c.bounded(0,g.parts.len().to_i64()-1,false)
+            c.shape(g.parts[index.to_u64()])
+        },
+        .Tuple => {
+            let items = Vec.new<Value>()
+            for part in g.parts {
+                let item = c.shape(part)
+                if c.invalid { break }
+                items.push(item)
+            }
+            Value { kind: .Tuple, items }
+        },
+        .Sequence | .Set | .Unique => c.collection(g),
+    }
+    c.close(slot)
+    value
+}
+
+pub fn Shape.generate(g: Shape, settings: Settings) -> Option<CompositionReport> {
+    if !g.valid_at(0) || settings.budget == 0 { return .None }
+    let trace = Vec.new<CompositionEvent>()
+    let root = Stream.new(settings.seed)
+    let copies = SpanCopies { groups: [], source: [], seen: Map.new<str,bool>() }
+    let valid: u64 = 0
+    let invalid: u64 = 0
+    while valid < settings.budget {
+        let prefix = copies.prefix(mut root)
+        let fresh = prefix.is_empty()
+        let rng = root.child(trace.is_empty() && settings.budget > 1)
+        let c = DrawCase { g: g.tree_spec(), rng, tape: .None, prefix, groups: [], choices: [], nodes: [] }
+        let draw = c.shape(g)
+        copies.seen.insert(choice_key(c.choices),true)
+        let stopped = c.invalid
+        let empty = c.choices.is_empty()
+        if !stopped {
+            valid = valid+1
+            if fresh && valid >= 10 { copies.record(c.groups,c.choices) }
+        }
+        trace.push(CompositionEvent { draw, choices: c.choices, interrupted: stopped })
+        if stopped {
+            invalid = invalid+1
+            if valid < 10 && invalid >= 50 && !settings.suppress_filter {
+                return .Some(CompositionReport { status: .FilterTooMuch, trace })
+            }
+            if invalid > 458+100*valid { break }
+        }
+        if empty { break }
+    }
+    .Some(CompositionReport { trace, status: if valid == 0 { .Unsatisfiable } else { .Pass } })
+}

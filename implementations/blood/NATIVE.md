@@ -18,6 +18,8 @@
 
 **Recursive trees.** [Trees](tree.blood) uses a postorder node vector and a depth-first choice tape. The binary growth profile and retry decisions follow [Python recursion](../python/hegel/recursion.py) and [Rust’s closed-branch calculation](../rust/src/tree.rs). Span copying follows the [Python implementation](../python/hegel/engine.py). The [worker](tree_worker.blood) renders the tree as nested pairs and replays unshrunk failures. [Native tests](tree_tests.blood) cover forced markers, stale predicates, mutation after retries, depth and leaf limits.
 
+**Structured draws.** [Shape.generate](composition.blood) follows the [V composition rules](../v/hegel/composition.v) with nested Blood values. The shared [span-copy code](tree.blood) groups repeated generators by shape, collapses identical empty spans and checks primitive constraints before copying. The [worker](composition_worker.blood) serializes sets in integer order and retains each raw draw in the trace. [Native tests](composition_tests.blood) cover distinct branches with equal outputs, mapping after copies, signed integer precision and exhaustion.
+
 **Attribution.** The stream arithmetic and span-copy schedule follow the Hegel behavior implemented by the [Zig port](../zig/src/stream.zig). The scalar reducer follows the pass ordering and signed distance search of the [V port](../v/hegel/shrink.v). See [LICENSE.hegel](LICENSE.hegel) and the [SunPro notice](LICENSE.expm1) for the positive-tail numerical reduction. No other port runs alongside this one.
 
 **Scope.** See the [local guide](README.md) for build instructions, coverage and limits.

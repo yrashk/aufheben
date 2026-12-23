@@ -1,0 +1,90 @@
+namespace hegel
+
+test "equal branch outputs retain distinct choice paths" {
+    let alias = Shape { kind: .Branch, parts: [
+        Shape { kind: .Constant, values: [.Number(3)] },
+        Shape { kind: .Integer, low: 3, high: 3 },
+        Shape { kind: .Sample, values: [.Number(3),.Number(3)] },
+    ] }
+    let g = Shape { kind: .Sequence, parts: [alias], minimum: 2, maximum: 2 }
+    let .Some(r) = g.generate(Settings { seed: 42, budget: 48 }) else {
+        assert false
+        return
+    }
+    let paths: u64 = 0
+    for event in r.trace {
+        assert event.draw.items.len() == 2
+        for item in event.draw.items {
+            let .Number(x) = item.atom else { assert false
+                return }
+            assert x == 3
+        }
+        paths = paths | (1 << event.choices[0].value.to_u64())
+    }
+    assert paths == 7
+}
+
+test "distinct integers stay distinct beyond binary64 precision" {
+    let base: i64 = 1<<60
+    for kind in [ShapeKind.Set,ShapeKind.Unique] {
+        let g = Shape { kind, low: base, high: base+2, minimum: 3, maximum: 3 }
+        let .Some(r) = g.generate(Settings { seed: 5, budget: 32 }) else {
+            assert false
+            return
+        }
+        assert r.trace[0].interrupted && r.trace[0].choices.len() == 5
+        let valid: u64 = 0
+        for event in r.trace {
+            if event.interrupted { continue }
+            let xs = Vec.new<i64>()
+            for item in event.draw.items {
+                let .Number(x) = item.atom else { assert false
+                    return }
+                xs.push(x)
+            }
+            xs.sort()
+            assert xs == [base,base+1,base+2]
+            valid = valid+1
+        }
+        assert valid == 32
+    }
+}
+
+test "each affine field maps its own copied raw integer" {
+    let record = Shape { kind: .Tuple, parts: [
+        Shape { kind: .Affine, low: 0, high: 100, scale: 3 },
+        Shape { kind: .Affine, low: 0, high: 100, scale: -2, offset: 1 },
+    ] }
+    let .Some(r) = record.generate(Settings { seed: 1, budget: 48 }) else {
+        assert false
+        return
+    }
+    for event in r.trace {
+        let .Number(x) = event.draw.items[0].atom else { assert false
+            return }
+        let .Number(y) = event.draw.items[1].atom else { assert false
+            return }
+        assert x == 3*event.choices[0].value
+        assert y == 1-2*event.choices[1].value
+    }
+}
+
+test "empty and impossible populations terminate" {
+    let fixed = Shape { kind: .Tuple, parts: [
+        Shape { kind: .Constant, values: [.Text("fixed")] },
+        Shape { kind: .Constant, values: [.Flag(true)] },
+    ] }
+    let .Some(r) = fixed.generate(Settings { seed: 2, budget: 12 }) else {
+        assert false
+        return
+    }
+    assert r.trace.len() == 1 && r.trace[0].choices.is_empty()
+    let impossible = Shape { kind: .Unique, minimum: 2, maximum: 2, low: 0, high: 0 }
+    let .Some(bad) = impossible.generate(Settings { seed: 2, budget: 12 }) else {
+        assert false
+        return
+    }
+    assert bad.status == .FilterTooMuch && bad.trace.len() == 50
+    let empty = Shape { kind: .Branch }
+    assert empty.generate(Settings { seed: 3 }).is_none()
+}
