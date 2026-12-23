@@ -159,8 +159,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 707 histories and 24,237
-callbacks, skipping 32 unsupported histories. It also independently
+limit for the largest frozen input. It matched 739 histories and 25,261
+callbacks without skipping any histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
@@ -693,3 +693,47 @@ python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --fa
 The first command matched all 288 histories across nine reports. The
 second matched 32 new programs in each of the four address families.
 The Clever law runner exercised 238 inputs for `uuidVersionFour`.
+
+## Keep the binary64 choice when drawing a binary32 value
+
+A trial stores two IEEE bit patterns as unsigned words. `raw` is the
+binary64 choice on the tape. `value` gives the public result widened to
+binary64. Recover the number with `F64.fromBits(trial.value)`. Checking
+the words catches sign changes at zero and altered NaN payloads.
+
+```clever
+fun floatRoundTrip(seed: U64): Bool {
+    var root = stream(seed)
+    val inf = F64.fromBits(INF64)
+    for (i in 1u64 until 3u64) {
+        val domain = floats(32*i,-inf,inf) ?: return false
+        val t = domain.drawFloat(root,false)
+        val replay = domain.inspectFloat(t.blob()) ?: return false
+        if (replay.raw != t.raw || replay.value != t.value) { return false }
+    }
+    true
+}
+law floatTape(seed: U64): floatRoundTrip(seed)
+```
+
+Use `./worker --self-test` for this law and `floatBoundaries`. The latter
+checks a binary32 halfway point, the next binary64 value, a signaling
+NaN payload and the exclusion of signed zero. The float API supports
+generation and replay. Float shrinking remains open.
+
+The worker accepts `lo_open` and `hi_open` on the corresponding finite
+endpoints. This example draws the smallest positive binary32 value.
+Excluding negative zero also excludes positive zero.
+
+```json
+{"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":1.401298464324817e-45},"seed":42,"budget":1}
+```
+
+From `properties/` run these checks in Bash.
+
+```bash
+worker=../implementations/clever/worker
+python report_matrix.py reports/float-{open,edge}-{closed,lower,upper,both}.json --worker clever "$worker" --out /tmp/clever-open.json
+python float_bounds.py --worker clever "$worker" --out /tmp/clever-bounds.json
+python float_rounding.py --worker clever "$worker" --out /tmp/clever-rounding.json
+```

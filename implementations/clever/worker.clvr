@@ -50,6 +50,11 @@ fun Stream.gamma(&mut this, shape: F64): F64 {
 }
 
 fun Stream.child(&mut this, minimal: Bool): Case {
+    var discarded = Buf<F64>()
+    this.floatChild(minimal,discarded)
+}
+
+fun Stream.floatChild(&mut this, minimal: Bool, weights: &mut Buf<F64>): Case {
     if (minimal) { return Case(Stream(0,0,0,0),true,0.0,0.0,0.0) }
     var s = Stream(this.word(), this.word(), this.word(), this.word())
     val edge = s.gamma(0.08)
@@ -59,7 +64,7 @@ fun Stream.child(&mut this, minimal: Bool): Case {
     // Advance all float weights even on integer-only callbacks.
     for (i in 0u64 until 17u64) {
         val shape: F64 = if (i == 16) { 4.0 } else if (i >= 9 && i <= 13) { 0.125 } else { 0.25 }
-        val ignored = s.gamma(shape)
+        weights.push(s.gamma(shape))
     }
     Case(s,false,edge/total,special/total,diffuse/total)
 }
@@ -374,6 +379,11 @@ fun generate(req: &JsonValue, defaultBudget: &String, original: &JsonValue): Byt
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
+    if (kind == "float") {
+        if (p.get("fail_at") != null) { return null }
+        val domain = floatDomain(p) ?: return null
+        return domain.generate(seed,budget)
+    }
     if (kind == "ipv4" || kind == "ipv6" || kind == "uuid") {
         if (p.get("fail_at") != null) { return null }
         return addressResponse(p,kind,seed,budget)
@@ -457,13 +467,23 @@ fun answer(line: &Bytes): Bytes? {
 
 // Compare complete generated events, ignoring object key order. Both sides
 // have passed through protect, so integer tokens stay exact at every depth.
-fun same(a: &JsonValue, b: &JsonValue, depth: U64): Bool decreases (depth) {
+fun same(a: &JsonValue, b: &JsonValue, depth: U64): Bool = sameTokens(a,b,depth,false)
+
+fun decimalFloat(s: &String): Bool {
+    val xs = s.utf8
+    for (i in 0u64 until xs.len) {
+        if (xs[i] == 46u8 || xs[i] == 101u8 || xs[i] == 69u8) { return true }
+    }
+    false
+}
+
+fun sameTokens(a: &JsonValue, b: &JsonValue, depth: U64, floating: Bool): Bool decreases (depth) {
     if (depth == 0 || a.kind() != b.kind() || a.size() != b.size()) { return false }
     if (a.kind() == JsonKind.Arr) {
         for (i in 0u64 until a.size()) {
             val left = a.at(i) ?: return false
             val right = b.at(i) ?: return false
-            if (!same(left,right,depth-1)) { return false }
+            if (!sameTokens(left,right,depth-1,floating)) { return false }
         }
         return true
     }
@@ -472,11 +492,20 @@ fun same(a: &JsonValue, b: &JsonValue, depth: U64): Bool decreases (depth) {
             val key = a.keyAt(i) ?: return false
             val left = a.get(key) ?: return false
             val right = b.get(key) ?: return false
-            if (!same(left,right,depth-1)) { return false }
+            if (!sameTokens(left,right,depth-1,floating)) { return false }
         }
         return true
     }
-    a.stringify() == b.stringify()
+    if (a.stringify() == b.stringify()) { return true }
+    // The decimal exponent spelling may differ. Compare the binary64
+    // patterns only for float literals, leaving integer tags exact.
+    if (!floating) { return false }
+    val xs = a.asStr() ?: return false
+    val ys = b.asStr() ?: return false
+    if (!decimalFloat(xs) || !decimalFloat(ys)) { return false }
+    val x = prob(xs) ?: return false
+    val y = prob(ys) ?: return false
+    x.toBits() == y.toBits()
 }
 
 fun parse(line: &Bytes): JsonValue? {
@@ -537,7 +566,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
                 val result = run.get("result") ?: return null
                 val events = actual.get("trace") ?: return null
                 val outcome = actual.get("result") ?: return null
-                if (!same(trace,events,32) || !same(result,outcome,32)) {
+                if (!sameTokens(trace,events,32,kind == "float") || !same(result,outcome,32)) {
                     return null
                 }
                 if (structured(kind)) {
@@ -559,7 +588,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
 
 fun main(io: Io): U8 {
     if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
-        if (!addressControls() || !variableListControls() || !fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
+        if (!floatControls() || !addressControls() || !variableListControls() || !fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
         for (i in 0u64 until 4096u64) {
             val seed = mix(42,i)
             if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
@@ -569,7 +598,7 @@ fun main(io: Io): U8 {
         }
         for (i in 0u64 until 64u64) {
             val seed = mix(47,i)
-            if (!versionFour(seed) || !treeRoundTrip(seed) || !branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+            if (!floatRoundTrip(seed) || !versionFour(seed) || !treeRoundTrip(seed) || !branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
@@ -897,6 +926,10 @@ fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
 
 fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     val kind = token(p,"kind") ?: return null
+    if (kind == "float") {
+        val domain = floatDomain(p) ?: return null
+        return domain.floatReplay(blob)
+    }
     if (kind == "tree") { return treeReplay(p,blob) }
     if (kind == "streams") { return branchResponse(p,0,1,blob.share()) }
     if (sizedKind(kind)) { return sizedReplay(p,kind,blob) }
@@ -6219,11 +6252,13 @@ fun Case.field(&mut this, nodes: &mut Buf<String>, lo: I128, hi: I128): U128 req
     x.truncU128()
 }
 
-fun addressHex(x: U128): String {
+fun addressHex(x: U128): String = fixedHex(x,32)
+
+fun fixedHex(x: U128, width: U64): String {
     val digits = b"0123456789abcdef"
     var out = Bytes()
-    for (i in 0u64 until 32u64) {
-        out.push(digits[(x >> (124-4*i)).truncU64() & 15u64])
+    for (i in 0u64 until width) {
+        out.push(digits[(x >> (4*(width-1-i))).truncU64() & 15u64])
     }
     String.fromUtf8(out) ?: ""
 }
@@ -6356,3 +6391,370 @@ fun addressControls(): Bool {
         mixed.value == "0.0.0.0" && unmixed.value == "00000000000000000000000000000000"
 }
 law addressEdges(): addressControls()
+
+// Width-aware float draws. Keep the source bits through projection and replay.
+const SIGN64: U64 = 0x8000000000000000u64
+const INF64: U64 = 0x7ff0000000000000u64
+const FRACTION64: U64 = 0xfffffffffffffu64
+
+data FloatDomain(val narrow: Bool, val low: F64, val high: F64, val nanOK: Bool, val infOK: Bool,
+                 val minimum: F64, val largest: F64, val normal: F64, val tiny: F64,
+                 val mantissa: U64, val exponent: U64)
+data FloatTrial(val raw: U64, val value: U64)
+
+fun fmax64(x: F64, y: F64): F64 = if (x > y) { x } else { y }
+fun fmin64(x: F64, y: F64): F64 = if (x < y) { x } else { y }
+fun higher(x: U64, y: U64): U64 = if (x > y) { x } else { y }
+fun floatMagnitude(x: F64): U64 = x.toBits() & (SIGN64-1)
+
+fun floatPattern(narrow: Bool, x: F64): U64 =
+    if (narrow) { x.toF32().toBits().toU64() } else { x.toBits() }
+
+fun floatValue(narrow: Bool, bits: U64): F64 =
+    if (narrow) { F32.fromBits(bits.truncU32()).toF64() } else { F64.fromBits(bits) }
+
+// Exclusive bounds skip both signed zeros. The binary64 endpoint sampler
+// instead treats negative zero and positive zero as adjacent values.
+fun floatSuccessor(narrow: Bool, x: F64, endpoint: Bool): F64 {
+    if (endpoint && !narrow && x.toBits() == SIGN64) { return 0.0 }
+    if (x == 0.0) { return floatValue(narrow,1) }
+    val b = floatPattern(narrow,x)
+    if (x.toBits() == INF64) { return x }
+    floatValue(narrow,if (x < 0.0) { b-1 } else { b+1 })
+}
+
+fun floats(width: U64, low: F64, high: F64): FloatDomain? {
+    if (width != 32 && width != 64) { return null }
+    if (!(low <= high) || (low.toBits() == 0 && high.toBits() == SIGN64)) { return null }
+    val narrow = width == 32
+    val m = if (narrow) { 23u64 } else { 52u64 }
+    val e = if (narrow) { 127u64 } else { 1023u64 }
+    val tiny = floatValue(narrow,1)
+    val normal = floatValue(narrow,1u64 << m)
+    val largest = floatValue(narrow,((2*e+1) << m)-1)
+    val minimum = if (low < normal && high > -normal) { tiny } else { normal }
+    val lower = low.toBits() == (INF64 | SIGN64)
+    val upper = high.toBits() == INF64
+    FloatDomain(narrow,low,high,lower && upper,lower || upper,minimum,largest,normal,tiny,m,e)
+}
+
+fun floatDomain(p: &JsonValue): FloatDomain? {
+    val width = unsigned(token(p,"width") ?: "") ?: return null
+    val inf = F64.fromBits(INF64)
+    var lo = if (p.get("lo") == null) { -inf } else { prob(token(p,"lo") ?: "") ?: return null }
+    var hi = if (p.get("hi") == null) { inf } else { prob(token(p,"hi") ?: "") ?: return null }
+    if (flag(p,"lo_open")) { lo = floatSuccessor(width == 32,lo,false) }
+    if (flag(p,"hi_open")) { hi = -floatSuccessor(width == 32,-hi,false) }
+    val d = floats(width,lo,hi) ?: return null
+    val nanOK = if (p.get("allow_nan") != null) { flag(p,"allow_nan") } else { d.nanOK }
+    val infOK = if (p.get("allow_infinity") != null) { flag(p,"allow_infinity") } else { d.infOK }
+    val minimum = if (p.get("snm") != null) { prob(token(p,"snm") ?: "") ?: return null } else { d.minimum }
+    if (!(minimum > 0.0 && minimum < inf)) { return null }
+    d.copy(minimum = minimum,nanOK = nanOK,infOK = infOK)
+}
+
+fun FloatDomain.valid(&this, x: F64): Bool {
+    val b = floatMagnitude(x)
+    if (b > INF64) { return this.nanOK }
+    if (b == INF64 && !this.infOK) { return false }
+    if (x < this.low || x > this.high) { return false }
+    if (b == 0) {
+        return if (x.toBits() == 0) { this.high.toBits() != SIGN64 } else { this.low.toBits() != 0 }
+    }
+    F64.fromBits(b) >= this.minimum
+}
+
+fun simpleMagnitude(lo: F64, hi: F64): F64 {
+    if (lo.ceil() <= hi) { return lo.ceil() }
+    var b = hi.toBits()
+    while ((b & FRACTION64) != 0 && (b & (b-1)) >= lo.toBits()) decreases (b) { b = b & (b-1) }
+    F64.fromBits(b)
+}
+
+fun FloatDomain.simplest(&this): F64 {
+    if (this.low > 0.0) { return simpleMagnitude(fmax64(this.low,this.minimum),this.high) }
+    if (this.high < 0.0) { return -simpleMagnitude(fmax64(-this.high,this.minimum),-this.low) }
+    if (this.high == 0.0) { this.high } else { 0.0 }
+}
+
+fun Stream.flip(&mut this): Bool = (this.word() >> 63) != 0
+
+// A binary64 exponent or significand uses the full-word inclusive sampler.
+// Pool indices instead consume the high 32 bits through Stream.index.
+fun Stream.between(&mut this, low: U64, high: U64): U64 {
+    val n = high-low+1
+    val p = this.word().toU128()*n.toU128()
+    val l = p.truncU64()
+    val h = (p >> 64).truncU64()
+    if (l > 0u64 -% n) {
+        val extra = ((this.word().toU128()*n.toU128()) >> 64).truncU64()
+        if (l +% extra < l) { return low+h+1 }
+    }
+    low+h
+}
+
+fun Stream.band(&mut this, low: F64, high: F64): F64? {
+    if (low > high) { return null }
+    val a = low.toBits()
+    val b = high.toBits()
+    val base = this.between(a >> 52,b >> 52) << 52
+    F64.fromBits(this.between(higher(a,base),smaller(b,base+FRACTION64)))
+}
+
+fun FloatDomain.magnitude(&this, rng: &mut Stream, i: U64, a: F64, b: F64): F64? {
+    val m = this.mantissa
+    if (i == 1) { return rng.band(fmax64(a,this.normal),fmin64(b,F64.fromBits(0x3fb9999999999999u64))) }
+    if (i == 2) { return rng.band(fmax64(a,this.tiny),fmin64(b,this.normal-this.tiny)) }
+    if (i == 3 || i == 14) {
+        val lo = floatPattern(this.narrow,a)
+        val hi = floatPattern(this.narrow,fmin64(b,this.largest))
+        if (i == 3) {
+            val one = floatPattern(this.narrow,1.0)
+            val span = 1u64 << (m-1-rng.index(m))
+            val first = rng.flip()
+            for (j in 0u64 until 2u64) {
+                val below = first == (j == 0)
+                val x = higher(lo,if (below) { one-2*span+1 } else { one })
+                val y = smaller(hi,if (below) { one-1 } else { one+span-1 })
+                if (x <= y) { return floatValue(this.narrow,rng.between(x,y)) }
+            }
+        } else {
+            val first = higher(1,(lo+(1u64 << m)-1) >> m)
+            val last = hi >> m
+            if (first <= last) {
+                val v = rng.between(first,last) << m
+                return floatValue(this.narrow,if (rng.flip() && v > lo) { v-1 } else { v })
+            }
+        }
+        return null
+    }
+    if (i == 4 || i == 5) {
+        val shift: F64 = if (i == 5) { 0.5 } else { 0.0 }
+        val cap = if (i == 5) { (1u64 << m)-1 } else { 1u64 << (m+1) }
+        val low = fmax64(if (i == 5) { 0.0 } else { 1.0 },(a-shift).ceil())
+        val high = fmin64(cap.toF64(),(b-shift).floor())
+        if (low > high) { return null }
+        val l = low.truncU64()
+        val h = high.truncU64()
+        val first = bitWidth(l.truncI64())
+        val k = first+rng.index(bitWidth(h.truncI64())-first+1)
+        val limit = 1u64 << k
+        return rng.between(higher(l,limit >> 1),smaller(h,limit-1)).toF64()+shift
+    }
+    if (i == 6) { return rng.band(fmax64(a,F64.fromBits((1023+this.exponent) << 52)),fmin64(b,this.largest)) }
+    if (i == 7 || i == 8) {
+        val k = if (i == 7) { 1023+(this.exponent+1)/2 } else { 1023-(this.exponent-1)/2 }
+        val start = k - (if (i == 7) { 1u64 } else { 2u64 })
+        return rng.band(fmax64(a,F64.fromBits(start << 52)),fmin64(b,F64.fromBits(((k+1) << 52)-1)))
+    }
+    rng.band(a,b)
+}
+
+fun FloatDomain.signedSample(&this, rng: &mut Stream, index: U64): F64? {
+    val first = rng.flip()
+    for (j in 0u64 until 2u64) {
+        val neg = first == (j == 0)
+        val a = fmax64(this.minimum,if (neg) { -this.high } else { this.low })
+        val b = fmin64(F64.fromBits(INF64-1),if (neg) { -this.low } else { this.high })
+        if (a <= b) {
+            val x = this.magnitude(rng,index,a,b)
+            if (x != null) { return if (neg) { -x } else { x } }
+        }
+    }
+    null
+}
+
+fun FloatDomain.fraction(&this, rng: &mut Stream): F64? {
+    val decimal = rng.flip()
+    var q = 1u64
+    if (decimal) {
+        val count = 1+rng.index(8)
+        for (i in 0u64 until count) { q = q*10 }
+    } else { q = 2*rng.between(1,500)+1 }
+    var n = rng.between(1,if (decimal) { 100*q } else { 300u64 })
+    if (n%(if (decimal) { 5u64 } else { q }) == 0) { n = n+1 }
+    val x = (if (rng.flip()) { -n.toF64() } else { n.toF64() })/q.toF64()
+    if (this.valid(x)) { return x }
+    if (this.valid(-x)) { return -x }
+    val span = this.high-this.low
+    if (span < F64.fromBits(INF64)) {
+        val denominator = 2*rng.between(1,500)+1
+        return this.low+span*(rng.between(1,denominator-1).toF64()/denominator.toF64())
+    }
+    null
+}
+
+fun FloatDomain.candidate(&this, pool: &mut Buf<U64>, x: F64) {
+    if (!this.valid(x)) { return }
+    for (i in 0u64 until pool.len) { if (pool[i] == x.toBits()) { return } }
+    pool.push(x.toBits())
+}
+
+fun FloatDomain.category(&this, rng: &mut Stream, index: U64): F64? {
+    if (index == 15) { return this.fraction(rng) }
+    var pool = Buf<U64>()
+    if (index == 0) {
+        this.candidate(pool,this.low)
+        this.candidate(pool,this.high)
+        this.candidate(pool,floatSuccessor(this.narrow,this.low,true))
+        this.candidate(pool,this.low+1.0)
+        this.candidate(pool,this.high-1.0)
+        this.candidate(pool,-floatSuccessor(this.narrow,-this.high,true))
+    } else if (index >= 10 && index <= 13) {
+        val x: F64 = if (index == 10) { F64.fromBits(INF64) }
+                     else if (index == 11) { this.largest }
+                     else if (index == 12) { (1u64 << (this.mantissa+1)).toF64() }
+                     else { 0.0 }
+        this.candidate(pool,x)
+        this.candidate(pool,-x)
+    } else { return this.signedSample(rng,index) }
+    if (pool.len == 0) { return null }
+    F64.fromBits(pool[rng.index(pool.len)])
+}
+
+fun FloatDomain.sample(&this, rng: &mut Stream, weights: &Buf<F64>): U64 {
+    var total = 0.0f64
+    for (j in 0u64 until weights.len) { total = total+weights[j] }
+    val u = rng.unit()
+    var acc = 0.0f64
+    for (j in 0u64 until 16u64) {
+        acc = acc+weights[j]/total
+        if (u < acc) {
+            // The Clever F64 conversion canonicalizes NaNs. Preserve the
+            // sign and payload in a word all the way to the tape.
+            if (j == 9) {
+                if (!this.nanOK) { break }
+                val sign = rng.word() & SIGN64
+                val payload = if (rng.flip()) { 1u64 << 51 } else { rng.between(1,FRACTION64) }
+                return sign | INF64 | payload
+            }
+            val x = this.category(rng,j)
+            if (x != null && this.valid(x)) { return x.toBits() }
+            break
+        }
+    }
+    if (rng.flip()) {
+        val x = this.signedSample(rng,16)
+        if (x != null) { return x.toBits() }
+    }
+    val t = rng.unit()
+    val cap = F64.fromBits(INF64-1)
+    val x = fmax64(this.low,-cap)*(1.0-t)+fmin64(this.high,cap)*t
+    if (this.valid(x)) { x.toBits() } else { this.simplest().toBits() }
+}
+
+// Finite binary32 overflow is remapped from the original fraction bits.
+// Preserve infinities and NaN payloads without a narrowing conversion.
+fun FloatDomain.project(&this, bits: U64): FloatTrial {
+    if (!this.narrow || (bits & (SIGN64-1)) >= INF64) { return FloatTrial(bits,bits) }
+    var x = F64.fromBits(bits).toF32().toF64()
+    if (floatMagnitude(x) == INF64) {
+        val a = fmax64(this.low,-this.largest)
+        val b = fmin64(this.high,this.largest)
+        val t = (bits & FRACTION64).toF64()/FRACTION64.toF64()
+        x = (a+(b-a)*t).toF32().toF64()
+    }
+    FloatTrial(bits,x.toBits())
+}
+
+fun FloatDomain.drawFloat(&this, root: &mut Stream, minimal: Bool): FloatTrial {
+    if (minimal) { return this.project(this.simplest().toBits()) }
+    var weights = Buf<F64>()
+    var child = root.floatChild(false,weights)
+    this.project(this.sample(child.rng,weights))
+}
+
+fun floatWire(bits: U64): String {
+    if (bits == SIGN64 || (bits & (SIGN64-1)) >= INF64) {
+        val token = unsignedToken(ordinal(bits))
+        return "[\"float\",$token]"
+    }
+    val text = F64.fromBits(bits).toStr()
+    if (decimalFloat(text)) { return text }
+    "$text.0"
+}
+
+fun FloatDomain.constraints(&this): String {
+    val low = floatWire(this.low.toBits())
+    val high = floatWire(this.high.toBits())
+    val minimum = floatWire(this.minimum.toBits())
+    "{\"min_value\":$low,\"max_value\":$high,\"allow_nan\":${this.nanOK},\"allow_infinity\":${this.infOK},\"smallest_nonzero_magnitude\":$minimum}"
+}
+
+fun FloatTrial.event(&this, constraints: &String, phase: &String, verdict: &String): String {
+    val raw = floatWire(this.raw)
+    val hex = fixedHex(this.value.toU128(),16)
+    val node = "{\"type\":\"float\",\"value\":$raw,\"constraints\":$constraints,\"was_forced\":false}"
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[[\"f64\",\"$hex\"]],\"choice_nodes\":[$node]}"
+}
+
+fun FloatDomain.generate(&this, seed: U64, budget: U64): Bytes {
+    var root = stream(seed)
+    val constraints = this.constraints()
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until budget) {
+        if (i > 0) { out.push(44u8) }
+        val t = this.drawFloat(root,i == 0 && budget > 1)
+        out.append(t.event(constraints,"generate","pass").utf8)
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+fun FloatTrial.blob(&this): String {
+    var envelope = Bytes()
+    envelope.append(b"\x00\x01\x00\x00\x00\x02")
+    for (i in 0u64 until 8u64) { envelope.push((this.raw >> (8*i)).truncU8()) }
+    tinyEnvelope(envelope,envelope.sub(1,13))
+}
+
+fun FloatDomain.inspectFloat(&this, blob: &String): FloatTrial? {
+    val bytes = decodeTape(blob) ?: return null
+    if (bytes.len != 13 || bytes[0] != 1u8 || bytes[1] != 0u8 || bytes[2] != 0u8 || bytes[3] != 0u8 || bytes[4] != 2u8) { return null }
+    var bits = 0u64
+    for (i in 0u64 until 8u64) { bits = bits | (bytes[5+i].toU64() << (8*i)) }
+    if (!this.valid(F64.fromBits(bits))) { return null }
+    this.project(bits)
+}
+
+fun FloatDomain.floatReplay(&this, blob: &String): Bytes? {
+    val t = this.inspectFloat(blob) ?: return null
+    val event = t.event(this.constraints(),"final","fail")
+    val response = "{\"event\":$event,\"blob\":\"${t.blob()}\"}"
+    response.utf8
+}
+
+fun floatRoundTrip(seed: U64): Bool {
+    var root = stream(seed)
+    val inf = F64.fromBits(INF64)
+    for (i in 1u64 until 3u64) {
+        val domain = floats(32*i,-inf,inf) ?: return false
+        val t = domain.drawFloat(root,false)
+        val replay = domain.inspectFloat(t.blob()) ?: return false
+        if (replay.raw != t.raw || replay.value != t.value) { return false }
+    }
+    true
+}
+law floatTape(seed: U64): floatRoundTrip(seed)
+
+fun floatControls(): Bool {
+    val inf = F64.fromBits(INF64)
+    val d = floats(32,-inf,inf) ?: return false
+    val z = floats(64,0.0,inf) ?: return false
+    val midpoint = d.project(0x3ff0000010000000u64)
+    val above = d.project(midpoint.raw+1)
+    val nan = d.project(0xfff0000000000123u64)
+    val zero = d.project(SIGN64)
+    val restored = d.inspectFloat(nan.blob()) ?: return false
+    var root = stream(2)
+    for (i in 0u64 until 13u64) {
+        val t = d.drawFloat(root,false)
+        if (i == 12 && t.raw != 0x7fff257d70174927u64) { return false }
+    }
+    midpoint.value == 0x3ff0000000000000u64 && above.value == 0x3ff0000020000000u64 &&
+        nan.raw == restored.value && z.inspectFloat(zero.blob()) == null &&
+        floatSuccessor(false,F64.fromBits(SIGN64),true).toBits() == 0 &&
+        floatSuccessor(false,F64.fromBits(SIGN64),false).toBits() == 1
+}
+law floatBoundaries(): floatControls()

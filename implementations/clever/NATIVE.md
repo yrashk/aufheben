@@ -238,3 +238,30 @@ address generators draw a fresh case each time. Structured integer
 children reuse the unsigned ordinal representation. Copy validation
 and duplicate detection compare the actual numeric values, preserving
 the difference between −1 and 18,446,744,073,709,551,615.
+
+## Floating-point generation and replay
+
+The [sampler](worker.clvr) follows the [V implementation](../v/hegel/floats.v)
+and the category order in the Rust oracle. Each case keeps the 17 gamma
+weights already consumed by the stream. An unavailable category falls
+back to exponent sampling or linear interpolation. Discrete pools
+deduplicate by bits, so both signs of zero can appear.
+
+Binary32 affects the endpoint neighbors, special constants and public
+projection. The choice node and the tag 2 tape retain all 64 original
+bits. A finite binary64 choice that overflows binary32 uses its fraction
+bits to pick a position between the clipped bounds. Nonfinite choices
+keep their original payloads. Replay checks the original choice against
+the current interval before applying the projection.
+
+The worker turns an open bound into the adjacent included number at the
+requested width. It derives the subnormal policy after that adjustment.
+The binary64 endpoint sampler can step from negative to positive zero,
+whereas an open lower bound of either sign of zero starts at the
+smallest positive subnormal.
+
+**NaN payload regression.** At seed 2 and budget 32, callback 14 draws
+the word `7fff257d70174927`. Passing it through a Clever floating-point
+value produced the canonical NaN `7ff8000000000000`. The sampler now
+assembles the sign, exponent and payload in a `U64` and writes that
+word directly. The `floatBoundaries` law checks this case.
