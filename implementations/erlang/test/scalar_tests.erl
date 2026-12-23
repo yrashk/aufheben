@@ -570,3 +570,58 @@ clone_offset_test() ->
     #{failures := [#{blob := Blob,reason := {found,Minimum}}]} = hegel:run(Body,opts()),
     ?assertEqual([{clone,[{clone,[Minimum]}]}],hegel_tape:decode(Blob)),
     ?assertError({found,Minimum},hegel:reproduce(Body,Blob)).
+
+%% Check the public callback, including interruptions, separately from the
+%% portable adapter. Counts are from the pinned oracle at seed 7, budget 32.
+clone_window(Draw,Low,High,Want,Expected) ->
+    Ref = make_ref(),
+    Observe = fun(E) -> self() ! {Ref,E} end,
+    Body = fun(TC) ->
+        {A,B} = Draw(TC),
+        Low =< A+B andalso A+B =< High andalso error({found,A,B})
+    end,
+    #{failures := [#{blob := Blob}]} = hegel:run(Body,(opts())#{observe => Observe}),
+    Gather = fun Collect(Acc) ->
+        receive {Ref,E} -> Collect([E|Acc]) after 0 -> lists:reverse(Acc) end
+    end,
+    Trace = Gather([]),
+    Interrupted = [Xs || #{verdict := interrupted,draws := Xs} <- Trace],
+    Wins = [Xs || #{accepted := true,draws := Xs} <- Trace],
+    ?assertEqual(Expected,{length(Trace),length(Interrupted),length(Wins)}),
+    ?assertEqual(Want,maps:get(draws,lists:last(Trace))),
+    [X,Y] = Want,
+    ?assertError({found,X,Y},hegel:reproduce(Body,Blob)),
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Draw,Blob)),
+    {hegel_tape:decode(Blob),Interrupted,Wins}.
+
+clone_pair_transfer_test() ->
+    Draw = fun(TC) ->
+        Leaf = hegel:clone(hegel:clone(TC)),
+        A = hegel:draw(Leaf,hegel_gen:integer(0,300)),
+        {A,hegel:draw(Leaf,hegel_gen:integer(0,9))}
+    end,
+    {Tape,Cuts,_} = clone_window(Draw,25,9999,[16,9],{188,108,8}),
+    ?assertEqual([{clone,[{clone,[16,9]}]}],Tape),
+    ?assertEqual([[0],[289],[0],[9]],lists:sublist([Xs || Xs <- Cuts,Xs /= []],4)).
+
+clone_pair_negative_test() ->
+    Draw = fun(TC) ->
+        Leaf = hegel:clone(TC),
+        G = hegel_gen:integer(-40,13),
+        A = hegel:draw(Leaf,G),
+        {A,hegel:draw(Leaf,G)}
+    end,
+    {_,_,Wins} = clone_window(Draw,-39,-11,[0,-11],{87,46,3}),
+    ?assertEqual([[0,-26],[0,-13],[0,-11]],Wins).
+
+clone_sibling_cancellation_test() ->
+    Base = 1 bsl 255,
+    Draw = fun(TC) ->
+        Left = hegel:clone(TC),
+        Right = hegel:clone(TC),
+        Y = hegel:draw(Right,hegel_gen:integer(-Base-20,-Base)),
+        {Y,hegel:draw(Left,hegel_gen:integer(Base,Base+20))}
+    end,
+    {Tape,Cuts,_} = clone_window(Draw,7,16,[-Base,Base+7],{162,109,8}),
+    ?assertEqual([{clone,[Base+7]},{clone,[-Base]}],Tape),
+    ?assert(lists:member([-Base-3],Cuts)).

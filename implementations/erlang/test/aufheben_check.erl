@@ -100,9 +100,20 @@ streams(TC,#{<<"steps">> := Steps,<<"lo">> := Low,<<"hi">> := High}) ->
     end,{#{0 => TC},0},Steps),
     Total.
 
-scalar_chain([[<<"clone">>,I]|Tail],I) -> scalar_chain(Tail,I+1);
-scalar_chain([[<<"int">>,I|_]],I) when I > 0 -> true;
-scalar_chain(_,_) -> false.
+bounds([],Default) -> Default;
+bounds([L,H],_) -> {L,H}.
+
+stream_shape([[<<"clone">>,0],[<<"clone">>,0],[<<"int">>,A|_],[<<"int">>,B|_]],0,_) ->
+    lists:sort([A,B]) == [1,2];
+stream_shape([[<<"clone">>,I]|Tail],I,Default) -> stream_shape(Tail,I+1,Default);
+stream_shape([[<<"int">>,I|_]],I,_) when I > 0 -> true;
+stream_shape([[<<"int">>,I|A],[<<"int">>,I|B]],I,Default) when I > 0 ->
+    case {bounds(A,Default),bounds(B,Default)} of
+        {Same,Same} -> true;
+        {{0,_},{0,_}} -> true;
+        _ -> false
+    end;
+stream_shape(_,_,_) -> false.
 
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
@@ -198,8 +209,8 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
-supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}) ->
-    scalar_chain(Steps,0);
+supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}=P) ->
+    stream_shape(Steps,0,{maps:get(<<"lo">>,P),maps:get(<<"hi">>,P)});
 supported(#{<<"kind">> := <<"streams">>}) -> true;
 supported(#{<<"kind">> := <<"counted">>,<<"lo">> := 0,<<"hi">> := H}) -> is_integer(H) andalso H >= 0;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;

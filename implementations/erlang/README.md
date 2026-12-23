@@ -36,7 +36,7 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and forty-one local tests passed. The local suite
+All six upstream hegel_tests and forty-four local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 739 runs with 25,261 callbacks and 198 independent
@@ -404,8 +404,11 @@ to the predicate raises a stale reproduction error. The worker records
 the completed passing callback for comparison. Set `shrink => false` to
 retain the initial failure. The portable checks exercise nested integer
 and Boolean draws, empty children, siblings and interleaving. Shrinking
-covers one integer at the end of a chain. Pair and sibling shrink
-schedules remain open.
+covers one or two integers at the end of a chain, or two root children
+created before drawing one integer from each. A pair in one child
+requires identical bounds or two zero-based intervals. Siblings can
+use separate signed bounds. Other multi-child shrink schedules remain
+open.
 
 From `properties/` after building the worker, run
 
@@ -428,3 +431,33 @@ replays and 383 changed predicates. The Swift report supplied 1,569
 replay edits, including 76 reordered schedules.
 A second generation campaign using `--seed 1452147 --cases 64`
 matched all 576 varied-budget programs.
+
+#### Pairs and siblings
+
+The [native tests](test/scalar_tests.erl) exercise a two-level chain
+whose second integer cannot exceed nine. When the sum must reach 25,
+the reduced pair is 16 and 9. Another case creates two children and
+draws from the second one first. Their ranges are near opposite sides
+of zero at magnitude 2²⁵⁵. The final callback sees −2²⁵⁵ then 2²⁵⁵ + 7.
+The tape stores these values in child creation order.
+
+From `properties/` with the pinned oracle, run
+
+```bash
+w=../implementations/erlang/worker.sh
+families=()
+for f in $(python -c 'from differential import FAMILIES; print(*[f for f in FAMILIES if f.startswith(("clone-pair","clone-sibling"))])'); do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452571 --cases 12 --vary-budget \
+  --out /tmp/erl257.json --worker "$w"
+python recheck.py /tmp/erl257.json --replay --check-fixed --exact-blob --worker "$w"
+python recheck.py reports/java-clones.json reports/clojure-clones-before.json \
+  --replay --check-fixed --worker "$w"
+```
+
+The 17 families matched 204 histories, 147 exact failure replays and
+147 changed predicates. The two saved reports matched 936 generated
+programs, one reduction, 657 replays and 657 changed predicates.
+Another generation run with `--seed 1452579 --cases 32` matched all
+544 varied-budget histories.

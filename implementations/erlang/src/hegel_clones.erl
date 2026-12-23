@@ -1,5 +1,5 @@
 -module(hegel_clones).
--export([new/1,collect/1,close/1,reduce/2]).
+-export([new/1,collect/1,close/1,reduce/2,siblings/3]).
 
 %% Keep children live until the outer callback returns. A parent may be
 %% revisited while one or more descendants are still consuming choices.
@@ -63,6 +63,12 @@ leaf([#{type := integer,value := X,constraints := #{min_value := L,max_value := 
     Delete = fun() -> remove(D,Test) end,
     Leaf = fun(N) -> hegel_shrink:integer(L,H,N,Trial,Delete) end,
     try wrap(D,[visit(0,D,X,Leaf,Test)]) after erase(R) end;
+leaf([#{type := integer,constraints := #{min_value := L,max_value := H}}=A,
+      #{type := integer,constraints := #{min_value := L,max_value := K}}=B],D,Test)
+  when L == 0; H == K ->
+    Probe = fun(Items,Eligible) -> Test(wrap(D,Items),Eligible) end,
+    Visit = fun(Start,Pass) -> visit(0,D,Start,Pass,Test) end,
+    wrap(D,hegel_clone_pair:reduce(A,B,Probe,Visit));
 leaf(Nodes,D,_) -> wrap(D,lists:map(fun hegel_tape:value/1,Nodes)).
 
 wrap(0,Xs) -> Xs;
@@ -92,3 +98,67 @@ visit(Level,D,X,Leaf,Test) ->
 
 stable(X,F) ->
     case F(X) of X -> X; Y -> stable(Y,F) end.
+
+%% The tape always lists siblings in creation order. Replay the actual
+%% callback so interruptions can expose either sibling's first draw.
+siblings(#{value := A,constraints := Left},#{value := B,constraints := Right},Test) ->
+    R = make_ref(),
+    Initial = {A,B},
+    put(R,#{Initial => true}),
+    Descend = fun(Pair) ->
+        Next = sibling(R,1,Left,Pair,Test),
+        sibling(R,2,Right,Next,Test)
+    end,
+    try
+        structural(R,Initial,Left,Right,true,Test),
+        Best = stable(Initial,Descend),
+        case Best /= Initial of
+            true -> Best = Descend(Best), structural(R,Best,Left,Right,false,Test);
+            false -> ok
+        end,
+        records(Best)
+    after erase(R) end.
+
+records({A,B}) -> [record(A),record(B)].
+record(empty) -> {clone,[]};
+record(X) -> {clone,[X]}.
+
+sibling(R,I,#{min_value := L,max_value := H},Pair,Test) ->
+    Probe = fun(Y,Eligible) ->
+        Key = setelement(I,Pair,Y),
+        case get(R) of
+            #{Key := Failed} -> Failed;
+            Cache ->
+                Failed = Test(records(Key),Eligible),
+                put(R,Cache#{Key => Failed}),
+                Failed
+        end
+    end,
+    Delete = fun() ->
+        Tape = records(setelement(I,Pair,empty)),
+        [Test(Tape,false) || _ <- lists:seq(1,9)]
+    end,
+    X = hegel_shrink:integer(L,H,element(I,Pair),Probe,Delete),
+    setelement(I,Pair,X).
+
+center(#{min_value := L,max_value := H}) -> max(L,min(H,0)).
+
+structural(R,{A,B},#{min_value := L,max_value := H}=Left,Right,First,Test) ->
+    %% An invalid donor is indexed relative to the receiving bounds on
+    %% the first deletion pass. Cached prefixes suppress both attempts.
+    Donor = case First andalso (B < L orelse B > H) of
+        true ->
+            Origin = center(Left),
+            case B /= center(Right) andalso L /= H of
+                true when Origin == H -> Origin-1;
+                true -> Origin+1;
+                false -> Origin
+            end;
+        false -> B
+    end,
+    case lists:keymember(Donor,1,maps:keys(get(R))) of
+        false -> Test([record(B)],false), Test([record(B)],false);
+        true -> ok
+    end,
+    A == B andalso Test(records({empty,empty}),false),
+    [Test(records(Pair),false) || Pair <- [{empty,empty},{empty,B},{A,empty}]].

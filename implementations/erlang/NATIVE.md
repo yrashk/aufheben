@@ -132,3 +132,13 @@ The [codec](src/hegel_tape.erl) now writes nested tag 5 records and
 retains empty child tapes. The limited scalar shrinker caches completed
 probes and executes interrupted deletions on every pass. Labels in the
 worker match the pinned Python integer and Boolean generators.
+
+[Pair reduction](src/hegel_clone_pair.erl) follows the local
+[Java passes](../java/src/main/java/dev/hegel/BranchPairShrink.java)
+and [Go ordering](../go/clone_pair.go). Distances are Erlang integers,
+including for negative or displaced bounds. A child with two draws
+can exchange values and transfer part of the sum between positions.
+The [sibling reducer](src/hegel_clones.erl) follows the
+[Java sibling schedule](../java/src/main/java/dev/hegel/SiblingShrink.java).
+It shrinks one child at a time, reuses results keyed by both children,
+and preserves the property's draw order on interrupted tapes.

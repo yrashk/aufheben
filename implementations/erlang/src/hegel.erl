@@ -317,6 +317,9 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans,counted := C
         Best = case Nodes of
             _ when not Shrink -> Xs;
             [#{type := clone}] -> hegel_clones:reduce(Nodes,Evaluate);
+            [#{type := clone,value := [#{type := integer}=Left]},
+             #{type := clone,value := [#{type := integer}=Right]}] ->
+                hegel_clones:siblings(Left,Right,Evaluate);
             _ when Counted /= none, length(Xs) == hd(Xs)+1 ->
                 hegel_counted:reduce(Root,Counted,Xs,Evaluate);
             [#{type := integer,value := X,constraints := #{min_value := L,max_value := H}}] ->
