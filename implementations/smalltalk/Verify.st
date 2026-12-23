@@ -6,7 +6,7 @@ root := '../../fixtures' asFileReference.
         data := STONJSON fromString: file contents.
         (data at: 'runs') do: [:run | | program req result |
             program := run at: 'program'.
-            ((#('boolean' 'weighted' 'integer' 'affine' 'sample') includes: (program at: 'kind'))
+            ((#('boolean' 'weighted' 'integer' 'dependent' 'affine' 'sample') includes: (program at: 'kind'))
                 and: [(program includesKey: 'fail_at') not]) ifTrue: [
                 req := Dictionary newFrom: {
                     'program' -> program. 'seed' -> (run at: 'seed').

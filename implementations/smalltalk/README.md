@@ -60,6 +60,26 @@ Aufheben seed: 1 cases: 32
     check: [:pairs | pairs second second between: 8 and: 10]
 ```
 
+## Draw a third integer between the first two
+
+`AufhebenDependent` draws two endpoints from the same interval. Their
+order can vary. This property checks that the third value lies between
+them, including both endpoints.
+
+```smalltalk
+Aufheben seed: 0 cases: 12
+    draw: (AufhebenDependent from: -100 to: 94)
+    check: [:triple |
+        triple third
+            between: (triple first min: triple second)
+            and: (triple first max: triple second)]
+```
+
+The tenth triple is `#(7 -27 3)`. The next case copies −27 onto the
+first endpoint, so only −27 is possible for the third draw. The result
+is `#(-27 -27 -27)`. The next copy uses the original 7 for both
+endpoints and produces `#(7 7 7)`.
+
 ## Running the port
 
 Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM
@@ -71,9 +91,8 @@ and `PHARO_IMAGE` to the image. In this directory run
 ./worker.sh
 ```
 
-The [verifier](Verify.st) matched 264 frozen histories and 8,679 callbacks
-with 475 histories skipped. The [worker](Protocol.st) matched 126
-sampled programs across 21 scalar generation families. These cover
+The [verifier](Verify.st) matched 327 frozen histories and 10,575 callbacks
+with 412 histories skipped. The [worker](Protocol.st) covers dependent triples,
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
 examples. General shrinking, failure tapes, replay, arbitrary block mutation and

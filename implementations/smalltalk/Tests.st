@@ -1,4 +1,4 @@
-| square fail sample forced repeated values |
+| square fail sample forced repeated values dependent base |
 square := Aufheben
     seed: 42 cases: 100
     draw: [:case | case integerFrom: -100 to: 100]
@@ -48,4 +48,27 @@ Aufheben seed: 1 cases: 12 draw: repeated check: [:fields | values add: fields. 
 (values at: 10) = #((false -4) (true 10)) ifFalse: [self error: 'Mixed source'].
 (values at: 11) = #((false -4) (false 9)) ifFalse: [self error: 'Unrepaired integer'].
 (values at: 12) = #((true -4) (true 10)) ifFalse: [self error: 'Mixed copy cursor'].
+dependent := AufhebenDependent from: -100 to: 94.
+2 timesRepeat: [
+    values := OrderedCollection new.
+    Aufheben seed: 0 cases: 12 draw: dependent
+        judge: [:triple | #pass] suppressFilter: false
+        observe: [:triple :verdict :nodes | | bounds |
+            bounds := nodes third at: 'constraints'.
+            (bounds at: 'min_value') = (triple first min: triple second)
+                ifFalse: [self error: 'Stale lower bound'].
+            (bounds at: 'max_value') = (triple first max: triple second)
+                ifFalse: [self error: 'Stale upper bound'].
+            values add: triple].
+    (values at: 10) = #(7 -27 3) ifFalse: [self error: 'Wrong source triple'].
+    (values at: 11) = #(-27 -27 -27) ifFalse: [self error: 'Stale third choice'].
+    (values at: 12) = #(7 7 7) ifFalse: [self error: 'Lost original source']].
+
+base := 1 << 130.
+values := OrderedCollection new.
+Aufheben seed: 0 cases: 12 draw: (AufhebenDependent from: base to: base + 127)
+    check: [:triple | values add: (triple collect: [:v | v - base]). true].
+(values at: 10) = #(66 14 52) ifFalse: [self error: 'Wide dependent draw'].
+(values at: 11) = #(14 14 14) ifFalse: [self error: 'Wide dependent copy'].
+(values at: 12) = #(66 66 66) ifFalse: [self error: 'Wide dependent source'].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

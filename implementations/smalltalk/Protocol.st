@@ -32,6 +32,8 @@ productShape: p
 generator: p
     | kind |
     kind := p at: 'kind'.
+    kind = 'dependent' ifTrue: [
+        ^ AufhebenDependent from: (p at: 'lo') to: (p at: 'hi')].
     kind = 'tuple' ifTrue: [^ AufhebenProduct fields: (self productShape: p)].
     kind = 'integer' ifTrue: [
         ^ [:case | case integerFrom: (p at: 'lo') to: (p at: 'hi')]].
@@ -46,12 +48,13 @@ generator: p
     self error: 'Unsupported generator'
 !
 answer: request
-    | p trace result budget |
+    | p trace result budget dependent |
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.
     (p includesKey: 'fail_at') ifTrue: [self error: 'Shrinking unsupported'].
     budget := request at: 'budget' ifAbsent: [32].
+    dependent := (p at: 'kind') = 'dependent'.
     trace := OrderedCollection new.
     result := Aufheben
         seed: (request at: 'seed')
@@ -63,7 +66,7 @@ answer: request
                 ifTrue: [#reject] ifFalse: [#pass]]
         suppressFilter: (p at: 'suppress_filter' ifAbsent: [false])
         observe: [:x :verdict :nodes |
-            trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> {x}.
+            trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> (dependent ifTrue: [x] ifFalse: [{x}]).
                 'choice_nodes' -> nodes. 'verdict' -> verdict asString})].
     ^ Dictionary newFrom: {'trace' -> trace asArray. 'result' -> result}
 !

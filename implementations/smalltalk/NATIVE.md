@@ -51,3 +51,16 @@ Case ten gives `[[false,-4],[true,10]]`. Copying the first pair onto the
 second gives `[[false,-4],[false,9]]` at case eleven. The final draw is
 `[[true,-4],[true,10]]`. The worker matched all 128 mixed histories
 alongside the 480 Boolean histories.
+
+## Dependent triples
+
+`AufhebenDependent` reuses the product scheduler. The source case records
+the three integer constraints when copy attempts begin. A copy involving
+the third draw requires the original endpoints to span the full interval.
+After a copy, the third draw and its choice node use the new endpoints.
+Subsequent attempts still refer to the original case.
+
+The [native tests](Tests.st) repeat a schedule to check isolation and
+exercise a 128-value interval starting at 2¹³⁰. Pharo integers preserve
+the bounds without enumerating the interval. The worker matched 192
+dependent histories and 42 histories varying the callback budget.

@@ -265,7 +265,7 @@ nodes
 ! !
 
 (Object << #AufhebenProduct
-    slots: { #shape. #groups. #constraints. #seen. #remaining. #source };
+    slots: { #shape. #groups. #leafCount. #constraints. #seen. #remaining. #source };
     package: 'Aufheben') install!
 
 !AufhebenProduct class methodsFor: 'instance creation'!
@@ -281,7 +281,7 @@ probabilities: aShape
 initializeShape: aShape
     | spans |
     shape := aShape.
-    constraints := OrderedCollection new.
+    leafCount := 0.
     spans := OrderedDictionary new.
     self register: shape spans: spans.
     groups := spans values select: [:group | group size > 1]
@@ -294,7 +294,7 @@ label: part
 !
 register: part spans: spans
     | starts first |
-    first := constraints size + 1.
+    first := leafCount + 1.
     starts := spans at: (self label: part) ifAbsentPut: [OrderedCollection new].
     part isArray
         ifTrue: [
@@ -313,10 +313,10 @@ register: part spans: spans
                         part first >= -32768 and: [part last <= 32767 and: [part size <= 256]]]]]]])
                         ifFalse: [self error: 'Unsupported integer interval'].
                     rawLabel := #rawInteger].
-            constraints add: part.
+            leafCount := leafCount + 1.
             (spans at: rawLabel ifAbsentPut: [OrderedCollection new])
                 add: (first to: first)].
-    starts add: (first to: constraints size)
+    starts add: (first to: leafCount)
 !
 newSchedule
     ^ self shallowCopy resetSchedule
@@ -332,6 +332,9 @@ observe: nodes after: count copied: copied
     values := nodes collect: [:node | node at: 'value'].
     seen add: values.
     (count >= 10 and: [copied not and: [groups notEmpty]]) ifTrue: [
+        "Capture the donor's bounds once. A copied callback may have
+         different bounds and must not change subsequent proposals."
+        constraints := nodes collect: [:node | node at: 'constraints'].
         source := values.
         remaining := 5]
 !
@@ -366,6 +369,33 @@ draw: part on: stream
 ! !
 
 (AufhebenProduct << #AufhebenBooleanProduct package: 'Aufheben') install!
+
+(AufhebenProduct << #AufhebenDependent
+    slots: { #low. #high };
+    package: 'Aufheben') install!
+
+!AufhebenDependent class methodsFor: 'instance creation'!
+from: lower to: upper
+    ^ self new initializeFrom: lower to: upper
+! !
+
+!AufhebenDependent methodsFor: 'drawing'!
+initializeFrom: lower to: upper
+    | spans |
+    (lower isInteger and: [upper isInteger and: [lower <= upper]])
+        ifFalse: [self error: 'Expected ordered integer bounds'].
+    low := lower. high := upper.
+    "Each draw opens a generator span and a raw integer span."
+    spans := (1 to: 3) collect: [:i | i to: i].
+    groups := {spans. spans}
+!
+value: stream
+    | x y z |
+    x := stream integerFrom: low to: high.
+    y := stream integerFrom: low to: high.
+    z := stream integerFrom: (x min: y) to: (x max: y).
+    ^ {x. y. z}
+! !
 
 (Object << #Aufheben package: 'Aufheben') install!
 
