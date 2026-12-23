@@ -364,3 +364,11 @@ reduced examples. Repeat with the same environment and worker.
 python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before,clojure-floats,ocaml-floats,swift-floats,zig-floats}.json \
   --out /tmp/oding209.json --worker odin "$w"
 ```
+
+### Unused sized records
+
+Scalar replay checks the full declared length of byte and text records.
+It preserves unused words without converting them to characters. A sized
+record cannot satisfy a numeric draw. The [scalar tape comparison](../../properties/README.md#scalar-tape-compatibility)
+matched 1,296 probes after this change, including the unused byte and text
+suffixes that previously caused 64 differences.

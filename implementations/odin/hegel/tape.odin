@@ -17,6 +17,7 @@ Value :: struct {
     // Only true for the positive half of u128 beyond max(i128).
     high: bool,
     wide: string,
+    sized_record: string, // Uninterpreted bytes or u32 text, including tag and length.
     clone_record: string, // Validated child tape, including its count.
 }
 
@@ -35,7 +36,9 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     append(&raw,0)
     put32(&raw,len(xs))
     for v in xs {
-        if len(v.clone_record)>0 {
+        if len(v.sized_record)>0 {
+            append(&raw,..transmute([]byte)v.sized_record)
+        } else if len(v.clone_record)>0 {
             append(&raw,5)
             append(&raw,..transmute([]byte)v.clone_record)
         } else if v.wide!="" {
@@ -115,6 +118,15 @@ records :: proc(input: []byte,depth: int) -> ([]Value,[]byte,bool) {
             if !ok {return nil,nil,false}
             v.clone_record = string(raw[1:len(raw)-len(rest)])
             raw = rest
+            continue
+        }
+        if len(raw)>=5 && (raw[0]==3 || raw[0]==4) {
+            width := raw[0]==3 ? 1 : 4
+            n := get32(raw[1:])
+            if n>(len(raw)-5)/width {return nil,nil,false}
+            end := 5+n*width
+            v.sized_record = string(raw[:end])
+            raw = raw[end:]
             continue
         }
         if len(raw)>=9 && raw[0]==2 {

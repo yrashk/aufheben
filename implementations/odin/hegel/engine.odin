@@ -21,7 +21,7 @@ next_value :: proc(tc: ^Test_Case) -> Value {
     s := tc._case
     if len(s.nodes)>=len(s.tape) {abort(tc,.Overrun)}
     v := s.tape[len(s.nodes)]
-    if len(v.clone_record)>0 {abort(tc,.Overrun)}
+    if len(v.clone_record)>0 || len(v.sized_record)>0 {abort(tc,.Overrun)}
     return v
 }
 

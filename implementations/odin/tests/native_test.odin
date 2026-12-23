@@ -548,3 +548,16 @@ ip_uuid_failure_tape :: proc(t: ^testing.T) {
     defer h.destroy_run_result(&fixed)
     testing.expect_value(t,fixed.status,h.Run_Status.Passed)
 }
+
+@(test)
+unused_text_after_integer :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    blob :: "AAIAAAAACgEAAAAABAEAAAAA2AAA"
+    values,ok := h.decode(blob)
+    testing.expect(t,ok)
+    if !ok {return}
+    testing.expect(t,len(values)==2 && len(values[1].sized_record)==9)
+    testing.expect(t,h.encode(values)==blob)
+    _,short := h.decode("AAIAAAAACgEAAAAABAEAAAAA2AA=")
+    testing.expect(t,!short)
+}
