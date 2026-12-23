@@ -208,3 +208,34 @@ python recheck.py "${reports[@]}" --worker "$worker" --replay --check-fixed
 With SDK 9.0.321 all seven focused checks and all 114 histories
 matched, including 55 original failures and 55 passing callbacks
 after the threshold change.
+
+### Counted sequences
+
+The local generator `Gen.counted maximum sized` returns an integer array.
+The first integer choice determines its length. With sizing enabled,
+the upper element bound is the maximum divided by the length, rounded
+down. An empty array consumes just the count.
+
+```fsharp
+open System
+open Hegel.FSharp
+
+let settings = Settings(Seed=Nullable 55UL, TestCases=32L)
+let property (tc:TestCase) =
+    let xs = tc.Draw(Gen.counted 6 true, "values")
+    tc.Assume(xs.Length % 3 = 0)
+    if xs.Length > 0 then failwith "nonempty multiple of three"
+
+let failure = Hegel.run(settings, property).Failures[0]
+let reduced = unbox<int[]> failure.Draws["values"]
+```
+
+The reduced array contains three zeros. Use a single counted draw and
+a length-only predicate. Maxima through 65 are supported for generation
+and failures at zero. Positive failing minima require maxima of ten or less.
+
+With SDK 9.0.321 the [counted checks](../../properties/README.md#counted-draws-and-replay)
+matched all 432 SBCL and Rust cases, 64 complete shrink histories, 975
+shrunk tape checks and 1,799 unshrunk tape checks. The [native tests](Check/Program.fs)
+include direct failure replay, a changed threshold and the repeated-element
+regression at seed 16.

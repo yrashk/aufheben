@@ -182,6 +182,7 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
                             Array.concat [xs[..a-1]; source; xs[b..c-1]; source; xs[d..]]
                     if not (seen.Contains(Blob.encode proposal)) then yield proposal
     }
+    member val internal Counted : (int*bool) option = None with get,set
     member val internal ListMinimum = 0 with get,set
     member val internal ListLimit = 0 with get,set
     member internal _.Nodes = nodes.ToArray()
@@ -375,6 +376,12 @@ module internal Engine =
                     else match node.Constraint with Bounds(lo,_) -> lo=0I | _ -> false))
             let reduced =
                 match nodes with
+                | _ when outcome.Case.Counted.IsSome ->
+                    let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
+                    if xs.Length=tape.Length && xs.Length>0 && xs[0]=bigint (xs.Length-1) then
+                        confirm()
+                        Counted.reduce stream outcome.Case.Counted.Value (Array.map int xs) evaluate
+                    else tape
                 | [|{Value=Number x; Constraint=Bounds(lo,hi)}|] ->
                     confirm()
                     let attempt n eligible =
