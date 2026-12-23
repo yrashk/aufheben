@@ -846,3 +846,103 @@ class ListPrefix(TestCase):
                 self.assertEqual(report['workers'].keys() - exact,
                                  {'ada', 'cobol', 'dart', 'fortran', 'lira', 'logtalk', 'pascal', 'prolog'})
         self.assertEqual(len(distinct), 34)
+
+    def test_edited_count_controls(self):
+        from copy import deepcopy
+        from count_edit import chain
+        from marker_chain import compare
+
+        steps = chain(10, [2, 1, 5, 0])
+        self.assertEqual(payload(steps[0][1]['blob']), body([2, 1, 5, 0]))
+        self.assertEqual(payload(steps[1][1]['blob']), body([2, 1, 5]))
+        self.assertEqual(payload(steps[2][1]['blob']), body([3, 1, 5, 0]))
+        self.assertEqual([target['trace'][0]['verdict'] for _, _, target in steps[:-1]],
+                         ['fail', 'pass', 'pass', 'fail', 'fail'])
+        with self.assertRaises(ValueError):
+            chain(10, [2, 1, 2, 5])
+
+        def trial(change):
+            queue = iter(deepcopy(steps))
+
+            def send(req):
+                name, expected, target = next(queue)
+                self.assertEqual(req, expected)
+                if target is None:
+                    return {} if change == name else {'error': 'outside share'}
+                event = target['trace'][0]
+                if name == change == 'extend':
+                    event['verdict'] = 'pass'
+                if name == change == 'fit':
+                    event['choice_nodes'][1]['constraints']['max_value'] = 10
+                return dict(event=event, blob=target['result']['blob'])
+
+            return compare([(10, steps)], send)['counts']
+
+        self.assertEqual(trial(None), {name: {'exact': 1} for name, _, _ in steps})
+        for step in ('fit', 'extend'):
+            result = trial(step)
+            self.assertNotIn('exact', result[step])
+            self.assertEqual(result['share'], {'untested': 1})
+        self.assertNotIn('exact', trial('share')['share'])
+
+    def test_counted_eight_reports(self):
+        import count_edit
+        from count_capacity import COUNTS, example
+
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        limits = dict(lira=127, cobol=128, ada=254, fortran=254, prolog=254,
+                      logtalk=254, dart=1024, pascal=1024)
+        distinct = set()
+        for suffix, seed in [('', 8423221), ('-fresh', 8423222)]:
+            for stem, old, size in [('count-chain', 'count-chain-wide', 16),
+                                    ('count-limits', 'count-limits', 20)]:
+                previous = read(old + suffix)
+                updated = read(stem + '-eight' + suffix)
+                for field in ('seed', 'hegeltest', 'libhegel', 'sha256'):
+                    self.assertEqual(updated[field], previous[field])
+                self.assertEqual(updated['workers'].keys(), limits.keys())
+                for key, row in updated['workers'].items():
+                    self.assertEqual(row['counts'], {step: {'exact': size}
+                                     for step in previous['workers'][key]['counts']})
+            rows, digest = count_edit.campaign(seed)
+            distinct.update((hi, tuple(xs)) for (hi, xs), _ in rows)
+            report = read('count-edit' + suffix)
+            self.assertEqual((report['seed'], report['sha256']), (seed, digest))
+            self.assertEqual(report['workers'].keys(), read('count-chain')['workers'].keys())
+            for row in report['workers'].values():
+                self.assertEqual(row['counts'], {s: {'exact': 16} for s, _, _ in rows[0][1]})
+        self.assertEqual(len(distinct), 28)
+
+        for suffix in ('', '-shrunk'):
+            checked = read('count-eight' + suffix + '-strict')
+            self.assertEqual(checked['workers'].keys(), limits.keys())
+            for path, digest in checked['sources'].items():
+                self.assertEqual(hashlib.sha256((REPORTS / path).read_bytes()).hexdigest(), digest)
+            expected = read('pharo-counted' + suffix + '-strict')['workers']['smalltalk']
+            expected.pop('history', None)
+            for counts in checked['workers'].values():
+                self.assertEqual(counts, expected)
+        removed = read('count-edit-removed-before')['cases']
+        for original, case in zip(read('removed-predicate-before')['cases'][1:], removed, strict=True):
+            self.assertEqual(original['request'], case['request'])
+            self.assertEqual(case['responses'].keys(), limits.keys() - {'prolog', 'logtalk'})
+            for reply in case['responses'].values():
+                self.assertEqual(reply['event']['verdict'], 'pass')
+
+        requests = [example(n)[0] for n in COUNTS]
+        for suffix in ('', '-current'):
+            report = read('count-capacity' + suffix)
+            self.assertEqual(report['requests'], requests)
+            self.assertEqual(report['workers'].keys(), limits.keys())
+            for key, result in report['workers'].items():
+                expected = {}
+                for n in COUNTS:
+                    if n > limits[key] or (not suffix and key == 'pascal' and n == 1024):
+                        expected[str(n)] = 'replay:error'
+                    elif not suffix and key in ('pascal', 'dart') and n >= 584:
+                        expected[str(n)] = 'replay:envelope'
+                    else:
+                        expected[str(n)] = 'exact'
+                self.assertEqual(result, expected)

@@ -1,0 +1,975 @@
+{
+  "seed": 8423222,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "335c9c00e7ae49bf7668c76b87e453eefa4b2f77",
+  "sha256": "137a4720eb4245b8896d6684a23fd314db3f8fd26ca67622f79783c19d18d7c5",
+  "workers": {
+    "racket": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "python-frontend": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ruby": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ruby-meganemura-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "julia": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "clojure": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "clojure-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "typescript": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "sbcl": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "csharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "fsharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "haskell": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "lean": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "nassersala": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "semantical": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "blood": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "odin": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "go": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "zig": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "nim": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "erlang": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "elixir": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "elixir-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ocaml": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ocaml-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "v": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "cpp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "cpp-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "rust": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "rust-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "java": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "clever": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "dart": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "prolog": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "logtalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "smalltalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "pascal": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ada": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "fortran": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "cobol": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "lira": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "lower": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "extend": {
+          "exact": 16
+        },
+        "fit": {
+          "exact": 16
+        },
+        "share": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    }
+  }
+}

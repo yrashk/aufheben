@@ -1571,6 +1571,16 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
+        for anchor in ('count-chain', 'count-limits', 'count-edit'):
+            section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
+            self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
+        self.assertIn('id="count-capacity"', pages['properties.html'])
+        self.assertIn('id="F270"', pages['findings.html'])
+        for lang, title in [('dart', 'can-one-extra-reading-change-the-first-two'),
+                            ('lira', 'why-does-a-third-reading-invalidate-the-second')]:
+            path = f'implementation-{lang}.html'
+            self.assertIn(f'{path}#guide-{title}', pages['properties.html'])
+            self.assertIn(f'id="guide-{title}"', pages[path])
         self.assertIn('id="result-go--F163"', pages['findings.html'])
         self.assertIn('id="result-go--F166"', pages['findings.html'])
         self.assertIn('109 saved examples', pages['findings.html'])

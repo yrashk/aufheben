@@ -1230,10 +1230,16 @@ def affine_history_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
-def count_results(data, stem, script, steps, size):
+def count_results(data, stem, script, steps, size, rerun=None):
     directory = ROOT / 'properties/reports'
     reports = [json.loads((directory / f'{stem}{suffix}.json').read_text())
                for suffix in ('', '-fresh')]
+    if rerun:
+        for suffix, report in zip(('', '-fresh'), reports):
+            patch = json.loads((directory / f'{rerun}{suffix}.json').read_text())
+            require(all(report[k] == patch[k] for k in ('seed', 'sha256', 'hegeltest', 'libhegel'))
+                    and patch['workers'].keys() <= report['workers'].keys(), 'Different replay inputs')
+            report['workers'].update(patch['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
     keys = reports[0]['workers'].keys()
     require(keys == reports[1]['workers'].keys() <= labels.keys(), 'Missing count chain comparison')
@@ -1264,9 +1270,57 @@ def count_results(data, stem, script, steps, size):
     return matched, rows, code
 
 
+def count_edit_law(data):
+    steps = ('restore', 'lower', 'restart', 'extend', 'fit', 'share')
+    matched, rows, code = count_results(data, 'count-edit', 'count_edit.py', steps, 16)
+    capacity = json.loads((ROOT / 'properties/reports/count-capacity-current.json').read_text())
+    sizes = [req['program']['fail_at'] for req in capacity['requests']]
+    labels, profiles = worker_labels(data), profile_links(data)
+    results = {'exact': '✓', 'replay:error': 'Error', 'replay:envelope': 'Bytes'}
+    limits = []
+    for key, probes in sorted(capacity['workers'].items(), key=lambda row: labels[row[0]]):
+        require(list(probes) == list(map(str, sizes)), f'Missing recorded lengths for {key}')
+        name = worker_link(labels[key], key, profiles)
+        cells = ''.join(f'<td>{results[value]}</td>' for value in probes.values())
+        limits.append(f'<tr><th>{name}</th>{cells}</tr>')
+    source = (ROOT / 'properties/count_capacity.py').read_text()
+    code += ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'count_capacity.py')
+                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="count-edit">
+    <summary>Can adding a reading invalidate an earlier one? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>A meter has ten units to share. Two readings can each use five.
+    Three readings can use only three apiece, even when the third is zero.
+    Try it in <a href="implementation-dart.html#guide-can-one-extra-reading-change-the-first-two">Dart</a>
+    or <a href="implementation-lira.html#guide-why-does-a-third-reading-invalidate-the-second">Lira</a>.</p>
+    <table><thead><tr><th>Step</th><th>Recording</th><th>Expected result</th></tr></thead><tbody>
+    <tr><th>1</th><td>2, 1, 5, 0</td><td>Fail at exactly two readings. Drop the spare zero.</td></tr>
+    <tr><th>2</th><td>2, 1, 5</td><td>Pass when failures stop at one reading.</td></tr>
+    <tr><th>3</th><td>3, 1, 5, 0</td><td>Edit only the original count. Give each reading ten units. Pass at three.</td></tr>
+    <tr><th>4</th><td>3, 1, 5, 0</td><td>Extend the failure window through three. Fail.</td></tr>
+    <tr><th>5</th><td>3, 1, 5, 0</td><td>Share fifteen units. Five fits exactly.</td></tr>
+    <tr><th>6</th><td>3, 1, 5, 0</td><td>Share ten units. Reject five before reaching the zero.</td></tr>
+    </tbody></table>
+    <details><summary>Compare paths · 32 runs per step</summary>
+    <table><thead><tr><th>Path</th>{''.join(f'<th>{i}</th>' for i in range(1, 7))}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Steps use the preceding worker recording except at the explicit edit in step three.
+    Batches overlap and add no ranking points.
+    <a href="{BLOB}/properties/reports/count-edit.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/count-edit-fresh.json">Second batch</a></p></details>
+    <details id="count-capacity"><summary>How many readings fit? · {len(limits)} newly supported paths</summary>
+    <p>Keep the maximum at 1,024. Each column gives the actual number of readings, all set to one.
+    A tick means the entire event and recording matched. Error means the worker refused a valid recording.
+    Bytes means only the compression differed. These samples do not affect rankings.</p>
+    <table><thead><tr><th>Path</th>{''.join(f'<th>{n}</th>' for n in sizes)}</tr></thead>
+    <tbody>{''.join(limits)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/count-capacity.json">Before compression changes</a> ·
+    <a href="{BLOB}/properties/reports/count-capacity-current.json">Current results</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>'''
+
+
 def count_limits_law(data):
     steps = ('restore', 'share', 'floor', 'raise', 'unshare', 'narrow', 'restart', 'cut', 'missing')
-    matched, rows, code = count_results(data, 'count-limits', 'count_limits.py', steps, 20)
+    matched, rows, code = count_results(data, 'count-limits', 'count_limits.py', steps, 20, 'count-limits-eight')
     return f'''<details class="prose" id="count-limits">
     <summary>Can a short recording outlive the generation limit? · {matched} of {len(rows)} paths matched every step</summary>
     <p>Read <code>[2, 1, 33, 66]</code>. The first number asks for two readings.
@@ -1290,13 +1344,15 @@ def count_limits_law(data):
     <p>Each cell counts exact matches. A failed read leaves dependent steps untested.
     Two batches share six examples and contribute no ranking points.
     <a href="{BLOB}/properties/reports/count-limits.json">First batch</a> ·
-    <a href="{BLOB}/properties/reports/count-limits-fresh.json">Second batch</a></p></details>
+    <a href="{BLOB}/properties/reports/count-limits-fresh.json">Second batch</a> ·
+    Eight updated paths in <a href="{BLOB}/properties/reports/count-limits-eight.json">batch one</a>
+    and <a href="{BLOB}/properties/reports/count-limits-eight-fresh.json">batch two</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
 def count_chain_law(data):
     steps = ('restore', 'sized', 'plain', 'raise', 'cut', 'missing', 'restart', 'narrow')
-    matched, rows, code = count_results(data, 'count-chain-wide', 'count_chain.py', steps, 16)
+    matched, rows, code = count_results(data, 'count-chain-wide', 'count_chain.py', steps, 16, 'count-chain-eight')
     return f'''<details class="prose" id="count-chain">
     <summary>When does a reading become a count? · {matched} of {len(rows)} paths matched every step</summary>
     <p>Save <code>[2, 1, 5, 10]</code> as a list. Now let the first number tell
@@ -1324,7 +1380,9 @@ def count_chain_law(data):
     <p><a href="{BLOB}/properties/reports/count-chain-before.json">Earlier Pharo and Python results</a> ·
     <a href="{BLOB}/properties/reports/count-chain.json">Before the replay fixes</a> ·
     <a href="{BLOB}/properties/reports/count-chain-wide.json">First batch</a> ·
-    <a href="{BLOB}/properties/reports/count-chain-wide-fresh.json">Second batch</a></p></details>
+    <a href="{BLOB}/properties/reports/count-chain-wide-fresh.json">Second batch</a> ·
+    Eight updated paths in <a href="{BLOB}/properties/reports/count-chain-eight.json">batch one</a>
+    and <a href="{BLOB}/properties/reports/count-chain-eight-fresh.json">batch two</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
@@ -2298,6 +2356,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {count_edit_law(data)}
     {count_limits_law(data)}
     {count_chain_law(data)}
     {marker_chain_law(data)}

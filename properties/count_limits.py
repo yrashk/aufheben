@@ -38,7 +38,7 @@ def verify_nonfailure(program, blob, expected, *, complete):
     def run(tc):
         attempts.append([])
         results.append(ref.draw(tc, program, attempts[-1]))
-        if results[-1] >= program['fail_at']:
+        if program['fail_at'] <= results[-1] <= program.get('fail_through', results[-1]):
             raise AssertionError('unexpected failing predicate')
 
     with redirect_stderr(StringIO()):

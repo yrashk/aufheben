@@ -1,0 +1,215 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "0be65f2bd2d961666d1fc34f327930b8aceefd16",
+  "requests": [
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 0
+      },
+      "blob": "AAEAAAAACgEAAAAA"
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 127
+      },
+      "blob": "AXic7cWxDQAACMMwuvI0nE4lfuiUDPGWa3nzCACSHAhiBv8="
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 128
+      },
+      "blob": "AXic7cUxAQAACMMwxolqcE5d7FmP5oqm2aJQIQQDD0U8Bw4="
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 129
+      },
+      "blob": "AXic7cUxAQAACMMwxolrUE5d7FmP5oqm2aJQIQQfD338Bxw="
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 254
+      },
+      "blob": "AXic7cWxEQAABMBAlPafF5nDJUV+g7rYYGKKiIg85wCrcw3y"
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 255
+      },
+      "blob": "AXic7ccxEQAACMPAlhH/fqHoIEv+IkvqSibeGAAA4AcLHP0NAQ=="
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 583
+      },
+      "blob": "AXic7cUxEQAgDASwb8caA/+KABtclmR3knmsztS9JEmSJEnSTx0SEhv0"
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 584
+      },
+      "blob": "AXic7cUxEQAgDASwb8cqA/+GABtclmR3knmsztS9JEmSJEnShx31/hwC"
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 1023
+      },
+      "blob": "AXic7cWxDQAgDAOwFJj6/7/QN5C82DlJeg13p2suSZIkSZIkSZIkST/3AEgrMQc="
+    },
+    {
+      "op": "replay",
+      "program": {
+        "kind": "counted",
+        "lo": 0,
+        "hi": 1024,
+        "sized": true,
+        "fail_at": 1024
+      },
+      "blob": "AXic7cWxDQAwCAOwUDHx/8HlDuTFrk4yb0lnaitJkiRJkiRJkiRJB/rwGDAW"
+    }
+  ],
+  "workers": {
+    "dart": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "exact",
+      "583": "exact",
+      "584": "exact",
+      "1023": "exact",
+      "1024": "exact"
+    },
+    "prolog": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    },
+    "logtalk": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    },
+    "pascal": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "exact",
+      "583": "exact",
+      "584": "exact",
+      "1023": "exact",
+      "1024": "exact"
+    },
+    "ada": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    },
+    "fortran": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "exact",
+      "254": "exact",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    },
+    "cobol": {
+      "0": "exact",
+      "127": "exact",
+      "128": "exact",
+      "129": "replay:error",
+      "254": "replay:error",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    },
+    "lira": {
+      "0": "exact",
+      "127": "exact",
+      "128": "replay:error",
+      "129": "replay:error",
+      "254": "replay:error",
+      "255": "replay:error",
+      "583": "replay:error",
+      "584": "replay:error",
+      "1023": "replay:error",
+      "1024": "replay:error"
+    }
+  }
+}

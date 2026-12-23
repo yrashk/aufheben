@@ -4658,3 +4658,18 @@ Ada, COBOL, Dart, Fortran, Lira, Logtalk, Pascal and SWI-Prolog still
 reject the first counted read. The repairs leave generation limits in
 place. The new samples exercise short suffixes only. For example, Zig
 still limits the actual sequence to 127 readings.
+
+### Counted replay on all 42 measured paths
+
+At 335c9c0, Ada, COBOL, Dart, Fortran, Lira, Logtalk, Free Pascal and
+SWI-Prolog gained native counted replay. These eight matched the four
+previously unsupported batches and the historical original and reduced
+recordings. All 42 paths matched both new [count edits](properties/README.md#can-adding-a-reading-invalidate-an-earlier-one)
+including the changes to the upper failure threshold. Six paths also
+needed a correction for missing scalar predicates (F268).
+
+[Longer recordings](properties/README.md#how-many-readings-fit-in-a-recording)
+still reach six storage limits. At 0be65f2, Dart and Free Pascal matched
+all ten sampled lengths through 1,024, including the compression boundary
+at 584 readings (F270). The eight new paths still need counted generation
+and shrinking. The replay results do not cover those capabilities.

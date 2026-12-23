@@ -6976,3 +6976,67 @@ The [14 reduced failures](reports/count-bound-initial.json) and
 inputs. Each repaired path also passed the [128 original recordings](reports/wide-count-strict.json)
 and [64 reduced histories](reports/wide-count-shrunk-strict.json), including
 changed predicates, damaged tapes and the removed-predicate regressions.
+
+### Can adding a reading invalidate an earlier one?
+
+Start with `[2, 1, 5, 0]` and a shared maximum of ten. The count is two.
+Both readings fit, so the worker saves `[2, 1, 5]`. Now change only the
+count in the **original** recording to three. The spare zero supplies
+the last reading, but five exceeds the new limit of three.
+
+[count_edit.py](count_edit.py) checks both interpretations. Each case
+narrows the failure window, reopens the edited recording without sharing,
+extends the window to include the new count, increases the shared maximum
+until the largest reading fits exactly, then restores the original maximum.
+The final draw must stop at the first excluded reading. The Python check
+inspects the prefix on every attempt. The worker must return an error.
+Steps after a missing recording remain untested until the explicit edit.
+
+Both [seed 8423221](reports/count-edit.json) and
+[seed 8423222](reports/count-edit-fresh.json) matched all six steps on
+42 paths. There are 28 distinct inputs across 32 runs. The eight new
+paths also matched the original [count](reports/count-chain-eight.json)
+and [division](reports/count-limits-eight.json) batches and the second
+[count](reports/count-chain-eight-fresh.json) and
+[division](reports/count-limits-eight-fresh.json) batches.
+Each batch uses the original seed and request digest. The site keeps
+the earlier measurements for the other 34 paths. The
+[128 original](reports/count-eight-strict.json) and
+[64 reduced](reports/count-eight-shrunk-strict.json) replay checks
+include modified recordings and predicates. They exercise replay only.
+None of these overlapping comparisons increase the ranked property count.
+
+### How many readings fit in a recording?
+
+[count_capacity.py](count_capacity.py) holds the maximum at 1,024 and
+sets every reading to one. Even the longest input fits the shared
+allowance. The reference writer produces the input, then the reference
+reader must accept it. We check the event, choice bounds, decoded tape
+and exact envelope separately.
+
+| Path | Last exact count tested | First refused count tested |
+| --- | ---: | ---: |
+| Lira | 127 | 128 |
+| COBOL | 128 | 129 |
+| Ada, Fortran, Logtalk, SWI-Prolog | 254 | 255 |
+| Dart, Free Pascal | 1,024 | None in this sample |
+
+Compare the [original](reports/count-capacity.json) and
+[current](reports/count-capacity-current.json) results. The 584th
+reading moved the body past 4,096 bytes. Both Dart and Free Pascal
+now compress up to 8,192 bytes. The native tests also repeat a group
+of 24 readings at a distance of 7,000 bytes.
+
+Run these commands from `properties/` with Dart on the path.
+
+```bash
+w='dart ../implementations/dart/worker.dart'
+for seed in 8423221 8423222; do
+  python count_edit.py --seed "$seed" --worker dart "$w" --out "/tmp/edit-$seed.json"
+done
+python count_capacity.py --worker dart "$w" --out /tmp/capacity.json
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_edited_count_controls \
+  test_list_prefix.ListPrefix.test_counted_eight_reports
+```

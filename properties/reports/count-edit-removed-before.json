@@ -1,0 +1,313 @@
+{
+  "revision": "1da4da7f334efe652b8af20f0efec8223a83b2a2",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "cases": [
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "integer",
+          "lo": 0,
+          "hi": 0
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "ada": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "cobol": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "dart": {
+          "event": {
+            "phase": "final",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ],
+            "verdict": "pass"
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "lira": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "fortran": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "pascal": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              0
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "affine",
+          "lo": 0,
+          "hi": 0,
+          "scale": 2,
+          "offset": 1
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "ada": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "cobol": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "dart": {
+          "event": {
+            "phase": "final",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ],
+            "verdict": "pass"
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "lira": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "fortran": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        },
+        "pascal": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "phase": "final",
+            "verdict": "pass",
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "weights": null,
+                  "shrink_towards": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
