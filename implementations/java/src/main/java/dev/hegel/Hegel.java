@@ -78,6 +78,13 @@ public final class Hegel {
                     }
                     if (depth>0 && leaf.choices.size()==1 && leaf.choices.getFirst() instanceof TestCase.IntegerChoice node)
                         return new IntegerShrink(body,observer,failure,node,valid,invalid,depth).run();
+                    if (depth>0 && leaf.choices.size()==2 &&
+                            leaf.choices.getFirst() instanceof TestCase.IntegerChoice a &&
+                            leaf.choices.getLast() instanceof TestCase.IntegerChoice b &&
+                            BranchPairShrink.supports(a,b))
+                        return new BranchPairShrink(a,b,depth,body,observer,failure,valid,invalid).run();
+                    if (tc.reduceBranches() && SiblingShrink.supports(tc))
+                        return new SiblingShrink(tc,body,observer,failure,valid,invalid).run();
                     var trials = new ShrinkTrials(body,observer,failure,valid,invalid) {};
                     var values = Mutations.values(tc);
                     for (int i=0;i<4;i++)

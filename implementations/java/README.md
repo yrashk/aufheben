@@ -278,9 +278,13 @@ Hegel.test(tc -> {
 The [native tests](src/test/java/dev/hegel/BranchTest.java) check that
 this shrinks to 17, fails again on replay, and stops failing at 18.
 Use `tc.disableBranchShrinking()` on the root to run interleaved
-schedules without reduction. Nested shrinking currently requires a
-single integer at the end of a chain. Pairs, siblings and arbitrary
-branching reductions remain open. These examples run sequentially.
+schedules without reduction. Nested shrinking supports one or two integer draws at the end of a
+chain, or two siblings created before drawing one integer from each.
+The sibling callback can draw in either order. Pairs share their
+bounds, except that zero-based ranges may have different ceilings.
+Each endpoint must be within 2⁶⁰ of the nearest in-range value to zero
+for pair reduction. Arbitrary branching reductions remain open.
+These examples run sequentially.
 
 ## Unused text on replay
 

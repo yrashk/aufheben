@@ -43,11 +43,27 @@ public final class Check {
             .maxSize(p.get("maximum").getAsInt());
     }
 
+    private static boolean shrinkableStreams(JsonObject p) {
+        var steps = p.getAsJsonArray("steps");
+        int depth = 0;
+        while (depth<steps.size() && steps.get(depth).getAsJsonArray().get(0).getAsString().equals("clone"))
+            depth++;
+        int draws = steps.size()-depth;
+        if (depth==0 || draws<1 || draws>2) return false;
+        for (int i=depth;i<steps.size();i++)
+            if (!steps.get(i).getAsJsonArray().get(0).getAsString().equals("int")) return false;
+        int a = steps.get(depth).getAsJsonArray().get(1).getAsInt();
+        int b = steps.get(steps.size()-1).getAsJsonArray().get(1).getAsInt();
+        if (depth==2 && steps.get(1).getAsJsonArray().get(1).getAsInt()==0)
+            return a==1 && b==2 || a==2 && b==1;
+        for (int i=0;i<depth;i++)
+            if (steps.get(i).getAsJsonArray().get(1).getAsInt()!=i) return false;
+        return a==depth && b==depth;
+    }
+
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
-            case "streams" -> !p.has("shrink") || !p.get("shrink").getAsBoolean() ||
-                p.getAsJsonArray("steps").asList().stream()
-                    .filter(x -> !x.getAsJsonArray().get(0).getAsString().equals("clone")).count()==1;
+            case "streams" -> !p.has("shrink") || !p.get("shrink").getAsBoolean() || shrinkableStreams(p);
             case "text" -> p.has("minimum") && p.has("maximum") && p.size()==(p.has("alphabet") ? 4 : 3);
             case "characters" -> p.size()==6 && p.has("codec") && p.has("min_codepoint") &&
                 p.has("max_codepoint") && p.has("include_characters") && p.has("exclude_characters");

@@ -94,7 +94,9 @@ final class IntegerShrink {
         if (!better && mode==Mode.REDUCE) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
         boolean coarse = depth==0 && initial.lo().signum()==0 && initial.value().compareTo(BigInteger.TEN)<=0 && x.signum()==0;
-        boolean fails = seen.computeIfAbsent(x, v -> evaluate(v,"shrink",eligible && !coarse).failure()!=null);
+        boolean fails = seen.computeIfAbsent(x, v -> sibling==null
+            ? evaluate(v,"shrink",eligible && !coarse).failure()!=null
+            : sibling.test(reflected ? origin.subtract(v) : origin.add(v),eligible));
         if (!eligible || !fails) return false;
         best = x;
         return true;
@@ -185,16 +187,28 @@ final class IntegerShrink {
         return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));
     }
 
-    private static List<Object> wrap(List<Object> values, int levels) {
+    static List<Object> wrap(List<Object> values, int levels) {
         for (int i=0;i<levels;i++) values = List.of(new TestCase.ChildValues(values));
         return values;
+    }
+
+    // Reuse the scalar passes while the caller owns the other sibling
+    // and the cache keyed by complete root tapes. Null means deletion.
+    private BiPredicate<BigInteger,Boolean> sibling;
+
+    BigInteger shrinkSibling(BiPredicate<BigInteger,Boolean> probe) {
+        sibling = probe;
+        scalar();
+        return reflected ? origin.subtract(best) : origin.add(best);
     }
 
     private void deleteChild(int level) {
         // The individual deletion and eight chunk sizes all interrupt a
         // singleton. Interrupted callback prefixes are never cached.
-        if (level>0) for (int i=0;i<9;i++)
-            nested.evaluate(wrap(List.of(),level),"shrink",false);
+        if (level>0) for (int i=0;i<9;i++) {
+            if (sibling!=null) sibling.test(null,false);
+            else nested.evaluate(wrap(List.of(),level),"shrink",false);
+        }
     }
 
     private void descend(int level) {
