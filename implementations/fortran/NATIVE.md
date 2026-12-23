@@ -12,3 +12,15 @@ Sampling follows Hegel 0.53.8 as described by
 [Hegel attribution](LICENSE.hegel). The mantissa and tail calculations
 depend on binary64 rounding and the system math library. The
 [guide](README.md) gives build commands and the current scope.
+
+## Rounding far from zero
+
+Seed 16633418762892719438 and budget 32 expose a one-ULP difference
+on callback 13 in [the native test](tests.f90). In the interval
+[72057594037927934, 1152921504606846979], the initial version used
+a quotient of natural logarithms and subtracted one after exponentiation.
+It drew 208145950648348576. Using the corresponding system `log2` and
+`expm1` functions recovered the reference value 208145950648348608.
+The native test guards that specific draw. The [differential command](README.md)
+also matched 192 fresh histories over eight scalar families with
+hegeltest 0.6.1 and libhegel 0.53.8.
