@@ -1,0 +1,55 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
+  "sources": {
+    "java-streams-before.json": {
+      "count": 170,
+      "sha256": "7a3208708a1fc8f9d13310571715ac3968f03d3473c1c958cd82f3dadc7da112",
+      "start": 216
+    },
+    "java-streams.json": {
+      "count": 216,
+      "sha256": "1aeb2a2e5839db7742354c7a20abe723d5e7fde44f86360f315913eeeb2fedc3",
+      "start": 0
+    }
+  },
+  "workers": {
+    "java": {
+      "java-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 170
+      },
+      "java-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "racket": {
+      "java-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 170
+      },
+      "java-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    },
+    "typescript": {
+      "java-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 170
+      },
+      "java-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      }
+    }
+  }
+}

@@ -1517,6 +1517,29 @@
         "rust-clone-before.json": "Original search and reduced example",
         "rust-clone-fresh.json": "Fresh interleaved programs"
       }
+    },
+    {
+      "id": "F192",
+      "category": "Clones",
+      "title": "An empty child can still report two spans",
+      "case": "The shrinker removes the only integer from a child stream. Java and Hegel both interrupted the draw, but Java lost the record of what the callback tried to draw.",
+      "body": "**Reproduce the seventh callback.**\n\n```json\n{\"program\":{\"kind\":\"streams\",\"steps\":[[\"clone\",0],[\"int\",1]],\"lo\":0,\"hi\":1,\"fail_at\":0,\"shrink\":true},\"seed\":5718060553727958524,\"budget\":1}\n```\n\n**Inspect the empty child.** Both histories contain `draws: []` and an empty child choice list. The generator and its integer primitive both opened at position zero and ended there. Hegel retained both spans. Java reconstructed spans from completed choices, so it emitted none.\n\n**Correction.** The worker now reads generator spans from the callback, including interrupted draws. The [initial seven batches](properties/reports/java-streams-before.json) showed 20 differences each in the scalar and window families. The first 168 inputs repeat in the nine-family rerun. The table includes both reductions. TypeScript also matched [312 programs across all 26 clone families](properties/reports/typescript-clones-matrix.json) alongside Racket. Java still lacks pair and sibling shrinking.",
+      "matrix": "java-streams-matrix.json",
+      "campaigns": {
+        "java-streams.json": "Nine families after the fix",
+        "java-streams-before.json": "First seven batches and two reductions"
+      }
+    },
+    {
+      "id": "F193",
+      "category": "Replay",
+      "title": "A one-byte saving changed the failure blob",
+      "case": "Blood and Hegel both minimized the failure to 2⁶². They chose different envelopes for the same integer tape.",
+      "body": "**Reduced program.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":4611686018427387904,\"hi\":4611686018427387905,\"fail_at\":4611686018427387904,\"fail_through\":4611686018427387904},\"seed\":15848095250000822245,\"budget\":2}\n```\n\n**Compare the complete blobs.** The initial Blood encoder returned `AAEAAAAACggAAAAAAAAAAAAAQA==` (19 bytes). The reference returned `AXicY2QAAi4OBjhwAAABRgBU` (18 bytes). Remove the leading tag and inflate the second payload with zlib. The resulting bytes are identical.\n\n**Correction.** Blood now uses the shorter compressed envelope. The [original search](properties/reports/blood-scalar-before.json) first found the negative case and reduced it to the positive case above. Both Blood and Racket reproduced the reduction and passed the changed predicate. In the full rerun below, 498 of the 672 programs produced failure tapes. Blood passed all 498 original and repaired predicates. Compression of arbitrary multi-choice tapes remains open.",
+      "matrix": "blood-scalar-matrix.json",
+      "campaigns": {
+        "blood-scalar.json": "Scalar and affine programs across 21 families"
+      }
     }
   ]
 }

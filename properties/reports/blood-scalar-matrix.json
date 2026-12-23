@@ -1,0 +1,28 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
+  "sources": {
+    "blood-scalar.json": {
+      "count": 672,
+      "sha256": "dda8af38524611c2df9beb8b3c200a744db920f77cbd42bde1c92796481e3d7d",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-scalar.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      }
+    },
+    "racket": {
+      "blood-scalar.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 672
+      }
+    }
+  }
+}

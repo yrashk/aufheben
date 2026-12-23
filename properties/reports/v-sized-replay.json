@@ -1,0 +1,25 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "f1fe4b93eb68cf7818ed581e97af9c5a48125e1b",
+  "sources": {
+    "clojure-sized.json": {
+      "count": 320,
+      "sha256": "2aac4574da7093a105ee3f9dd742483ebeaaf8d14a1922d98caded90238fc67a",
+      "start": 240
+    },
+    "v-sized.json": {
+      "count": 240,
+      "sha256": "5593a7743e5aee99655431547b0eddd1bea63c46c51ea6a3e737f55f4fceeebc",
+      "start": 0
+    }
+  },
+  "workers": {
+    "racket": {
+      "matched": 560
+    },
+    "v": {
+      "matched": 560
+    }
+  }
+}

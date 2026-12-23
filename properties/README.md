@@ -4122,7 +4122,7 @@ done
 python matrix.py --out /tmp/clone-ranked.json "${clone_args[@]}"
 python report_matrix.py reports/{clojure,ocaml,rust,swift}-clones.json reports/clojure-clones-before.json \
   --out /tmp/clone-expanded.json "${clone_args[@]}"
-python recheck.py reports/clojure-pair-before.json reports/*clone*.json --reduced-only \
+python recheck.py reports/clojure-pair-before.json reports/*clone*before*.json --reduced-only \
   --replay --check-fixed "${clone_workers[@]}"
 ```
 
@@ -4175,3 +4175,55 @@ python recheck.py reports/blood-v-controls.json --replay-only --check-fixed \
 python matrix.py --out /tmp/new-ports.json --worker blood "$blood" --worker v "$v"
 python -m unittest test_port_overlap
 ```
+
+### Scalar, sized and child stream cross-checks
+
+Run in Bash from this directory with hegeltest 0.6.1 and libhegel
+0.53.8. Build the [Java](../implementations/java/README.md),
+[TypeScript](../implementations/typescript/README.md),
+[Blood](../implementations/blood/README.md) and [V](../implementations/v/README.md)
+workers first. Their guides include the independent campaign commands.
+
+```bash
+java=../implementations/java/worker.sh
+ts='node ../implementations/typescript/dist/worker.js'
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+racket='racket ../implementations/racket/worker.rkt'
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452131 --cases 24 --vary-budget \
+  --out /tmp/java-streams.json --worker "$java"
+python recheck.py /tmp/java-streams.json --replay --check-fixed --worker "$java"
+python clone_replay.py reports/swift-clones.json --worker "$java"
+python report_matrix.py reports/java-streams{,-before}.json --out /tmp/java-streams-matrix.json \
+  --worker java "$java" --worker typescript "$ts" --worker racket "$racket"
+python report_matrix.py reports/typescript-clones.json --out /tmp/typescript-clones-matrix.json \
+  --worker typescript "$ts" --worker racket "$racket"
+python report_matrix.py reports/blood-scalar.json --out /tmp/blood-scalar-matrix.json \
+  --worker blood "$blood" --worker racket "$racket"
+python recheck.py reports/blood-scalar-before.json --reduced-only --replay --check-fixed \
+  --worker "$blood" --worker "$racket"
+python report_matrix.py reports/{v-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/v-sized-matrix.json --worker v "$v" --worker racket "$racket"
+python address_replay.py reports/{v,clojure}-sized.json --out /tmp/v-sized-replay.json \
+  --worker v "$v" --worker racket "$racket"
+```
+
+Java matched 216 fresh inputs, 148 failure replays and 148 changed
+predicates. The Swift campaign supplied 1,569 replay edits, including
+76 reordered schedules. The [three-worker comparison](reports/java-streams-matrix.json)
+also preserves the first seven batches of an earlier run with two
+reductions. It repeats 168 inputs. [TypeScript and Racket](reports/typescript-clones-matrix.json)
+also matched 312 programs from seed 1452119. TypeScript passed 237
+replays and changed predicates, plus 1,637 schedule and tape edits.
+
+[Blood and Racket](reports/blood-scalar-matrix.json) matched 672 histories
+from seed 1452121. The earlier encoder's first 13 batches include a
+[reduced compression discrepancy](reports/blood-scalar-before.json).
+Both workers passed its replay and changed predicate.
+[V and Racket](reports/v-sized-matrix.json) matched 240 new programs
+from seed 1452122 and 1,522 historical ones. The [560 replay checks](reports/v-sized-replay.json)
+include uncompressed, compressed and short tapes.

@@ -19952,7 +19952,7 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "blood": "77dcc4a613820d6f43846d9a66b16352f9c17383",
+  "blood": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
   "clojure": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "clojure-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
@@ -19963,7 +19963,7 @@
   "erlang": "cda19da36ee82354ccf0767d03489d986090f61a",
   "fsharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "haskell": "b9273d027594c61e445d317672a1d6cb729d52e7",
-  "java": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
+  "java": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
   "lean": "b9273d027594c61e445d317672a1d6cb729d52e7",
   "nassersala": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "ocaml": "1c680257b4a791360a04822b2ff12b54a8432bde",
@@ -19973,8 +19973,8 @@
   "rust-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "sbcl": "cda19da36ee82354ccf0767d03489d986090f61a",
   "semantical": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "typescript": "afd7135670cb810057cb73e408cec610f891df43",
-  "v": "77dcc4a613820d6f43846d9a66b16352f9c17383",
+  "typescript": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
+  "v": "35ce14ec61c37ede72b8b57d5821b900f46704a7",
   "zig": "ff5550d24cac80b85308723358f5decc559093f5"
  },
  "seed": 8019339572,
@@ -20041,12 +20041,8 @@
    },
    "bounded-integral": {
     "differences": 0,
-    "error": {
-     "index": 636,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "branch": {
     "differences": 0,
@@ -20473,12 +20469,8 @@
    },
    "crossing-window": {
     "differences": 0,
-    "error": {
-     "index": 384,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent": {
     "differences": 0,
@@ -20524,12 +20516,8 @@
    },
    "descending-map": {
     "differences": 0,
-    "error": {
-     "index": 390,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dict": {
     "differences": 0,
@@ -20556,30 +20544,18 @@
    },
    "divisible": {
     "differences": 0,
-    "error": {
-     "index": 192,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "divisible-window": {
     "differences": 0,
-    "error": {
-     "index": 366,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "even": {
     "differences": 0,
-    "error": {
-     "index": 36,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "exhausted": {
     "differences": 0,
@@ -20738,12 +20714,8 @@
    },
    "int32-window": {
     "differences": 0,
-    "error": {
-     "index": 612,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer": {
     "differences": 0,
@@ -20752,12 +20724,8 @@
    },
    "integer-byte-window": {
     "differences": 0,
-    "error": {
-     "index": 630,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-edges": {
     "differences": 0,
@@ -20794,12 +20762,8 @@
    },
    "integer-tag-window": {
     "differences": 0,
-    "error": {
-     "index": 624,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tails": {
     "differences": 0,
@@ -20880,30 +20844,18 @@
    },
    "mapped": {
     "differences": 0,
-    "error": {
-     "index": 84,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-even": {
     "differences": 0,
-    "error": {
-     "index": 90,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mapped-window": {
     "differences": 0,
-    "error": {
-     "index": 486,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "mixed-records": {
     "differences": 0,
@@ -20916,12 +20868,8 @@
    },
    "negative-window": {
     "differences": 0,
-    "error": {
-     "index": 378,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested": {
     "differences": 0,
@@ -20952,12 +20900,8 @@
    },
    "offset-threshold": {
     "differences": 0,
-    "error": {
-     "index": 372,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "palette": {
     "differences": 0,
@@ -21053,21 +20997,13 @@
    },
    "shifted-divisible": {
     "differences": 0,
-    "error": {
-     "index": 564,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "shifted-window": {
     "differences": 0,
-    "error": {
-     "index": 540,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-cardinality": {
     "differences": 0,
@@ -21080,12 +21016,8 @@
    },
    "signed-endpoints": {
     "differences": 0,
-    "error": {
-     "index": 972,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-wide-tail": {
     "differences": 0,
@@ -21112,12 +21044,8 @@
    },
    "sparse-threshold": {
     "differences": 0,
-    "error": {
-     "index": 312,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "string-boundaries": {
     "differences": 0,
@@ -21247,12 +21175,8 @@
    },
    "threshold": {
     "differences": 0,
-    "error": {
-     "index": 30,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "tree": {
     "differences": 0,
@@ -21346,12 +21270,8 @@
    },
    "unsigned-threshold": {
     "differences": 0,
-    "error": {
-     "index": 264,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unsigned64": {
     "differences": 0,
@@ -21401,12 +21321,8 @@
    },
    "window": {
     "differences": 0,
-    "error": {
-     "index": 186,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    }
   },
   "clojure": {
@@ -31566,48 +31482,28 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
@@ -31719,12 +31615,8 @@
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
@@ -31773,30 +31665,18 @@
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "java.lang.IllegalArgumentException: Unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -46296,237 +46176,133 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limit-window": {
     "differences": 0,
-    "error": {
-     "index": 918,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-transfer": {
     "differences": 0,
-    "error": {
-     "index": 954,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-offsets": {
     "differences": 0,
-    "error": {
-     "index": 912,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-seams": {
     "differences": 0,
-    "error": {
-     "index": 948,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "Error: unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -47200,21 +46976,13 @@
    },
    "alphabet": {
     "differences": 0,
-    "error": {
-     "index": 198,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet-order": {
     "differences": 0,
-    "error": {
-     "index": 528,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "bigint": {
     "differences": 0,
@@ -47227,12 +46995,8 @@
    },
    "binary": {
     "differences": 0,
-    "error": {
-     "index": 102,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "boolean": {
     "differences": 0,
@@ -47255,30 +47019,18 @@
    },
    "byte-lengths": {
     "differences": 0,
-    "error": {
-     "index": 426,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-plateau": {
     "differences": 0,
-    "error": {
-     "index": 522,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "character-filters": {
     "differences": 0,
-    "error": {
-     "index": 432,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-cancellation": {
     "differences": 0,
@@ -48205,12 +47957,8 @@
    },
    "string-boundaries": {
     "differences": 0,
-    "error": {
-     "index": 282,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "subsequence": {
     "differences": 0,
@@ -48318,12 +48066,8 @@
    },
    "text": {
     "differences": 0,
-    "error": {
-     "index": 108,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "threshold": {
     "differences": 0,
@@ -48377,21 +48121,13 @@
    },
    "unicode": {
     "differences": 0,
-    "error": {
-     "index": 216,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode-seams": {
     "differences": 0,
-    "error": {
-     "index": 318,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique": {
     "differences": 0,

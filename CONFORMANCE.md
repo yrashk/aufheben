@@ -3418,3 +3418,26 @@ records 28,522 matches, 3,734 errors or unsupported requests and zero
 differences among returned traces. Sixteen paths match all 168 sampled
 families. The supplemental Rust discrepancy illustrates why that finite
 result cannot establish full compatibility.
+
+### Scalar shrinking, sized draws and child streams at 03c8e9f
+
+| Native path | Complete sampled families of 168 | Matched inputs of 1,008 | Frozen histories | Frozen skips | Independent frozen replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blood 0.0.19 | 42 | 260 | 464 | 275 | 134 |
+| V 0.5.3 | 64 | 392 | 572 | 167 | 134 |
+| Java 21 | 151 | 906 | 739 | 0 | 198 |
+| TypeScript on Node 24.22.3 | 168 | 1,008 | 763 | 0 | 220 |
+
+TypeScript includes 24 extra child-stream fixtures. The other three
+paths ran the base 739 histories. In the ranked sample 17 paths now
+match every input, twelve match 142 families, and the other three
+appear above. Across all 32 paths, 28,918 inputs matched and 3,338
+were unsupported or errored. No returned trace differed in this
+sample. The [separate campaigns](properties/README.md#scalar-sized-and-child-stream-cross-checks)
+exercise different seeds, historical reductions and changed predicates.
+
+Blood still lacks multi-choice shrinking. V lacks sized shrinking.
+Java covers nested integer leaves but still lacks pair and sibling
+reduction. TypeScript supports specific tree shapes and synchronous
+schedules. No claim about general concurrent scheduling follows from
+these tests.

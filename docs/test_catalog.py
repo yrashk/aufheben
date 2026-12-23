@@ -343,6 +343,10 @@ class CatalogTest(unittest.TestCase):
                                           'rust', 'rust-adapted', 'nassersala', 'semantical'}),
                 ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
                 ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
+                ('java-streams', 386, {'java', 'typescript', 'racket'}),
+                ('typescript-clones', 312, {'typescript', 'racket'}),
+                ('blood-scalar', 672, {'blood', 'racket'}),
+                ('v-sized', 1762, {'v', 'racket'}),
                 ('blood-v', 258, {'blood', 'v', 'racket', 'rust'})]:
             report = json.loads((directory / f'{name}-matrix.json').read_text())
             inputs, workers = supplemental_data(report, directory)
@@ -356,6 +360,21 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(inputs[1214]['seed'], 1363374988791112094)
                     self.assertEqual(row['difference']['candidate'], -10)
                     self.assertEqual(row['difference']['rust'], -20)
+
+    def test_v_sized_replay(self):
+        directory = DOCS.parent / 'properties/reports'
+        replay = json.loads((directory / 'v-sized-replay.json').read_text())
+        generation = json.loads((directory / 'v-sized-matrix.json').read_text())
+        for key in ('libhegel', 'hegeltest'):
+            self.assertEqual(replay[key], generation[key])
+        start = 0
+        for name in ('v-sized.json', 'clojure-sized.json'):
+            source = generation['sources'][name]
+            self.assertEqual(replay['sources'][name], dict(source, start=start))
+            start += source['count']
+        self.assertEqual(len(replay['sources']), 2)
+        self.assertEqual(start, 560)
+        self.assertEqual(replay['workers'], {name: {'matched': start} for name in ('v', 'racket')})
 
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
