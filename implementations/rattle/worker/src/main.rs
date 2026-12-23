@@ -1,3 +1,4 @@
+mod addresses;
 mod blob;
 mod collections;
 mod counted;
@@ -12,6 +13,7 @@ mod streams;
 mod tree;
 mod vector;
 mod verify;
+mod wide;
 use aufheben::stream::{Case, Runner};
 use json::Json;
 use mutation::{shape, Bounds, Mutator, Tape, Value};
@@ -64,7 +66,7 @@ impl Draw {
 
     fn record_integer(&mut self, lo: i64, hi: i64, x: i64, span: (usize, usize)) -> i64 {
         self.tape.values.push(Value::Int(x));
-        self.tape.bounds.push(Bounds::Int(lo, hi));
+        self.tape.bounds.push(Bounds::Int(lo as i128, hi as i128));
         self.tape.end(span);
         let (lo, hi, value) = (integer_json(lo), integer_json(hi), integer_json(x));
         self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
@@ -90,6 +92,12 @@ impl Draw {
         self.remaining = self.remaining.checked_sub(1)?;
         let kind = p.get("kind")?.text()?;
         match kind {
+            "ipv4" | "ipv6" | "uuid" => {
+                self.tape.internal_fields = true;
+                let value = self.address(p, kind);
+                self.tape.internal_fields = false;
+                value
+            }
             "float" => self.float(p),
             "binary" | "text" | "characters" => self.sized(p, kind),
             "boolean" | "weighted" => {
@@ -129,7 +137,11 @@ impl Draw {
                     "suppress_filter",
                 ]) =>
             {
-                Some(integer_json(self.integer(p.int("lo")?, p.int("hi")?)?))
+                Some(wide::wire(self.wide(
+                    wide::int(p, "lo")?,
+                    wide::int(p, "hi")?,
+                    false,
+                )?))
             }
             "affine"
                 if p.only(&[
@@ -239,16 +251,16 @@ impl Draw {
             }
             Some(format!("[{}]", values.join(",")))
         } else if p.get("kind")?.text()? == "dependent" {
-            let lo = p.int("lo")?;
-            let hi = p.int("hi")?;
-            let a = self.integer(lo, hi)?;
-            let b = self.integer(lo, hi)?;
-            let c = self.bounded(a.min(b), a.max(b), true)?;
+            let lo = wide::int(p, "lo")?;
+            let hi = wide::int(p, "hi")?;
+            let a = self.wide(lo, hi, false)?;
+            let b = self.wide(lo, hi, false)?;
+            let c = self.wide(a.min(b), a.max(b), true)?;
             Some(format!(
                 "[{},{},{}]",
-                integer_json(a),
-                integer_json(b),
-                integer_json(c)
+                wide::wire(a),
+                wide::wire(b),
+                wide::wire(c)
             ))
         } else {
             Some(format!("[{}]", self.value(p)?))
@@ -391,8 +403,14 @@ fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
     if !matches!(kind, "integer" | "list" | "affine" | "counted" | "streams") {
         return Some(if replay { "fail" } else { "pass" });
     }
+    if kind == "integer" && (p.int("lo").is_none() || p.int("hi").is_none()) {
+        return wide::verdict(p, draws, replay);
+    }
     let fields = json::parse(draws)?;
     let all = fields.array()?;
+    if kind == "list" && p.get("fail_at").is_none() && !replay {
+        return Some("pass");
+    }
     let n = if kind == "streams" {
         let mut sum = 0i64;
         for x in all {

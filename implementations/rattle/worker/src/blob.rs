@@ -76,6 +76,13 @@ fn write_records(values: &[Value], bytes: &mut Vec<u8>) {
                 write_records(child, bytes);
             }
             Value::Flag(x) => bytes.extend_from_slice(&[1, aufheben::flag_byte(x)]),
+            Value::Wide(x) => {
+                bytes.extend_from_slice(&[0, 10]);
+                let bits = if x < 0 { !x } else { x };
+                let width = 1 + (128 - bits.leading_zeros()) / 8;
+                bytes.extend_from_slice(&width.to_le_bytes());
+                bytes.extend_from_slice(&x.to_le_bytes()[..width as usize]);
+            }
             Value::Int(x) => {
                 bytes.extend_from_slice(&[0, 10]);
                 let width = aufheben::signed_width64(x);
@@ -112,7 +119,7 @@ impl Input<'_> {
     fn size(&mut self) -> Option<usize> {
         Some(u32::from_le_bytes(self.take(4)?.try_into().ok()?) as usize)
     }
-    fn integer(&mut self) -> Option<i64> {
+    fn integer(&mut self) -> Option<i128> {
         let tag = self.byte()?;
         let size = match tag {
             0..=9 => 1 << (tag % 5),
@@ -125,15 +132,15 @@ impl Input<'_> {
             return Some(0);
         }
         if signed && size == 1 {
-            return Some(i64::from(aufheben::decode_i8(bytes[0])));
+            return Some(i128::from(aufheben::decode_i8(bytes[0])));
         }
         let mut n = if signed && *bytes.last()? >= 128 {
-            -1i64
+            -1i128
         } else {
             0
         };
         for &b in bytes.iter().rev() {
-            n = n.checked_mul(256)?.checked_add(i64::from(b))?;
+            n = n.checked_mul(256)?.checked_add(i128::from(b))?;
         }
         Some(n)
     }
@@ -150,7 +157,7 @@ fn records(src: &mut Input<'_>, depth: usize, prefix: &mut Vec<Value>) -> Option
         match src.byte()? {
             0 => {
                 let x = src.integer()?;
-                prefix.push(Value::Int(x));
+                prefix.push(Value::number(x));
             }
             1 => {
                 let x = aufheben::read_flag(src.byte()?)?;

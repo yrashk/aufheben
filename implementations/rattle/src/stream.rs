@@ -168,24 +168,23 @@ impl Case {
     }
 }
 
-// Construct only the landmarks inside this interval. Include the asymmetric
-// endpoints explicitly because positive 2^63 does not fit.
-fn landmarks(lo: i64, hi: i64, large: bool) -> Vec<i64> {
+// Both signed widths use the same filtered landmark pools.
+fn landmarks(lo: i128, hi: i128, large: bool) -> Vec<i128> {
     let mut pool = Vec::new();
-    let mut add = |x: i64| {
+    let mut add = |x: i128| {
         if lo <= x && x <= hi {
             pool.push(x);
         }
     };
     if large {
-        let mut neighbours = |x: i64| {
+        let mut neighbours = |x: i128| {
             for y in [x - 1, x, x + 1] {
                 add(y);
                 add(-y);
             }
         };
-        for bit in 16..=62 {
-            neighbours(1i64 << bit);
+        for bit in 16..=65 {
+            neighbours(1i128 << bit);
         }
         // Powers of ten, factorials and primorials in the second pool.
         for x in [
@@ -201,33 +200,38 @@ fn landmarks(lo: i64, hi: i64, large: bool) -> Vec<i64> {
             510510,
             6469693230,
             304250263527210,
+            32589158477190044730,
         ] {
             neighbours(x);
         }
-        let mut decimal = 1000000000i64;
-        for _ in 10..=18 {
+        let mut decimal = 1000000000i128;
+        for _ in 10..=19 {
             decimal *= 10;
             neighbours(decimal);
         }
-        let mut factorial = 479001600i64;
+        let mut factorial = 479001600i128;
         for k in 13..=20 {
             factorial *= k;
             neighbours(factorial);
         }
-        add(i64::MIN);
-        add(i64::MIN + 1);
-        add(i64::MAX);
     } else {
         for x in -8..=8 {
             add(x);
         }
         for bit in 4..=13 {
-            let x = 1i64 << bit;
+            let x = 1i128 << bit;
             for y in [-x, 1 - x, x - 1, x] {
                 add(y);
             }
         }
-        for x in [-32768, 32767, -2147483648, 2147483647, i64::MIN, i64::MAX] {
+        for x in [
+            -32768,
+            32767,
+            -2147483648,
+            2147483647,
+            (i64::MIN as i128),
+            (i64::MAX as i128),
+        ] {
             add(x);
         }
     }
@@ -330,6 +334,11 @@ impl Case {
     }
 
     pub fn integer64(&mut self, lo: i64, hi: i64) -> Option<i64> {
+        let x = self.integer128(lo as i128, hi as i128)?;
+        crate::replay_i64(lo, hi, i64::try_from(x).ok()?)
+    }
+
+    pub fn integer128(&mut self, lo: i128, hi: i128) -> Option<i128> {
         if lo > hi {
             return None;
         }
@@ -337,10 +346,15 @@ impl Case {
             return Some(lo);
         }
         if self.minimal {
-            return crate::project_i64(lo, hi, 0);
+            return crate::project_i128(lo, hi, 0);
         }
         let u = self.words.fraction();
-        let span = crate::cardinality64(lo, hi) - 1;
+        let narrow = i64::try_from(lo).is_ok() && i64::try_from(hi).is_ok();
+        let span = if narrow {
+            crate::cardinality64(lo as i64, hi as i64) - 1
+        } else {
+            hi.abs_diff(lo)
+        };
         if span < 256 {
             let mut pool = landmarks(lo, hi, false);
             pool.extend(landmarks(lo, hi, true));
@@ -369,11 +383,14 @@ impl Case {
         let left = cumulative(lo as f64 - 0.5);
         let mass = cumulative(hi as f64 + 0.5) - left;
         if mass < 1e-13 {
-            let offset = self.words.uniform(span + 1);
-            return crate::translate64(lo, hi, offset);
+            let offset = self.words.uniform(span.checked_add(1)?);
+            if narrow {
+                return crate::translate64(lo as i64, hi as i64, offset).map(i128::from);
+            }
+            return crate::replay_i128(lo, hi, lo.wrapping_add(offset as i128));
         }
-        let rounded = inverse(left + mass * self.words.fraction()).round() as i64;
-        crate::project_i64(lo, hi, rounded)
+        let rounded = inverse(left + mass * self.words.fraction()).round() as i128;
+        crate::project_i128(lo, hi, rounded)
     }
 }
 
