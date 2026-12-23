@@ -179,3 +179,32 @@ This check covers nonnegative integer lists with a sum threshold.
 
 With SDK 9.0.321 the worker matched all 88 generated programs, both
 reductions, 90 independent replays and 90 changed thresholds.
+
+## Pass order and replay after a threshold change
+
+The list scheduler gives first priority to passes that shortened the
+choice tape and second priority to those that improved values. Ties
+retain the previous sweep's order. A transfer preserving the sum can
+move independently of joint lowering. At seed 1451900, budget 3 and
+sum threshold 9, the native regression checks the deletion to `[3,3,3]`,
+the next six probes and the total of 198 calls.
+
+Replaying the resulting tape at threshold 10 raises
+`DidNotReproduceException` through the public API. For a standalone list
+replay with a supplied sum threshold, the comparison worker returns the
+completed passing callback and re-encodes just the consumed choices.
+Invalid choices, truncation and a missing threshold remain errors.
+
+Run from `properties/` with Bash after building Check.
+
+```bash
+worker="dotnet ../implementations/fsharp/Check/bin/Release/net8.0/Check.dll"
+reports=(reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json)
+python list_replay.py --worker "$worker"
+python recheck.py "${reports[@]}" --worker "$worker" --replay-only --check-fixed
+python recheck.py "${reports[@]}" --worker "$worker" --replay --check-fixed
+```
+
+With SDK 9.0.321 all seven focused checks and all 114 histories
+matched, including 55 original failures and 55 passing callbacks
+after the threshold change.

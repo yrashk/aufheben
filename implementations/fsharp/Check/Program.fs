@@ -145,6 +145,8 @@ let run (request:JsonNode) (budget:int) replay =
     let num (key:string) = number p[key]
     let mixedReplay = kind="tuple" && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
+    if standalone && kind="list" && isNull p["fail_at"] then
+        invalidArg "program" "List replay requires a sum predicate"
     let seed = if standalone then 0UL else uint64 (number request["seed"])
     let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
                             SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
@@ -190,10 +192,12 @@ let run (request:JsonNode) (budget:int) replay =
             fun tc ->
                 tc.Draw g |> ignore
                 if mixedReplay then raise Counterexample
+    let mutable passed = false
     let mutable encoded = ""
     let trace = ResizeArray<obj>()
     let observe (o:Outcome) (phase:string) (accepted:bool option) =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
+        passed <- o.Verdict="pass"
         if standalone then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
         let nodes = if phase="unreported" then null else Array.map node o.Case.Nodes
         trace.Add(box (dict [
@@ -203,8 +207,8 @@ let run (request:JsonNode) (budget:int) replay =
             "choice_nodes",box nodes
             if accepted.IsSome then "accepted",box accepted.Value
         ]))
-    let report = Engine.run settings body observe
-    let result =
+    let execute () = Engine.run settings body observe
+    let result (report:RunReport) =
         match report.Status with
         | Passed -> box {|status="pass"|}
         | Failed ->
@@ -212,8 +216,15 @@ let run (request:JsonNode) (budget:int) replay =
             box {| status="fail"; blob=f.ReproduceBlob; draws=draws (Map.toArray f.Draws) |}
         | Error when report.Error=Some "filter_too_much" -> box {|status="health_check"; check="filter_too_much"|}
         | _ -> box {|status="unsatisfiable"|}
-    if standalone then JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
-    else JsonNode.Parse(JsonSerializer.Serialize {|trace=trace; result=result|})
+    if standalone then
+        // A passing replay is observable even though the public API reports
+        // a vanished failure. Decoder errors must still propagate.
+        try execute() |> ignore
+        with DidNotReproduceException _ when kind="list" && passed -> ()
+        JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
+    else
+        let outcome = execute()
+        JsonNode.Parse(JsonSerializer.Serialize {|trace=trace; result=result outcome|})
 
 let rec same (a:JsonNode) (b:JsonNode) =
     match a,b with
@@ -386,6 +397,22 @@ let tests () =
             require (choices=[|Bit true;Number 0I;Bit true;Number 2I;Bit true|])
         try replay failure.ReproduceBlob requiredSum; failwith "Missed required list failure"
         with Counterexample -> ()
+    // Deletion changes the relative priority of the next two passes.
+    let triples = (Gen.list (Gen.int.Min(0).Max(3))).MinSize(3).MaxSize(5)
+    let tripleSum threshold (tc:TestCase) =
+        if List.sum (tc.Draw(triples,"xs")) >= threshold then raise Counterexample
+    let order = ResizeArray<Outcome*bool option>()
+    let orderSettings = Settings(Seed=Nullable 1451900UL,TestCases=3L)
+    let ordered = Engine.run orderSettings (tripleSum 9) (fun o _ a -> order.Add((o,a)))
+    let tripleFailure = Array.exactlyOne ordered.Failures
+    require (order.Count=198 && snd order[130]=Some true)
+    let probes = [[3;0;3];[3;1;3];[3;3;0];[3;3;1];[3;3;2];[1;1;1]]
+    probes |> List.iteri (fun i expected ->
+        let attempt,_ = order[131+i]
+        require (unbox<int list> (snd attempt.Case.Draws[0]) = expected))
+    try replay tripleFailure.ReproduceBlob (tripleSum 9); failwith "Missed triple failure"
+    with Counterexample -> ()
+    invalid tripleFailure.ReproduceBlob (tripleSum 10)
     let pair = (Gen.list (Gen.int.Min(0).Max(9))).MinSize(2).MaxSize(2)
     let pairSum (tc:TestCase) =
         if List.sum (tc.Draw(pair,"pair")) >= 12 then raise Counterexample

@@ -161,13 +161,13 @@ module internal Lists =
                         if not forced then raw zeroed
                         i <- i+k
                 k <- k/2
-        let coordinated () =
+        let two i x j y =
+            let xs = Array.copy best
+            xs[i] <- x
+            xs[j] <- y
+            attempt Reduce xs
+        let transfer () =
             let n = best.Length
-            let two i x j y =
-                let xs = Array.copy best
-                xs[i] <- x
-                xs[j] <- y
-                attempt Reduce xs
             repeat (fun () ->
                 for gap in 1 .. min 7 (n-1) do
                     for i in n-gap-1 .. -1 .. 0 do
@@ -180,6 +180,8 @@ module internal Lists =
                                 let mid = (left+right)/2I
                                 if total-mid <= high && two i mid j (total-mid) then right <- mid
                                 else left <- mid)
+        let coordinated () =
+            let n = best.Length
             for i in 0..n-1 do
                 for j in i+1 .. min (n-1) (i+3) do
                     let x,y = best[i],best[j]
@@ -212,14 +214,7 @@ module internal Lists =
                                     let prefix = tape xs
                                     prefix[prefix.Length-1] <- Bit true
                                     for _ in 1..3 do raw prefix
-        let redistribute () =
-            repeat (fun () ->
-                for gap in 1..min 7 (best.Length-1) do
-                    for i in best.Length-gap-1 .. -1 .. 0 do
-                        let xs = Array.copy best
-                        xs[i+gap] <- xs[i+gap]+xs[i]
-                        xs[i] <- 0I
-                        attempt Reduce xs |> ignore)
+        let lowerPrefixes () =
             if best.Length>1 && best.Length<limit then attempt Reduce best[..best.Length-2] |> ignore
             let mutable j = 1
             while j<best.Length do
@@ -260,48 +255,43 @@ module internal Lists =
         for i in 0..best.Length-1 do
             if best[i]<=10I then replace Inspect i 0I |> ignore
         if pair then attempt Reduce [|0I;0I|] |> ignore
-        let mutable early = false
-        let mutable afterDelete = false
-        let mutable groupsFirst = false
-        repeat (fun () ->
-            let start = best
-            if early then binary()
-            if pair then duplicates()
-            elif groupsFirst then
-                duplicates()
-                deleteSpans()
-                if best.Length<start.Length then groupsFirst <- false
-            else
-                deleteSpans()
-                let beforeGroups = best
-                duplicates()
-                groupsFirst <- start.Length=best.Length && beforeGroups<>best
-            if afterDelete then binary()
-            if minimum>0 then attempt Reduce (Array.create minimum 0I) |> ignore
+        let simplify () =
+            if minimum>0 && not pair then attempt Reduce (Array.create minimum 0I) |> ignore
             let zero () =
                 for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
             if pair then zero() else repeat zero
-            if pair then
-                if attempt Reduce (Array.sort best) then
-                    for i in 0..1 do replace Reduce i 0I |> ignore
-                let tail = best[1]
-                if improvements < 500 && not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
-                    for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
-            elif best.Length>1 then
-                attempt Reduce (Array.sort best) |> ignore
-                chunks()
-            let before = best
-            if not early && not afterDelete then binary()
-            afterDelete <- minimum>1 && start.Length>minimum && best.Length=minimum && before<>best
-            early <- start.Length=best.Length && best.Length>1 && not (obj.ReferenceEquals(before,best))
+        let reorder () =
+            if best.Length>1 then
+                let sorted = attempt Reduce (Array.sort best)
+                if pair then
+                    if sorted then
+                        for i in 0..1 do replace Reduce i 0I |> ignore
+                    let tail = best[1]
+                    if improvements < 500 && not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
+                        for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
+        let blocks () =
+            if not pair && best.Length>1 then chunks()
+        let bisect () =
             repeat (fun () ->
                 for i in 0..best.Length-1 do
                     let mutable a,b = 0I,best[i]
                     while b-a>1I do
                         let mid = (a+b)/2I
                         if replace Reduce i mid then b <- mid else a <- mid)
-            offset()
+        let lowerTogether () =
             if pair || (best.Length>=2 && Array.sum best>high) then coordinated()
-            elif best.Length>0 then redistribute()
-            probe())
+            elif best.Length>0 then lowerPrefixes()
+        let passes = [duplicates; simplify; reorder; blocks; binary; bisect; offset; transfer; lowerTogether; probe]
+        // Keep the preceding sweep's order within each priority class.
+        let rec schedule steps =
+            let shorter,improved,idle = ResizeArray<_>(),ResizeArray<_>(),ResizeArray<_>()
+            for step in steps do
+                let previous = best
+                step()
+                if best.Length<previous.Length then shorter.Add step
+                elif obj.ReferenceEquals(previous,best) then idle.Add step
+                else improved.Add step
+            if shorter.Count+improved.Count>0 then
+                schedule [yield! shorter; yield! improved; yield! idle]
+        schedule (if pair then passes else deleteSpans::passes)
         tape best

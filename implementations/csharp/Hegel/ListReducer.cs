@@ -207,17 +207,17 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             }
     }
 
-    void Coordinated()
+    bool Two(int i, I x, int j, I y)
+    {
+        var xs = best.ToArray();
+        xs[i] = x;
+        xs[j] = y;
+        return Attempt(xs);
+    }
+
+    void Transfer()
     {
         int n = best.Length;
-        bool Two(int i, I x, int j, I y)
-        {
-            var xs = best.ToArray();
-            xs[i] = x;
-            xs[j] = y;
-            return Attempt(xs);
-        }
-
         Repeat(() =>
         {
             for (int gap = 1; gap < Math.Min(n, 8); gap++)
@@ -234,6 +234,11 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
                 }
             }
         });
+    }
+
+    void Coordinated()
+    {
+        int n = best.Length;
         for (int i = 0; i < n; i++)
         for (int j = i+1; j < Math.Min(n, i+4); j++)
         {
@@ -277,24 +282,14 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
         }
     }
 
-    void Redistribute()
+    void LowerTogether()
     {
-        if (best.Length >= 2 && best.Aggregate(I.Zero, (x,y) => x+y) > high)
+        if (best.Length == 0) return;
+        if (Pair || best.Length >= 2 && best.Aggregate(I.Zero, (x,y) => x+y) > high)
         {
             Coordinated();
             return;
         }
-        Repeat(() =>
-        {
-            for (int gap = 1; gap < Math.Min(8, best.Length); gap++)
-                for (int i = best.Length-gap-1; i >= 0; i--)
-                {
-                    I[] xs = [.. best];
-                    xs[i+gap] += xs[i];
-                    xs[i] = I.Zero;
-                    Attempt(xs);
-                }
-        });
         if (best.Length > 1 && best.Length < limit) Attempt(best[..^1]);
         for (int i = 1; i < best.Length; i++) Attempt(best[..i]);
         foreach (I target in new[] { I.Zero, best[^1] - 1 }.Distinct())
@@ -344,61 +339,56 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
             }
     }
 
+    void Simplify()
+    {
+        if (minimum > 0 && !Pair) Attempt(new I[minimum]);
+        void Zero() { for (int i = 0; i < best.Length; i++) Replace(i, 0); }
+        if (Pair) Zero(); else Repeat(Zero);
+    }
+
+    void Reorder()
+    {
+        if (best.Length < 2) return;
+        bool sorted = Attempt(best.Order().ToArray());
+        if (!Pair) return;
+        if (sorted) { Replace(0,0); Replace(1,0); }
+        I tail = best[1];
+        if (improvements < 500 && !seen.Values.Any(entry => entry.Values[0] == tail))
+            for (int i = 0; i < 2; i++) evaluate([tail], false, true);
+    }
+
+    void Bisect() => Repeat(() =>
+    {
+        for (int i = 0; i < best.Length; i++)
+        {
+            I a = 0, b = best[i];
+            while (b - a > 1)
+            {
+                I mid = (a + b) / 2;
+                if (Replace(i, mid)) b = mid; else a = mid;
+            }
+        }
+    });
+
     public object[] Run()
     {
         for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
         if (Pair) Attempt([0,0]);
-        bool early = false, afterDelete = false, groupsFirst = false;
+        void Blocks() { if (!Pair && best.Length > 1) Chunks(); }
+        List<Action> passes = [Duplicates, Simplify, Reorder, Blocks, Binary, Bisect,
+            Offset, Transfer, LowerTogether, Probe];
+        if (!Pair) passes.Insert(0, DeleteSpans);
+        // Stable priority retains the preceding sweep's order within ties.
         Repeat(() =>
         {
-            var start = best;
-            if (early) Binary();
-            if (Pair) Duplicates();
-            else if (groupsFirst)
+            List<Action> shorter = [], improved = [], idle = [];
+            foreach (var step in passes)
             {
-                Duplicates();
-                DeleteSpans();
-                if (best.Length < start.Length) groupsFirst = false;
+                var previous = best;
+                step();
+                (best.Length < previous.Length ? shorter : best != previous ? improved : idle).Add(step);
             }
-            else
-            {
-                DeleteSpans();
-                var beforeGroups = best;
-                Duplicates();
-                groupsFirst = start.Length == best.Length && beforeGroups != best;
-            }
-            if (afterDelete) Binary();
-            if (minimum > 0) Attempt(new I[minimum]);
-            void Zero() { for (int i = 0; i < best.Length; i++) Replace(i, 0); }
-            if (Pair) Zero(); else Repeat(Zero);
-            if (Pair)
-            {
-                if (Attempt(best.Order().ToArray())) { Replace(0,0); Replace(1,0); }
-                I tail = best[1];
-                if (improvements < 500 && !seen.Values.Any(entry => entry.Values[0] == tail))
-                    for (int i = 0; i < 2; i++) evaluate([tail], false, true);
-            }
-            else if (best.Length > 1) { Attempt(best.Order().ToArray()); Chunks(); }
-            var before = best;
-            if (!early && !afterDelete) Binary();
-            afterDelete = minimum > 1 && best.Length == minimum && start.Length > minimum && before != best;
-            early = start.Length == best.Length && best.Length > 1 && before != best;
-            Repeat(() =>
-            {
-                for (int i = 0; i < best.Length; i++)
-                {
-                    I a = 0, b = best[i];
-                    while (b - a > 1)
-                    {
-                        I mid = (a + b) / 2;
-                        if (Replace(i, mid)) b = mid; else a = mid;
-                    }
-                }
-            });
-            Offset();
-            if (Pair) Coordinated();
-            else if (best.Length > 0) Redistribute();
-            Probe();
+            passes = [.. shorter, .. improved, .. idle];
         });
         return Tape(best);
     }

@@ -112,6 +112,23 @@ internal static class Tests
             }
             Throws<Counterexample>(() => Property.Test(RequiredSum, options with { ReproduceFailure = [requiredFailure.ReproduceBlob] }));
         }
+        // A deletion promotes element simplification ahead of the duplicate pass.
+        var triples = Generators.Lists(Generators.Integers().Min(0).Max(3)).MinSize(3).MaxSize(5);
+        void Triples(TestCase tc, int threshold)
+        {
+            if (tc.Draw(triples, "xs").Sum() >= threshold) throw new Counterexample();
+        }
+        var orderSettings = settings with { Seed = 1451900, TestCases = 3 };
+        List<(Outcome Attempt, bool? Accepted)> order = [];
+        var orderFailure = new Engine(tc => Triples(tc, 9), orderSettings,
+            (o, _, a) => order.Add((o,a))).Run().Failures.Single();
+        Require(order.Count == 198 && order[130].Accepted == true);
+        int[][] probes = [[3,0,3], [3,1,3], [3,3,0], [3,3,1], [3,3,2], [1,1,1]];
+        for (int i = 0; i < probes.Length; i++)
+            Require(((List<int>)order[131+i].Attempt.Case.Draws["xs"]!).SequenceEqual(probes[i]));
+        var replayOptions = orderSettings with { ReproduceFailure = [orderFailure.ReproduceBlob] };
+        Throws<Counterexample>(() => Property.Test(tc => Triples(tc, 9), replayOptions));
+        Throws<DidNotReproduceException>(() => Property.Test(tc => Triples(tc, 10), replayOptions));
         var pair = Generators.Lists(Generators.Integers().Min(0).Max(9)).MinSize(2).MaxSize(2);
         void PairSum(TestCase tc)
         {

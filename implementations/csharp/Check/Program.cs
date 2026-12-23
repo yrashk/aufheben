@@ -155,6 +155,8 @@ internal static class Program
         string kind = (string)p["kind"]!;
         bool standalone = blob != null && (string?)request["op"] == "replay";
         bool mixedReplay = kind == "tuple" && standalone;
+        if (standalone && kind == "list" && p["fail_at"] == null)
+            throw new ArgumentException("List replay requires a sum predicate");
         var gen = Compile(p);
         void Body(TestCase tc)
         {
@@ -196,8 +198,17 @@ internal static class Program
             if (standalone) encoded = Blob.Encode(o.Case.Values);
             trace.Add(entry);
         }
-        var report = new Engine(Body, settings, Observe).Run();
-        if (standalone) return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
+        var engine = new Engine(Body, settings, Observe);
+        if (standalone)
+        {
+            // The public API signals a vanished failure after observing the callback.
+            // A decoder error has no completed callback and must still propagate.
+            try { engine.Run(); }
+            catch (DidNotReproduceException) when (kind == "list" && trace.Count == 1 &&
+                Equals(trace[0]["verdict"], "pass")) { }
+            return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
+        }
+        var report = engine.Run();
         object result = report.Status switch
         {
             RunStatus.Passed => new { status = "pass" },
