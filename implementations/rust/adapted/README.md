@@ -79,3 +79,10 @@ failure blob independently and passed after the sum threshold increased.
 The adapted worker also runs the [list ordering and replay checks](../README.md#list-ordering-and-replay).
 It exposes the final event and consumed tape when a list threshold
 changes. The public reproduction API still requires a failing callback.
+
+### Counted sequences
+
+The borrowed case exposes the [native counted draw](../README.md#counted-sequences)
+through its existing dereference to the shared engine. The adaptation's
+own runner invokes the callback for generation, shrinking and reproduction.
+The method is an Aufheben extension.

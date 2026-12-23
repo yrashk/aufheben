@@ -76,3 +76,10 @@ property still evaluates its actual predicate. A missing predicate,
 rejected input or incomplete tape cannot produce a passing event.
 Ordinary library calls to `reproduce_failure` still signal a failure
 to reproduce when a property passes.
+
+Both frontends expose [counted sequences](src/counted.rs) on the shared
+case. The reducer invokes the callback on shorter prefixes to discover
+the smallest failing count. It retries passing shorter counts with fresh
+suffixes, reduces repeated elements together and records partially consumed
+probes. See [the supported bounds](README.md#counted-sequences).
+The shared worker also checks that affine replay has a failure predicate.

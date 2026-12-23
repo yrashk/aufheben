@@ -1,6 +1,7 @@
 //! Independent implementations of a subset of the Rust Hegel API.
 mod blob;
 mod collections;
+mod counted;
 use collections::{Copies, Groups, Interrupted};
 pub mod generators;
 mod shrink;
@@ -48,6 +49,7 @@ struct State {
     rng: Option<Stream>,
     replay: Option<Vec<Value>>,
     nodes: Vec<Choice>,
+    counted: Option<(usize, bool)>,
     vector: Option<(usize, usize, f64)>,
 }
 impl State {
@@ -90,6 +92,7 @@ impl TestCase {
             replay,
             nodes: vec![],
             vector: None,
+            counted: None,
         })))
     }
     pub fn draw<T>(&self, g: impl Generator<T>) -> T {
@@ -331,6 +334,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
             case.0.borrow_mut().phase = Phase::Generate;
             let state = case.0.clone();
             let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
+            let counted = state.borrow().counted;
             let vector = state.borrow().vector;
             let variable = vector.is_some_and(|(a, b, _)| a != b);
             let integers: Vec<_> = state
@@ -403,6 +407,14 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                                 _ => resume_unwind(e),
                             }
                         }
+                        [Choice::Integer { lo: 0, hi, value }, ..]
+                            if counted.is_some()
+                                && integer_group
+                                && integers.len() == value as usize + 1 =>
+                        {
+                            (0, hi, integers)
+                        }
+                        _ if counted.is_some() => resume_unwind(e),
                         [Choice::Integer { lo, hi, value }] => (lo, hi, vec![value]),
                         [
                             Choice::Integer {
@@ -455,7 +467,11 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                             "unstable failure"
                         );
                     }
-                    let best = if variable {
+                    let best = if let Some(config) = counted {
+                        counted::reduce(&mut root, config, &initial, |xs, eligible| {
+                            replay(&shrink::tape(xs, false), Phase::Shrink, eligible).is_some()
+                        })
+                    } else if variable {
                         let (min, max, p) = vector.unwrap();
                         shrink::list(&mut root, min, max, p, hi, initial, |xs, eligible| {
                             replay(xs, Phase::Shrink, eligible).is_some()

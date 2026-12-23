@@ -253,20 +253,38 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
 struct Completed(J);
 fn run(req: &J) -> J {
     let p = &req["program"];
-    assert!(supported(p), "unsupported generator");
+    let counted = p["kind"] == "counted";
+    if counted {
+        assert!(
+            p["lo"] == 0 && p["hi"].as_u64().is_some_and(|v| v <= 65),
+            "invalid count bounds"
+        );
+    } else {
+        assert!(supported(p), "unsupported generator");
+    }
     let replay = match req.get("op").and_then(J::as_str).unwrap_or("run") {
         "run" => false,
         "replay" => true,
         _ => panic!("unsupported operation"),
     };
-    let inspect = replay && (p["kind"] == "list" || p["kind"] == "integer");
+    let inspect = replay
+        && (counted || p["kind"] == "list" || p["kind"] == "integer" || p["kind"] == "affine");
     assert!(
         !inspect || !p["fail_at"].is_null(),
         "missing replay predicate"
     );
     let mut trace = vec![];
     let body = |tc: TestCase| {
-        let value = match catch_unwind(AssertUnwindSafe(|| draw(&tc, p))) {
+        let value = match catch_unwind(AssertUnwindSafe(|| {
+            if counted {
+                let xs = tc.draw_counted(p["hi"].as_u64().unwrap() as usize, p["sized"] == true);
+                let mut out = vec![json!(xs.len())];
+                out.extend(xs.into_iter().map(encode));
+                J::Array(out)
+            } else {
+                draw(&tc, p)
+            }
+        })) {
             Ok(v) => v,
             Err(e) => {
                 if tc.phase() == Phase::Generate && tc.interrupted(&*e) {
@@ -275,13 +293,20 @@ fn run(req: &J) -> J {
                 }
                 if tc.phase() == Phase::Shrink {
                     let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
-                    trace.push(json!({"draws":[],"choice_nodes":nodes,"phase":"shrink","verdict":"interrupted","accepted":false}));
+                    let draws = if counted {
+                        nodes.iter().map(|n| n["value"].clone()).collect::<Vec<_>>()
+                    } else {
+                        vec![]
+                    };
+                    trace.push(json!({"draws":draws,"choice_nodes":nodes,"phase":"shrink","verdict":"interrupted","accepted":false}));
                 }
                 resume_unwind(e)
             }
         };
         let numeric = || {
-            if p["kind"] == "list" {
+            if counted {
+                big(&value[0])
+            } else if p["kind"] == "list" {
                 value.as_array().unwrap().iter().map(big).sum::<IBig>()
             } else {
                 big(&value)
@@ -302,7 +327,7 @@ fn run(req: &J) -> J {
             Phase::Shrink => "shrink",
             Phase::Final => "final",
         };
-        let draws = if p["kind"] == "dependent" {
+        let draws = if counted || p["kind"] == "dependent" {
             value
         } else {
             json!([value])
@@ -462,7 +487,14 @@ fn list_deletion_reorders_passes_and_replay_preserves_choices() {
         .collect::<Vec<_>>();
     assert_eq!(
         json!(probes),
-        json!([[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]])
+        json!([
+            [3, 0, 3],
+            [3, 1, 3],
+            [3, 3, 0],
+            [3, 3, 1],
+            [3, 3, 2],
+            [1, 1, 1]
+        ])
     );
     let blob = &actual["result"]["blob"];
     let replay = |p: &J| run(&json!({"program":p,"op":"replay","blob":blob}));
@@ -486,7 +518,10 @@ fn list_deletion_reorders_passes_and_replay_preserves_choices() {
         .run();
     })
     .unwrap_err();
-    assert_eq!(public.downcast_ref::<&str>(), Some(&"failure did not reproduce"));
+    assert_eq!(
+        public.downcast_ref::<&str>(),
+        Some(&"failure did not reproduce")
+    );
 
     // Rejected, malformed and absent predicates must not look like a pass.
     program["even_only"] = json!(true);
@@ -521,4 +556,55 @@ fn replay_integer_inspects_both_thresholds_only_for_valid_draws() {
     p["hi"] = json!(20);
     p["fail_at"] = J::Null;
     assert!(catch_unwind(|| replay(&p)).is_err());
+}
+
+#[test]
+fn counted_history_and_replay() {
+    let p = json!({"kind":"counted","lo":0,"hi":11,"fail_at":0});
+    let out = run(&json!({"program":p,"seed":16,"budget":1}));
+    let calls = out["trace"].as_array().unwrap();
+    assert_eq!(calls.len(), 74);
+    let accepted: Vec<_> = calls
+        .iter()
+        .filter(|e| e["accepted"] == true)
+        .map(|e| e["draws"][0].as_u64().unwrap())
+        .collect();
+    assert_eq!(accepted, [11, 11, 11, 0]);
+    let mut req = json!({"op":"replay","program":p,"blob":out["result"]["blob"]});
+    assert_eq!(run(&req)["event"], *calls.last().unwrap());
+    req["program"]["fail_at"] = json!(1);
+    assert_eq!(run(&req)["event"]["verdict"], "pass");
+    req["program"] = json!({"kind":"affine","lo":0,"hi":0,"scale":2,"offset":1});
+    assert!(catch_unwind(|| run(&req)).is_err());
+}
+
+#[test]
+fn counted_callback_finds_filtered_minimum() {
+    let mut tape = None;
+    let mut body = |tc: TestCase| {
+        let xs = tc.draw_counted(6, true);
+        tc.assume(xs.len() % 3 == 0);
+        if !xs.is_empty() {
+            tape = Some((tc.failure_blob(), xs));
+            resume_unwind(Box::new("multiple of three"));
+        }
+    };
+    let failed = catch_unwind(AssertUnwindSafe(|| {
+        Hegel::new(&mut body)
+            .settings(Settings::new().seed(Some(55)).test_cases(32))
+            .run()
+    }));
+    assert!(failed.is_err());
+    let (blob, xs) = tape.unwrap();
+    assert_eq!(xs, [0, 0, 0]);
+    let mut reproduced = None;
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        Hegel::new(|tc: TestCase| {
+            reproduced = Some(tc.draw_counted(6, true));
+            resume_unwind(Box::new("multiple of three"));
+        })
+        .reproduce_failure(blob)
+        .run()
+    }));
+    assert_eq!(reproduced, Some(xs));
 }

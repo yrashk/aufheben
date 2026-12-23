@@ -26,8 +26,8 @@ to pin a stream. Supports Booleans, weighted Booleans, signed and unsigned
 integers through 64 bits, map, draw, draw_silent and assume. The
 [tests](tests/native.rs) show the local `failure_blob()` extension and
 `reproduce_failure` on a panicking property. Replay needs unwinding enabled.
-The worker accepts nested tuples, branches, bounded sequences and affine maps. The list
-worker requires a threshold on replay. For unconditional tape campaigns
+The worker accepts nested tuples, branches, bounded sequences and affine maps. List, integer, affine
+and counted replays require a failure threshold. For unconditional tape campaigns
 using other generator types, an absent threshold models a failure.
 
 For explicit replay, the local `TestCase::replay_integer` extension
@@ -235,3 +235,25 @@ The [wide integer sample](../../properties/reports/signed-wide.json)
 contains 77 failures and 35 nonfailures. Each worker matched 77 original
 replays and 77 changed predicates using `recheck.py` with
 `--replay-only --check-fixed`.
+
+### Counted sequences
+
+The local `draw_counted` extension draws a count and returns that many
+integers. With sizing enabled the element bound is the maximum divided
+by the count, rounded down. A zero count draws no elements.
+
+```rust
+use hegel::{Hegel, Settings, TestCase};
+
+Hegel::new(|tc: TestCase| {
+    let xs = tc.draw_counted(6, true);
+    tc.assume(xs.len() % 3 == 0);
+    assert!(xs.is_empty());
+}).settings(Settings::new().seed(Some(55)).test_cases(32)).run();
+```
+
+This example deliberately panics. The reduced counterexample contains
+three zeros. Use one counted sequence and a count-only verdict. Generation
+supports maxima through 65. Shrinking a positive minimum requires a
+maximum through ten. Both frontends compile the [same tests](src/bin/check.rs)
+against their own public runners.
