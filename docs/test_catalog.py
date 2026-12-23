@@ -619,6 +619,22 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_boolean_boundary_recheck(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        def read(name):
+            path = directory / f'boolean-boundaries-{name}.json'
+            return supplemental_data(json.loads(path.read_text()), directory)
+        original, before = read('before')
+        cases, after = read('matrix')
+        self.assertEqual((len(original), len(cases), len(after)), (128, 384, 42))
+        self.assertEqual(original, cases[:len(original)])
+        self.assertEqual(before.keys(), after.keys())
+        self.assertEqual(before['cobol']['differences'], 3)
+        self.assertEqual({k for k, v in before.items() if v['errors']},
+                         {'ada', 'pascal', 'dart', 'lira'})
+        self.assertTrue(all(v['matched'] == len(cases) for v in after.values()))
+
     def test_initial_language_comparisons(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

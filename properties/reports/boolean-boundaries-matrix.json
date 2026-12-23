@@ -1,0 +1,1383 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "44e1049f4ee546204f6675fded8827ccb707b8a0",
+  "sources": {
+    "boolean-decision-fresh.json": {
+      "count": 64,
+      "sha256": "43937ac8f871e01195b6625a503b1bd742ffac61e01822a13f677fd051204a82",
+      "start": 128
+    },
+    "boolean-decision.json": {
+      "count": 32,
+      "sha256": "85aa6f25cdd67dd4d4f77d6cb089942f50e9b80f6fe237d37155db066fda541e",
+      "start": 0
+    },
+    "boolean-endpoints-fresh.json": {
+      "count": 128,
+      "sha256": "8874f480e048cbdb009256baa351a85ed162c417144c86c71b08277b51059d25",
+      "start": 192
+    },
+    "boolean-endpoints.json": {
+      "count": 64,
+      "sha256": "9abb5b7381470dddf4688b6b84217622b4d000e3406defdfd19c16d04f7502db",
+      "start": 32
+    },
+    "boolean-fair-fresh.json": {
+      "count": 64,
+      "sha256": "a2a9bf5b45397f572e5e3be161187809e35fd5a65e7ca44529e2a5c5d2cdb275",
+      "start": 320
+    },
+    "boolean-fair.json": {
+      "count": 32,
+      "sha256": "1c67861fa2663e7871ecf3b7e51039b4ddfbf131d1b857de500076ff8fcd5954",
+      "start": 96
+    }
+  },
+  "workers": {
+    "ada": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "blood": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clever": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cobol": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "csharp": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "dart": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "erlang": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fortran": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fsharp": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "go": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "haskell": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "java": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "julia": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lean": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lira": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "logtalk": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nassersala": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nim": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "odin": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "pascal": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "prolog": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python-frontend": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "racket": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust-adapted": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "sbcl": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "semantical": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "smalltalk": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "typescript": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "v": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "zig": {
+      "boolean-decision-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-decision.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "boolean-endpoints-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "boolean-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "boolean-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}

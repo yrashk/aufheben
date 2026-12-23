@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 import unittest
 
-from boolean_boundaries import SUBSETS, TINY, generate, g, h
+from boolean_boundaries import SUBSETS, TINY, generate, g, h, variants, validate
 
 
 class BooleanBoundaries(unittest.TestCase):
@@ -17,6 +17,18 @@ class BooleanBoundaries(unittest.TestCase):
         self.assertEqual({c['budget'] for c in decisions}, {1, 2, 3, 4, 8, 16})
         for left, right in zip(decisions[::2], decisions[1::2], strict=True):
             self.assertEqual(math.nextafter(left['program']['p'], 1.), right['program']['p'])
+
+    def test_fresh_campaign(self):
+        directory = Path(__file__).parent / 'reports'
+        self.assertEqual(generate(1464191, 32), {
+            name: json.loads((directory / f'boolean-{name}-fresh.json').read_text())
+            for name in SUBSETS})
+
+    def test_rounded_probability(self):
+        cases = list(variants(1543962, 1))
+        cases[1][1]['program']['p'] = cases[0][1]['program']['p']
+        with self.assertRaisesRegex(ValueError, 'decision change'):
+            validate(cases)
 
     def test_forced_prefix(self):
         # A tiny positive probability still consumes a random word, even

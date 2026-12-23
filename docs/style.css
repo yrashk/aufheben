@@ -250,3 +250,5 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
   .listing pre{padding:14px;font-size:13px}
   .expect{order:2;margin:0}
 }
+.listing .codehead button{font:inherit;color:#fff;background:transparent;border:1px solid #899f93;border-radius:4px;padding:6px 10px}
+.listing .codehead button:is(:hover,:focus-visible){background:#c8dfd8;color:#20251f}

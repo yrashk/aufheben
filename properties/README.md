@@ -5603,3 +5603,28 @@ python differential.py --seed 83772005168 --cases 16 --vary-budget \
   --family sum-continuation --family fixed-pair-window --family sum-window \
   --out /tmp/rattle-vectors.json --worker ../implementations/rattle/bazel-bin/worker/worker
 ```
+
+### Find the probability that changes a draw
+
+The [Boolean law](boolean_boundaries.py) searches ordered binary64 values
+at a fixed seed and budget. The last callback must flip at two adjacent
+probabilities. Every callback must stay monotone. The other subsets
+compare endpoints with their nearest neighbors and fair draws with
+explicit half weights. The unit tests also check the draw after a forced
+prefix and reject a rounded decision pair.
+
+From this directory run the following with any built worker. Replace
+the worker arguments with "${new[@]}" from the nine-language recheck
+to compare those ports and Racket.
+
+```bash
+python -m unittest test_boolean_boundaries
+python boolean_boundaries.py --seed 1464091 --count 16 --out /tmp/original
+python boolean_boundaries.py --seed 1464191 --count 32 --out /tmp/fresh
+python report_matrix.py reports/boolean-{decision,endpoints,fair}.json \
+  reports/boolean-{decision,endpoints,fair}-fresh.json \
+  --worker lira ../implementations/lira/build/worker --out /tmp/decisions.json
+```
+
+The two generated directories use the same filenames. The second set
+has a `-fresh` suffix in the repository to keep both sets addressable.

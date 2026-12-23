@@ -52,7 +52,8 @@ def variants(seed, budget):
 def validate(cases):
     """A single random word defines a monotone cut at every callback."""
     draws = {}
-    for index, (subset, case) in enumerate(cases):
+    decision = []
+    for subset, case in cases:
         run = oracle.record(case['program'], case['seed'], case['budget'])
         p = case['program'].get('p', 0.5)
         seq = []
@@ -67,8 +68,9 @@ def validate(cases):
             raise ValueError('Fair Boolean or budget disagreement')
         draws[p] = seq
         if subset == 'decision':
-            if seq[-1] != (index == 1):
-                raise ValueError('Expected exactly one decision change')
+            decision.append(seq[-1])
+    if decision != [False, True]:
+        raise ValueError('Expected exactly one decision change')
     rows = [draws[p] for p in sorted(draws)]
     for row in zip(*rows, strict=True):
         if row[0] or not row[-1] or tuple(sorted(row)) != row:
@@ -93,5 +95,6 @@ if __name__ == '__main__':
     parser.add_argument('--count', type=int, default=16)
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
     for key, report in generate(args.seed, args.count).items():
         (args.out / f'boolean-{key}.json').write_text(json.dumps(report, indent=2)+'\n')

@@ -1966,6 +1966,30 @@
       "title": "The integer tail can jump by 32 at a rounding boundary",
       "case": "Draw from 72057594037927934 through 1152921504606846979 at seed 16633418762892719438 and budget 32.",
       "body": "The thirteenth value was `208145950648348576` in the original Fortran run and `208145950648348608` in the Rust core. Adjacent binary64 values at this magnitude are 32 apart. A change in the exponential calculation can move the integer by a full step.\n\nThe [native regression](implementations/fortran/tests.f90) now checks that exact value. The corrected implementation also matched [192 fresh histories](properties/reports/fortran-initial.json)."
+    },
+    {
+      "id": "F229",
+      "category": "Generation",
+      "title": "One more decimal digit flips a Boolean",
+      "case": "Run one case at seed 1543962. Change the probability from 0.706340004723616 to 0.7063400047236161.",
+      "body": "The Rust core drew **false**, then **true** in the second run. The first COBOL implementation drew false both times. The probabilities are adjacent binary64 values. There is no representable double between them.\n\nThe sampler compares a random word with a threshold. With the higher probability, the same word falls on opposite sides of the two thresholds.\n\n| Number | Value |\n| --- | ---: |\n| Original COBOL threshold | 13029673296159341987 |\n| Random word | 13029673296159342338 |\n| Rust threshold | 13029673296159342592 |\n\nCOBOL truncated the decimal input before computing the threshold. The [corrected sampler](implementations/cobol/tests.cob) checks rounding to the nearest binary64 value, with ties going to the even significand.\n\nThe first comparison also shows four workers that could only handle fair draws. Ada, Dart, Free Pascal and Lira gained weighted draws for the follow-up. It repeats the original inputs and adds a fresh set. [Try this pair in Lira](implementations/lira/README.md#try-a-weighted-draw).",
+      "matrix": "boolean-boundaries-before.json",
+      "campaigns": {
+        "boolean-decision.json": "Adjacent probabilities",
+        "boolean-endpoints.json": "Forced values and their neighbors",
+        "boolean-fair.json": "Fair and half-weighted draws"
+      },
+      "followup": {
+        "matrix": "boolean-boundaries-matrix.json",
+        "campaigns": {
+          "boolean-decision.json": "Adjacent probabilities",
+          "boolean-endpoints.json": "Forced values and their neighbors",
+          "boolean-fair.json": "Fair and half-weighted draws",
+          "boolean-decision-fresh.json": "Adjacent probabilities · fresh",
+          "boolean-endpoints-fresh.json": "Forced values and their neighbors · fresh",
+          "boolean-fair-fresh.json": "Fair and half-weighted draws · fresh"
+        }
+      }
     }
   ]
 }

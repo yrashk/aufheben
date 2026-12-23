@@ -42,11 +42,11 @@ function reveal() {
     row.scrollIntoView();
   }
 }
-search.addEventListener('input', filter);
+search?.addEventListener('input', filter);
 group?.addEventListener('change', filter);
-document.querySelector('#clear').addEventListener('click', reset);
+document.querySelector('#clear')?.addEventListener('click', reset);
 window.addEventListener('hashchange', reveal);
-filter();
+if (search) filter();
 
 const results = document.querySelector('#results');
 results?.addEventListener('click', event => {
@@ -100,3 +100,26 @@ for (const button of sortButtons) {
   });
 }
 reveal();
+
+// Use the displayed text, preserving whitespace even in column-sensitive languages.
+for (const listing of document.querySelectorAll('.lesson .listing')) {
+  const pre = listing.querySelector('pre');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Copy example';
+  button.setAttribute('aria-live', 'polite');
+  listing.querySelector('.codehead').append(button);
+  let timer;
+  button.addEventListener('click', async () => {
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(pre.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      pre.focus();
+      window.getSelection().selectAllChildren(pre);
+      button.textContent = 'Selected · copy manually';
+    }
+    timer = setTimeout(() => { button.textContent = 'Copy example'; }, 3000);
+  });
+}

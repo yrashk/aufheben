@@ -4025,3 +4025,18 @@ verifiers for the logic ports and Pharo matched 264 of 739 histories,
 and [Lira](properties/reports/lira-boolean.json) campaigns matched 320,
 60, 192 and 160 inputs respectively. See F224 through F228 for the
 regressions and [reproduction steps](properties/README.md#nine-language-rechecks).
+
+### Weighted Boolean decisions
+
+At 44e1049, [42 native paths](properties/reports/boolean-boundaries-matrix.json)
+matched all 384 histories each, including the [128 original inputs](properties/reports/boolean-boundaries-before.json).
+Rattle was outside this run. The [law](properties/README.md#find-the-probability-that-changes-a-draw)
+tests adjacent probabilities around a seed-specific transition. It exposed
+three COBOL rounding errors despite a clean ranked Boolean sample.
+Each program draws one value per callback. The supplemental checks
+add no ranking points.
+
+On the separate 170-family sample, Ada and Free Pascal now match
+22 complete families each, Dart seven, Lira six and GnuCOBOL nine.
+The first four gained five families each. Dart and Lira also matched
+160 varied-budget histories each at seeds 1464093 and 1464092 respectively.

@@ -1,5 +1,6 @@
 """Generate a static field guide. No browser-side API or Python runtime required."""
 import argparse
+import ast
 import hashlib
 import json
 import math
@@ -52,8 +53,8 @@ def asset_url(name):
     return f'{name}?v={digest}'
 
 
-def page(file, title, body, interactive=True):
-    script = f'<script defer src="{asset_url("site.js")}"></script>' if interactive else ""
+def page(file, title, body):
+    script = f'<script defer src="{asset_url("site.js")}"></script>'
     nav = [('index.html#implementations','Implementations'), ('properties.html','Properties'),
            ('baselines.html','Baselines'), ('findings.html','Findings')]
     links = ''.join(f'<a href="{url}" class="{"here" if url == file else ""}">{label}</a>' for url,label in nav)
@@ -303,7 +304,7 @@ def profile(p, data, report, items):
     Incomplete runs include unsupported inputs and worker errors.
     <a href="properties.html#results">Compare all workers →</a></p></section>
     <p class="note">{ancestry} Its {esc(p["language"])} engine runs without Hegel’s Rust core.</p>
-    {content[-1]}{baseline}</div></div></section>''', interactive=False)
+    {content[-1]}{baseline}</div></div></section>''')
 
 
 def score_worker(p):
@@ -620,8 +621,24 @@ def matrix(family, labels, report, sample_kind='generated inputs'):
     <tbody>{table}</tbody></table>{upstream_results(family, report)}</details>'''
 
 
+def boolean_law():
+    source = (ROOT / 'properties/boolean_boundaries.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'boolean_boundaries.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="boolean-boundaries"><summary>Weighted Booleans · find the first true draw</summary>
+    <p>Keep the seed and case budget fixed. Raise the probability until the final
+    draw changes from false to true. Can the implementation tell those two
+    neighboring probabilities apart?</p>
+    <p>For every callback, increasing the probability must never turn true into false.
+    A fair draw must match a weight of ½. Only zero and one force the result.
+    Compare every choice and its constraints with the reference.</p>
+    <p><a href="findings.html#F229">See the COBOL counterexample and all before and after results</a>.
+    These extra checks do not change the rankings.</p>
+    {code}</details>"""
+
+
 def interval_law(ranked):
-    import ast
     from historical_workers import workers_33
     from interval_replay import FAMILIES, intervals
 
@@ -732,6 +749,7 @@ def guide(items, branches, source, data):
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
     An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
+    {boolean_law()}
     {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
