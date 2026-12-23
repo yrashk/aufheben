@@ -509,3 +509,42 @@ big_integer_signed_interval :: proc(t: ^testing.T) {
         h.expect(tc,h.big_cmp(x,h.big_number(h.big_text(x)))==0)
     },{seed=1451990,test_cases=256})
 }
+
+@(test)
+address_component_mutation :: proc(t: ^testing.T) {
+    // F178. Copying octets separately changes the eleventh address.
+    rows := make([dynamic]u32,0,11)
+    defer delete(rows)
+    property :: proc(tc: ^h.Test_Case, values: ^[dynamic]u32) {
+        append(values, h.draw(tc,h.ipv4()))
+    }
+    r := h.run_with_data(&rows,property,{seed=6260705749513799524,test_cases=11})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect(t,len(rows)==11 && rows[10]==0x07ec267f)
+}
+
+@(test)
+ip_uuid_failure_tape :: proc(t: ^testing.T) {
+    property :: proc(tc: ^h.Test_Case, version: ^u128) {
+        ip := h.draw(tc,h.ipv4_in(0xc0000200,24))
+        _ = h.draw(tc,h.ipv6())
+        id := h.draw(tc,h.uuids(4))
+        if ip>>8==0xc00002 && id>>76 & 15==version^ && id>>62 & 3==2 {
+            h.fail(tc,"network and UUID match")
+        }
+    }
+    v := u128(4)
+    r := h.run_with_data(&v,property,{seed=1452046,test_cases=1})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Failed)
+    if len(r.failures)==0 {return}
+    blob := r.failures[0].blob
+    replay := h.run_with_data(&v,property,{reproduce=blob})
+    defer h.destroy_run_result(&replay)
+    testing.expect(t,replay.status==.Failed && replay.failures[0].blob==blob)
+    v = 5
+    fixed := h.run_with_data(&v,property,{reproduce=blob})
+    defer h.destroy_run_result(&fixed)
+    testing.expect_value(t,fixed.status,h.Run_Status.Passed)
+}

@@ -68,3 +68,12 @@ endpoint and reconstructs each trial using the full-precision origin.
 both sides of the signed boundary and verify changed predicates. Two of
 these exercise repeated sequences at the 48- and 128-byte limits of
 [short_deflate.odin](hegel/short_deflate.odin).
+
+## IP addresses and UUIDs
+
+[These native generators](hegel/addresses.odin) are local additions.
+The ordered networks follow Hegel's MIT-licensed special.rs, with
+[license retained](LICENSE.hegel). [The engine](hegel/engine.odin)
+records each internal field while leaving mutation spans to the enclosing
+generator. The [F178 regression](tests/native_test.odin) checks the eleventh
+address when a copyable octet would change the result.

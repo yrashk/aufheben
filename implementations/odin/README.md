@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 53 tests passed, including selected upstream tests and native
-regressions. The verifier compared 643 runs with 22,250 callbacks and
-replayed 198 blobs. It skipped 96 unsupported runs. Without path
+All 55 tests passed, including selected upstream tests and native
+regressions. The verifier compared 679 runs with 23,402 callbacks and
+replayed 198 blobs. It skipped 60 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -273,4 +273,24 @@ decision. The other program produced no shrink callback to change.
 w=../implementations/odin/build/check
 python differential.py --family nested --cases 16 --control --seed 1451795 --budget 11 --out /tmp/odneg179.json --worker "$w"
 python differential.py --family fixed-pair-sum --cases 16 --control --seed 1451796 --budget 64 --out /tmp/opneg179.json --worker "$w"
+```
+
+## IP addresses and UUIDs
+
+Use `hegel.draw(tc, hegel.ipv4())` for a network-order `u32` and
+`hegel.draw(tc, hegel.ipv6())` for a `u128`. For mixed addresses, call
+`hegel.address_version(tc)` and draw the corresponding family. Use
+`hegel.ipv4_in(0xc0000200, 24)` to include both endpoints of a canonical
+IPv4 subnet. `hegel.uuids(4)` sets version 4 and RFC variant bits in a
+`u128`. Versions 1 through 5 are supported. Only unversioned UUIDs can
+opt into the nil branch with `hegel.uuids(allow_nil=true)`.
+
+From `properties/`, this campaign matched 256 generated programs. The
+[native tests](tests/native_test.odin) also replay a combined IP and UUID
+failure with a changed predicate. General address shrinking remains open.
+
+```bash
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
+  --seed 1452046 --cases 64 --vary-budget --out /tmp/odin-addresses.json \
+  --worker ../implementations/odin/build/check
 ```

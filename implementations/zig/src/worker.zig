@@ -234,6 +234,7 @@ fn alwaysFail(_: []const i128) h.Verdict {
 const comp = h.composite;
 fn useComposite(v: J) bool {
     const kind = str(get(v, "kind")) catch return false;
+    if (eq(kind, "ipv4") or eq(kind, "ipv6") or eq(kind, "uuid")) return true;
     if (eq(kind, "tree") or eq(kind, "branch") or eq(kind, "unique") or eq(kind, "set")) return true;
     if (eq(kind, "sequence")) {
         const element = get(get(v, "element"), "kind");
@@ -255,6 +256,14 @@ fn recipe(a: Allocator, v: J, depth: usize) anyerror!comp.Recipe {
     const kind = std.meta.stringToEnum(comp.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
     var p = comp.Recipe{ .kind = kind };
     switch (kind) {
+        .ipv4 => if (get(v, "base") != .null) {
+            p.subnet = .{ .base = std.math.cast(u32, try int(get(v, "base"))) orelse return error.InvalidProgram, .prefix = std.math.cast(u6, try int(get(v, "prefix"))) orelse return error.InvalidProgram };
+        },
+        .ipv6 => p.mixed = flag(get(v, "mixed")),
+        .uuid => {
+            p.allow_nil = flag(get(v, "allow_nil"));
+            p.version = std.math.cast(u8, try int(get(v, "version"))) orelse return error.InvalidProgram;
+        },
         .tree => {
             p.max_depth = std.math.cast(usize, try int(get(v, "depth"))) orelse return error.InvalidProgram;
             p.max_leaves = std.math.cast(usize, try int(get(v, "leaves"))) orelse return error.InvalidProgram;
@@ -305,6 +314,8 @@ const CompositeTrace = struct {
     fn value(self: *CompositeTrace, v: comp.Value) anyerror!void {
         const w = self.out.writer();
         switch (v) {
+            .ipv4 => |x| try w.print("\"{d}.{d}.{d}.{d}\"", .{ x >> 24, x >> 16 & 255, x >> 8 & 255, x & 255 }),
+            .ipv6, .uuid => |x| try w.print("\"{x:0>32}\"", .{x}),
             .integer => |x| try std.json.stringify(num(x), .{}, w),
             .string => |s| try std.json.stringify(s, .{}, w),
             .boolean => |b| try std.json.stringify(b, .{}, w),

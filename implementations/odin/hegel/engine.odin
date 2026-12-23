@@ -25,9 +25,14 @@ next_value :: proc(tc: ^Test_Case) -> Value {
 }
 
 integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
-    s := tc._case
     start_span(tc,label_of("raw.integer"))
     defer stop_span(tc)
+    return integer_field(tc,lo,hi,unsigned)
+}
+
+@(private)
+integer_field :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
+    s := tc._case
     x := unsigned ? lo : clamp(i128(0),lo,hi)
     if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
@@ -47,9 +52,14 @@ integer_choice :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
 }
 
 boolean_choice :: proc(tc: ^Test_Case,p: f64) -> bool {
-    s := tc._case
     start_span(tc,label_of("raw.boolean"))
     defer stop_span(tc)
+    return boolean_field(tc,p)
+}
+
+@(private)
+boolean_field :: proc(tc: ^Test_Case,p: f64) -> bool {
+    s := tc._case
     x := p==1
     if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)

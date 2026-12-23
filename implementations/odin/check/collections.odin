@@ -58,6 +58,17 @@ draw_population :: proc(tc: ^h.Test_Case,p: j.Object) -> string {
 draw_value :: proc(tc: ^h.Test_Case,p: j.Object) -> string {
     kind := p["kind"].(string)
     switch kind {
+    case "ipv4","ipv6":
+        if kind=="ipv6" && (!(p["mixed"].(bool) or_else false) || h.address_version(tc)==6) {
+            return fmt.tprintf(`"%032x"`,h.draw(tc,h.ipv6()))
+        }
+        gen := h.ipv4()
+        if "base" in p {gen=h.ipv4_in(u32(num(p["base"])),uint(num(p["prefix"])))}
+        x := h.draw(tc,gen)
+        return fmt.tprintf(`"%d.%d.%d.%d"`,x>>24,x>>16 & 255,x>>8 & 255,x & 255)
+    case "uuid":
+        gen := h.uuids(u8(num(p["version"])),p["allow_nil"].(bool) or_else false)
+        return fmt.tprintf(`"%032x"`,h.draw(tc,gen))
     case "tree":
         // Convert leaves inside their existing generator spans. A separate
         // mapped generator would change the mutation groups.

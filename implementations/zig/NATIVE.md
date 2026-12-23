@@ -82,3 +82,11 @@ the bounds and candidate together so that the [existing reducer](src/shrink.zig)
 can compare distances from the simplest in-range integer. The tape writer
 stores the shortest signed little-endian representation and shares its
 compressor with the standard runner.
+
+## IP addresses and UUIDs
+
+The [network tables](src/networks.zig) follow Hegel's MIT-licensed
+special.rs, with [license retained](LICENSE.hegel). The native
+[composite runner](src/composite.zig) records choices for components
+without giving each one a separate mutation span. Its F178 regression
+checks the eleventh address after the first ten successes.

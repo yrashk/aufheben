@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 41 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 43 native tests passed. The verifier matched 679 runs, 23,402 callbacks and 198 independent replays, skipping 60 unsupported runs.
 
 ## Native properties
 
@@ -399,4 +399,24 @@ variants. The seeded scalar campaign matched another 1,522 variants.
 w=../implementations/zig/zig-out/bin/worker
 python scalar_replay.py --signed-boundary --worker "$w"
 python scalar_replay.py --seed 328826904109 --cases 32 --worker "$w"
+```
+
+## IP addresses and UUIDs
+
+Use a `hegel.composite.Recipe` with `.kind = .ipv4` for a network-order
+`u32`. Set `.subnet = .{ .base = 0xc0000200, .prefix = 24 }` to include
+both endpoints of a canonical IPv4 subnet. A recipe with `.kind = .ipv6`
+returns a `u128`. Set `.mixed = true` to receive either the `.ipv4` or
+`.ipv6` variant. A `.uuid` recipe returns a `u128`. Versions 1 through 5
+set the version and RFC variant bits. Only version zero, the unversioned
+default, can opt into the nil branch with `.allow_nil = true`.
+
+From `properties/`, this campaign matched 256 generated programs. The
+[native tests](src/composite.zig) also replay a combined IP and UUID
+failure with a changed predicate. General address shrinking remains open.
+
+```bash
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
+  --seed 1452045 --cases 64 --vary-budget --out /tmp/zig-addresses.json \
+  --worker ../implementations/zig/zig-out/bin/worker
 ```

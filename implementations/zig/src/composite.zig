@@ -1,5 +1,6 @@
 // Structural generators. Bindings only translate recipes and observed values.
 const std = @import("std");
+const networks = @import("networks.zig");
 const h = @import("hegel.zig");
 const Stream = @import("stream.zig");
 const tape = @import("tape.zig");
@@ -7,6 +8,9 @@ const Allocator = std.mem.Allocator;
 const Choice = tape.Choice;
 
 pub const Value = union(enum) {
+    ipv4: u32,
+    ipv6: u128,
+    uuid: u128,
     integer: i128,
     boolean: bool,
     string: []const u8,
@@ -14,13 +18,17 @@ pub const Value = union(enum) {
     set: []const Value,
 };
 
-pub const Kind = enum { integer, boolean, sample, constant, affine, tuple, branch, sequence, unique, set, tree };
+pub const Kind = enum { integer, boolean, sample, constant, affine, tuple, branch, sequence, unique, set, tree, ipv4, ipv6, uuid };
 
 pub const Recipe = struct {
     kind: Kind,
     parts: []const Recipe = &.{},
     values: []const Value = &.{},
     bounds: h.Range = .{ .lo = 0, .hi = 1 },
+    subnet: ?struct { base: u32, prefix: u6 } = null,
+    mixed: bool = false,
+    version: u8 = 0,
+    allow_nil: bool = false,
     max_depth: usize = 0,
     max_leaves: usize = 1,
     minimum: usize = 0,
@@ -32,6 +40,10 @@ pub const Recipe = struct {
         if (depth > 32 or p.maximum > 1024) return error.Unsupported;
         if (p.bounds.lo > p.bounds.hi or p.minimum > p.maximum) return error.InvalidProgram;
         switch (p.kind) {
+            .ipv4 => if (p.subnet) |net| {
+                if (net.prefix > 32 or net.base & mask(32 - net.prefix) != 0) return error.InvalidProgram;
+            },
+            .uuid => if (p.version > 5 or (p.allow_nil and p.version != 0)) return error.InvalidProgram,
             .tree => {
                 if (p.parts.len != 1 or p.max_leaves == 0) return error.InvalidProgram;
                 if (p.max_depth > 64) return error.Unsupported;
@@ -110,6 +122,10 @@ const Span = struct {
 const Group = struct { label: Label, spans: std.ArrayList(Span) };
 const integerRecipe = Recipe{ .kind = .integer };
 
+fn mask(bits: u7) u128 {
+    return (@as(u128, 1) << bits) - 1;
+}
+
 const Case = struct {
     alloc: Allocator,
     stream: ?*Stream,
@@ -142,18 +158,53 @@ const Case = struct {
     fn integer(c: *Case, bounds: h.Range) !i128 {
         const offset = c.nodes.items.len;
         const group = try c.start(.raw_integer);
+        const x = try c.integerField(bounds);
+        try c.finish(group, offset);
+        return x;
+    }
+    // A component is observable but is not individually eligible for copying.
+    fn integerField(c: *Case, bounds: h.Range) !i128 {
         const center = std.math.clamp(@as(i128, 0), bounds.lo, bounds.hi);
         var x = center;
         if (try c.next()) |v| {
             if (v == .integer and v.integer >= bounds.lo and v.integer <= bounds.hi) x = v.integer else if (c.strict) return error.InvalidReplay else if (center < bounds.hi) x += 1 else if (center > bounds.lo) x -= 1;
         } else if (c.stream) |s| x = s.integer(bounds.lo, bounds.hi);
         try c.nodes.append(.{ .value = .{ .integer = x }, .bounds = bounds });
-        try c.finish(group, offset);
         return x;
+    }
+    fn component(c: *Case, high: u128) !u128 {
+        return @intCast(try c.integerField(.{ .lo = 0, .hi = @intCast(high) }));
+    }
+    fn words(c: *Case) !u128 {
+        const high = try c.component(mask(64));
+        return high << 64 | try c.component(mask(64));
+    }
+    fn address(c: *Case, v4: bool) !Value {
+        var bits: u128 = 0;
+        if (try c.component(1) == 1) {
+            const nets = if (v4) networks.v4[0..] else networks.v6[0..];
+            const net = nets[@intCast(try c.component(nets.len - 1))];
+            bits = net.base + try c.component(mask(net.bits));
+        } else if (v4) {
+            for (0..4) |_| bits = bits << 8 | try c.component(255);
+        } else bits = try c.words();
+        return if (v4) .{ .ipv4 = @intCast(bits) } else .{ .ipv6 = bits };
+    }
+    fn uuid(c: *Case, p: *const Recipe) !u128 {
+        if (p.allow_nil and try c.flag(0.1, null, false)) return 0;
+        const bits = try c.words();
+        if (p.version == 0) return @max(1, bits);
+        const reserved = (@as(u128, 15) << 76) | (@as(u128, 3) << 62);
+        return (bits & ~reserved) | (@as(u128, p.version) << 76) | (@as(u128, 2) << 62);
     }
     fn boolean(c: *Case, p: f64, forced: ?bool, marker: bool) !bool {
         const offset = c.nodes.items.len;
         const group = if (!marker) try c.start(.raw_boolean) else null;
+        const x = try c.flag(p, forced, marker);
+        if (group) |g| try c.finish(g, offset);
+        return x;
+    }
+    fn flag(c: *Case, p: f64, forced: ?bool, marker: bool) !bool {
         var x = forced orelse false;
         if (try c.next()) |v| {
             if (c.strict and (v != .boolean or (forced != null and v.boolean != x))) return error.InvalidReplay;
@@ -162,7 +213,6 @@ const Case = struct {
             if (c.stream) |s| x = if (marker) s.continueCollection(p) else s.boolean(p);
         }
         try c.nodes.append(.{ .value = .{ .boolean = x }, .forced = forced != null, .probability = p });
-        if (group) |g| try c.finish(g, offset);
         return x;
     }
     // Target selection uses a uniform 64-bit word rather than the ordinary
@@ -249,6 +299,9 @@ const Case = struct {
         const group = try c.start(.{ .generator = p });
         const offset = c.nodes.items.len;
         const value: Value = switch (p.kind) {
+            .ipv4 => if (p.subnet) |net| .{ .ipv4 = @intCast(try c.integerField(.{ .lo = net.base, .hi = @intCast(net.base + mask(32 - net.prefix)) })) } else try c.address(true),
+            .ipv6 => try c.address(p.mixed and try c.component(1) == 0),
+            .uuid => .{ .uuid = try c.uuid(p) },
             .tree => try c.tree(p),
             .integer => .{ .integer = try c.integer(p.bounds) },
             .boolean => .{ .boolean = try c.boolean(0.5, null, false) },
@@ -649,4 +702,47 @@ test "64-leaf tree survives a full tape round trip" {
     try std.testing.expectEqual(194, e.nodes.len);
     const second = try replay(arena.allocator(), p, .{}, try e.encode(&buf));
     try std.testing.expectEqualDeep(e.nodes, second.nodes);
+}
+
+test "address components do not become copy candidates after ten successes" {
+    const Watch = struct {
+        fn observe(ctx: ?*anyopaque, e: Event) !void {
+            const n: *usize = @ptrCast(@alignCast(ctx.?));
+            n.* += 1;
+            if (n.* == 11) try std.testing.expectEqual(@as(u32, 0x07ec267f), e.value.?.ipv4);
+        }
+    };
+    var n: usize = 0;
+    try std.testing.expectEqual(h.Status.pass, try check(std.testing.allocator, .{ .kind = .ipv4 }, .{ .seed = 6260705749513799524, .budget = 11, .observe = Watch.observe, .context = &n }));
+    try std.testing.expectEqual(11, n);
+}
+
+test "network bounds and UUID masks survive failure replay" {
+    const Watch = struct {
+        buf: tape.Buffer = undefined,
+        blob: []const u8 = "",
+        fn observe(ctx: ?*anyopaque, e: Event) !void {
+            const w: *@This() = @ptrCast(@alignCast(ctx.?));
+            if (e.phase == .final) w.blob = try e.encode(&w.buf);
+        }
+        fn predicate(_: ?*anyopaque, v: Value) h.Verdict {
+            const x = v.array;
+            return if (x[0].ipv4 >> 8 == 0xc00002 and x[2].uuid >> 76 & 15 == 4 and x[2].uuid >> 62 & 3 == 2) .fail else .pass;
+        }
+    };
+    var w = Watch{};
+    const p = Recipe{ .kind = .tuple, .parts = &.{
+        .{ .kind = .ipv4, .subnet = .{ .base = 0xc0000200, .prefix = 24 } },
+        .{ .kind = .ipv6 },
+        .{ .kind = .uuid, .version = 4 },
+    } };
+    try std.testing.expectEqual(h.Status.fail, try check(std.testing.allocator, p, .{ .seed = 1452045, .budget = 1, .property = Watch.predicate, .observe = Watch.observe, .context = &w }));
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const event = try replay(arena.allocator(), p, .{ .property = Watch.predicate }, w.blob);
+    try std.testing.expectEqual(h.Verdict.fail, event.verdict);
+    try std.testing.expectEqual(h.Verdict.pass, (try replay(arena.allocator(), p, .{}, w.blob)).verdict);
+    var buf: tape.Buffer = undefined;
+    try std.testing.expectEqualStrings(w.blob, try event.encode(&buf));
+    try std.testing.expectError(error.InvalidProgram, check(std.testing.allocator, .{ .kind = .uuid, .version = 1, .allow_nil = true }, .{}));
 }

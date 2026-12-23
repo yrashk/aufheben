@@ -241,6 +241,15 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if a<0 || b<a || b>1024 {return false}
     }
     switch p["kind"].(string) or_else "" {
+    case "ipv4":
+        if "base" not_in p {return true}
+        base := p["base"].(i64) or_else -1
+        prefix := p["prefix"].(i64) or_else -1
+        return 0<=base && base<=i64(max(u32)) && 0<=prefix && prefix<=32 && base & ((1<<uint(32-prefix))-1)==0
+    case "ipv6": return true
+    case "uuid":
+        version := p["version"].(i64) or_else -1
+        return 0<=version && version<=5 && (version==0 || !(p["allow_nil"].(bool) or_else false))
     case "tree":
         depth := p["depth"].(i64) or_else -1
         leaves := p["leaves"].(i64) or_else 0
