@@ -546,7 +546,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         if (!pass) {
             // The rank reducer requires headroom for signed distances.
             if (tc.used == 1 && !tc.tape[0].flag &&
-                tc.tape[0].lo >= INT64_MIN && tc.tape[0].hi <= UINT64_MAX) {
+                ah_rankable(tc.tape[0].lo, tc.tape[0].hi)) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
             } else {
                 reduce(&tc, property, ctx);

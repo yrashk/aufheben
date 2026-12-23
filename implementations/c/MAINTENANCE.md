@@ -205,3 +205,19 @@ two signed 192-bit extrema, a long recording and an invalid choice.
 The worker still excludes wide generation with failure thresholds.
 Arbitrary precision and exact wide reduction remain open. Rebuild callers
 for the enlarged ah_result (2740 base64 characters plus terminator).
+
+## Large origins and small shrink distances
+
+GCC 14.2.0, same commands as above. Both edition 2 tasks passed. The
+mutations failed at column zero and one row. AAEAAAAACgEAAAAB failed
+with truncation and passed after repair. The sanitizer and native tests
+passed, including a rejected odd distance from both signs of 2¹⁹⁰ + 1,
+reduction to distance two and a passing replay at threshold three.
+The verifier matched 348 runs and 174 final replays without skips.
+
+The worker accepts singleton integer and affine searches with a span
+through UINT64_MAX even at a large origin. The rank reducer uses signed
+128-bit distances and a separate full-width origin. Larger spans outside
+the original 64-bit domain still use public coordinate reduction and
+lack worker search support. The earlier 128-bit compiler fallback has
+the same span rule within its narrower endpoint range.

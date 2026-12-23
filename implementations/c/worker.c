@@ -241,7 +241,7 @@ static bool request(json *input) {
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
         if (p.list && (p.lo < INT64_MIN || p.hi > UINT64_MAX ||
                        (p.hi > INT64_MAX && p.lo < 0))) return false;
-        if (!op && p.threshold && (p.lo < INT64_MIN || p.hi > UINT64_MAX)) return false;
+        if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
         if (affine) {
             wide left, right;
             if (__builtin_mul_overflow(p.lo,p.scale,&left) ||

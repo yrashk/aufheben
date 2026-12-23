@@ -17,7 +17,7 @@ def placements(row):
             yield side+suffix, program(**dict(row, origin=row['origin']+shift), sign=sign)
 
 
-def examples(seed):
+def examples(seed, layout=placements):
     rows = []
 
     def draw(tc):
@@ -27,7 +27,7 @@ def examples(seed):
                    threshold=tc.draw(ref.g.integers(2, 15)))
         inner = tc.draw(ref.g.integers(0, 2**32-1))
         budget = tc.draw(ref.g.integers(4, 21))
-        for _, p in placements(row):
+        for _, p in layout(row):
             trace = ref.record(p, inner, budget=budget)['trace']
             tc.assume(any(e.get('accepted') for e in trace))
             tc.assume(any(e['phase'] == 'shrink' and e['verdict'] == 'reject' for e in trace))
@@ -82,12 +82,12 @@ def validate(p, run):
     return minimum
 
 
-def probes(seed, budget, **shape):
+def probes(seed, budget, layout=placements, **shape):
     translated = {}
-    for name, p in placements(shape):
+    for name, p in layout(shape):
         full = ref.record(p, seed, budget=budget)
         minimum = validate(p, full)
-        if name.endswith(('_53', '_60')):
+        if name.endswith(('_53', '_60', '_128', '_190')):
             normalized = [{k: v for k, v in e.items() if k != 'choice_nodes'} for e in full['trace']]
             if translated.setdefault(p['scale'], normalized) != normalized:
                 raise ValueError('translation changed the distance history')

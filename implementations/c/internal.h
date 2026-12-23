@@ -10,6 +10,12 @@ typedef unsigned _BitInt(192) uwide;
 typedef __int128 wide;
 typedef __uint128_t uwide;
 #endif
+/* Ranking operates on distances from the clamped target. A narrow
+   one-sided interval can have an origin much larger than its span. */
+static inline bool ah_rankable(wide lo, wide hi) {
+    return (lo >= INT64_MIN && hi <= UINT64_MAX) || (uwide)hi - (uwide)lo <= UINT64_MAX;
+}
+
 double ah_continue_probability(unsigned minimum, unsigned maximum);
 
 /* Optional instrumentation for the trace worker. Called after the property. */

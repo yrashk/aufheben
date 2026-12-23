@@ -1,0 +1,623 @@
+{
+  "seed": 1481301,
+  "examples": [
+    {
+      "origin": 1,
+      "width": 24,
+      "divisor": 2,
+      "threshold": 2,
+      "seed": 0,
+      "budget": 4
+    },
+    {
+      "origin": 480,
+      "width": 166,
+      "divisor": 5,
+      "threshold": 3,
+      "seed": 510510,
+      "budget": 9
+    },
+    {
+      "origin": 5,
+      "width": 98,
+      "divisor": 3,
+      "threshold": 15,
+      "seed": 2,
+      "budget": 9
+    },
+    {
+      "origin": 228,
+      "width": 198,
+      "divisor": 3,
+      "threshold": 9,
+      "seed": 31254,
+      "budget": 11
+    },
+    {
+      "origin": 746,
+      "width": 55,
+      "divisor": 2,
+      "threshold": 13,
+      "seed": 5440,
+      "budget": 21
+    },
+    {
+      "origin": 16,
+      "width": 81,
+      "divisor": 2,
+      "threshold": 5,
+      "seed": 279,
+      "budget": 8
+    },
+    {
+      "origin": 200,
+      "width": 30,
+      "divisor": 2,
+      "threshold": 9,
+      "seed": 6763,
+      "budget": 9
+    },
+    {
+      "origin": 92,
+      "width": 87,
+      "divisor": 3,
+      "threshold": 4,
+      "seed": 1419369,
+      "budget": 11
+    },
+    {
+      "origin": 278,
+      "width": 128,
+      "divisor": 2,
+      "threshold": 15,
+      "seed": 211,
+      "budget": 4
+    },
+    {
+      "origin": 169,
+      "width": 194,
+      "divisor": 3,
+      "threshold": 8,
+      "seed": 7,
+      "budget": 19
+    },
+    {
+      "origin": 209,
+      "width": 167,
+      "divisor": 5,
+      "threshold": 15,
+      "seed": 30806,
+      "budget": 14
+    },
+    {
+      "origin": 15,
+      "width": 106,
+      "divisor": 5,
+      "threshold": 2,
+      "seed": 718748,
+      "budget": 4
+    },
+    {
+      "origin": 127,
+      "width": 184,
+      "divisor": 5,
+      "threshold": 6,
+      "seed": 7539,
+      "budget": 17
+    },
+    {
+      "origin": 127,
+      "width": 66,
+      "divisor": 3,
+      "threshold": 15,
+      "seed": 0,
+      "budget": 4
+    },
+    {
+      "origin": 214,
+      "width": 89,
+      "divisor": 5,
+      "threshold": 11,
+      "seed": 4582,
+      "budget": 9
+    },
+    {
+      "origin": 588,
+      "width": 151,
+      "divisor": 3,
+      "threshold": 13,
+      "seed": 3044246,
+      "budget": 17
+    }
+  ],
+  "sha256": "733126e4ae7ff900a2e5b21a0efe274551f9a3302275cd24bd6ace1078ae4d2b",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "lower_128": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "replay:error": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "python": {
+      "lower_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "python-frontend": {
+      "lower_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "c": {
+      "lower_128": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "worker": 16
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "java": {
+      "lower_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    },
+    "racket": {
+      "lower_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "lower_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_128_repair": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_replay": {
+        "counts": {
+          "exact": 16
+        }
+      },
+      "upper_190_repair": {
+        "counts": {
+          "exact": 16
+        }
+      }
+    }
+  },
+  "revision": "11355cb4d4b7991b3fd5e2f79474b9a7a93f7808"
+}

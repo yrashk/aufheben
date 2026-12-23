@@ -8,7 +8,8 @@ typedef struct {
     ah_property fn;
     void *ctx;
     ah_observer observe;
-    distance best, lo, hi, origin;
+    distance best, lo, hi;
+    wide origin;
     bool reflected, coarse, invalid;
     unsigned adopted;
     outcome *seen;

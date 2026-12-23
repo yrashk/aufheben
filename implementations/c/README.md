@@ -74,8 +74,10 @@ For nonnegative values through `UINT64_MAX`, use `ah_uint(tc, 0, UINT64_MAX)`
 or pass a `uint64_t` array to `ah_uint_list`. Keep both bounds unsigned.
 
 Use `ah_int128(tc, lo, hi)` for signed 128-bit endpoints. It returns a
-`__int128` value. For bounds beyond the 64-bit range the runner simplifies
-a failure by moving toward zero and bisecting the interval.
+`__int128` value. For a narrow interval the runner shrinks the
+distance from the endpoint closest to zero, even if the endpoints
+themselves need more than 64 bits. Wider intervals outside the 64-bit
+domain use bisection toward zero.
 When the compiler defines `__BITINT_MAXWIDTH__` as at least 192,
 `ah_int192(tc, lo, hi)` accepts signed 192-bit bounds of type `ah_i192`.
 Cast before shifting, as in `(ah_i192)1 << 127`, to keep the high bit.

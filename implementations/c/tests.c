@@ -300,7 +300,26 @@ static bool long_tape(ah_case *tc, void *ctx) {
     return ctx != NULL;
 }
 
+typedef struct { int sign, floor; ah_i192 raw; } reflected_case;
+
+static bool distant(ah_case *tc, void *ctx) {
+    reflected_case *c = ctx;
+    ah_i192 origin = ((ah_i192)1 << 190) + 1;
+    c->raw = c->sign == 1 ? ah_int192(tc,origin,origin+24) : ah_int192(tc,-origin-24,-origin);
+    ah_i192 distance = c->sign * c->raw - origin;
+    if (distance % 2) return ah_reject(tc);
+    return distance < c->floor;
+}
+
 static void cardinality_tests(void) {
+    for (int sign=-1; sign<=1; sign+=2) {
+        reflected_case c = {sign,2,0};
+        ah_result result = ah_check(distant,&c,0,4);
+        assert(result.status == AH_FAIL && c.raw == sign * (((ah_i192)1 << 190)+3));
+        assert(ah_replay(distant,&c,result.blob).status == AH_FAIL);
+        c.floor++;
+        assert(ah_replay(distant,&c,result.blob).status == AH_PASS);
+    }
     ah_i192 edge = (ah_i192)1 << 127;
     ah_result r = ah_check(seams,&edge,0,100);
     assert(r.status == AH_FAIL && !strcmp(r.blob,"AXicY2QAAi5BBgzQwAAAA3cAnQ=="));
