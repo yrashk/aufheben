@@ -32,3 +32,11 @@ four typed choices, verifies their constraints and forced flags, and tries
 later cuts first. This follows `delete_between_repeats` in libhegel 0.53.8.
 The local frontend sends each proposal through the property callback.
 See the [direct engine tests](test_engine.py) and [public API tests](test_frontend.py).
+
+List passes use the stable priority rule in
+`libhegel/src/native/shrinker/scheduling.rs` (0.53.8). Each sweep promotes
+passes that shortened the tape, followed by passes that changed values.
+Ties preserve the preceding sweep's order. Integer transfers and joint
+lowering are separate passes. Both Python paths run this scheduler
+locally. The tests cover bounded list sums and the order of proposals
+after an accepted deletion. They do not cover arbitrary pass combinations.

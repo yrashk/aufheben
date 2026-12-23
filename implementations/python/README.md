@@ -162,3 +162,17 @@ For the two saved regressions the callback interrupts three times in a
 row on the prefix `[True, 0, True, 2, True]`. Each attempt asks for a
 third element after the candidate tape has run out. A check limited to
 the final minimum would miss these interruptions.
+
+### Shrinking after a deletion
+
+On CPython 3.12.14 the direct and frontend workers each matched 880
+histories, 612 independent replays and 612 changed predicates. Both
+also matched 65 inputs requiring optional elements, with another 12
+replays and 12 predicate changes per path. All 43 local tests passed.
+From `properties/`, use Bash and the [sum inputs and fresh 40 programs](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+
+```bash
+paths=(--worker "python -S ../implementations/python/worker.py" --worker "python -S ../implementations/python/frontend_worker.py")
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/sf187.json /tmp/after190.json --replay --check-fixed "${paths[@]}"
+python recheck.py reports/{list-minima-extra,list-extra-boundary}.json --replay --check-fixed "${paths[@]}"
+```

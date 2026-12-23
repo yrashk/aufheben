@@ -399,13 +399,13 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     i += k
             k //= 2
 
-    def coordinated():
-        # The tape alternates continuation bits and values. Integer passes
-        # count values, while lower-and-bump measures gaps in tape slots.
-        n = len(best)
-        def two(i, x, j, y):
-            return best[:i]+(x,)+best[i+1:j]+(y,)+best[j+1:]
+    def two(i, x, j, y):
+        return best[:i]+(x,)+best[i+1:j]+(y,)+best[j+1:]
 
+    def transfer_values():
+        # Preserve the sum. This pass can move ahead of joint lowering
+        # on the next sweep even if the latter made no progress.
+        n = len(best)
         while True:
             start = best
             for gap in range(1, min(n, 8)):
@@ -423,6 +423,10 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                             left = mid
             if start == best:
                 break
+
+    def coordinated():
+        # Integer passes count values, while lower-and-bump counts tape slots.
+        n = len(best)
         for i in range(n):
             for j in range(i+1,min(n,i+4)):
                 a,b = best[i],best[j]
@@ -472,21 +476,13 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     for _ in range(3):
                         raw(tape(best[:-2]+(v,best[-1]))[:-1]+[True])
 
-    def redistribute():
+    def lower_together():
+        if not best:
+            return
         if len(best) >= 2 and sum(best) > hi:
             coordinated()
             return
         if len(best) > 1:
-            while True:
-                old = best
-                for gap in range(1, min(len(best), 8)):
-                    for i in reversed(range(len(best)-gap)):
-                        j = i+gap
-                        total = best[i]+best[j]
-                        if total <= hi:
-                            attempt(best[:i]+(0,)+best[i+1:j]+(total,)+best[j+1:])
-                if old == best:
-                    break
             if fixed_pair:
                 return
             # Sorting booleans swaps the stop flag left once, unless forced.
@@ -682,46 +678,25 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
         schedule([lambda: delete(level), lambda: empty(level + 1), descend])
 
     def schedule(passes):
+        # Stable within each class, including ties from earlier sweeps.
         while True:
-            improved, idle = [], []
+            shorter, improved, idle = [], [], []
             for step in passes:
                 previous = best
                 step()
-                (idle if previous == best else improved).append(step)
-            if not improved:
+                if len(best) < len(previous):
+                    shorter.append(step)
+                elif previous != best:
+                    improved.append(step)
+                else:
+                    idle.append(step)
+            if not shorter and not improved:
                 return
-            passes = improved + idle
+            passes = shorter + improved + idle
 
-    if child:
-        scalar_passes()
-        return restore(best[0])
-    if not lists:
-        children(0)
-    if lists:
-        for i in range(len(best)):
-            if best[i] <= 10:
-                replace(i, 0, "inspect")
-    early = False
-    if fixed_pair and not pair:
-        attempt((0, 0))
-    structural = [duplicates] if fixed_pair else [delete_spans, duplicates]
-    while lists:
-        original = best
-        if early == "first":
-            binary()
-        if lists:
-            # Stable ties retain pass order. Deletions precede value
-            # improvements, which precede unsuccessful passes.
-            priorities = {}
-            for step in structural:
-                start = best
-                step()
-                priorities[step] = -1 if len(best) < len(start) else int(best == start)
-            structural.sort(key=priorities.get)
-            if early == "after_delete":
-                binary()
-            if minimum and not fixed_pair:
-                attempt((0,)*minimum)
+    def simplify_list():
+        if minimum and not fixed_pair:
+            attempt((0,)*minimum)
         while True:
             before = best
             for i in range(len(best)):
@@ -730,7 +705,9 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     replace(i, -best[i])
             if fixed_pair or before == best:
                 break
-        if lists and len(best) > 1:
+
+    def reorder_list():
+        if len(best) > 1:
             attempt(tuple(sorted(best)))
             if fixed_pair:
                 for i in range(2):
@@ -738,25 +715,16 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 # Two deletion passes can exhaust the same unseen prefix.
                 for _ in range(2):
                     interrupted(nodes(best[1:]))
-            else:
-                chunks()
-        before = best
-        if not early:
-            binary()
-        early = False
-        if len(best) > 1 and before != best:
-            if len(original) == len(best):
-                early = "first"
-            elif len(best) == minimum:
-                early = "after_delete"
-        bisect()
-        lower_offset()
-        if lists and best:
-            redistribute()
+
+    def delete_blocks():
+        if not fixed_pair and len(best) > 1:
+            chunks()
+
+    def neighbors():
         for i in range(len(best)):
             by_index(i, 1, "probe")
             replace(i, lo if -lo >= hi else hi, "probe")
-        if lists and best and len(best) < p["maximum"]:
+        if best and len(best) < p["maximum"]:
             r = rng.spawn()
             r.parameters()
             extended = best
@@ -773,8 +741,22 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             for delta in range(1, 6):
                 by_index(i, delta)
                 by_index(i, -delta)
-        if original == best:
-            break
+
+    if child:
+        scalar_passes()
+        return restore(best[0])
+    if not lists:
+        children(0)
+    else:
+        for i in range(len(best)):
+            if best[i] <= 10:
+                replace(i, 0, "inspect")
+        if fixed_pair:
+            attempt((0, 0))
+        structural = [] if fixed_pair else [delete_spans]
+        schedule(structural + [duplicates, simplify_list, reorder_list, delete_blocks,
+                               binary, bisect, lower_offset, transfer_values,
+                               lower_together, neighbors])
     final = event(best, "final")
     trace.append(final)
     return trace, dict(status="fail", draws=final["draws"], blob=blob(tape(best)))

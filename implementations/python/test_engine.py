@@ -105,6 +105,15 @@ class Conformance(unittest.TestCase):
         self.assertEqual(repeat_cuts([forced, one, forced, one, optional]), [(1, 3), (0, 2)])
         self.assertEqual(repeat_cuts([forced, one, optional]), [])
 
+    def test_priority_after_list_deletion(self):
+        p = dict(kind="list", lo=0, hi=3, minimum=3, maximum=5, fail_at=9)
+        trace, result = run_program(p, 1451900, 3)
+        self.assertEqual(len(trace), 198)
+        self.assertTrue(trace[130]["accepted"])
+        self.assertEqual([e["draws"][0] for e in trace[131:137]],
+                         [[3, 0, 3], [3, 1, 3], [3, 3, 0], [3, 3, 1], [3, 3, 2], [1, 1, 1]])
+        self.assertEqual(replay(p, result["blob"]), trace[-1])
+
     def test_required_prefix_interruptions(self):
         for threshold in (1, 2):
             p = dict(kind="list", lo=0, hi=2, minimum=3, maximum=4, fail_at=threshold)
