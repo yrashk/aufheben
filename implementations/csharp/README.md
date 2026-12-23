@@ -182,3 +182,24 @@ python recheck.py "${reports[@]}" --worker "$worker" --replay --check-fixed
 With SDK 9.0.321 all seven focused checks and all 114 histories
 matched, including 55 original failures and 55 passing callbacks
 after the threshold change.
+
+### Counted sequences
+
+`DrawCounted` draws an integer count and returns a read-only list of that
+many big integers. With sizing enabled the element bound is the maximum
+divided by the count, rounded down. The count is still recorded at zero.
+
+```csharp
+var report = Property.Run(tc =>
+{
+    var xs = tc.DrawCounted(6, sized: true);
+    tc.Assume(xs.Count % 3 == 0);
+    if (xs.Count > 0) throw new InvalidOperationException();
+}, new Settings { Seed = 55, TestCases = 32 });
+```
+
+The example shrinks to three zeros. Use one counted sequence per callback
+and a count-only verdict. Shrinking supports maxima through ten for a
+positive minimum and through 65 when zero fails. The [native checks](Check/Tests.cs)
+replay the reduced failure and check that removing the failure condition
+causes the public runner to report a stale tape.

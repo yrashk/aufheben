@@ -157,14 +157,18 @@ internal static class Program
         bool mixedReplay = (kind is "tuple" or "tree") && standalone;
         if (standalone && kind == "list" && p["fail_at"] == null)
             throw new ArgumentException("List replay requires a sum predicate");
-        var gen = Compile(p);
+        bool counted = kind == "counted";
+        if (counted && Number(p["lo"]) != 0) throw new ArgumentException("Expected lower bound zero");
+        var gen = counted ? null : Compile(p);
         void Body(TestCase tc)
         {
-            object draw = tc.Draw(gen);
+            object draw = counted
+                ? (I)tc.DrawCounted((int)Number(p["hi"]), (bool?)p["sized"] == true).Count
+                : tc.Draw(gen!);
             if (mixedReplay) throw new Counterexample();
             if (kind == "dependent")
             {
-                I a = (I)draw, b = (I)tc.Draw(gen);
+                I a = (I)draw, b = (I)tc.Draw(gen!);
                 tc.Draw(new Generator<I>("integer", t => t.Integer(I.Min(a, b), I.Max(a, b), true)));
             }
             if (kind == "list" && p["fail_at"] != null)
@@ -191,7 +195,7 @@ internal static class Program
             {
                 ["phase"] = phase,
                 ["verdict"] = o.Verdict,
-                ["draws"] = o.Verdict == "interrupted" ? Array.Empty<object>() : o.Case.Draws.Values,
+                ["draws"] = o.Verdict == "interrupted" && !counted ? Array.Empty<object>() : o.Case.Draws.Values,
                 ["choice_nodes"] = phase == "unreported" ? null : o.Case.Nodes
             };
             if (accepted != null) entry["accepted"] = accepted;
@@ -204,7 +208,7 @@ internal static class Program
             // The public API signals a vanished failure after observing the callback.
             // A decoder error has no completed callback and must still propagate.
             try { engine.Run(); }
-            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine") && p["fail_at"] != null &&
+            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine" or "counted") && p["fail_at"] != null &&
                 trace.Count == 1 &&
                 Equals(trace[0]["verdict"], "pass")) { }
             return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
@@ -286,7 +290,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "list" or "integer" or "affine" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "list" or "integer" or "affine" or "counted" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

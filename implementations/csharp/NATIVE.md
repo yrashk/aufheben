@@ -30,3 +30,9 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+The local extension [DrawCounted](Hegel/CountedReducer.cs) uses the same
+integer draws as the public generator. For a failure the engine probes
+smaller counts through the callback, draws continuation suffixes on child
+streams and reduces repeated values together. The comparison worker
+preserves partial draws when a probe runs out of choices.

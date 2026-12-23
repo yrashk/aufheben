@@ -28,8 +28,33 @@ internal static class Tests
         Require(report.Passed && calls == count);
     }
 
+    static void Counted()
+    {
+        int calls = 0;
+        var empty = Property.Run(tc =>
+        {
+            calls++;
+            tc.DrawCounted(11);
+            throw new InvalidOperationException();
+        }, new Settings { Seed = 16, TestCases = 1 });
+        Require(calls == 74 && empty.Failures.Single().Draws.Values.Single() is BigInteger n && n.IsZero);
+
+        void Body(TestCase tc)
+        {
+            var xs = tc.DrawCounted(6, sized: true);
+            tc.Assume(xs.Count % 3 == 0);
+            if (xs.Count > 0) throw new InvalidOperationException();
+        }
+        var reduced = Property.Run(Body, new Settings { Seed = 55, TestCases = 32 }).Failures.Single();
+        Require(reduced.Draws.Values.Cast<BigInteger>().SequenceEqual(new BigInteger[] { 3, 0, 0, 0 }));
+        var replay = new Settings { ReproduceFailure = [reduced.ReproduceBlob] };
+        Require(Property.Run(Body, replay).Failures.Single().Draws.SequenceEqual(reduced.Draws));
+        Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(6, true), replay));
+    }
+
     public static int Run()
     {
+        Counted();
         const string tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
         var request = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}

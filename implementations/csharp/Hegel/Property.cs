@@ -74,7 +74,9 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
         bool list = failure.Case.ListLimit > 0 && tape.Length >= 3 && tape.Length % 2 == 1 &&
             failure.Case.Nodes.Select((n, i) => i % 2 == 0 ? n.value is bool b && b == (i < tape.Length - 1) :
                 n.constraints is Bounds bounds && bounds.min_value.IsZero).All(x => x);
-        if (pair || list || (tape.Length == 1 && tape[0] is I))
+        var counted = failure.Case.Counted;
+        if (counted.HasValue && tape.Length != 1 + (int)(I)tape[0]) counted = null;
+        if (counted.HasValue || pair || list || (tape.Length == 1 && tape[0] is I))
         {
             for (int i = 0; i < 5; i++)
             {
@@ -90,7 +92,10 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 observe?.Invoke(candidate, "shrink", eligible && fails);
                 return fails;
             }
-            if (pair || list)
+            if (counted is { } config)
+                tape = new CountedReducer(tape.Select(x => (int)(I)x).ToArray(), config.Maximum,
+                    config.Sized, stream, Evaluate).Run();
+            else if (pair || list)
                 tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListMinimum, failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
             else
             {
