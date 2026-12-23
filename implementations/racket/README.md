@@ -91,6 +91,22 @@ The first result contains `(3 7 3 3)`. The three prices sum to 13,
 so the rule fails. The shared basket passes because its total cannot
 exceed ten.
 
+## Keep one price
+
+A basket of free samples should cost zero. Seed 38 gives three prices,
+1, 10 and 4. Keeping just the first item still breaks the rule.
+
+```racket
+#lang racket/base
+(require "hegel.rkt")
+(define rule (counted-sum 10 #:fail-at 1 #:shrink? #t))
+(define-values (events result) (run rule 38 1))
+(displayln (hash-ref result 'draws))
+```
+
+The result is `(1 1)`. One item costs one. Removing it
+or changing its price to zero makes the check pass.
+
 ## Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three

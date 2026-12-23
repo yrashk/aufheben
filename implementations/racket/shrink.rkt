@@ -76,10 +76,13 @@
                   (exact-integer? hi)
                   (case (hash-ref p 'shrink)
                     [(#f) (and (<= 1 hi 10) (<= budget 24))]
-                    [(#t) (and (zero? (hash-ref p 'fail_at))
-                               (>= (hash-ref p 'fail_through 0) 0)
-                               (<= 0 hi (if (= budget 1) 10 65))
-                               (<= budget 33))]
+                    [(#t) (and (<= budget 33)
+                               (case (hash-ref p 'fail_at)
+                                 [(0) (and (>= (hash-ref p 'fail_through 0) 0)
+                                           (<= 0 hi (if (= budget 1) 10 65)))]
+                                 [(1) (and (<= 1 hi 10) (= (hash-ref p 'multiple_of 1) 1)
+                                           (>= (hash-ref p 'fail_through 1) 1))]
+                                 [else #f]))]
                     [else #f])
                   (exact-integer? (hash-ref p 'fail_at))
                   (exact-integer? (hash-ref p 'fail_through 0))
@@ -103,7 +106,7 @@
 
 ;; The empty branch passes, but a one-element sequence still fails.
 ;; The coarse pass adopts the shorter prefix before probing its element.
-(define (shrink-one p rng initial probe)
+(define (shrink-one p rng initial probe [base 0])
   (define n (car initial))
   (define x (cadr initial))
   (define hi (hash-ref p 'hi))
@@ -112,7 +115,7 @@
   (probe '(0))
   (when (> n 1) (probe (list 1 x) #t))
   (when (positive? x) (probe '(1 0)))
-  (counted-sweep 1 hi initial limit seen rng probe))
+  (counted-sweep 1 hi initial limit seen rng probe base))
 
 ;; Counted draws with a failing empty sequence. Small counts change
 ;; shape during the coarse pass. Larger ones reach the main loop first.
@@ -145,9 +148,9 @@
 
 ;; Larger-count probes deliberately redraw the suffix. Cache hits only
 ;; suppress deterministic element changes and known incomplete prefixes.
-(define (counted-sweep size hi initial limit seen rng probe)
-  (define zeros (make-list size 0))
-  (define changed? (not (equal? zeros (take (cdr initial) size))))
+(define (counted-sweep size hi initial limit seen rng probe [base 0])
+  (define kept (make-list size base))
+  (define changed? (not (equal? kept (take (cdr initial) size))))
   (define (extend k prefix budget)
     (define child (spawn rng))
     (define params (parameters child))
@@ -155,7 +158,7 @@
                            (for/list ([_ (min budget (- k (length prefix)))])
                              (integer-draw child params 0 (limit k)))))))
   (define (element i x random?)
-    (define xs (list-set (cons size zeros) i x))
+    (define xs (list-set (cons size kept) i x))
     (unless (hash-has-key? seen xs)
       (hash-set! seen xs #t)
       (when random? (spawn rng))
@@ -163,15 +166,15 @@
   (define successor (add1 size))
   (for ([_ (if changed? 2 1)])
     (for ([k (remove-duplicates (list successor hi))] #:when (<= successor k hi))
-      (extend k zeros 16))
-    (for* ([i (in-range 1 successor)] [x (list 1 (limit size))]) (element i x #t))
+      (extend k kept 16))
+    (for* ([i (in-range 1 successor)] [x (list (min (add1 base) (limit size)) (limit size))]) (element i x #t))
     (for ([_ 6])
       (for ([delta (in-range 1 6)])
         (define k (+ size delta))
         (define smaller (- size delta))
         (when (<= k hi)
           (unless (or (= k successor) (= k hi) (and (= k (car initial)) (not changed?)))
-            (probe (cons k zeros)))
+            (probe (cons k kept)))
           (unless (= (limit k) (limit size))
             (for ([_ 5]) (extend k '() size))))
         (when (and (>= size 3) (> smaller 0))
@@ -179,7 +182,7 @@
           (unless (hash-has-key? seen xs)
             (hash-set! seen xs #t)
             (probe xs))))
-      (for* ([i (in-range 1 successor)] [x (in-range 1 (add1 (min 5 (limit size))))])
+      (for* ([i (in-range 1 successor)] [x (in-range (add1 base) (add1 (min (+ base 5) (limit size))))])
         (element i x #f)))))
 
 ;; A count of one passes. Check its existing element, then three independent
@@ -286,6 +289,8 @@
     (set! log (cons (hash-set* e 'accepted accepted? 'verdict status) log)))
   (define minimum
     (cond [(equal? (verdict p '(0)) "fail") (shrink-zero p rng initial probe) '(0)]
+          [(equal? (hash-ref p 'kind) "counted-sum")
+           (shrink-one p rng initial probe 1) '(1 1)]
           [(equal? (verdict p '(1 0)) "fail") (shrink-one p rng initial probe) '(1 0)]
           [(equal? (verdict p '(2 0 0)) "fail") (shrink-two p rng initial probe) '(2 0 0)]
           [else
@@ -302,6 +307,10 @@
   (define generated ((if (composed? p) generate-composite generate) p rng budget))
   (define end (last generated))
   (define xs (hash-ref end 'draws))
+  (when (and (equal? (hash-ref p 'kind) "counted-sum") (hash-ref p 'shrink)
+             (= 1 (hash-ref p 'fail_at))
+             (not (and (equal? (hash-ref end 'verdict) "fail") (= 1 (cadr xs)))))
+    (error 'run "expected a first failure starting with one"))
   (define invalid
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(and (equal? (hash-ref end 'verdict) "fail")

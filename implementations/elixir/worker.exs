@@ -274,6 +274,10 @@ defmodule Portable do
         end
 
       history = Process.get(ref)
+      if not replay and p["kind"] == "counted-sum" and p["shrink"] and p["fail_at"] == 1 do
+        first = Enum.find(history, &(&1.phase == "generate" and &1.verdict == "fail"))
+        unless match?(%{draws: [_, 1 | _]}, first), do: raise(ArgumentError, "expected unit prefix")
+      end
 
       encode(
         if replay,
@@ -323,6 +327,9 @@ defmodule Portable do
   end
 
   defp supported?(%{"kind" => "streams"}), do: true
+
+  defp supported?(%{"kind" => "counted-sum", "lo" => 0, "hi" => hi, "fail_at" => 1, "shrink" => true} = p),
+    do: hi in 1..10 and Map.get(p, "fail_through", 1) >= 1 and Map.get(p, "multiple_of", 1) == 1
 
   defp supported?(%{"kind" => "counted-sum", "lo" => 0, "hi" => hi, "fail_at" => 0, "shrink" => true} = p),
     do: hi in 0..65 and Map.get(p, "fail_through", 0) >= 0

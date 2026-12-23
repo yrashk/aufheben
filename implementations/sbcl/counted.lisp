@@ -61,7 +61,7 @@ depends only on the count and that this is the entire sequence of draws."
             (let ((xs (count-zeros (1- size))))
               (setf (nth i xs) x) (try xs))))))))
 
-(defun counted-sweep (size maximum sized bound changed initial seen probe)
+(defun counted-sweep (size maximum sized bound changed initial seen probe base)
   (flet ((elements (values extra)
            (loop for i from 1 to size do
              (dolist (x values)
@@ -71,19 +71,19 @@ depends only on the count and that this is the entire sequence of draws."
     (loop repeat (if changed 2 1) do
       (dolist (k (remove-duplicates (list (1+ size) maximum)))
         (when (< size k (1+ maximum))
-          (funcall probe (cons k (make-list size :initial-element 0)) 16)))
-      (elements (list 1 bound) 16)
+          (funcall probe (cons k (make-list size :initial-element base)) 16)))
+      (elements (list (min (1+ base) bound) bound) 16)
       (loop repeat 6 do
         (loop for delta from 1 to 5 for up = (+ size delta) for down = (- size delta) do
           (when (<= up maximum)
             (when (and (/= up (1+ size)) (/= up maximum) (or (/= up initial) changed))
-              (funcall probe (cons up (make-list size :initial-element 0))))
+              (funcall probe (cons up (make-list size :initial-element base))))
             (when (/= bound (count-limit maximum sized up))
               (loop repeat 5 do (funcall probe (list up) size))))
           (when (and (>= size 3) (plusp down))
             (let ((xs (count-zeros down)))
               (unless (gethash xs seen) (funcall probe xs)))))
-        (elements (loop for i from 1 to (min 5 bound) collect i) 0)))))
+        (elements (loop for i from (1+ base) to (min (+ base 5) bound) collect i) 0)))))
 
 (defun shrink-counted (property trial root observe)
   (let* ((xs (trial-draws trial)) (n (car xs))
@@ -131,9 +131,12 @@ depends only on the count and that this is the entire sequence of draws."
                          do (loop repeat 3 do (probe (list k) 16))
                          finally (return n)))
              (best (smaller size)) (bound (limit size))
-             (changed (some #'plusp (rest best))))
+             (changed (some #'plusp (rest best)))
+             (base 0))
         (case size
-          (1 (when changed (probe '(1 0)))
+          (1 (when (and changed (not (probe '(1 0))))
+               (unless (equal best '(1 1)) (error "Expected a unit reading"))
+               (setf base 1 changed nil))
              (clrhash seen)
              (setf (gethash best seen) t))
           (2 (let ((a (second xs)) (b (third xs)))
@@ -145,5 +148,5 @@ depends only on the count and that this is the entire sequence of draws."
                  (when (<= x bound) (attempt (list 1 x))))))
           (otherwise
            (counted-many best bound seen #'attempt)))
-        (counted-sweep size maximum sized bound changed n seen #'probe)
-        (count-zeros size)))))
+        (counted-sweep size maximum sized bound changed n seen #'probe base)
+        (if (zerop base) (count-zeros size) best)))))

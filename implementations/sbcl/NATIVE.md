@@ -164,5 +164,10 @@ a final replay of the same choices.
 [Empty basket shrinking](README.md#shrink-to-an-empty-basket) requires
 `shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
 zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
-one random draw, the upper limit is 10. Shrinking to a positive
-minimum remains open.
+one random draw, the upper limit is 10.
+
+[One retained price](README.md#keep-one-price) covers `shrink: true`,
+`fail_at = 1`, `lo = 0` and `hi` from 1 through 10. The first failing
+packet must start with a price of one, which must also fail on its own.
+The search keeps this price when trying longer packets. Other positive
+minima remain open.

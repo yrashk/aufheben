@@ -201,14 +201,18 @@ defmodule Hegel.Counted do
 
   defp neighbors(c, k) do
     limit = bound(c, k)
-    changed = Enum.any?(Enum.take(c.xs, k), &(&1 != 0))
+    # A passing [1, 0] leaves the first price intact for every extension.
+    unit = k == 1 and Process.get(c.key).best == [1, 1]
+    base = if unit, do: 1, else: 0
+    prefix = List.duplicate(base, k)
+    changed = Enum.take(c.xs, k) != prefix
 
     for _ <- 1..if(changed, do: 2, else: 1) do
       for n <- Enum.uniq([k + 1, c.hi]),
           n > k and n <= c.hi,
-          do: probe(c, [n | List.duplicate(0, k)], 16)
+          do: probe(c, [n | prefix], 16)
 
-      elements(c, k, [1, limit], 16)
+      elements(c, k, [min(base + 1, limit), limit], 16)
 
       for _ <- 1..6 do
         for delta <- 1..5 do
@@ -216,7 +220,7 @@ defmodule Hegel.Counted do
 
           if n <= c.hi do
             if delta != 1 and n != c.hi and (n != c.n or changed),
-              do: probe(c, [n | List.duplicate(0, k)])
+              do: probe(c, [n | prefix])
 
             if bound(c, n) != limit do
               for _ <- 1..5, do: probe(c, [n], k)
@@ -226,7 +230,7 @@ defmodule Hegel.Counted do
           if k >= 3 and k > delta, do: attempt(c, zeros(k - delta))
         end
 
-        elements(c, k, 1..min(5, limit), 0)
+        elements(c, k, (base + 1)..min(base + 5, limit)//1, 0)
       end
     end
   end

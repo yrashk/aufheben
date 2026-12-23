@@ -476,6 +476,24 @@ price_limit(Total,Verdict) :- ( Total >= 13 -> Verdict=fail ; Verdict=pass ).
 `Steps` contains the original draw, four confirmations and the final
 replay. With ten shared across all items, `Shared` is `passed(1)`.
 
+## Keep one price
+
+A basket of free samples should cost zero. Seed 38 gives three prices,
+1, 10 and 4. Keeping just the first item still breaks the rule.
+
+Add this judge to `prices.pl` and reload it.
+
+```prolog
+positive_total(Total,Verdict) :- ( Total >= 1 -> Verdict=fail ; Verdict=pass ).
+```
+
+```prolog
+?- run_counted_sum(counted(10,each),38,1,true,positive_total,Steps,Result).
+```
+
+The result is `counterexample([1], Blob)`. One item costs one. Removing it
+or changing its price to zero makes the check pass.
+
 ## Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three

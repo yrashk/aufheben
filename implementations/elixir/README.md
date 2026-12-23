@@ -257,6 +257,26 @@ You get `{[3, 7, 3, 3], :ok}`. The leading 3 counts the prices.
 Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
 price at three, so the second run passes.
 
+## Keep one price
+
+A basket of free samples should cost zero. Seed 38 gives three prices,
+1, 10 and 4. Keeping just the first item still breaks the rule.
+
+```elixir
+body = fn tc ->
+  if Enum.sum(Hegel.TestCase.draw_counted!(tc, 10)) > 0, do: raise("expected free items")
+end
+
+try do
+  Hegel.test!(body, seed: 38, test_cases: 1, shrink: true, print_blob: false)
+rescue
+  failure in Hegel.Failure -> Hegel.Tape.decode(failure.blob)
+end
+```
+
+The result is `[1,1]`. One item costs one. Removing it
+or changing its price to zero makes the check pass.
+
 ## Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three

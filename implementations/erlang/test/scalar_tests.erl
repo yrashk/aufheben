@@ -89,6 +89,12 @@ distant_readings_test() ->
     end, [{600,<<"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw=">>},
           {900,<<"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA==">>}]).
 
+counted_sum_unit_test() ->
+    Prop = fun(TC) -> lists:sum(hegel:draw_counted(TC,10,false)) >= 1 andalso error(over_budget) end,
+    #{failures := [#{blob := Blob}]} =
+        hegel:run(Prop,#{seed => 38,test_cases => 1,shrink => true,print_blob => false}),
+    ?assertEqual([1,1],hegel_tape:decode(Blob)).
+
 counted_sum_empty_test() ->
     Prop = fun(TC) -> lists:sum(hegel:draw_counted(TC,10,false)) >= 0 andalso error(over_budget) end,
     #{failures := [#{blob := Blob}]} =

@@ -87,7 +87,11 @@
 (defn- positive! [{:keys [maximum] :as spec} initial start prior probe]
   (let [[k a b] start
         limit (bound spec k)
-        changed (some pos? (rest start))
+        ;; A passing zero probe leaves the unit reading in the retained prefix.
+        zero-fails? (and (= k 1) (pos? a) (second (probe [1 0] 0 false)))
+        base (if (and (= start [1 1]) (not zero-fails?)) 1 0)
+        prefix (into [k] (repeat k base))
+        changed (not= prefix start)
         known (volatile! (case (int k)
                            1 #{start}
                            2 (set [[2 a 0] [2 0 b]])
@@ -100,24 +104,24 @@
                    (doseq [i (range 1 (inc k)) x values]
                      (attempt (assoc (zeros k) i x) extra false)))]
     (case (int k)
-      1 (when (pos? a) (probe [1 0] 0 false))
+      1 nil
       2 (pair! start limit prior probe)
       (many! start limit known attempt))
     (dotimes [_ (if changed 2 1)]
       (doseq [n (distinct [(inc k) maximum]) :when (< k n (inc maximum))]
-        (probe (assoc (zeros k) 0 n) 16 false))
-      (elements [1 limit] 16)
+        (probe (assoc prefix 0 n) 16 false))
+      (elements [(min (inc base) limit) limit] 16)
       (dotimes [_ 6]
         (doseq [delta (range 1 6) :let [n (+ k delta)]]
           (when (<= n maximum)
             (when (and (not= n (inc k)) (not= n maximum)
                        (or changed (not= n (first initial))))
-              (probe (assoc (zeros k) 0 n) 0 false))
+              (probe (assoc prefix 0 n) 0 false))
             (when (not= limit (bound spec n))
               (dotimes [_ 5] (probe [n] k false))))
           (when (and (>= k 3) (< delta k))
             (attempt (zeros (- k delta)) 0 false)))
-        (elements (range 1 (inc (min 5 limit))) 0)))))
+        (elements (range (inc base) (inc (min (+ base 5) limit))) 0)))))
 
 (defn minimize [root {:keys [maximum] :as spec} initial evaluate]
   (let [n (first initial)

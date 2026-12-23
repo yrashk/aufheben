@@ -57,7 +57,8 @@
   (case kind
     "counted-sum" (and (= 0 lo) (integer? hi)
                        (or (and (false? shrink) (integer? fail_at) (<= 1 hi 10))
-                           (and (true? shrink) (= 0 fail_at) (<= 0 hi 65))))
+                           (and (true? shrink) (= 0 fail_at) (<= 0 hi 65))
+                           (and (true? shrink) (= 1 fail_at) (<= 1 hi 10))))
     "counted" (and (= 0 lo) (or (nil? fail_at) (= 0 fail_at) (<= hi 10)))
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
@@ -99,6 +100,9 @@
                                  (<= 0 (or fail_through 0)))
                             (<= 1 budget 24))))
             (throw (ex-info "unsupported total or budget" {})))
+        unit? (and (not replay) (= "counted-sum" (:kind program)) (:shrink program) (= fail_at 1))
+        _ (when (and unit? (not (and (= 1 (or multiple_of 1)) (pos? (or fail_through 1)))))
+            (throw (ex-info "unit total must fail" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))
@@ -132,6 +136,10 @@
                      (when multiple_of (h/assume! (zero? (rem x multiple_of))))
                      (when (if fail_at (<= fail_at x (or fail_through x)) replay)
                        (throw (ex-info "counterexample" {}))))))
+        _ (when (and unit?
+                     (not (some #(and (= "generate" (:phase %)) (= "fail" (:verdict %))
+                                      (= 1 (second (:draws %)))) @events)))
+            (throw (ex-info "expected unit prefix" {})))
         failure (first (:failures report))
         result (case (:status report)
                  :passed {:status "pass"}

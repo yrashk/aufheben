@@ -351,6 +351,11 @@
                (get-in result [:failures 0 :reproduce-blob])))))
     (is (= :error (:status (replay [false 1]))))))
 
+(deftest counted-sum-unit
+  (let [report (h/test! {:seed 38 :test-cases 1 :shrink? true}
+                 (assert (zero? (reduce +' 0 (h/draw-counted! 10 false)))))]
+    (is (= [1 1] (tape/decode (get-in report [:failures 0 :reproduce-blob]))))))
+
 (deftest counted-sum-empty
   (let [report (h/test! {:seed 275 :test-cases 1 :shrink? true}
                  (assert (neg? (reduce +' 0 (h/draw-counted! 10 false)))))]

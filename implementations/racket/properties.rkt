@@ -522,6 +522,16 @@
                (equal? result (hash 'status "fail" 'draws '(0) 'blob "AAEAAAAACgEAAAAA")))
     (error 'counted-sum "wrong empty minimum")))
 
+(let ([p (counted-sum 10 #:fail-at 1 #:shrink? #t)])
+  (define-values (events result) (run p 38 1))
+  (unless (and (equal? (hash-ref (first events) 'draws) '(3 1 10 4))
+               (hash-ref (list-ref events 7) 'accepted)
+               (equal? (hash-ref (list-ref events 8) 'verdict) "pass")
+               (equal? (hash-ref result 'draws) '(1 1))
+               (equal? (last events) (replay p (hash-ref result 'blob))))
+    (error 'counted-sum "wrong one-price minimum"))
+  (must-reject (lambda () (run p 275 1))))
+
 (property 'counted-replay (integers 2 32)
           (lambda (hi)
             (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized #t 'fail_at 1))

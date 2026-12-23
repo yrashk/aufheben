@@ -286,6 +286,22 @@ You get `[3 7 3 3]` and `:passed`. The leading 3 counts the prices.
 Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
 price at three, so the second run passes.
 
+### Keep one price
+
+A basket of free samples should cost zero. Seed 38 gives three prices,
+1, 10 and 4. Keeping just the first item still breaks the rule.
+
+```clojure
+(require '[hegel-clj.core :as h] '[aufheben.tape :as tape])
+(def report
+  (h/test! {:seed 38 :test-cases 1 :shrink? true}
+    (assert (zero? (reduce +' 0 (h/draw-counted! 10 false))))))
+(tape/decode (get-in report [:failures 0 :reproduce-blob]))
+```
+
+The result is `[1 1]`. One item costs one. Removing it
+or changing its price to zero makes the check pass.
+
 ### Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three

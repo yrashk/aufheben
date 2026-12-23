@@ -432,6 +432,20 @@ Load [properties.lgt](properties.lgt) after the loader. The
 `Steps` contains the original draw, four confirmations and the final
 replay. With ten shared across all items, `Shared` is `passed(1)`.
 
+## Keep one price
+
+A basket of free samples should cost zero. Seed 38 gives three prices,
+1, 10 and 4. Keeping just the first item still breaks the rule.
+
+Use `under_budget(1)` from [properties.lgt](properties.lgt).
+
+```logtalk
+?- hegel::run_counted_sum(counted(10,each), 38, 1, true, under_budget(1), Steps, Result).
+```
+
+The result is `counterexample([1], Blob)`. One item costs one. Removing it
+or changing its price to zero makes the check pass.
+
 ## Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three

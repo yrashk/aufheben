@@ -188,6 +188,11 @@ run(#{<<"program">> := Input}=Req) ->
                 encode(#{event => Event,blob => Blob});
             false ->
                 Run = hegel:run(Property,Opts#{seed => decode(maps:get(<<"seed">>,Req))}),
+                case P of
+                    #{<<"kind">> := <<"counted-sum">>, <<"fail_at">> := 1, <<"shrink">> := true} ->
+                        [[_,1|_]] = [Xs || #{phase := generate,verdict := fail,draws := Xs} <- get(R)];
+                    _ -> ok
+                end,
                 Result = case Run of
                     #{status := passed} -> #{status => pass};
                     #{status := failed} when Kind == <<"counted">>, map_get(<<"hi">>,P) > 10,
@@ -225,6 +230,10 @@ verify(Path) ->
 supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}=P) ->
     stream_shape(Steps,0,{maps:get(<<"lo">>,P),maps:get(<<"hi">>,P)});
 supported(#{<<"kind">> := <<"streams">>}) -> true;
+supported(#{<<"kind">> := <<"counted-sum">>, <<"lo">> := 0, <<"hi">> := H,
+            <<"fail_at">> := 1, <<"shrink">> := true}=P) ->
+    is_integer(H) andalso H >= 1 andalso H =< 10 andalso
+    maps:get(<<"fail_through">>,P,1) >= 1 andalso maps:get(<<"multiple_of">>,P,1) == 1;
 supported(#{<<"kind">> := <<"counted-sum">>, <<"lo">> := 0, <<"hi">> := H,
             <<"fail_at">> := 0, <<"shrink">> := true}=P) ->
     is_integer(H) andalso H >= 0 andalso H =< 65 andalso maps:get(<<"fail_through">>,P,0) >= 0;

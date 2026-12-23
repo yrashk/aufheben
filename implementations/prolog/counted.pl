@@ -61,7 +61,14 @@ shrink(Initial,H,Mode,Judge,R,Steps,Best) :-
         Zero=step(_,_,_,Verdict,_), Steps=[Zero|Rest],
         ( Verdict=fail ->
             Best=[0], neighbors(N,H,Plan), execute(Plan,H,Mode,Judge,R,Rest)
-        ; Verdict=pass, Judge=by_count(_), H=<10, positive(Initial,H,Mode,Judge,R,Rest,Best) )
+        ; Verdict=pass, H=<10,
+          ( Judge=by_count(_) -> positive(Initial,H,Mode,Judge,R,Rest,Best)
+          ; Initial=[N,1|_], Best=[1,1],
+            ( N>1 -> Prefix=[probe(Best,true)] ; Prefix=[] ),
+            sweep_from(N,[1],H,Mode,[Best],1,Later),
+            append(Prefix,[probe([1,0],false)|Later],Plan),
+            execute(Plan,H,Mode,Judge,R,Rest),
+            memberchk(step(shrink,false,[1,0],pass,_),Rest) ) )
     ; Best=[0],
       ( N=0 -> Coarse=[] ; reductions(Initial,Coarse) ),
       neighbors(N,H,More), append(Coarse,More,Plan),
@@ -216,37 +223,41 @@ single(K,I,X,Xs) :- L is K-1, zeros(L,Rest), nth1(I,Xs,X,Rest).
 % A change to any surviving value restarts the size and neighbor sweep.
 % Individual readings already seen on the first sweep are not retried.
 sweep(N,Values,H,Mode,Known,Plan) :-
-    length(Values,Size), length(Zeros,Size), maplist(=(0),Zeros),
+    sweep_from(N,Values,H,Mode,Known,0,Plan).
+
+% The retained element sets the starting point for the neighbor probes.
+sweep_from(N,Values,H,Mode,Known,Base,Plan) :-
+    length(Values,Size), length(Kept,Size), maplist(=(Base),Kept),
     limit(H,Mode,Size,Bound), Start is Size+1,
     list_to_set([Start,H],Sizes),
-    findall(extend([K|Zeros],16),(member(K,Sizes),between(Start,H,K)),Growth),
-    list_to_set([1,Bound],Edges),
-    elements(Zeros,Edges,Known,Outer),
+    findall(extend([K|Kept],16),(member(K,Sizes),between(Start,H,K)),Growth),
+    Next is min(Bound,Base+1), list_to_set([Next,Bound],Edges),
+    elements(Kept,Edges,Known,Outer),
     findall(extend(Xs,16),member(Xs,Outer),Bounds),
-    Last is min(5,Bound), numlist(1,Last,Small),
-    append(Outer,Known,Visited), elements(Zeros,Small,Visited,Inner),
+    Last is min(Base+5,Bound), numlist(Next,Last,Small),
+    append(Outer,Known,Visited), elements(Kept,Small,Visited,Inner),
     findall(probe(Xs,false),member(Xs,Inner),Interior),
     End is min(Size+5,H),
     findall(Proposal,(between(Start,End,K),
-                     adjacent(K,N,H,Mode,Values,Zeros,Proposal)),Near),
+                     adjacent(K,N,H,Mode,Values,Kept,Proposal)),Near),
     findall(P,(between(1,5,_),member(P,Near)),Retries),
     findall(P,(between(1,5,Delta),
-               ( K is Size+Delta, K=<H, adjacent(K,N,H,Mode,Values,Zeros,P)
+               ( K is Size+Delta, K=<H, adjacent(K,N,H,Mode,Values,Kept,P)
                ; Size>=3, K is Size-Delta, K>0, zeros(K,SmallZeros),
                  \+ memberchk([K|SmallZeros],Known), P=probe([K|SmallZeros],false) )),
             First),
-    ( Values==Zeros -> Restart=[] ; append([Growth,Near,Retries],Restart) ),
+    ( Values==Kept -> Restart=[] ; append([Growth,Near,Retries],Restart) ),
     append([Growth,Bounds,First,Interior,Retries,Restart],Plan).
 
-elements(Zeros,Choices,Known,Probes) :-
-    length(Zeros,Size),
-    findall([Size|Xs],(nth0(I,Zeros,0,Rest),member(X,Choices),nth0(I,Xs,X,Rest),
+elements(Kept,Choices,Known,Probes) :-
+    length(Kept,Size),
+    findall([Size|Xs],(nth0(I,Kept,_,Rest),member(X,Choices),nth0(I,Xs,X,Rest),
                        \+ memberchk([Size|Xs],Known)),Probes).
 
-adjacent(K,N,H,_,Values,Zeros,probe([K|Zeros],false)) :-
-    length(Zeros,Size), K=\=Size+1, K=\=H, (K=:=N -> Values\==Zeros ; true).
-adjacent(K,_,H,shared,_,Zeros,extend([K],Size)) :-
-    length(Zeros,Size), H//K=\=H//Size, between(1,5,_).
+adjacent(K,N,H,_,Values,Kept,probe([K|Kept],false)) :-
+    length(Kept,Size), K=\=Size+1, K=\=H, (K=:=N -> Values\==Kept ; true).
+adjacent(K,_,H,shared,_,Kept,extend([K],Size)) :-
+    length(Kept,Size), H//K=\=H//Size, between(1,5,_).
 
 % Even a complete prefix with an extension allowance consumes a child
 % stream. This matters when the next proposal needs fresh readings.

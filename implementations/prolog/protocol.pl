@@ -111,8 +111,12 @@ answer(Q,_{trace:Trace,result:Result}) :-
     ( get_dict(fail_through,P,End) -> integer(End) ; true ),
     ( get_dict(multiple_of,P,D) -> integer(D), D>0 ; true ),
     generator("counted",P,G),
-    ( Shrink==true -> Start=0, ( var(End) -> true ; End>=0 ) ; Shrink==false ),
+    ( Shrink==true ->
+        ( Start=0 ; Start=1, between(1,10,P.hi), ( var(D) -> true ; D=1 ) ),
+        ( var(End) -> true ; End>=Start )
+    ; Shrink==false ),
     run_counted_sum(G,Q.seed,Q.budget,Shrink,judge(P),Steps,Outcome),
+    ( Shrink==true, Start=1 -> Outcome=counterexample([1],_) ; true ),
     maplist(counted_event,Steps,Trace), result(Outcome,Result).
 answer(Q,_{trace:Trace,result:Result}) :-
     ( get_dict(op,Q,Op) -> Op="run" ; true ), P=Q.program, generator(P.kind,P,G),

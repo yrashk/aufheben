@@ -175,17 +175,23 @@ groups(R,K,Before) ->
 sweep(R,K,[N|_],Prefix) ->
     #state{high=H,sized=Sized} = get(R),
     Max = bound(R,K),
-    Changed = Prefix /= zeros(K),
+    %% A passing zero probe keeps the unit reading on the tape.
+    Base = case Prefix == [1,1] andalso not maps:get([1,0],(get(R))#state.seen,false) of
+        true -> 1;
+        false -> 0
+    end,
+    Tail = lists:duplicate(K,Base),
+    Changed = Prefix /= [K|Tail],
     lists:foreach(fun(_) ->
-        [probe(R,[J|lists:duplicate(K,0)],16,false) ||
+        [probe(R,[J|Tail],16,false) ||
             J <- lists:uniq([K+1,H]), J > K, J =< H],
-        elements(R,K,[1,Max],16),
+        elements(R,K,lists:uniq([min(Base+1,Max),Max]),16),
         lists:foreach(fun(_) ->
             lists:foreach(fun(D) ->
                 J = K+D,
                 if J =< H ->
                     if J /= K+1, J /= H, (J /= N orelse Changed) ->
-                        probe(R,[J|lists:duplicate(K,0)],0,false);
+                        probe(R,[J|Tail],0,false);
                        true -> ok
                     end,
                     case (K == 1 andalso Sized) orelse bound(R,J) /= Max of
@@ -196,7 +202,7 @@ sweep(R,K,[N|_],Prefix) ->
                 end,
                 if K >= 3, D < K -> attempt(R,zeros(K-D)); true -> ok end
             end,lists:seq(1,5)),
-            elements(R,K,lists:seq(1,min(5,Max)),0)
+            elements(R,K,lists:seq(Base+1,min(Base+5,Max)),0)
         end,lists:seq(1,6))
     end,lists:seq(1,if Changed -> 2; true -> 1 end)).
 
