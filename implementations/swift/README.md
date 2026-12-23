@@ -78,7 +78,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 30 | 739 | 25,261 | 198 | 0 |
+| Shared engine | 31 | 739 | 25,261 | 198 | 0 |
 | Nassersala | 5 original + 13 local | 739 | 25,261 | 198 | 0 |
 | Semantical | 6 original + 14 local | 739 | 25,261 | 198 | 0 |
 
@@ -361,10 +361,23 @@ Decimal input, comparison, generation and replay support arbitrarily
 large signed magnitudes subject to memory and tape limits. The sampled
 width distribution uses a floating-point CDF. Reduction translates
 one-sided intervals to signed distances before calling the Int128
-reducer. The worker restricts failure programs beyond Int128 to spans
+reducer. The worker restricts generation of failing programs beyond Int128 to spans
 below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
 wide collection elements and exact compression for bodies over 300
 bytes remain open.
+
+Replay accepts wider intervals because it checks the recorded choice
+directly. From the Swift directory, the following request replays
+2¹³⁰ + 14 at the upper endpoint. Replace `nassersala` with `semantical`
+to run it through the other frontend.
+
+```sh
+echo '{"op":"replay","blob":"AXicY2QAAi5BIMHHgApYAANpAC8=","program":{"kind":"integer","lo":0,"hi":["integer","1361129467683753853853498429727072845838"],"fail_at":0}}' | nassersala/.build/debug/Check
+```
+
+The final event says `fail`. Adding `"fail_through":1` to the program
+changes it to `pass`. Lowering the input bound `hi` to 1 excludes the
+recorded choice and returns an error.
 
 From `properties/`, with Swift 6.4.2 and the pinned oracle environment
 

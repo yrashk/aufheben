@@ -183,7 +183,7 @@ public struct Harness {
         self.boolean = boolean
     }
 
-    private func validate(_ p: JSON) throws {
+    private func validate(_ p: JSON, replay: Bool = false) throws {
         switch p["kind"].text {
         case "streams":
             guard p["steps"].list != nil else { throw Problem.malformed }
@@ -245,8 +245,12 @@ public struct Harness {
                         throw Problem.unsupported
                     }
                 }
-                if p["fail_at"] != .null && ((b-a).int128 == nil || (b-a).int128 == Int128.max) {
-                    throw Problem.unsupported
+                // Only shrinking needs to translate this interval into Int128
+                // distances. Replay checks the recorded value directly.
+                if !replay, p["fail_at"] != .null {
+                    guard let span = (b-a).int128, span < Int128.max else {
+                        throw Problem.unsupported
+                    }
                 }
                 return
             }
@@ -396,7 +400,7 @@ public struct Harness {
 
     private func run(_ request: JSON, budget: Int = 32) throws -> JSON {
         let p = request["program"], replay = request["op"].text == "replay"
-        try validate(p)
+        try validate(p,replay:replay)
         // Structural, sized, address and UUID tape probes fail unconditionally.
         // A removed predicate cannot reproduce an earlier counterexample.
         if replay, p["fail_at"] == .null, !["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"].contains(p["kind"].text ?? "") {
