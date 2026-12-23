@@ -38,14 +38,20 @@ proc encoded(value:Wide):JsonNode =
 
 proc host(tc:TestCase,n:int):Wide =
   let hi = hostMask(n)
-  result = tc.rng.hostValue(n)
+  if tc.nodes.len < tc.prefix.len:
+    let x = tc.prefix[tc.nodes.len].asBig
+    if x < initBigInt(0) or x >= (initBigInt(1) shl n):
+      raise newException(ValueError,"host field outside network")
+    result.hi = toInt[uint64](x shr 64).get
+    result.lo = toInt[uint64](x and initBigInt(high(uint64))).get
+  else:
+    result = tc.rng.hostValue(n)
   tc.nodes.add(%*{"type":"integer","value":encoded(result),"was_forced":false,
     "constraints":{"min_value":0,"max_value":encoded(hi),"weights":nil,"shrink_towards":0}})
 
 proc ipv6(tc:TestCase,p:JsonNode):JsonNode =
   proc integer(hi:int):int =
-    result = tc.rng.integer(0,hi)
-    tc.nodes.add(intNode(0,hi,result))
+    tc.rawInteger(0,hi)
   if p["mixed"].getBool and integer(1) == 0: return tc.ipv4(p)
   var address:Wide
   if integer(1) == 0:

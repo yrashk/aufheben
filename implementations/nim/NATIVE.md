@@ -36,3 +36,9 @@ The [tree sampler](src/hegel/tree.nim) reads a recorded retry decision
 even when replay has no random stream. Forced stops take priority.
 The [worker](worker.nim) checks the consumed choices before returning
 a failure blob, including abandoned attempts and excluding unused suffixes.
+
+The local [IPv4](src/hegel/ipv4.nim) and [IPv6](src/hegel/ipv6.nim)
+field readers now consume replay prefixes. Both share a raw integer
+operation that preserves the choice without marking a copyable span.
+The IPv6 and UUID paths use bigints to split wide fields into two limbs
+after checking the allowed number of bits.

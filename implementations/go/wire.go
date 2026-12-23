@@ -147,8 +147,9 @@ func ExecuteProgram(line []byte) (out []byte) {
 			result = object{"event": event, "blob": encoded}
 			break
 		}
-		// Tree and tuple replay fail immediately after a complete draw.
-		alwaysFail := p["kind"] == "tuple" || p["kind"] == "tree"
+		// Unconditional probes fail immediately after a complete draw.
+		alwaysFail := p["kind"] == "tuple" || p["kind"] == "tree" ||
+			p["kind"] == "ipv4" || p["kind"] == "ipv6" || p["kind"] == "uuid"
 		if !alwaysFail && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}

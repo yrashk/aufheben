@@ -123,8 +123,15 @@ func (tc *testCase) host(n int) *big.Int {
 	}
 	limit := new(big.Int).Lsh(big.NewInt(1), uint(n))
 	limit.Sub(limit, big.NewInt(1))
-	var value *big.Int
-	if n == 64 {
+	// Preserve a supplied 64- or 121-bit field without adding an integer
+	// span. matchesReplay rejects repaired or missing fields.
+	value := new(big.Int)
+	if i := len(tc.nodes); i < len(tc.prefix) {
+		switch tc.prefix[i].(type) {
+		case int64, uint64, *big.Int:
+			value = clampBig(asBig(tc.prefix[i]), value, limit)
+		}
+	} else if n == 64 {
 		v := sampleInteger(tc.rng, uint64(0), uint64(math.MaxUint64), unsignedSpecial, unsignedDiffuse, 0, 0x1p64)
 		value = new(big.Int).SetUint64(v)
 	} else {

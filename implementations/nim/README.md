@@ -225,3 +225,20 @@ The [native regression](tests/check.nim) uses seed 15998078693349660331,
 depth 2 and a limit of 11 leaves. A retry discards the first leaf, −2,
 before producing `[3, 0]`. These probes use an always-failing property
 with shrinking disabled. General tree shrinking remains open.
+
+## IP address and UUID replay
+
+The worker handles unconditional failures after a single IPv4, IPv6
+or UUID draw. The [native tests](tests/check.nim) check a 121-bit IPv6
+offset, the mixed IPv4 path, surplus fields after the nil UUID flag
+and invalid prefixes. General address shrinking remains unverified.
+
+From `properties/` with the pinned oracle and compiled worker, run
+
+```bash
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --worker nim ../implementations/nim/build/worker --out /tmp/nim-address-replay.json
+```
+
+All 289 cases matched for generation and replay with the original,
+raw and compressed tapes. Removing the final field prevented replay.

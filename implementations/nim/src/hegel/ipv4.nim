@@ -12,8 +12,7 @@ const networks = [
 
 proc ipv4(tc:TestCase,p:JsonNode):JsonNode =
   proc integer(lo,hi:int):int =
-    result = tc.rng.integer(lo,hi)
-    tc.nodes.add(intNode(lo,hi,result))
+    tc.rawInteger(lo,hi)
   var address = 0
   if p.hasKey("base"):
     let base = p["base"].asInt

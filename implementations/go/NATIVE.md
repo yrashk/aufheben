@@ -87,3 +87,8 @@ even when explicit replay supplies no random stream. A forced finish
 still stops the draw. The [worker](wire.go) treats a complete tree like
 a complete tuple for the unconditional failure probe and checks that
 the original choices match the consumed prefix.
+
+The local [host field reader](ipv6.go) consumes 64-bit words and wider
+IPv6 offsets from the supplied tape. The runner checks every consumed
+field against the original before accepting a failure. The comparison
+worker also exposes unconditional IP address and UUID replays.

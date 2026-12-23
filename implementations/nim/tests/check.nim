@@ -420,3 +420,24 @@ block cloneShrink:
   doAssert left["result"]["draws"] == %*[0,4]
   doAssert right["result"]["draws"] == %*[4,0]
   doAssert right["trace"][9]["draws"] == %*[14]
+
+block addressReplay:
+  let ipv6 = %*{"kind":"ipv6","mixed":false}
+  let finalHost = %*["integer","2658455991569831745807614120560689151"]
+  let limit = %*["integer","2658455991569831745807614120560689152"]
+  let fields = @[%1,%18,finalHost]
+  let response = replayResponse(ipv6, blob(fields & @[%true]))
+  doAssert response["event"]["draws"] == %*["fdffffffffffffffffffffffffffffff"]
+  doAssert response["event"]["choice_nodes"][2]["value"] == finalHost
+  doAssert choices(response["blob"].str) == fields
+  for bad in [@[%1,%18], @[%1,%18,limit], @[%0,%(-1),%0], @[%0,%true,%0]]:
+    var rejected = false
+    try: discard replayResponse(ipv6, blob(bad))
+    except ValueError: rejected = true
+    doAssert rejected
+  let mixed = %*{"kind":"ipv6","mixed":true}
+  doAssert replayResponse(mixed,blob(@[%0,%0,%50,%95,%246,%57]))["event"]["draws"] == %*["50.95.246.57"]
+  let uuid = %*{"kind":"uuid","version":0,"allow_nil":true}
+  let nilReplay = replayResponse(uuid,blob(@[%true,%0,%0]))
+  doAssert choices(nilReplay["blob"].str) == @[%true]
+  doAssert nilReplay["event"]["draws"] == %*["00000000000000000000000000000000"]

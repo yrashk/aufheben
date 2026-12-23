@@ -1,4 +1,4 @@
-import std/[json, tables, sets, algorithm, sequtils, math]
+import std/[json, tables, sets, algorithm, sequtils, math, options]
 import stream, wire, bigints
 
 type
@@ -37,18 +37,21 @@ proc intNode*(lo, hi, v: int | BigInt): JsonNode =
 proc boolNode*(q: float, v, forced: bool): JsonNode =
   %*{"type": "boolean", "value": v, "was_forced": forced, "constraints": {"p": q}}
 
+proc rawInteger(tc: TestCase, lo, hi: int, dependent = false): int =
+  if tc.nodes.len < tc.prefix.len:
+    let x = tc.prefix[tc.nodes.len]
+    let center = clamp(0, lo, hi)
+    if x.kind != JBool and x.asInt in lo..hi:
+      result = x.asInt
+    elif dependent or lo == hi: result = center
+    elif center < hi: result = center+1
+    else: result = center-1
+  else: result = tc.rng.integer(lo, hi)
+  tc.nodes.add(intNode(lo, hi, result))
+
 proc integer(tc: TestCase, lo, hi: int, dependent = false): int =
   tc.span("int"):
-    if tc.nodes.len < tc.prefix.len:
-      let x = tc.prefix[tc.nodes.len]
-      let center = clamp(0, lo, hi)
-      if x.kind != JBool and x.asInt in lo..hi:
-        result = x.asInt
-      elif dependent or lo == hi: result = center
-      elif center < hi: result = center+1
-      else: result = center-1
-    else: result = tc.rng.integer(lo, hi)
-    tc.nodes.add(intNode(lo, hi, result))
+    result = tc.rawInteger(lo, hi, dependent)
 
 proc unsignedChoice(tc: TestCase, lo, hi: uint64): uint64 =
   tc.span("int"):

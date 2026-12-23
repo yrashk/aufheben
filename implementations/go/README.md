@@ -236,3 +236,23 @@ python tree_replay.py reports/tree-varied.json --worker /tmp/go194
 The [native regression](recursive_test.go) uses a tape that discards the
 leaf `-2` before drawing the pair `[3, 0]`. Recursive shrinking remains
 outside this replay check.
+
+## IP address and UUID replay
+
+`Draw(tc, IPAddresses().IPv6())` accepts saved wide host choices through
+`WithReplay`. The [native replay tests](address_replay_test.go) exercise
+the last address in fc00::/7, two maximum unsigned words, a changed
+predicate and invalid fields. The worker also supports unconditional
+IPv4 and UUID probes. This comparison covers failure immediately after
+a draw. It does not establish general shrinking of address predicates.
+
+From `properties/` with the pinned oracle, run
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go204 ./cmd/worker)
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --worker go /tmp/go204 --out /tmp/go-address-replay.json
+```
+
+All 289 cases matched for generation and replay with the original,
+raw and compressed tapes. Removing the final field prevented replay.
