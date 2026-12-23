@@ -1,8 +1,9 @@
 import base64
 import json
+import runpy
 from unittest import TestCase
 
-from recording_widths import REPORTS, SIZES, decimal_edges, long_distances, measure, probes, summary
+from recording_widths import REPORTS, SIZES, decimal_edges, long_distances, measure, probes, signed_distances, summary
 from recheck import replay_difference
 
 
@@ -60,11 +61,52 @@ class RecordingWidths(TestCase):
         self.assertEqual(measure('python -S ../implementations/python/worker.py', rows),
                          current['workers']['python'])
 
+    def test_sign_padding_at_distance_boundaries(self):
+        rows = list(probes(signed_distances()))
+        before = report('-signed-before')
+        for key, value in summary(rows).items():
+            self.assertEqual(before[key], value)
+        self.assertEqual(len(rows), 36)
+        self.assertEqual(before['workers'].keys(), report()['workers'].keys())
+        updated = report('-extended-signed-distances')['workers']
+        for key, groups in before['workers'].items():
+            r = groups['signed-distance']
+            self.assertEqual(r['exact'] + r['envelope'], 36)
+            if key in updated:
+                self.assertEqual(r['exact'], 8)
+                self.assertEqual(r['first']['envelope']['index'], 8)
+        self.assertEqual(measure('python -S ../implementations/python/worker.py', rows),
+                         before['workers']['python'])
+        self.assertEqual(len({str(r[2]['lo']) for r in rows + self.rows + self.extra}), 640)
+        # Require an actual long match. A repeated pattern alone does not
+        # guarantee the encoder chose that distance. Verify its full output
+        # against Rust before using the Python tokenizer as a witness.
+        codec = runpy.run_path(str(REPORTS.parents[1] / 'implementations/python/hegel/short_deflate.py'))
+        for i, distance in enumerate((256, 257, 384, 385, 512, 513, 768, 769, 999)):
+            group = rows[4*i:4*i+4]
+            bodies = []
+            for index, (_, size, _, alt, run) in enumerate(group):
+                other = base64.b64decode(alt)
+                self.assertEqual(other[0], 0)
+                body = other[1:]
+                self.assertEqual(size, len(body))
+                self.assertEqual(b'\x01' + codec['compress'](body),
+                                 base64.b64decode(run['result']['blob']))
+                self.assertIn((14 + index // 2, distance), [(n, d) for _, n, d in codec['tokens'](body)])
+                bodies.append(body[10:])
+            self.assertEqual([b[-1] for b in bodies], [127, 128, 0, 255])
+            for pos, neg in (bodies[:2], bodies[2:]):
+                self.assertEqual(bytes(v ^ 255 for v in pos), neg)
+
     def test_results(self):
         for suffix, rows, paths, exact in [('', self.rows, 42, 24), ('-distance', self.extra, 22, 22),
                                            ('-recheck-all', self.rows, 2, 2),
                                            ('-recheck-distances', self.extra, 2, 2),
-                                           ('-recheck-decimal', list(probes(decimal_edges())), 2, 2)]:
+                                           ('-recheck-decimal', list(probes(decimal_edges())), 2, 2),
+                                           ('-extended-all', self.rows, 10, 10),
+                                           ('-extended-distances', self.extra, 10, 10),
+                                           ('-extended-decimal', list(probes(decimal_edges())), 10, 10),
+                                           ('-extended-signed-distances', list(probes(signed_distances())), 10, 10)]:
             data = report(suffix)
             for key, value in summary(rows).items():
                 self.assertEqual(data[key], value)

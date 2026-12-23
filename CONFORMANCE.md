@@ -4413,3 +4413,23 @@ With these results substituted for the same inputs, 26 of 42 paths match
 every byte on the width sample and 26 on the decimal sample. The remaining
 16 preserve every event and payload in both samples. Distance coverage
 is limited to 24 paths. The site retains the older reports separately.
+
+### Sign extension across long matches
+
+At `4ea2eda`, Blood, Haskell, Lean, Nim, both OCaml paths, both Swift
+paths, V and Zig extended their short encoders through 1,024 bytes.
+Each matched [597 width inputs](properties/reports/recording-widths-extended-all.json),
+[16 decimal inputs](properties/reports/recording-widths-extended-decimal.json),
+[seven distances](properties/reports/recording-widths-extended-distances.json)
+and [36 sign and distance combinations](properties/reports/recording-widths-extended-signed-distances.json).
+Each standalone verifier also matched 739 histories, 25,261 callbacks
+and 198 replays with no skips.
+
+For the [signed distance law](properties/README.md#signed-distance-and-sign-extension),
+the [first run](properties/reports/recording-widths-signed-before.json)
+had 26 paths matching all 36, ten matching eight and six matching zero.
+With the ten rechecks, 36 of 42 now match every byte on this subset and
+on both the width and decimal samples. Ada, COBOL, Fortran, Lira, Pascal
+and Smalltalk matched the events and payloads but used different envelopes.
+The standalone seven-distance subset now covers 34 paths. Native Rattle
+remains unmeasured here.

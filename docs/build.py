@@ -1123,6 +1123,29 @@ def recording_width_law(data):
         require(retry['sha256'] == target['sha256'] and set(retry['workers']) == {'clever', 'odin'},
                 'Recording recheck sample changed')
         target['workers'].update(retry['workers'])
+    signs = json.loads((directory / 'recording-widths-signed-before.json').read_text())
+    updated = None
+    for target, suffix in ((after, 'all'), (far, 'distances'), (decimal, 'decimal'),
+                           (signs, 'signed-distances')):
+        retry = json.loads((directory / f'recording-widths-extended-{suffix}.json').read_text())
+        require(retry['sha256'] == target['sha256'] and retry['counts'] == target['counts'],
+                'Extended recording sample changed')
+        if updated is None:
+            updated = retry['workers'].keys()
+        require(retry['workers'].keys() == updated <= after['workers'].keys(),
+                'Extended recording workers changed')
+        target['workers'].update(retry['workers'])
+    require(signs['workers'].keys() == after['workers'].keys(), 'Missing signed distance worker')
+    signed_rows = []
+    markers = signs['counts']['signed-distance']
+    for key in sorted(signs['workers'], key=labels.get):
+        result = signs['workers'][key]['signed-distance']
+        require(result['exact'] + result['envelope'] == markers, 'Signed replay changed choices')
+        name = worker_link(labels[key], key, profiles)
+        signed_rows.append((result['exact'], f'<tr><th>{name}</th><td>{result["exact"]}</td>'
+                                             f'<td>{result["envelope"]}</td></tr>'))
+    signed_table = ''.join(row for _, row in sorted(signed_rows, key=lambda row: row[0]))
+    matches = sum(score == markers for score, _ in signed_rows)
     require(decimal['workers'].keys() == after['workers'].keys(), 'Missing decimal worker')
     size, extra, digits = (sum(report['counts'].values()) for report in (after, far, decimal))
     rows = []
@@ -1170,7 +1193,23 @@ def recording_width_law(data):
     <a href="{BLOB}/properties/reports/recording-widths-recheck-all.json">Clever and Odin recheck</a> ·
     <a href="{BLOB}/properties/reports/recording-widths-recheck-distances.json">Distance recheck</a> ·
     <a href="{BLOB}/properties/reports/recording-widths-decimal.json">Decimal results</a> ·
-    <a href="{BLOB}/properties/reports/recording-widths-recheck-decimal.json">Decimal recheck</a></p></details>
+    <a href="{BLOB}/properties/reports/recording-widths-recheck-decimal.json">Decimal recheck</a></p>
+    <p>Ten more paths were rerun on the same
+    <a href="{BLOB}/properties/reports/recording-widths-extended-all.json">widths</a>,
+    <a href="{BLOB}/properties/reports/recording-widths-extended-distances.json">distances</a> and
+    <a href="{BLOB}/properties/reports/recording-widths-extended-decimal.json">decimal inputs</a>.</p></details>
+    <details><summary>Sign and distance · {matches} of {len(signed_rows)} paths matched all {markers} recordings</summary>
+    <p>Repeat a 14-byte pattern with the copies starting 999 bytes apart. Change the
+    last byte from <code>7f</code> to <code>80</code>. A positive integer now needs
+    a zero after the second copy. The compressor can copy that zero from the gap,
+    so the match grows to 15 bytes. Flip every bit and the extra byte becomes
+    <code>ff</code>. <a href="implementation-nim.html#guide-why-does-the-sign-need-its-own-byte">Try it in Nim</a>.</p>
+    <p>Each of nine distances has four cases. The two columns count recordings
+    that match exactly and recordings that differ only in compression.
+    See the <a href="{BLOB}/properties/reports/recording-widths-signed-before.json">initial results</a>
+    and the <a href="{BLOB}/properties/reports/recording-widths-extended-signed-distances.json">ten reruns</a>.</p>
+    <table><thead><tr><th>Path</th><th>Exact</th><th>Bytes only</th></tr></thead>
+    <tbody>{signed_table}</tbody></table></details>
     <details><summary>Read the executable checks</summary>{code}</details></details>"""
 
 

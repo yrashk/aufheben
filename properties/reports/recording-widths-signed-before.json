@@ -1,0 +1,565 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "counts": {
+    "signed-distance": 36
+  },
+  "sha256": "2dd46f95ed9b3d909488a53c9075d54f78d21893f79ae2b170acb59e3ca399c3",
+  "revision": "bcd732a23437ed20bf7a2b96a8b3e0986819de66",
+  "workers": {
+    "haskell": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "lean": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "nassersala": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "semantical": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "zig": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AAEAAAAACo4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAgMEBQYHCAkKCwwNfw=="
+            }
+          }
+        }
+      }
+    },
+    "nim": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "ocaml": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "ocaml-adapted": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+RgYGRiZmFlY2dg5OLm4e3nqGUUBngBr+AD/bAk8="
+            }
+          }
+        }
+      }
+    },
+    "v": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+IMXIxMzCysbOwcnFzcNbzzAK6AxQwx8AP9sCTw=="
+            }
+          }
+        }
+      }
+    },
+    "racket": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "python": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "python-frontend": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "ruby": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "julia": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "clojure": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "clojure-adapted": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "typescript": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "sbcl": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "csharp": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "fsharp": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "blood": {
+      "signed-distance": {
+        "exact": 8,
+        "envelope": 28,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 8,
+            "size": 408,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic7dBJAQAgCATAXW9RM9vAzPKlAC8mwhBKHgGmXGrrY8ra5yI4s/8fP9sCTw==",
+              "candidate": "AXicY2QAAq4+IMXIxMzCysbOwcnFzcNbzzAK6AxQwx8AP9sCTw=="
+            }
+          }
+        }
+      }
+    },
+    "odin": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "go": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "erlang": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "elixir": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "elixir-adapted": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "cpp": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "cpp-adapted": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "rust": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "rust-adapted": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "java": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "clever": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "dart": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "prolog": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "logtalk": {
+      "signed-distance": {
+        "exact": 36,
+        "envelope": 0,
+        "event": 0,
+        "error": 0,
+        "first": {}
+      }
+    },
+    "smalltalk": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    },
+    "pascal": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    },
+    "ada": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    },
+    "fortran": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    },
+    "cobol": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    },
+    "lira": {
+      "signed-distance": {
+        "exact": 0,
+        "envelope": 36,
+        "event": 0,
+        "error": 0,
+        "first": {
+          "envelope": {
+            "index": 0,
+            "size": 280,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:envelope",
+              "rust": "AXic5c9HAQAwCAPApLt0WMY6fNHAOTjCySfAUlsfc2059ynSiX8D/D0Bzw==",
+              "candidate": "AAEAAAAACg4BAAABAgMEBQYHCAkKCwwNfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUGBwgJCgsMDX8="
+            }
+          }
+        }
+      }
+    }
+  }
+}

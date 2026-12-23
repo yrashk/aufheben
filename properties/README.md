@@ -6399,3 +6399,27 @@ PY
 Odin at `a7d4f5f` matched all 756. The sample digest was
 `1493b99abf36c7e8af72129922010a1246cce6c74e2bf861782ffd90d2c8138f`.
 The subset includes widths already tested elsewhere. It adds no ranked points.
+
+### Signed distance and sign extension
+
+From this directory run the subset against a built worker.
+
+```sh
+python recording_widths.py --signed-distances --worker nim ../implementations/nim/build/worker --out /tmp/signs.json
+```
+
+[The law](recording_widths.py) repeats a 14-byte marker at distances
+256, 257, 384, 385, 512, 513, 768, 769 and 999. For each distance, use
+both 7f and 80 as the high byte, then also replay the bitwise complement
+of each integer. Increasing the high byte past 7f adds a sign byte. That
+byte matches the first byte after the earlier marker, extending the copy
+from 14 to 15 bytes. The [CI test](test_recording_widths.py) checks the
+actual copy length and distance in the Python encoder, checks its output
+byte for byte against Rust, and independently checks the sign bytes and
+complement relation. [Try a sparse marker in Nim](../implementations/nim/README.md#why-does-the-sign-need-its-own-byte).
+
+The [original 42 paths](reports/recording-widths-signed-before.json)
+and [ten rechecks](reports/recording-widths-extended-signed-distances.json)
+use the same 36 cases. Each worker must read both raw and compressed forms.
+These cases are disjoint from the 597 width and seven distance cases.
+The reports remain supplemental and do not contribute to the ranking.
