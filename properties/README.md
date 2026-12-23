@@ -6136,3 +6136,22 @@ inputs stay untested so blanket rejection earns no credit.
 Read `workers.dart.groups` for the breakdown. A first discrepancy at index 41
 comes from far example 1, counting from zero. The separate scalar test covers
 smaller values, repaired predicates and malformed recordings.
+
+### Validate a choice the callback no longer reads
+
+From `properties/`, after [building the Pascal worker](../implementations/pascal/README.md#build-and-check), run
+
+```sh
+python wide_replay.py --suffix --worker pascal ../implementations/pascal/build/worker --out /tmp/pascal-tail.json
+```
+
+Each history begins with an unchanged recording. We then add a second
+choice containing a nested list. The last field stores two raw code points,
+including a surrogate. The decoder should check the length even when the
+property never asks for the field. We remove the last byte and then change
+only the outer count. The same incomplete bytes switch from a declared
+choice (invalid) to trailing data (ignored). Both envelopes must agree.
+
+The six mutations and original control form a separate subset. Its result
+does not add points to the original ten checks. Both subsets compare the
+returned recording with the single consumed choice.

@@ -668,8 +668,15 @@ def wide_replay_law(data):
         evidence.append(f'<a href="{BLOB}/properties/reports/{name}">{stage} · {report["revision"][:7]}</a>')
         return report['workers']
 
-    first = read('before') | read('many')
-    repeat = read('five') | read('recheck')
+    first = read('before') | read('many') | read('pascal-before')
+    repeat = read('five') | read('recheck') | read('pascal')
+    tails = {}
+    for stage in ('many', 'pascal'):
+        name = f'wide-tail-{stage}.json'
+        report = json.loads((directory / name).read_text())
+        tails.update(report['workers'])
+        evidence.append(f'<a href="{BLOB}/properties/reports/{name}">nested · {stage}</a>')
+    require(tails.keys() == first.keys(), 'Missing nested replay comparison')
     require(repeat.keys() == {k for k, v in first.items() if v['matched'] < 80},
             'Missing wide replay recheck')
     rows = []
@@ -684,7 +691,7 @@ def wide_replay_law(data):
             name = ('near', 'far')[side]
             witness = f'<a href="{BLOB}/properties/reports/translate-integer-{name}.json">{name} [{index}]</a>'
         rows.append(f'<tr><th scope="row">{label}</th><td>{prior["matched"]}</td>'
-                    f'<td>{after}</td><td>{witness}</td></tr>')
+                    f"""<td>{after}</td><td>{witness}</td><td>{tails[key]['matched']}</td></tr>""")
     filename = 'wide_replay.py'
     source = (ROOT / 'properties' / filename).read_text()
     code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
@@ -703,10 +710,20 @@ def wide_replay_law(data):
     callback now passes and still records the same integer.</li>
     <li>Exclude the reading on either side or cut off the last byte.
     Require an error without a callback. These checks stay untested if the original failed to replay.</li></ul>
+    <h3>What if the recording contains a second choice?</h3>
+    <p>Imagine deleting the second draw from your property. We append a nested
+    record containing a Boolean, another integer and two text code points.
+    It should decode even though the property only reads the first integer.
+    Cut off one byte and the recording becomes invalid. Change just the count
+    from two to one and replay succeeds again. The damaged bytes now sit outside
+    the declared choices.</p>
+    <p>The nested column repeats the original control and checks all three edits
+    with and without compression. It is scored separately.
+    <a href="implementation-pascal.html#guide-replay-a-reading-after-changing-the-alarm-threshold">Run a replay in Free Pascal</a>.</p>
     <p>We compare the final event and decoded choice bytes. Compression can differ.
-    Each column counts complete histories out of 80. Only paths with a mismatch
-    ran again. The last column links to the original programs by zero-based index.</p>
-    <table><thead><tr><th>Native path</th><th>First run</th><th>Recheck</th><th>First mismatch</th></tr></thead>
+    Scores count complete histories out of 80. The recheck covers paths with a
+    mismatch on the first ten checks. Mismatch links use zero-based program indices.</p>
+    <table><thead><tr><th>Native path</th><th>First run</th><th>Recheck</th><th>First mismatch</th><th>Nested</th></tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p>Read about <a href="findings.html#F240">Swift’s range check</a> and
     <a href="findings.html#F241">the size of a single choice</a>.

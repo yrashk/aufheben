@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from wide_replay import envelope, mismatch, probes, ref, tape
+from wide_replay import payload, envelope, mismatch, probes, ref, tape
 
 DIRECTORY = Path(__file__).parent / 'reports'
 
@@ -32,7 +32,7 @@ class WideReplay(unittest.TestCase):
             self.assertEqual(len({v[3] for v in variants}), 1)
             self.assertEqual([v[2]['verdict'] if v[2] else None for v in variants],
                              ['fail']*5 + ['pass']*2 + [None]*3)
-        for stage in ('before','five','many','recheck'):
+        for stage in ('before','five','many','recheck','pascal-before','pascal'):
             data = report('wide-replay-' + stage)
             self.assertEqual((data['hegeltest'], data['libhegel']), (ref.h.__version__, ref.h._native.version()))
             self.assertEqual(data['sources'], sources)
@@ -70,6 +70,47 @@ class WideReplay(unittest.TestCase):
         for row in five['workers'].values():
             self.assertEqual(row['matched'], five['counts'])
             self.assertFalse(row['differences'])
+
+    def test_nested_suffixes(self):
+        names = {'original'} | {kind + '_' + codec
+            for kind in ('complete_child', 'short_child', 'undeclared_child')
+            for codec in ('raw', 'compressed')}
+        for side in ('near', 'far'):
+            for item in report('translate-integer-' + side)['examples']:
+                variants = list(probes(item['case'], suffix=True))
+                self.assertEqual({v[0] for v in variants}, names)
+                self.assertEqual(len(variants), 7)
+                self.assertEqual([v[2] is None for v in variants],
+                                 [False, False, False, True, True, False, False])
+                # One count byte is the entire difference between a rejected
+                # declared record and the accepted trailing bytes.
+                short, trailing = [payload(variants[i][1]['blob']) for i in (3, 5)]
+                self.assertEqual(short[0], 2)
+                self.assertEqual(trailing, b'\1' + short[1:])
+                self.assertEqual(payload(variants[1][1]['blob'])[:-1], short)
+        previous = report('wide-replay-before')
+        workers = previous['workers'].keys() | report('wide-replay-many')['workers'].keys()
+        for stage, paths in [('before', {'pascal', 'dart'}), ('many', workers), ('pascal', {'pascal'})]:
+            data = report('wide-tail-' + stage)
+            for field in ('sources', 'hegeltest', 'libhegel'):
+                self.assertEqual(data[field], previous[field])
+            self.assertEqual(data['workers'].keys(), paths)
+            for key, worker in data['workers'].items():
+                unsupported = key == 'pascal' and stage == 'before'
+                self.assertEqual(worker['matched'], 0 if unsupported else 80)
+                self.assertEqual(worker['groups'].keys(), names)
+                for name, group in worker['groups'].items():
+                    skipped = unsupported and name.startswith('short_child')
+                    self.assertEqual(group['untested'], 80 if skipped else 0)
+                    self.assertEqual(group['matched'], worker['matched'])
+                    self.assertEqual(group['differences'], 80 if unsupported and not skipped else 0)
+        for stage, count in [('pascal-before', 0), ('pascal', 80)]:
+            self.assertEqual(report('wide-replay-' + stage)['workers']['pascal']['matched'], count)
+        scalar = report('scalar-tapes-pascal')
+        self.assertEqual(scalar['sha256'], report('scalar-tapes-five')['sha256'])
+        self.assertEqual(scalar['workers']['pascal'], dict(matched=scalar['counts'], differences={}))
+        folder = DIRECTORY.parents[1] / 'implementations/pascal'
+        self.assertIn((folder/'replay.pas').read_text(), (folder/'README.md').read_text())
 
     def test_mutations(self):
         self.assertEqual(tape(-128)[10:], b'\x80')

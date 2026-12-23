@@ -4231,8 +4231,17 @@ and [both Swift frontends, V and Zig](properties/reports/wide-replay-recheck.jso
 then matched all 80 histories on recheck. The first five also matched the
 [1,296 earlier scalar probes](properties/reports/scalar-tapes-five.json) each.
 
+Free Pascal went from [0](properties/reports/wide-replay-pascal-before.json)
+to [80](properties/reports/wide-replay-pascal.json) complete histories and
+matched the [same scalar suite](properties/reports/scalar-tapes-pascal.json).
+The nested suffix comparison checks declared records against identical
+trailing bytes. [37 paths](properties/reports/wide-tail-many.json) and
+[Free Pascal](properties/reports/wide-tail-pascal.json) matched all 80.
+The [earlier Pascal worker](properties/reports/wide-tail-before.json) rejected
+even the unchanged control. Its malformed cases remain untested.
+
 These results compare final events, tagged integers, constraints and signed
 choice bytes after decompression. They leave compressed byte identity, general
-shrinking and the Ada, COBOL, Fortran, Lira, Pascal and Rattle paths open.
+shrinking and the Ada, COBOL, Fortran, Lira and Rattle paths open.
 This campaign supplements the ranked catalog. See the
 [reproduction commands](properties/README.md#replay-a-wide-integer-after-editing-a-property).

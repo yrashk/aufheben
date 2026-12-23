@@ -1,0 +1,1499 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "189f133166543be9dedf780f26fe72b5df5a4bb8",
+  "sources": {
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "clever": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "clojure": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "clojure-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "cpp": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "cpp-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "csharp": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "dart": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "elixir": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "elixir-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "erlang": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "fsharp": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "go": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "haskell": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "java": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "julia": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "lean": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "logtalk": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "nassersala": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "nim": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "ocaml": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "ocaml-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "odin": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "prolog": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "python": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "python-frontend": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "racket": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "ruby": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "ruby-meganemura-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "rust": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "rust-adapted": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "sbcl": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "semantical": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "smalltalk": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "typescript": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "v": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    },
+    "zig": {
+      "groups": {
+        "complete_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "complete_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "short_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_compressed": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        },
+        "undeclared_child_raw": {
+          "differences": 0,
+          "matched": 80,
+          "untested": 0
+        }
+      },
+      "matched": 80
+    }
+  }
+}
