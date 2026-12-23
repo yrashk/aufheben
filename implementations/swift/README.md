@@ -65,6 +65,37 @@ tests. The fixed-width generator accepts endpoints that fit Int128. Only the dis
 is implemented. Full Swift Testing issue annotation, async properties,
 state-machine macros and rich generators remain open.
 
+## Can different recordings contain the same choice?
+
+The two recordings below hold the same large integer. The older writer
+switched to system zlib when the recording body reached 1,025 bytes.
+Decode both and compare what the current writer saves.
+
+Save this as `Compare.swift` in the shared engine directory. It uses the
+internal codec from the debug build so you can inspect both encodings.
+
+```swift
+@testable import Aufheben
+
+let old = "AXicY2QAAq7vzECSEQ5HwSgYBcMZwPM6IwAnCgER"
+let current = "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER"
+let values = try Tape.decode(old)
+print(try values == Tape.decode(current))
+print(Tape.encode(values) == current)
+```
+
+After running `swift test` on Linux with Swift 6.4.2, run
+
+```sh
+swiftc -I .build/debug -I Sources/CZlib Compare.swift .build/debug/libAufheben.a -lz -o .build/compare
+.build/compare
+```
+
+Expect `true` twice. The first result checks the choices. The second
+checks the saved bytes against Rust. Run
+`swift test --filter distantIntegerCopies` to exercise the same case
+and a 4,096-byte body with a repeated pattern 4,050 bytes apart.
+
 ## Verification
 
 Tested on Linux x86-64 with Swift 6.4.2 and zlib. Run from this directory
@@ -241,7 +272,7 @@ worker passes its own public integer generator. The reducer targets
 count-based predicates on a single sequence, with positive minima through
 ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
-[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 1,024 bytes. Longer
+[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 4,096 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
 
 The [31-reading regression](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
@@ -371,7 +402,7 @@ width distribution uses a floating-point CDF. Reduction translates
 one-sided intervals to signed distances before calling the Int128
 reducer. The worker restricts generation of failing programs beyond Int128 to spans
 below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
-wide collection elements and exact compression for bodies over 1,024
+wide collection elements and exact compression for bodies over 4,096
 bytes remain open.
 
 Replay accepts wider intervals because it checks the recorded choice

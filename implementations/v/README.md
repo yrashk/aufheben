@@ -500,3 +500,30 @@ fn main() {
 
 The generator accepts depth 0 through 100, one through 4,096 leaves and
 signed 64-bit integer bounds. Replay uses the common 65,536-byte tape limit.
+
+## How far apart are the two copies?
+
+A single integer contains the letters `ABCDEFGHIJK` twice, with a long
+run of zeros in between. The second copy starts 4,050 bytes after the
+first. The recording can point back to those eleven letters instead of
+storing them twice.
+
+Save as `build/distance.v` and run `v -cc tcc run build/distance.v`.
+
+```v
+import hegel
+import math.big
+
+fn main() {
+    saved := 'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW'
+    g := hegel.WideIntegers{ low: big.zero_int, high: big.one_int.left_shift(32681) }
+    x := g.inspect(saved)!
+    base := big.one_int.left_shift(88)
+    println(x % base)
+    println(x.right_shift(4050 * 8) % base)
+    assert g.blob(x)! == saved
+}
+```
+
+The remainder keeps eleven bytes. Both lines print `91020243411355680035258945`, the little-endian value of those letters. Change 4,050 to 4,051 to see the two numbers diverge.
+The final assertion checks that saving the original choice reproduces the exact recording.

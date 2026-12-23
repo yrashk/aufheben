@@ -11,8 +11,8 @@ fn test_short_deflate_round_trip() ! {
 			assert zlib.decompress(block)! == data
 		}
 	}
-	for size in [301, 408, 409, 536, 537, 792, 793, 1023, 1024] {
-		for period in [257, 384, 385, 512, 513, 768, 769, 999] {
+	for size in [301, 408, 409, 536, 537, 792, 793, 1023, 1024, 1025, 4096] {
+		for period in [257, 384, 385, 512, 513, 768, 769, 999, 1025, 1537, 2049, 3073] {
 			mut data := []u8{len: size}
 			for i in 0 .. size {
 				if i % period < 14 {
@@ -23,7 +23,7 @@ fn test_short_deflate_round_trip() ! {
 			assert zlib.decompress(block)! == data
 		}
 	}
-	if _ := short_deflate([]u8{len: 1025}) {
+	if _ := short_deflate([]u8{len: 4097}) {
 		assert false
 	}
 }
@@ -39,6 +39,16 @@ fn test_v1_wide_integer_envelopes() ! {
 		assert g.blob(x)! == expected
 		assert g.inspect(expected)! == x
 	}
+}
+
+fn test_long_distance_recording() ! {
+	// Repeating A..K after 4050 bytes requires the last distance slot in a 4 KiB block.
+	prefix := big.integer_from_string('91020243411355680035258945')!
+	x := prefix + prefix.left_shift(32400) + big.one_int.left_shift(32680)
+	g := WideIntegers{ low: x, high: x }
+	saved := 'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW'
+	assert g.blob(x)! == saved
+	assert g.inspect(saved)! == x
 }
 
 fn test_v1_list_envelope() ! {

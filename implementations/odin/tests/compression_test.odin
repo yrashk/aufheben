@@ -34,7 +34,7 @@ child_blocks :: proc(t:^testing.T) {
     }
 }
 
-// Independently inflate blocks at every supported size. Repetition at a
+// Independently inflate blocks at every size up to 1,024 bytes. Repetition at a
 // distance of one exercises the 258-byte length code without extra bits.
 @(test)
 short_blocks :: proc(t:^testing.T) {
@@ -67,4 +67,19 @@ header_limit :: proc(t:^testing.T) {
     raw,ok:=h.decode_envelope(saved)
     testing.expect(t,ok)
     testing.expect(t,base64.encode(h.short_block(raw))==saved)
+}
+
+// A..K occurs twice with a 4,050-byte distance in a 4,096-byte body.
+@(test)
+distant_block :: proc(t:^testing.T) {
+    arena:virtual.Arena
+    assert(virtual.arena_init_growing(&arena)==nil)
+    defer virtual.arena_destroy(&arena)
+    context.allocator=virtual.arena_allocator(&arena)
+    context.temp_allocator=context.allocator
+    saved :: "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    raw,ok:=h.decode_envelope(saved)
+    testing.expect(t,ok && len(raw)==4096)
+    testing.expect(t,base64.encode(h.short_block(raw))==saved)
+    testing.expect(t,h.short_block(make([]byte,4097))==nil)
 }

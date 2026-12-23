@@ -491,3 +491,21 @@ private enum Bug: Error { case threshold }
     #expect(Tape.encode(tape) == saved)
     #expect(try Tape.decode(saved) == tape)
 }
+
+@Test func distantIntegerCopies() throws {
+    func verify(_ prefix: [UInt8], distance: Int, count: Int, saved: String) throws {
+        var bytes = [UInt8](repeating: 0, count: count)
+        for i in prefix.indices {
+            bytes[i] = prefix[i]
+            bytes[distance + i] = prefix[i]
+        }
+        bytes[count - 1] = 1
+        let tape = [Value.wide(WideInteger(signed: bytes))]
+        #expect(Tape.encode(tape) == saved)
+        #expect(try Tape.decode(saved) == tape)
+    }
+    try verify([0,1,0,1,0,1,0,1,0,1], distance: 1004, count: 1015,
+               saved: "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER")
+    try verify(Array("ABCDEFGHIJK".utf8), distance: 4050, count: 4086,
+               saved: "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW")
+}

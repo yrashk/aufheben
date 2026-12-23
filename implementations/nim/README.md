@@ -203,12 +203,12 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 1,024 bytes use a native single-block encoder
+Short replay bodies up to 4,096 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). When the Huffman
 table describing the block needs a code longer than seven bits, the
 encoder redistributes code lengths. The regression test checks the
 exact recording of a 31-item list reduced from [seed 713414](https://yrashk.com/aufheben/findings.html#F258)
-and decodes it back to the original signed values. Bodies above 1,024 bytes
+and decodes it back to the original signed values. Bodies above 4,096 bytes
 use zlib, which may produce different strings for the same choices.
 See [F126](https://yrashk.com/aufheben/findings.html#F126).
 
@@ -314,3 +314,27 @@ AXic7dM5DQAACAPAEjZM45qRZyRIID0PJxgWCmQtXkT0z2ne3K/yOg==
 
 Change the shift from 111 to 110. The top bit now fits below the sign bit,
 so each uncompressed recording loses one byte.
+
+## How far apart are the two copies?
+
+A single integer contains the letters `ABCDEFGHIJK` twice, with a long
+run of zeros in between. The second copy starts 4,050 bytes after the
+first. The recording can point back to those eleven letters instead of
+storing them twice.
+
+Save as `build/distance.nim` and run `nim c -r --path:src build/distance.nim`.
+
+```nim
+import bigints, hegel/wire
+
+let saved = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+let xs = choices(saved)
+let x = xs[0].asBig
+let mask = (initBigInt(1) shl 88) - initBigInt(1)
+echo x and mask
+echo (x shr (4050 * 8)) and mask
+doAssert blob(xs) == saved
+```
+
+The mask selects eleven bytes. Both lines print `91020243411355680035258945`, the value of those letters in little-endian order. Change 4,050 to 4,051 to see the two numbers diverge.
+The final assertion checks that saving the original choice reproduces the exact recording.

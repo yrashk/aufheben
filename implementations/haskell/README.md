@@ -86,9 +86,9 @@ w=$(cabal list-bin exe:check)
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 739 runs,
 25,261 callbacks and 198 replays without skips, plus 24 clone runs,
-1,293 callbacks and 22 replays in the second directory. The 69 Hspec
+1,293 callbacks and 22 replays in the second directory. The 70 Hspec
 examples include all three unchanged BasicProperties tests, 12
-[Zizek floating-point examples](test/FloatProperties.hs) and 53 local tests. These cover child streams, nested threshold checks, typed bounds,
+[Zizek floating-point examples](test/FloatProperties.hs) and 55 local tests. These cover child streams, nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -473,6 +473,31 @@ programs across nine families, 36 changed-bound pairs and 864 standalone
 failure probes. The mixed campaign passed 69 programs including five fixed
 probes. Nine tapes used raw bytes and 60 were compressed.
 
+## Can different recordings contain the same choice?
+
+The integer below contains two copies of a ten-byte pattern, 1,004
+bytes apart. One extra high bit makes the recording body 1,025 bytes.
+Save this as `Compare.hs` and run `cabal exec -- runghc -package=zizek Compare.hs`
+after building the package.
+
+```haskell
+import Data.Bits (bit, shiftL)
+import qualified Hegel.Runner as R
+
+main :: IO ()
+main = do
+  let prefix = 0x01000100010001000100
+      x = prefix + shiftL prefix (8 * 1004) + bit 8112
+      saved = R.consumedBlob [R.IntNode x x x]
+  print saved
+```
+
+Expect `"AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER"`.
+Earlier versions returned `"AXicY2QAAq7vzECSEQ5HwSgYBcMZwPM6IwAnCgER"`.
+Both decode to the same integer. A test that compared the number alone
+would miss the change in saved bytes. The [native regression](test/Spec.hs)
+also repeats a pattern 4,050 bytes away.
+
 ## Unused text on replay
 
 V1 text consists of length-prefixed 32-bit words. The decoder requires
@@ -534,7 +559,7 @@ At `ecc85de`, 144 of 454 child-limit and compression cases matched.
 The writer switched to system zlib above 147 bytes. It also chose a
 different match in a 143-byte tape with two child values, 2^480 and
 2^480 + 1. The [native block writer](src/Hegel/ShortDeflate.hs) now
-uses bounded hash chains and lazy matching through 1,024 bytes, including
+uses bounded hash chains and lazy matching through 4,096 bytes, including
 the 258-byte match code. The [signed-list regression](test/Spec.hs) checks
 the complete recording when the code length alphabet hits its seven-bit
 limit. Exact bytes for longer tapes remain unverified.

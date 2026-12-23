@@ -58,7 +58,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 70 tests passed, including selected upstream tests and native
+All 71 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -251,7 +251,7 @@ supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
-positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–1,024 byte
+positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–4,096 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 The dynamic encoder limits the header codes to seven bits. Try the
 [31-item regression](tests/compression_test.odin) with
@@ -473,3 +473,32 @@ Run `odin test tests -out:build/tests -define:ODIN_TEST_NAMES=hegel_tests.negati
 The [test](tests/decimal_test.odin) checks the last byte before compression,
 then opens the saved recording and compares the entire decimal number.
 Try −10¹⁰²⁴ as well. Its last byte must be `fc`.
+
+## How far apart are the two copies?
+
+A single integer contains the letters `ABCDEFGHIJK` twice, with a long
+run of zeros in between. The second copy starts 4,050 bytes after the
+first. The recording can point back to those eleven letters instead of
+storing them twice.
+
+Save as `build/distance.odin` and run `odin run build/distance.odin -file`.
+
+```odin
+package main
+
+import "../hegel"
+import "core:encoding/base64"
+import "core:fmt"
+
+main :: proc() {
+    saved :: "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    raw, ok := hegel.decode_envelope(saved)
+    assert(ok)
+    // Ten bytes describe the list of choices and the integer.
+    fmt.println(string(raw[10:21]), string(raw[4060:4071]))
+    assert(base64.encode(hegel.short_block(raw)) == saved)
+}
+```
+
+Expect `ABCDEFGHIJK ABCDEFGHIJK`. Change 4,060 to 4,061 to see the second copy start at B.
+The final assertion checks that saving the original choice reproduces the exact recording.

@@ -41,6 +41,13 @@ main = hspec $ do
           H.assert (x+y < 1 || x+y > 2) "window")
       moves <- reverse <$> readIORef accepted
       moves `shouldSatisfy` isSubsequenceOf [(-2,4),(-2,3),(-1,2)]
+    it "saves repeated bytes across the old 1,024-byte limit" $ do
+      let repeated prefix offset top = prefix + Bits.shiftL prefix (8*offset) + Bits.bit top
+          record x = R.consumedBlob [R.IntNode x x x]
+      record (repeated 0x01000100010001000100 1004 8112) `shouldBe`
+        "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER"
+      record (repeated 91020243411355680035258945 4050 32680) `shouldBe`
+        "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
     it "limits the code length alphabet to seven bits for a signed list" $ do
       let xs = [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407, -29, -20379, -24741, 335, -981, -32768, 20419, -571, 17403, 8989, -3263]
       R.consumedBlob (map (R.IntNode (-32768) 32767) xs) `shouldBe`

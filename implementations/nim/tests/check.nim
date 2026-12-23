@@ -16,6 +16,14 @@ block:
   doAssert blob(values) == saved
   doAssert choices(saved) == values
 
+block:
+  # The old zlib fallback saved a different envelope just above 1,024 bytes.
+  for saved in ["AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER",
+                "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"]:
+    let xs = choices(saved)
+    doAssert xs.len == 1
+    doAssert blob(xs) == saved
+
 let root = currentSourcePath.parentDir.parentDir.parentDir.parentDir / "fixtures"
 var matched, calls, blobs = 0
 for path in walkDirRec(root):
