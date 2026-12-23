@@ -20138,37 +20138,42 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "44e1049f4ee546204f6675fded8827ccb707b8a0",
+  "ada": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "blood": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "clever": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "44e1049f4ee546204f6675fded8827ccb707b8a0",
-  "cpp": "79504330eabeee7d2496206e02b7a3d0e5ada2df",
+  "cobol": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "cpp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "cpp-adapted": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "44e1049f4ee546204f6675fded8827ccb707b8a0",
-  "fortran": "598d6f4e3457fb90a24bd5b8a92d00414d9d8772",
-  "fsharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
+  "dart": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "fortran": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "go": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "haskell": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
   "java": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "julia": "682a034a0527750fb7163617e78ea9a3c15c57ac",
-  "lean": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
-  "lira": "44e1049f4ee546204f6675fded8827ccb707b8a0",
-  "logtalk": "c9688899c7da1d992c91bba364b705653e8e8a2d",
+  "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
+  "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
+  "lira": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "logtalk": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "nassersala": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
-  "nim": "682a034a0527750fb7163617e78ea9a3c15c57ac",
+  "nim": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "ocaml": "682a034a0527750fb7163617e78ea9a3c15c57ac",
   "ocaml-adapted": "682a034a0527750fb7163617e78ea9a3c15c57ac",
   "odin": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
-  "pascal": "44e1049f4ee546204f6675fded8827ccb707b8a0",
-  "prolog": "c9688899c7da1d992c91bba364b705653e8e8a2d",
+  "pascal": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "prolog": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
+  "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "a26eb503b8c00849c47233296a6928db5536d188",
-  "rust": "682a034a0527750fb7163617e78ea9a3c15c57ac",
-  "rust-adapted": "682a034a0527750fb7163617e78ea9a3c15c57ac",
+  "rust": "41cdc253cf3b61b52534715171a3df2cc656285e",
+  "rust-adapted": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "sbcl": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "semantical": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
-  "smalltalk": "4eccb805c15611ee1f16d61276396e80a98392c6",
-  "v": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "zig": "606cd81dbe2b35acce8d6db17297aa6fe14db319"
+  "smalltalk": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "v": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "zig": "41cdc253cf3b61b52534715171a3df2cc656285e"
  },
  "seed": 8019339572,
  "workers": {
@@ -21202,11 +21207,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
+     "index": 61,
      "message": "unsupported Ada program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -26202,11 +26207,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
+     "index": 61,
      "message": "unsupported scalar request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -29185,7 +29190,7 @@
     "differences": 0,
     "error": {
      "index": 648,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29194,7 +29199,7 @@
     "differences": 0,
     "error": {
      "index": 276,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29203,7 +29208,7 @@
     "differences": 0,
     "error": {
      "index": 198,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29212,7 +29217,7 @@
     "differences": 0,
     "error": {
      "index": 528,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29230,7 +29235,7 @@
     "differences": 0,
     "error": {
      "index": 102,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29253,7 +29258,7 @@
     "differences": 0,
     "error": {
      "index": 66,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29262,7 +29267,7 @@
     "differences": 0,
     "error": {
      "index": 426,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29271,7 +29276,7 @@
     "differences": 0,
     "error": {
      "index": 522,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29280,7 +29285,7 @@
     "differences": 0,
     "error": {
      "index": 432,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29289,7 +29294,7 @@
     "differences": 0,
     "error": {
      "index": 870,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29298,7 +29303,7 @@
     "differences": 0,
     "error": {
      "index": 684,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29307,7 +29312,7 @@
     "differences": 0,
     "error": {
      "index": 936,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29316,7 +29321,7 @@
     "differences": 0,
     "error": {
      "index": 900,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29325,7 +29330,7 @@
     "differences": 0,
     "error": {
      "index": 906,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29334,7 +29339,7 @@
     "differences": 0,
     "error": {
      "index": 714,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29343,7 +29348,7 @@
     "differences": 0,
     "error": {
      "index": 744,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29352,7 +29357,7 @@
     "differences": 0,
     "error": {
      "index": 750,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29361,7 +29366,7 @@
     "differences": 0,
     "error": {
      "index": 918,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29370,7 +29375,7 @@
     "differences": 0,
     "error": {
      "index": 762,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29379,7 +29384,7 @@
     "differences": 0,
     "error": {
      "index": 732,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29388,7 +29393,7 @@
     "differences": 0,
     "error": {
      "index": 720,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29397,7 +29402,7 @@
     "differences": 0,
     "error": {
      "index": 726,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29406,7 +29411,7 @@
     "differences": 0,
     "error": {
      "index": 774,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29415,7 +29420,7 @@
     "differences": 0,
     "error": {
      "index": 954,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29424,7 +29429,7 @@
     "differences": 0,
     "error": {
      "index": 756,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29433,7 +29438,7 @@
     "differences": 0,
     "error": {
      "index": 738,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29442,7 +29447,7 @@
     "differences": 0,
     "error": {
      "index": 690,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29451,7 +29456,7 @@
     "differences": 0,
     "error": {
      "index": 768,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29460,7 +29465,7 @@
     "differences": 0,
     "error": {
      "index": 912,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29469,7 +29474,7 @@
     "differences": 0,
     "error": {
      "index": 948,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29478,7 +29483,7 @@
     "differences": 0,
     "error": {
      "index": 708,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29487,7 +29492,7 @@
     "differences": 0,
     "error": {
      "index": 702,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29496,7 +29501,7 @@
     "differences": 0,
     "error": {
      "index": 678,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29505,7 +29510,7 @@
     "differences": 0,
     "error": {
      "index": 942,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29514,7 +29519,7 @@
     "differences": 0,
     "error": {
      "index": 696,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29523,7 +29528,7 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29541,7 +29546,7 @@
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29550,7 +29555,7 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29559,7 +29564,7 @@
     "differences": 0,
     "error": {
      "index": 780,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29568,7 +29573,7 @@
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29577,7 +29582,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29586,7 +29591,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29595,7 +29600,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29604,7 +29609,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29613,7 +29618,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29622,7 +29627,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29631,7 +29636,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29640,7 +29645,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29649,7 +29654,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29658,7 +29663,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29667,7 +29672,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29739,7 +29744,7 @@
     "differences": 0,
     "error": {
      "index": 390,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29748,7 +29753,7 @@
     "differences": 0,
     "error": {
      "index": 126,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29757,7 +29762,7 @@
     "differences": 0,
     "error": {
      "index": 510,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29766,7 +29771,7 @@
     "differences": 0,
     "error": {
      "index": 180,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29811,7 +29816,7 @@
     "differences": 0,
     "error": {
      "index": 150,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29820,7 +29825,7 @@
     "differences": 0,
     "error": {
      "index": 498,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29829,7 +29834,7 @@
     "differences": 0,
     "error": {
      "index": 552,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29838,7 +29843,7 @@
     "differences": 0,
     "error": {
      "index": 546,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29847,7 +29852,7 @@
     "differences": 0,
     "error": {
      "index": 570,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29856,7 +29861,7 @@
     "differences": 0,
     "error": {
      "index": 1008,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29865,7 +29870,7 @@
     "differences": 0,
     "error": {
      "index": 618,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29874,7 +29879,7 @@
     "differences": 0,
     "error": {
      "index": 48,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29892,7 +29897,7 @@
     "differences": 0,
     "error": {
      "index": 288,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29901,7 +29906,7 @@
     "differences": 0,
     "error": {
      "index": 210,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29910,7 +29915,7 @@
     "differences": 0,
     "error": {
      "index": 438,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29919,7 +29924,7 @@
     "differences": 0,
     "error": {
      "index": 348,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29928,7 +29933,7 @@
     "differences": 0,
     "error": {
      "index": 534,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29937,7 +29942,7 @@
     "differences": 0,
     "error": {
      "index": 342,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29946,7 +29951,7 @@
     "differences": 0,
     "error": {
      "index": 444,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29955,7 +29960,7 @@
     "differences": 0,
     "error": {
      "index": 156,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -29964,7 +29969,7 @@
     "differences": 0,
     "error": {
      "index": 162,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30086,7 +30091,7 @@
     "differences": 0,
     "error": {
      "index": 336,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30095,7 +30100,7 @@
     "differences": 0,
     "error": {
      "index": 252,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30104,7 +30109,7 @@
     "differences": 0,
     "error": {
      "index": 24,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30113,7 +30118,7 @@
     "differences": 0,
     "error": {
      "index": 270,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30122,7 +30127,7 @@
     "differences": 0,
     "error": {
      "index": 480,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30131,7 +30136,7 @@
     "differences": 0,
     "error": {
      "index": 582,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30140,7 +30145,7 @@
     "differences": 0,
     "error": {
      "index": 84,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30149,7 +30154,7 @@
     "differences": 0,
     "error": {
      "index": 90,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30158,7 +30163,7 @@
     "differences": 0,
     "error": {
      "index": 486,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30167,7 +30172,7 @@
     "differences": 0,
     "error": {
      "index": 456,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30185,7 +30190,7 @@
     "differences": 0,
     "error": {
      "index": 78,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30194,7 +30199,7 @@
     "differences": 0,
     "error": {
      "index": 966,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30203,7 +30208,7 @@
     "differences": 0,
     "error": {
      "index": 504,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30221,7 +30226,7 @@
     "differences": 0,
     "error": {
      "index": 54,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30230,7 +30235,7 @@
     "differences": 0,
     "error": {
      "index": 114,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30258,17 +30263,17 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
-     "message": "Unsupported operation: generation only"
+     "index": 61,
+     "message": "Unsupported operation: generation without copy mutations only"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
     "error": {
      "index": 72,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30277,7 +30282,7 @@
     "differences": 0,
     "error": {
      "index": 450,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30304,7 +30309,7 @@
     "differences": 0,
     "error": {
      "index": 138,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30358,7 +30363,7 @@
     "differences": 0,
     "error": {
      "index": 672,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30385,7 +30390,7 @@
     "differences": 0,
     "error": {
      "index": 282,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30394,7 +30399,7 @@
     "differences": 0,
     "error": {
      "index": 120,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30403,7 +30408,7 @@
     "differences": 0,
     "error": {
      "index": 42,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30412,7 +30417,7 @@
     "differences": 0,
     "error": {
      "index": 492,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30421,7 +30426,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30430,7 +30435,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30439,7 +30444,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30448,7 +30453,7 @@
     "differences": 0,
     "error": {
      "index": 408,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30457,7 +30462,7 @@
     "differences": 0,
     "error": {
      "index": 588,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30466,7 +30471,7 @@
     "differences": 0,
     "error": {
      "index": 420,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30475,7 +30480,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30484,7 +30489,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30493,7 +30498,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30502,7 +30507,7 @@
     "differences": 0,
     "error": {
      "index": 1014,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30511,7 +30516,7 @@
     "differences": 0,
     "error": {
      "index": 108,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30529,7 +30534,7 @@
     "differences": 0,
     "error": {
      "index": 222,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30538,7 +30543,7 @@
     "differences": 0,
     "error": {
      "index": 306,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30547,7 +30552,7 @@
     "differences": 0,
     "error": {
      "index": 516,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30556,7 +30561,7 @@
     "differences": 0,
     "error": {
      "index": 462,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30564,17 +30569,17 @@
    "tuple-copies": {
     "differences": 0,
     "error": {
-     "index": 864,
-     "message": "Unsupported operation: generation only"
+     "index": 866,
+     "message": "Unsupported operation: generation without copy mutations only"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "unicode": {
     "differences": 0,
     "error": {
      "index": 216,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30583,7 +30588,7 @@
     "differences": 0,
     "error": {
      "index": 318,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30592,7 +30597,7 @@
     "differences": 0,
     "error": {
      "index": 132,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30601,7 +30606,7 @@
     "differences": 0,
     "error": {
      "index": 960,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30610,7 +30615,7 @@
     "differences": 0,
     "error": {
      "index": 402,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -30637,7 +30642,7 @@
     "differences": 0,
     "error": {
      "index": 258,
-     "message": "Unsupported operation: generation only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 6,
     "matched": 0
@@ -33245,7 +33250,7 @@
     "differences": 0,
     "error": {
      "index": 648,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33254,7 +33259,7 @@
     "differences": 0,
     "error": {
      "index": 276,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33263,7 +33268,7 @@
     "differences": 0,
     "error": {
      "index": 198,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33272,7 +33277,7 @@
     "differences": 0,
     "error": {
      "index": 528,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33281,7 +33286,7 @@
     "differences": 0,
     "error": {
      "index": 996,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33290,7 +33295,7 @@
     "differences": 0,
     "error": {
      "index": 102,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33304,7 +33309,7 @@
     "differences": 0,
     "error": {
      "index": 636,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33313,7 +33318,7 @@
     "differences": 0,
     "error": {
      "index": 66,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33322,7 +33327,7 @@
     "differences": 0,
     "error": {
      "index": 426,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33331,7 +33336,7 @@
     "differences": 0,
     "error": {
      "index": 522,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33340,7 +33345,7 @@
     "differences": 0,
     "error": {
      "index": 432,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33349,7 +33354,7 @@
     "differences": 0,
     "error": {
      "index": 870,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33358,7 +33363,7 @@
     "differences": 0,
     "error": {
      "index": 684,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33367,7 +33372,7 @@
     "differences": 0,
     "error": {
      "index": 936,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33376,7 +33381,7 @@
     "differences": 0,
     "error": {
      "index": 900,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33385,7 +33390,7 @@
     "differences": 0,
     "error": {
      "index": 906,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33394,7 +33399,7 @@
     "differences": 0,
     "error": {
      "index": 714,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33403,7 +33408,7 @@
     "differences": 0,
     "error": {
      "index": 744,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33412,7 +33417,7 @@
     "differences": 0,
     "error": {
      "index": 750,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33421,7 +33426,7 @@
     "differences": 0,
     "error": {
      "index": 918,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33430,7 +33435,7 @@
     "differences": 0,
     "error": {
      "index": 762,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33439,7 +33444,7 @@
     "differences": 0,
     "error": {
      "index": 732,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33448,7 +33453,7 @@
     "differences": 0,
     "error": {
      "index": 720,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33457,7 +33462,7 @@
     "differences": 0,
     "error": {
      "index": 726,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33466,7 +33471,7 @@
     "differences": 0,
     "error": {
      "index": 774,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33475,7 +33480,7 @@
     "differences": 0,
     "error": {
      "index": 954,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33484,7 +33489,7 @@
     "differences": 0,
     "error": {
      "index": 756,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33493,7 +33498,7 @@
     "differences": 0,
     "error": {
      "index": 738,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33502,7 +33507,7 @@
     "differences": 0,
     "error": {
      "index": 690,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33511,7 +33516,7 @@
     "differences": 0,
     "error": {
      "index": 768,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33520,7 +33525,7 @@
     "differences": 0,
     "error": {
      "index": 912,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33529,7 +33534,7 @@
     "differences": 0,
     "error": {
      "index": 948,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33538,7 +33543,7 @@
     "differences": 0,
     "error": {
      "index": 708,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33547,7 +33552,7 @@
     "differences": 0,
     "error": {
      "index": 702,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33556,7 +33561,7 @@
     "differences": 0,
     "error": {
      "index": 678,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33565,7 +33570,7 @@
     "differences": 0,
     "error": {
      "index": 942,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33574,7 +33579,7 @@
     "differences": 0,
     "error": {
      "index": 696,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33583,7 +33588,7 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33592,7 +33597,7 @@
     "differences": 0,
     "error": {
      "index": 666,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33601,7 +33606,7 @@
     "differences": 0,
     "error": {
      "index": 846,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33610,7 +33615,7 @@
     "differences": 0,
     "error": {
      "index": 930,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33619,7 +33624,7 @@
     "differences": 0,
     "error": {
      "index": 780,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33628,7 +33633,7 @@
     "differences": 0,
     "error": {
      "index": 804,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33637,7 +33642,7 @@
     "differences": 0,
     "error": {
      "index": 828,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33646,7 +33651,7 @@
     "differences": 0,
     "error": {
      "index": 822,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33655,7 +33660,7 @@
     "differences": 0,
     "error": {
      "index": 852,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33664,7 +33669,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33673,7 +33678,7 @@
     "differences": 0,
     "error": {
      "index": 840,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33682,7 +33687,7 @@
     "differences": 0,
     "error": {
      "index": 834,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33691,7 +33696,7 @@
     "differences": 0,
     "error": {
      "index": 858,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33700,7 +33705,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33709,7 +33714,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33718,7 +33723,7 @@
     "differences": 0,
     "error": {
      "index": 798,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33727,7 +33732,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33736,7 +33741,7 @@
     "differences": 0,
     "error": {
      "index": 384,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33745,7 +33750,7 @@
     "differences": 0,
     "error": {
      "index": 18,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33754,7 +33759,7 @@
     "differences": 0,
     "error": {
      "index": 978,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33763,7 +33768,7 @@
     "differences": 0,
     "error": {
      "index": 234,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33772,7 +33777,7 @@
     "differences": 0,
     "error": {
      "index": 984,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33781,7 +33786,7 @@
     "differences": 0,
     "error": {
      "index": 396,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33790,7 +33795,7 @@
     "differences": 0,
     "error": {
      "index": 330,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33799,7 +33804,7 @@
     "differences": 0,
     "error": {
      "index": 390,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33808,7 +33813,7 @@
     "differences": 0,
     "error": {
      "index": 126,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33817,7 +33822,7 @@
     "differences": 0,
     "error": {
      "index": 510,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33826,7 +33831,7 @@
     "differences": 0,
     "error": {
      "index": 180,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33835,7 +33840,7 @@
     "differences": 0,
     "error": {
      "index": 192,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33844,7 +33849,7 @@
     "differences": 0,
     "error": {
      "index": 366,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33853,7 +33858,7 @@
     "differences": 0,
     "error": {
      "index": 36,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33867,7 +33872,7 @@
     "differences": 0,
     "error": {
      "index": 150,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33876,7 +33881,7 @@
     "differences": 0,
     "error": {
      "index": 498,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33885,7 +33890,7 @@
     "differences": 0,
     "error": {
      "index": 552,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33894,7 +33899,7 @@
     "differences": 0,
     "error": {
      "index": 546,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33903,7 +33908,7 @@
     "differences": 0,
     "error": {
      "index": 570,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33912,7 +33917,7 @@
     "differences": 0,
     "error": {
      "index": 1008,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33921,7 +33926,7 @@
     "differences": 0,
     "error": {
      "index": 618,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33930,7 +33935,7 @@
     "differences": 0,
     "error": {
      "index": 48,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33939,7 +33944,7 @@
     "differences": 0,
     "error": {
      "index": 144,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33948,7 +33953,7 @@
     "differences": 0,
     "error": {
      "index": 288,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33957,7 +33962,7 @@
     "differences": 0,
     "error": {
      "index": 210,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33966,7 +33971,7 @@
     "differences": 0,
     "error": {
      "index": 438,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33975,7 +33980,7 @@
     "differences": 0,
     "error": {
      "index": 348,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33984,7 +33989,7 @@
     "differences": 0,
     "error": {
      "index": 534,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -33993,7 +33998,7 @@
     "differences": 0,
     "error": {
      "index": 342,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34002,7 +34007,7 @@
     "differences": 0,
     "error": {
      "index": 444,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34011,7 +34016,7 @@
     "differences": 0,
     "error": {
      "index": 156,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34020,7 +34025,7 @@
     "differences": 0,
     "error": {
      "index": 162,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34029,7 +34034,7 @@
     "differences": 0,
     "error": {
      "index": 660,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34038,7 +34043,7 @@
     "differences": 0,
     "error": {
      "index": 612,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34052,7 +34057,7 @@
     "differences": 0,
     "error": {
      "index": 630,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34066,7 +34071,7 @@
     "differences": 0,
     "error": {
      "index": 654,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34090,7 +34095,7 @@
     "differences": 0,
     "error": {
      "index": 624,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34109,7 +34114,7 @@
     "differences": 0,
     "error": {
      "index": 246,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34118,7 +34123,7 @@
     "differences": 0,
     "error": {
      "index": 336,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34127,7 +34132,7 @@
     "differences": 0,
     "error": {
      "index": 252,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34136,7 +34141,7 @@
     "differences": 0,
     "error": {
      "index": 24,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34145,7 +34150,7 @@
     "differences": 0,
     "error": {
      "index": 270,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34154,7 +34159,7 @@
     "differences": 0,
     "error": {
      "index": 480,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34163,7 +34168,7 @@
     "differences": 0,
     "error": {
      "index": 582,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34172,7 +34177,7 @@
     "differences": 0,
     "error": {
      "index": 84,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34181,7 +34186,7 @@
     "differences": 0,
     "error": {
      "index": 90,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34190,7 +34195,7 @@
     "differences": 0,
     "error": {
      "index": 486,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34199,7 +34204,7 @@
     "differences": 0,
     "error": {
      "index": 456,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34208,7 +34213,7 @@
     "differences": 0,
     "error": {
      "index": 378,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34217,7 +34222,7 @@
     "differences": 0,
     "error": {
      "index": 78,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34226,7 +34231,7 @@
     "differences": 0,
     "error": {
      "index": 966,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34235,7 +34240,7 @@
     "differences": 0,
     "error": {
      "index": 504,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34244,7 +34249,7 @@
     "differences": 0,
     "error": {
      "index": 372,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34253,7 +34258,7 @@
     "differences": 0,
     "error": {
      "index": 54,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34262,7 +34267,7 @@
     "differences": 0,
     "error": {
      "index": 114,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34290,17 +34295,17 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
-     "message": "unsupported scalar program or operation"
+     "index": 61,
+     "message": "unsupported program or operation"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
     "error": {
      "index": 72,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34309,7 +34314,7 @@
     "differences": 0,
     "error": {
      "index": 450,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34318,7 +34323,7 @@
     "differences": 0,
     "error": {
      "index": 888,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34327,7 +34332,7 @@
     "differences": 0,
     "error": {
      "index": 882,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34336,7 +34341,7 @@
     "differences": 0,
     "error": {
      "index": 138,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34345,7 +34350,7 @@
     "differences": 0,
     "error": {
      "index": 564,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34354,7 +34359,7 @@
     "differences": 0,
     "error": {
      "index": 540,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34363,7 +34368,7 @@
     "differences": 0,
     "error": {
      "index": 990,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34372,7 +34377,7 @@
     "differences": 0,
     "error": {
      "index": 972,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34381,7 +34386,7 @@
     "differences": 0,
     "error": {
      "index": 643,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 3,
     "matched": 3
@@ -34390,7 +34395,7 @@
     "differences": 0,
     "error": {
      "index": 672,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34404,7 +34409,7 @@
     "differences": 0,
     "error": {
      "index": 312,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34413,7 +34418,7 @@
     "differences": 0,
     "error": {
      "index": 282,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34422,7 +34427,7 @@
     "differences": 0,
     "error": {
      "index": 120,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34431,7 +34436,7 @@
     "differences": 0,
     "error": {
      "index": 42,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34440,7 +34445,7 @@
     "differences": 0,
     "error": {
      "index": 492,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34449,7 +34454,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34458,7 +34463,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34467,7 +34472,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34476,7 +34481,7 @@
     "differences": 0,
     "error": {
      "index": 408,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34485,7 +34490,7 @@
     "differences": 0,
     "error": {
      "index": 588,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34494,7 +34499,7 @@
     "differences": 0,
     "error": {
      "index": 420,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34503,7 +34508,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34512,7 +34517,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34521,7 +34526,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34530,7 +34535,7 @@
     "differences": 0,
     "error": {
      "index": 1014,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34539,7 +34544,7 @@
     "differences": 0,
     "error": {
      "index": 108,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34548,7 +34553,7 @@
     "differences": 0,
     "error": {
      "index": 30,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34557,7 +34562,7 @@
     "differences": 0,
     "error": {
      "index": 222,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34566,7 +34571,7 @@
     "differences": 0,
     "error": {
      "index": 306,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34575,7 +34580,7 @@
     "differences": 0,
     "error": {
      "index": 516,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34584,7 +34589,7 @@
     "differences": 0,
     "error": {
      "index": 462,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34593,7 +34598,7 @@
     "differences": 0,
     "error": {
      "index": 864,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34602,7 +34607,7 @@
     "differences": 0,
     "error": {
      "index": 216,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34611,7 +34616,7 @@
     "differences": 0,
     "error": {
      "index": 318,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34620,7 +34625,7 @@
     "differences": 0,
     "error": {
      "index": 132,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34629,7 +34634,7 @@
     "differences": 0,
     "error": {
      "index": 960,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34638,7 +34643,7 @@
     "differences": 0,
     "error": {
      "index": 402,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34647,7 +34652,7 @@
     "differences": 0,
     "error": {
      "index": 264,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34661,7 +34666,7 @@
     "differences": 0,
     "error": {
      "index": 258,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34680,7 +34685,7 @@
     "differences": 0,
     "error": {
      "index": 876,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34689,7 +34694,7 @@
     "differences": 0,
     "error": {
      "index": 894,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -34698,7 +34703,7 @@
     "differences": 0,
     "error": {
      "index": 186,
-     "message": "unsupported scalar program or operation"
+     "message": "unsupported program or operation"
     },
     "errors": 6,
     "matched": 0
@@ -40898,11 +40903,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
+     "index": 61,
      "message": "unsupported program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -41327,12 +41332,8 @@
   "logtalk": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -42365,12 +42366,8 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 60,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
@@ -42659,12 +42656,8 @@
    },
    "tuple-copies": {
     "differences": 0,
-    "error": {
-     "index": 864,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -48062,11 +48055,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
+     "index": 61,
      "message": "unsupported Pascal program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -48479,12 +48472,8 @@
   "prolog": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -49517,12 +49506,8 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 60,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
@@ -49811,12 +49796,8 @@
    },
    "tuple-copies": {
     "differences": 0,
-    "error": {
-     "index": 864,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -58633,7 +58614,7 @@
     "differences": 0,
     "error": {
      "index": 648,
-     "message": "Unsupported generator"
+     "message": "Unsupported tuple leaf"
     },
     "errors": 6,
     "matched": 0
@@ -59597,7 +59578,7 @@
     "differences": 0,
     "error": {
      "index": 78,
-     "message": "Unsupported generator"
+     "message": "Unsupported tuple leaf"
     },
     "errors": 6,
     "matched": 0
@@ -59670,11 +59651,11 @@
    "product": {
     "differences": 0,
     "error": {
-     "index": 60,
-     "message": "Unsupported generator"
+     "index": 61,
+     "message": "Tuple mutation unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 5,
+    "matched": 1
    },
    "records": {
     "differences": 0,
@@ -59965,7 +59946,7 @@
     "differences": 0,
     "error": {
      "index": 864,
-     "message": "Unsupported generator"
+     "message": "Unsupported tuple leaf"
     },
     "errors": 6,
     "matched": 0

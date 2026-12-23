@@ -5677,3 +5677,35 @@ python differential.py --seed 12421369109 --cases 24 --vary-budget \
   --family tree --family tree-budgets --family tree-limits --family tree-capacity \
   --out /tmp/rattle-tree.json --worker "$worker"
 ```
+
+### Follow a Boolean through a tuple
+
+[Boolean streams](boolean_streams.py) uses Hegel to choose the seed,
+budget, prefix length, suffix length, grouping and probability. Each
+schedule yields four programs. Compare these within the first ten
+callbacks, before the runner can copy earlier choices.
+
+| Inserted fields | What must stay the same |
+| --- | --- |
+| None | The control tuple records each fair choice in order |
+| Forced false and true | Erasing the two nodes recovers the control tape |
+| One fair Boolean | Removing the last node recovers the control tape |
+| One interior probability | The suffix matches the extra fair draw, even at the smallest positive weight |
+
+The validator also reconstructs the nested values from every choice.
+A visible schedule is one where skipping a word changes a later field.
+The longer comparison uses the same seeds and shapes with budget 24.
+It checks exact traces independently because additional fields change
+which positions are eligible for copy proposals.
+
+```bash
+python -m unittest test_boolean_streams
+python boolean_streams.py --seed 1465061 --count 48 --out /tmp/products
+python report_matrix.py /tmp/products/boolean-{stream,copy}-{plain,forced,fair,weighted}.json \
+  --worker racket 'racket ../implementations/racket/worker.rkt' --out /tmp/tuple-results.json
+```
+
+Use a different seed to generate new programs. Keep the file order shown
+above when comparing witness indices. See the [short run](reports/boolean-stream-before.json),
+[copy regression](reports/boolean-copy-before.json), [combined comparison](reports/boolean-stream-matrix.json)
+and [retested paths](reports/boolean-stream-recheck.json).

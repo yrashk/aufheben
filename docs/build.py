@@ -649,6 +649,59 @@ def original_booleans(data):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def boolean_stream_law(data):
+    directory = ROOT / 'properties/reports'
+    inputs = None
+    results = {}
+    links = profile_links(data)
+    labels = worker_labels(data)
+    reports = []
+    for name in ('matrix', 'recheck'):
+        filename = 'boolean-stream-' + name + '.json'
+        report = json.loads((directory / filename).read_text())
+        cases, workers = supplemental_data(report, directory)
+        if inputs is None:
+            inputs = cases
+        else:
+            require(inputs == cases and workers.keys() <= results.keys(), 'Different Boolean stream cohort')
+        results.update(report['workers'])
+        revision = report['revision']
+        reports.append(f'<a href="{BLOB}/properties/reports/{filename}">{name.capitalize()} at {revision[:7]}</a>')
+    rows = []
+    for worker in sorted(results, key=lambda key: labels[key].lower()):
+        cells = []
+        for group in ('stream', 'copy'):
+            counts = Counter()
+            for variant in ('plain', 'forced', 'fair', 'weighted'):
+                row = results[worker][f'boolean-{group}-{variant}.json']
+                counts.update({key: row[key] for key in ('matched', 'differences', 'errors')})
+            cells.append(f'<td>{counts["matched"]} matched'
+                         + (f' · {counts["differences"]} differed' if counts["differences"] else '')
+                         + (f' · {counts["errors"]} incomplete' if counts["errors"] else '') + '</td>')
+        rows.append(f'<tr><th scope="row">{worker_link(labels[worker], worker, links)}</th>{"".join(cells)}</tr>')
+    source = (ROOT / 'properties/boolean_streams.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'boolean_streams.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="boolean-streams"><summary>Boolean sequences · which draw changes the next one?</summary>
+    <p>Start with a tuple of fair draws. Insert two forced values anywhere
+    before the last three fields. Remove those two values from the result
+    and the original sequence should reappear.</p>
+    <p>Now insert one weighted draw instead. Even the smallest positive
+    probability consumes a random word. The remaining fields must match
+    the sequence after inserting one fair draw. In 44 of 48 schedules,
+    at least one later field visibly changes when the sampler skips a word.</p>
+    <p>At 24 cases, earlier choices can be copied. Compare each history
+    directly with the reference because inserting a field changes the
+    available copies. See <a href="findings.html#F231">the two-field counterexample</a>.</p>
+    <p>Each column covers 192 histories per path. The recheck replaces only
+    rerun rows. Rattle was outside this comparison. These supplemental
+    checks do not affect rank.</p>
+    <div style="overflow-x:auto"><table><thead><tr><th>Implementation</th>
+    <th>1–10 cases</th><th>24 cases</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+    <p>{' · '.join(reports)}</p>{code}</details>"""
+
+
 def boolean_law():
     source = (ROOT / 'properties/boolean_boundaries.py').read_text()
     lines = source.splitlines(keepends=True)
@@ -778,6 +831,7 @@ def guide(items, branches, source, data):
     An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {boolean_law()}
+    {boolean_stream_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}

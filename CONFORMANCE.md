@@ -4054,3 +4054,21 @@ On the separate 170-family sample, Ada and Free Pascal now match
 22 complete families each, Dart seven, Lira six and GnuCOBOL nine.
 The first four gained five families each. Dart and Lira also matched
 160 varied-budget histories each at seeds 1464093 and 1464092 respectively.
+
+### Forced fields and copy proposals
+
+[Boolean streams](properties/README.md#follow-a-boolean-through-a-tuple)
+checks one shared random stream across flat and nested products. Its
+48 schedules give 192 histories per budget group. The
+[comparison](properties/reports/boolean-stream-matrix.json) at 236fe90
+and [recheck](properties/reports/boolean-stream-recheck.json) at 41cdc25
+cover 42 native paths. All matched the short histories. At budget 24,
+35 paths matched and seven reported unsupported programs. Ada, COBOL,
+Dart, Fortran, Lira, Free Pascal and Pharo still need copy scheduling.
+Rattle was untested. These are separate from the ranked sample.
+
+The reduced regression uses seed 2 and a tuple containing a forced
+false and a fair draw. The last pair at budget eleven is false, true.
+Keep the probability on the choice and give both generators the same
+structural label. The [recorded differences](properties/reports/boolean-copy-before.json)
+show how treating them as separate families changed the first copy.
