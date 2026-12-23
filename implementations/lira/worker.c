@@ -438,7 +438,7 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget,
     fputs("{\"trace\":[",stdout);
     U status=check(table,state.streams,json_object_get_uint64(seed),budget);
     if (status==4) {
-        puts("],\"error\":\"unit reduction requires a leading one\"}");
+        puts("],\"error\":\"unit reduction requires a positive first reading\"}");
     } else if (status==3) {
         unsigned char encoded[121], compressed[88];
         U scratch[18750]={0};

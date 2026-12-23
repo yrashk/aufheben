@@ -627,7 +627,7 @@ contains
     if(amount<minimum.or.amount>through.or.mod(amount,self%divisor)/=0)error stop 'last sample did not fail'
     original=self%seen(0:n,self%calls)
     if(self%sum_readings.and.minimum==1)then
-       if(self%divisor/=1.or.original(2)/=1)error stop 'unit reduction requires one'
+       if(self%divisor/=1.or.original(2)==0)error stop 'unit reduction requires a positive first reading'
     end if
     allocate(steps(64))
     used=0
@@ -643,6 +643,14 @@ contains
        case(1)
           if(n>1)call emit([1,original(2)],'shrink',.true.)
           if(original(2)/=0)call emit([1,0],'shrink',.false.)
+          if(self%sum_readings.and.original(2)>1)then
+             if(original(2)/=n)then
+                do i=1,2
+                   call emit([original(2)],'shrink',.false.)
+                end do
+             end if
+             call emit([1,1],'shrink',.true.)
+          end if
        case(2)
           call pair()
        case default

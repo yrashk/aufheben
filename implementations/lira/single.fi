@@ -43,6 +43,26 @@ single_zero:
     set r0, 0
     set r2, 2
     call singleton
+    ld r0, [s0 + 248]
+    jeq r0, 0, positive_ready
+    ld r0, [s1 + 8]
+    jeq r0, 1, positive_ready
+    ; Try the reading as a count twice without drawing a suffix.
+    ld r1, [s1 + 0]
+    jeq r0, r1, single_lower
+    st [s4 + 0], r0
+    set s3, 2
+single_count_probe:
+    mov r0, s4
+    set r1, 1
+    set r2, 2
+    call report_count
+    sub s3, 1
+    jne s3, 0, single_count_probe
+single_lower:
+    set r0, 1
+    set r2, 3
+    call singleton
     jmp positive_ready
 
 pair_start:

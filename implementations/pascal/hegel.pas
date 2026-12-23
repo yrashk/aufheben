@@ -888,8 +888,8 @@ begin
     raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
-  if SumReadings and (Minimum > 0) and ((Minimum <> 1) or (Divisor <> 1) or (Original[1] <> 1)) then
-    raise ERangeError.Create('unit reduction requires one');
+  if SumReadings and (Minimum > 0) and ((Minimum <> 1) or (Divisor <> 1) or (Original[1] = 0)) then
+    raise ERangeError.Create('unit reduction requires a positive first reading');
   if (Metric < Minimum) or (Metric > Through) or (Metric mod Divisor <> 0) then
     raise ERangeError.Create('last sample did not fail');
   SetLength(Steps, 64);
@@ -903,6 +903,11 @@ begin
       1: begin
         if N > 1 then Emit([1,Original[1]],'shrink',True);
         if Original[1] <> 0 then Emit([1,0],'shrink',False);
+        if SumReadings and (Original[1] > 1) then begin
+          if Original[1] <> N then
+            for I := 1 to 2 do Emit([Original[1]],'shrink',False);
+          Emit([1,1],'shrink',True);
+        end;
       end;
       2: Pair;
       else Many(Retained);

@@ -574,5 +574,12 @@ printf '%s\n' '{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi"
 
 The runner starts from `[3,1,10,4]`. It tries `[0]`, keeps `[1,1]`,
 then tries `[1,0]`. The last attempt passes. The smallest failure is
-one reading of one. This search currently requires the first reading
-of the failing packet to be one.
+one reading of one.
+
+Change the seed to `275` and replace `awk` and `head` with
+`sed -n '7,12p'` to see the first six shrink attempts. From
+`[3,7,3,3]`, the runner keeps `[1,7]`. The packet `[1,0]` passes.
+It tries seven twice as a count, but neither attempt supplies any
+readings. Both stop with `interrupted`. Lowering the reading to one
+gives the same smallest failure, `[1,1]`. A failing packet whose first
+reading is zero still falls outside this search.

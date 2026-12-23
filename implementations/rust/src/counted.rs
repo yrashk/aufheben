@@ -252,7 +252,7 @@ pub(super) fn reduce(
 ) -> Vec<i128> {
     let xs: Vec<_> = initial.iter().map(|&x| x as usize).collect();
     let n = xs[0];
-    assert!(!unit || xs.get(1) == Some(&1), "unit reduction requires a leading one");
+    assert!(!unit || xs.get(1).is_some_and(|&x| x > 0), "unit reduction requires a positive first reading");
     let mut r = Reducer {
         rng,
         hi,
@@ -283,6 +283,14 @@ pub(super) fn reduce(
     let changed = best != minimum;
     for i in 1..=m {
         r.attempt(with(&best, i, 0), false);
+    }
+    if unit && xs[1] > 1 {
+        if xs[1] != n {
+            for _ in 0..2 {
+                r.probe(vec![xs[1]], 0, false);
+            }
+        }
+        r.attempt(minimum.clone(), true);
     }
     if m == 2 {
         if best[1] == 2 {

@@ -93,3 +93,13 @@ fn test_counted_sum_unit() ! {
 	assert r.trace[8].verdict == .pass
 	assert r.trace.last().draws == [i64(1), 1]
 }
+
+fn test_lower_counted_sum_unit() ! {
+	g := Counted{ high: 10 }
+	r := g.check_unit_total(Settings{ seed: 275, budget: 1 }, fn (total i64) Verdict {
+		return if total > 0 { Verdict.fail } else { Verdict.pass }
+	})!
+	assert r.trace[11].accepted
+	assert r.trace[9].verdict == .interrupted
+	assert r.trace.last().draws == [i64(1), 1]
+}

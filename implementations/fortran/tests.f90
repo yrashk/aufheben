@@ -49,6 +49,11 @@ contains
     integer,allocatable :: xs(:)
     integer :: k,valid
     logical :: accepted
+    call series%start(275_wide,1,10,.false.,sum_readings=.true.)
+    call series%next(xs,accepted)
+    call series%reduce_window(1,13,history)
+    if(any(history(9:10)%verdict/='interrupted').or..not.history(11)%accepted)error stop 'lower first reading'
+    if(any(history(size(history))%draws/=[1,1]))error stop 'lowered minimum'
     call series%start(38_wide,1,10,.false.,sum_readings=.true.)
     call series%next(xs,accepted)
     call series%reduce_window(1,15,history)

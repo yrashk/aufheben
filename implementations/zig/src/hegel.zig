@@ -418,7 +418,7 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
 
             .fail => {
                 if (p.kind != .counted and p.kind != .integer and p.kind != .affine and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
-                if (p.sum_readings and p.shrink_counted and p.fail_at == 1 and (e.count < 2 or e.values[1] != 1)) return error.Unsupported;
+                if (p.sum_readings and p.shrink_counted and p.fail_at == 1 and (e.count < 2 or e.values[1] == 0)) return error.Unsupported;
                 const original = Prefix{ .values = e.values, .count = e.count };
                 const reduce = p.kind != .counted or p.shrink_counted;
                 const checks: usize = if (reduce) 5 else 4;
@@ -1164,5 +1164,7 @@ test "a single unit survives a positive packet threshold" {
     const p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 10 }, .sum_readings = true, .fail_at = 1 };
     const e = (try check(testing.allocator, p, .{ .seed = 38, .budget = 1 })).final.?;
     try testing.expectEqualSlices(i128, &.{ 1, 1 }, e.values[0..e.count]);
-    try testing.expectError(error.Unsupported, check(testing.allocator, p, .{ .seed = 275, .budget = 1 }));
+    const lowered = (try check(testing.allocator, p, .{ .seed = 275, .budget = 1 })).final.?;
+    try testing.expectEqualSlices(i128, &.{ 1, 1 }, lowered.values[0..lowered.count]);
+    try testing.expectError(error.Unsupported, check(testing.allocator, p, .{ .seed = 2, .budget = 1 }));
 }

@@ -161,8 +161,8 @@ public:
     Counts run(const Counts& initial, bool unit = false) {
         seen.insert(initial);
         const size_t n = initial.front();
-        if (unit && (!n || initial[1]!=1))
-            throw std::runtime_error("unit reduction requires a leading one");
+        if (unit && (!n || initial[1]==0))
+            throw std::runtime_error("unit reduction requires a positive first reading");
         if (!n || n>10 || probe({0})) {
             empty(initial);
             return {0};
@@ -180,6 +180,10 @@ public:
         }
         auto best = prefix(m);
         for (size_t i=1; i<=m; ++i) attempt(replace(best,i,0));
+        if (unit && initial[1]>1) {
+            if (initial[1]!=n) for (int pass=0; pass<2; ++pass) probe({initial[1]});
+            attempt({1,1},true);
+        }
         if (m==2) {
             if (best[1]==2) attempt({1,1});
             if (best[1] && best[2]) attempt(zeros(2),true);

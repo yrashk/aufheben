@@ -426,7 +426,7 @@ contains
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
           if(reduce_total.and.minimum==1)then
-             if(readings(1)/=1)return
+             if(readings(1)==0)return
           end if
           call counted_failure(counts,hi,sized,total.and..not.reduce_total,minimum,through,trace,status)
           exit

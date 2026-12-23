@@ -43,8 +43,8 @@ func DrawCounted(t TestCase, maximum int, sized bool) []int {
 func shrinkCounted(p object, trace []object, r *stream) ([]object, object) {
 	spec := countSpec{int(p["hi"].(int64)), p["sized"] == true}
 	initial := trace[len(trace)-1]["draws"].([]any)
-	if p["kind"] == "counted-sum" && p["fail_at"] == int64(1) && (len(initial) < 2 || initial[1] != int64(1)) {
-		panic("unit reduction requires a leading one")
+	if p["kind"] == "counted-sum" && p["fail_at"] == int64(1) && (len(initial) < 2 || initial[1] == int64(0)) {
+		panic("unit reduction requires a positive first reading")
 	}
 	if p["fail_at"].(int64) > 0 && spec.hi > 10 {
 		panic("unsupported positive count minimum above maximum ten")
@@ -236,6 +236,14 @@ func (reducer *countReducer) positive(k int, prior [][]int) {
 		d.mark([]int{1, a})
 		if a != 0 {
 			d.probe([]int{1, 0}, 0, false)
+		}
+		if d.best[1] > 1 {
+			if a != d.initial[0] {
+				for range 2 {
+					d.probe([]int{a}, 0, false)
+				}
+			}
+			d.attempt([]int{1, 1}, true)
 		}
 	case 2:
 		a, b := d.initial[1], d.initial[2]

@@ -103,3 +103,12 @@ func TestCountedUnit(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestLowerCountedUnit(t *testing.T) {
+	p := object{"kind": "counted-sum", "lo": int64(0), "hi": int64(10), "fail_at": int64(1), "shrink": true}
+	r := program(p, 275, 1)
+	trace := r["trace"].([]object)
+	if trace[9]["verdict"] != "interrupted" || trace[10]["verdict"] != "interrupted" || trace[11]["accepted"] != true || r["result"].(object)["blob"] != "AXicY2IAAi5GIMEIpQABDgAb" {
+		t.Fatal(r)
+	}
+}

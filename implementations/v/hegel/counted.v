@@ -208,7 +208,7 @@ fn (mut d CountSearch) reduce() ! {
 		}
 		return
 	}
-	if d.total && d.initial[1] != 1 { return error('unit reduction requires a leading one') }
+	if d.total && d.initial[1] == 0 { return error('unit reduction requires a positive first reading') }
 	if hi > 10 { return error('positive minimum requires maximum ten or less') }
 	mut k := 1
 	for ; k < n; k++ {
@@ -224,6 +224,12 @@ fn (mut d CountSearch) reduce() ! {
 	if k == 1 {
 		d.mark([i64(1), a])
 		if a != 0 { d.probe([i64(1), 0], 0, false) }
+		if d.total && a > 1 {
+			if a != n {
+				for _ in 0 .. 2 { d.probe([a], 0, false) }
+			}
+			d.attempt([i64(1), 1], true)
+		}
 	} else if k == 2 {
 		b := d.initial[2]
 		if a != 0 { d.probe([i64(2), 0, b], 0, false) }

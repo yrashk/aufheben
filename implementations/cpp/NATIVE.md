@@ -218,6 +218,8 @@ above one. A single random case supports maxima through 10.
 
 [The shared counted reducer](include/hegel/counted_shrink.h) also supports
 `fail_at = 1` when `hi` is 1 through 10, no filter excludes one and
-the first failing packet starts with a reading of one. The sweep keeps
-that reading while extending the count and tries replacements starting
-at two. Other positive minima remain unsupported.
+the first failing packet starts with a positive reading. When that
+reading exceeds one, the reducer tries it twice as a count without
+drawing a suffix, unless it equals the initial count. It then accepts
+`[1,1]` and sweeps twice, skipping cached singletons. A leading one
+needs only one sweep. Other positive minima remain unsupported.

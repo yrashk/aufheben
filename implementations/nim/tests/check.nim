@@ -557,4 +557,8 @@ block:
   doAssert r["trace"][7]["accepted"] == %true
   doAssert r["trace"][8]["verdict"].str == "pass"
   doAssert r["result"]["draws"] == %*[1,1]
-  doAssertRaises(ValueError): discard generate(p,seeded(275),1)
+  let lowered = generate(p,seeded(275),1)
+  doAssert lowered["trace"][9]["verdict"].str == "interrupted"
+  doAssert lowered["trace"][11]["accepted"] == %true
+  doAssert lowered["result"]["draws"] == %*[1,1]
+  doAssertRaises(ValueError): discard generate(p,seeded(2),1)

@@ -129,6 +129,13 @@ fn run(d: *Self) !void {
         1 => {
             _ = try d.mark(row);
             if (row.xs[1] != 0) _ = try d.probe(Row.blank(1), 0, false);
+            if (d.best.xs[1] > 1) {
+                const x = row.xs[1];
+                if (x != n) {
+                    for (0..2) |_| _ = try d.probe(Row.head(x), 0, false);
+                }
+                try d.attempt(Row.blank(1).set(1, 1), true);
+            }
         },
         2 => {
             for (prior[0..len]) |r| {

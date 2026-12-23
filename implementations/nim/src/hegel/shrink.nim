@@ -519,8 +519,8 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
   # A filter can remove the lower endpoint or the entire failure window.
   let empty = verdict(p,%*[0]) == "fail"
   let unit = not empty and p["kind"].str == "counted-sum"
-  if unit and (n == 0 or initial[1] != 1):
-    raise newException(ValueError,"unit reduction requires a leading one")
+  if unit and (n == 0 or initial[1] == 0):
+    raise newException(ValueError,"unit reduction requires a positive first reading")
   let single = unit or (not empty and verdict(p,%*[1,0]) == "fail")
   let pair = not empty and not single and verdict(p,%*[2,0,0]) == "fail"
   proc blank(k: int): seq[int] = @[k] & newSeq[int](k)
@@ -672,6 +672,10 @@ proc shrinkCounted(p, trace: JsonNode, rng: Stream): JsonNode =
     probe(@[0])
     if n > 1: probe(@[1,x],true)
     if x != 0: probe(@[1,0])
+    if unit and x > 1:
+      if x != n:
+        for _ in 1..2: probe(@[x])
+      probe(@[1,1],true)
     sweep(1,toHashSet([@[1,x]]))
     let best = @[%1,%ord(unit)]
     trace.add(initCase(nil,best).event(p,"final"))

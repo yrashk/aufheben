@@ -977,3 +977,13 @@ fn counted_sum_keeps_one_unit() {
     assert_eq!(r["trace"][8]["verdict"], "pass");
     assert_eq!(r["result"]["draws"], json!([1, 1]));
 }
+
+#[test]
+fn counted_sum_lowers_first_reading() {
+    let r = run(&json!({"seed":275,"budget":1,"program":{"kind":"counted-sum",
+        "lo":0,"hi":10,"shrink":true,"fail_at":1}}));
+    assert_eq!(r["trace"][9]["draws"], json!([7]));
+    assert_eq!(r["trace"][10]["verdict"], "interrupted");
+    assert_eq!(r["trace"][11]["accepted"], true);
+    assert_eq!(r["result"]["draws"], json!([1, 1]));
+}

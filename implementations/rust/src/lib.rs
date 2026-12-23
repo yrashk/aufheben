@@ -405,7 +405,7 @@ impl Settings {
         self.shrink_counted = enabled;
         self
     }
-    /// Require a leading unit reading when reducing a positive packet total.
+    /// Require a positive first reading when reducing a positive packet total.
     pub fn unit_total(mut self, enabled: bool) -> Self {
         self.unit_total = enabled;
         self
