@@ -1,0 +1,2237 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 13,
+    "fail_through": 13,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 14,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 5,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "exact",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "above",
+   "program": {
+    "fail_at": 3,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "exact",
+   "program": {
+    "fail_at": 6,
+    "fail_through": 6,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 14,
+   "family": "above",
+   "program": {
+    "fail_at": 7,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 275
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 26,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 10,
+    "fail_through": 10,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 11,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 26,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 3,
+    "fail_through": 3,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 4,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 42
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 101,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8423301
+  },
+  {
+   "budget": 10,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 10,
+   "family": "exact",
+   "program": {
+    "fail_at": 56,
+    "fail_through": 56,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 10,
+   "family": "above",
+   "program": {
+    "fail_at": 57,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 10,
+   "family": "scan",
+   "program": {
+    "fail_at": 101,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 10,
+   "family": "exact",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 10,
+   "family": "above",
+   "program": {
+    "fail_at": 5,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 48337541
+  },
+  {
+   "budget": 3,
+   "family": "scan",
+   "program": {
+    "fail_at": 26,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 3,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 3,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 3,
+   "family": "scan",
+   "program": {
+    "fail_at": 26,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 3,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 3,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8424819
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 2,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8441031
+  },
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 65,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 1,
+   "family": "scan",
+   "program": {
+    "fail_at": 65,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 1,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 1,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 8434656
+  },
+  {
+   "budget": 22,
+   "family": "scan",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 22,
+   "family": "exact",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 22,
+   "family": "above",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 22,
+   "family": "scan",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 22,
+   "family": "exact",
+   "program": {
+    "fail_at": 2,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 22,
+   "family": "above",
+   "program": {
+    "fail_at": 3,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 931541138
+  },
+  {
+   "budget": 24,
+   "family": "scan",
+   "program": {
+    "fail_at": 10,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 24,
+   "family": "exact",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 24,
+   "family": "above",
+   "program": {
+    "fail_at": 5,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 24,
+   "family": "scan",
+   "program": {
+    "fail_at": 10,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 24,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 24,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 192656558348
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 17188292485
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 4,
+    "fail_through": 4,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 17188292485
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": false
+   },
+   "seed": 17188292485
+  },
+  {
+   "budget": 16,
+   "family": "scan",
+   "program": {
+    "fail_at": 5,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 17188292485
+  },
+  {
+   "budget": 16,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 17188292485
+  },
+  {
+   "budget": 16,
+   "family": "above",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": false,
+    "sized": true
+   },
+   "seed": 17188292485
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "89b07eb997b2b373d536ed9202e11a5e506a262e",
+ "seed": 8423301,
+ "sha256": "b6764e7a314322b2441f6997632481c7e233fe955ed872e0d56fc5caa9fab08b",
+ "workers": {
+  "ada": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported Ada program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Ada program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Ada program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "blood": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "clever": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "clojure": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "clojure-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"counted-sum\"}"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "cobol": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported scalar request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported scalar request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported scalar request"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "cpp": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "cpp-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "csharp": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Counted totals require a replay predicate"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Counted totals require a replay predicate"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Counted totals require a replay predicate"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "dart": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Unsupported operation: unknown generator"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported operation: unknown generator"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported operation: unknown generator"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "elixir": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "elixir-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "erlang": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "fortran": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program or operation"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program or operation"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program or operation"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "fsharp": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Counted totals require replay (Parameter 'program')"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Counted totals require replay (Parameter 'program')"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Counted totals require replay (Parameter 'program')"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "go": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "haskell": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "user error (unsupported program)"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "user error (unsupported program)"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "user error (unsupported program)"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "java": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "java.lang.IllegalArgumentException: Unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "julia": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "ArgumentError: counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "ArgumentError: counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "ArgumentError: counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "lean": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "lira": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "logtalk": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "nassersala": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "nim": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "ocaml": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "ocaml-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Invalid_argument(\"counted totals require replay\")"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "odin": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "pascal": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "prolog": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "python": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "python-frontend": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum supports replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "racket": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "run: counted sums support replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "run: counted sums support replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "run: counted sums support replay only"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "ruby": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "rust": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "rust-adapted": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "counted-sum requires replay"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "sbcl": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Unsupported generator counted-sum"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported generator counted-sum"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported generator counted-sum"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "semantical": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "smalltalk": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Shrinking unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Shrinking unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Shrinking unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "typescript": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Error: unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Error: unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Error: unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "v": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  },
+  "zig": {
+   "above": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "exact": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   },
+   "scan": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 24,
+    "matched": 0
+   }
+  }
+ }
+}

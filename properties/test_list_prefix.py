@@ -1376,3 +1376,40 @@ class ListPrefix(TestCase):
                 self.assertEqual(result['first'], {}, name)
                 self.assertEqual(result['counts'], {step: {'exact': 16} for step in steps}, name)
         self.assertEqual(len(examples), 26)
+
+    def test_total_schedule_controls(self):
+        from copy import deepcopy
+        from total_schedule import schedule, validate
+        from recheck import changed_predicate
+
+        scan, exact, above, shared, shared_exact, _ = schedule(42, 5, 1, 16)
+        _, case, run = exact
+        self.assertEqual(case['program']['fail_at'], 10)
+        self.assertEqual([e['draws'] for e in run['trace'][9:11]],
+                         [[5, 4, 1, 0, 3, 1], [5, 4, 1, 1, 3, 1]])
+        self.assertEqual(run['trace'][:10], scan[2]['trace'][:10])
+        self.assertEqual(above[2]['result']['draws'], [4, 5, 5, 2, 0])
+        self.assertEqual(shared_exact[2]['result']['draws'], [5, 1, 0, 1, 1, 0])
+        fixed = changed_predicate(case, run['result'])
+        self.assertEqual(fixed['program']['fail_at'], 11)
+        self.assertNotIn('shrink', fixed['program'])
+        for index in (0, 10, 11, -1):
+            bad = deepcopy(run)
+            bad['trace'].pop(index)
+            with self.assertRaises(ValueError):
+                validate(case['program'], 16, bad)
+
+        _, case, run = list(schedule(275, 10, 2, 14))[2]
+        self.assertEqual([e['verdict'] for e in run['trace'][:3]], ['pass', 'reject', 'fail'])
+        self.assertEqual(run['trace'][1]['draws'], [3, 7, 3, 3])
+        self.assertEqual(sum(run['result']['draws'][1:]), 32)
+        run['trace'][1]['verdict'] = 'fail'
+        with self.assertRaisesRegex(ValueError, 'incorrect packet'):
+            validate(case['program'], 14, run)
+
+        _, case, run = next(schedule(0, 10, 101, 16))
+        self.assertEqual(run['result'], dict(status='health_check', check='filter_too_much'))
+        self.assertEqual(len(run['trace']), 54)
+        run['trace'].pop()
+        with self.assertRaisesRegex(ValueError, 'stopped before budget'):
+            validate(case['program'], 16, run)

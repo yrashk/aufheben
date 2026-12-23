@@ -797,6 +797,8 @@ def validate_sized(p, event):
 
 
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
+    if p["kind"] == "counted-sum" and p.get("shrink") is False:
+        return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] == "streams" and not p.get("shrink"):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
     if p["kind"] not in VALUE_KINDS:

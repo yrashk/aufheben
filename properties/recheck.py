@@ -56,10 +56,20 @@ def replay_difference(expected, response, *, exact_blob=False):
                     candidate=response["blob"])
 
 
+def replay_program(program):
+    # Generation settings are not part of the recorded packet.
+    if program["kind"] == "counted-sum":
+        return {k: v for k, v in program.items() if k != "shrink"}
+    return program
+
+
 def changed_predicate(case, result):
-    program = case["program"]
+    program = replay_program(case["program"])
     draws = result["draws"]
-    if program["kind"] == "list":
+    if program["kind"] == "counted-sum":
+        target = sum(draws[1:]) + 1
+        edited = dict(program, fail_at=target, fail_through=target)
+    elif program["kind"] == "list":
         # Lists fail at a lower threshold. Keep the same tape and raise
         # that threshold beyond the actual sum, including for fixed pairs.
         edited = dict(program, fail_at=sum(draws[0])+1)
@@ -68,7 +78,7 @@ def changed_predicate(case, result):
         value = sum(draws) if program["kind"] == "streams" else draws[0]
         target = value-1 if value > 0 else value+1
         edited = dict(program, fail_at=target, fail_through=target)
-    if program["kind"] in ("counted", "streams", "list", "integer", "affine"):
+    if program["kind"] in ("counted", "counted-sum", "streams", "list", "integer", "affine"):
         oracle_check(edited, case["seed"], result["blob"], None)
     return dict(op="replay", blob=result["blob"], program=ref.encode(edited))
 
@@ -150,7 +160,7 @@ def main():
             if replay:
                 replays += 1
             repairs = []
-            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "streams", "list"):
+            if replay and args.check_fixed and case["program"]["kind"] in ("integer", "affine", "counted", "counted-sum", "streams", "list"):
                 repairs.append(changed_predicate(case, run["result"]))
                 if (args.check_upper and case["program"]["kind"] == "list" and "fail_through" in case["program"]
                         and case["program"]["fail_at"] > 0):
@@ -164,7 +174,7 @@ def main():
                           flush=True)
                     failures += 1
                 if replay:
-                    req = dict(op="replay", program=payload["program"], blob=expected["result"]["blob"])
+                    req = dict(op="replay", program=replay_program(payload["program"]), blob=expected["result"]["blob"])
                     diff = replay_difference(expected, request(worker, req), exact_blob=args.exact_blob)
                     if diff:
                         print(json.dumps(dict(worker=command, origin=origin, case=req, difference=diff)),
