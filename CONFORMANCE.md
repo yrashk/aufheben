@@ -3231,3 +3231,31 @@ Each path reproduced 62 failures and 62 passing changes. The other
 information for comparison. Public runners retain their usual
 failure reproduction behavior. These results do not cover arbitrary
 user functions or all combinations of affine bounds and filters.
+
+### Counted draws across all 30 paths and IP addresses across 20
+
+At 1e3a5e4 both C++ frontends, both OCaml frontends, C#, F#, Haskell
+and Java gained all 18 counted families. The [joint comparison](properties/README.md#counted-draws-and-replay)
+uses hegeltest 0.6.1 and libhegel 0.53.8. All 39,150 generation
+comparisons matched. Each worker also matched 765 strict failure
+replays and 765 changed predicates. Checks reconstruct the raw choices
+even for interrupted draws and test the minimum for shrunk zero-based
+count predicates. The eight new paths also matched 64 historical traces,
+975 shrunk and 1,799 unshrunk replay checks each.
+
+At c05e636 both OCaml frontends, both Rust frontends, Haskell and
+SBCL gained four IP and UUID families. [F178](https://yrashk.com/aufheben/findings.html#F178)
+records two initial mutation discrepancies. All 15,480 comparisons
+in the [address campaign](properties/README.md#addresses-and-uuid-components)
+matched after the fixes. Each of these six standalone verifiers
+completed 679 runs, 23,402 callbacks and 198 additional replays,
+skipping 60 runs. Both C++ paths, C#, F# and Java completed 739
+runs, 25,261 callbacks and 198 replays each with no skips.
+
+The [ranked sample](properties/reports/matrix.json) has 24,744 matches,
+5,496 worker errors or unsupported cases and zero returned differences.
+All 30 paths match 119 families. Eight paths match all 168 sampled
+families. The gaps span 26 clone families on 22 paths, 19 byte, text
+and float families on 16 paths and four IP and UUID families on ten
+paths. Neither the sample nor the replay campaigns establish general
+conformance.

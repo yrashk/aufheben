@@ -1298,7 +1298,8 @@
         "sbcl-counted.json": "All eighteen counted families with fresh seeds and budgets",
         "counted-one-single.json": "One-case budgets with a minimum count of one",
         "typescript-counted.json": "TypeScript campaign covering eighteen count and suffix families",
-        "rust-counted.json": "Rust campaign with 216 more count and suffix cases"
+        "rust-counted.json": "Rust campaign with 216 more count and suffix cases",
+        "java-counted.json": "Java campaign with 216 varied-budget cases"
       }
     },
     {
@@ -1311,6 +1312,19 @@
       "strict_replay": "affine-predicates-replay.json",
       "campaigns": {
         "affine-predicates.json": "Four affine families with 24 fresh cases each"
+      }
+    },
+    {
+      "id": "F178",
+      "category": "Generation",
+      "title": "Copying address components changes the eleventh draw",
+      "case": "Generate eleven IPv4 addresses with seed 6260705749513799524. SBCL initially returned 91.232.83.201 for the last one. The pinned core returned 7.236.38.127.",
+      "body": "The first ten addresses agree. Once the engine can mutate a previous example, the grouping of choices affects what it can copy. The initial OCaml and SBCL implementations used ordinary integer generators for internal fields. That made individual components eligible for copying. The reference records the choices but does not give each field its own copyable span.\n\n| Reduced IPv4 seed | Core at callback 11 | Initial native result |\n| --- | --- | --- |\n| 6260705749513799524 | 7.236.38.127 | SBCL · 91.232.83.201 |\n| 6260705749513799520 | 192.0.0.0 | OCaml · 46.198.198.172 |\n\n**How often did it happen?** SBCL differed on 39 of 128 IPv4 programs, 59 of 128 IPv6 programs and 64 of 128 UUID programs. OCaml differed on 12, 17 and 18 of 32 respectively. Neither campaign found a difference in the IPv4 boundary family.\n\nBoth implementations now draw raw fields. The [joint check](properties/README.md#addresses-and-uuid-components) includes all six reduced examples. It compares generation histories, including exact bounds and unsigned words. It does not exercise general address shrinking.",
+      "matrix": "addresses-joint-matrix.json",
+      "campaigns": {
+        "sbcl-addresses-before.json": "512 SBCL inputs and three reduced examples",
+        "ocaml-addresses-before.json": "128 OCaml inputs and three reduced examples",
+        "rust-addresses.json": "128 fresh Rust cases"
       }
     }
   ]

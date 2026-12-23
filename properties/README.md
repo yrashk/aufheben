@@ -3673,11 +3673,13 @@ these attempts preserves the final result and fails trace comparison.
 The [joint comparison](reports/counted-joint-matrix.json) combines those
 Erlang cases with an [SBCL campaign](reports/sbcl-counted.json),
 [one-case budgets](reports/counted-one-single.json), 288 [TypeScript cases](reports/typescript-counted.json)
-and 216 [Rust cases](reports/rust-counted.json). The 1,089 entries
-include 1,086 distinct combinations of program, seed and budget. One
-Erlang witness is repeated as a reduction. SBCL and TypeScript each
-generated one repeated input, at counts eight and nine respectively. The
-[initial replay controls](reports/counted-pass-errors.json) showed nine
+and 216 cases each from [Rust](reports/rust-counted.json) and
+[Java](reports/java-counted.json). At 1e3a5e4 all 30 native paths
+matched 1,305 entries each, including 1,300 distinct combinations of
+program, seed and budget. The comparison retains repeated examples and
+the Erlang reduction. Each path reproduced 765 failing callbacks and
+765 passing changes. The remaining 540 examples had no failure tape.
+The [initial replay controls](reports/counted-pass-errors.json) showed nine
 workers that returned errors on all 76 changed predicates. The [strict
 comparison](reports/counted-joint-replay.json) requires the complete
 passing event and consumed tape. The reference public runner reports
@@ -3691,27 +3693,13 @@ then one beyond it. Only the latter tape should be rejected. A missing
 predicate remains an error, including on scalar and affine requests.
 
 Build the [worker arrays](#checking-the-saved-list-regressions) in
-`properties/` and select the paths measured at 90e1e62.
+`properties/` using current builds for every worker.
 
 ```bash
-(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go200 ./cmd/worker)
-cmds[9]=/tmp/go200
-counted=()
-commands=()
-names=()
-new=()
-for i in "${!ids[@]}"; do
-  name=${ids[i]}
-  cmd=${cmds[2*i+1]}
-  case $name in
-    clojure*|sbcl|elixir*|erlang) new+=(--worker "$name" "$cmd") ;;
-    rust|rust-adapted|typescript|lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
-    *) continue ;;
-  esac
-  names+=("$name")
-  commands+=(--worker "$cmd")
-  counted+=(--worker "$name" "$cmd")
-done
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go202 ./cmd/worker)
+cmds[9]=/tmp/go202
+args=()
+for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
 (cd ../implementations/typescript && npm test)
 families=()
 for family in $(python -c 'import json; print(*sorted(b["family"] for b in json.load(open("reports/typescript-counted.json"))["batches"]))'); do
@@ -3721,16 +3709,14 @@ python differential.py --seed 1452019 --cases 16 --vary-budget "${families[@]}" 
   --out /tmp/typescript-counted.json --worker node ../implementations/typescript/dist/worker.js
 python differential.py --seed 1452027 --cases 12 --vary-budget "${families[@]}" \
   --out /tmp/rust-counted.json --worker "$rust/check"
-python matrix.py --out /tmp/rust.json --worker rust "$rust/check" --worker rust-adapted "$rust/check-adapted"
-python matrix.py --out /tmp/ts.json --worker typescript "node ../implementations/typescript/dist/worker.js"
-python matrix.py --out /tmp/six.json "${new[@]}"
-python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted,rust-counted}.json \
-  --out /tmp/generation.json "${counted[@]}"
-python recheck.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted,rust-counted}.json \
-  --replay-only --check-fixed \
-  "${commands[@]}" --ids "${names[@]}" --record /tmp/replay.json
-python counted_replay.py reports/counted-replay.json "${commands[@]}"
-python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${commands[@]}"
+python differential.py --seed 1452031 --cases 12 --vary-budget "${families[@]}" \
+  --out /tmp/java-counted.json --worker ../implementations/java/worker.sh
+reports=(reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted,rust-counted,java-counted}.json)
+python report_matrix.py "${reports[@]}" --out /tmp/generation.json "${args[@]}"
+python recheck.py "${reports[@]}" --replay-only --check-fixed \
+  "${cmds[@]}" --ids "${ids[@]}" --record /tmp/replay.json
+python counted_replay.py reports/counted-replay.json "${cmds[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${cmds[@]}"
 python -m unittest test_counted_replay
 ```
 
@@ -3786,4 +3772,39 @@ python report_matrix.py reports/affine-predicates.json "${workers[@]}" --out /tm
 python recheck.py reports/affine-predicates.json --replay-only --check-fixed \
   "${commands[@]}" --ids "${ids[@]}" --record /tmp/affine-replay.json
 python -m unittest test_scalar_predicates
+```
+
+### Addresses and UUID components
+
+The [SBCL](reports/sbcl-addresses-before.json) and
+[OCaml](reports/ocaml-addresses-before.json) campaigns exposed a mistake
+in how the first implementations grouped the fields for mutation.
+Both diverged on the eleventh callback. Each report retains reductions
+for IPv4, IPv6 and UUIDs. The IPv4 boundaries agreed throughout.
+
+At c05e636 the [joint comparison](reports/addresses-joint-matrix.json)
+also included [fresh Rust inputs](reports/rust-addresses.json).
+All 20 paths matched 774 histories each, including 769 distinct
+program, seed and budget combinations. The oracle independently rebuilds
+each draw using CIDR ranges and UUID version rules, checks raw integer
+bounds and encodings, and requires the exact number of choices. This
+campaign covers generation. No address failure tapes were produced.
+
+From `properties/` use the [worker arrays](#checking-the-saved-list-regressions)
+and the current Go build as in [counted draws](#counted-draws-and-replay).
+
+```bash
+families=(--family ipv4 --family ipv4-boundaries --family ipv6 --family uuid)
+python differential.py "${families[@]}" --seed 1452037 --cases 32 --vary-budget \
+  --out /tmp/rust-addresses.json --worker "$rust/check"
+addresses=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    cpp*|csharp|fsharp|go|haskell|java|julia|nim|ocaml*|python*|racket|ruby*|rust*|sbcl|typescript)
+      addresses+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
+  esac
+done
+python report_matrix.py reports/{sbcl-addresses-before,ocaml-addresses-before,rust-addresses}.json \
+  --out /tmp/addresses.json "${addresses[@]}"
+python -m unittest test_addresses
 ```

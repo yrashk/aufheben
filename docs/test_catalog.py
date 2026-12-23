@@ -224,18 +224,18 @@ class CatalogTest(unittest.TestCase):
         replay_name = 'counted-joint-replay.json'
         report = json.loads((directory / matrix_name).read_text())
         inputs, workers = supplemental_data(report, directory)
-        self.assertEqual(len(inputs), 1089)
-        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1086)
+        self.assertEqual(len(inputs), 1305)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1300)
         ranked = json.loads((directory / 'matrix.json').read_text())
         families = {row['family'] for row in ranked['inputs'] if row['program']['kind'] == 'counted'}
-        for name, count in [('typescript', 16), ('rust', 12)]:
+        for name, count in [('typescript', 16), ('rust', 12), ('java', 12)]:
             fresh = json.loads((directory / f'{name}-counted.json').read_text())
             self.assertEqual({b['family'] for b in fresh['batches']}, families)
             self.assertTrue(all(len(b['inputs']) == count and b['failures'] == 0
                                 for b in fresh['batches']))
         self.assertTrue(all(ranked['workers'][worker][family]['matched'] == ranked['count']
                             for worker in workers for family in families))
-        self.assertEqual(len(workers), 22)
+        self.assertEqual(len(workers), 30)
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
         old = json.loads((directory / 'counted-pass-errors.json').read_text())
         self.assertEqual(old['sha256'], report['sources'][old['source']]['sha256'])
@@ -243,12 +243,25 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(old['errors']), 9)
         self.assertTrue(all(row['count'] == 76 and row['example'] for row in old['errors'].values()))
         summary = strict_replay_summary(directory, matrix_name, replay_name, 'counted-draws')
-        self.assertIn('matched 630 failures and 630 changed predicates', summary)
+        self.assertIn('matched 765 failures and 765 changed predicates', summary)
         replay = json.loads((directory / replay_name).read_text())
         self.assertEqual(replay['sources'].keys(), report['sources'].keys())
         self.assertEqual(replay['revision'], report['revision'])
-        with self.assertRaisesRegex(ValueError, 'Missing strict replay worker'):
-            strict_replay_summary(directory, matrix_name, replay_name)
+        self.assertEqual(summary, strict_replay_summary(directory, matrix_name, replay_name))
+
+    def test_address_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'addresses-joint-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 774)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 769)
+        self.assertEqual(len(workers), 20)
+        ranked = json.loads((directory / 'matrix.json').read_text())
+        for key, row in workers.items():
+            self.assertEqual(row['matched'], len(inputs))
+            for family in ('ipv4', 'ipv4-boundaries', 'ipv6', 'uuid'):
+                self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
 
     def test_signed_integer_evidence(self):
         from build import supplemental_data, strict_replay_summary
@@ -412,6 +425,12 @@ class CatalogTest(unittest.TestCase):
 
         for key in ('language', 'group', 'matches'):
             self.assertEqual(pages['index.html'].count(f'data-sort="{key}"'), 1)
+        # Verify the visible ranking as well as the score calculation.
+        scores = re.findall(r'<b>#(\d+)</b> (\d+) /', pages['index.html'])
+        self.assertEqual(len(scores) + pages['index.html'].count('>Untested<'), len(data))
+        tiers = sorted({int(score) for _, score in scores}, reverse=True)
+        for rank, score in scores:
+            self.assertEqual(int(rank), tiers.index(int(score)) + 1)
         self.assertIn('Implementation type', pages['index.html'])
         self.assertIn('All types', pages['index.html'])
         self.assertIn('All categories', pages['findings.html'])
@@ -434,6 +453,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="result-sbcl--F176"', pages['findings.html'])
         self.assertIn('id="result-rust-adapted--F176"', pages['findings.html'])
         self.assertIn('id="result-haskell--F177"', pages['findings.html'])
+        self.assertIn('id="result-sbcl--F178"', pages['findings.html'])
         self.assertIn('id="result-odin--F172"', pages['findings.html'])
         self.assertIn('matched 77 failures and 77 changed predicates', pages['findings.html'])
         self.assertIn('id="result-lean--F170"', pages['findings.html'])

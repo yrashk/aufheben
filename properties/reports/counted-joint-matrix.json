@@ -1,7 +1,7 @@
 {
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "revision": "90e1e62c961fb0d452338fb0b8d6813918fb911f",
+  "revision": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "sources": {
     "counted-one-single.json": {
       "count": 128,
@@ -12,6 +12,11 @@
       "count": 241,
       "sha256": "ee16e33b2e8714f2344d6a5b42e290321f269cd926c765987da0ce1dc11968f1",
       "start": 0
+    },
+    "java-counted.json": {
+      "count": 216,
+      "sha256": "a3e8e3c04e50890af9f134cb162e6fc8e1b7ca2eb1f21eac14c335a4044aed52",
+      "start": 1089
     },
     "rust-counted.json": {
       "count": 216,
@@ -41,6 +46,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -67,6 +77,107 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "cpp": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "cpp-adapted": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "csharp": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -95,6 +206,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -121,6 +237,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -149,6 +270,43 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "fsharp": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -175,6 +333,75 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "haskell": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "java": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -203,6 +430,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -229,6 +461,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -257,6 +494,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -283,6 +525,75 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "ocaml": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "rust-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "sbcl-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "typescript-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "ocaml-adapted": {
+      "counted-one-single.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "erlang-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -311,6 +622,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -337,6 +653,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -365,6 +686,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -391,6 +717,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -419,6 +750,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -445,6 +781,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -473,6 +814,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -499,6 +845,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -527,6 +878,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -553,6 +909,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
@@ -581,6 +942,11 @@
         "errors": 0,
         "matched": 241
       },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
       "rust-counted.json": {
         "differences": 0,
         "errors": 0,
@@ -607,6 +973,11 @@
         "differences": 0,
         "errors": 0,
         "matched": 241
+      },
+      "java-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
       },
       "rust-counted.json": {
         "differences": 0,
