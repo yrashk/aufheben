@@ -3457,3 +3457,16 @@ logarithm rounding difference that changed a large integer draw.
 The [historical comparison](properties/reports/clever-original-matrix.json)
 retains the latter and its reduction. See [reproduction commands](properties/README.md#seed-transport-and-clever)
 for the corrected comparisons and the 672 fresh inputs.
+
+### Sized generation and scalar tape compatibility
+
+Blood 0.0.19 added ten binary, Unicode and character families. At 1818e4b
+it matched 320 of the 1,008 shared generation histories across 52 complete
+families. V matched 392 across 64 families. Clever's new scalar replay
+support does not increase its 14 generation families. The [separate replay
+comparison](properties/README.md#scalar-tape-compatibility) includes both
+raw and compressed choices, changed predicates, malformed lengths, legacy
+integer widths and unused text. At c4744bd, 30 of 33 paths rejected
+complete unused non-scalar text that the pinned reference accepts.
+Structural acceptance of a suffix never implies that the worker can
+generate or consume it as a Unicode string.

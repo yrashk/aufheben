@@ -1,0 +1,2863 @@
+{
+  "cases": 16,
+  "counts": {
+    "failure": 484,
+    "invalid": 328,
+    "repaired": 484
+  },
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c4744bd63164b46f0e200e85b6555e20dfd3235c",
+  "seed": 1452225,
+  "sha256": "f714c23220612f360bb337a925c83fb8678e3998e80490a8c9b9666ccd84c8a8",
+  "witnesses": {
+    "84": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAAAwIAAABhYg==",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-bytes/raw"
+    },
+    "85": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAAAwIAAABhYg==",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-bytes/raw"
+    },
+    "86": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AXicY2IAAi5GEMnMBCQSkwACCQDW",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-bytes/zlib"
+    },
+    "87": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AXicY2IAAi5GEMnMBCQSkwACCQDW",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-bytes/zlib"
+    },
+    "88": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAD//xAA",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-scalar/raw"
+    },
+    "89": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAD//xAA",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-scalar/raw"
+    },
+    "90": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCIv//F2AAAAglAiE=",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-scalar/zlib"
+    },
+    "91": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCIv//F2AAAAglAiE=",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "unused-scalar/zlib"
+    },
+    "92": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAAA2AAA",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "surrogate/raw"
+    },
+    "93": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAAA2AAA",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "surrogate/raw"
+    },
+    "94": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCJm8wMAAAA5QA6w==",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "surrogate/zlib"
+    },
+    "95": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCJm8wMAAAA5QA6w==",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "surrogate/zlib"
+    },
+    "96": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAAAABEA",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "past-unicode/raw"
+    },
+    "97": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AAIAAAAACgEAAAAABAEAAAAAABEA",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "past-unicode/raw"
+    },
+    "98": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "mode": "failure",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCJhkEGQABLgAk",
+        "op": "replay",
+        "program": {
+          "fail_at": 0,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "past-unicode/zlib"
+    },
+    "99": {
+      "blob": "AAEAAAAACgEAAAAA",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+            },
+            "type": "integer",
+            "value": 0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          0
+        ],
+        "phase": "final",
+        "verdict": "pass"
+      },
+      "mode": "repaired",
+      "request": {
+        "blob": "AXicY2IAAi5GEMkCJhkEGQABLgAk",
+        "op": "replay",
+        "program": {
+          "fail_at": 1,
+          "fail_through": 1,
+          "hi": 0,
+          "kind": "integer",
+          "lo": 0
+        }
+      },
+      "variant": "past-unicode/zlib"
+    }
+  },
+  "workers": {
+    "blood": {
+      "differences": {},
+      "matched": {
+        "failure": 484,
+        "invalid": 328,
+        "repaired": 484
+      }
+    },
+    "clever": {
+      "differences": {},
+      "matched": {
+        "failure": 484,
+        "invalid": 328,
+        "repaired": 484
+      }
+    },
+    "clojure": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "clojure-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: Not a valid Unicode code point: 0x110000"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "java.lang.IllegalArgumentException: surrogate"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "cpp": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "cpp-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid text choice"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "csharp": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "elixir": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "elixir-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid failure blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "erlang": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "{badmatch,false}"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "fsharp": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "DidNotReproduceException \"Invalid tape\""
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "go": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "haskell": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "user error (Report {result = Failures (FailureOutcome {failureOrigin = \"\", failureReplayToken = Nothing, failureCaveat = Nothing, failureEvidence = Diverged (ReplayDivergence {replayReason = InvalidReplayBlob \"invalid tape\"})} :| []), stats = Stats {valid = 0, invalid = 0, failing = 0}, reproduction = Unstored, engineOutput = []})"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "java": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "dev.hegel.DidNotReproduceException: Invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "julia": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "ArgumentError: invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "lean": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid reproduction blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "nassersala": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "nim": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "ocaml": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "ocaml-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Hegel.Did_not_reproduce"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "odin": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 94
+        },
+        "failure/unused-bytes/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 84
+        },
+        "failure/unused-bytes/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 86
+        },
+        "failure/unused-scalar/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 88
+        },
+        "failure/unused-scalar/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 90
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 95
+        },
+        "repaired/unused-bytes/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 85
+        },
+        "repaired/unused-bytes/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 87
+        },
+        "repaired/unused-scalar/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 89
+        },
+        "repaired/unused-scalar/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "replay mismatch"
+          },
+          "index": 91
+        }
+      },
+      "matched": {
+        "failure": 452,
+        "invalid": 328,
+        "repaired": 452
+      }
+    },
+    "python": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "python-frontend": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point not in range(0x110000)"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "'utf-32-le' codec can't decode bytes in position 0-3: code point in surrogate code point range(0xd800, 0xe000)"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "racket": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 1114112"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 1114112"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 55296"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 55296"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 1114112"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 1114112"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 55296"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "integer->char: contract violation\n  expected: (and/c (integer-in 0 #x10FFFF) (not/c (integer-in #xD800 #xDFFF)))\n  given: 55296"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "ruby": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "reproduction run failed: blob could not be decoded"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "rust": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "rust-adapted": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid reproduction blob"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "sbcl": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "semantical": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalidTape"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "typescript": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "RangeError: Invalid code point 1114112"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "RangeError: Invalid code point 1114112"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid scalar"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid scalar"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "RangeError: Invalid code point 1114112"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "RangeError: Invalid code point 1114112"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid scalar"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "Error: invalid scalar"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    },
+    "v": {
+      "differences": {},
+      "matched": {
+        "failure": 484,
+        "invalid": 328,
+        "repaired": 484
+      }
+    },
+    "zig": {
+      "differences": {
+        "failure/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 96
+        },
+        "failure/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 98
+        },
+        "failure/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 92
+        },
+        "failure/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 94
+        },
+        "repaired/past-unicode/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 97
+        },
+        "repaired/past-unicode/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 99
+        },
+        "repaired/surrogate/raw": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 93
+        },
+        "repaired/surrogate/zlib": {
+          "count": 4,
+          "difference": {
+            "category": "replay:error",
+            "error": "BadTape"
+          },
+          "index": 95
+        }
+      },
+      "matched": {
+        "failure": 468,
+        "invalid": 328,
+        "repaired": 468
+      }
+    }
+  }
+}

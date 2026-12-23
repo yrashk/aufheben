@@ -36,3 +36,16 @@ test "shrink and replay a square counterexample" {
     }
     assert repaired.is_none()
 }
+
+test "text length counts Unicode scalars" {
+    let spec = Sized { minimum: 1, maximum: 8, low: 1, high: 0, include: "β🚀" }
+    let .Some(g) = spec.prepare() else {
+        assert false
+        return
+    }
+    let root = Stream.new(42)
+    let stream = root.child(false)
+    let value = g.draw(mut stream)
+    let text = as_text(value)
+    assert std.text.char_count(text) == value.len()
+}

@@ -24,7 +24,7 @@ test "the square of an even integer is divisible by four" {
 }
 ```
 
-Run both examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+Run both square examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
 from the repository root.
 
 ```sh
@@ -75,8 +75,12 @@ test "shrink and replay a square counterexample" {
 Unicode scalars. For example, a rocket occupies one position in this draw.
 
 ```blood
-let spec = Sized { minimum: 1, maximum: 8, low: 1, high: 0, include: "β🚀" }
-if spec.prepare() is .Some(g) {
+test "text length counts Unicode scalars" {
+    let spec = Sized { minimum: 1, maximum: 8, low: 1, high: 0, include: "β🚀" }
+    let .Some(g) = spec.prepare() else {
+        assert false
+        return
+    }
     let root = Stream.new(42)
     let stream = root.child(false)
     let value = g.draw(mut stream)
@@ -125,7 +129,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Replay accepts one signed 64-bit choice in raw or zlib envelopes and rejects unsupported layouts. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, general lists and maps, cloned streams and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, general lists and maps, cloned streams and database support remain open.
 
 ## Differential checks
 

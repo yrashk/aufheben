@@ -345,6 +345,7 @@ class CatalogTest(unittest.TestCase):
                 ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
                 ('java-streams', 436, {'java', 'typescript', 'racket'}),
                 ('typescript-clones', 312, {'typescript', 'racket'}),
+                ('blood-sized', 1842, {'blood', 'v', 'racket'}),
                 ('blood-scalar', 672, {'blood', 'racket'}),
                 ('v-sized', 1762, {'v', 'racket'}),
                 ('blood-v', 258, {'blood', 'v', 'racket', 'rust'})]:
@@ -409,23 +410,35 @@ class CatalogTest(unittest.TestCase):
         package = DOCS.parent / 'implementations/blood'
         guide = (package / 'README.md').read_text().split('## Build the worker')[0]
         snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
-        self.assertEqual(len(snippets), 2)
+        self.assertEqual(len(snippets), 3)
         self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
 
-    def test_v_sized_replay(self):
+    def test_new_port_replays(self):
+        from hashlib import sha256
         directory = DOCS.parent / 'properties/reports'
-        replay = json.loads((directory / 'v-sized-replay.json').read_text())
-        generation = json.loads((directory / 'v-sized-matrix.json').read_text())
-        for key in ('libhegel', 'hegeltest'):
-            self.assertEqual(replay[key], generation[key])
-        start = 0
-        for name in ('v-sized.json', 'clojure-sized.json'):
-            source = generation['sources'][name]
-            self.assertEqual(replay['sources'][name], dict(source, start=start))
-            start += source['count']
-        self.assertEqual(len(replay['sources']), 2)
-        self.assertEqual(start, 560)
-        self.assertEqual(replay['workers'], {name: {'matched': start} for name in ('v', 'racket')})
+        for prefix, paths, count in [('v', ('v', 'racket'), 560),
+                                     ('blood', ('blood', 'v', 'racket'), 880)]:
+            replay = json.loads((directory / f'{prefix}-sized-replay.json').read_text())
+            generation = json.loads((directory / f'{prefix}-sized-matrix.json').read_text())
+            for key in ('libhegel', 'hegeltest'):
+                self.assertEqual(replay[key], generation[key])
+            start = 0
+            sources = {}
+            for port in (*paths[:-1], 'clojure'):
+                name = f'{port}-sized.json'
+                raw = (directory / name).read_bytes()
+                size = sum(len(b['inputs']) for b in json.loads(raw)['batches'])
+                sources[name] = dict(start=start, count=size, sha256=sha256(raw).hexdigest())
+                start += size
+            self.assertEqual(replay['sources'], sources)
+            self.assertEqual(start, count)
+            self.assertEqual(replay['workers'], {name: {'matched': count} for name in paths})
+        scalar = json.loads((directory / 'new-ports-scalar-replay.json').read_text())
+        name = 'blood-scalar.json'
+        self.assertEqual(scalar['sources'], {name: sha256((directory / name).read_bytes()).hexdigest()})
+        self.assertEqual(scalar['workers'], {
+            name: dict(replays=498, changed=498, skipped=174)
+            for name in ('blood', 'v', 'clever', 'racket')})
 
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data

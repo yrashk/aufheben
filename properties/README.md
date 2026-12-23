@@ -4287,3 +4287,48 @@ The [recheck](reports/clever-generation-matrix.json) combines both
 historical searches, four reductions, the fresh sample and the earlier
 258 shared inputs. Counts include repeated inputs. No shrinking or
 failure replay is implied by these generation comparisons.
+
+## Scalar tape compatibility
+
+The [initial comparison](reports/scalar-tapes-before.json) at c4744bd records
+all 33 worker paths against hegeltest 0.6.1 and libhegel 0.53.8. The generator
+adds a zero sentinel to 16 Hegel-generated integer and affine programs. Both
+the raw and zlib envelopes are tested. Each worker gets 484 reproducing
+failures, the same 484 choices under a repaired predicate and 328 invalid
+requests. These are replay probes, separate from the generation ranking.
+
+For a valid tape we compare the entire callback and **consumed** tape payload.
+The reference signals a repaired predicate with DidNotReproduce. For the
+worker protocol we require a passing callback with the original choices and
+payload. Invalid cases require an error, without comparing diagnostic text.
+The report stores the first witness and occurrence count per path, mode and
+variant. The Pages tests regenerate the samples and check their digest.
+
+Run these commands from this directory after building the workers. Repeat
+`--worker ID COMMAND` for additional paths. The older scalar replay totals
+elsewhere in this guide predate the new suffix and overflow checks.
+
+```bash
+b=../implementations
+workers=(--worker blood "$b/blood/worker" --worker v "$b/v/build/worker"
+         --worker racket "racket $b/racket/worker.rkt")
+python scalar_matrix.py --cases 16 --seed 1452225 "${workers[@]}" \
+  --worker clever "$b/clever/worker" --out /tmp/scalar-tapes.json
+python recheck.py reports/blood-scalar.json --replay-only --check-fixed \
+  --worker "$b/blood/worker" --worker "$b/v/build/worker" \
+  --worker "$b/clever/worker" --worker "racket $b/racket/worker.rkt" \
+  --record /tmp/new-ports-scalar-replay.json --ids blood v clever racket
+python report_matrix.py reports/{blood-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/blood-sized-matrix.json "${workers[@]}"
+python address_replay.py reports/{blood,v,clojure}-sized.json \
+  --out /tmp/blood-sized-replay.json "${workers[@]}"
+```
+
+The [Blood guide](../implementations/blood/README.md) gives the generation
+command for 320 fresh binary, text and character cases (seed 1452131,
+32 per family, varied budgets). Blood, V and Racket each matched
+[1,842 histories](reports/blood-sized-matrix.json) including 1,522 historical
+inputs and [880 replay checks](reports/blood-sized-replay.json).
+Blood, V, Clever and Racket each matched [498 actual scalar failures and
+498 repaired predicates](reports/new-ports-scalar-replay.json), skipping
+174 histories without failures.
