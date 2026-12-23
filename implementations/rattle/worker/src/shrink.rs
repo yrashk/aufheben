@@ -273,6 +273,9 @@ fn single(n: i32) -> Draw {
 pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i32) -> Option<String> {
     let lo = p.int("lo")?;
     let hi = p.int("hi")?;
+    if hi as i64 - (lo as i64) > 255 {
+        return None;
+    }
     let origin = aufheben::simplest(lo, hi);
     let sign = if hi < 0 { -1 } else { 1 };
     let best = (initial - origin) * sign;

@@ -15,7 +15,7 @@ assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
 The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
 
 - `boolean(p)` accepts probabilities in the closed unit interval.
-- `integer(lo, hi)` accepts inclusive intervals inside −255 through 255 with at most 256 values. It combines the central linear distribution and a sorted pool of landmarks.
+- `integer(lo, hi)` samples signed 32-bit intervals. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 returns `None`. Floating-point agreement and the mixture are empirical. Scalar shrinking remains limited to spans through 255.
 - Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
 
 ## What the contracts say
@@ -138,8 +138,8 @@ even when supplied as a contradictory Boolean or integer. A final forced
 stop may be absent. Ordinary continuations still require a Boolean.
 
 The [F220 baseline](witnesses/forced-before.json) matched 7 of 21 probes.
-After this change the native worker matched all 21 in
-`properties/list_markers.py`. AnTT checked the total `final_marker`
+After this change the native worker matched [all 21](witnesses/forced-after.json)
+in `properties/list_markers.py` and passed [117 list replay checks](witnesses/list-replay.json). AnTT checked the total `final_marker`
 decision for all unsigned 32-bit lengths and optional Boolean inputs.
 The parsing, slot consumption and event comparisons have test evidence only.
 It accepts canonical base64 envelopes up to 1 MiB of text, with
@@ -187,8 +187,9 @@ python ../../properties/differential.py --control --seed 4160793309093709897 --c
 ## Contract scope and trust
 
 The `Distance` model is a natural number with a ghost bound of 255.
-Its constructor requires that bound. The quantile path translates signed
-endpoints by 255 and calls `sample_interval`. Its contract specifies the
+Its constructor requires that bound. The quantile path now calls `project_integer`, checked
+for exact clamping on ordered signed 32-bit bounds and rejection of reversed
+bounds. The separate unsigned `sample_interval` contract specifies the
 result using mathematical addition, including when the sum would overflow
 a machine word. The implementation compares the offset to the remaining
 span before adding. In contrast, `round_trip` composes encoding with

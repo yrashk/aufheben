@@ -31,7 +31,7 @@ impl Draw {
 
     fn bounded(&mut self, lo: i32, hi: i32, dependent: bool) -> Option<i32> {
         let span = self.tape.start("raw.int");
-        if self.case.is_some() && (lo < -255 || hi > 255 || lo > hi || hi - lo >= 256) {
+        if lo > hi {
             return None;
         }
         let x = match self.prefix.get(self.tape.values.len()) {
@@ -49,7 +49,7 @@ impl Draw {
                 } else if center < hi {
                     center + 1
                 } else {
-                    (center - 1).max(lo)
+                    center.saturating_sub(1).max(lo)
                 }
             }
             None => self.case.as_mut()?.integer(lo, hi)?,

@@ -354,3 +354,18 @@ pub fn final_marker(minimum: u32, maximum: u32, length: u32, slot: Option<bool>)
     else if length == maximum { Some(false) }
     else { slot }
 }
+
+// Signed projection avoids subtracting endpoints across the sign boundary.
+#[total]
+pub fn project_integer(lo: i32, hi: i32, value: i32) -> Option<i32>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { lo ≤ℤ hi → (n : ℤ) × (result ≡ Some n) × (lo ≤ℤ n) × (n ≤ℤ hi) }
+    ensures { lo ≤ℤ hi → value <ℤ lo → result ≡ Some lo }
+    ensures { lo ≤ℤ hi → hi <ℤ value → result ≡ Some hi }
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+{
+    if hi < lo { None }
+    else if value < lo { Some(lo) }
+    else if value > hi { Some(hi) }
+    else { Some(value) }
+}
