@@ -15,7 +15,7 @@ assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
 The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
 
 - `boolean(p)` accepts probabilities in the closed unit interval.
-- `integer(lo, hi)` samples signed 32-bit intervals. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 returns `None`. Floating-point agreement and the mixture are empirical. Scalar shrinking remains limited to spans through 255.
+- `integer(lo, hi)` samples signed 32-bit intervals. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 returns `None`. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks across these bounds.
 - Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
 
 ## What the contracts say
@@ -162,9 +162,9 @@ Validation of framing, parsing and end-to-end replay still relies on tests.
 ## Scalar failures
 
 The worker also handles threshold and window failures, rejection by parity
-and divisibility, filter health checks and suppression on small integers
+and divisibility, filter health checks and suppression on signed 32-bit integers
 and affine maps. It records five unreported confirmations and the ordered
-shrink probes, including rejections and acceptance flags. The rank and
+shrink probes, including rejections and acceptance flags. The checked `wide_rank` doubles a 32-bit magnitude in 64 bits and assigns the positive sign the earlier position for nonzero distances. The rank and
 strict descent contracts in `src/lib.rt` cover local decisions. They do
 not establish termination, minimality or oracle equality for the search.
 The self-hosted worker test draws 128 thresholds and bounds, checks

@@ -369,3 +369,26 @@ pub fn project_integer(lo: i32, hi: i32, value: i32) -> Option<i32>
     else if value > hi { Some(hi) }
     else { Some(value) }
 }
+
+// A signed 32-bit interval may have 2^32 values, and the alternating
+// order needs one further bit. Widen before doubling.
+#[total]
+pub fn wide_rank(magnitude: u32, positive: bool) -> u64
+    ensures { result ≤ 8589934590 }
+    ensures { magnitude ≡ 0 → result ≡ 0 }
+    ensures { positive ≡ false → result ≡ magnitude + magnitude }
+    ensures { positive ≡ true → 0 < magnitude → result + 1 ≡ magnitude + magnitude }
+{
+    let m = magnitude as u64;
+    if positive && m > 0 { m + m - 1 } else { m + m }
+}
+
+#[total]
+pub fn wide_improves(candidate: u64, current: u64, failing: bool) -> bool
+    ensures { failing ≡ true → candidate < current → result ≡ true }
+    ensures { current ≤ candidate → result ≡ false }
+    ensures { failing ≡ false → result ≡ false }
+    ensures { result ≡ true → (candidate < current) × (failing ≡ true) }
+{
+    failing && candidate < current
+}

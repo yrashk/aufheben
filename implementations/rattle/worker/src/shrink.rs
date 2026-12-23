@@ -5,16 +5,19 @@ use super::{blob, verdict, Draw, Json, Tape, Value};
 struct Search<'a> {
     p: &'a Json,
     trace: &'a mut Vec<String>,
-    origin: i32,
-    sign: i32,
-    low: i32,
-    high: i32,
-    best: i32,
-    cache: Vec<(i32, bool)>,
+    origin: i64,
+    sign: i64,
+    low: i64,
+    high: i64,
+    best: i64,
+    cache: Vec<(i64, bool)>,
 }
 
-fn rank(x: i32) -> Option<u32> {
-    aufheben::checked_rank(x.unsigned_abs(), x > 0)
+fn rank(x: i64) -> Option<u64> {
+    Some(aufheben::wide_rank(
+        u32::try_from(x.unsigned_abs()).ok()?,
+        x > 0,
+    ))
 }
 
 #[derive(Clone, Copy)]
@@ -25,11 +28,11 @@ enum Mode {
 }
 
 impl Search<'_> {
-    fn absolute(&self, x: i32) -> i32 {
+    fn absolute(&self, x: i64) -> i64 {
         self.origin + self.sign * x
     }
 
-    fn trial(&mut self, x: i32, mode: Mode) -> Option<bool> {
+    fn trial(&mut self, x: i64, mode: Mode) -> Option<bool> {
         if x == self.best {
             return Some(true);
         }
@@ -54,18 +57,18 @@ impl Search<'_> {
             self.cache.push((x, fails));
             fails
         };
-        if aufheben::improves(rank(x)?, rank(self.best)?, eligible && fails) {
+        if aufheben::wide_improves(rank(x)?, rank(self.best)?, eligible && fails) {
             self.best = x;
             return Some(true);
         }
         Some(false)
     }
 
-    fn magnitude(&mut self, n: i32) -> Option<bool> {
+    fn magnitude(&mut self, n: i64) -> Option<bool> {
         Some(self.trial(n, Mode::Reduce)? || (n > 0 && self.trial(-n, Mode::Reduce)?))
     }
 
-    fn steps(&mut self, candidate: impl Fn(i32) -> Option<i32>) -> Option<()> {
+    fn steps(&mut self, candidate: impl Fn(i64) -> Option<i64>) -> Option<()> {
         let mut k = 1;
         while let Some(x) = candidate(k) {
             if !self.magnitude(x)? {
@@ -93,7 +96,7 @@ impl Search<'_> {
         self.magnitude(0)?;
         self.magnitude(1)?;
         let n = self.best.abs();
-        let width = 32 - n.leading_zeros() as i32;
+        let width = 64 - n.leading_zeros() as i64;
         self.steps(|k| {
             if k < width {
                 Some(n % (1 << (width - k)))
@@ -101,16 +104,21 @@ impl Search<'_> {
                 None
             }
         })?;
+        let base = self.best.abs();
+        if base > 255 {
+            self.magnitude(base >> (56 - base.leading_zeros()))?;
+            self.magnitude(base & 255)?;
+        }
         while self.best != 0 {
             let before = self.best.abs();
-            self.steps(|k| if k < 32 { Some(before >> k) } else { None })?;
+            self.steps(|k| if k < 64 { Some(before >> k) } else { None })?;
             for div in [3, 5, 7, 10] {
                 if self.best.abs() >= div {
                     self.magnitude(self.best.abs() / div)?;
                 }
             }
             let mut rest = self.best.abs();
-            for factor in 2..=15 {
+            for factor in 2..=1000 {
                 if factor * factor > rest {
                     break;
                 }
@@ -151,13 +159,29 @@ impl Search<'_> {
                 break;
             }
         }
+        let distance = self.best.abs();
+        if distance > 255 {
+            let width = 64 - distance.leading_zeros();
+            let mut step = 1;
+            let mut bits = 2u32;
+            while bits < width {
+                let prefix = distance >> (width - bits);
+                if self.trial(self.best.signum() * prefix, Mode::Reduce)? {
+                    break;
+                }
+                if bits >= 8 && bits.is_power_of_two() {
+                    step = bits / 2;
+                }
+                bits += step;
+            }
+        }
         Some(())
     }
 
-    fn neighbor(&mut self, x: i32, delta: i32) -> Option<()> {
+    fn neighbor(&mut self, x: i64, delta: i64) -> Option<()> {
         let paired = self.high.min(-self.low);
         let index = if x.abs() <= paired {
-            rank(x)? as i32
+            rank(x)? as i64
         } else {
             paired + x.abs()
         };
@@ -260,11 +284,11 @@ impl Search<'_> {
     }
 }
 
-fn single(n: i32) -> Draw {
+fn single(n: i64) -> Draw {
     Draw {
         case: None,
         tape: Tape::default(),
-        prefix: vec![Value::Int(i64::from(n))],
+        prefix: vec![Value::Int(n)],
         nodes: Vec::new(),
         remaining: 4096,
     }
@@ -273,10 +297,8 @@ fn single(n: i32) -> Draw {
 pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i32) -> Option<String> {
     let lo = p.int("lo")?;
     let hi = p.int("hi")?;
-    if hi as i64 - (lo as i64) > 255 {
-        return None;
-    }
-    let origin = aufheben::simplest(lo, hi);
+    let origin = i64::from(aufheben::simplest(lo, hi));
+    let (lo, hi, initial) = (i64::from(lo), i64::from(hi), i64::from(initial));
     let sign = if hi < 0 { -1 } else { 1 };
     let best = (initial - origin) * sign;
     for _ in 0..5 {

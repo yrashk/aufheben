@@ -186,3 +186,19 @@ fn signed_mixture_boundaries() {
         }
     }
 }
+
+#[test]
+fn wide_order_matches_small_model_and_extremes() {
+    for m in 0..=255 {
+        for positive in [true, false] {
+            assert_eq!(
+                crate::wide_rank(m, positive),
+                crate::checked_rank(m, positive).unwrap() as u64
+            );
+        }
+    }
+    assert_eq!(crate::wide_rank(u32::MAX, false), 8589934590);
+    assert_eq!(crate::wide_rank(1 << 31, true), 4294967295);
+    assert!(crate::wide_improves(4294967295, 4294967296, true));
+    assert!(!crate::wide_improves(4294967295, 4294967296, false));
+}
