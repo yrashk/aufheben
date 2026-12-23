@@ -383,7 +383,10 @@ python address_replay.py reports/clojure-sized.json --out /tmp/beam-sized-replay
 `hegel_gen:float()` retains the upstream finite interval from −1 million
 to 1 million. Use `hegel_gen:float(Low,High)` for custom bounds. The native
 extension `hegel_gen:float(32,undefined,undefined)` selects an unbounded
-binary32 draw. Width 64 is also supported. OTP 28 represents finite results
+binary32 draw. Width 64 is also supported. To draw from an open interval,
+use `hegel_gen:float(Width,Low,High,ExcludeMin,ExcludeMax)`. Each true flag
+moves its finite endpoint inward by one representable value at that width.
+Excluding zero skips both signs. OTP 28 represents finite results
 as floats and this API returns `{ieee,Bits}` for NaNs and infinities. A
 binary32 result can be finite even when the original binary64 choice
 exceeds the binary32 range. The tape stores all 64 original bits.

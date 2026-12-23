@@ -2,7 +2,7 @@
 %% on both sides of the public API. Use out-of-range integers for ordering
 %% infinite endpoints internally, never as choice values.
 -module(hegel_floats).
--export([generator/3,bits/1,real/1]).
+-export([generator/3,generator/5,bits/1,real/1]).
 -import(hegel_stream,[index/2,pick/2,word/1,width/1,unit/1,between/3]).
 -define(INF,(1 bsl 1024)).
 -define(EXP,16#7ff0000000000000).
@@ -32,13 +32,26 @@ bound(X,_,W) ->
     V = value(W,raw(W,V)).
 pow(K) -> real((K+1023) bsl 52).
 
-generator(W,L,H) ->
+%% Excluding zero skips both signs. Elsewhere the encoding advances in
+%% opposite directions on the two sides of zero.
+above(W,X) when is_float(X) ->
+    N = if X == 0 -> 1; X < 0 -> raw(W,X)-1; true -> raw(W,X)+1 end,
+    case value(W,N) of
+        {ieee,_} -> error(badarg);
+        V -> V
+    end;
+above(_,_) -> error(badarg).
+
+generator(W,L,H) -> generator(W,L,H,false,false).
+generator(W,L,H,ExcludeMin,ExcludeMax) when is_boolean(ExcludeMin), is_boolean(ExcludeMax) ->
     {E,M,Max} = case W of
         32 -> {127,23,value(32,16#7f7fffff)};
         64 -> {1023,52,?MAX}
     end,
     Normal = pow(1-E), Tiny = value(W,1),
-    A = bound(L,-?INF,W), B = bound(H,?INF,W),
+    Low = bound(L,-?INF,W), High = bound(H,?INF,W),
+    A = if ExcludeMin -> above(W,Low); true -> Low end,
+    B = if ExcludeMax -> -above(W,-High); true -> High end,
     A =< B andalso not (A =:= +0.0 andalso B =:= -0.0) orelse error(badarg),
     Nan = A == -?INF andalso B == ?INF,
     Inf = A == -?INF orelse B == ?INF,

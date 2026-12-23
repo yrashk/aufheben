@@ -24,7 +24,15 @@ defmodule Portable do
   end
 
   defp generator(%{"kind" => "float"} = p) do
-    g = Generators.float(ieee: true, width: p["width"], min_value: p["lo"], max_value: p["hi"])
+    g =
+      Generators.float(
+        ieee: true,
+        width: p["width"],
+        min_value: p["lo"],
+        max_value: p["hi"],
+        exclude_min: Map.get(p, "lo_open", false),
+        exclude_max: Map.get(p, "hi_open", false)
+      )
 
     Generator.map(g, fn x ->
       ["f64", Base.encode16(<<Hegel.Floats.bits(x)::64>>, case: :lower)]

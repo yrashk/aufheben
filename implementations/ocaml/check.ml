@@ -72,6 +72,8 @@ and generate tc p =
   | `String "float" ->
     let gen = Generators.floats ~width:(to_int (field "width"))
         ?min_value:(to_number_option (field "lo")) ?max_value:(to_number_option (field "hi"))
+        ?exclude_min:(to_bool_option (field "lo_open"))
+        ?exclude_max:(to_bool_option (field "hi_open"))
         ?allow_nan:(to_bool_option (field "allow_nan"))
         ?allow_infinity:(to_bool_option (field "allow_infinity")) () in
     let x = draw tc gen in

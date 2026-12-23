@@ -497,6 +497,17 @@ sized_replay_test() ->
         ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(P,Bad))
     end,[[],[{string,<<"ab">>}],[{bytes,B}],[{bytes,B},{bytes,<<"aaa">>}],[{bytes,B},{string,<<"aab">>}]]).
 
+floating_open_bounds_test() ->
+    lists:foreach(fun(W) ->
+        Positive = hegel_gen:float(W,-0.0,1.0,true,false),
+        Negative = hegel_gen:float(W,-1.0,0.0,false,true),
+        hegel:check(fun(TC) ->
+            ?assert(hegel:draw(TC,Positive) > 0.0),
+            ?assert(hegel:draw(TC,Negative) < 0.0)
+        end,opts()),
+        ?assertError(badarg,hegel_gen:float(W,-0.0,+0.0,true,true))
+    end,[32,64]).
+
 floating_replay_test() ->
     hegel:check(fun(TC) ->
         X = hegel:draw(TC,hegel_gen:float(32,-1,1)),

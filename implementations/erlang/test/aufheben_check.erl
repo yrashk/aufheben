@@ -19,7 +19,8 @@ ip_text(Tuple) ->
     binary:encode_hex(<< <<N:16>> || N <- tuple_to_list(Tuple) >>,lowercase).
 
 generator(#{<<"kind">> := <<"float">>,<<"width">> := W}=P) ->
-    G = hegel_gen:float(W,maps:get(<<"lo">>,P,undefined),maps:get(<<"hi">>,P,undefined)),
+    G = hegel_gen:float(W,maps:get(<<"lo">>,P,undefined),maps:get(<<"hi">>,P,undefined),
+                        maps:get(<<"lo_open">>,P,false),maps:get(<<"hi_open">>,P,false)),
     hegel_gen:map(fun(X) -> [<<"f64">>,binary:encode_hex(<<(hegel_floats:bits(X)):64>>,lowercase)] end,G);
 generator(#{<<"kind">> := <<"binary">>,<<"minimum">> := A,<<"maximum">> := B}) ->
     hegel_gen:map(fun(X) -> [<<"bytes">>,base64:encode(X)] end,hegel_gen:binary(A,B));

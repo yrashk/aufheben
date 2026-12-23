@@ -30,7 +30,8 @@ let create ?min_value ?max_value ?(width=64) ?(exclude_min=false) ?(exclude_max=
   if width=32 && not (exact lo && exact hi) then invalid_arg "inexact binary32 bounds";
   if (exclude_min && lo=infinity) || (exclude_max && hi=neg_infinity) then
     invalid_arg "empty float interval";
-  let next x = if bits x=Int64.min_int then 0. else if x=0. then tiny
+  (* An open zero bound excludes both signed zeros. *)
+  let next x = if x=0. then tiny
     else if width=64 then Float.succ x
     else Int32.float_of_bits ((if x<0. then Int32.pred else Int32.succ) (Int32.bits_of_float x)) in
   let lo = if exclude_min then next lo else lo

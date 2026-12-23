@@ -763,6 +763,12 @@ let () =
   test_floats_min_greater_than_max ();
   test_floats_infinity_with_both_bounds ();
   test_floats_default_e2e ();
+  List.iter (fun width ->
+    let positive = floats ~width ~min_value:(-0.) ~exclude_min:true () in
+    let negative = floats ~width ~max_value:0. ~exclude_max:true () in
+    run_hegel_test ~settings:(Settings.create ~seed:1469123 ~test_cases:16 ()) (fun tc ->
+      assert (draw tc positive > 0.);
+      assert (draw tc negative < 0.))) [32;64];
   run_hegel_test ~settings:(Settings.create ~seed:1452084 ~test_cases:256 ()) (fun tc ->
     List.iter (fun width ->
       let x = draw tc (floats ~min_value:(-1.) ~max_value:1. ~exclude_min:true

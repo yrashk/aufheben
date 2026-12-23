@@ -1,5 +1,5 @@
 -module(hegel_gen).
--export([float/0,float/2,float/3]).
+-export([float/0,float/2,float/3,float/5]).
 -export([binary/2, text/2, text/3, characters/1]).
 -export([ip/0, ipv4/0, ipv4/2, ipv6/0, uuid/0, uuid/2]).
 -export([boolean/0, boolean/1, integer/0, integer/2,
@@ -15,6 +15,8 @@
 float() -> float(-1.0e6,1.0e6).
 float(L,H) when is_number(L), is_number(H), L =< H -> float(64,L,H).
 float(W,L,H) -> labeled(floats,hegel_floats:generator(W,L,H)).
+float(W,L,H,ExcludeMin,ExcludeMax) ->
+    labeled(floats,hegel_floats:generator(W,L,H,ExcludeMin,ExcludeMax)).
 
 binary(Min,Max) -> labeled(binary,hegel_sized:binary(Min,Max)).
 text(Min,Max) -> text(Min,Max,undefined).
