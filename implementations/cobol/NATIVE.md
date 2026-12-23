@@ -9,9 +9,17 @@ form a native copybook API. Include both in the caller. The
 GnuCOBOL provides the XOR operation and mathematical intrinsics. Binary
 words and decimal intermediates implement the 64-bit stream. The sampler
 consumes both sets of gamma draws to keep the case cursor aligned.
-Within the supported integer domain the central distribution is linear.
-The implementation samples that interval directly and separately handles
-the sorted landmark pool. Boundary rounding and the gamma rejection
+The first four gamma draws weight the sampling branches for intervals
+of more than 256 values. Smaller intervals include the endpoints in the
+sorted landmark pool. No diffuse landmarks fall within signed 16 bits.
+
+Following the [Pascal sampler](../pascal/hegel.pas), the continuous
+distribution is linear between −256 and 256 and logarithmic in the
+tails. COBOL centers the CDF at zero and divides out the common scale
+before interpolating between the two half-integer boundaries. The
+[native checks](tests.cob) cover both tails and the full signed range.
+A separate [tuple test](tuple-check.sh) crosses the upper transition
+with five draws between 6 and 261. Boundary rounding and the gamma rejection
 decisions may vary with compiler arithmetic.
 
 Ported independently following the [Python sampler](../python/hegel/randomness.py)

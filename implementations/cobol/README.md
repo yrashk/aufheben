@@ -71,10 +71,10 @@ python differential.py --family boolean --family integer --family weighted --fam
 ```
 
 The native worker matched 60 fresh varied-budget histories with
-hegeltest 0.6.1 and libhegel 0.53.8. Supported intervals contain at
-most 256 values within −255 through 255. The protocol adapter targets
+hegeltest 0.6.1 and libhegel 0.53.8. Integer intervals can span the
+full signed 16-bit range from −32,768 through 32,767. The protocol adapter targets
 scalar requests below 8,192 characters with budgets through 1,000.
-It includes rejection filters, health checks and exhaustion. Wide
+It includes rejection filters, health checks and exhaustion. Wider
 intervals, arbitrary compound generators, shrinking, blob replay and independent
 corpus verification remain open.
 

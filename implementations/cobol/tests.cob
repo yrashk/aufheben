@@ -40,6 +40,25 @@ procedure division.
     perform ah-next-case
     perform ah-draw-integer
     if ah-value not = -88 stop run returning 1 end-if
+    *> Signed 16-bit sampler. Cross the linear region, sample a tail,
+    *> then draw from the four endpoint choices.
+    move 970625855966182760 to ah-seed
+    move 12 to ah-budget
+    move -32768 to ah-min
+    move 32767 to ah-max
+    perform ah-start
+    perform varying case-number from 1 by 1 until case-number > 5
+        perform ah-next-case
+        perform ah-draw-integer
+        evaluate case-number
+          when 1 if ah-value not = 0 stop run returning 1 end-if
+          when 2 if ah-value not = 111 stop run returning 1 end-if
+          when 3 if ah-value not = 562 stop run returning 1 end-if
+          when 4 if ah-value not = 32766 stop run returning 1 end-if
+          when 5 if ah-value not = -388 stop run returning 1 end-if
+        end-evaluate
+    end-perform
+    move 1 to ah-budget
     *> The adjacent binary64 probabilities straddle the next word.
     move 1543962 to ah-seed
     move 0.706340004723616 to ah-probability

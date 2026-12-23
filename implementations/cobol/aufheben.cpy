@@ -58,8 +58,8 @@ ah-next-case.
         move ah-word(ah-i) to ah-saved(ah-i)
         move ah-x to ah-word(ah-i)
     end-perform
-    *> Small intervals do not consult the selected weights, but generating
-    *> both sets of weights still advances the child by a variable amount.
+    *> Keep integer weights and consume the float sampler's gamma draws.
+    move 0 to ah-total
     perform varying ah-i from 1 by 1 until ah-i > 21
         evaluate ah-i
             when 1 move 0.08 to ah-a
@@ -71,6 +71,13 @@ ah-next-case.
             when other move 0.25 to ah-a
         end-evaluate
         perform ah-consume-gamma
+        if ah-i <= 4
+            compute ah-weight(ah-i) = ah-d * ah-v
+            if ah-a < 1
+                compute ah-weight(ah-i) = ah-weight(ah-i) * ah-uniform ** (1 / ah-a)
+            end-if
+            add ah-weight(ah-i) to ah-total
+        end-if
     end-perform.
 
 ah-consume-gamma.
@@ -98,7 +105,7 @@ ah-consume-gamma.
             end-if
         end-if
     end-perform
-    if ah-a < 1 perform ah-step end-if.
+    if ah-a < 1 perform ah-unit end-if.
 
 ah-draw-boolean.
     move 0 to ah-boolean
@@ -128,31 +135,108 @@ ah-probability-cut.
     compute ah-cut = ah-significand * ah-base / ah-denominator.
 
 ah-draw-integer.
-    if ah-min < -255 or ah-max > 255 or ah-min > ah-max or ah-max - ah-min > 255
-        display "Invalid small interval" upon stderr
+    if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
+        display "Invalid signed 16-bit interval" upon stderr
         stop run returning 1
     end-if
     compute ah-value = function max(ah-min, function min(0, ah-max))
     if ah-simple = 1 or ah-min = ah-max exit paragraph end-if
-    move 0 to ah-size
-    perform varying ah-j from ah-min by 1 until ah-j > ah-max
-        compute ah-absolute = function abs(ah-j)
-        if ah-j = ah-min or ah-max or ah-absolute <= 8
-          or ah-absolute = 15 or 16 or 31 or 32 or 63 or 64 or 127 or 128 or 255
-            add 1 to ah-size
-            move ah-j to ah-element(ah-size)
-        end-if
-    end-perform
     perform ah-unit
-    compute ah-threshold = ah-size / 100
-    if ah-uniform < ah-threshold
-        perform ah-random-index
-        move ah-element(ah-k + 1) to ah-value
+    if ah-max - ah-min < 256
+        perform ah-landmarks
+        compute ah-threshold = function min(0.5, ah-size / 100)
+        if ah-uniform < ah-threshold
+            perform ah-random-index
+            move ah-element(ah-k + 1) to ah-value
+            exit paragraph
+        end-if
     else
-        perform ah-unit
+        compute ah-u = ah-uniform * ah-total
+        if ah-u < ah-weight(1)
+            move 4 to ah-size
+            perform ah-random-index
+            evaluate ah-k
+              when 0 move ah-min to ah-value
+              when 1 move ah-max to ah-value
+              when 2 compute ah-value = ah-min + 1
+              when 3 compute ah-value = ah-max - 1
+            end-evaluate
+            exit paragraph
+        end-if
+        if ah-u < ah-weight(1) + ah-weight(2)
+            perform ah-landmarks
+            if ah-size > 0
+                perform ah-random-index
+                move ah-element(ah-k + 1) to ah-value
+                exit paragraph
+            end-if
+        end-if
+        *> No diffuse landmarks fall in the signed 16-bit domain.
+    end-if
+    perform ah-unit
+    if ah-min >= -255 and ah-max <= 255
         compute ah-k = ah-uniform * (ah-max - ah-min + 1)
         compute ah-value = ah-min + ah-k
+    else
+        perform ah-invert-interval
     end-if.
+
+*> Offer candidates in sorted order, folding duplicate endpoints.
+ah-landmarks.
+    move 0 to ah-size
+    if ah-max - ah-min < 256 move ah-min to ah-j perform ah-offer end-if
+    move -32768 to ah-j perform ah-offer
+    move 8192 to ah-power
+    perform until ah-power < 16
+        compute ah-j = 0 - ah-power perform ah-offer
+        add 1 to ah-j perform ah-offer
+        divide 2 into ah-power
+    end-perform
+    perform varying ah-j from -8 by 1 until ah-j > 8
+        perform ah-offer
+    end-perform
+    move 16 to ah-power
+    perform until ah-power > 8192
+        compute ah-j = ah-power - 1 perform ah-offer
+        add 1 to ah-j perform ah-offer
+        multiply 2 by ah-power
+    end-perform
+    move 32767 to ah-j perform ah-offer
+    if ah-max - ah-min < 256 move ah-max to ah-j perform ah-offer end-if.
+
+ah-offer.
+    if ah-j < ah-min or ah-j > ah-max exit paragraph end-if
+    if ah-size > 0 and ah-element(ah-size) = ah-j exit paragraph end-if
+    add 1 to ah-size
+    move ah-j to ah-element(ah-size).
+
+ah-cdf.
+    if function abs(ah-bound) <= 256
+        compute ah-position = ah-bound * ah-density
+    else
+        compute ah-coordinate = function log(1 + function abs(ah-bound)) / (13 * ah-log2)
+        compute ah-position = 0.5 * ah-coordinate /
+            function sqrt(2 + ah-coordinate * ah-coordinate) - ah-offset
+        if ah-bound < 0 compute ah-position = 0 - ah-position end-if
+    end-if.
+
+ah-invert-interval.
+    compute ah-bound = ah-min - 0.5
+    perform ah-cdf
+    move ah-position to ah-left
+    compute ah-bound = ah-max + 0.5
+    perform ah-cdf
+    compute ah-position = ah-left + ah-uniform * (ah-position - ah-left)
+    if function abs(ah-position) <= 256 * ah-density
+        compute ah-value rounded = ah-position / ah-density
+    else
+        compute ah-coordinate = 2 * (function abs(ah-position) + ah-offset)
+        compute ah-bound = function exp(13 * ah-log2 * ah-coordinate *
+            function sqrt(2 / (1 - ah-coordinate * ah-coordinate))) - 1
+        compute ah-value rounded = ah-bound
+        if ah-position < 0 compute ah-value = 0 - ah-value end-if
+    end-if
+    compute ah-value = function max(ah-min, function min(ah-value, ah-max)).
 
 *> Draw an index from zero through ah-size minus one, with multiply-high
 *> correction for residues near the upper end of a 32-bit word.

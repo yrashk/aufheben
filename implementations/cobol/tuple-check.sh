@@ -40,3 +40,8 @@ END { if (NR != 3) exit 1 }'
 {"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"integer","lo":33,"hi":36},{"kind":"weighted","p":0.5}]}]},{"kind":"tuple","parts":[{"kind":"weighted","p":0.5},{"kind":"tuple","parts":[{"kind":"integer","lo":-68,"hi":-65},{"kind":"boolean"}]}]}]},"seed":1467011,"budget":11}
 {"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"integer","lo":33,"hi":36},{"kind":"boolean"}]},{"kind":"tuple","parts":[{"kind":"integer","lo":-68,"hi":-65},{"kind":"weighted","p":0.5}]}]},"seed":1467011,"budget":11}
 JSON
+
+# A narrow interval can still straddle the CDF transition at 256.
+build/worker <<'JSON' | grep -Fq '"draws":[[239,258,146,112,116]]'
+{"program":{"kind":"tuple","parts":[{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261}]},"seed":4297396995192275050,"budget":2}
+JSON
