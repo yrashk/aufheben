@@ -12,12 +12,12 @@ Use x86-64 Linux with Make, a C compiler, libm and the [Fiat assembler](https://
 cd implementations/lira
 export FIAT=/absolute/path/to/fiatasm
 make -C "$FIAT"
-cp test.fi test.fi.original
+cp examples/test.fi examples/test.fi.original
 ```
 
 ## Write a property
 
-Open [test.fi](test.fi). The following is the complete example. Keep a copy of the original for the second exercise.
+Open [examples/test.fi](examples/test.fi). The following is the complete example. Keep a copy of the original for the second exercise.
 
 ```lira
 include "lib/lira-x64.fi"
@@ -62,7 +62,7 @@ Replace the flip with `cset.eq r0, r0, 0`. Predict which input should return one
 
 ## Test a function
 
-Open [lamp.fi](lamp.fi). A lamp is dark at zero and fully lit at 255.
+Open [examples/lamp.fi](examples/lamp.fi). A lamp is dark at zero and fully lit at 255.
 Test a faulty strict bound of 255. A working lamp should reach it on the first
 true draw. The callback compares its brightness with the limit stored
 at offset 72.
@@ -125,4 +125,4 @@ in the lamp entry point selects `replay_boolean`. Pass the saved bytes as
 a little-endian word in `r0`. The same true draw violates the strict bound of 255 and passes
 with a bound of 256. The return codes are zero for failure, one for success and two
 for an incompatible recording. Restore the first example with
-`cp test.fi.original test.fi`.
+`cp examples/test.fi.original examples/test.fi`.

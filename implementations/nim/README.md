@@ -15,7 +15,7 @@ nimble install --depsOnly
 
 ## Write a property
 
-Open [squares.nim](squares.nim). Keep a copy before making the edit below.
+Open [examples/squares.nim](examples/squares.nim). Keep a copy before making the edit below.
 
 ```nim
 import aufheben
@@ -32,7 +32,7 @@ echo "Squares passed"
 ## Run it
 
 ```sh
-nim c -r --path:src squares.nim
+nim c -r --path:src examples/squares.nim
 ```
 
 The last line reads `Squares passed`.
@@ -43,7 +43,7 @@ Replace `>= 0` with `> 0` and rerun. `PropertyFailure` identifies zero, whose sq
 
 ## Try it yourself
 
-Can a failing list of three readings shrink to a single reading? In a copy of `squares.nim`, keep `import aufheben` and replace the rest with these two lines.
+Can a failing list of three readings shrink to a single reading? In a copy of `examples/squares.nim`, keep `import aufheben` and replace the rest with these two lines.
 
 1. `let readings = integers(0, 10).flatMap(proc(n: int): Generator[seq[int]] = integers(0, 10).repeated(n))`
 2. `readings.check(proc(xs: seq[int]): bool = xs.len == 0, seed = 275, cases = 1)`
@@ -52,7 +52,7 @@ The first draw picks the count. The second generator draws that many readings. C
 
 ## Test a function
 
-Open [postage.nim](postage.nim) and save a copy. One stamp covers up to 100 grams. Check that every letter is covered and that removing one stamp would leave it short.
+Open [examples/postage.nim](examples/postage.nim) and save a copy. One stamp covers up to 100 grams. Check that every letter is covered and that removing one stamp would leave it short.
 
 ```nim
 import aufheben
@@ -76,7 +76,7 @@ except PropertyFailure as failure:
 ```
 
 ```sh
-nim c -r --path:src postage.nim
+nim c -r --path:src examples/postage.nim
 ```
 
 Expect `Postage passed`. Replace the body of `stamps` with `min(2, (grams + 99) div 100)` and rerun. The printer now issues at most two stamps. The check prints `seed 17, case 2, value 201`. At 201 grams, two stamps fall one gram short.

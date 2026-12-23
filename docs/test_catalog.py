@@ -684,8 +684,8 @@ class CatalogTest(unittest.TestCase):
         for key, row in (workers | others).items():
             self.assertEqual(row['matched'], 544, key)
         folder = DOCS.parent / 'implementations/dart'
-        self.assertIn((folder/'offsets.dart').read_text(), (folder/'EXAMPLES.md').read_text())
-        self.assertIn((folder/'recorded.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'examples/offsets.dart').read_text(), (folder/'examples/README.md').read_text())
+        self.assertIn((folder/'examples/recorded.dart').read_text(), (folder/'examples/README.md').read_text())
         crossing, versions = read('zig-extra-matrix')
         identical, cross_paths = read('translated-crossing')
         self.assertEqual(crossing, identical)
@@ -806,9 +806,9 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(replay['sources'], sources)
         self.assertEqual(replay['workers'], dict.fromkeys(four.keys() | clever.keys(), {'matched':start}))
         folder = DOCS.parent/'implementations/dart'
-        self.assertIn((folder/'between.dart').read_text(), (folder/'EXAMPLES.md').read_text())
-        self.assertIn((folder/'replay.dart').read_text(), (folder/'EXAMPLES.md').read_text())
-        self.assertIn((folder/'interval.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'examples/between.dart').read_text(), (folder/'examples/README.md').read_text())
+        self.assertIn((folder/'examples/replay.dart').read_text(), (folder/'examples/README.md').read_text())
+        self.assertIn((folder/'examples/interval.dart').read_text(), (folder/'examples/README.md').read_text())
 
     def test_address_controls(self):
         from build import supplemental_data
@@ -847,7 +847,7 @@ class CatalogTest(unittest.TestCase):
                          dict(start=0, count=192, sha256=sha256(raw).hexdigest())})
         self.assertEqual(replay['workers'], {'blood': {'matched': 192}})
         folder = DOCS.parent/'implementations/dart'
-        self.assertIn((folder/'addresses.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'examples/addresses.dart').read_text(), (folder/'examples/README.md').read_text())
 
     def test_mixed_block_evidence(self):
         from build import supplemental_data
@@ -1157,7 +1157,7 @@ class CatalogTest(unittest.TestCase):
     def test_clever_property_is_the_checked_law(self):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:2]
-        snippets += (package / 'EXAMPLES.md').read_text().split('```clever\n')[1:]
+        snippets += (package / 'examples/README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
                 'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay',
                 'uuidVersionFour', 'floatTape']
@@ -1189,19 +1189,19 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(port=port):
                 folder = DOCS.parent / 'implementations' / port
                 intro = (folder / 'README.md').read_text().split('## Write a property', 1)[1]
-                self.assertIn(f']({filename})', intro)
+                self.assertIn(f'](examples/{filename})', intro)
                 snippet = intro.split('```')[1].split('\n', 1)[1].rstrip()
-                self.assertIn(snippet, (folder / filename).read_text())
+                self.assertIn(snippet, (folder / 'examples' / filename).read_text())
 
     def test_blood_property_examples_match_runnable_source(self):
         package = DOCS.parent / 'implementations/blood'
         guide = (package / 'README.md').read_text().split('## Test a function')[0]
-        guide += (package / 'EXAMPLES.md').read_text().split('## Shrink a variable-length list')[0]
+        guide += (package / 'examples/README.md').read_text().split('## Shrink a variable-length list')[0]
         snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
         self.assertEqual(len(snippets), 3)
-        self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
+        self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'examples/example.blood').read_text())
 
-        branch = (package / 'EXAMPLES.md').read_text().split('## Independent child streams')[1]
+        branch = (package / 'examples/README.md').read_text().split('## Independent child streams')[1]
         code = branch.split('```blood\n')[1].split('```')[0]
         self.assertIn(code, (package / 'branches_tests.blood').read_text())
 

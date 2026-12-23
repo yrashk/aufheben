@@ -15,7 +15,7 @@ mkdir -p build
 
 ## Write a property
 
-Open [example.adb](example.adb). Keep a backup before trying the edits.
+Open [examples/example.adb](examples/example.adb). Keep a backup before trying the edits.
 
 ```ada
 with Ada.Command_Line; use Ada.Command_Line;
@@ -50,7 +50,7 @@ end Example;
 ## Run it
 
 ```sh
-gnatmake -gnat2022 -D build example.adb -o build/example
+gnatmake -gnat2022 -I. -D build examples/example.adb -o build/example
 build/example
 ```
 
@@ -66,7 +66,7 @@ With the failing edit in place, change the lower bound to 1 in both the draw and
 
 ## Test a function
 
-Open [trays.adb](trays.adb). A bakery needs enough six-place trays for every pastry, and one fewer tray should always fall short. These two checks let us judge the answer without repeating the rounding formula.
+Open [examples/trays.adb](examples/trays.adb). A bakery needs enough six-place trays for every pastry, and one fewer tray should always fall short. These two checks let us judge the answer without repeating the rounding formula.
 
 ```ada
 with Ada.Command_Line; use Ada.Command_Line;
@@ -110,7 +110,7 @@ end Trays;
 ```
 
 ```sh
-gnatmake -gnat2022 -D build trays.adb -o build/trays
+gnatmake -gnat2022 -I. -D build examples/trays.adb -o build/trays
 build/trays
 ```
 

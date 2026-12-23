@@ -8,12 +8,12 @@ The last command uses the pinned Python oracle environment.
 cd implementations/lua
 lua test.lua
 lua verify.lua
-lua slot.lua
-lua pages.lua
-lua mirror.lua
-sed 's/% 10 + 1/% 10/' slot.lua | lua -
-sed 's/(rows + 9)/rows/' pages.lua | lua -
-sed 's/n + 1 - i/n - i/' mirror.lua | lua -
+lua examples/slot.lua
+lua examples/pages.lua
+lua examples/mirror.lua
+sed 's/% 10 + 1/% 10/' examples/slot.lua | lua -
+sed 's/(rows + 9)/rows/' examples/pages.lua | lua -
+sed 's/n + 1 - i/n - i/' examples/mirror.lua | lua -
 PYTHONPATH=../../properties python compare.py
 ```
 

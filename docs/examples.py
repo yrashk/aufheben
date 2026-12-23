@@ -79,7 +79,7 @@ def audit():
         expected = guide['topics']
         legacy = Counter(guide['pending'])
         current, pending, errors = [], [], []
-        path = PORTS / api / 'EXAMPLES.md'
+        path = PORTS / api / 'examples/README.md'
         text = path.read_text() if path.exists() else ''
         for title, body in split(text):
             if legacy[title]:

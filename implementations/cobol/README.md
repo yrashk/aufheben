@@ -15,7 +15,7 @@ mkdir -p build
 
 ## Write a property
 
-Open [example.cob](example.cob). Make a working copy before editing.
+Open [examples/example.cob](examples/example.cob). Make a working copy before editing.
 
 ```cobolfree
 identification division.
@@ -56,7 +56,7 @@ copy "property.cpy".
 ## Run it
 
 ```sh
-cobc -free -x -o build/addition example.cob -lz
+cobc -free -x -o build/addition examples/example.cob -lz
 build/addition
 ```
 
@@ -74,7 +74,7 @@ What happens to that counterexample if both prices must be positive? With the fa
 
 ## Test a function
 
-Open [change.cob](change.cob). The `split-amount` paragraph should preserve every cent and leave fewer than 100 cents outside the whole dollars. With the default arity of one, `ah-input(1)` holds the entire amount.
+Open [examples/change.cob](examples/change.cob). The `split-amount` paragraph should preserve every cent and leave fewer than 100 cents outside the whole dollars. With the default arity of one, `ah-input(1)` holds the entire amount.
 
 ```cobolfree
 identification division.
@@ -121,7 +121,7 @@ copy "property.cpy".
 ```
 
 ```sh
-cobc -free -x -o build/change change.cob -lz
+cobc -free -x -o build/change examples/change.cob -lz
 build/change
 ```
 

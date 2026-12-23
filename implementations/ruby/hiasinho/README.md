@@ -16,7 +16,7 @@ cd implementations/ruby/hiasinho
 
 ## Write a property
 
-Open [dice.rb](dice.rb).
+Open [examples/dice.rb](examples/dice.rb).
 
 ```ruby
 require "hegel"
@@ -35,7 +35,7 @@ bounds. Raising an exception marks a failing roll.
 ## Run it
 
 ```sh
-ruby -Ilib dice.rb
+ruby -Ilib examples/dice.rb
 ```
 
 All 32 rolls pass silently.

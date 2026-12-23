@@ -150,7 +150,7 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
     md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
     text = path.read_text()
     text = re.sub(r'(?m)^<a id="[a-z0-9-]+"></a>$', "", text)
-    if path.name == 'EXAMPLES.md':
+    if path.parent.name == 'examples':
         text = re.sub(r'^<!-- example:[a-z0-9-]+:\d+ -->$', '', text, flags=re.M)
     if first_property:
         issues = manuals.inspect(str(path.parent.relative_to(manuals.PORTS)), text)
@@ -181,7 +181,7 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
                 token.attrSet('id', anchor)
                 # List the question once, without repeating the same seven
                 # section labels in the navigation for every lesson.
-                if path.name != 'EXAMPLES.md' or token.tag in ('h2', 'h3'):
+                if path.parent.name != 'examples' or token.tag in ('h2', 'h3'):
                     headings.append((anchor, tokens[i+1].content))
         for child in token.children or []:
             if child.type != 'link_open':
@@ -256,10 +256,10 @@ def profile(p, data, report, items):
         ancestry = source_role(p) + "."
     source = folder/(p['project'] or '')
     pages = [('start', 'Manual', source/'README.md')]
-    if (source/'EXAMPLES.md').is_file():
-        pages.append(('frontend' if p['project'] else 'guide', 'More examples', source/'EXAMPLES.md'))
-    if p['directory'] in ('ruby', 'swift') and (folder/'EXAMPLES.md').is_file():
-        pages.append(('guide', 'Shared examples', folder/'EXAMPLES.md'))
+    if (source/'examples/README.md').is_file():
+        pages.append(('frontend' if p['project'] else 'guide', 'More examples', source/'examples/README.md'))
+    if p['directory'] in ('ruby', 'swift') and (folder/'examples/README.md').is_file():
+        pages.append(('guide', 'Shared examples', folder/'examples/README.md'))
     pages.append(('native', 'Origin and changes', folder/'NATIVE.md'))
     menu, content = [], []
     for key, label, path in pages:
@@ -271,8 +271,12 @@ def profile(p, data, report, items):
             toc = ''.join(f'<a href="#{a}">{esc(t.replace("`", ""))}</a>' for a,t in headings[1:])
             expanded = ' open' if key == 'start' else ''
             menu.append(f'<details class="chapters"{expanded}><summary>{label} sections ({len(headings)-1})</summary>{toc}</details>')
+        if path.parent.name == 'examples':
+            url, caption = f'{TREE}/{path.parent.relative_to(ROOT)}', 'Browse examples'
+        else:
+            url, caption = f'{BLOB}/{path.relative_to(ROOT)}', path.name
         bar = '' if key == 'start' else f'''<div class="docbar"><span class="kicker">{label}</span>
-        <a href="{BLOB}/{path.relative_to(ROOT)}">{path.name} ↗</a></div>'''
+        <a href="{url}">{caption} ↗</a></div>'''
         content.append(f'<section id="{key}">{bar}{html}</section>')
     opening = content.pop(0)
     if p['project'] and not any(key == 'frontend' for key, _, _ in pages):

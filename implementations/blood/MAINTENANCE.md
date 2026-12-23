@@ -4,7 +4,7 @@
 
 This test checks that the square of every even integer in the sample
 is divisible by four. Put it in a `.blood` file in the `hegel` package.
-The [runnable example](example.blood) is already in this directory.
+The [runnable example](examples/example.blood) lives in the examples directory.
 
 Run both square examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
 from the repository root.

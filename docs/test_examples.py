@@ -11,9 +11,9 @@ class ExampleTest(unittest.TestCase):
 
     def test_detects_lost_sections_and_wrong_edition(self):
         folder = examples.PORTS / 'julia'
-        text = (folder / 'EXAMPLES.md').read_text()
+        text = (folder / 'examples/README.md').read_text()
         for name in ('packet', 'quiet', 'receipt'):
-            self.assertIn((folder / (name + '.jl')).read_text(), text)
+            self.assertIn((folder / 'examples' / (name + '.jl')).read_text(), text)
         body = list(examples.split(text))[-1][1]
         check = lambda s: examples.inspect(s, 'fresh-suffix', 'julia')
         self.assertFalse(check(body))

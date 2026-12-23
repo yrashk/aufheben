@@ -96,7 +96,7 @@ cover reversed siblings, nested limits, changed predicates and the
 
 ## Generate by total
 
-The [meter example](EXAMPLES.md#why-does-sharing-the-limit-change-the-result)
+The [meter example](examples/README.md#why-does-sharing-the-limit-change-the-result)
 uses `counted-sum` with explicit `shrink: false`, `lo: 0`, a maximum
 from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
 optionally `fail_through` for an inclusive window. The `multiple_of`
@@ -105,7 +105,7 @@ gets four unreported confirmations and a final observation with the
 original choices.
 
 With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
-0 through 65. The [empty packet](EXAMPLES.md#when-does-an-empty-packet-fail)
+0 through 65. The [empty packet](examples/README.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
 

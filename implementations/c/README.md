@@ -17,7 +17,7 @@ cd implementations/c
 
 ## Write a property
 
-Open [mirror.c](mirror.c). Make a copy before experimenting.
+Open [examples/mirror.c](examples/mirror.c). Make a copy before experimenting.
 
 ```c
 #include "hegel.h"
@@ -67,7 +67,7 @@ seven?
 
 ## Test a function
 
-A page holds ten rows. Whatever rounding rule [pages.c](pages.c) uses,
+A page holds ten rows. Whatever rounding rule [examples/pages.c](examples/pages.c) uses,
 the resulting pages must hold every row. The callback writes the latest
 input to storage owned by the caller so the program can print the final
 counterexample.

@@ -4,7 +4,7 @@
 [Data declarations](aufheben-data.cpy) and [procedures](aufheben.cpy)
 form a native copybook API. Include both in the caller. The
 [worker](worker.cob) uses the same procedures as the
-[public example](example.cob).
+[public example](examples/example.cob).
 
 GnuCOBOL provides the XOR operation and mathematical intrinsics. Binary
 words and decimal intermediates implement the 64-bit stream. The sampler
@@ -194,7 +194,7 @@ gets four unreported confirmations and a final observation with the
 original choices.
 
 With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
-0 through 65. The [empty packet](EXAMPLES.md#when-does-an-empty-packet-fail)
+0 through 65. The [empty packet](examples/README.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
 
@@ -213,7 +213,7 @@ The [native sampler](counted.cpy) draws a count from zero through the
 maximum, then one integer per reading. Maxima through 65 are supported.
 Use the counted copybooks with a budget of 1–1,000. The worker enforces
 the filter cutoff. Direct callers must stop their loop within 101,500 attempts.
-The [example](read-meter.cob) checks that the sum stays within the shared budget.
+The [example](examples/read-meter.cob) checks that the sum stays within the shared budget.
 
 After ten accepted cases, a fresh accepted sequence can supply up to five
 copy proposals. Copies require matching bounds. The engine checks the
@@ -229,12 +229,12 @@ For `fail_at = 0`, the worker applies the count filter before the optional
 inclusive `fail_through` bound. It checks the original failure five more
 times, tries individual and repeated values, then probes nearby counts.
 An extension draws up to 16 readings from a fresh child stream. The
-[worked example](EXAMPLES.md#why-does-the-seventeenth-reading-go-missing)
+[worked example](examples/README.md#why-does-the-seventeenth-reading-go-missing)
 shows the incomplete suffix and final recording.
 
 ## Shrinking to one reading
 
-With `fail_at = 1`, the [one-reading example](EXAMPLES.md#what-if-the-empty-sample-passes)
+With `fail_at = 1`, the [one-reading example](examples/README.md#what-if-the-empty-sample-passes)
 checks both the minimum and a repaired predicate. Generation supports
 maxima from 1 to 10 without filters. An explicit `multiple_of = 1` is also
 accepted. When the count grows, the reducer tries extensions with the
@@ -244,7 +244,7 @@ to skip.
 
 ## Shrinking to two readings
 
-The [filter example](EXAMPLES.md#can-a-filter-rule-out-every-failure) shows
+The [filter example](examples/README.md#can-a-filter-rule-out-every-failure) shows
 how to reach a minimum of two with `fail_at = 1`. Setting `fail_at = 2`
 works directly. For maxima up to 10, the reducer tracks previous
 one-reading attempts separately from changes to each position of the
@@ -259,7 +259,7 @@ window determines the target length. The reducer tries shorter prefixes,
 redraws missing readings, groups equal choices, then moves part of the
 count into individual positions. It remembers each attempted prefix so
 it can skip known results while still drawing fresh repairs when a
-shared bound changes. The [four-reading example](EXAMPLES.md#why-did-two-readings-change-together)
+shared bound changes. The [four-reading example](examples/README.md#why-did-two-readings-change-together)
 shows how an exact length affects the order of improvements.
 
 A positive count minimum with a maximum above ten remains unsupported

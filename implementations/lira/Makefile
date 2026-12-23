@@ -1,3 +1,4 @@
+vpath %.fi examples
 FIAT ?= /tmp/fiatasm
 .PHONY: test
 build/worker: worker.c replay.h build/worker.o build/replay.o build/pack.o

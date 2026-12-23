@@ -12,7 +12,7 @@ seed 1462931 with varied budgets.
 
 ## Filtered trials
 
-Run `dart quota.dart` and `dart --enable-asserts test.dart`. The quota
+Run `dart examples/quota.dart` and `dart --enable-asserts test.dart`. The quota
 example accepted two inputs and rejected 659. Enabling the early health
 check stopped after 50 rejections. The callback returns null to reject,
 false to report a failure and true to count a valid trial. The first

@@ -91,15 +91,15 @@ in the recording. To keep the first failure, set `shrink: false`,
 Filtered draws count toward the health check. A failure triggers four
 unreported confirmations and a final replay.
 
-[Empty basket shrinking](EXAMPLES.md#shrink-to-an-empty-basket) requires
+[Empty basket shrinking](examples/README.md#shrink-to-an-empty-basket) requires
 `shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
 zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
 one random draw, the upper limit is 10.
 
-[One retained price](EXAMPLES.md#keep-one-price) covers `shrink: true`,
+[One retained price](examples/README.md#keep-one-price) covers `shrink: true`,
 `fail_at = 1`, `lo = 0` and `hi` from 1 through 10. The first failing
 packet must start with a positive price, and one must fail on its own.
-[Lowering a larger price](EXAMPLES.md#lower-the-first-price) restarts
+[Lowering a larger price](examples/README.md#lower-the-first-price) restarts
 the count probes with that price reduced to one. Deleting the original
 count gives two interrupted reads unless it equals the first price.
 A zero first price and higher failure thresholds remain unsupported.

@@ -44,10 +44,10 @@ With Nim 2.2.4 and bigints 1.1.0, run these from this directory.
 ```sh
 mkdir -p build
 nim c -r --path:src -o:build/check tests/check.nim
-nim c -r --path:src -o:build/squares squares.nim
-nim c -r --path:src -o:build/postage postage.nim
-sed 's/>= 0/> 0/' squares.nim >build/badsquares.nim
-sed 's/(grams + 99) div 100/min(2, (grams + 99) div 100)/' postage.nim >build/badpostage.nim
+nim c -r --path:src -o:build/squares examples/squares.nim
+nim c -r --path:src -o:build/postage examples/postage.nim
+sed 's/>= 0/> 0/' examples/squares.nim >build/badsquares.nim
+sed 's/(grams + 99) div 100/min(2, (grams + 99) div 100)/' examples/postage.nim >build/badpostage.nim
 sed 's/cases = 64/cases = 64, shrink = false/' build/badpostage.nim >build/rawpostage.nim
 for name in badsquares badpostage rawpostage; do
   nim c --path:src -o:build/$name build/$name.nim

@@ -530,7 +530,7 @@ matched [256 fresh programs](properties/reports/cpp-dependent.json),
 including the new dependent-span family. The default suite now has
 67 families. The C++ native suite passed with undefined behavior
 sanitization, including strict rejection of mismatched replay choices.
-See [scope and reproduction](implementations/cpp/EXAMPLES.md#dependent-integers).
+See [scope and reproduction](implementations/cpp/examples/README.md#dependent-integers).
 
 ### C++ collection generation and failure replay
 
@@ -2259,7 +2259,7 @@ existing families on both C++ workers, Go, Racket, Ruby, Nim, Julia and
 both Python paths. Each path matched 136 independent failure replays and
 136 changed predicates. The adapted worker matched 546 of 978 matrix
 cases. Its public API includes more collection generators than this worker
-currently exercises. See the [tested scope](implementations/cpp/adapted/EXAMPLES.md#collections-and-failure-replay).
+currently exercises. See the [tested scope](implementations/cpp/adapted/examples/README.md#collections-and-failure-replay).
 
 ### Adapted C++ nested generators
 
@@ -2511,7 +2511,7 @@ completed differences.
 On Clojure 1.12.6 and OpenJDK 21.0.13, each frontend passed 317 assertions
 in 11 tests and five selected unmodified upstream test forms. Each
 verifier matched 564 runs, 19,159 callbacks and 134 failure replays with
-175 skips. The [cross-check](implementations/clojure/EXAMPLES.md#nested-collections-and-replay)
+175 skips. The [cross-check](implementations/clojure/examples/README.md#nested-collections-and-replay)
 covered both paths and Racket with 3,540 generated inputs, ten reductions,
 119 replays and 119 changed predicates per path. It includes the
 [BigInt size regression](properties/reports/clojure-flatmap-before.json).
@@ -2543,7 +2543,7 @@ populations, dictionaries and their capacity boundary, dependent Boolean
 lists, integer filters, filter boundaries and discarded draws. Across 30
 paths the matrix records 19,330 matches, 10,730 unavailable or errored runs
 and zero completed differences. The standalone Zig corpus still skips
-185 runs. See [limits and commands](implementations/zig/EXAMPLES.md#positions-dependent-lists-and-filters).
+185 runs. See [limits and commands](implementations/zig/examples/README.md#positions-dependent-lists-and-filters).
 
 Zig, Racket and native Python matched 1,028 collection programs and
 three reductions each. Against hegeltest 0.6.1 and libhegel 0.53.8, all
@@ -2563,7 +2563,7 @@ independent replays with 166 unsupported runs. Across all 30 paths the
 matrix records 19,664 matches and 10,396 unavailable or errored runs,
 with zero differences in completed comparisons.
 
-The [Swift campaigns](implementations/swift/EXAMPLES.md#collections-and-filter-retries)
+The [Swift campaigns](implementations/swift/examples/README.md#collections-and-filter-retries)
 covered 2,052 generated programs (1,504 fresh and 548 saved) and six
 reductions per checker. Each also matched 906 independent list replays,
 906 changed predicates, 64 saved mixed tapes and 128 fresh ones. These
@@ -2613,7 +2613,7 @@ sequences, branch aliases, sets and distinct lists. Across the 30 paths,
 19,915 cases matched, 10,145 were unavailable or errored and none differed
 among returned traces.
 
-[Commands and limits](implementations/zig/EXAMPLES.md#nested-choices-and-uniqueness)
+[Commands and limits](implementations/zig/examples/README.md#nested-choices-and-uniqueness)
 cover 1,424 generated programs and one minimized regression on Zig, Odin,
 both Swift paths and Racket against hegeltest 0.6.1 and libhegel 0.53.8.
 The [distinct integer check](properties/README.md#distinct-integer-traces)
@@ -2647,7 +2647,7 @@ differences among returned traces.
 The [initial Lean worker](properties/reports/lean-spans-before.json)
 registered extra sample and branch spans. The corrected implementation
 matched all 864 programs and seven reductions, including F158. See
-[Lean reproduction commands](implementations/lean/EXAMPLES.md#structural-choices-and-replay)
+[Lean reproduction commands](implementations/lean/examples/README.md#structural-choices-and-replay)
 and the [Haskell guide](implementations/haskell/README.md) for campaigns
 against hegeltest 0.6.1 and libhegel 0.53.8. General collection shrinking,
 recursive trees and broader public API coverage remain open.
@@ -2664,7 +2664,7 @@ up from 73. They share a native engine. The matrix now has 20,560 matches,
 9,500 unavailable or errored cases and no differences among returned
 traces across 30 paths.
 
-Both passed the [collection campaigns](implementations/rust/EXAMPLES.md#structural-collections-and-binary-trees)
+Both passed the [collection campaigns](implementations/rust/examples/README.md#structural-collections-and-binary-trees)
 and [15-path binary tree checks](properties/README.md#binary-tree-attempts)
 against hegeltest 0.6.1 and libhegel 0.53.8. General recursive shrinking,
 nonbinary recursion and full public API coverage remain open.
@@ -3333,7 +3333,7 @@ and the corresponding 576 changed-domain controls were rejected. These
 checks cover unconditional failure replay. General float shrinking and
 broader frontend API compatibility remain open.
 
-The [Rust adaptation](implementations/rust/adapted/EXAMPLES.md#public-float-generators)
+The [Rust adaptation](implementations/rust/adapted/examples/README.md#public-float-generators)
 also passed the pinned float test macro for both widths, 24 tests in
 total. After adding builder flags, each Rust path again matched 739
 frozen runs, 25,261 callbacks, 198 failure replays, 2,169 float histories,
@@ -3365,7 +3365,7 @@ The [expanded float comparison](properties/reports/float-expanded-matrix.json)
 matched 3,465 histories on each of 23 frontend paths, or 79,695 comparisons.
 The 69 mixed programs at seed 1452085 passed on both Clojure, OCaml and
 Swift paths. Zig rejected a two-field float and Boolean tuple. At a9ec221
-it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/EXAMPLES.md#mixed-primitive-tuples).
+it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/examples/README.md#mixed-primitive-tuples).
 The [decimal endpoint check](properties/README.md#binary64-endpoint-sweep)
 also includes SBCL and the two reductions from its decimal parser bug.
 
@@ -3550,7 +3550,7 @@ All 33 paths matched [2,070 unsigned and dependent histories](properties/README.
 V and Racket also [replayed 323 historical failures](properties/reports/v-wide-replay.json)
 and checked 323 changed predicates each. They skipped 60 nonfailures.
 That earlier replay comparison allowed different compression bytes.
-See the [V replay instructions](implementations/v/EXAMPLES.md#wide-failure-tapes).
+See the [V replay instructions](implementations/v/examples/README.md#wide-failure-tapes).
 
 The [wide integer comparison](properties/README.md#wide-integer-generation)
 matched 1,653 histories and 126 targeted interval placements per path
@@ -4963,7 +4963,7 @@ implementations and the native APIs.
 
 ### Fresh readings after a shorter count
 
-[Julia's public callback](implementations/julia/quiet.jl) now retries
+[Julia's public callback](implementations/julia/examples/quiet.jl) now retries
 the suffix when lowering a small selector shortens the input. At seed 7
 and budget one the original two readings are zero and one. Keeping the
 first alone passes. A fresh one fails. The [comparison](properties/julia_callbacks.py)

@@ -112,7 +112,7 @@ class WideReplay(unittest.TestCase):
         self.assertEqual(scalar['sha256'], report('scalar-tapes-five')['sha256'])
         self.assertEqual(scalar['workers']['pascal'], dict(matched=scalar['counts'], differences={}))
         folder = DIRECTORY.parents[1] / 'implementations/pascal'
-        self.assertIn((folder/'replay.pas').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'examples/replay.pas').read_text(), (folder/'examples/README.md').read_text())
 
     def test_stream_boundary(self):
         names = {'original', 'extra_byte', 'second_stream', 'missing_checksum', 'wrong_checksum'}
@@ -169,7 +169,7 @@ class WideReplay(unittest.TestCase):
         for row in scalar['workers'].values():
             self.assertEqual(row, dict(matched=scalar['counts'], differences={}))
         folder = DIRECTORY.parents[1] / 'implementations/ada'
-        self.assertIn((folder/'replay.adb').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'examples/replay.adb').read_text(), (folder/'examples/README.md').read_text())
 
     def test_mutations(self):
         self.assertEqual(tape(-128)[10:], b'\x80')

@@ -115,7 +115,7 @@ path. A permanent test can name the actual failing input.
 
 Use `README.md` in each API directory. Ruby and Swift also have a short
 directory index to help readers choose an API. Put optional worked examples
-in `EXAMPLES.md`. Keep source ancestry, licenses and revision history in
+in `examples/README.md`. Keep source ancestry, licenses and revision history in
 `NATIVE.md`, and internal commands, test reports and investigation notes in
 `MAINTENANCE.md`. Keep the reader's path free of commit hashes, scores,
 fixture commands, worker protocols and links to verification logs.

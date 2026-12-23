@@ -2430,7 +2430,7 @@ contains two reduced examples. One requires inspecting choices even
 though the returned integer agrees.
 
 Generate the two fresh reports and run the negative control from the
-[Zig guide](../implementations/zig/EXAMPLES.md#positions-dependent-lists-and-filters).
+[Zig guide](../implementations/zig/examples/README.md#positions-dependent-lists-and-filters).
 The control removes a rejected attempt only when a retry exists.
 Use the same toolchains and Go build as in the fixed pair check above.
 Run from this directory in Bash.
@@ -2525,7 +2525,7 @@ More than `max(3, 2 * distinct_count)` duplicates interrupt generation
 below the minimum and end the collection otherwise. Fixed lengths omit
 continuations. Set normalization happens after checking the attempts.
 
-The [Zig campaign](../implementations/zig/EXAMPLES.md#nested-choices-and-uniqueness)
+The [Zig campaign](../implementations/zig/examples/README.md#nested-choices-and-uniqueness)
 used `--control` to remove a duplicate and its continuation while retaining
 the original output and verdict. Of 24 programs per family, 22 pressure,
 24 precision, 18 set and 22 unique programs contained duplicates. All 86
@@ -2582,7 +2582,7 @@ after selecting each key. Exhausting the population ends generation
 without an extra continuation choice.
 
 Generate the reports and set `b`, `w` and `hs` from the
-[Lean campaign](../implementations/lean/EXAMPLES.md#structural-choices-and-replay).
+[Lean campaign](../implementations/lean/examples/README.md#structural-choices-and-replay).
 Use the `first` array from the [fixed pair check](#fixed-pair-improvement-limit).
 Run in Bash with SBCL and the pinned oracle on PATH.
 
@@ -2615,7 +2615,7 @@ at that probability, then adds levels with branching probability 0.95
 and interpolates the transition level. A forced leaf at the depth
 limit has probability zero.
 
-The [Rust campaign](../implementations/rust/EXAMPLES.md#structural-collections-and-binary-trees)
+The [Rust campaign](../implementations/rust/examples/README.md#structural-collections-and-binary-trees)
 generated 384 fresh programs. Use its Bash variables and reports. Build the Go
 worker as in the [pair checks](#fixed-pair-improvement-limit), then run
 
@@ -3053,7 +3053,7 @@ the original 36 generated programs.
 With hegeltest 0.6.1 and libhegel 0.53.8 the [Zig campaign](reports/zig-counted-before.json)
 preserves 432 inputs and two reductions. Use an initial build with the
 generation repair disabled to observe the historical errors. The current
-worker should match. The [Zig guide](../implementations/zig/EXAMPLES.md#count-prefixed-draws)
+worker should match. The [Zig guide](../implementations/zig/examples/README.md#count-prefixed-draws)
 gives the replay and control commands. The combined recheck passed 1,488
 generated programs and five reductions with 1,061 replays and 1,061
 changed predicates. The continuation control changed 19 of 24 histories
@@ -5968,7 +5968,7 @@ uses [192 different inputs](reports/blood-addresses-fresh.json).
 ### When do open float bounds change the tape?
 
 Take two steps above 1 in binary32. If you exclude both ends, just one
-value fits. [Run this example in Dart](../implementations/dart/interval.dart).
+value fits. [Run this example in Dart](../implementations/dart/examples/interval.dart).
 Now move each bound one step inward and include it. The property should
 get the same value and the recording should describe the same domain.
 
@@ -6031,7 +6031,7 @@ uses `../implementations/rattle/compat-worker.sh` and skips contracts.
 
 ### When can the third integer have only one possible value?
 
-[Choose a meeting time in Dart](../implementations/dart/between.dart).
+[Choose a meeting time in Dart](../implementations/dart/examples/between.dart).
 The first two draws set the bounds for the third. At seed
 `15755400384261513943` with endpoints in −100 through 94, the tenth case
 is `[16, -4, -3]`. The next case is `[16, 16, 16]`. Check the bounds on the
@@ -6071,7 +6071,7 @@ python report_matrix.py reports/fortran-rounding.json \
 
 ### Do large integers keep their positions when you move the bounds?
 
-[Run the Dart example](../implementations/dart/offsets.dart). Start the
+[Run the Dart example](../implementations/dart/examples/offsets.dart). Start the
 same 257-value interval at 2²⁰⁰ and at 2⁵⁰⁰. At seed 688 the first four
 offsets in a 12-case run are 0, 132, 105 and 50.
 
@@ -6112,7 +6112,7 @@ See also the [unmodified binding checks](../baselines/README.md#compare-the-same
 Imagine raising an alarm threshold. Yesterday’s reading is still legal, even
 if it no longer triggers the alarm. Now raise the minimum legal reading past
 that value. Replay must stop before the callback. Try the
-[Dart example](../implementations/dart/EXAMPLES.md#replay-one-integer-after-changing-the-property)
+[Dart example](../implementations/dart/examples/README.md#replay-one-integer-after-changing-the-property)
 to see the difference between a recorded choice and a verdict.
 
 From this directory, with the pinned oracle and Dart on PATH, run
@@ -6176,7 +6176,7 @@ Keep the three scores separate because the controls overlap.
 
 ### Flip the legacy integer tag
 
-Build the [Fortran worker](../implementations/fortran/EXAMPLES.md#read-the-same-byte-two-ways)
+Build the [Fortran worker](../implementations/fortran/examples/README.md#read-the-same-byte-two-ways)
 with `make -C implementations/fortran test` from the repository root. Then
 run from `properties/`
 
@@ -6219,7 +6219,7 @@ stay separate.
 
 ### Check the type of the next choice
 
-After [building Lira](../implementations/lira/EXAMPLES.md#run-the-example),
+After [building Lira](../implementations/lira/examples/README.md#run-the-example),
 run from `properties/`
 
 ```sh
@@ -6416,7 +6416,7 @@ byte matches the first byte after the earlier marker, extending the copy
 from 14 to 15 bytes. The [CI test](test_recording_widths.py) checks the
 actual copy length and distance in the Python encoder, checks its output
 byte for byte against Rust, and independently checks the sign bytes and
-complement relation. [Try a sparse marker in Nim](../implementations/nim/EXAMPLES.md#why-does-the-sign-need-its-own-byte).
+complement relation. [Try a sparse marker in Nim](../implementations/nim/examples/README.md#why-does-the-sign-need-its-own-byte).
 
 The [original 42 paths](reports/recording-widths-signed-before.json)
 and [ten rechecks](reports/recording-widths-extended-signed-distances.json)
@@ -6732,7 +6732,7 @@ python tree_integers.py --worker "$worker" --seed 8423182 --cases 8 --control --
 
 Use repeated `--worker NAME COMMAND` arguments to compare paths.
 [Before](reports/affine-history-before.json) · [Same programs](reports/affine-history.json)
-· [Fresh programs](reports/affine-history-fresh.json) · [Pharo walkthrough](../implementations/smalltalk/EXAMPLES.md#shrink-a-reading-after-changing-units)
+· [Fresh programs](reports/affine-history-fresh.json) · [Pharo walkthrough](../implementations/smalltalk/examples/README.md#shrink-a-reading-after-changing-units)
 
 ### What does a successful Pharo run cover?
 
@@ -6777,7 +6777,7 @@ python report_matrix.py reports/stream-witnesses-28.json \
 
 ## When do two different failures shrink to the same pair?
 
-[Run the example in Pharo](../implementations/smalltalk/EXAMPLES.md#can-two-different-failures-shrink-to-the-same-pair).
+[Run the example in Pharo](../implementations/smalltalk/examples/README.md#can-two-different-failures-shrink-to-the-same-pair).
 The fifth roll is six and seven. It fails a ten-or-more check but
 passes a ten-or-eleven check. The sixth roll is eight and three.
 Both searches reduce to one and nine.
@@ -6837,7 +6837,7 @@ Start with four numbers, `[2, 1, 5, 10]`. Read them as a fixed list.
 Now take the first number as a count. Only two more choices are needed.
 The new recording holds `[2, 1, 5]`. With a shared allowance of ten,
 each element can reach five. Reduce the allowance to nine and five no
-longer fits. Try the same recording in [Pharo](../implementations/smalltalk/EXAMPLES.md#when-is-a-reading-a-count).
+longer fits. Try the same recording in [Pharo](../implementations/smalltalk/examples/README.md#when-is-a-reading-a-count).
 
 [count_chain.py](count_chain.py) generates a count, a maximum per
 element and a position that must attain it. The shared allowance equals
@@ -6864,8 +6864,8 @@ predates counted replay in Pharo. [count_bound.py](count_bound.py)
 isolates the maximum by holding the saved count at zero. Hegel shrinks
 the maximum while preserving the replay error. See [the reduced inputs](reports/count-bound.json)
 and finding F269. Try small recordings under larger maxima in
-[Java](../implementations/java/EXAMPLES.md#can-two-items-fit-under-a-limit-of-256)
-and [TypeScript](../implementations/typescript/EXAMPLES.md#why-does-66-work-when-65-fails).
+[Java](../implementations/java/examples/README.md#can-two-items-fit-under-a-limit-of-256)
+and [TypeScript](../implementations/typescript/examples/README.md#why-does-66-work-when-65-fails).
 
 ```bash
 w=../implementations/smalltalk/worker.sh
@@ -6913,7 +6913,7 @@ python recheck.py reports/pharo-{streams,streams-more,siblings,clone-pairs}.json
 ### Which floating-point value is replayed?
 
 The worker checks the raw choice against the current domain before
-rounding it for the callback. [Try a halfway value in Pharo](../implementations/smalltalk/EXAMPLES.md#why-does-a-replay-of-one-fail-a-limit-of-one).
+rounding it for the callback. [Try a halfway value in Pharo](../implementations/smalltalk/examples/README.md#why-does-a-replay-of-one-fail-a-limit-of-one).
 The earlier worker rejected [36 boundary probes](reports/pharo-float-bounds-before.json)
 and [66 rounding probes](reports/pharo-float-rounding-before.json).
 The [boundary](reports/pharo-float-bounds.json), [rounding](reports/pharo-float-rounding.json)
@@ -6932,8 +6932,8 @@ done
 Read `[2, 1, 33, 66]` as a count followed by two readings. The first replay
 must save only `[2, 1, 33]`. If the readings share a maximum of 66, both fit.
 At 65 the allowance per reading falls to 32. The last reading must now fail.
-Try the [C++ callback](../implementations/cpp/EXAMPLES.md#why-does-changing-the-maximum-break-replay)
-or the [OCaml example](../implementations/ocaml/EXAMPLES.md#why-does-changing-the-maximum-break-replay).
+Try the [C++ callback](../implementations/cpp/examples/README.md#why-does-changing-the-maximum-break-replay)
+or the [OCaml example](../implementations/ocaml/examples/README.md#why-does-changing-the-maximum-break-replay).
 
 [count_limits.py](count_limits.py) keeps one reading exactly at the division
 boundary. It varies the count from 2 to 12 and samples maxima near 65,
@@ -7072,8 +7072,8 @@ untested until restart. Negative controls exercise all three outcomes.
 [count_distance.py](count_distance.py) applies these steps to two fixed
 recordings. The first and last reading are 65,600. They begin 5,579 or
 8,171 bytes apart. Their distance exercises DEFLATE codes 24 and 25.
-[Save the larger example in Python](../implementations/python/EXAMPLES.md#will-saving-the-same-readings-produce-the-same-bytes)
-or [Racket](../implementations/racket/EXAMPLES.md#will-saving-the-same-readings-produce-the-same-bytes).
+[Save the larger example in Python](../implementations/python/examples/README.md#will-saving-the-same-readings-produce-the-same-bytes)
+or [Racket](../implementations/racket/examples/README.md#will-saving-the-same-readings-produce-the-same-bytes).
 
 Run from `properties/` with the pinned oracle environment.
 
@@ -7114,7 +7114,7 @@ python -m unittest test_list_prefix.ListPrefix.test_count_schedule_reports \
   test_list_prefix.ListPrefix.test_count_schedule_controls
 ```
 
-Follow the [Dart example](../implementations/dart/readings.dart) to see why
+Follow the [Dart example](../implementations/dart/examples/readings.dart) to see why
 a valid count and valid elements alone are insufficient. For seed 0 and
 maximum 8 the tenth tape is `[4, 3, 7, 8, 2]`. The next count grows to
 eight. The final new reading must be 3. Substituting 4 in both the value
@@ -7180,7 +7180,7 @@ there are 95 distinct requests. These checks add no points to the matrix.
 
 For the historical replay check, all eight workers matched 304 programs,
 191 byte-exact failure replays and 191 changed predicates at d687b26.
-The Lira filter regression has a [two-command example](../implementations/lira/EXAMPLES.md#does-an-empty-sample-count-as-a-pair).
+The Lira filter regression has a [two-command example](../implementations/lira/examples/README.md#does-an-empty-sample-count-as-a-pair).
 
 ### Is a zero reading the same as no readings?
 
@@ -7199,7 +7199,7 @@ For this example the extra attempts come in six rounds. In each round
 the runner tries counts 2, 3 and 4. Each attempt has room for just the
 count and one reading. The [pinned Rust loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/mutation.rs#L89-L112)
 stops after five consecutive interruptions per count. Try
-[the Dart example](../implementations/dart/single.dart) to count them.
+[the Dart example](../implementations/dart/examples/single.dart) to count them.
 
 Run the comparison from this directory after building a worker.
 
@@ -7290,7 +7290,7 @@ Suppose only packets with exactly three readings fail.
 | Multiples of three, shared limit | `[3, 2, 1, 1]` | Reject | `[3, 2, 0, 0]` | 388 |
 
 Every rule reaches `[3, 0, 0, 0]`. The first 3 has to stay. Watch the
-two equal measurements change together in [Dart](../implementations/dart/groups.dart).
+two equal measurements change together in [Dart](../implementations/dart/examples/groups.dart).
 
 [The comparison](count_groups.py) fixes one opening failure at each
 length from three through ten. Hegel also generates seeds, maxima,
@@ -7474,8 +7474,8 @@ rule “fail at exactly one” must pass.
 A disconnected meter should report only zeros. With seed 42, a limit of
 two and a budget of 16, the first packet with a signal has readings
 `[1, 0]`. The count is stored first, so its tape is `[2, 1, 0]`.
-Follow the search in [Dart](../implementations/dart/signal.dart) or
-[Python](../implementations/python/EXAMPLES.md#which-reading-broke-the-silence).
+Follow the search in [Dart](../implementations/dart/examples/signal.dart) or
+[Python](../implementations/python/examples/README.md#which-reading-broke-the-silence).
 
 | Proposed tape | Fail above zero | Fail only at one | Why keep or discard it? |
 | --- | --- | --- | --- |
@@ -7528,8 +7528,8 @@ python recheck.py reports/total-unit.json --family bounded --replay \
 
 Keep the meter rule “all readings must be zero”. This time a packet
 can start with any positive reading. Watch the first two improvements
-in [Dart](../implementations/dart/shorten.dart) or compare both phase
-settings in [Python](../implementations/python/EXAMPLES.md#can-seven-shrink-to-one).
+in [Dart](../implementations/dart/examples/shorten.dart) or compare both phase
+settings in [Python](../implementations/python/examples/README.md#can-seven-shrink-to-one).
 
 | Seed | Starting tape | First improvement | Attempts at `[7]` | Last improvement |
 | ---: | --- | --- | ---: | --- |

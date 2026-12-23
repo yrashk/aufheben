@@ -64,7 +64,7 @@ class ChoiceKind(unittest.TestCase):
                     self.assertEqual(row['groups']['legacy']['differences'], 274)
                 else:
                     self.assertEqual(row, control['workers']['cobol'])
-        guide = (DIRECTORY.parents[1] / 'implementations/lira/EXAMPLES.md').read_text()
+        guide = (DIRECTORY.parents[1] / 'implementations/lira/examples/README.md').read_text()
         for name, req, _, _ in probes(dict(kind='boolean', value=1, compressed=False)):
             if name in ('unused','first'):
                 self.assertIn(req['blob'], guide)

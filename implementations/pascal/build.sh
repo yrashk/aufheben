@@ -3,5 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 mkdir -p build
 for main in balance boxes example samples replay worker tests; do
-    "${FPC:-fpc}" -O2 -Sa -FEbuild -FUbuild "$main.pas"
+    file=$main.pas
+    if [ -f "examples/$file" ]; then file=examples/$file; fi
+    "${FPC:-fpc}" -Fu. -O2 -Sa -FEbuild -FUbuild "$file"
 done

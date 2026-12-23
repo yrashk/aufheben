@@ -58,7 +58,7 @@ The [counted sequence extension](../MAINTENANCE.md#counted-sequences) wraps
 the shared engine in an adapted printable generator. The same tests
 exercise the original local frontend and this adaptation separately.
 
-The [long recording example](../EXAMPLES.md#can-a-long-recording-round-trip-unchanged)
+The [long recording example](../examples/README.md#can-a-long-recording-round-trip-unchanged)
 also runs through this frontend. It checks every reading and all the
 encoded bytes for a sequence of 1,024 readings.
 

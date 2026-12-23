@@ -19,3 +19,9 @@ For every new or revised More examples lesson follow
 [the advanced example contract](implementations/EXAMPLE-TEMPLATE.md).
 Reuse topic IDs across APIs. Run the example and its mutation and check
 `python docs/examples.py`. Keep the migration backlog shrinking.
+
+Keep runnable examples in each API's `examples/` directory beside
+`examples/README.md`. Use a language-level directory for shared lessons
+and the frontend directory for examples specific to an adaptation.
+Run commands from the API directory after manual setup. Link source files
+relative to the guide. Keep regression suites and workers separate.

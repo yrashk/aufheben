@@ -3,8 +3,8 @@ set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-sed 's/-(-X) = X/-X = X/' example.adb > "$tmp/example.adb"
-sed 's|(Items + 5) / 6|Items / 6|' trays.adb > "$tmp/trays.adb"
+sed 's/-(-X) = X/-X = X/' examples/example.adb > "$tmp/example.adb"
+sed 's|(Items + 5) / 6|Items / 6|' examples/trays.adb > "$tmp/trays.adb"
 base=$(pwd)
 (cd "$tmp"
  for main in example trays; do

@@ -120,7 +120,7 @@ On x86-64 Linux, build [Fiat](https://fiatasm.org/) at the revision in
 ## Check the Boolean callback
 
 Run `make FIAT=/path/to/fiatasm lamp test test-products`. The lamp test
-uses the callback in `lamp.fi`. C provides the calling convention,
+uses the callback in `examples/lamp.fi`. C provides the calling convention,
 probability functions and assertions. Lira generates the bit, tries
 false when legal and encodes a seven-byte little-endian raw V1
 recording. Replay accepts only this exact one-Boolean envelope.

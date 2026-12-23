@@ -15,10 +15,10 @@ cd implementations/dart
 
 ## Write a property
 
-Open [example.dart](example.dart).
+Open [examples/example.dart](examples/example.dart).
 
 ```dart
-import 'lib/hegel.dart';
+import '../lib/hegel.dart';
 
 void main() {
   final failure = check(
@@ -41,7 +41,7 @@ inside the list.
 ## Run it
 
 ```sh
-dart example.dart
+dart examples/example.dart
 ```
 
 The program prints `Passed` after 100 trials.
@@ -58,11 +58,11 @@ Check that counting back from the last index also gives a valid index. Try `leng
 
 ## Test a function
 
-Create `wrap.dart` to check that moving forward from the last item returns to the
+Open [examples/wrap.dart](examples/wrap.dart) to check that moving forward from the last item returns to the
 start.
 
 ```dart
-import 'lib/hegel.dart';
+import '../lib/hegel.dart';
 
 int next(int index, int length) => (index + 1) % length;
 
@@ -77,7 +77,7 @@ void main() {
 ```
 
 ```sh
-dart wrap.dart
+dart examples/wrap.dart
 ```
 
 Expect `Passed`. Remove `% length` and a list of length one gives index one instead
@@ -89,13 +89,13 @@ A function that always returns zero passes the wraparound check. Draw an index f
 
 ## Repeat a failure
 
-You can replay the length draw separately from the check. In `wrap.dart`,
+You can replay the length draw separately from the check. In `examples/wrap.dart`,
 replace the body of `main` with these three lines in order.
 
 1. `final (raw, _) = replayInteger('AAEAAAAACgEAAAAB', BigInt.one, BigInt.from(20));`
 2. `final length = raw.toInt();`
 3. `print(next(length - 1, length));`
 
-Run `dart wrap.dart`. The recorded length is one. Without wraparound the
+Run `dart examples/wrap.dart`. The recorded length is one. Without wraparound the
 program prints `1`. Restore `% length` and it prints `0`. Restore the original
 `main` to test other lengths.
