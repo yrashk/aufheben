@@ -185,6 +185,18 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_list_pass_order_after_deletion
+    p = {kind: "list", lo: 0, hi: 3, minimum: 3, maximum: 5, fail_at: 9}
+    run = Portable.run({program: p, seed: 1451900, budget: 3})
+    trace = run[:trace]
+    assert_equal 198, trace.length
+    assert trace[130][:accepted]
+    assert_equal [[3,0,3], [3,1,3], [3,3,0], [3,3,1], [3,3,2], [1,1,1]],
+                 trace[131,6].map { |event| event[:draws].first }
+    replay = Portable.run({op: "replay", program: p, blob: run[:result][:blob]})
+    assert_equal trace.last, replay[:event]
+  end
+
   def test_prefix_order_after_redistribution
     p = {kind: "list", lo: 0, hi: 7, minimum: 0, maximum: 3, fail_at: 6}
     actual = Portable.run({program: p, seed: 18012348902572729743, budget: 1})

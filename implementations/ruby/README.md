@@ -258,3 +258,20 @@ Distinct cuts can produce identical interruptions. See the
 [larger minimum checks](../../properties/README.md#required-list-elements-and-repeated-choices)
 for the two workers. The hiasinho API uses the same engine and has
 separate native API tests.
+
+To check post-deletion pass order on both workers, run from
+`properties/` after generating `/tmp/after190.json` with the
+[40-case campaign](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+
+```bash
+ruby_workers=(--worker "ruby --disable-gems ../implementations/ruby/worker.rb"
+              --worker "ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb")
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/after190.json --replay --check-fixed "${ruby_workers[@]}"
+python recheck.py reports/{pair-limit,pair-cache,fixed-pair-wide,nim-redistribution-before}.json --replay --check-fixed "${ruby_workers[@]}"
+```
+
+On CRuby 3.4.6 each worker matched 196 generated list inputs and four
+reductions, with 188 independent replays and 188 changed predicates.
+The second command matched 132 generated inputs, one reduction and
+19 witnesses, with 68 replays and 68 changed predicates per worker.
+These checks cover bounded integer lists and fixed pairs.

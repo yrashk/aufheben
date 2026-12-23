@@ -102,3 +102,14 @@ with changed prefixes, bounded continuations and strict replay. The helper
 records a standalone counted shape on the test case. It leaves the public
 runner signatures and ordinary scalar draws unchanged. The [worker](portable.rb)
 uses the same helper as both public APIs.
+
+## List pass order
+
+The Ruby [shrinker](lib/shrink.rb) follows the stable priorities in
+libhegel 0.53.8 `libhegel/src/native/shrinker/scheduling.rs`, as in the
+[Go](../go/shrink.go) and [Racket](../racket/shrink.rkt) ports. Each
+sweep promotes passes that shortened the list, then passes that changed
+its values, preserving the previous order among ties. Transferring a
+value between positions and lowering both receive separate priorities.
+The [native regression](test/native_test.rb) checks callback order
+following a deletion, the full length of the trace and failure replay.

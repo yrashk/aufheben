@@ -290,7 +290,7 @@ module Hegel
       attempt(xs)
     end
 
-    def coordinated
+    def transfer
       n = @best.size
       repeat do
         (1...[n,8].min).each do |gap|
@@ -310,6 +310,10 @@ module Hegel
           end
         end
       end
+    end
+
+    def coordinated
+      n = @best.size
       n.times do |i|
         (i+1...[i+4,n].min).each do |j|
           x,y = @best[i],@best[j]
@@ -352,17 +356,9 @@ module Hegel
       end
     end
 
-    def redistribute
-      return coordinated if @best.size >= 2 && @best.sum > @hi
-      if @best.size > 1
-        repeat do
-          (1...[@best.size,8].min).each do |gap|
-            (@best.size-gap-1).downto(0) do |i|
-              two(i,0,i+gap,@best[i]+@best[i+gap])
-            end
-          end
-        end
-      end
+    def lower_together
+      return if @best.empty?
+      return coordinated if @fixed || (@best.size >= 2 && @best.sum > @hi)
       attempt(@best[0...-1]) if @best.size > 1 && @best.size < @maximum
       (1...@best.size).each { |k| attempt(@best.take(k)) }
       [0,@best.last-1].uniq.each do |target|
@@ -435,13 +431,22 @@ module Hegel
 
     def schedule(passes)
       loop do
-        improved, idle = passes.partition do |step|
+        # Keep the last sweep's order within each group. A successful
+        # deletion takes precedence over a same-length improvement.
+        shorter, improved, idle = [], [], []
+        passes.each do |step|
           before = @best
           step.call
-          before != @best
+          if @best.size < before.size
+            shorter << step
+          elsif before != @best
+            improved << step
+          else
+            idle << step
+          end
         end
-        break if improved.empty?
-        passes = improved + idle
+        break if shorter.empty? && improved.empty?
+        passes = shorter + improved + idle
       end
     end
 
@@ -468,59 +473,42 @@ module Hegel
                 -> { repeat { descend(level+1) } }])
     end
 
+    def simplify_list
+      attempt(Array.new(@minimum, 0)) if @minimum.positive?
+      repeat do
+        @best.each_index do |i|
+          replace(i, 0)
+          replace(i, -@best[i]) if @best[i].negative?
+        end
+        break if @fixed
+      end
+    end
+
+    def reorder_list
+      return if @best.size < 2
+      changed = attempt(@best.sort)
+      return unless @fixed
+      @best.each_index { |i| replace(i, 0) } if changed
+      tail = @best.last
+      unless @improvements >= 500 || @seen.each_key.any? { |xs| xs.first == tail }
+        2.times { @evaluate.call([tail], false, true) }
+      end
+    end
+
     def run
       unless @maximum
         descend(0)
         return tape(@best)
       end
-      @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 } if @maximum
+      @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 }
       attempt([0,0]) if @fixed
-      early = after_delete = groups_first = false
-      repeat do
-        start = @best
-        binary if early
-        if @fixed
-          duplicates
-        elsif @maximum
-          if groups_first
-            duplicates
-            delete_spans
-            groups_first = false if @best.size < start.size
-          else
-            delete_spans
-            before_groups = @best
-            duplicates
-            groups_first = @best.size == start.size && @best != before_groups
-          end
-        end
-        binary if after_delete
-        attempt(Array.new(@minimum, 0)) if @minimum.positive?
-        repeat do
-          @best.each_index do |i|
-            replace(i, 0)
-            replace(i, -@best[i]) if @best[i].negative?
-          end
-          break if @fixed
-        end
-        if @fixed
-          @best.each_index { |i| replace(i,0) } if attempt(@best.sort)
-          tail = @best.last
-          unless @improvements >= 500 || @seen.each_key.any? { |xs| xs.first == tail }
-            2.times { @evaluate.call([tail], false, true) }
-          end
-        elsif @best.size > 1
-          attempt(@best.sort)
-          chunks
-        end
-        before = @best
-        binary unless early || after_delete
-        after_delete = start.size > @best.size && @best.size == @minimum && @minimum > 1 && before != @best
-        early = start.size == @best.size && @best.size > 1 && before != @best
-        bisect
-        lower_offset
-        @fixed ? coordinated : redistribute unless @best.empty?
-        probe
+      passes = %i[duplicates simplify_list reorder_list].map { |name| method(name) }
+      unless @fixed
+        passes.unshift(method(:delete_spans))
+        passes << -> { chunks if @best.size > 1 }
       end
+      passes.concat(%i[binary bisect lower_offset transfer lower_together probe].map { |name| method(name) })
+      schedule(passes)
       tape(@best)
     end
   end
