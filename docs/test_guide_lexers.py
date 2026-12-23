@@ -26,7 +26,7 @@ class GuideLexers(unittest.TestCase):
 
     def test_published_language_examples_preserve_source(self):
         implementations = Path(__file__).resolve().parents[1] / 'implementations'
-        for port in ('blood', 'clever', 'odin', 'sbcl', 'v', 'zig'):
+        for port in ('blood', 'clever', 'odin', 'rattle', 'sbcl', 'v', 'zig'):
             language = 'lisp' if port == 'sbcl' else port
             guide = (implementations / port / 'README.md').read_text()
             examples = re.findall(r'^```' + language + r'\n(.*?)^```', guide, re.M | re.S)
@@ -37,6 +37,14 @@ class GuideLexers(unittest.TestCase):
                     self.assertIn('<span class=', rendered)
                     self.assertNotIn('class="err"', rendered)
                     self.assertEqual(unescape(re.sub('<[^>]*>', '', rendered)), source)
+
+    def test_rattle_contract(self):
+        port = Path(__file__).resolve().parents[1] / 'implementations/rattle'
+        source = (port / 'README.md').read_text().split('```rattle\n')[1].split('```')[0]
+        self.assertIn(source, (port / 'src/lib.rt').read_text())
+        rendered = colored(source, 'rattle', '')
+        self.assertIn('<span class="k">ensures</span>', rendered)
+        self.assertIn('<span class="o">≤</span>', rendered)
 
     def test_aliases(self):
         for alias, language in [('clvr', 'clever'), ('cleverlang', 'clever'),

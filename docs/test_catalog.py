@@ -2,6 +2,7 @@ import json
 import unittest
 
 from catalog import DOCS, SOURCE, catalog, ports
+from historical_workers import workers_33
 
 
 class CatalogTest(unittest.TestCase):
@@ -183,7 +184,7 @@ class CatalogTest(unittest.TestCase):
             return json.loads((directory / (name + '.json')).read_text())
 
         ranked = read('matrix')
-        current = set(ranked['workers'])
+        current = workers_33(ranked)
         three = {'blood', 'clever', 'v'}
         for name, size, paths in [('tree-new-matrix', 768, three | {'racket', 'go'}),
                                   ('tree-new-history', 1711, three),
@@ -568,7 +569,7 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual((witness['rust'], witness['candidate']), ('pass', 'fail'))
             else:
                 self.assertEqual(row['matched'], 144, key)
-        self.assertEqual(before.keys() | added, read('matrix')['workers'].keys())
+        self.assertEqual(before.keys() | added, workers_33(read('matrix')))
         fixed = read('window-fixed-matrix')
         self.assertEqual(fixed['sources'], initial['sources'])
         _, rows = supplemental_data(fixed, directory)
@@ -593,7 +594,7 @@ class CatalogTest(unittest.TestCase):
             return json.loads((directory / (stem + '.json')).read_text())
 
         added = {'blood', 'clever'}
-        others = read('matrix')['workers'].keys() - added
+        others = workers_33(read('matrix')) - added
         for name, keys, size in [
             ('sum-window', others, 96),
             ('list-window-peers', {'v', 'racket', 'sbcl', 'go'}, 576),
@@ -698,7 +699,7 @@ class CatalogTest(unittest.TestCase):
         finding = next(b['findings'][0] for b in read('v-lists-before')['batches'] if b['findings'])
         self.assertEqual([w['case'] for w in witnesses], [finding['reduced'], finding['first']])
         _, rows = supplemental_data(read('pair-order-matrix'), directory)
-        self.assertEqual(rows.keys(), read('matrix')['workers'].keys())
+        self.assertEqual(rows.keys(), workers_33(read('matrix')))
         self.assertEqual(sum(row['matched'] == 2 for row in rows.values()), 18)
         self.assertEqual({k for k, row in rows.items() if row['errors']}, {'blood', 'clever'})
         self.assertEqual([row['difference']['call'] for row in rows.values()

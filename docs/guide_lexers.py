@@ -2,6 +2,7 @@
 from pygments.lexer import RegexLexer, inherit, words
 from pygments.lexers import get_lexer_by_name
 from pygments.lexers.ml import OcamlLexer
+from pygments.lexers.rust import RustLexer
 from pygments.token import Comment, Keyword, Name, Number, Operator, Punctuation, String, Text
 
 
@@ -78,7 +79,17 @@ class GuideOcamlLexer(OcamlLexer):
     tokens = {'escape-sequence': [(r'\\u\{[0-9a-fA-F]{1,6}\}', String.Escape), inherit]}
 
 
-LOCAL = {'ocaml': GuideOcamlLexer, 'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
+class RattleLexer(RustLexer):
+    # Plain Rattle embeds mathematical contracts in Rust-like declarations.
+    tokens = {'typename': [(r'\bensures\b', Keyword, '#pop'), inherit], 'base': [
+        (r'\b(?:ensures|requires|decreases)\b', Keyword),
+        (r'\bresult\b', Name.Builtin),
+        (r'[≤≥≡→×∀∃∧∨¬<>]ℤ?', Operator),
+        inherit,
+    ]}
+
+
+LOCAL = {'rattle': RattleLexer, 'ocaml': GuideOcamlLexer, 'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
          'clvr': CleverLexer, 'v': VLexer, 'vlang': VLexer, 'odin': OdinLexer}
 
 

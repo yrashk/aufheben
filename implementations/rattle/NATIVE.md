@@ -1,0 +1,25 @@
+# Rattle implementation notes
+
+**From scratch.** This new API has no upstream Hegel frontend. [src/lib.rt](src/lib.rt) is the native entry point. It defines totality, range and replay contracts and imports [src/stream.rs](src/stream.rs) through Rattle's built-in Rust dialect.
+
+**Source evidence.** The local stream follows the Hegel sampling algorithms documented by the [Zig](../zig/src/stream.zig) and [Rust](../rust/src/stream.rs) implementations. The package includes the [Hegel MIT notice](LICENSE.hegel). It calls neither implementation. It initializes four SplitMix64 words, advances xoshiro256++ and consumes the gamma proposals needed to align each small-domain draw with the reference stream. No fixture, Python code, Rust engine or foreign library is linked into the sampler.
+
+**Verification status.** The [guide](README.md) pins Anthropic's Apache-2.0 research preview, describes the AnTT obligations and records executable-subset checks under rustc. At fadd92d, the native compiler built from source, AnTT discharged the declared contracts, and Bazel checked the linked worker verdict. See the guide for the exact proof scope, trusted base, native tests and independent oracle comparisons. Rust and Python are tools for the separate compatibility checks. Only the optional fresh oracle campaign loads Hegel.
+
+**Worker.** The Rattle Rust-dialect worker contains its own JSON codec,
+generator interpreter and mutation history. The span and copy rules follow
+the algorithms in [collections.rs](../rust/src/collections.rs) and
+[check.rs](../rust/src/bin/check.rs). The worker links the local Rattle library, the Rattle standard library and the pinned upstream Rattle zlib format example. The independent Python comparator
+owns the oracle and all expected traces.
+
+**Failure tapes.** The [codec](worker/src/blob.rs) implements a subset of
+the wire format described by [the Rust port](../rust/src/blob.rs). The V1 framing and base64 code are local. Compressed inputs use the upstream Rattle decoder. No system zlib or foreign core is linked. [Verifier mode](worker/src/verify.rs) reads corpora
+only when explicitly invoked. Test controls exercise incorrect flags,
+types, numeric values, ordering, missing records and invalid intervals.
+
+**Shrinking.** The small-domain [search](worker/src/shrink.rs) follows the
+pass order, cache, sign reflection and interleaved index algorithm described
+by [the Rust port](../rust/src/shrink.rs). It uses the Rattle rank and
+descent helpers and reevaluates proposals through the same strict draw
+path as explicit replay. Neither the oracle nor a second implementation
+participates at runtime.

@@ -1,0 +1,277 @@
+# Rattle
+
+This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The checked build places both in one Rattle crate. There is no dependency on the Hegel core.
+
+## Draw two examples
+
+```rust
+use aufheben::stream::Runner;
+
+let mut runner = Runner::new(0, 32);
+assert_eq!(runner.next_case().integer(-100, -1), Some(-1));
+assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
+```
+
+The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
+
+- `boolean(p)` accepts probabilities in the closed unit interval.
+- `integer(lo, hi)` accepts inclusive intervals inside −255 through 255 with at most 256 values. It combines the central linear distribution and a sorted pool of landmarks.
+- Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
+
+## What the contracts say
+
+Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. For absolute integer choices, `replay_integer` specifies identity inside the inclusive interval and rejection below, above or on reversed bounds. The `simplest` clauses specify projection of zero for ordered endpoints. These functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
+
+The first clause bounds the result. The next two specify which value to return on either side of the boundary.
+
+```rattle
+#[total]
+pub fn cap_offset(offset: u32, span: u32) -> u32
+    ensures { (result ≤ span) × (offset ≤ span → result ≡ offset) × (span < offset → result ≡ span) }
+{
+    if span < offset { span } else { offset }
+}
+```
+
+## Checked native results
+
+At [fadd92d](https://github.com/yrashk/aufheben/commit/fadd92dfaadb38d25e055d0f1d2e57a9aa270117),
+the pinned source bootstrap produced byte-identical stages 4 and 5 on
+x86-64 Linux with AVX2, 64 GiB of pod memory and 12 build jobs. The
+compiler SHA-256 was
+`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`.
+Bazel 9.3.1 checked the linked worker theorem and verdict with
+`--define=checked=off` (recompute proofs). The default AnTT tactic
+discharged the contracts of all 17 total functions and methods in
+[src/lib.rt](src/lib.rt). As a proof control, changing the conclusion
+for an in-range signed replay to `result ≡ None` in a separate copy
+failed at `replay_integer-returns`. The Rust-dialect modules receive the
+ordinary Rattle checks, with no general panic-freedom or functional
+correctness claim for their bodies.
+
+Separately, all eight native library tests and seven worker tests passed.
+The standalone verifier matched 477 of 739 frozen generation histories,
+skipped 262 and matched all 198 failure replays. The [native matrix](../../properties/reports/matrix.json)
+records 223 matches, 797 unsupported responses and zero differing responses
+over 1,020 requests after expanding to 170 families. All six inputs matched in 29 families.
+The [fresh native campaign](../../properties/reports/rattle-native.json)
+matched all 608 programs in 19 families. The native worker matched all
+12 earlier dependent cases and the reduced mutation witness as well.
+These observations do not imply full conformance.
+
+## Native build to reproduce
+
+Use x86-64 Linux with AVX2. Follow the [upstream bootstrap](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source) at revision `3237c1496bb7566637d2bacf51c67d8c984d4e56`. Set `RATTLE` to the absolute path of the checkout's `rattle/` directory containing `build/rattle`. From this directory, use Bazelisk with the pinned Bazel version.
+
+```sh
+bazel build --define=checked=off --override_module=rattle="$RATTLE" //:aufheben //worker:worker
+bazel test --define=checked=off --override_module=rattle="$RATTLE" //:aufheben_test //worker:worker_test
+./verify.sh ./bazel-bin/worker/worker
+```
+
+These targets request the normal proof checks. The upstream research preview is unaudited. Its [threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md) describes known limitations.
+
+## Compatibility checks performed
+
+```sh
+./test.sh
+# Optional, in the repository's pinned Python oracle environment
+./test.sh --fresh
+```
+
+The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, ghost fields, the model implementation and the Rattle Drop derive into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+
+The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
+
+Open areas include compressed failure output, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
+
+## JSON-lines worker
+
+The [worker](worker/src/main.rs) reads a program, seed and budget from each line.
+It generates complete observations for fair and weighted flags, small integers,
+dependent draws, affine maps, samples, constants, tuples, branches and bounded
+lists and sequences within the supported scalar domain. It tracks generator
+spans and proposes copies after ten valid callbacks. A tentative mutation can
+be repaired during generation. That policy does not apply to failure replay.
+Unsupported requests can return an error. Budgets are limited to 10,000,
+collection lengths to 1,024 and each callback to 4,096 generator visits.
+The JSON parser preserves numeric text and limits nesting to 96.
+
+The Bazel targets are `//worker:worker` and `//worker:worker_test`.
+For a **supplementary rustc comparison only**, activate the pinned oracle
+environment and run from this directory with a new report path.
+
+```sh
+python ../../properties/differential.py --replay-all witnesses/dependent-before.json --worker ./compat-worker.sh
+python ../../properties/differential.py --seed 1318699605949374867 --cases 48 --vary-budget \
+  --family boolean --family integer --family list --family dependent --family product \
+  --family branch --family records --family flags --family palette --family nested \
+  --family weighted --out /tmp/rattle-compat-generation.json --worker ./compat-worker.sh
+```
+
+Before copy proposals, two of twelve dependent runs differed. The
+[reduced case](witnesses/dependent-before.json) required only bounds 0 and 1
+and budget 11. The eleventh callback returned three ones in place of three
+zeros. All twelve inputs matched after the change, as did 528 fresh runs in
+the command above. These compare complete JSON responses under rustc 1.99.1.
+They establish neither a native score nor proof of correctness.
+
+## Standalone verification and strict replay
+
+Run `./verify.sh ./bazel-bin/worker/worker` after a native build, or
+`./compat-worker.sh --fixtures` for a supplementary check. The verifier
+reads a corpus from stdin in `--verify` mode. It compares generated JSON
+by type, object keys, array order, exact integer text and binary64 bits.
+It separately replays **every** failure even when generation is skipped.
+A replay error, altered event or nonidentical blob fails the check.
+Generation skips are printed per file. At this increment rustc matched
+477 runs, skipped 262 and matched all 198 failure replays in 13 files.
+
+Send a request such as
+`{"op":"replay","program":{"kind":"integer","lo":-2,"hi":3,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}`.
+The worker returns the final event and the consumed prefix re-encoded as
+a blob. Its replay path has no random stream. Missing, mistyped and
+out-of-range choices and contradictory forced flags produce errors.
+It accepts canonical base64 envelopes up to 1 MiB of text, with
+Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
+Integer and affine replay accept signed 64-bit bounds and checked affine
+results. Lists, dependent draws and generation retain narrower domains.
+Unused trailing fields can include floats, bytes, text and nested clones
+through depth 100. They are checked for framing and skipped. Requesting
+one of these unsupported kinds fails. As in the oracle, bytes beyond
+the declared record count are ignored.
+
+Native builds decode zlib inputs up to 16 KiB compressed with the pinned
+[Rattle format library](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/format).
+Its theorem relates decoding to its AnTT model. The rustc harness omits
+this branch. All output envelopes remain raw. Larger tapes that Hegel
+would compress can therefore differ. The signed
+integer and Boolean contracts apply to the decoded choices only.
+Validation of framing, parsing and end-to-end replay still relies on tests.
+
+## Scalar failures
+
+The worker also handles threshold and window failures, rejection by parity
+and divisibility, filter health checks and suppression on small integers
+and affine maps. It records five unreported confirmations and the ordered
+shrink probes, including rejections and acceptance flags. The rank and
+strict descent contracts in `src/lib.rt` cover local decisions. They do
+not establish termination, minimality or oracle equality for the search.
+The self-hosted worker test draws 128 thresholds and bounds, checks
+each accepted descent and compares the final event to blob replay.
+
+Supplementary rustc comparison with hegeltest 0.6.1 and libhegel 0.53.8
+matched all 512 cases from the first command. The second intentionally
+changes a forced flag. The harness detected 22 of 32 runs (the control
+only fires for upper bounds of at least five) and reduced a witness to
+the interval 0 through 5 and seed 15561508128416908382.
+
+```sh
+python ../../properties/differential.py --seed 4160793309093709897 --cases 64 --vary-budget \
+  --family threshold --family even --family mapped --family mapped-even --family sparse \
+  --family window --family divisible --family exhausted --out /tmp/rattle-compat-shrink.json --worker ./compat-worker.sh
+python ../../properties/differential.py --control --seed 4160793309093709897 --cases 32 \
+  --family integer --out /tmp/rattle-compat-control.json --worker ./compat-worker.sh
+```
+
+## Contract scope and trust
+
+The `Distance` model is a natural number with a ghost bound of 255.
+Its constructor requires that bound. The quantile path translates signed
+endpoints by 255 and calls `sample_interval`. Its contract specifies the
+result using mathematical addition, including when the sum would overflow
+a machine word. The implementation compares the offset to the remaining
+span before adding. In contrast, `round_trip` composes encoding with
+strict decoding and specifies the identity on the interval and rejection
+outside. AnTT checked these obligations. The signed translation, gamma
+loop, distribution, PRNG and mutation schedule have no such proof.
+
+The checked build still trusts the pinned AnTT kernel, elaborator,
+native extensions, interfaces and cache, the source and dialect lowering
+to MIR, logic, library specifications and theorem statements, the driver,
+bootstrap toolchain (including Rust, AnTT and musl), Bazel rules, hashes
+and caches. We use no local proof axioms. A source bootstrap checks
+agreement of two optimized stages, not correctness of the compiler binary.
+Do not substitute prechecked proof outputs. Check the linked worker,
+since library checks alone do not cover all final obligations.
+
+The [upstream assumptions and known holes](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)
+apply, including stale caches, changes during builds and misleading
+specifications. The model assumes x86-64-v3 and Linux 6.18 semantics,
+normal signals, open standard descriptors, sufficient resources, no
+outside modification or special file access and no blocking of required
+system calls. The build pod runs kernel 6.8.0-136-generic with the default
+container seccomp profile. Equivalence to the model is unverified. Resource
+exhaustion can abort even a total function. No IO or whole-worker
+termination theorem is claimed. Differential evidence separately trusts
+the pinned oracle, serialized observations, harness and comparator.
+
+## CI compiler reuse
+
+[Check Rattle](../../.github/workflows/rattle.yml) runs [ci.sh](ci.sh) on
+Linux x86-64 with AVX2. It fetches the exact upstream source revision and
+the [unofficial compiler prerelease](https://github.com/yrashk/aufheben/releases/tag/rattle-3237c149-linux-x86_64).
+The script pins SHA-256 for Bazelisk, the archive and the extracted
+executable. Only the compiler is reused. No prechecked library proofs
+are packaged. The workflow checks tests and the linked program, compares
+all supported fixture runs, and enforces lower bounds on matched histories
+and exact replays. The script passed on a clean source checkout in the
+build pod. A checksum establishes artifact identity, with the release
+builder and compiler remaining trusted. To reproduce the source build,
+follow the upstream bootstrap above and compare the executable digest.
+
+## Additional checked kernels
+
+The aa713bc build checked 27 total functions and methods, including these
+extensions. The linked worker verdict passed with 11 library and seven
+worker tests.
+
+* `bounded_index` implements multiply-high selection using two 64-bit
+  products. AnTT proves equality to scaling a concatenated 64-bit
+  input once in unbounded natural arithmetic and a strict output bound
+  for positive counts. `lazy_index` proves the same formula when
+  `needs_word` lets us replace the second word by zero. The stream uses
+  that decision to avoid advancing the generator. Neither the random
+  source nor the uniformity of its output is proved.
+* `signed_width` specifies the least sufficient sign-preserving width
+  for a signed 32-bit choice. The signed single-byte encoder, decoder
+  and byte round trip are checked, as are the Boolean round trip and
+  rejection of non-Boolean and contradictory forced codes. Framing,
+  base64 and multibyte payload handling remain outside these contracts.
+* `threshold_minimum` independently computes the least legal value at
+  or above a threshold, or rejects an empty feasible interval. Its
+  [loop invariant](proofs/Invariants.antt) keeps the mathematical minimum
+  between the endpoints. The endpoint difference decreases on every
+  iteration. AnTT checks termination, arithmetic safety, feasibility and
+  minimality for all unsigned 32-bit inputs. The self-hosted property
+  compares this search against the production reducer on 128 generated
+  thresholds. That last comparison is finite evidence only.
+
+The [native negative control](../../properties/reports/rattle-control.json)
+deliberately changed `was_forced` on the first integer node when the upper
+bound was at least five. All 11 altered runs among 16 were detected.
+The reduction hit Hegel's slow-shrink limit after 1,850 attempts and
+returned bounds 0 through 5. Global minimality is unknown.
+
+
+## Signed 64-bit replay probes
+
+A further native build checks `replay_i64` as well (28 total functions
+and methods, 20 native tests). Its two-sided contract requires identity
+for every in-range choice and rejection of invalid values or intervals.
+The first compressed replay pass missed 66 of 1,682 probes because the
+program bounds crossed signed 32-bit endpoints. For example, the interval
+[2147483647, 2147483658] could not be parsed. The regression test exercises
+both boundaries and the tagged minimum signed 64-bit integer.
+
+Run the [external campaign](check_replay.py) in the pinned oracle environment.
+
+```sh
+python check_replay.py --seed 328826904109 --cases 32 --worker ./bazel-bin/worker/worker
+```
+
+The native rerun matched 1,042 valid responses, including exact final
+events and re-encoded envelopes, and rejected all 640 negative probes.
+The campaign compares legacy widths, sign extension, suffix handling,
+compressed input, truncation, type errors and out-of-range choices.
+It covers 32 generated programs and a directed zero case.

@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "aufheben",
+    visibility = ["//worker:__pkg__"],
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "aufheben_test",
+    size = "small",
+    crate = ":aufheben",
+)

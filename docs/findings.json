@@ -1880,6 +1880,13 @@
     },
     {
       "id": "F221",
+      "category": "Generation",
+      "title": "Copy proposals change the eleventh dependent draw",
+      "case": "Draw two integers in [0, 1] and a third between them, using seed 15755400392279383411 and budget 11.",
+      "body": "The [initial executable-subset comparison](implementations/rattle/witnesses/dependent-before.json) found two mismatches in twelve examples. With the reduced input the Rust-backed oracle produced three zeros on callback 11. The early rustc harness for Rattle produced three ones. It always spawned a fresh child without first proposing copies from repeated generator spans.\n\n[50bd16f](https://github.com/yrashk/aufheben/commit/50bd16f) added proposals, duplicate suppression and parent-stream consumption. The native Rattle worker at fadd92d matched all twelve inputs, the reduction and the [fresh comparison](properties/reports/rattle-native.json). The sampler’s local interval contracts do not establish correctness of the mutation schedule."
+    },
+    {
+      "id": "F222",
       "category": "Replay",
       "title": "Two adjacent child integers expose a different failure blob",
       "case": "Clone one stream. Draw 2⁴⁸⁰ and 2⁴⁸⁰ + 1 from it. Fail when the sum reaches 2⁴⁸¹ + 1.",
@@ -1901,11 +1908,11 @@
       }
     },
     {
-      "id": "F222",
+      "id": "F223",
       "category": "Shrinking",
       "title": "A Haskell pair lost an improvement between shrink passes",
       "case": "Draw two integers from −30 through 30 in a child stream. Fail when their sum is 1 or 2.",
-      "body": "With seed `4692518261526596897` and budget 33, callback 42 tried different candidates.\n\n| Worker | Pair | Sum | Still fails? |\n| --- | --- | --- | --- |\n| Rust core | `[-1, 2]` | 1 | Yes |\n| Initial Haskell | `[0, 3]` | 3 | No |\n\nThe two values can improve on separate passes. Haskell cleared its record of the first change before the second arrived. It now keeps that record until both nonzero values can move together. The [six saved differences](properties/reports/haskell-offset-before.json) show the first changed callback for each input. All four workers then matched the [256 interval histories](properties/reports/clone-pair-window.json) included in F221."
+      "body": "With seed `4692518261526596897` and budget 33, callback 42 tried different candidates.\n\n| Worker | Pair | Sum | Still fails? |\n| --- | --- | --- | --- |\n| Rust core | `[-1, 2]` | 1 | Yes |\n| Initial Haskell | `[0, 3]` | 3 | No |\n\nThe two values can improve on separate passes. Haskell cleared its record of the first change before the second arrived. It now keeps that record until both nonzero values can move together. The [six saved differences](properties/reports/haskell-offset-before.json) show the first changed callback for each input. All four workers then matched the [256 interval histories](properties/reports/clone-pair-window.json) included in F222."
     }
   ]
 }
