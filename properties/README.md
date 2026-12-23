@@ -7899,3 +7899,47 @@ for one credit. Run either side with `--scalar-edges positive` or
 `--scalar-edges negative`. F283 preserves the first mismatches in the [before
 report](reports/lua-scalar-edges-before.json) and the [repair](reports/lua-scalar-edges.json).
 None of these supplemental counts enter the ranked matrix.
+
+## List schedules
+
+[List schedule](list_schedule.py) crosses the required prefix with
+random continuation, invalid sums and changed replay bounds. See the
+pinned [length calculation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L268-L281),
+[coin threshold](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1396-L1410)
+and [choice repair](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3528).
+Each generated history reaches the upper bound and rejects at least
+one sum. The first ten prefixes agree before copy attempts begin.
+Every callback, choice and verdict is compared through the full budget.
+
+| Subset of list-schedule | Constraint |
+|---|---|
+| fixed | Draw the required integers without Boolean markers |
+| variable | Force required markers without advancing the random stream |
+| filtered | Suppress filter health checks and count only accepted sums |
+| full | Replay the maximum length and fail at its sum |
+| cut | Lower both bounds and replace a true marker with a forced stop |
+| reopen | Replay the shorter blob under the initial bounds |
+| repair | Raise the threshold by one on that same blob |
+| omit | Supply no terminal slot at the new maximum |
+
+Run from properties with the pinned oracle and built workers. Add
+`--subset omit` or another ID to score just that step. Use
+`--seed 1477119` for the second batch.
+
+```sh
+python list_schedule.py --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker c ../implementations/c/build/worker \
+  --worker java 'sh ../implementations/java/worker.sh' --out /tmp/list-schedule.json
+python -m unittest test_list_schedule
+```
+
+[Before](reports/list-schedule-before.json) and [intermediate](reports/list-schedule-raw.json)
+use seed 1477001. The latter measured uncommitted Java filter and Lua
+list changes on 9ec89000 before compound compression. The [recheck](reports/list-schedule.json)
+and [fresh batch](reports/list-schedule-fresh.json) share eight requests.
+F284–F287 distinguish Java rejection, Lua encoding, zero-width spans and
+counted sweeps. The [earlier differences](reports/list-matrix-regressions.json)
+retain matrix indices, seeds and first differing fields. These checks
+supplement the fixed-prefix and variable-marker laws. No scores are pooled.

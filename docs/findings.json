@@ -2471,6 +2471,34 @@
       "title": "Lua kept a longer raw integer recording",
       "case": "Replay a single integer 72057594037927936 using AAEAAAAACggAAAAAAAAAAAAAAQ==.",
       "body": "**Fixed in the tested Lua path.** The worker returned the right event and the original raw bytes. The pinned writer emits `AXicY2QAAi4OBjhgBAABBwAV` because repeated zero bytes make a fixed Huffman block smaller. The same issue affected the negative value. [Fourteen of 90 cases](properties/reports/lua-scalar-edges-before.json) had envelope differences. The [recheck](properties/reports/lua-scalar-edges.json) matched all 90 under both input envelopes. The Lua compressor handles one signed integer. Longer recordings still use raw output."
+    },
+    {
+      "id": "F284",
+      "category": "Collections",
+      "title": "Java skipped filtered list generation",
+      "case": "Seed 0, budget 11. Draw one or two integers from −3 through 3 and require an even sum.",
+      "body": "The Java worker rejected the program before running the callback. It now evaluates the filter on the sum even without a failure threshold. The second draw, [2, −3], is rejected. Eleven valid cases take twenty callbacks. All twelve filtered schedules changed from [errors](properties/reports/list-schedule-before.json) to [exact matches](properties/reports/list-schedule.json)."
+    },
+    {
+      "id": "F285",
+      "category": "Replay",
+      "title": "Lua returned raw list recordings after replay",
+      "case": "Seed 132644, budget 19. Draw two to four integers from −129 through 129. Replay the first full list.",
+      "body": "The intermediate worker returned the right event but encoded a longer raw recording. [47 replay envelopes differed](properties/reports/list-schedule-raw.json) on the uncommitted list implementation based on 9ec89000. The short-block writer now matches [all 60 replays](properties/reports/list-schedule.json). Payloads beyond 8192 bytes still use raw output."
+    },
+    {
+      "id": "F286",
+      "category": "Collections",
+      "title": "Lua lost empty element spans during mutation",
+      "case": "Seed 0, budget 11. Draw a sequence of zero to two copies of the constant 1.",
+      "body": "After [1, 1] on callback ten the intermediate Lua worker drew an empty list on callback eleven. The oracle drew [1, 1] again. Empty spans participate in selection even though they cannot be copied. Lua now tracks whole generator spans and repairs incompatible copied choices. The [six affected matrix families](properties/reports/list-matrix-regressions.json) went from twelve differences to none. The minimal case runs in implementations/lua/compare.py."
+    },
+    {
+      "id": "F287",
+      "category": "Collections",
+      "title": "Java dropped a second counted shrink sweep",
+      "case": "Seed 0, budget 1. Draw a count from zero through four and fail only at length three.",
+      "body": "The initial draws [3, 1, 0, 3] reduced to [3, 0, 0, 0] on both paths. Java made 41 callbacks instead of 42 because it compared an already reduced array to the final values. Keeping the initial prefix restored the second sweep and resolved [22 trace differences](properties/reports/list-matrix-regressions.json) in eight families. NativeTest.countedSweepAfterInPlaceReduction checks the small witness."
     }
   ]
 }

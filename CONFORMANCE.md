@@ -5059,7 +5059,7 @@ other APIs or nondeterministic replay. The worker ranking is unchanged.
 
 ### Lua scalar reduction and narrow integer generation
 
-At 4e4220a1 the [shared matrix](properties/reports/matrix.json) measured
+At 4e4220a1 the [shared matrix](https://github.com/yrashk/aufheben/blob/9ec89000/properties/reports/matrix.json) measured
 295 exact Lua matches out of 1,020, 725 errors and zero other differences.
 The [previous row](https://github.com/yrashk/aufheben/blob/1eba3c0c/properties/reports/matrix.json)
 had 181 matches and 839 errors. Fully matched families rose from 19 to 44.
@@ -5076,3 +5076,26 @@ sampling and noncanonical recordings. Limits include compound reduction,
 distances above 2⁶² − 1 and compressed compound output. Other workers
 remain unmeasured on the new law. The pinned Python oracle supplies
 expected behavior here. No original binding scores change.
+
+### List schedules and counted sweeps
+
+The [schedule law](properties/README.md#list-schedules) adds eight steps
+to supplemental coverage. Under hegeltest 0.6.1 and libhegel 0.53.8,
+both Python paths, Java and Lua matched all 96 requests in each of
+[two](properties/reports/list-schedule.json) [batches](properties/reports/list-schedule-fresh.json)
+with 184 distinct requests. C errored throughout. Other paths remain
+untested on this law. The [matrix](properties/reports/matrix.json) rerun
+matched 411 of 1,020 for Lua with 609 errors and 1,020 for Java.
+See F284–F287 for the separate fixes.
+
+Lua also matched the existing [432 fixed prefixes](properties/reports/lua-list-prefix.json),
+[432 variable schedules](properties/reports/lua-variable-markers.json),
+[21 marker controls](properties/reports/lua-list-markers.json) and
+[90 scalar envelopes](properties/reports/lua-scalar-edges-list.json).
+Run list_prefix.py, variable_markers.py, list_markers.py and
+recording_widths.py (the last with --scalar-edges) from properties with
+the same Lua argument and --out. The [fixed holdout](properties/reports/lua-list-prefix-fresh.json)
+with --fresh and [variable holdout](properties/reports/lua-variable-markers-fresh.json)
+with --seed 8423149 also matched 432 each. Compound encoding now covers short
+blocks. The standalone checker skips 58 list shrink searches while
+verifying their final recordings. No original comparisons changed.

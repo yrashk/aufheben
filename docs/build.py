@@ -1259,6 +1259,33 @@ def stacked_replay_law():
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
 
+def list_schedule_law(data):
+    steps = 'fixed variable filtered full cut reopen repair omit'.split()
+    matched, rows, code = history_results(data, 'list-schedule', 12, steps)
+    headers = ''.join(f'<th>{s}</th>' for s in steps)
+    return f'''<details class="prose" id="list-schedule">
+    <summary>Which list choices consume randomness? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Draw a fixed list and let another grow beyond the required prefix.
+    Their first ten prefixes must agree. Reject sums that miss a multiple
+    and count only valid cases toward the budget. Compare every subsequent
+    callback, including copied spans, against the pinned Python oracle.</p>
+    <p>Replay a full list, cut the maximum to the required prefix, then
+    reopen it. The recorded stop must survive. Raise the failure threshold
+    by one and replay again. Finally omit the forced terminal marker
+    and require the worker to reconstruct it.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches in 24 trials across two seeds.
+    The batches share one history and contain 184 distinct requests.
+    C returned errors throughout. These supplemental checks leave matrix
+    scores unchanged. Only the five paths shown were measured.</p>
+    <p><a href="{BLOB}/properties/reports/list-schedule-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/list-schedule-raw.json">Intermediate Lua writer</a> ·
+    <a href="{BLOB}/properties/reports/list-schedule.json">Recheck</a> ·
+    <a href="{BLOB}/properties/reports/list-schedule-fresh.json">Fresh</a> ·
+    <a href="{BLOB}/properties/reports/list-matrix-regressions.json">Earlier trace differences</a></p>
+    <details><summary>Read the executable law</summary>{code}</details></details>'''
+
+
 def anchored_history_law(data):
     directory = ROOT / 'properties/reports'
     steps = [side + shift + suffix for side in ('lower', 'upper')
@@ -3155,6 +3182,7 @@ def guide(items, branches, source, data):
     {affine_history_law(data)}
     {replay_divergence_law()}
     {stacked_replay_law()}
+    {list_schedule_law(data)}
     {anchored_history_law(data)}
     {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
