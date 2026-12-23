@@ -270,8 +270,18 @@ impl Big {
 }
 impl Draw {
     pub(super) fn number(&mut self, lo: Big, hi: Big) -> Option<String> {
+        Some(self.number_value(lo, hi, false)?.1)
+    }
+
+    pub(super) fn number_value(
+        &mut self,
+        lo: Big,
+        hi: Big,
+        dependent: bool,
+    ) -> Option<(Big, String)> {
         if let (Some(l), Some(h)) = (lo.small(), hi.small()) {
-            return Some(super::wide::wire(self.wide(l, h, false)?));
+            let x = self.wide(l, h, dependent)?;
+            return Some((Big::from(x), super::wide::wire(x)));
         }
         if lo > hi {
             return None;
@@ -280,10 +290,14 @@ impl Draw {
         let x = match self.prefix.get(self.tape.values.len()) {
             Some(v) => {
                 let x = Big::read(v)?;
-                if x < lo || x > hi {
+                if lo <= x && x <= hi {
+                    x
+                } else if dependent && self.case.is_some() {
+                    // Only generation can repair a stale dependent prefix.
+                    Big::default().clamp(lo.clone(), hi.clone())
+                } else {
                     return None;
                 }
-                x
             }
             None => Big::sample(self.case.as_mut()?, &lo, &hi),
         };
@@ -292,7 +306,7 @@ impl Draw {
         self.tape.bounds.push(Bounds::Big(lo, hi));
         self.tape.end(span);
         self.nodes.push(format!(r#"{{"type":"integer","value":{v},"was_forced":false,"constraints":{{"min_value":{a},"max_value":{b},"weights":null,"shrink_towards":0}}}}"#));
-        Some(v)
+        Some((x, v))
     }
 }
 
@@ -379,4 +393,23 @@ fn whole_limb_chains() {
     let mut empty = [];
     assert_eq!(aufheben::complement(&mut empty), 1);
     assert_eq!(aufheben::append_decimal(&mut empty, 7), 7);
+}
+
+#[test]
+fn dependent_translation() {
+    use super::{generate, json, replay};
+    let anchor = Big::power(258);
+    let top = anchor.plus(&Big::from(2));
+    let p = json::parse(&format!(
+        r#"{{"kind":"dependent","lo":{},"hi":{}}}"#,
+        anchor.wire(),
+        top.wire()
+    ))
+    .unwrap();
+    assert!(generate(&p, 1471009, 11).is_some());
+    let mid = anchor.plus(&Big::from(1));
+    let valid = vec![top.value(), mid.value(), mid.value()];
+    let invalid = vec![top.value(), mid.value(), anchor.value()];
+    assert!(replay(&p, valid).unwrap().contains(&mid.wire()));
+    assert!(replay(&p, invalid).is_none());
 }

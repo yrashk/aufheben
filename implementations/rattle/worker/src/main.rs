@@ -250,17 +250,13 @@ impl Draw {
             }
             Some(format!("[{}]", values.join(",")))
         } else if p.get("kind")?.text()? == "dependent" {
-            let lo = wide::int(p, "lo")?;
-            let hi = wide::int(p, "hi")?;
-            let a = self.wide(lo, hi, false)?;
-            let b = self.wide(lo, hi, false)?;
-            let c = self.wide(a.min(b), a.max(b), true)?;
-            Some(format!(
-                "[{},{},{}]",
-                wide::wire(a),
-                wide::wire(b),
-                wide::wire(c)
-            ))
+            let lo = Big::get(p, "lo")?;
+            let hi = Big::get(p, "hi")?;
+            let (a, first) = self.number_value(lo.clone(), hi.clone(), false)?;
+            let (b, second) = self.number_value(lo, hi, false)?;
+            let (lower, upper) = if a <= b { (&a, &b) } else { (&b, &a) };
+            let (_, third) = self.number_value(lower.clone(), upper.clone(), true)?;
+            Some(format!("[{first},{second},{third}]"))
         } else {
             Some(format!("[{}]", self.value(p)?))
         }

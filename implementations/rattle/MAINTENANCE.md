@@ -730,3 +730,20 @@ The native build matched all 1,020 matrix inputs, 739 fixtures and 198
 replays, 1,429 supplemental cases and 6,800 fresh histories with 2,387
 replays at seed 27314283. Separate translation tests matched 80 scalar
 histories and 128 long tapes but exposed 80 unsupported dependent draws.
+
+## Translated dependent intervals
+
+The 80 unsupported requests at 68afda13 used parent bounds outside i128.
+The dependent generator now keeps both parent values as signed byte
+vectors and derives the third interval from their exact values. Replay
+rejects values outside that derived interval even when the outer bounds
+permit them. The regression at 2^258 includes reversed parents and an
+invalid third value. Generation alone may repair a stale dependent choice.
+
+The native worker passed all 160 published translations, 128 long tapes,
+and 384 fresh translations (`translated_integers.py --seed 38135687
+--count 96`). Seed 61464146 with 24 cases per family matched 4,080
+histories and 1,430 replays. The shared matrix and frozen fixtures also
+passed. CI now reruns the four published translation schedules and the
+long tapes alongside the float and branch cases. These comparisons are
+empirical, including mutation repair and signed interval construction.

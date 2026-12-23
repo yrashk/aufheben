@@ -1,4 +1,4 @@
-use super::{Bounds, Draw, Json, Value};
+use super::{Bounds, Draw, Value};
 
 pub fn wire(x: i128) -> String {
     if x <= i64::MIN as i128 || x > i64::MAX as i128 {
@@ -7,10 +7,6 @@ pub fn wire(x: i128) -> String {
         x.to_string()
     }
 }
-pub fn int(p: &Json, k: &str) -> Option<i128> {
-    p.get(k)?.number()?.parse().ok()
-}
-
 impl Value {
     pub fn number(x: i128) -> Self {
         match i64::try_from(x) {

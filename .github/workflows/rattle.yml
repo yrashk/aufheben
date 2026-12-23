@@ -14,6 +14,9 @@ on:
       - properties/reports/*decoder.json
       - properties/reports/float-open-*.json
       - properties/reports/branch-*.json
+      - properties/reports/translate-integer-*.json
+      - properties/reports/translate-dependent-*.json
+      - properties/reports/long-tapes.json
       - properties/report_matrix.py
       - properties/recheck.py
       - properties/requirements.txt
@@ -31,6 +34,9 @@ on:
       - properties/reports/*decoder.json
       - properties/reports/float-open-*.json
       - properties/reports/branch-*.json
+      - properties/reports/translate-integer-*.json
+      - properties/reports/translate-dependent-*.json
+      - properties/reports/long-tapes.json
       - properties/report_matrix.py
       - properties/recheck.py
       - properties/requirements.txt
@@ -66,10 +72,12 @@ jobs:
           python properties/decoder_campaign.py --offline properties/reports/v1-decoder.json --worker "$worker"
           python properties/integer_decoder.py --offline properties/reports/integer-decoder.json --worker "$worker"
 
-      - name: Compare open float bounds and exact branch blobs
+      - name: Compare float bounds, translated integer draws and exact failure blobs
         run: |
           python properties/report_matrix.py \
             properties/reports/float-open-{closed,lower,upper,both}.json \
             properties/reports/{branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json \
+            properties/reports/translate-{integer,dependent}-{near,far}.json \
+            properties/reports/long-tapes.json \
             --worker rattle implementations/rattle/bazel-bin/worker/worker --out "$RUNNER_TEMP/extra.json"
-          jq -e '.workers.rattle | length == 8 and all(.[]; .matched > 0 and .differences == 0 and .errors == 0)' "$RUNNER_TEMP/extra.json"
+          jq -e '.workers.rattle | length == 13 and all(.[]; .matched > 0 and .differences == 0 and .errors == 0)' "$RUNNER_TEMP/extra.json"
