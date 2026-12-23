@@ -39,6 +39,22 @@ main = hspec $ do
           s = H.def{H.seed=Just (H.SeedFixed 2148698493665118744), H.testCases=Just 1}
       H.Ok <- H.result <$> R.checkWith observe s (void (H.forAll (G.characters 0 64 127 "09" "")))
       readIORef events `shouldReturn` [[R.StringNode 1 1 [(0,64)] "\x04"]]
+    it "replays opaque bytes and supplementary scalars, then rechecks the predicate" $ do
+      events <- newIORef []
+      let observe _ nodes _ _ = modifyIORef' events (nodes:)
+          bytes = BS.pack [0,255]
+          tape = [R.BytesNode 2 2 bytes,R.StringNode 1 1 [(128578,128578)] "🙂"]
+          body changed = do
+            b <- H.forAll (G.binary 2 2)
+            c <- H.forAll (G.characters 128578 128578 0x10ffff "" "")
+            H.assert (changed || b /= bytes || c /= '🙂') "opaque replay"
+      H.Failures fs <- H.result <$> R.replayBlob observe (R.consumedBlob tape) (body False)
+      readIORef events `shouldReturn` [tape]
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures changed <- H.result <$> H.replay opts token (body True)
+      case (NE.head changed).failureEvidence of
+        H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
+        _ -> expectationFailure "changed predicate reproduced"
     it "stops after one empty alphabet without recording a choice" $ do
       events <- newIORef []
       let observe _ nodes _ _ = modifyIORef' events (nodes:)

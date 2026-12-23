@@ -404,3 +404,12 @@ python differential.py --cases 48 --vary-budget --seed 1452059 \
   --family character-filters --family string-boundaries --out /tmp/hs205.json \
   --worker "$w"
 ```
+
+All 320 standalone replay cases matched with raw and compressed tapes.
+The check also removes the last choice when present and expects rejection.
+Run from `properties/` with the same worker.
+
+```bash
+python address_replay.py reports/clojure-sized.json \
+  --worker haskell "$w" --out /tmp/haskell-sized-replay.json
+```

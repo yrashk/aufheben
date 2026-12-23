@@ -114,3 +114,6 @@ scalar intervals. The edge pool follows Hegel GLOBAL_CONSTANTS_STRINGS
 under [MIT](LICENSE.hegel). [Tape](src/Hegel/Tape.hs) stores the raw
 byte payload or scalar count and UTF-32LE data. The verifier alone
 uses the portable JSON representation.
+The [replay test](test/Spec.hs) combines raw bytes with a supplementary
+scalar, checks the exact nodes and changes the predicate to confirm the
+failure disappears.
