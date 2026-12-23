@@ -342,3 +342,23 @@ end
     p["fail_at"] = 10
     @test A.replay(p,tape)["verdict"] == "pass"
 end
+
+include("../worker.jl")
+
+@testset "Worker exposes a passing list callback and only its consumed choices" begin
+    p = A.Object("kind"=>"list","lo"=>0,"hi"=>3,"minimum"=>2,"maximum"=>2,"fail_at"=>5)
+    original = A.blob(Any[2,3])
+    longer = A.blob(Any[2,3,1])
+    failure = replay_response(p,original)
+    @test failure["event"]["verdict"] == "fail"
+    p["fail_at"] = 6
+    passing = replay_response(p,longer)
+    @test exact(passing["event"],merge(failure["event"], A.Object("verdict"=>"pass")))
+    @test passing["blob"] == original
+    @test_throws ArgumentError replay_response(p,A.blob(Any[2,4]))
+    @test_throws ArgumentError replay_response(p,A.blob(Any[2]))
+    @test_throws ArgumentError replay_response(merge(p,A.Object("even_only"=>true)),original)
+    @test_throws ArgumentError replay_response(delete!(p,"fail_at"),original)
+    scalar = A.Object("kind"=>"integer","lo"=>0,"hi"=>3,"fail_at"=>3)
+    @test_throws ArgumentError replay_response(scalar,A.blob(Any[2]))
+end

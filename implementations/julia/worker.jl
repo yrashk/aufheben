@@ -1,5 +1,16 @@
 using Aufheben, JSON
-for line in eachline()
+
+function replay_response(p,encoded)
+    tc = Aufheben.replaycase(encoded)
+    event = Aufheben.event!(tc,p,"final")
+    # A changed list threshold can pass. Return its actual callback, but
+    # keep a missing predicate or a rejected draw as a replay error.
+    passed_list = p["kind"] == "list" && haskey(p,"fail_at") && event["verdict"] == "pass"
+    event["verdict"] == "fail" || passed_list || throw(ArgumentError("did not reproduce"))
+    Dict("event"=>event,"blob"=>Aufheben.finishreplay(tc))
+end
+
+(abspath(PROGRAM_FILE) == @__FILE__) && for line in eachline()
     try
         req = Aufheben.decode(JSON.parse(line))
         p = req["program"]
@@ -7,10 +18,7 @@ for line in eachline()
         result = if op == "run"
             Aufheben.runprogram(p,req["seed"],req["budget"])
         elseif op == "replay" && p["kind"] in ("list","integer","affine","counted","streams")
-            tc = Aufheben.replaycase(req["blob"])
-            event = Aufheben.event!(tc,p,"final")
-            event["verdict"] == "fail" || throw(ArgumentError("did not reproduce"))
-            Dict("event"=>event,"blob"=>Aufheben.finishreplay(tc))
+            replay_response(p,req["blob"])
         elseif op == "replay" && p["kind"] == "tuple"
             g = Aufheben.Generator(tc->Aufheben.draw!(tc,p))
             failure,nodes = Aufheben.replayfailure(_->false,g,req["blob"],0)
