@@ -1,6 +1,30 @@
+import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  final request = {
+    'op': 'replay',
+    'blob': 'AAEAAAACAAAAAAAAAAA=',
+    'program': {'kind': 'float', 'width': 32},
+  };
+  if (run(request)['blob'] != request['blob'])
+    throw StateError('float round trip');
+  for (final changed in [
+    {'blob': 'AAAAAAA='},
+    {'blob': 'AAEAAAACAA=='},
+    {
+      'program': {'kind': 'float', 'width': 32, 'lo': 0, 'lo_open': true},
+    },
+  ]) {
+    try {
+      run({...request, ...changed});
+      throw StateError('invalid replay accepted');
+    } on FormatException {
+      continue;
+    } on ArgumentError {
+      continue;
+    }
+  }
   final failure = check((tc) => !tc.boolean(), seed: 42, cases: 9);
   if (failure?.choices.single['value'] != true)
     throw StateError('missing counterexample');

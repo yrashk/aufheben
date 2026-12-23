@@ -19,6 +19,10 @@ extension FloatDraw on TestCase {
     final d = _FloatDomain(width, low, high, excludeLow, excludeHigh);
     final s = _stream;
     final raw = s == null ? d.simplest() : d.sample(s);
+    return _recordFloat(d, raw);
+  }
+
+  double _recordFloat(_FloatDomain d, double raw) {
     Object wire(double x) => !x.isFinite || x == 0 && x.isNegative
         ? ['float', BigInt.from(_bits(x)).toUnsigned(64)]
         : x;
@@ -31,6 +35,21 @@ extension FloatDraw on TestCase {
     });
     return d.project(raw);
   }
+}
+
+/// Replay one binary64 choice, checking the domain before projecting to width.
+(double, TestCase) replayFloat(
+  double raw, {
+  int width = 64,
+  double low = double.negativeInfinity,
+  double high = double.infinity,
+  bool excludeLow = false,
+  bool excludeHigh = false,
+}) {
+  final domain = _FloatDomain(width, low, high, excludeLow, excludeHigh);
+  if (!domain.valid(raw)) throw ArgumentError('Float outside replay domain');
+  final tc = TestCase._(null);
+  return (tc._recordFloat(domain, raw), tc);
 }
 
 class _FloatDomain {

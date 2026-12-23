@@ -53,7 +53,7 @@ At 0 and 1 the result is forced and the next draw uses the same random
 word it would have seen without that call. A tiny positive probability
 still consumes a word even when its 64-bit threshold rounds down to zero.
 
-This first version records the failing choices. Shrinking and blob replay
+This first version records the failing choices. Shrinking and general replay
 remain open. It requires native 64-bit Dart integer operations.
 
 ## Draw a pair
@@ -179,3 +179,27 @@ dart test.dart
 
 For single Boolean and bounded integer generation, Dart 3.14.5 matched 160 fresh programs of each kind at
 seed 1462931 with varied budgets.
+
+## Why did a float round down?
+
+Run [replay.dart](replay.dart) with `dart replay.dart`. Put a number exactly
+halfway between 1 and the next binary32 value on the tape.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final halfway = 1 + 1 / 16777216;
+  final (value, tc) = replayFloat(halfway, width: 32);
+  print(value);
+  print(tc.choices.single['value']);
+}
+```
+
+The property sees `1.0`. At a tie, binary32 picks the neighbor with an
+even last bit. The recording keeps `1.0000000596046448`, the original
+binary64 choice. Change the width to 64 and both lines agree.
+
+Try adding `low: 1, excludeLow: true` at width 32. The next allowed
+number is now above the recorded choice, so replay throws an
+`ArgumentError`. This check happens before rounding.

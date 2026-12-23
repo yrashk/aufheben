@@ -22,5 +22,5 @@ elements. Address generation has no failure replay support yet.
 the per-case stream. It steps past excluded endpoints at the requested
 width before deciding whether subnormals fit. A raw binary64 draw stays
 on the tape even when the property sees a rounded binary32 value. The
-worker preserves signed zeros and NaN payloads as bit patterns. Float
-replay and shrinking remain open.
+worker preserves signed zeros and NaN payloads as bit patterns. The worker accepts
+raw or zlib-compressed single-float tapes. Shrinking remains open.

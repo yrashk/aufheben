@@ -54,25 +54,65 @@ Object Function(TestCase) compile(Map p) {
   };
 }
 
+List floatValue(double value) {
+  final bits = (ByteData(8)..setFloat64(0, value)).getInt64(0);
+  return [
+    'f64',
+    BigInt.from(bits).toUnsigned(64).toRadixString(16).padLeft(16, '0'),
+  ];
+}
+
+Map replay(Map p, String blob) {
+  final bytes = base64Decode(blob);
+  final tape = switch (bytes.first) {
+    0 => bytes.sublist(1),
+    1 => zlib.decode(bytes.sublist(1)),
+    _ => throw FormatException('Unknown envelope'),
+  };
+  final data = ByteData.sublistView(Uint8List.fromList(tape));
+  if (tape.length != 13 ||
+      data.getUint32(0, Endian.little) != 1 ||
+      tape[4] != 2) {
+    throw FormatException('Expected one float choice');
+  }
+  final raw = data.getFloat64(5, Endian.little);
+  final (value, tc) = replayFloat(
+    raw,
+    width: p['width'],
+    low: p['lo']?.toDouble() ?? double.negativeInfinity,
+    high: p['hi']?.toDouble() ?? double.infinity,
+    excludeLow: p['lo_open'] ?? false,
+    excludeHigh: p['hi_open'] ?? false,
+  );
+  final output = ByteData(14)
+    ..setUint32(1, 1, Endian.little)
+    ..setUint8(5, 2)
+    ..setFloat64(6, raw, Endian.little);
+  return {
+    'event': {
+      'draws': [floatValue(value)],
+      'phase': 'final',
+      'verdict': 'fail',
+      'choice_nodes': tc.choices,
+    },
+    'blob': base64Encode(output.buffer.asUint8List()),
+  };
+}
+
 Map run(Map r) {
   final p = r['program'] as Map;
+  final draw = compile(p);
+  if (r['op'] == 'replay' && p['kind'] == 'float') return replay(p, r['blob']);
   if (r.containsKey('op')) {
     throw UnsupportedError('generation only');
   }
-  final draw = compile(p);
   final seed = r['seed'];
   final trace = [];
   final signedSeed = seed is List
       ? BigInt.parse(seed[1]).toSigned(64).toInt()
       : seed as int;
   bool record(Object value, TestCase tc) {
-    if (value is double) {
-      final bits = (ByteData(8)..setFloat64(0, value)).getInt64(0);
-      value = [
-        'f64',
-        BigInt.from(bits).toUnsigned(64).toRadixString(16).padLeft(16, '0'),
-      ];
-    }
+    if (value is double) value = floatValue(value);
     trace.add({
       'draws': [value],
       'verdict': 'pass',
