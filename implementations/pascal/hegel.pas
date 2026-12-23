@@ -5,6 +5,7 @@ unit Hegel;
 {$Q-}{$R-}
 
 interface
+uses WideInts;
 
 type
   TWords = array[0..3] of QWord;
@@ -15,9 +16,9 @@ type
     Weights: array[0..3] of Double;
     function UnitDraw: Double;
     function Gamma(A: Double): Double;
-    function Uniform(N: QWord): QWord;
-    function Sample(Lo, Hi: QWord; Signed: Boolean): QWord;
+    function Uniform(N: TWide): TWide;
   public
+    function DrawWide(Lo,Hi: TWide): TWide;
     function DrawBoolean(P: Double = 0.5): Boolean;
     function DrawInteger(Lo, Hi: Int64): Int64;
     function DrawUnsigned(Lo, Hi: QWord): QWord;
@@ -196,55 +197,63 @@ begin
   Result := NextWord(State) shr 63 <> 0;
 end;
 
-{ Split a 64 by 64 product into two limbs without compiler-specific intrinsics. }
-function Multiply(A,B: QWord; out L: QWord): QWord;
-var
-  A0,A1,B0,B1,P,M: QWord;
-begin
-  A0 := LongWord(A);
-  B0 := LongWord(B);
-  A1 := A shr 32;
-  B1 := B shr 32;
-  P := A0 * B0;
-  M := A1 * B0 + (P shr 32);
-  Result := A1 * B1 + (M shr 32);
-  M := A0 * B1 + LongWord(M);
-  Result := Result + (M shr 32);
-  L := (M shl 32) or LongWord(P);
-end;
-
-function TCase.Uniform(N: QWord): QWord;
-  function Product(out L, M: QWord): QWord;
+function TCase.Uniform(N: TWide): TWide;
+  { Multiply the two random words by the interval size. Four 32-bit
+    limbs per operand leave room for the carry inside each QWord. }
+  function Product(out Remainder: TWide): TWide;
   var
-    Carry: QWord;
+    A,B: array[0..3] of LongWord;
+    P: array[0..7] of LongWord;
+    Word,Carry: QWord;
+    I,J: Integer;
   begin
-    Carry := Multiply(NextWord(State), N, L);
-    Result := Multiply(NextWord(State), N, M);
-    M := M + Carry;
-    if M < Carry then Inc(Result);
+    for I := 0 to 1 do begin
+      Word := NextWord(State);
+      A[2*I] := LongWord(Word);
+      A[2*I+1] := Word shr 32;
+    end;
+    B[0] := LongWord(N.Lo);
+    B[1] := N.Lo shr 32;
+    B[2] := LongWord(N.Hi);
+    B[3] := N.Hi shr 32;
+    FillChar(P,SizeOf(P),0);
+    for I := 0 to 3 do begin
+      Carry := 0;
+      for J := 0 to 3 do begin
+        Carry := Carry+QWord(A[I])*B[J]+P[I+J];
+        P[I+J] := LongWord(Carry);
+        Carry := Carry shr 32;
+      end;
+      P[I+4] := Carry;
+    end;
+    Remainder.Lo := P[0] or (QWord(P[1]) shl 32);
+    Remainder.Hi := P[2] or (QWord(P[3]) shl 32);
+    Result.Lo := P[4] or (QWord(P[5]) shl 32);
+    Result.Hi := P[6] or (QWord(P[7]) shl 32);
+  end;
+  function Carry(A,B: TWide): Boolean;
+  begin
+    Result := (A.Hi > not B.Hi) or ((A.Hi = not B.Hi) and (A.Lo > not B.Lo));
   end;
 var
-  L,M,Saved: QWord;
+  L,Saved: TWide;
 begin
-  Result := Product(L,M);
+  Result := Product(L);
   Saved := L;
-  if (M = High(QWord)) and (L > QWord(0)-N) then
-    if Product(L,M) > not Saved then Inc(Result);
+  if Carry(L,N-Wide(1)) and Carry(Saved,Product(L)) then Result := Result+Wide(1);
 end;
 
-const
-  SignBit = QWord(1) shl 63;
 type
   TPool = record
     Count: Integer;
-    Values: array[0..599] of QWord;
-    procedure Insert(Value: QWord);
+    Values: array[0..599] of TWide;
+    procedure Insert(Value: TWide);
   end;
 var
-  Special, Diffuse: array[Boolean] of TPool;
+  Special, Diffuse: TPool;
   Alpha, Beta, Edge, RightTail: Double;
 
-procedure TPool.Insert(Value: QWord);
+procedure TPool.Insert(Value: TWide);
 var
   I: Integer;
 begin
@@ -252,7 +261,7 @@ begin
   while (I < Count) and (Values[I] < Value) do Inc(I);
   if (I < Count) and (Values[I] = Value) then Exit;
   if Count >= Length(Values) then raise ERangeError.Create('landmark pool');
-  if I < Count then Move(Values[I], Values[I+1], (Count-I)*SizeOf(QWord));
+  if I < Count then Move(Values[I], Values[I+1], (Count-I)*SizeOf(TWide));
   Values[I] := Value;
   Inc(Count);
 end;
@@ -260,17 +269,17 @@ end;
 procedure BuildPools;
   procedure AddMark(Value: Int64);
   begin
-    Special[True].Insert(QWord(Value) xor SignBit);
-    if Value >= 0 then Special[False].Insert(Value);
+    Special.Insert(Wide(Value));
   end;
-  procedure Spread(Value: QWord);
+  procedure Spread(Value: TWide);
   var
-    V: QWord;
+    V: TWide;
+    K: Integer;
   begin
-    for V := Value-1 to Value+1 do begin
-      Diffuse[False].Insert(V);
-      if V < SignBit then Diffuse[True].Insert(V xor SignBit);
-      if V <= SignBit then Diffuse[True].Insert((QWord(0)-V) xor SignBit);
+    for K := -1 to 1 do begin
+      V := Value+Wide(K);
+      Diffuse.Insert(V);
+      Diffuse.Insert(Wide(0)-V);
     end;
   end;
 var
@@ -289,20 +298,22 @@ begin
       AddMark(1-X);
       AddMark(X);
     end;
-    if I >= 16 then Spread(QWord(X));
+    if I >= 16 then Spread(UnsignedWide(QWord(X)));
   end;
-  Spread(510510);
-  Spread(6469693230);
-  Spread(304250263527210);
+  Spread(UnsignedWide(510510));
+  Spread(UnsignedWide(6469693230));
+  Spread(UnsignedWide(304250263527210));
   Fact := 1;
   PowerTen := 1;
   for I := 1 to 20 do begin
     Fact := Fact * I;
-    if I >= 9 then Spread(Fact);
+    if I >= 9 then Spread(UnsignedWide(Fact));
     PowerTen := PowerTen * 10;
-    if I in [5..19] then Spread(PowerTen);
+    if I in [5..19] then Spread(UnsignedWide(PowerTen));
   end;
-  Diffuse[False].Insert(High(QWord));
+  Spread(TWide.Parse('18446744073709551616'));
+  Spread(TWide.Parse('36893488147419103232'));
+  Spread(TWide.Parse('32589158477190044730'));
 end;
 
 function Outer(X: Double): Double;
@@ -342,9 +353,9 @@ begin
   Result := Sign(Y) * ExpMinusOne(Abs(Y)*NaturalLog(2));
 end;
 
-function TCase.Sample(Lo, Hi: QWord; Signed: Boolean): QWord;
+function TCase.DrawWide(Lo, Hi: TWide): TWide;
 var
-  Mask, Width: QWord;
+  Width: TWide;
   Candidates: TPool;
   A,B,X,Cut: Double;
   procedure Collect(const Source: TPool);
@@ -352,85 +363,68 @@ var
     I: Integer;
   begin
     for I := 0 to Source.Count-1 do begin
-      if Source.Values[I] > Hi then Break;
-      if Source.Values[I] >= Lo then Candidates.Insert(Source.Values[I]);
+      if Hi < Source.Values[I] then Break;
+      if not (Source.Values[I] < Lo) then Candidates.Insert(Source.Values[I]);
     end;
   end;
-  function Pick: QWord;
+  function Pick: TWide;
   begin
-    Result := Candidates.Values[PickIndex(State, Candidates.Count)] xor Mask;
+    Result := Candidates.Values[PickIndex(State, Candidates.Count)];
   end;
-  function RealValue(Key: QWord): Double;
-  begin
-    if Signed then Result := Int64(Key xor Mask) else Result := Key;
-  end;
-var
-  Key: QWord;
 begin
-  { Ordered keys allow the same comparisons in both domains. }
-  if Signed then Mask := SignBit else Mask := 0;
-  Lo := Lo xor Mask;
-  Hi := Hi xor Mask;
   if Hi < Lo then raise ERangeError.Create('empty interval');
   if Simplest or (Lo = Hi) then begin
-    if Mask <= Lo then Exit(Lo xor Mask);
-    if Mask >= Hi then Exit(Hi xor Mask);
-    Exit(0);
+    if Wide(0) < Lo then Exit(Lo);
+    if Hi < Wide(0) then Exit(Hi);
+    Exit(Wide(0));
   end;
   Width := Hi - Lo;
   X := UnitDraw;
   Candidates.Count := 0;
-  if Width < 256 then begin
+  if (Width.Hi=0) and (Width.Lo < 256) then begin
     Candidates.Insert(Lo);
     Candidates.Insert(Hi);
-    Collect(Special[Signed]);
-    Collect(Diffuse[Signed]);
+    Collect(Special);
+    Collect(Diffuse);
     if X < Min(0.5, Double(0.01) * Candidates.Count) then Exit(Pick);
   end else begin
     Cut := Weights[0];
     if X < Cut then
       case PickIndex(State,4) of
-        0: Exit(Lo xor Mask);
-        1: Exit(Hi xor Mask);
-        2: Exit((Lo+1) xor Mask);
-        3: Exit((Hi-1) xor Mask);
+        0: Exit(Lo);
+        1: Exit(Hi);
+        2: Exit(Lo+Wide(1));
+        3: Exit(Hi-Wide(1));
       end;
     Cut := Cut + Weights[1];
     if X < Cut then begin
-      Collect(Special[Signed]);
+      Collect(Special);
       if Candidates.Count > 0 then Exit(Pick);
     end;
     if X < Cut + Weights[2] then begin
-      Collect(Diffuse[Signed]);
+      Collect(Diffuse);
       if Candidates.Count > 0 then Exit(Pick);
     end;
   end;
-  A := CDF(RealValue(Lo)-0.5);
-  B := CDF(RealValue(Hi)+0.5);
-  if B-A < 1.0E-13 then Exit((Lo+Uniform(Width+1)) xor Mask);
+  A := CDF(Lo.AsDouble-0.5);
+  B := CDF(Hi.AsDouble+0.5);
+  if B-A < 1.0E-13 then Exit(Lo+Uniform(Width+Wide(1)));
   X := Inverse(A + UnitDraw*(B-A));
-  if X <= RealValue(Lo) then Exit(Lo xor Mask);
-  if X >= RealValue(Hi) then Exit(Hi xor Mask);
-  if X >= 9223372036854775808.0 then
-    Key := QWord(Trunc(X-9223372036854775808.0)) + SignBit
-  else if Abs(X) >= 4503599627370496.0 then
-    { Binary64 is already integral at 2^52. Adding one half can round
-      an odd integer onto an adjacent even integer. }
-    Key := QWord(Trunc(X))
-  else
-    Key := QWord(Trunc(X + Sign(X)*0.5));
-  Result := Key;
+  if X >= 1.7014118346046923173E38 then Exit(Hi);
+  if X <= -1.7014118346046923173E38 then Exit(Lo);
+  Result := Rounded(X);
+  if Result < Lo then Result := Lo;
+  if Hi < Result then Result := Hi;
 end;
 
 function TCase.DrawInteger(Lo, Hi: Int64): Int64;
 begin
-  Result := Int64(Sample(QWord(Lo),QWord(Hi),True));
+  Result := Int64(DrawWide(Wide(Lo),Wide(Hi)).Lo);
 end;
 
 function TCase.DrawUnsigned(Lo, Hi: QWord): QWord;
 begin
-  if Hi <= High(Int64) then Exit(QWord(DrawInteger(Lo,Hi)));
-  Result := Sample(Lo,Hi,False);
+  Result := DrawWide(UnsignedWide(Lo),UnsignedWide(Hi)).Lo;
 end;
 
 function Check(Seed: QWord; Budget: LongWord; Prop: TProperty): Boolean;

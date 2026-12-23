@@ -10,9 +10,11 @@ The system math library provides elementary functions. The worker uses
 FCL JSON. No Rust library, other language worker or fixture lookup is
 involved at runtime.
 
-Unsigned keys preserve interval ordering for both signed and unsigned
-64-bit inputs. The upper bit is inverted for signed ranges. The worker
-encodes large integers with decimal strings under the integer tag.
+[WideInts](wideints.pas) represents signed 128-bit scalar values in two
+words. The sampler uses four 32-bit limbs per operand for the uniform
+fallback when floating-point endpoints coincide. The worker preserves
+large integers as tagged decimal strings. Filters, dependent triples and
+tuple leaves retain their 64-bit interfaces.
 
 General shrinking, failure replay, standalone corpus verification,
 wider integers and collection generation remain open. Structural copy

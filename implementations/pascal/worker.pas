@@ -1,6 +1,6 @@
 program Worker;
 {$mode objfpc}{$H+}{$modeswitch nestedprocvars}
-uses SysUtils, fpjson, jsonparser, Hegel, Products;
+uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts;
 
 type
   TTriple = array[0..2] of QWord;
@@ -72,6 +72,30 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"' + Verdict + '"}';
+  end;
+
+  procedure Scalar;
+  var
+    A,B,X: TWide;
+    Prefix,Value: String;
+    function Encoded(N: TWide): String;
+    begin
+      Result := N.Decimal;
+      if not (Wide(Low(Int64)) < N) or (Wide(High(Int64)) < N) then
+        Result := '["integer","'+Result+'"]';
+    end;
+  begin
+    A := TWide.Parse(Digits(P.Elements['lo']));
+    B := TWide.Parse(Digits(P.Elements['hi']));
+    Prefix := '{"type":"integer","constraints":{"min_value":' + Encoded(A) +
+      ',"max_value":' + Encoded(B) + ',"shrink_towards":0,"weights":null},' +
+      '"was_forced":false,"value":';
+    while Valid < Budget do begin
+      TC := R.NextCase;
+      X := TC.DrawWide(A,B);
+      Value := Encoded(X);
+      Emit(Value,Prefix+Value+'}',False);
+    end;
   end;
 
   function EmitTriple(T: TTriple; Proposal: Boolean): TTriple;
@@ -206,7 +230,8 @@ begin
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if (Kind = 'integer') or (Kind = 'dependent') then begin
+  if (Kind = 'dependent') or ((Kind = 'integer') and
+    (P.Get('even_only',False) or (P.Find('multiple_of') <> nil))) then begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
     if Signed then Mask := QWord(1) shl 63 else Mask := 0;
@@ -224,6 +249,8 @@ begin
   if Kind = 'dependent' then SetLength(History,Budget);
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
     ProductHistory
+  else if (Kind = 'integer') and not EvenOnly and (P.Find('multiple_of') = nil) then
+    Scalar
   else while Valid < Budget do begin
     TC := R.NextCase;
     if Kind = 'dependent' then begin

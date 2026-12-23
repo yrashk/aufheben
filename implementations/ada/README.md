@@ -48,8 +48,7 @@ an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` accepts Boolean, integer, divisibility
 filter and dependent triple generation programs. It emits the callback
 history including choice constraints and supports lossless tagged numbers.
-In the 170-family sample it matched 139 inputs, including 22 complete
-families. A fresh comparison from the repository's properties directory
+A fresh comparison from the repository's properties directory
 matched 204 histories with hegeltest 0.6.1 and libhegel 0.53.8.
 
 ```bash
@@ -61,6 +60,21 @@ python differential.py "${args[@]}" --cases 12 --seed 1452901 --vary-budget --ou
 ```
 
 See [implementation notes](NATIVE.md) for coverage limits.
+
+## Crossing the signed 64-bit boundary
+
+The following interval extends 100 integers on either side of −2⁶³.
+With seed 42 the first draw is the endpoint closest to zero. The
+second is −2⁶³ − 15, which the worker returns as
+`["integer","-9223372036854775823"]` to preserve every digit.
+
+```sh
+echo '{"seed":42,"budget":4,"program":{"kind":"integer","lo":["integer","-9223372036854775908"],"hi":-9223372036854775708}}' | build/worker
+```
+
+Use `Draw_Integer (TC, -2**63-100, -2**63+100)` in a property.
+The native tests also check an 80-bit interval and a narrow interval
+at the minimum signed 128-bit value.
 
 ## Weighted Booleans
 

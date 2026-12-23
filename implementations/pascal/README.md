@@ -52,8 +52,7 @@ build/tests
 The tests check deterministic draws, budget one, singleton entropy, a
 512-case range property and an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` supports Boolean and bounded
-integer generation, filters and dependent triples. In the 170-family
-sample it matched 139 inputs, including 22 complete families.
+integer generation, filters and dependent triples.
 
 The first varied-budget run found two errors in large negative draws.
 At seed 16633418754874828672 and budget three, the last result was
@@ -74,6 +73,27 @@ python differential.py "${args[@]}" --cases 12 --seed 1452902 --vary-budget --ou
 ```
 
 See [implementation notes](NATIVE.md) for remaining limitations.
+
+## Crossing the signed 64-bit boundary
+
+The following interval extends 100 integers on either side of −2⁶³.
+With seed 42 the first draw is the endpoint closest to zero. The
+second is −2⁶³ − 15, which the worker returns as
+`["integer","-9223372036854775823"]` to preserve every digit.
+
+```sh
+echo '{"seed":42,"budget":4,"program":{"kind":"integer","lo":["integer","-9223372036854775908"],"hi":-9223372036854775708}}' | build/worker
+```
+
+Import `WideInts` and use `TC.DrawWide` in a property. For example,
+
+```pascal
+X := TC.DrawWide(TWide.Parse('-9223372036854775908'),
+                 TWide.Parse('-9223372036854775708'));
+```
+
+The native tests also check an 80-bit interval and a narrow interval
+at the minimum signed 128-bit value.
 
 ## Weighted Booleans
 

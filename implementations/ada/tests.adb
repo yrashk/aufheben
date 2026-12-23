@@ -104,6 +104,19 @@ begin
          11, Mixed'Access);
       pragma Assert (Calls = 11);
    end;
+   --  Cross the signed 64-bit boundary, exercise the inverse CDF,
+   --  then a uniform draw with more than 64 bits of interval width.
+   R := Start (42, 4);
+   for I in 1 .. 2 loop TC := Next_Case (R); end loop;
+   pragma Assert (Draw_Integer (TC, -2**63-100, -2**63+100) = -2**63-15);
+   R := Start (42, 4);
+   for I in 1 .. 2 loop TC := Next_Case (R); end loop;
+   pragma Assert (Draw_Integer (TC, 2**80-2**64, 2**80-1) =
+                    1_208_911_870_970_047_850_610_688);
+   R := Start (42, 4);
+   for I in 1 .. 2 loop TC := Next_Case (R); end loop;
+   pragma Assert (Draw_Integer (TC, Number'First, Number'First+2**73) =
+                    -170_141_183_460_469_227_707_849_181_501_738_376_579);
    --  The system expm1 can shift this inverse-CDF draw by one.
    R := Start (16633418754874828798, 64);
    for I in 1 .. 39 loop

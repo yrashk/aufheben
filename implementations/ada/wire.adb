@@ -123,7 +123,7 @@ package body Wire is
       Raw : constant String := X'Image;
       Text : constant String := Raw ((if X < 0 then 1 else 2) .. Raw'Last);
    begin
-      return (if abs X >= 2**63 then "[""integer"",""" & Text & """]" else Text);
+      return (if X <= -2**63 or X >= 2**63 then "[""integer"",""" & Text & """]" else Text);
    end Image;
    function Image (X : Boolean) return String is (if X then "true" else "false");
 end Wire;

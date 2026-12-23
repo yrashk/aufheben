@@ -1,7 +1,7 @@
 program Tests;
 {$mode objfpc}
 {$modeswitch nestedprocvars}
-uses Hegel, Products;
+uses Hegel, Products, WideInts;
 
 procedure CheckCopies;
 const
@@ -85,6 +85,21 @@ var
 begin
   CheckCopies;
   CheckMixed;
+  { The second draw crosses the signed 64-bit boundary. }
+  R.Init(42,4);
+  for I := 1 to 2 do TC := R.NextCase;
+  Assert(TC.DrawWide(TWide.Parse('-9223372036854775908'),
+                     TWide.Parse('-9223372036854775708')).Decimal='-9223372036854775823');
+  R.Init(42,4);
+  for I := 1 to 2 do TC := R.NextCase;
+  Assert(TC.DrawWide(TWide.Parse('1208907372870555465154560'),
+                     TWide.Parse('1208925819614629174706175')).Decimal='1208911870970047850610688');
+  { Near the minimum, equal CDF endpoints require a wide uniform draw. }
+  R.Init(42,4);
+  for I := 1 to 2 do TC := R.NextCase;
+  Assert(TC.DrawWide(TWide.Parse('-170141183460469231731687303715884105728'),
+                     TWide.Parse('-170141183460469222286954337976593678336')).Decimal=
+                     '-170141183460469227707849181501738376579');
   R.Init(0,12);
   for I := 1 to 12 do begin
     TC := R.NextCase;

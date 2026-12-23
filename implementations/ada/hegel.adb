@@ -175,7 +175,9 @@ package body Hegel is
          end if;
       end loop;
       Add (2**63);
-      Diffuse.Include (2**64 - 1);
+      Add (2**64);
+      Add (2**65);
+      Add (32_589_158_477_190_044_730);
    end Build_Pools;
 
    function Outer (X : F) return F is
@@ -206,21 +208,27 @@ package body Hegel is
       return F'Copy_Sign (Expm1 (abs Y * Log (2.0)), Y);
    end Inverse;
 
-   function Uniform (S : in out State; Width : Number) return Number is
-      N : constant Wide := Wide (Width);
-      function Product (Lo, Mid : out U) return Number is
-         A : constant Wide := Wide (Word (S)) * N;
-         B : constant Wide := Wide (Word (S)) * N + A / 2**64;
+   --  Split the two 128-bit factors into 64-bit limbs. Draw the low
+   --  word first, retaining the remainder for the rare carry correction.
+   function Uniform (S : in out State; N : Wide) return Wide is
+      Base : constant Wide := 2**64;
+      function Product (Remainder : out Wide) return Wide is
+         A : constant Wide := Wide (Word (S));
+         B : constant Wide := Wide (Word (S));
+         C : constant Wide := N mod Base;
+         D : constant Wide := N / Base;
+         Low : constant Wide := A*C;
+         Left : constant Wide := A*D + Low/Base;
+         Right : constant Wide := B*C + Left mod Base;
       begin
-         Lo := U'Mod (A);
-         Mid := U'Mod (B);
-         return Number (B / 2**64);
+         Remainder := (Low mod Base) + Right*Base;
+         return B*D + Left/Base + Right/Base;
       end Product;
-      L, M : U;
-      Top : Number := Product (L, M);
-      Old : constant U := L;
+      Remain : Wide;
+      Top : Wide := Product (Remain);
+      Old : constant Wide := Remain;
    begin
-      if M = U'Last and then L > -U (N) and then U (Product (L, M)) > not Old then
+      if Old > -N and then Product (Remain) > not Old then
          Top := Top + 1;
       end if;
       return Top;
@@ -229,7 +237,7 @@ package body Hegel is
    function Draw_Integer (TC : in out Test_Case; Lo, Hi : Number) return Number is
       Pool : Pools.Set;
       A, B, X, Cut : F;
-      Edges : constant array (0 .. 3) of Number := [Lo, Hi, Lo+1, Hi-1];
+      Width : constant Wide := Wide'Mod (Hi) - Wide'Mod (Lo);
       procedure Collect (Source : Pools.Set) is
          C : Pools.Cursor := Source.Ceiling (Lo);
       begin
@@ -247,14 +255,14 @@ package body Hegel is
          return Pools.Element (C);
       end Pick;
    begin
-      if Lo > Hi or Lo < -2**63 or Hi > 2**64 - 1 then
+      if Lo > Hi then
          raise Constraint_Error;
       end if;
       if TC.Simple or Lo = Hi then
          return Number'Min (Hi, Number'Max (Lo, 0));
       end if;
       X := Unit (TC.S);
-      if Hi - Lo < 256 then
+      if Width < 256 then
          Pool.Include (Lo);
          Pool.Include (Hi);
          Collect (Special);
@@ -265,7 +273,12 @@ package body Hegel is
       else
          Cut := TC.Weights (1);
          if X < Cut then
-            return Edges (Index_Of (TC.S, 4));
+            case Index_Of (TC.S, 4) is
+               when 0 => return Lo;
+               when 1 => return Hi;
+               when 2 => return Lo+1;
+               when others => return Hi-1;
+            end case;
          end if;
          for I in 2 .. 3 loop
             Cut := Cut + TC.Weights (I);
@@ -278,9 +291,12 @@ package body Hegel is
       A := CDF (F (Lo) - 0.5);
       B := CDF (F (Hi) + 0.5);
       if B - A < 1.0E-13 then
-         return Lo + Uniform (TC.S, Hi - Lo + 1);
+         return Lo + Number (Uniform (TC.S, Width+1));
       end if;
       X := Inverse (A + Unit (TC.S) * (B - A));
+      if X >= 2.0**127 then return Hi;
+      elsif X <= -(2.0**127) then return Lo;
+      end if;
       return Number'Min (Hi, Number'Max (Lo, Number (X)));
    end Draw_Integer;
 
