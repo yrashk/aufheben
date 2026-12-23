@@ -5912,3 +5912,37 @@ directory with the same worker.
 python report_matrix.py reports/address-law-{pair,plain,version,nullable,gate,network,interval,mixed,family}.json \
   --worker rattle "$worker" --out /tmp/rattle-address-law.json
 ```
+
+### Which address choices survive a change of representation?
+
+[Address laws](address_laws.py) runs nine programs with the same seed and
+budget. A UUID and a tuple both draw two unsigned 64-bit words. The first
+ten tapes agree, then the tuple may copy an individual word. Changing the
+UUID version must change only the formatted bits. The nullable UUID starts
+with a Boolean at probability 0.1 and consumes no words on a nil result.
+An IPv4 prefix draws from its full inclusive integer interval. A mixed IP
+address begins with a family selector drawn from zero through one.
+
+The oracle reconstructs the callback from the raw choices. A second check
+compares corresponding tapes and applies the UUID masks independently.
+The tests perturb choice metadata and the formatted version. All 33
+schedules that reached case eleven exposed a tuple copy at that case.
+
+From this directory, use the pinned Python environment and a Dart SDK.
+
+```bash
+python -m unittest test_address_laws test_addresses
+python address_laws.py --seed 1468201 --count 32 --out /tmp/addresses-first
+python address_laws.py --seed 1468307 --count 16 --out /tmp/addresses-next
+python report_matrix.py /tmp/addresses-first/address-law-*.json \
+  --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/dart-addresses.json
+```
+
+To compare both saved batches in their original order, use
+`reports/address-{law,next}-{pair,plain,version,nullable,gate,network,interval,mixed,family}.json`.
+The [first comparison](reports/address-controls.json) retains the original
+V failures. The [fresh controls](reports/address-new-controls.json) cover
+the other 30 paths. The [combined recheck](reports/address-controls-recheck.json)
+covers V and five more paths. [Rattle](reports/rattle-address-law.json)
+ran only the first batch. The [Blood replay check](reports/blood-addresses-replay.json)
+uses [192 different inputs](reports/blood-addresses-fresh.json).

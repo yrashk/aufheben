@@ -667,14 +667,20 @@ def address_law(data):
     names = {key: worker_link(label, key, profiles) for key, label in labels.items()}
     require(subsequent.keys().isdisjoint(reruns) and (subsequent.keys() | reruns.keys()) <= names.keys(),
             'Unexpected address worker')
-    # Only combine the two disjoint control batches when both matched.
-    workers = {}
-    for key in subsequent:
-        require(initial[key]['matched'] == len(cases) and subsequent[key]['matched'] == len(fresh),
-                'Address control needs individual failure evidence')
-        workers[key] = dict(matched=len(combined), differences=0, errors=0)
-    sample = dict(inputs=combined, count=len(combined),
-                  workers={k: {'address-laws': row} for k, row in (workers | reruns).items()})
+    rattle_cases, rattle = read('rattle-address-law')
+    require(rattle_cases == cases and set(rattle) == {'rattle'}, 'Wrong Rattle address schedules')
+    first = initial | rattle
+    second = subsequent.copy()
+    for key, row in reruns.items():
+        require(row['matched'] == len(combined), 'Address recheck needs individual failure evidence')
+        first[key] = dict(matched=len(cases), differences=0, errors=0)
+        second[key] = dict(matched=len(fresh), differences=0, errors=0)
+
+    def table(name, inputs, workers):
+        sample = dict(inputs=inputs, count=len(inputs),
+                      workers={k: {name: row} for k, row in workers.items()})
+        return matrix(name, names, sample, sample_kind='histories')
+
     source = (ROOT / 'properties/address_laws.py').read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, 'address_laws.py')
@@ -697,7 +703,11 @@ def address_law(data):
     <a href="findings.html#F233">V’s original failure and the recheck</a>
     and the <a href="{BLOB}/properties/reports/address-new-controls.json">fresh control runs</a>.
     These generation checks are separate from the ranked families.</p>
-    {matrix('address-laws', names, sample, sample_kind='histories')}{code}</details>"""
+    <h3>32 schedules × nine programs</h3>
+    <p>Includes <a href="{BLOB}/properties/reports/rattle-address-law.json">Rattle’s separate run</a>.</p>
+    {table('address-laws', cases, first)}
+    <h3>16 fresh schedules × nine programs</h3>
+    {table('address-fresh', fresh, second)}{code}</details>"""
 
 
 def mixed_block_law(data):

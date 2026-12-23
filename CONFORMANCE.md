@@ -4129,3 +4129,19 @@ paths gained 50 matching inputs across the ranked matrix with no losses.
 The wider signed intervals still have different limits across ports.
 Lira uses a fixed-point approximation near the distribution boundary.
 The mixed examples exercise generation and copying only.
+
+### Address generators and integer controls
+
+[The address checks](properties/README.md#which-address-choices-survive-a-change-of-representation)
+matched 288 histories on 37 paths after the V repair. A further 144
+histories matched on 36 paths. These comparisons cover generation.
+Blood also reproduced 192 separate failure and replay probes.
+
+At d05c533 the six rechecked paths gained 175 matches on the shared
+1,020-input sample with no losses. Blood and Clever each match 161
+families, SWI-Prolog and Logtalk each match 28, Dart matches 21 and V
+matches 170. The original V tuple errors and the [Dart rounding
+witness](properties/reports/dart-address-before.json) remain separate
+from the [Dart recheck](properties/reports/dart-address-recheck.json).
+The same-language workers can share code. Passing a sampled family
+does not establish conformance for all generator combinations.
