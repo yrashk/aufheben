@@ -18,8 +18,18 @@ the stream independently of the JSON worker.
 **Protocol.** Clever’s dynamic JSON parser converts numeric tokens
 to binary64. The worker quotes number tokens before parsing and reads
 integer bounds and seeds directly from the decimal digits. In the
-outgoing trace, the minimum signed integer uses the tagged
-`["integer","-9223372036854775808"]` representation.
+outgoing trace, the minimum signed integer and values at or above
+2⁶³ use decimal tags such as `["integer","18446744073709551615"]`.
+This applies to both values and bounds.
+
+**Unsigned draws.** Signed and unsigned samplers use the same
+`I128` arithmetic for endpoints, spans and landmark sets. This
+keeps 2⁶³ ± 1, 10¹⁹ ± 1 and 2⁶⁴ − 1 in range while constructing
+the pool. Each unsigned value has its high bit toggled before
+storage in a signed row. This preserves ordering, so the existing
+scheduler can compare donor domains and derive a new interval
+without rounding either parent. A copied choice outside an
+unsigned interval falls back to the lower endpoint.
 
 **Scalar replay.** The local decoder accepts a signed integer encoded
 as a variable-length integer in two's complement or a legacy

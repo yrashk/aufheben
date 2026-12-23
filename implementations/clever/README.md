@@ -112,6 +112,16 @@ filter control rejects all three attempts in a callback. It expects
 the health check at 50 interrupted callbacks or exhaustion after 459
 if the check is suppressed.
 
+For unsigned bounds use `unsignedSeries(lo, hi, true)` with two `U64`
+endpoints. Calling `natural(row.words[2])` returns the third value as a
+`U64`. Passing `false` to the constructor requests a single integer per
+callback. For a direct draw from a `Case`, use `s.unsignedInteger(lo,hi)`.
+The native self-test checks both sides of 2⁶³, a 255-wide interval at
+the top of the unsigned range, a constant and the full unsigned range
+over 64 seeds with 24 callbacks per interval. The independent
+`unsignedOrder` law checks that the internal word representation
+preserves order and round trips exactly.
+
 Use `Shape.Numbers` or `Shape.Flags` for lists, `Shape.FlatMap` for an
 integer followed by that many Booleans, and `Shape.Filter` for a
 bounded integer excluding multiples of the divisor. The raw choices
@@ -140,8 +150,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 572 histories and 19,462
-callbacks, skipping 167 unsupported histories. It also independently
+limit for the largest frozen input. It matched 577 histories and 19,509
+callbacks, skipping 162 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. Generating and shrinking those
 list failures is still unsupported. The native self-test checks ordering, signed tape round trips
@@ -149,8 +159,12 @@ and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
 ## Limits
 
-This first version generates Booleans, weighted Booleans, signed
-64-bit bounded integers and affine maps with signed 64-bit outputs.
+The worker generates Booleans, weighted Booleans, bounded integers
+and affine maps with signed 64-bit outputs. Plain integers and
+dependent triples accept bounds that fit either a signed or an
+unsigned 64-bit domain. A negative lower bound combined with an
+upper bound above 2⁶³ − 1 is unsupported. Filtering, failure generation
+and replay for integers require signed 64-bit values.
 It supports parity and divisibility rejection and the corresponding
 filter health check. It accepts unsigned 64-bit seeds and test budgets
 from 1 through 10,000. Unsupported requests return a worker error.
@@ -190,6 +204,33 @@ bounds −4611686018428828416 through −4035225266125404928, the first draw
 was −4476545115284343808. The reference returned −4476545115284280320.
 Extracting the integral exponent before calling `log2` on the normalized
 fraction fixed the rounding of both endpoints.
+
+### Unsigned bounds and dependent triples
+
+The first campaign below matched 448 varied-budget programs. A fresh
+seed then matched another 1,024 programs over the four unsigned and
+large-span families. The 268 native `unsignedOrder` checks use
+`clever test worker.clvr --law unsignedOrder --n 12 --seed 42` in
+the implementation directory. To reproduce the differential checks,
+run from `properties/`.
+
+```bash
+w=../implementations/clever/worker
+wide=(--family unsigned64 --family dependent-pool --family dependent-span --family dependent-unsigned)
+python differential.py "${wide[@]}" --family dependent-edges --family dependent-compact \
+  --family dependent --cases 64 --seed 1452457 --vary-budget \
+  --out /tmp/clever-wide.json --worker "$w"
+python differential.py "${wide[@]}" --cases 256 --seed 1452461 --vary-budget \
+  --out /tmp/clever-wide-holdout.json --worker "$w"
+python report_matrix.py reports/{cpp-dependent,dependent-compact-before,dependent-edges,dependent-unsigned-holdout,dependent-unsigned,go-dependent-unsigned-before,java-dependent,julia-dependent-unsigned-before,nim-dependent-unsigned-before,unsigned64}.json \
+  --worker clever "$w" --out /tmp/clever-dependent-history.json
+```
+
+The last comparison matched 1,702 saved programs and reductions.
+In a former counterexample, both endpoints were exactly 2⁶³. The
+worker rejected the request at seed `13306735003900153069`. With
+budget one it now draws that exact value and uses the decimal
+integer tag in the callback, choice and both bounds.
 
 ## Replay an integer list
 
