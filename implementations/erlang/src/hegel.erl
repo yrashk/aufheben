@@ -126,10 +126,12 @@ choice(TC,{tree_target,Max}) ->
     choose(TC,integer,#{min_value => 2,max_value => Max,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:tree_target(S,Max) end,
            fun(X) -> is_integer(X) andalso X >= 2 andalso X =< Max end);
-choice(TC,{tree_retry,Retry,Forced}) ->
-    choose(TC,boolean,#{p => 0.5},Forced,
-           fun(S) -> S /= simple andalso not Forced andalso Retry end,
-           fun(X) -> is_boolean(X) andalso not (Forced andalso X) end);
+choice(TC,{tree_branch,P}) when P == 0 -> forced_tree_stop(TC,0.0);
+choice(TC,{tree_branch,P}) -> choice(TC,{boolean,P});
+choice(TC,{tree_retry,_,true}) -> forced_tree_stop(TC,0.5);
+choice(TC,{tree_retry,Retry,false}) ->
+    choose(TC,boolean,#{p => 0.5},false,
+           fun(S) -> S /= simple andalso Retry end,fun is_boolean/1);
 choice(TC,{continuation,P,Required,Stop}) ->
     Forced = Required orelse Stop,
     choose(TC,continuation,#{p => P},Forced,
@@ -145,8 +147,15 @@ choice(TC,{boolean,P}) ->
            fun(S) -> P == 1 orelse (not Forced andalso S /= simple andalso hegel_stream:coin(S,P)) end,
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == (P == 1)) end).
 
+%% A forced stop advances the tree tape by one slot if present. The
+%% sampler supplies false even when the recorded slot is absent or stale.
+forced_tree_stop(TC,P) ->
+    Source = maps:get(source,get(TC)),
+    Next = case Source of [_|Rest] -> Rest; _ -> Source end,
+    record_choice(TC,boolean,#{p => P},true,false,Next).
+
 choose(TC,Kind,C,Forced,Draw,Valid) ->
-    #{source := Source,nodes := Nodes,pos := Pos,serial := Id,spans := Spans} = State = get(TC),
+    #{source := Source} = State = get(TC),
     {X,Next} = case Source of
         [] -> throw(hegel_overrun);
         [Y|Ys] ->
@@ -157,6 +166,10 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
         S -> {Draw(S),S}
     end,
     Valid(X) orelse throw(hegel_overrun),
+    record_choice(TC,Kind,C,Forced,X,Next).
+
+record_choice(TC,Kind,C,Forced,X,Next) ->
+    #{nodes := Nodes,pos := Pos,serial := Id,spans := Spans} = State = get(TC),
     %% A continuation occupies a choice position but is not an element.
     {Type,Updated} = case Kind of
         continuation -> {boolean,Spans};

@@ -48,7 +48,7 @@ level(Target,Tail,Depth,I,Lo) ->
 subtree(TC,Leaf,{Depth,Boundary,Middle,Tail}=Profile,I,Left) ->
     P = if I >= Depth -> 0.0; I < Boundary -> ?GROW;
            I == Boundary -> Middle; true -> Tail end,
-    case hegel:choice(TC,{boolean,P}) of
+    case hegel:choice(TC,{tree_branch,P}) of
         false when Left == 0 -> exhausted;
         false -> {hegel_gen:run(Leaf,TC),Left-1};
         true ->

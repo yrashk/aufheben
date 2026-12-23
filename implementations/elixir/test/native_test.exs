@@ -539,7 +539,7 @@ defmodule Hegel.NativeTest do
     end
   end
 
-  test "tree failure blobs replay exact choices and reject changed forced branches" do
+  test "tree failure blobs normalize forced branches and require ordinary retry markers" do
     leaf = Generators.integer(min_value: -2, max_value: 2)
     g = Generators.tree(leaf, max_depth: 3, max_leaves: 5)
 
@@ -580,8 +580,34 @@ defmodule Hegel.NativeTest do
     assert replay.blob == failure.blob
     assert :ok = Hegel.replay_blob!(fn tc -> TestCase.draw!(tc, g) end, failure.blob)
 
-    for bad <- [Enum.drop(values, -1), List.replace_at(values, 5, true)] do
-      assert_raise EngineError, fn -> Hegel.replay_blob!(body, Tape.encode(bad)) end
+    assert_raise EngineError, fn ->
+      Hegel.replay_blob!(body, Tape.encode(Enum.drop(values, -1)))
+    end
+
+    for slot <- [true, 1] do
+      tape = Tape.encode(List.replace_at(values, 5, slot))
+
+      normalized =
+        assert_raise Failure, fn -> Hegel.replay_blob!(body, tape, print_blob: false) end
+
+      assert normalized.blob == failure.blob
+    end
+  end
+
+  test "after two completed retries the tree always records a forced stop" do
+    g =
+      Generators.tree(Generators.integer(min_value: 1, max_value: 3), max_depth: 0, max_leaves: 1)
+
+    body = fn tc -> if TestCase.draw!(tc, g) == 3, do: raise("third leaf") end
+    prefix = [false, 1, true, false, 2, true, false, 3]
+
+    for suffix <- [[], [true], [2], [false]] do
+      failure =
+        assert_raise Failure, fn ->
+          Hegel.replay_blob!(body, Tape.encode(prefix ++ suffix), print_blob: false)
+        end
+
+      assert Tape.decode(failure.blob) == prefix ++ [false]
     end
   end
 end

@@ -238,9 +238,13 @@
                (r (replay #'property blob)))
           (assert (equal blob (failure-blob r)))
           (assert (equalp (getf event :draws) (coerce (failure-values r) 'vector))))))
-    ;; A third retry, a depth violation and a missing terminal marker are invalid.
-    (dolist (choices '((t 5 nil 0 t nil 1 t nil -2 t)
-                       (nil t t t t) (nil nil 0) (t 6 nil 0 nil)))
+    ;; The third retry is forced false. Its slot can be stale or missing.
+    (let ((prefix '(t 5 nil 0 t nil 1 t nil -2)))
+      (dolist (suffix '(nil (t) (nil) (1)))
+        (let ((failure (replay #'property (encode-tape (append prefix suffix)))))
+          (assert (equal (failure-blob failure) (encode-tape (append prefix '(nil))))))))
+    ;; Missing leaf values, ordinary retry markers and bad targets remain invalid.
+    (dolist (choices '((nil t t t t) (nil nil 0) (t 6 nil 0 nil)))
       (assert (rejects (lambda () (replay #'property (encode-tape choices))))))))
 
 (let (events)

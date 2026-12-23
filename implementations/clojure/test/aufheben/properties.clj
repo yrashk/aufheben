@@ -287,3 +287,16 @@
       (is (= "Did not reproduce" (:error fixed))))
     (is (thrown? IllegalArgumentException (g/recursive {:max-depth -1} leaf pair)))
     (is (thrown? IllegalArgumentException (g/recursive {:max-leaves -1} leaf pair)))))
+
+(deftest forced-tree-decisions
+  (let [tree (g/recursive {:max-depth 0 :max-leaves 1} (g/long 1 3) #(g/tuple % %))
+        prefix [false 1 true false 2 true false 3]
+        replay (fn [xs] (h/test! {:reproduce-failure (tape/encode xs)}
+                          (h/let [t tree] (assert (not= 3 t)))))]
+    (doseq [suffix [[] [true] [false] [2]]
+            first-slot [false true 1]]
+      (let [result (replay (into (assoc prefix 0 first-slot) suffix))]
+        (is (= :failed (:status result)))
+        (is (= (tape/encode (conj prefix false))
+               (get-in result [:failures 0 :reproduce-blob])))))
+    (is (= :error (:status (replay [false 1]))))))

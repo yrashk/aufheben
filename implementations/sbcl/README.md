@@ -186,9 +186,10 @@ and interrupts the draw.
 
 The [native tests](tests.lisp) check 128 generated depth and leaf limits.
 They replay all 18 draws from this example under a failing property and
-reject a third retry on a completed tree, missing choices, an invalid
-target and a branch at the depth limit. Failure shrinking for recursive
-structures is still open.
+reject a missing ordinary retry marker, a missing leaf or an invalid
+target. At the depth limit and after two completed retries, the engine
+records a forced false decision even if the tape slot is stale or
+absent. Failure shrinking for recursive structures is still open.
 
 From `properties/` with the pinned oracle, run the four tree families
 and compare the fresh inputs alongside the saved campaigns.

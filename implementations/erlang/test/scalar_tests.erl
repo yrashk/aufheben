@@ -313,11 +313,13 @@ binary_tree_replay_test() ->
     ?assertEqual({{-2,{-2,2}},0},X),
     ?assertError({found,X},hegel:reproduce(Property,Blob)),
     RetryPrefix = [true,4,false,2,true,false,0,true,false,-2],
-    ?assertError({found,-2},hegel:reproduce(Property,hegel_tape:encode(RetryPrefix++[false]))),
+    %% The third retry is forced false even on a missing or stale slot.
+    [?assertError({found,-2},hegel:reproduce(Property,hegel_tape:encode(RetryPrefix++Suffix)))
+     || Suffix <- [[],[false],[true],[1]]],
     [begin
         Bad = hegel_tape:encode(Tape),
         ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Property,Bad))
-     end || Tape <- [RetryPrefix,RetryPrefix++[true], [true,6,false,0,false],
+     end || Tape <- [[true,4,false,2], [true,6,false,0,false],
                      [false,true,true,true,true]]],
     ok.
 

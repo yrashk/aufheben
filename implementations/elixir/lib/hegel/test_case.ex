@@ -140,30 +140,32 @@ defmodule Hegel.TestCase do
 
   @doc false
   def tree_branch?(tc, p) do
-    mark(tc, [:bool])
-
-    choice(
-      tc,
-      "boolean",
-      %{p: p},
-      p == 0,
-      fn rng -> p > 0 and rng != nil and Stream.coin(rng, p) end,
-      fn v -> is_boolean(v) and (p > 0 or not v) end
-    )
+    tree_flag(tc, p, p == 0, fn rng -> rng != nil and Stream.coin(rng, p) end)
   end
 
   @doc false
   def tree_retry?(tc, retry, forced) do
+    tree_flag(tc, 0.5, forced, fn rng -> rng != nil and retry end)
+  end
+
+  # Forced tree decisions occupy a slot even if the tape ends early.
+  # Its previous value or type cannot override the depth or retry limit.
+  defp tree_flag(tc, p, true, _) do
     mark(tc, [:bool])
-    # A completed attempt records a decision without advancing the stream.
-    choice(
-      tc,
-      "boolean",
-      %{p: 0.5},
-      forced,
-      fn rng -> rng != nil and retry and not forced end,
-      fn v -> is_boolean(v) and (not forced or not v) end
-    )
+    s = state(tc)
+
+    tape =
+      case s.tape do
+        [_ | rest] -> rest
+        other -> other
+      end
+
+    record(tc, s, tape, "boolean", %{p: p}, true, false)
+  end
+
+  defp tree_flag(tc, p, false, generate) do
+    mark(tc, [:bool])
+    choice(tc, "boolean", %{p: p}, false, generate, &is_boolean/1)
   end
 
   @doc false
@@ -248,6 +250,10 @@ defmodule Hegel.TestCase do
       end
 
     if not valid.(x), do: throw({:hegel, :stop_test})
+    record(tc, s, tape, kind, constraints, forced, x)
+  end
+
+  defp record(tc, s, tape, kind, constraints, forced, x) do
     node = %{type: kind, value: x, constraints: constraints, was_forced: forced}
     Process.put(tc.ref, %{s | nodes: [node | s.nodes], position: s.position + 1, tape: tape})
     x

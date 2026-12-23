@@ -32,7 +32,7 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 411 assertions,
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 436 assertions,
 643 complete fixture runs (22,250 callbacks) and 198 separate failure replays.
 96 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
@@ -231,4 +231,7 @@ generator for smaller children. These limits apply to each top-level draw.
 The two frontends matched 604 saved binary tree programs and 96 fresh
 ones with varied budgets. The [native tests](test/aufheben/properties.clj)
 cover a discarded attempt and replay a failing tree against both the
-original and a changed property. General tree shrinking remains open.
+original and a changed property. Ordinary replay choices require valid
+tape slots. At the depth limit and after two completed retries, a forced
+false decision replaces a stale slot or fills a missing one. General
+tree shrinking remains open.

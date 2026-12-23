@@ -196,7 +196,9 @@ hegel:reproduce(Fail,Tape).  % raises {found,{{-2,{-2,2}},0}}
 
 The [native tests](test/scalar_tests.erl) check 128 generated budgets,
 mutation after a retry, exact failure replay and rejection of incompatible
-choices. Tree failures retain the original tape. Tree-specific shrinking
+ordinary choices. Branches at the depth limit and retry markers after
+two completed retries always record false, even for a missing or stale
+slot. Tree failures retain the normalized choices. Tree-specific shrinking
 and general recursive combinators remain open.
 
 Run from `properties/` using the pinned oracle after building the worker.

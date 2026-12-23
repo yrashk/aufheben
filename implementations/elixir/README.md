@@ -48,7 +48,7 @@ mix test
 ./upstream.sh
 ```
 
-24 self-hosted tests include nested runs, wide integers, filter limits,
+25 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 643 complete runs, 22,250 callbacks and 198
 standalone failure replays. It skipped 96 other runs. The optional upstream
@@ -185,6 +185,7 @@ python differential.py --family tree --cases 8 --vary-budget --seed 1451946 --co
 The negative control exposed three differences and shrank to a tree
 of depth one with a single leaf and bounds 0 through 0. Both traces
 drew zero, but the fourth callback had a different forced flag.
-The native tests also replay a failure and reject a missing stop
-decision and a branch forced beyond the depth limit. General tree
-shrinking remains open.
+The native tests reject a missing ordinary stop decision. At the depth
+limit and after two completed retries, the engine instead records a
+forced false decision even when the tape slot is stale or absent.
+General tree shrinking remains open.

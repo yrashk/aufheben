@@ -187,7 +187,9 @@
      (fn [tc]
        (let [decision (fn [p forced generate]
                         ((:sample (grouped :bool
-                                    #(choice % "boolean" {:p p} forced
+                                    ;; The node count advances the tape cursor even if
+                                    ;; a forced stop ignores its slot or fills a missing one.
+                                    #(choice (if forced (assoc % :tape nil) %) "boolean" {:p p} forced
                                              (fn [x] (and (boolean? x) (or (not forced) (false? x))))
                                              generate (not forced)))) tc))
              choose? (fn [p]

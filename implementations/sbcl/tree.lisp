@@ -32,6 +32,18 @@
           ((>= lo target) (values boundary tail lo))
           (t (values boundary (+ tail (* (- grow tail) (/ (- target lo) (- hi lo)))) target)))))
 
+;; A forced tree decision consumes a slot when present but does not
+;; depend on its type or value. A missing final forced stop is valid.
+(defun tree-flag (p forced &optional decision)
+  (if forced
+      (progn
+        (pop (trial-tape *trial*))
+        (record-span :bool)
+        (push (list :type "boolean" :value nil :was-forced t :constraints (list :p p))
+              (trial-nodes *trial*))
+        nil)
+      (boolean-choice p nil decision)))
+
 (defun tree-attempt (leaf depth maximum effective tail retry)
   (let ((leaves 0))
     (multiple-value-bind (boundary middle) (tree-profile depth effective tail)
@@ -41,7 +53,7 @@
                                 ((< level boundary) 0.95d0)
                                 ((= level boundary) middle)
                                 (t tail))))
-                   (if (boolean-choice p)
+                   (if (tree-flag p (zerop p))
                        (let ((child (grouped :tree (lambda () (visit (1+ level))))))
                          (funcall (tuples (list child child) :label :pair)))
                        (progn
@@ -72,7 +84,7 @@
                      (flet ((undersized ()
                               (and (< (* 2 leaves) effective)
                                    (<= effective (* 2 (nth-value 2 (tree-profile depth effective 0d0)))))))
-                       (if (boolean-choice 0.5d0 (>= reprices 2) #'undersized)
+                       (if (tree-flag 0.5d0 (>= reprices 2) #'undersized)
                            (incf reprices)
                            (return tree)))))
               finally (throw *exit* :interrupted))))))
