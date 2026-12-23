@@ -1,0 +1,20 @@
+namespace hegel
+
+test "legacy signed values must fit without losing high bits" {
+    let low = -9223372036854775807i64-1
+    let high = 9223372036854775807i64
+    let a = reproduce("AAEAAAAABAAAAAAAAACA//////////8=",low,high) { x => x == low }
+    let b = reproduce("AAEAAAAABP////////9/AAAAAAAAAAA=",low,high) { x => x == high }
+    assert a == Option.Some(low) && b == Option.Some(high)
+    for blob in ["AAEAAAAABAAAAAAAAACAAAAAAAAAAAA=", "AAEAAAAABP////////9///////////8="] {
+        let bad = reproduce(blob,low,high) { x => true }
+        assert bad.is_none()
+    }
+}
+
+test "unused clone must contain all declared choices" {
+    let empty = reproduce("AAIAAAAACgEAAAAABQAAAAA=",0,0) { x => x == 0 }
+    assert empty == Option.Some(0)
+    let short = reproduce("AAIAAAAACgEAAAAABQEAAAA=",0,0) { x => true }
+    assert short.is_none()
+}

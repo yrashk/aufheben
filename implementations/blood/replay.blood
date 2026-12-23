@@ -4,7 +4,6 @@ namespace hegel
 /// including an extra sign byte where a positive value has its high bit set.
 pub fn integer_blob(x: i64) -> str {
     let bytes = std.bytes.Bytes.new()
-    bytes.push_byte(0)
     bytes.push_u32_le(1)
     bytes.push_byte(0)
     bytes.push_byte(10)
@@ -18,52 +17,85 @@ pub fn integer_blob(x: i64) -> str {
     for i in 0..size {
         bytes.push_byte(((x.to_u64() >> (i*8)) & 255).to_u8())
     }
-    if size > 1 {
-        let raw = bytes.view_range(1,bytes.len())
-        let packed = std.compress.deflate.deflate_zlib_level(raw,6)
-        if packed.len() < raw.len {
-            let envelope = std.bytes.Bytes.new()
-            envelope.push_byte(1)
-            for b in packed { envelope.push_byte(b) }
-            return std.enc.base64_str(envelope,.Standard)
-        }
+    envelope(bytes.view_of())
+}
+
+fn read_count(raw: [u8], pos: u64) -> u64 {
+    let n: u64 = 0
+    for i in 0..4 { n = (n << 8) | raw[pos+3-i].to_u64() }
+    n
+}
+
+// An unused record must still decode, but its value need not fit the
+// generator's type. Clones store a count followed by that many records.
+fn skip_record(raw: [u8], start: u64, depth: u64) -> Option<u64> {
+    if start >= raw.len { return .None }
+    let tag = raw[start]
+    let pos = start+1
+    let n: u64 = 0
+    if tag == 0 {
+        if pos >= raw.len || raw[pos] > 10 { return .None }
+        if raw[pos] < 10 { n = 1 << (raw[pos].to_u64()%5) }
+        pos = pos+1
+    } else if tag == 1 { n = 1 }
+    else if tag == 2 { n = 8 }
+    else if tag > 5 { return .None }
+    if n == 0 {
+        if pos+4 > raw.len { return .None }
+        n = read_count(raw,pos)
+        pos = pos+4
     }
-    std.enc.base64_str(bytes, .Standard)
+    if n > raw.len-pos { return .None }
+    if tag == 5 {
+        if depth >= 100 { return .None }
+        for i in 0..n {
+            let .Some(next) = skip_record(raw,pos,depth+1) else { return .None }
+            pos = next
+        }
+        return .Some(pos)
+    }
+    if tag == 4 {
+        if n > (raw.len-pos)/4 { return .None }
+        // The oracle skips unused text as opaque u32s.
+        return .Some(pos+n*4)
+    }
+    .Some(pos+n)
 }
 
 fn integer_record(raw: [u8]) -> Option<i64> {
-    if raw.len < 7 || raw[0] != 1 || raw[1] != 0 || raw[2] != 0 || raw[3] != 0 || raw[4] != 0 { return .None }
+    if raw.len < 6 || raw[4] != 0 { return .None }
+    let count = read_count(raw,0)
+    if count == 0 || count > (raw.len-4)/2 { return .None }
+    let .Some(end) = skip_record(raw,4,0) else { return .None }
+    let pos = end
+    for i in 1..count {
+        let .Some(next) = skip_record(raw,pos,0) else { return .None }
+        pos = next
+    }
+
     let code = raw[5]
-    let start: u64 = 6
-    let size: u64 = 0
-    if code == 10 {
-        if raw.len < 10 || raw[7] != 0 || raw[8] != 0 || raw[9] != 0 { return .None }
-        start = 10
-        size = raw[6].to_u64()
-    } else if code < 10 {
-        size = 1 << (code.to_u64() % 5)
-    } else { return .None }
-    if size > 8 || raw.len != start + size { return .None }
-    let bits: u64 = 0
-    if (code < 5 || code == 10) && size > 0 && raw[raw.len-1] >= 128 { bits = 0xffffffffffffffff }
-    for j in 0..size { bits = (bits << 8) | raw[raw.len-j-1].to_u64() }
-    if code >= 5 && code < 10 && bits > 9223372036854775807 { return .None }
+    let start: u64 = if code == 10 { 10 } else { 6 }
+    let signed = code < 5 || code == 10
+    let negative = signed && end > start && raw[end-1] >= 128
+    let bits: u64 = if negative { 0xffffffffffffffff } else { 0 }
+    // A legacy i128 or a longer signed byte string can represent an i64.
+    // Discard only redundant upper bytes, then verify the retained sign.
+    let size = end-start
+    if size > 8 {
+        for i in start+8..end {
+            if raw[i] != (bits & 255).to_u8() { return .None }
+        }
+        size = 8
+    }
+    for j in 0..size { bits = (bits << 8) | raw[start+size-j-1].to_u64() }
+    if (bits > 9223372036854775807) != negative { return .None }
     .Some(bits.to_i64())
 }
 
 /// Reject stale tapes if their domain or property has changed.
 pub fn reproduce(blob: str, lo: i64, hi: i64, fails_at: i64 -> bool) -> Option<i64> {
-    if blob.len() > 4096 { return .None }
-    let data = std.enc.base64_decode_vec(blob,.Standard) ?? []
-    if data.len() < 2 { return .None }
-    let raw = data.view_of()
-    let content = raw[1..raw.len]
-    let decoded = if raw[0] == 0 { integer_record(content) }
-        else if raw[0] == 1 {
-            let plain = std.compress.deflate.inflate_zlib(content, std.compress.deflate.Options { max_out: 32 }) ?? []
-            integer_record(plain)
-        } else { Option<i64>.None }
-    let .Some(x) = decoded else { return .None }
+    let .Some(plain) = payload(blob) else { return .None }
+    let .Some(x) = integer_record(plain.view_of()) else { return .None }
     if x < lo || x > hi || !fails_at(x) { return .None }
     .Some(x)
 }

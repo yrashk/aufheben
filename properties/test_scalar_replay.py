@@ -12,10 +12,12 @@ class ScalarReplay(unittest.TestCase):
         self.assertEqual(checks["short-non-ascii/raw"][0]["blob"], "AAEAAAAACgIAAAD8")
         for form in ("raw", "zlib"):
             for name in ("depth-101", "requested-clone", "truncated-clone",
-                         "short-non-ascii", "empty", "boolean", "above", "below"):
+                         "short-non-ascii", "empty", "boolean", "above", "below",
+                         "short-bytes", "short-text", "short-float", "positive-overflow", "negative-overflow"):
                 self.assertIsNone(checks[f"{name}/{form}"][1])
             for name in ("depth-100", "unused-clone", "empty-clone", "empty-magnitude",
-                         "sign-extension", *(f"legacy-{i}" for i in range(10))):
+                         "sign-extension", "unused-bytes", "unused-float", "unused-scalar",
+                         "surrogate", "past-unicode", *(f"legacy-{i}" for i in range(10))):
                 req, expected = checks[f"{name}/{form}"]
                 result = expected["result"]
                 self.assertEqual(result["draws"], [0])
