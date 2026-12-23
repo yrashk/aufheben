@@ -3978,6 +3978,12 @@ added 18 families. AnTT checked the local element bound and continuation
 length. Callback order, compression and minimum selection have empirical
 evidence only.
 
+At 0fbd20c, fixed pairs and variable lists brought the native Rattle
+sample to 88 of 170 complete families, 539 exact matches and 481
+unsupported requests. The [vector campaign](properties/reports/rattle-vectors.json)
+matched 256 fresh histories. Native verification matched 609 of 739
+generation histories and 198 of 198 failure replays.
+
 ### Six initial generator comparisons
 
 The 170-family sample at 598d6f4 and c968889 measured 1,020 programs per

@@ -5587,3 +5587,19 @@ Use the saved batch order when regenerating the 21-family campaigns.
 The seeds for SWI-Prolog, Logtalk and Pharo are 1463041, 1463042 and
 1463043 respectively, with 12 varied-budget cases per family. A repaired
 worker should have fewer findings. Preserve the original reductions.
+
+### Rattle sum windows and vector shrinking
+
+At 0fbd20c the native worker matched 539 of 1,020 matrix requests,
+including all six examples in 88 families. The [vector campaign](reports/rattle-vectors.json)
+matched 256 fresh histories including exact final results.
+
+```sh
+python differential.py --seed 83772005168 --cases 16 --vary-budget \
+  --family sum --family sum-triplets --family sum-pairs --family sum-wide-pairs \
+  --family sum-required-triples --family sum-byte-boundaries --family fixed-pair-sum \
+  --family fixed-pair-bytes --family fixed-pair-wide --family sum-span \
+  --family sum-required-four --family sum-nonempty --family sum-min-two \
+  --family sum-continuation --family fixed-pair-window --family sum-window \
+  --out /tmp/rattle-vectors.json --worker ../implementations/rattle/bazel-bin/worker/worker
+```

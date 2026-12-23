@@ -373,3 +373,9 @@ comparison for variable lists. Neither pass scheduling nor global minimality
 is proved. A self-hosted test generates 32 thresholds and bounds and checks
 the expected minimum, blob and replay for both shapes. See the
 [implementation notes](NATIVE.md) for the source of the pass schedules.
+
+At 0fbd20c all 29 native tests passed and AnTT checked 40 total declarations.
+The verifier matched 609 histories, skipped 130 and matched 198 failure
+replays. All [256 fresh vector histories](../../properties/reports/rattle-vectors.json)
+matched. The matrix reached 88 of 170 complete families with 539 matches,
+481 unsupported requests and no differing returned responses.
