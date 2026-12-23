@@ -148,3 +148,27 @@ Julia 1.11.9 matched all 88 generated larger-minimum programs, two
 reductions and 528 varied-budget sum programs. All 446 failing runs
 passed independent replay and the changed-threshold checks. These
 checks cover the portable sum predicate.
+
+## Shrink order after deleting a list element
+
+With seed 1451900 and budget three, draw three to five integers from
+zero through three and fail on a sum of nine. After accepting
+`[3,3,3]`, the reference tries `[3,0,3]` before `[1,1,1]`.
+The original Julia worker tested the equal elements together first.
+The [native test](test/runtests.jl) checks six consecutive probes,
+the complete callback count, replay and a raised threshold.
+
+From `properties/` with the pinned oracle, generate `/tmp/after190.json`
+using the [list order checks](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+Then run
+
+```bash
+w='julia --project=../implementations/julia ../implementations/julia/worker.jl'
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/after190.json --worker "$w" --replay --check-fixed
+python recheck.py reports/{pair-limit,pair-cache,fixed-pair-wide,nim-redistribution-before,list-minima-extra}.json --worker "$w" --replay --check-fixed
+```
+
+Julia 1.11.9 matched 196 generated cases and four reductions on the
+first run, then 196 generated cases, one reduction and 19 witnesses
+on the second. All 267 failures passed independent replay and a
+changed predicate. These results describe the portable programs.

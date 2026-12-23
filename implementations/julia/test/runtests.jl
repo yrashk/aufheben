@@ -328,3 +328,17 @@ end
         end
     end
 end
+
+@testset "Stable pass priorities after a deletion" begin
+    p = A.Object("kind"=>"list","lo"=>0,"hi"=>3,"minimum"=>3,"maximum"=>5,"fail_at"=>9)
+    run = A.runprogram(p,1451900,3)
+    trace = run["trace"]
+    @test length(trace) == 198
+    @test trace[131]["accepted"] && trace[131]["draws"] == [[3,3,3]]
+    @test [only(e["draws"]) for e in trace[132:137]] ==
+          [[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]]
+    tape = run["result"]["blob"]
+    @test exact(A.replay(p,tape),last(trace))
+    p["fail_at"] = 10
+    @test A.replay(p,tape)["verdict"] == "pass"
+end

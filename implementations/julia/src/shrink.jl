@@ -322,14 +322,15 @@ function shrink!(p,trace,r)
             k ÷= 2
         end
     end
-    function coordinated!()
+    function two(i,x,j,y)
+        xs = copy(best)
+        xs[i],xs[j] = x,y
+        attempt(xs)
+    end
+    # Transfer keeps the sum constant. Joint lowering is a separate pass,
+    # so accepting a transfer must not promote the joint probes as well.
+    function transfer!()
         n = length(best)
-        function two(i,x,j,y)
-            xs = copy(best)
-            xs[i],xs[j] = x,y
-            attempt(xs)
-        end
-        # Transfer weight between nearby integers and lower pairs together.
         while true
             local start = best
             for gap in 1:min(n-1,7), i in n-gap:-1:1
@@ -349,6 +350,9 @@ function shrink!(p,trace,r)
             end
             best == start && break
         end
+    end
+    function coordinated!()
+        n = length(best)
         for i in 1:n, j in i+1:min(n,i+3)
             x,y = best[i],best[j]
             search!(k -> k <= min(x,y) && two(i,x-k,j,y-k))
@@ -403,21 +407,10 @@ function shrink!(p,trace,r)
             end
         end
     end
-    function redistribute!()
-        if length(best) >= 2 && sum(Int128,best) > hi
+    function lower_together!()
+        isempty(best) && return
+        if fixed || (length(best) >= 2 && sum(Int128,best) > hi)
             return coordinated!()
-        end
-        if length(best)>1
-            while true
-                local old = best
-                for gap in 1:min(7,length(best)-1), i in length(best)-gap:-1:1
-                    candidate = copy(best)
-                    candidate[i+gap] += candidate[i]
-                    candidate[i] = 0
-                    attempt(candidate)
-                end
-                old == best && break
-            end
         end
         1 < length(best) < limit && attempt(best[1:end-1])
         for k in 1:length(best)-1
@@ -474,15 +467,27 @@ function shrink!(p,trace,r)
         # Bind deletion and individual minimization bisect independently.
         passes = Function[() -> replaceat(1,0), () -> best[1]<0 && replaceat(1,-best[1]),
                           binary!, bisect!, individual!, shorten!, mutate!]
+        schedule!(passes)
+    end
+
+    # Preserve the preceding sweep's order within each priority class.
+    # A pass that deleted choices outranks one that only lowered values.
+    function schedule!(passes)
         while true
-            improved, idle = Function[], Function[]
+            shorter, improved, idle = Function[], Function[], Function[]
             for step in passes
-                previous = best[1]
+                previous = best
                 step()
-                push!(previous == best[1] ? idle : improved, step)
+                if length(best) < length(previous)
+                    push!(shorter,step)
+                elseif previous != best
+                    push!(improved,step)
+                else
+                    push!(idle,step)
+                end
             end
-            isempty(improved) && return
-            passes = append!(improved,idle)
+            isempty(shorter) && isempty(improved) && return
+            passes = append!(shorter,improved,idle)
         end
     end
 
@@ -496,27 +501,7 @@ function shrink!(p,trace,r)
         required == 2 && lo == 0 || throw(ArgumentError("expected nonnegative pair"))
         attempt([0,0])
     end
-    early = false
-    afterdelete = false
-    groups_first = false
-    while lists
-        original = best
-        early && binary!()
-        if fixed
-            duplicates!()
-        elseif lists
-            if groups_first
-                duplicates!()
-                delete_spans!()
-                length(best) < length(original) && (groups_first = false)
-            else
-                delete_spans!()
-                before_groups = best
-                duplicates!()
-                groups_first = length(best) == length(original) && before_groups != best
-            end
-        end
-        afterdelete && binary!()
+    function simplify!()
         required>0 && attempt(zeros(Int,required))
         while true
             before_zero = best
@@ -526,6 +511,8 @@ function shrink!(p,trace,r)
             end
             (fixed || before_zero == best) && break
         end
+    end
+    function reorder!()
         if fixed
             if attempt(sort(best))
                 for i in eachindex(best)
@@ -539,21 +526,11 @@ function shrink!(p,trace,r)
                                        "verdict"=>"interrupted","accepted"=>false))
                 end
             end
-        elseif lists && length(best)>1
+        elseif length(best)>1
             attempt(sort(best))
-            chunks!()
         end
-        before = best
-        early || afterdelete || binary!()
-        afterdelete = length(original)>required == length(best)>1 && before != best
-        early = length(original) == length(best) > 1 && before != best
-        bisect!()
-        offset!()
-        if fixed
-            coordinated!()
-        elseif lists && !isempty(best)
-            redistribute!()
-        end
+    end
+    function neighbors!()
         for i in eachindex(best)
             byindex(i,1,:probe)
             replaceat(i,hi > -Int128(lo) ? hi : lo,:probe)
@@ -579,7 +556,14 @@ function shrink!(p,trace,r)
             byindex(i,delta)
             byindex(i,-delta)
         end
-        original == best && break
+    end
+    if lists
+        list_passes = Function[]
+        fixed || push!(list_passes,delete_spans!)
+        append!(list_passes,(duplicates!,simplify!,reorder!))
+        fixed || push!(list_passes,() -> length(best)>1 && chunks!())
+        append!(list_passes,(binary!,bisect!,offset!,transfer!,lower_together!,neighbors!))
+        schedule!(list_passes)
     end
     final = event(best,"final")
     push!(trace,final)

@@ -21,3 +21,12 @@ order of libhegel 0.53.8 in `libhegel/src/native/shrinker/deletion.rs`.
 Compare the [native Go implementation](../go/shrink.go). Julia groups
 windows by position parity as well as value because an integer one
 compares equal to a Boolean true.
+
+List and scalar shrink passes use the stable priority order described by
+libhegel 0.53.8 in `libhegel/src/native/shrinker/scheduling.rs`. The Julia
+scheduler follows the [Go](../go/shrink.go) and [Racket](../racket/shrink.rkt)
+ports. Each sweep promotes passes that removed choices, then those that
+lowered values. Within each group the previous order is preserved.
+A transfer between two list elements runs independently from attempts
+to lower them together. The portable sum checks cover deterministic
+passes and leave general callback scheduling open.
