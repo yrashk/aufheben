@@ -88,18 +88,21 @@ def check(worker, case, run, native):
                 return diff
 
 
-def campaign(root=ROOT, baseline=True):
+def campaign(root=ROOT, baseline=True, *, cases=None, replay_only=None, replay_check=None):
     paths = {'python': 'worker.py', 'python-frontend': 'frontend_worker.py'}
     commands = {k: [sys.executable, '-S', root/'implementations/python'/v] for k, v in paths.items()}
     if baseline:
         commands['original'] = [sys.executable, '-I', '-B', ROOT/'baselines/workers/python.py']
+    replay_only = replay_only or {}
+    commands.update(replay_only)
     records = []
     results = {k: {} for k in commands}
     with ExitStack() as stack:
         workers = {k: stack.enter_context(subprocess.Popen(cmd, stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, text=True)) for k, cmd in commands.items()}
         identity = json.loads(workers['original'].stdout.readline()) if baseline else None
-        for group, case in inputs():
+        schedules = inputs() if cases is None else cases
+        for group, case in schedules:
             run = expected(case)
             trace = run['trace']
             records.append(dict(group=group, case=case, status=run['result']['status'],
@@ -108,8 +111,13 @@ def campaign(root=ROOT, baseline=True):
                                 interrupted=sum(e['verdict'] == 'interrupted' for e in trace),
                                 digest=hashlib.sha256(json.dumps(trace, sort_keys=True).encode()).hexdigest()))
             for key, worker in workers.items():
+                only = key in replay_only
+                if only and run['result']['status'] != 'fail':
+                    continue
                 row = results[key].setdefault(group, dict(matched=0))
-                diff = check(worker, case, run, key != 'original')
+                diff = None if only else check(worker, case, run, key != 'original' and not replay_check)
+                if not diff and replay_check and key != 'original' and run['result']['status'] == 'fail':
+                    diff = replay_check(worker, case, run)
                 if diff:
                     row.setdefault('first', dict(index=len(records)-1, difference=diff))
                 else:

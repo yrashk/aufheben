@@ -131,8 +131,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
             parts = p["parts"]
             reorder_fields = len(parts) == 2 and label(parts[0]) == label(parts[1])
         fields = trace[-1]["choice_nodes"]
-        if not integer_pair(fields) or fields[0]["constraints"] != fields[1]["constraints"]:
-            raise ValueError("expected an equal-domain integer pair")
+        if not integer_pair(fields):
+            raise ValueError("expected compatible integer domains")
         bounds = fields[0]["constraints"]
         lo, hi = bounds["min_value"], bounds["max_value"]
     else:
@@ -581,11 +581,15 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 if before == best:
                     break
 
-        def reorder():
+        def reorder(*, spans=False):
             x, y = best
             if rank(y) >= rank(x):
                 return
-            if x <= second_hi:
+            # A moved span can realize a legal replacement at the target.
+            # Numeric swaps instead require both original values to fit.
+            if product and spans and x > second_hi:
+                attempt((y, min(1, second_hi)))
+            elif x <= second_hi or product:
                 attempt((y, x))
             else:
                 # Reordering visits both draw and primitive spans. If x
@@ -609,7 +613,8 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                 # Removing the first field leaves the second as a prefix.
                 # Both deletion passes can exhaust this prefix. The cache
                 # suppresses it only when a completed probe started there.
-                if all(candidate[0] != best[1] for candidate in seen):
+                prefix = best[1] if best[1] <= hi else min(1, hi)
+                if all(candidate[0] != prefix for candidate in seen):
                     cut(best[1:])
                     cut(best[1:])
                 return
@@ -703,12 +708,17 @@ def shrink(p, trace, rng, evaluate=None, report=None, *, child=False):
                     by_index(i, -delta, "probe", anchor)
 
         if product:
+            # The initial branch-selector probes inspect zero without
+            # adopting it. Later passes can adopt that cached outcome.
+            for i, node in enumerate(leaf):
+                if node["constraints"]["min_value"] == 0 and best[i] <= 10:
+                    replace(i, 0, "inspect")
             attempt((0, 0))
         passes = [duplicates, trivial]
         # The early span swap requires matching sibling labels. The later
         # numeric swap operates directly on the two primitive choices.
         if not product or reorder_fields:
-            passes.append(reorder)
+            passes.append(lambda: reorder(spans=True))
         passes.extend([deletions, zero, signs, binary, bisect, lower_offset, transfer, together])
         if product:
             passes.extend([reorder, scale])

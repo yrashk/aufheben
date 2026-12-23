@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 part 'floats.dart';
 part 'replay.dart';
+part 'short_recording.dart';
 
 class _Stream {
   final List<int> state;

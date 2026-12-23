@@ -431,8 +431,9 @@ class Run:
             elif supported:
                 seen.add(key(tape))
             if outcome.exception is not None:
+                from .shrink import integer_pair
                 if cloned:
-                    from .shrink import chain, integer_pair, sibling_integers
+                    from .shrink import chain, sibling_integers
                     depth, leaf = chain(case.nodes)
                     if options["phases"] & PHASE_SHRINK and (
                             sibling_integers(case.nodes) or (depth and integer_pair(leaf)) or
@@ -461,8 +462,7 @@ class Run:
                     return self.shrink_choices(callback, case, outcome, rng, lists=True)
                 if (options["phases"] & PHASE_SHRINK and not case.collections
                         and len(case.root_labels) == 1 and len(case.field_labels) == 2
-                        and len(case.nodes) == 2 and all(n["type"] == "integer" for n in case.nodes)
-                        and case.nodes[0]["constraints"] == case.nodes[1]["constraints"]):
+                        and integer_pair(case.nodes)):
                     return self.shrink_choices(callback, case, outcome, rng, product=True)
                 if (options["phases"] & PHASE_SHRINK and tape and not case.collections
                         and all(type(v) is int and v >= 0 for v in tape)
