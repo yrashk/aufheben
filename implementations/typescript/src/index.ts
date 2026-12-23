@@ -2,9 +2,10 @@ import { shrinkCounted, type Counted } from "./counted.js";
 import { real, type distribution } from "./floats.js";
 import { Stream } from "./stream.js";
 import { randomBytes } from "node:crypto";
-import { decode, encode, type Choice } from "./blob.js";
+import { choicesOf, decode, encode, type Choice } from "./blob.js";
 import { mutate, key, type Span } from "./mutation.js";
 import { shrinkList } from "./list-shrink.js";
+import { shrinkClones } from "./clones.js";
 import { shrink } from "./shrink.js";
 
 export interface Generator<T> {
@@ -35,7 +36,15 @@ function label(schema: Record<string, unknown> | undefined): string {
 }
 class Rejected extends Error {}
 class InvalidReplay extends Error {}
-type Node =
+type ChildSpan = [string, number, number, false];
+// The portable observation format records the direct and primitive
+// generator labels as unsigned decimal strings.
+const childLabels: Record<string, string[]> = {
+  integer: ["12151622342271564127", "4292566895643532246"],
+  boolean: ["11831254163728645249", "14264759746430117512"],
+};
+export type Node =
+  | { type: "clone"; value: Node[]; constraints: {spans: ChildSpan[]}; was_forced: false }
   | {
       type: "float";
       value: { bits: bigint };
@@ -66,6 +75,23 @@ type Node =
       constraints: { p: number };
     };
 export class TestCase {
+  shrinkChildren = true;
+  private childSpans: ChildSpan[] = [];
+  private depth = 0;
+  /** Give a child its own choice cursor while reserving a parent tape slot. */
+  clone(): TestCase {
+    if (this.depth >= 100) this.interrupt();
+    const record = this.tape?.[this.nodes.length];
+    let choices: Choice[] | undefined;
+    if (typeof record === "object" && "clone" in record) choices = record.clone;
+    else if (record !== undefined || (this.tape && !this.rng))
+      throw new InvalidReplay("expected a child stream");
+    const child = new TestCase(this.rng?.branch() ?? null, choices);
+    child.depth = this.depth + 1;
+    this.nodes.push({ type: "clone", value: child.nodes, was_forced: false,
+      constraints: { spans: child.childSpans } });
+    return child;
+  }
   counted?: Counted;
   listMin = 0;
   listMax?: number;
@@ -79,6 +105,9 @@ export class TestCase {
       return fn();
     } finally {
       slot[1] = this.nodes.length;
+      if (this.depth)
+        for (const id of childLabels[label] ?? [])
+          this.childSpans.push([id, slot[0], slot[1], false]);
     }
   }
   readonly nodes: Node[] = [];
@@ -287,7 +316,7 @@ function invoke(fn: Property, rng: Stream | null, tape?: Choice[], partial = fal
     result = { tc, verdict: "pass" };
   } catch (error) {
     if (error instanceof Interrupted) return { tc, verdict: "interrupted" };
-    if (error instanceof InvalidReplay && partial && tc.nodes.length === tape?.length)
+    if (error instanceof InvalidReplay && partial && (tc.nodes.length === tape?.length || tc.nodes.some(n => n.type === "clone")))
       return { tc, verdict: "interrupted" };
     if (error instanceof InvalidReplay) throw error;
     result = error instanceof Rejected ? { tc, verdict: "reject" } : { tc, verdict: "fail", error };
@@ -329,10 +358,11 @@ export function execute(
     const outcome = invoke(fn, valid + invalid === 0 && budget > 1 ? null : stream.spawn(), prefix);
     observe?.(outcome, "generate");
     const nodes = outcome.tc.nodes;
-    seen.add(key(nodes.map((n) => n.value)));
+    const choices = choicesOf(nodes);
+    seen.add(key(choices));
     if (outcome.verdict === "fail") {
       const first = nodes[0];
-      let tape = nodes.map((n) => n.value);
+      let tape = choices;
       const max = outcome.tc.listMax;
       const pair =
         max === 2 && outcome.tc.listMin === 2 && nodes.length === 2 &&
@@ -345,8 +375,10 @@ export function execute(
             ? n.type === "integer" && n.constraints.min_value === 0n
             : n.type === "boolean" && n.value === i < nodes.length - 1,
         ));
-      if (outcome.tc.counted || list || (nodes.length === 1 && first.type === "integer")) {
-        for (let i = 0; i < 5; i++) {
+      const branched = nodes.some(n => n.type === "clone");
+      if (branched || outcome.tc.counted || list || (nodes.length === 1 && first.type === "integer")) {
+        const confirmations = branched && !outcome.tc.shrinkChildren ? 4 : 5;
+        for (let i = 0; i < confirmations; i++) {
           const confirmation = invoke(fn, null, tape);
           observe?.(confirmation, "unreported");
           if (confirmation.verdict !== "fail") throw Error("failure did not reproduce");
@@ -364,7 +396,9 @@ export function execute(
           return fails;
         };
         const element = nodes[1];
-        if (outcome.tc.counted && tape.length === Number(first.value) + 1) {
+        if (branched) {
+          if (outcome.tc.shrinkChildren) tape = shrinkClones(nodes, evaluate);
+        } else if (outcome.tc.counted && tape.length === Number(first.value) + 1) {
           tape = shrinkCounted(tape.map(Number), outcome.tc.counted, stream, evaluate);
         } else if (list && element.type === "integer") {
           const xs = nodes.flatMap((n) => (n.type === "integer" ? [n.value] : []));

@@ -1,4 +1,4 @@
-import type { Choice } from "./blob.js";
+import { type Choice, choicesOf } from "./blob.js";
 import type { TestCase } from "./index.js";
 import type { Stream } from "./stream.js";
 import { isDeepStrictEqual } from "node:util";
@@ -19,7 +19,7 @@ export function* mutate(tc: TestCase, rng: Stream, seen: Set<string>) {
     )
     .filter((g) => g.length > 1);
   if (!groups.length) return;
-  const values = tc.nodes.map((n) => n.value);
+  const values = choicesOf(tc.nodes);
   for (let k = 0; k < 5; k++) {
     const g = groups[rng.index(groups.length)];
     const i = rng.index(g.length);

@@ -60,7 +60,7 @@ export function minimize(current: () => bigint, attempt: (x: bigint) => boolean,
     if (keep >= 8 && (keep & (keep - 1)) === 0) step = keep / 2;
   }
 }
-function rank(x: bigint) {
+export function rank(x: bigint) {
   return x > 0n ? 2n * x - 1n : -2n * x;
 }
 export function shrink(
@@ -68,6 +68,7 @@ export function shrink(
   lo: bigint,
   hi: bigint,
   evaluate: (x: bigint, eligible: boolean) => boolean,
+  deleteLeaf?: () => void,
 ) {
   const reflected = hi < 0n;
   const origin = reflected ? hi : lo > 0n ? lo : 0n;
@@ -135,6 +136,7 @@ export function shrink(
     },
     mutate,
   ];
+  if (deleteLeaf) passes.splice(1, 0, deleteLeaf);
   for (;;) {
     const improved: typeof passes = [], idle: typeof passes = [];
     for (const pass of passes) {

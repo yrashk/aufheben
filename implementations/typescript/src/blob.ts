@@ -1,6 +1,11 @@
+import type { Node } from "./index.js";
 import { shortDeflate } from "./short-deflate.js";
 import { deflateSync, inflateSync } from "node:zlib";
 export type Choice = bigint | boolean | string | Uint8Array | { bits: bigint } | { clone: Choice[] };
+
+export function choicesOf(nodes: Node[]): Choice[] {
+  return nodes.map(n => n.type === "clone" ? { clone: choicesOf(n.value) } : n.value);
+}
 
 function count(n: number) {
   const bytes = Buffer.alloc(4);

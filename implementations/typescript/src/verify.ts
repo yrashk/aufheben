@@ -5,7 +5,7 @@ import { parse, replayEvent, run, stringify, supported } from "./portable.js";
 let replays = 0;
 let count = 0,
   calls = 0;
-for (const path of globSync("../../fixtures/**/*.json")) {
+for (const path of globSync(["../../fixtures/**/*.json","../../properties/fixtures/clone-*.json"])) {
   const source = readFileSync(path, "utf8");
   const corpus = parse(source);
   const expectedRuns = parse(source, false).runs;

@@ -1,9 +1,11 @@
-import { encode } from "./blob.js";
+import { choicesOf, encode } from "./blob.js";
 import { ipv4, ipv6 } from "./addresses.js";
 import { execute, replay, replayOutcome, type TestCase } from "./index.js";
 import * as gs from "./generators.js";
 import { bits, real } from "./floats.js";
 type Program =
+  | { kind: "streams"; steps: (["clone" | "boolean", number] | ["int", number, bigint?, bigint?])[];
+      lo: bigint; hi: bigint; shrink?: boolean; fail_at?: bigint; fail_through?: bigint }
   | { kind: "counted"; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
       fail_at?: bigint; fail_through?: bigint }
   | {
@@ -82,8 +84,9 @@ function compile(p: Program): gs.Generator<unknown> {
     maxSize: p.maximum,
   });
   switch (p.kind) {
+    case "streams":
     case "counted":
-      throw Error("counted draws require a top-level callback");
+      throw Error("these draws require a top-level callback");
     case "float": {
       const gen = gs.floats({
         width: p.width,
@@ -203,6 +206,7 @@ function compile(p: Program): gs.Generator<unknown> {
   }
 }
 export function supported(p: Program): boolean {
+  if (p.kind === "streams") return true;
   if (p.kind === "counted")
     return p.lo === 0n && p.hi >= 0n && p.hi <= 65n && (p.multiple_of ?? 1n) > 0n;
   if (p.kind === "float") return true;
@@ -261,6 +265,26 @@ function property(p: Program, record: (value: unknown) => void) {
       if (p.fail_at !== undefined && n >= lower && n <= (p.fail_through ?? n)) throw failure;
     };
   }
+  if (p.kind === "streams") return (tc: TestCase) => {
+    tc.shrinkChildren = p.shrink ?? false;
+    const streams = [tc], draws: (bigint | boolean)[] = [];
+    record(draws);
+    let sum = 0n;
+    for (const [op, source, lo, hi] of p.steps) {
+      const stream = streams[source];
+      if (op === "clone") {
+        streams.push(stream.clone());
+        continue;
+      }
+      if (op !== "int" && op !== "boolean") throw Error("unsupported stream step");
+      const value = op === "int"
+        ? stream.draw(gs.bigIntegers({minValue: BigInt(lo ?? p.lo), maxValue: BigInt(hi ?? p.hi)}))
+        : stream.draw(gs.booleans());
+      draws.push(value);
+      sum += BigInt(value);
+    }
+    if (p.fail_at !== undefined && sum >= p.fail_at && sum <= (p.fail_through ?? sum)) throw failure;
+  };
   const gen = compile(p);
   return (tc: TestCase) => {
     const x = tc.draw(gen);
@@ -279,13 +303,17 @@ function property(p: Program, record: (value: unknown) => void) {
     }
   };
 }
+function eventDraws(program: Program, value: unknown) {
+  const separate = program.kind === "streams" || program.kind === "dependent" || program.kind === "counted";
+  return separate && Array.isArray(value) ? value : [value];
+}
 export function replayEvent(program: Program, blob: string) {
   let draws: unknown[] = [];
   const observePass =
-    (program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") && program.fail_at !== undefined;
+    (program.kind === "streams" || program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") && program.fail_at !== undefined;
   const evaluate = observePass ? replayOutcome : replay;
   const out = evaluate(
-    property(program, (x) => (draws = (program.kind === "dependent" || program.kind === "counted") && Array.isArray(x) ? x : [x])),
+    property(program, (x) => (draws = eventDraws(program, x))),
     blob,
   );
   if (out.verdict !== "pass" && (out.verdict !== "fail" || out.error !== failure))
@@ -297,9 +325,9 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
   if (program.kind === "counted" && !supported(program)) throw Error("unsupported replay");
-  if (program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
+  if (program.kind === "streams" || program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
     const event = replayEvent(program, blob);
-    return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
+    return { event, blob: encode(choicesOf(event.choice_nodes)) };
   }
   if (!["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"].includes(program.kind) || !supported(program))
     throw new Error("unsupported operation");
@@ -312,7 +340,7 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (out.error !== failure) throw out.error;
   return {
     event: { phase: "final", draws, verdict: "fail", choice_nodes: out.tc.nodes },
-    blob: encode(out.tc.nodes.map((node) => node.value)),
+    blob: encode(choicesOf(out.tc.nodes)),
   };
 }
 export function run({ seed, budget = 32, program }: Request) {
@@ -320,13 +348,13 @@ export function run({ seed, budget = 32, program }: Request) {
   const trace: unknown[] = [];
   let draws: unknown[] = [];
   const result = execute(
-    property(program, (x) => (draws = (program.kind === "dependent" || program.kind === "counted") && Array.isArray(x) ? x : [x])),
+    property(program, (x) => (draws = eventDraws(program, x))),
     { seed, testCases: budget },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       trace.push({
         phase,
-        draws: out.verdict === "interrupted"
+        draws: out.verdict === "interrupted" && program.kind !== "streams"
           ? program.kind === "counted" ? out.tc.nodes.map(node => node.value) : []
           : draws,
         verdict: out.verdict,
