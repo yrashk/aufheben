@@ -24,6 +24,12 @@ when given a directory argument. No fixture is loaded in worker mode.
 See [the guide](README.md) for supported generators, compiler revision,
 measured results and remaining gaps.
 
+The [list reducer](hegel/list_shrink.v) follows the native Python
+port’s span deletion, duplicate reduction, offset and redistribution
+passes. V schedules fixed-pair probes separately from sorting. The
+[regression tests](hegel/list_replay_test.v) check their ordering and
+replay a minimized list under both the original and a changed property.
+
 The [collection replay API](hegel/list_replay.v) reads integer list and
 counted tapes using the [native reader](hegel/tape.v). It checks every
 declared suffix before running the property. The [worker](list_replay.v)

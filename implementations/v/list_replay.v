@@ -3,10 +3,8 @@ module main
 import math.big
 import hegel
 
-fn replay_sequence(p Object, counted bool, blob string) !string {
+fn sequence_property(p Object, counted bool) !hegel.ListProperty {
 	if 'fail_at' !in p { return error('missing failure predicate') }
-	lo := signed(p['lo']!)!
-	hi := signed(p['hi']!)!
 	start := big.integer_from_string(number(p['fail_at']!)!)!
 	bounded := 'fail_through' in p
 	last := if bounded { big.integer_from_string(number(p['fail_through']!)!)! } else { start }
@@ -14,7 +12,7 @@ fn replay_sequence(p Object, counted bool, blob string) !string {
 	multiple := if 'multiple_of' in p { signed(p['multiple_of']!)! } else { i64(1) }
 	if multiple < 1 { return error('invalid divisor') }
 	// The sum and repaired threshold can exceed i64 even when all draws fit.
-	property := fn [counted, even, multiple, start, bounded, last] (xs []i64) hegel.Verdict {
+	return fn [counted, even, multiple, start, bounded, last] (xs []i64) hegel.Verdict {
 		mut value := big.zero_int
 		if counted {
 			value = big.integer_from_i64(xs[0])
@@ -28,18 +26,44 @@ fn replay_sequence(p Object, counted bool, blob string) !string {
 		if value >= start && (!bounded || value <= last) { return .fail }
 		return .pass
 	}
+}
+
+fn list_spec(p Object) !hegel.Series {
+	minimum := signed(p['minimum']!)!
+	maximum := signed(p['maximum']!)!
+	if minimum < 0 || minimum > maximum || maximum > 1024 { return error('invalid list size') }
+	return hegel.Series{ kind: .list, low: signed(p['lo']!)!, high: signed(p['hi']!)!, minimum: int(minimum), maximum: int(maximum) }
+}
+
+fn replay_sequence(p Object, counted bool, blob string) !string {
+	property := sequence_property(p, counted)!
+	lo := signed(p['lo']!)!
+	hi := signed(p['hi']!)!
 	e := if counted {
 		g := hegel.Counted{ low: lo, high: hi, sized: 'sized' in p && p['sized']!.bool() }
 		g.inspect(blob, property)!
 	} else {
-		minimum := signed(p['minimum']!)!
-		maximum := signed(p['maximum']!)!
-		if minimum < 0 || minimum > maximum || maximum > 1024 { return error('invalid list size') }
-		g := hegel.Series{ kind: .list, low: lo, high: hi, minimum: int(minimum), maximum: int(maximum) }
+		g := list_spec(p)!
 		g.inspect_list(blob, property)!
 	}
 	if e.verdict !in [.fail, .pass] { return error('did not reproduce') }
 	values := '[' + e.draws.map(integer(it)).join(',') + ']'
 	wire := if counted { values } else { '[' + values + ']' }
 	return '{"event":' + event_with_draws(e, wire) + ',"blob":"' + hegel.encode(e.nodes)! + '"}'
+}
+
+fn list_draws(e hegel.Event) string {
+	if e.verdict == .interrupted { return '[]' }
+	return '[[' + e.draws.map(integer(it)).join(',') + ']]'
+}
+
+fn list_run(s hegel.Settings, p Object) !string {
+	g := list_spec(p)!
+	r := g.check_list(s, sequence_property(p, false)!)!
+	extra := match r.status {
+		.fail { ',"draws":' + list_draws(r.trace.last()) + ',"blob":"' + r.blob + '"' }
+		.health_check { ',"check":"filter_too_much"' }
+		else { '' }
+	}
+	return '{"trace":[' + r.trace.map(event_with_draws(it, list_draws(it))).join(',') + '],"result":{"status":"' + r.status.str() + '"' + extra + '}}'
 }

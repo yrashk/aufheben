@@ -17,9 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 675 frozen runs, 22,650 callbacks
-and 198 independent failure replays. Of the 64 runs skipped for
-generation, 64 failing lists were checked for replay alone.
+the directory argument it matched 739 frozen runs, 25,261 callbacks
+and 198 independent failure replays with no skipped histories.
 
 The native property below rejects odd draws, then looks for an even
 counterexample to the claim that every value is below 17. The
@@ -118,7 +117,7 @@ envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series and nested shapes support generation and copy attempts.
-Ordinary list shrinking, tree shrinking, float shrinking, wider shrink
+Tree shrinking, float shrinking, wider shrink
 spans and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
@@ -140,7 +139,7 @@ The corrected worker matched all 1,008 scalar histories at campaign seed
 1452321, including 747 independent failure replays and changed predicates.
 A second run at 1452351 matched 384 fresh boundary cases.
 
-## List and counted replay
+## List shrinking and replay
 
 `Series.inspect_list` reads an integer list with at most 1,024 elements.
 A fixed length consumes one integer per element. A variable length also
@@ -156,7 +155,30 @@ the first value. Both inspection methods expose a passing verdict after
 a repair. `Series.replay_list` and `Counted.replay` require a failure.
 Re-encoding the event keeps only the consumed choices. These checks
 compare the decoded payload, so different compression is permitted.
-Ordinary list shrinking remains open.
+
+`Series.check_list` takes a property over the complete list. Shrinking
+supports variable lengths and fixed pairs with a zero lower bound
+and an upper bound through `max_i64 / 2`. This example finds the
+shortest list of threes or smaller integers whose sum reaches nine.
+
+```v
+import hegel
+
+fn reaches_nine(xs []i64) hegel.Verdict {
+    mut total := i64(0)
+    for x in xs { total += x }
+    return if total >= 9 { hegel.Verdict.fail } else { hegel.Verdict.pass }
+}
+
+fn main() {
+    g := hegel.Series{kind: .list, high: 3, maximum: 4}
+    r := g.check_list(hegel.Settings{seed: 42, budget: 128}, reaches_nine)!
+    assert g.replay_list(r.blob, reaches_nine)!.draws == [i64(3), 3, 3]
+}
+```
+
+The native tests change the property to require four elements and
+verify that this blob then passes inspection and fails strict replay.
 
 `Counted.check` generates the leading count and the elements it requests.
 Its property takes just the count. Generation supports a zero lower

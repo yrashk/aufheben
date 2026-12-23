@@ -83,3 +83,32 @@ fn test_counted_recomputes_suffix_bounds() ! {
 		}
 	}
 }
+
+fn test_list_minimal_failure_and_changed_property() ! {
+	g := Series{ kind: .list, high: 3, maximum: 4 }
+	r := g.check_list(Settings{ seed: 42, budget: 128 }, sum9)!
+	e := g.replay_list(r.blob, sum9)!
+	assert e.draws == [i64(3), 3, 3]
+	assert e.nodes.len == 7
+	changed := fn (xs []i64) Verdict {
+		return if xs.len > 3 && sum9(xs) == .fail { Verdict.fail } else { Verdict.pass }
+	}
+	assert g.inspect_list(r.blob, changed)!.verdict == .pass
+	if _ := g.replay_list(r.blob, changed) {
+		assert false
+	}
+}
+
+fn test_fixed_pair_reordering_does_not_promote_deletion() ! {
+	g := Series{ kind: .list, high: 9, minimum: 2, maximum: 2 }
+	r := g.check_list(Settings{ seed: 8802065995614469676, budget: 3 }, fn (xs []i64) Verdict {
+		return if xs[0] + xs[1] >= 7 { Verdict.fail } else { Verdict.pass }
+	})!
+	assert r.trace.len == 37
+	assert r.trace[33].draws == [i64(0), 1]
+	for e in r.trace[34..36] {
+		assert e.verdict == .interrupted
+		assert e.nodes.len == 1 && e.nodes[0].value == 7
+	}
+	assert r.trace.last().draws == [i64(0), 7]
+}

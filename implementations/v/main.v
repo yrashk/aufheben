@@ -121,6 +121,7 @@ fn execute(req Object) !string {
 	if op == 'run' && 'fail_at' !in p && kind in ['tree', 'branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }
 	if op == 'replay' && kind == 'integer' { return wide_request(s,p,req,op)! }
+	if op == 'run' && kind == 'list' && 'fail_at' in p { return list_run(s, p)! }
 	if op == 'replay' && kind in ['list', 'counted'] {
 		return replay_sequence(p, kind == 'counted', req['blob']!.str())!
 	}

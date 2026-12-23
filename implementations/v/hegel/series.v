@@ -118,7 +118,11 @@ fn (g Series) event(mut rng Stream, minimal bool, prefix []i64, unsigned_domain 
 		} else if !minimal {
 			x = if unsigned_domain {
 				ordered(rng.unsigned(unorder(lo), unorder(hi)))
-			} else if flag { i64(rng.coin(0.5)) } else { rng.integer(lo, hi) }
+			} else if flag {
+				i64(rng.coin(0.5))
+			} else {
+				rng.integer(lo, hi)
+			}
 		}
 		nodes << Choice{ low: lo, high: hi, value: x, flag: flag, p: 0.5 }
 		if positional && !flag {
@@ -148,6 +152,10 @@ pub fn (g Series) generate(s Settings) !Report {
 }
 
 fn (g Series) generate_series(s Settings, unsigned_domain bool) !Report {
+	return g.run_series(s, unsigned_domain, fn (_ []i64) Verdict { return .pass })!
+}
+
+fn (g Series) run_series(s Settings, unsigned_domain bool, property ListProperty) !Report {
 	if s.budget < 1 || g.minimum < 0 || g.minimum > g.maximum || g.maximum > 1024 || g.values.len > 1024 || g.low > g.high {
 		return error('invalid range')
 	}
@@ -173,9 +181,14 @@ fn (g Series) generate_series(s Settings, unsigned_domain bool) !Report {
 		}
 		minimal := s.budget > 1 && valid + bad == 0
 		mut rng := if minimal { Stream{} } else { root_rng.spawn_case() }
-		e := g.event(mut rng, minimal, prefix, unsigned_domain)
+		draw := g.event(mut rng, minimal, prefix, unsigned_domain)
+		e := if g.kind == .list { Event{ ...draw, verdict: property(draw.draws) } } else { draw }
 		trace << e
-		if e.verdict == .interrupted {
+		if e.verdict == .fail {
+			mut reducer := ListReducer{ g: g, property: property, rng: root_rng, best: e.draws.clone(), checkpoint: e.draws.clone(), trace: trace }
+			return reducer.shrink()!
+		}
+		if e.verdict in [.interrupted, .reject] {
 			bad++
 			if valid < 10 && bad >= 50 && !s.suppress_filter {
 				return Report{ status: .health_check, trace: trace }
