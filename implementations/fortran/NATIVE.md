@@ -3,8 +3,8 @@
 **From scratch.** No Fortran frontend appears in the pinned upstream inventory.
 The [module](aufheben.f90) implements the runner, stream splitting,
 case-specific gamma weights, probability thresholds, bounded integer
-distribution and landmark pools in Fortran. Its only foreign call is
-the system math function `log2`. There is no link to Hegel or to
+distribution and landmark pools in Fortran. Generation uses the system
+math function `log2`. Replay uses system zlib for decompression. There is no link to Hegel or to
 a different port.
 
 Sampling follows Hegel 0.53.8 as described by
@@ -90,3 +90,13 @@ Only then does it recalculate the third interval from the new parents.
 If a proposal changes a parent, both parents agree and the interval
 collapses. The scheduler advances the child stream for every callback,
 including one that uses a copied row.
+
+## Integer replay
+
+[Recordings](recordings.f90) decodes V1 integer choices including the ten
+fixed-width tags, checks nested records to depth 100 and returns the
+consumed choice in minimal signed form. It converts bytes to decimal in
+groups of nine digits. Replay accepts up to 4,096 bytes per consumed value
+and 1 MiB of decoded data. The worker caps input lines at 131,071 characters.
+Affine replay uses signed 64-bit operands and 128-bit intermediate results.
+Generation and shrinking retain their existing limits.

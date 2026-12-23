@@ -34,8 +34,41 @@ to see a failing callback number when the draws differ.
 ---
 
 Fortran 2018 with GNU Fortran 14.2.0 on Linux x86-64. Run `make test` here.
+Replay uses the system zlib development package (`zlib1g-dev` on Debian).
 The compiler must support 128-bit integers and wraparound arithmetic.
 The Makefile supplies `-fwrapv` and disables floating-point contraction.
+
+## Read the same byte two ways
+
+Suppose a sensor sends eight ones. Is that a reading of −1 or 255?
+The old recording format saves a tag alongside the byte. Run
+`make build/replay && build/replay` to see what each tag means.
+
+```fortran
+program replay
+  use recordings
+  implicit none
+  character(:),allocatable :: value,canonical
+  logical :: ok
+
+  call replay_integer('AAEAAAAAAP8=', '-1', '255', value, canonical, ok)
+  if(.not.ok)error stop 'signed recording rejected'
+  print '(a)',value
+  call replay_integer('AAEAAAAABf8=', '-1', '255', value, canonical, ok)
+  if(.not.ok)error stop 'unsigned recording rejected'
+  print '(a)',value
+end program
+```
+
+[The example](replay.f90) prints `-1` and then `255`. Both recordings end
+in the byte `ff`. The first tag declares a signed byte and the second
+declares an unsigned byte. Change the lower bound to `'0'` in both calls.
+Only the unsigned value now fits. The first call sets `ok` to false and
+the example stops at the first error check.
+
+Bounds and values use decimal strings so a recording can exceed the
+compiler’s integer range. After a successful call, `canonical` contains
+a new recording of just that value in the current signed format.
 
 ## Running the example
 
@@ -62,8 +95,8 @@ python differential.py --family boolean --family integer --family wide --family 
 The [worker](worker.f90) accepts scalar and dependent integer programs
 with endpoints from −2¹²⁷ through 2¹²⁷ − 1. It supports Boolean probabilities,
 integer divisibility filters, health checks and rejection exhaustion.
-The protocol adapter handles generated scalar requests up to 8,192
-characters and budgets through 1,000. Failure shrinking, replay tapes,
+The protocol adapter handles generated scalar requests up to 131,071
+characters and budgets through 1,000. Failure shrinking, multi-draw replay,
 other compound generators and standalone corpus verification remain open.
 
 ## Nested draws

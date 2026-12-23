@@ -3,8 +3,9 @@ program worker
   use iso_fortran_env, only: input_unit,output_unit
   use aufheben
   use products
+  use recordings
   implicit none
-  character(8192) :: line
+  character(131072) :: line
   character(8192) :: block
   character(:), allocatable :: reply
   integer :: ios,n
@@ -70,6 +71,65 @@ contains
          ',"weights":null,"shrink_towards":0},"was_forced":false,"value":'//decimal(x)//'}'
   end function
 
+  function digits(s)result(out)
+    character(*),intent(in)::s
+    character(:),allocatable::out
+    out=s
+    if(index(s,'["integer","')==1.and.len(s)>14)then
+       if(s(len(s)-1:)=='"]')out=s(13:len(s)-2)
+    end if
+  end function
+
+  function tagged(s)result(out)
+    character(*),intent(in)::s
+    character(:),allocatable::out
+    out=s
+    if(.not.less('-9223372036854775808',s).or.less('9223372036854775807',s))out='["integer","'//s//'"]'
+  end function
+
+  function replay(s)result(json)
+    character(*),intent(in)::s
+    character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,floor,ceiling,verdict
+    logical::ok,failed
+    integer(wide)::x,scale,offset
+    json='{"error":"invalid or unsupported replay"}'
+    p=field(s,'program','')
+    kind=field(p,'kind','')
+    if(kind/='"integer"'.and.kind/='"affine"')return
+    if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
+    if(field(p,'weights','')/=''.or.field(p,'shrink_towards','')/='')return
+    lo=digits(field(p,'lo',''))
+    hi=digits(field(p,'hi',''))
+    blob=field(s,'blob','')
+    if(len(blob)<3)return
+    if(blob(:1)/='"'.or.blob(len(blob):)/='"')return
+    call replay_integer(blob(2:len(blob)-1),lo,hi,raw,canonical,ok)
+    if(.not.ok)return
+    value=raw
+    if(kind=='"affine"')then
+       ! Each operand fits signed 64 bits, so the result fits 128 bits.
+       x=number(raw,ok)
+       if(.not.ok.or.x< -2_wide**63.or.x>=2_wide**63)return
+       scale=number(field(p,'scale',''),ok)
+       if(.not.ok.or.scale< -2_wide**63.or.scale>=2_wide**63)return
+       offset=number(field(p,'offset',''),ok)
+       if(.not.ok.or.offset< -2_wide**63.or.offset>=2_wide**63)return
+       value=digits(decimal(x*scale+offset))
+    end if
+    floor=digits(field(p,'fail_at',''))
+    ceiling=digits(field(p,'fail_through',value))
+    failed=.false.
+    if(len(floor)>0)then
+       if(.not.valid_decimal(floor).or..not.valid_decimal(ceiling))return
+       failed=.not.less(value,floor).and..not.less(ceiling,value)
+    end if
+    verdict=merge('fail','pass',failed)
+    json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
+         tagged(value)//'],"choice_nodes":[{"type":"integer","value":'//tagged(raw)// &
+         ',"was_forced":false,"constraints":{"min_value":'//tagged(lo)//',"max_value":'//tagged(hi)// &
+         ',"weights":null,"shrink_towards":0}}]}}'
+  end function
+
   function run(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,kind,program,node,value,status,trace,verdict
@@ -81,6 +141,10 @@ contains
     integer::valid,invalid
     logical::flag,first,suppress,ok
     json='{"error":"unsupported program or operation"}'
+    if(field(s,'op','')=='"replay"')then
+       json=replay(s)
+       return
+    end if
     if(field(s,'op','"run"')/='"run"'.or.index(s,'"fail_at":')/=0)return
     program=field(s,'program','')
     kind=field(program,'kind','')

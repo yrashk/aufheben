@@ -120,7 +120,7 @@ def mismatch(response, expected, raw):
         return 'invalid returned tape'
 
 
-def measure(command, examples):
+def measure(command, examples, control='original'):
     groups = {}
     matched = 0
     with subprocess.Popen(shlex.split(command), text=True, stdin=subprocess.PIPE,
@@ -134,7 +134,7 @@ def measure(command, examples):
                     row['untested'] += 1
                     continue
                 diff = mismatch(request(worker, req), expected, raw)
-                if name == 'original':
+                if name == control:
                     original = not diff
                 if diff:
                     row['differences'] += 1

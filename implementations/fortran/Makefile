@@ -12,10 +12,22 @@ build/aufheben.o: aufheben.f90
 build/products.o: products.f90 build/aufheben.o
 	$(FC) $(flags) -c $< -o $@
 
+build/recordings.o: recordings.f90
+	mkdir -p build
+	$(FC) $(flags) -c $< -o $@
+
+build/worker: worker.f90 build/products.o build/aufheben.o build/recordings.o
+	$(FC) $(flags) $^ -lz -o $@
+
+build/replay build/recording_tests: build/%: %.f90 build/recordings.o
+	$(FC) $(flags) $^ -lz -o $@
+
 build/%: %.f90 build/products.o build/aufheben.o
 	$(FC) $(flags) $^ -o $@
 
-test: build/tests build/example build/dependent build/worker
+test: build/replay build/recording_tests build/tests build/example build/dependent build/worker
+	./build/recording_tests
+	./build/replay
 	./build/tests
 	./build/example
 	./build/dependent
