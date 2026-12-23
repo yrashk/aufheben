@@ -144,6 +144,31 @@ class CatalogTest(unittest.TestCase):
             for errors in data['workers'].values():
                 self.assertEqual(set(errors), failed if stage == 'before' else set())
 
+    def test_signed_tree_reports(self):
+        from pathlib import Path
+        from build import signed_tree_table, supplemental_data
+        from tempfile import TemporaryDirectory
+        directory = DOCS.parent / 'properties/reports'
+        for name, size, paths in [('tree-signed-matrix.json', 466, 30), ('tree-all-history.json', 1245, 3)]:
+            inputs, workers = supplemental_data(json.loads((directory / name).read_text()), directory)
+            self.assertEqual((len(inputs), len(workers)), (size, paths))
+            for worker, row in workers.items():
+                self.assertEqual(row['matched'], size, worker)
+        table = signed_tree_table(directory)
+        self.assertIn('1,950 / 1,950', table)
+        self.assertIn('330 / 330', table)
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ('matrix.json', 'tree-signed-matrix.json', 'tree-markers-all.json',
+                         'tree-markers-before.json', 'tree-signed-replay.json'):
+                (root / name).write_bytes((directory / name).read_bytes())
+            path = root / 'tree-signed-replay.json'
+            data = json.loads(path.read_text())
+            data['sha256'] = '0' * 64
+            path.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, 'Stale signed tree replay'):
+                signed_tree_table(root)
+
     def test_saved_list_order_regression(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -297,6 +322,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('50 saved examples', pages['findings.html'])
         self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
         self.assertIn('226 saved examples', pages['findings.html'])
+        self.assertIn('id="result-lean--F170"', pages['findings.html'])
         self.assertIn('id="result-haskell--F169"', pages['findings.html'])
         self.assertIn('Matching tree replays', pages['findings.html'])
         self.assertIn('162 / 297', pages['findings.html'])

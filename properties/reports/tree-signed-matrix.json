@@ -1,0 +1,844 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "4072eda22688f20046bd4e501ce52b3c8d4a33d2",
+  "sources": {
+    "cpp-tree-integers-before.json": {
+      "count": 65,
+      "sha256": "d5aa545fe6dc979b42c339ba88714ad8934fd74e3514fd5b7e5d884470be4ca4",
+      "start": 384
+    },
+    "lean-trees.json": {
+      "count": 128,
+      "sha256": "3a44f0752380f00e5cd458da2510251c29a1f09c3ac71a63ffe7f226759aea2f",
+      "start": 0
+    },
+    "odin-trees.json": {
+      "count": 128,
+      "sha256": "ce5c6163a777d805abef1f2370717dfc2b6ed27fc24ca0e23db6c14e027f33b1",
+      "start": 128
+    },
+    "tree-integers-control.json": {
+      "count": 17,
+      "sha256": "6046a62cc2bd51abd8ab0164305380b21e1fa146dc9fd632a8f3e9b63be485a7",
+      "start": 449
+    },
+    "zig-trees.json": {
+      "count": 128,
+      "sha256": "ad6d606e5fe13b17f16c56bc9a3ba827e51dd3f779f97053f09293f119e27d77",
+      "start": 256
+    }
+  },
+  "workers": {
+    "clojure": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clojure-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "csharp": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "erlang": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "fsharp": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "go": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "haskell": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "java": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "julia": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "lean": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nassersala": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nim": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "odin": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python-frontend": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "racket": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust-adapted": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "sbcl": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "semantical": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "typescript": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "zig": {
+      "cpp-tree-integers-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 65
+      },
+      "lean-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "odin-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      },
+      "tree-integers-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "zig-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

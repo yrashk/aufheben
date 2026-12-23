@@ -727,6 +727,41 @@ def tree_marker_table(directory):
             f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
+def signed_tree_table(directory):
+    def read(name):
+        return json.loads((directory / name).read_text())
+
+    generation = read('tree-signed-matrix.json')
+    workers = read('matrix.json')['workers'].keys()
+    require(generation['workers'].keys() == workers, 'Missing signed tree worker')
+    replay = read('tree-signed-replay.json')
+    source = generation['sources']['cpp-tree-integers-before.json']
+    n = source['count']
+    require(replay['source'] == 'cpp-tree-integers-before.json' and replay['sha256'] == source['sha256']
+            and replay['programs'] == n and 0 <= replay['forced_stops'] <= n
+            and replay['workers'] == dict.fromkeys(workers, n), 'Stale signed tree replay')
+    markers = read('tree-markers-all.json')
+    original = read('tree-markers-before.json')
+    require(markers['cases'] and all(markers[k] == original[k] for k in ('program', 'cases'))
+            and markers['workers'].keys() == workers
+            and all(errors.keys() <= markers['cases'].keys() for errors in markers['workers'].values()),
+            'Invalid tree marker results')
+    rows = []
+    for label, filename, data, count, failures in (
+            ('Signed leaves', 'tree-signed-replay.json', replay, n, 0),
+            ('Forced decisions', 'tree-markers-all.json', markers, len(markers['cases']),
+             sum(map(len, markers['workers'].values())))):
+        revision = data['revision']
+        require(re.fullmatch('[0-9a-f]{40}', revision) and
+                all(data[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Invalid replay metadata')
+        total = count * len(workers)
+        rows.append(f'<tr><th scope="row"><a href="{BLOB}/properties/reports/{filename}">{label}</a></th>'
+                    f'<td><a href="{REPO}/commit/{revision}">{revision[:7]}</a></td>'
+                    f'<td>{count}</td><td>{total-failures:,} / {total:,}</td></tr>')
+    return ('<div class="prose"><table><thead><tr><th>Replay report</th><th>Revision</th>'
+            f'<th>Cases per worker</th><th>Matched</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
 def list_replay_table(directory):
     generation = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
     sources = generation['sources']
@@ -797,6 +832,8 @@ def findings():
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
         if e.get('tree_replay'):
             extra = tree_marker_table(ROOT / 'properties/reports') + extra
+        if e.get('signed_tree_replay'):
+            extra = signed_tree_table(ROOT / 'properties/reports') + extra
         if e.get('list_replay'):
             extra += list_replay_table(ROOT / 'properties/reports')
         key = e['id']

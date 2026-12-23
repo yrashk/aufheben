@@ -3357,7 +3357,7 @@ python -m unittest test_tree_replay test_oracle test_differential
 The [initial tree campaign](reports/cpp-tree-map-before.json) used
 `--family tree --family tree-budgets --cases 24 --vary-budget --seed 1451950`.
 The initial worker used `gs::tuples(child,child).map(...)` to project
-a pair to JSON. To reproduce the fault locally in the adapted worker,
+a pair to JSON. To reproduce the fault before the [signed leaf fix](#signed-integer-leaves-in-binary-trees), at revision `89c9b0f`,
 replace `return project(gs::tuples(child,child));` with
 `return gs::tuples(child,child).map([](auto pair){ return json(pair); });`.
 The additional span alters mutation proposals. The frozen verifier and
@@ -3483,3 +3483,63 @@ python list_replay.py --worker "$hs" --worker "$na" --worker "$se" --ids haskell
 python matrix.py --out /tmp/m197.json "${newargs[@]}"
 python -m unittest test_tree_replay
 ```
+
+### Signed integer leaves in binary trees
+
+[tree_integers.py](tree_integers.py) varies the depth, leaf budget, seed,
+test budget and width of intervals near ±2³¹, ±2⁵³ and the signed 64-bit
+limits. A tagged integer occupies one leaf. The semantic check compares
+encoded values only when reading wire traces.
+
+The [adapted C++ campaign](reports/cpp-tree-integers-before.json) at
+`89c9b0f` found three mismatches in 64 programs. After 168 reduction
+attempts the first difference was a pair of −2⁶³ leaves on the fifth
+callback (depth 1, leaf limit 2, seed 1451980, budget 8). At that revision
+the JSON constructor read the two tags as object entries with the same
+key. The worker now appends each child to an explicit array. The
+[negative control](reports/tree-integers-control.json) changed forced
+status in a discarded attempt. Eight of 16 programs detected the change.
+After 101 reduction attempts a single leaf at depth one and budget one
+was sufficient, even with identical draw values.
+
+From `properties/`, build the [worker arrays](#checking-the-saved-list-regressions).
+Use the current harness with a separately built adapted worker from
+`89c9b0f` for the original discrepancy. The control intentionally exits 1.
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go197 ./cmd/worker)
+cmds[9]=/tmp/go197
+args=()
+for i in "${!ids[@]}"; do args+=(--worker "${ids[i]}" "${cmds[2*i+1]}"); done
+lean=../implementations/lean/.lake/build/bin/checker
+odin=../implementations/odin/build/check
+zig=../implementations/zig/zig-out/bin/worker
+lastargs=(--worker odin "$odin" --worker zig "$zig" --worker lean "$lean")
+for spec in lean:1451980 odin:1451982 zig:1451983; do
+  port=${spec%:*}
+  python differential.py --family tree --family tree-limits --family tree-budgets \
+    --family tree-capacity --cases 32 --vary-budget --seed "${spec#*:}" \
+    --worker "${!port}" --out "/tmp/$port-trees.json"
+done
+python tree_integers.py --seed 1451980 --cases 64 \
+  --worker ../implementations/cpp/build/adapted-worker --out /tmp/signed.json
+python tree_integers.py --seed 1451984 --cases 16 --control \
+  --worker "$lean" --out /tmp/control.json
+python matrix.py --out /tmp/ranked.json "${lastargs[@]}"
+python report_matrix.py reports/{tree-varied,tree-discard-control,cpp-tree-map-before,trees,tree-budgets,java-trees,java-tree-capacity,ocaml-trees,ocaml-root-before,haskell-trees,swift-trees}.json \
+  --out /tmp/history.json "${lastargs[@]}"
+python report_matrix.py reports/{lean-trees,odin-trees,zig-trees,cpp-tree-integers-before,tree-integers-control}.json \
+  --out /tmp/signed-matrix.json "${args[@]}"
+python tree_replay.py reports/cpp-tree-integers-before.json "${cmds[@]}" \
+  --ids "${ids[@]}" --record /tmp/replay.json
+python tree_markers.py --out /tmp/markers.json "${args[@]}"
+```
+
+The [history check](reports/tree-all-history.json) includes 1,245 saved
+examples per new tree worker. The [combined comparison](reports/tree-signed-matrix.json)
+checks 384 varied-budget inputs and 82 signed examples including reductions
+with injection disabled. [Replay](reports/tree-signed-replay.json) generates
+one failing draw per signed C++ input, including the reduction. It checks
+the returned event, tape, envelope handling and a missing final marker.
+One of 65 stops was forced. The [eleven focused probes](reports/tree-markers-all.json)
+reuse the same tapes as the earlier forced-decision experiment.

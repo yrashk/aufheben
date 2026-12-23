@@ -3083,3 +3083,22 @@ matched all 297. The same paths passed 3,456 separate replay checks
 using the 128 Haskell campaign inputs with shrinking disabled.
 Rechecking all 6,912 varied-budget generation histories after the
 fixes produced the same results as before, with all histories matched.
+
+### Signed tree leaves across all 30 paths
+
+At 4072eda, Lean 4.37.1, Odin dev-2026-08-nightly 902106f and Zig
+0.14.1 matched all six ranked examples in each of the four bounded
+binary tree families. Their totals reached 118, 112 and 111 of 167
+respectively. Each also matched 1,245 saved tree examples. Across
+all 30 paths, 93 families matched in full. Of 30,060 ranked comparisons,
+22,448 matched and 7,612 were unsupported or errored. No completed
+comparison differed.
+
+The [supplemental checks](properties/README.md#signed-integer-leaves-in-binary-trees)
+against hegeltest 0.6.1 and libhegel 0.53.8 exposed a serialization bug
+in the adapted C++ worker. After the fix all 30 paths matched 466
+generation examples each, including the reduced pair of minimum signed
+integers. All 1,950 signed replay checks and 330 forced-decision probes
+passed. These experiments cover bounded binary trees, with a single
+failing draw per replay input. They leave general recursive shrinking,
+other tree shapes and arbitrary-precision leaf ranges open.

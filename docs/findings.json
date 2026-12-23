@@ -1216,6 +1216,22 @@
         "haskell-trees.json": "Haskell campaign with varied budgets",
         "swift-trees.json": "Swift campaign with independent seeds"
       }
+    },
+    {
+      "id": "F170",
+      "category": "Generation",
+      "title": "Two integer leaves collapsed into one JSON object in adapted C++",
+      "case": "Draw a depth-one tree with two leaves, both fixed at −2⁶³. Use seed 1451980 and budget 8. The fifth callback contains the pair.",
+      "body": "The reference records each leaf as a tagged integer to preserve the exact value. The [old adapted worker](properties/reports/cpp-tree-integers-before.json) lost the shape of the tree.\n\n| Source | First draw on callback five |\n| --- | --- |\n| Reference | `[[\"integer\",\"-9223372036854775808\"],[\"integer\",\"-9223372036854775808\"]]` |\n| Adapted C++ before the fix | `{\"integer\":\"-9223372036854775808\"}` |\n\nThe JSON constructor interpreted the two tags as key–value entries. Both keys were `integer`, so only one survived. This happened in Aufheben’s worker during serialization. The [regression test](implementations/cpp/adapted/test.sh) checks the explicit array construction, which keeps both children without adding the extra generator span from [F167](#F167).\n\nHegel found three differences in 64 programs and reduced the example in 168 attempts. A [separate control](properties/README.md#signed-integer-leaves-in-binary-trees) changed a forced flag while leaving the drawn value intact. The table includes the control inputs rerun with that change disabled.",
+      "matrix": "tree-signed-matrix.json",
+      "signed_tree_replay": true,
+      "campaigns": {
+        "lean-trees.json": "Lean with varied budgets",
+        "odin-trees.json": "Odin with varied budgets",
+        "zig-trees.json": "Zig with varied budgets",
+        "cpp-tree-integers-before.json": "Signed leaves and the reduced pair",
+        "tree-integers-control.json": "Unmodified rerun of the control inputs and reduction"
+      }
     }
   ]
 }
