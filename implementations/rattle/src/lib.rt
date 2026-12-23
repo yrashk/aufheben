@@ -392,3 +392,18 @@ pub fn wide_improves(candidate: u64, current: u64, failing: bool) -> bool
 {
     failing && candidate < current
 }
+
+// Signed projection avoids subtracting endpoints across the sign boundary.
+#[total]
+pub fn project_i64(lo: i64, hi: i64, value: i64) -> Option<i64>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { lo ≤ℤ hi → (n : ℤ) × (result ≡ Some n) × (lo ≤ℤ n) × (n ≤ℤ hi) }
+    ensures { lo ≤ℤ hi → value <ℤ lo → result ≡ Some lo }
+    ensures { lo ≤ℤ hi → hi <ℤ value → result ≡ Some hi }
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+{
+    if hi < lo { None }
+    else if value < lo { Some(lo) }
+    else if value > hi { Some(hi) }
+    else { Some(value) }
+}

@@ -10,7 +10,7 @@ pub enum Value {
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Bounds {
-    Int(i32, i32),
+    Int(i64, i64),
     Flag(f64),
 }
 
