@@ -158,3 +158,11 @@ It caches completed probes and replays incomplete deletions to preserve
 interrupted events. The [native suite](native.ml) exercises both
 frontends, checking sibling order, stale predicates, child lifetimes,
 unstable consumption, exact attempt counts and independent blob replay.
+
+## Boolean copy proposals
+
+Both workers give plain and weighted Booleans the same generator label,
+including inside nested tuples. This lets the scheduler group structurally
+equivalent spans before checking individual probabilities. The
+[regression test](product_test.ml) compares the first mutation at callback
+11 for two sibling tuples containing a plain flag and a weighted fair flag.

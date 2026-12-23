@@ -10,3 +10,8 @@
  (name native)
  (modules native)
  (libraries ipaddr hegel zarith))
+(test
+ (name product_test)
+ (modules product_test)
+ (libraries yojson unix)
+ (action (run %{test} %{exe:check.exe} %{exe:adapted/check.exe})))

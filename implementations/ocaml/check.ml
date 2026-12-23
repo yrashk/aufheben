@@ -56,6 +56,9 @@ let rec shape p =
   | "tuple" | "branch" ->
     kind ^ "(" ^ String.concat "," (List.map shape (to_list (get p "parts"))) ^ ")"
   | "sequence" -> "sequence(" ^ shape (get p "element") ^ ")"
+  (* The two Boolean constructors share one generator label. Compare the
+     probabilities only after selecting the spans of a copy proposal. *)
+  | "weighted" -> "boolean"
   | _ -> kind
 
 let rec scalar tc p =
