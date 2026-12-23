@@ -5533,3 +5533,25 @@ python differential.py --family integer --family boolean --vary-budget --seed 14
 python differential.py --family boolean --vary-budget --seed 1462930 --cases 160 \
   --out /tmp/lira.json --worker "$b/lira/build/worker"
 ```
+
+### Counted Rattle comparisons
+
+At 61929ea the native [matrix](reports/matrix.json) matched all six
+examples in 72 families, including all 18 counted and sized families.
+The [generation comparison](reports/rattle-counted-generation.json)
+at c59d477 and [shrink comparison](reports/rattle-counted-shrink.json)
+at 61929ea matched 96 and 180 fresh cases respectively.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python differential.py --seed 76122038 --cases 32 --vary-budget \
+  --family counted-draws --family sized-draws --family counted-filter \
+  --out /tmp/count-generation.json --worker "$worker"
+python differential.py --seed 740983239 --cases 12 --vary-budget \
+  --family counted-zero --family counted-one --family counted-two \
+  --family counted-three --family counted-three-wide --family counted-four \
+  --family counted-five --family counted-six --family counted-seven \
+  --family counted-eight --family counted-nine --family counted-ten \
+  --family counted-continuation --family counted-exact-length \
+  --family counted-filter-window --out /tmp/count-shrink.json --worker "$worker"
+```

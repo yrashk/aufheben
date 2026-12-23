@@ -340,3 +340,10 @@ The first supplementary run differed on 19 final envelopes. The
 the dynamic-block threshold. A native regression checks the exact envelope.
 The native tests also check minima and replay at counts 0 through 10,
 with both uniform and sized bounds.
+
+At 61929ea the native worker matched [all 18 counted and sized families](../../properties/README.md#counted-rattle-comparisons)
+in the matrix, bringing the total to 72 of 170 fully matched families
+and 443 of 1,020 requests. The remaining 577 were unsupported. Two
+counted replay corpora yielded 2,768 matching edits (events and decoded
+payloads) and 64 matching full shrink histories (including blob strings).
+The native build checked 37 total declarations and passed 28 tests.

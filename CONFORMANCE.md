@@ -3966,10 +3966,17 @@ unsupported requests and zero differing responses. All 240 fresh
 [interval edits](properties/reports/rattle-interval.json) across four
 program shapes matched.
 
-The merged sample covers 34 paths and 34,680
-comparisons. It records 33,839 matches. Thirty-one paths matched all
+The earlier merged sample at d4900ab covered 34 paths and 34,680
+comparisons. It recorded 33,839 matches. Thirty-one paths matched all
 170 sampled families, two matched 157 each and Rattle matched 54.
 Earlier results retain the cohorts tested at their recorded revisions.
+
+At 61929ea the native Rattle path matched 443 inputs with 577 unsupported
+and zero differences. All six inputs matched in 72 of 170 families.
+[Counted generation and shrinking](properties/README.md#counted-rattle-comparisons)
+added 18 families. AnTT checked the local element bound and continuation
+length. Callback order, compression and minimum selection have empirical
+evidence only.
 
 ### Six initial generator comparisons
 
