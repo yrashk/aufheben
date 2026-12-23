@@ -189,7 +189,7 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 128 bytes use a native single-block encoder
+Short replay bodies up to 147 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).

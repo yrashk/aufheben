@@ -213,7 +213,7 @@ worker passes its own public integer generator. The reducer targets
 count-based predicates on a single sequence, with positive minima through
 ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
-[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 128 bytes. Longer
+[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 147 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
 
 ### Collection campaign results
@@ -310,7 +310,7 @@ width distribution uses a floating-point CDF. Reduction translates
 one-sided intervals to signed distances before calling the Int128
 reducer. The worker restricts failure programs beyond Int128 to spans
 below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
-wide collection elements and exact compression for bodies over 128
+wide collection elements and exact compression for bodies over 147
 bytes remain open.
 
 From `properties/`, with Swift 6.4.2 and the pinned oracle environment

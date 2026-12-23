@@ -228,7 +228,7 @@ inline std::string blob(const Tape& tape) {
         mpz_export(bytes.data()+start,nullptr,-1,1,0,0,magnitude.get_mpz_t());
         if (x < 0) for (size_t i=start;i<bytes.size();++i) bytes[i] ^= 255;
     }
-    if (bytes.size()-1 <= 128) {
+    if (bytes.size()-1 <= 147) {
         auto packed = short_block::pack(std::span(bytes).subspan(1));
         if (!packed.empty()) {
             if (packed.size() >= bytes.size()-1) return base64(bytes);

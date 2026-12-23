@@ -2,8 +2,8 @@
 (ns aufheben.short-deflate
   (:import [java.util.zip Adler32]))
 
-(def ^:private lengths [3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115])
-(def ^:private distances [1 2 3 4 5 7 9 13 17 25 33 49 65 97])
+(def ^:private lengths [3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115,131])
+(def ^:private distances [1 2 3 4 5 7 9 13 17 25 33 49 65 97,129])
 (def ^:private order [16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15])
 
 (defn- widths [symbols minimum]
@@ -82,7 +82,7 @@
                 (dist j) (little (- d (distances j)) (max 0 (dec (quot j 2))))))))
 
 (defn pack [^bytes raw]
-  (when (<= (alength raw) 128)
+  (when (<= (alength raw) 147)
     (let [items (tokens (mapv #(bit-and 255 %) raw))]
       (when-let [[header lit dist] (tables (alength raw) items)]
         (let [bits (concat header (mapcat (partial item (codes lit) (codes dist)) items))

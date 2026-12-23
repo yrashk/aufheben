@@ -48,7 +48,7 @@ module internal Blob =
 
     let encode values =
         let data = raw values
-        match (if data.Length <= 129 then ShortDeflate.pack data else None) with
+        match (if data.Length <= 148 then ShortDeflate.pack data else None) with
         | Some result -> Convert.ToBase64String(result)
         | None when data.Length-1 > (64 <<< 20) -> Convert.ToBase64String(data)
         | None ->

@@ -1,11 +1,11 @@
 %% Short V1 bodies follow miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 -module(hegel_short_deflate).
 -export([pack/1]).
--define(LENGTHS,[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115]).
--define(DISTANCES,[1,2,3,4,5,7,9,13,17,25,33,49,65,97]).
+-define(LENGTHS,[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]).
+-define(DISTANCES,[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]).
 -define(ORDER,[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]).
 
-pack(B) when byte_size(B)>128 -> zlib:compress(B);
+pack(B) when byte_size(B)>147 -> zlib:compress(B);
 pack(B) ->
     Items = tokens(B,0),
     try

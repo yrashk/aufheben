@@ -34,7 +34,7 @@ internal static class Blob
         }
         if (compress && bytes.Length-1 <= (64 << 20))
         {
-            if (bytes.Length <= 129 && ShortDeflate.Pack(bytes.ToArray()) is byte[] block)
+            if (bytes.Length <= 148 && ShortDeflate.Pack(bytes.ToArray()) is byte[] block)
                 return Convert.ToBase64String(block);
             using var packed = new MemoryStream();
             packed.WriteByte(1);
