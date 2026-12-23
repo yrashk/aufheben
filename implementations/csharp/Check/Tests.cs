@@ -72,6 +72,10 @@ internal static class Tests
         meter["program"]!["fail_at"] = 0;
         meter["program"]!["multiple_of"] = 13;
         Require(Program.Run(meter, 1)["result"]!["draws"]!.ToJsonString() == "[0]");
+        meter["seed"] = 38;
+        meter["program"]!["fail_at"] = 1;
+        meter["program"]!["multiple_of"] = 1;
+        Require(Program.Run(meter, 1)["result"]!["draws"]!.ToJsonString() == "[1,1]");
         var total = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,
              "fail_at":34,"fail_through":34,"multiple_of":17}}

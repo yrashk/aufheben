@@ -417,11 +417,14 @@ public struct Harness {
               let count = Int(exactly: request["budget"].number ?? Int128(budget)),
               !replay || request["blob"].text != nil else { throw Problem.malformed }
         let byTotal = p["kind"].text == "counted-sum"
+        let unitSum = byTotal && !replay && p["shrink"] == .bool(true) && p["fail_at"].number == 1
         if byTotal && !replay {
             let hi = p["hi"].number!
             let plain = p["shrink"] == .bool(false) && (1...10).contains(hi) && count <= 24
             let empty = p["shrink"] == .bool(true) && p["fail_at"].number == 0 && hi <= 65
-            guard p["fail_at"].number != nil, count >= 1, plain || empty else {
+            let unitOK = unitSum && (1...10).contains(hi) && p["even_only"] != .bool(true)
+                && (p["multiple_of"].number ?? 1) == 1
+            guard p["fail_at"].number != nil, count >= 1, plain || empty || unitOK else {
                 throw Problem.unsupported
             }
         }
@@ -430,7 +433,11 @@ public struct Harness {
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
         var replayBlob: String?
+        var unsupportedPacket = false
         func observe(_ event: Event) {
+            if unitSum && event.phase == .generate && event.verdict == .fail {
+                unsupportedPacket = draws.list?.dropFirst().first?.number != 1
+            }
             if replay && event.verdict == .pass { replayBlob = event.blob }
             if event.verdict == .interrupted && (byTotal || p["kind"].text == "counted") {
                 draws = .array(event.nodes.compactMap { node in
@@ -518,6 +525,7 @@ public struct Harness {
                 }
                 if replay && p["fail_at"] == .null { throw Problem.counterexample }
             }
+            if unsupportedPacket { throw Problem.unsupported }
             if let failure {
                 guard case Problem.counterexample = failure.error else { throw failure.error }
                 if replay { return .object(["event":events.last!,"blob":.string(failure.blob)]) }

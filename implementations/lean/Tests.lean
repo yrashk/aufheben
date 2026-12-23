@@ -221,6 +221,13 @@ private def probes : IO Unit := do
   ensure ((← check "meter" (meter true) opts).isSuccess && (← last.get) == [3,2,1,1])
     "shared limit did not repair total"
 
+  let positive : Property Unit := do
+    let xs ← draw (Gen.countedIntegers 10 false)
+    last.set xs.toList
+    assertThat ((xs.extract 1 xs.size).foldl (· + ·) 0 == 0) "positive"
+  let unitResult ← check "unit" positive {seed := some 38, maxExamples := 1}
+  ensure (unitResult.failures.size == 1 && (← last.get) == [1,1]) "lost unit reading"
+
   let emptyTotal : Property Unit := do
     let xs ← draw (Gen.countedIntegers 10 false)
     last.set xs.toList

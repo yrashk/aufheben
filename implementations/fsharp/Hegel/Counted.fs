@@ -86,13 +86,13 @@ module internal Counted =
             for i in 1..min 4 m - 1 do
                 for x in [2;4;3;7;8;upper] do
                     if x<=upper then attempt false (set i x (zeros (m-1)))
-        let sweep m upper changed =
-            let current = zeros m
+        let sweep m upper changed (current:int array) =
+            let start = if m=1 then current[1]+1 else 1
             for _ in 1..(if changed then 2 else 1) do
                 if m<hi then inspect 16 (set 0 (m+1) current)
                 if m+1<hi then inspect 16 (set 0 hi current)
                 for i in 1..m do
-                    for x in [1;upper] do
+                    for x in [min start upper;upper] do
                         let xs = set i x current
                         if not (seen.Contains xs) then inspect 16 xs
                 for _ in 1..6 do
@@ -105,7 +105,7 @@ module internal Counted =
                                 for _ in 1..5 do inspect m [|k|]
                         if m>=3 && m>d then attempt false (zeros (m-d))
                     for i in 1..m do
-                        for x in 1..min 5 upper do attempt false (set i x current)
+                        for x in start..min (start+4) upper do attempt false (set i x current)
             current
         if n=0 || n>10 || probe 0 false [|0|] then tape (empty())
         else
@@ -119,11 +119,16 @@ module internal Counted =
                     find (m+1)
             let m,best = find 1
             let upper = limit m
-            for i in 1..m do attempt false (set i 0 best)
+            let current =
+                if best = [|1;1|] then
+                    if probe 0 false [|1;0|] then zeros m else best
+                else
+                    for i in 1..m do attempt false (set i 0 best)
+                    zeros m
             if m=2 then
                 if best[1]=2 then attempt false [|1;1|]
                 if best[1]<>0 && best[2]<>0 then attempt true (zeros 2)
                 for x in [0;1;2;4;3;7;8;upper] do
                     if x<=upper then attempt false [|1;x|]
             elif m>=3 then many m upper best
-            sweep m upper (Array.exists ((<>) 0) best[1..]) |> tape
+            sweep m upper (best <> current) current |> tape

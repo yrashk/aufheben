@@ -321,6 +321,21 @@ In COBOL, set `ah-total-only` to 1, `ah-fail-at` to 13 and
 `ah-subject`. The [native test](tests.cob) shows how to confirm
 the failure with `ah-reduce-counted`.
 
+## Why keep one reading?
+
+Suppose the meter should always read zero. Send this check to the worker.
+
+```sh
+build/worker <<'EOF'
+{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}
+EOF
+```
+
+The first packet `[3,1,10,4]` contains three readings totaling **15**.
+An empty packet passes. Keeping just the first reading still trips the
+meter, and changing that reading to zero makes the check pass. The final
+`[1,1]` means one reading of **1**.
+
 ## When does an empty packet fail?
 
 Try the meter example again with `"shrink":true`, `"fail_at":0`,

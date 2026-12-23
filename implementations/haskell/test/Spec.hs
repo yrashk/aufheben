@@ -235,6 +235,13 @@ main = hspec $ do
       take 1 examples `shouldBe` [(1,1)]
       any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
+    it "keeps one positive reading" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 38), H.testCases=Just 1}
+      H.Failures fs <- H.result <$> H.check opts (do
+        xs <- H.forAll (G.counted 10 False)
+        H.assert (sum xs == 0) "total")
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[1]"]
     it "shrinks a filtered sum to zero readings" $ do
       let opts = H.def{H.seed=Just (H.SeedFixed 275), H.testCases=Just 1}
       H.Failures fs <- H.result <$> H.check opts (do

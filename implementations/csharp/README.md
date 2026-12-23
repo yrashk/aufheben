@@ -233,8 +233,8 @@ var report = Property.Run(tc =>
 }, new Settings { Seed = 55, TestCases = 32 });
 ```
 
-The example shrinks to three zeros. Use one counted sequence per callback
-and a count-only verdict. Shrinking supports maxima through ten for a
+The example shrinks to three zeros. Use one counted sequence per callback.
+For a count predicate, shrinking supports maxima through ten for a
 positive minimum and through 65 when zero fails. The [native checks](Check/Tests.cs)
 replay the reduced failure and check that removing the failure condition
 causes the public runner to report a stale tape.
@@ -343,6 +343,21 @@ event retain the same readings. Sharing the limit caps each reading at
 `floor(10 / 3) = 3`. The second run draws **2, 1, 1** and passes.
 
 To retain the first failure in a native test, set `Shrink = false` in `Settings`.
+
+## Why keep one reading?
+
+Suppose the meter should always read zero. Send this check to the worker.
+
+```sh
+dotnet Check/bin/Release/net8.0/Check.dll <<'EOF'
+{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}
+EOF
+```
+
+The first packet `[3,1,10,4]` contains three readings totaling **15**.
+An empty packet passes. Keeping just the first reading still trips the
+meter, and changing that reading to zero makes the check pass. The final
+`[1,1]` means one reading of **1**.
 
 ## When does an empty packet fail?
 

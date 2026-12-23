@@ -106,13 +106,13 @@ let reduce root hi sized initial evaluate =
         [2;4;3;7;8;upper]
     done
   in
-  let sweep m upper changed =
-    let base = zeros m in
+  let sweep m upper changed base =
+    let start = if base = [1;1] then 2 else 1 in
     for _ = 1 to (if changed then 2 else 1) do
       if m<hi then inspect ~extra:16 (set base 0 (m+1));
       if m+1<hi then inspect ~extra:16 (set base 0 hi);
       for i=1 to m do
-        List.iter (fun x -> attempt ~extra:16 (set base i x)) [1;upper]
+        List.iter (fun x -> attempt ~extra:16 (set base i x)) [min start upper;upper]
       done;
       for _ = 1 to 6 do
         for d=1 to 5 do
@@ -124,7 +124,7 @@ let reduce root hi sized initial evaluate =
           if m>=3 && m>d then attempt (zeros (m-d))
         done;
         for i=1 to m do
-          for x=1 to min 5 upper do attempt (set base i x) done
+          for x=start to min (start+4) upper do attempt (set base i x) done
         done
       done
     done;
@@ -142,7 +142,9 @@ let reduce root hi sized initial evaluate =
     in
     let m,best = find 1 in
     let upper = limit m in
-    for i=1 to m do attempt (set best i 0) done;
+    let base =
+      if best = [1;1] then (if probe [1;0] then zeros m else best)
+      else (for i=1 to m do attempt (set best i 0) done; zeros m) in
     (match best with
      | [2;a;b] ->
        if a=2 then attempt [1;1];
@@ -150,4 +152,4 @@ let reduce root hi sized initial evaluate =
        List.iter (fun x -> if x<=upper then attempt [1;x]) [0;1;2;4;3;7;8;upper]
      | _ when m>=3 -> many m upper best
      | _ -> ());
-    sweep m upper (List.exists ((<>) 0) (List.tl best)))
+    sweep m upper (base <> best) base)

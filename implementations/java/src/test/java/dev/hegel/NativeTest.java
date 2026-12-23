@@ -52,6 +52,9 @@ class NativeTest {
         p.addProperty("fail_at",0);
         p.addProperty("multiple_of",13);
         assertEquals("[0]",Check.run(p,275,1).getAsJsonObject("result").get("draws").toString());
+        p.remove("multiple_of");
+        p.addProperty("fail_at",1);
+        assertEquals("[1,1]",Check.run(p,38,1).getAsJsonObject("result").get("draws").toString());
     }
 
     @Test void countedSumSkipsLengthAndUnusedSuffix() {

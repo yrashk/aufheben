@@ -100,11 +100,16 @@ filter checks the sum before applying that window. The first failure
 gets four unreported confirmations and a final observation with the
 original choices.
 
-With `shrink: true`, the worker requires `fail_at: 0` and a maximum
-from 0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
+With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
+0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
-Shrinking with a positive lower threshold remains unsupported.
+
+For [one positive reading](README.md#why-keep-one-reading), use
+`fail_at: 1`, no filter and a maximum from 1 through 10. The first
+failing packet must start with a reading of 1. The search retains that
+reading while trying longer packets and rechecks `fail_through` on
+each complete packet. Other positive minima remain unsupported.
 
 ## Replay by total
 

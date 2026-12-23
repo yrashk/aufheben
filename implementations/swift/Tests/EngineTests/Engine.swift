@@ -115,6 +115,14 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func retainsUnitReading() throws {
+    let trip = try check(.init(seed: 38,budget: 1)) { tc in
+        let packet = try tc.countedIntegers(upTo: 10)
+        if packet.dropFirst().reduce(0, +) > 0 { throw Bug.threshold }
+    }
+    #expect(trip?.blob == "AXicY2IAAi5GIMEIpQABDgAb")
+}
+
 @Test func emptyTotalStillFails() throws {
     let trip = try check(.init(seed: 275,budget: 1)) { tc in
         let packet = try tc.countedIntegers(upTo: 10)

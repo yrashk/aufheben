@@ -262,7 +262,9 @@ run req = do
   when (replay && kind p `elem` ["list","integer","affine","counted","counted-sum"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
   let validTotal = case KM.lookup "shrink" p of
         Just (J.Bool False) -> n "hi" >= 1 && n "hi" <= 10 && budget <= 24
-        Just (J.Bool True) -> n "fail_at" == 0 && n "hi" <= 65
+        Just (J.Bool True) -> (n "fail_at" == 0 && n "hi" <= 65) ||
+          (n "fail_at" == 1 && n "hi" >= 1 && n "hi" <= 10 &&
+           not (get p "even_only" False) && (not (KM.member "multiple_of" p) || n "multiple_of" == 1))
         _ -> False
   when (byTotal && not replay && (not (KM.member "fail_at" p) || budget < 1 || not validTotal))
     (fail "unsupported total schedule")
@@ -306,6 +308,9 @@ run req = do
             event = J.object $ ["phase" .= phase,"draws" .= xs,"verdict" .= J.String verdict,
                      "choice_nodes" .= if phase == "unreported" then J.Null else J.toJSON (map node nodes)]
                      ++ ["accepted" .= accepted | phase == "shrink"]
+        when (byTotal && not replay && get p "shrink" False && n "fail_at" == 1 &&
+              phase == "generate" && verdict == "fail" && take 1 (drop 1 xs) /= [wire 1])
+          (fail "unsupported first reading")
         modifyIORef' ref (event:)
   r <- if replay then R.replayBlob observe (get req "blob" "") body else R.checkWith observe s body
   history <- readIORef ref

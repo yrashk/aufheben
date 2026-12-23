@@ -148,17 +148,19 @@ struct Counted {
                 }
             }
         }
-        let changed = original != zeros(size)
+        let base = best
+        let start = base == [1,1] ? 2 : 1
+        let changed = original != base
         for _ in 0..<(changed ? 2 : 1) {
-            if size < high { try probe([size+1] + zeros(size).dropFirst(),16) }
-            if size+1 < high { try probe([high] + zeros(size).dropFirst(),16) }
-            try elements([1,bound],extra:16)
+            if size < high { try probe([size+1] + base.dropFirst(),16) }
+            if size+1 < high { try probe([high] + base.dropFirst(),16) }
+            try elements([start,bound].filter { $0 <= bound },extra:16)
             for _ in 0..<6 {
                 for delta in 1...5 {
                     let k = size+delta
                     if k <= high {
                         if delta != 1 && k != high && (k != n || changed) {
-                            try probe([k] + zeros(size).dropFirst())
+                            try probe([k] + base.dropFirst())
                         }
                         if limit(k) != bound {
                             for _ in 0..<5 { try probe([k],size) }
@@ -166,7 +168,7 @@ struct Counted {
                     }
                     if size >= 3 && delta < size { try attempt(zeros(size-delta)) }
                 }
-                try elements(Array(1...min(5,bound)),extra:0)
+                try elements(Array(start..<max(start,min(start+4,bound)+1)),extra:0)
             }
         }
         return best

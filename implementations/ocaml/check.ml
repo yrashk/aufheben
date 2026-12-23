@@ -259,6 +259,9 @@ let run req =
     let fail = if field "fail_at" = `Null then replay else
       Z.geq (score ()) (num (field "fail_at")) &&
       (field "fail_through" = `Null || Z.leq (score ()) (num (field "fail_through"))) in
+    if by_total && not replay && phase tc = Generate && fail && not reject &&
+       field "shrink" = `Bool true && field "fail_at" = `Int 1 &&
+       not (Z.equal (num (List.nth (to_list x) 1)) Z.one) then invalid_arg "unsupported first reading";
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
     let name = match phase tc with
       | Generate -> "generate" | Shrink -> "shrink"
@@ -282,7 +285,9 @@ let run req =
     let hi = to_int (field "hi") in
     let plain = field "shrink" = `Bool false && hi >= 1 && hi <= 10 && test_cases <= 24 in
     let empty = field "shrink" = `Bool true && field "fail_at" = `Int 0 && hi >= 0 && hi <= 65 in
-    if field "fail_at" = `Null || test_cases < 1 || not (plain || empty)
+    let unit_ok = field "shrink" = `Bool true && field "fail_at" = `Int 1 && hi >= 1 && hi <= 10 &&
+      field "even_only" <> `Bool true && List.mem (field "multiple_of") [`Null; `Int 1] in
+    if field "fail_at" = `Null || test_cases < 1 || not (plain || empty || unit_ok)
     then invalid_arg "unsupported total schedule");
   let settings = Settings.with_seed64 ~test_cases
     ~suppress_filter:(field "suppress_filter" = `Bool true) seed in

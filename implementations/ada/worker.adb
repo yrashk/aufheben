@@ -385,7 +385,9 @@ procedure Worker is
                                Status, Positive (Modulus), Even, Suppress_Filter,
                                (if Wire.Field (P, "fail_at") = "" then -1 else Through),
                                Natural (Parse (Wire.Field (P, "fail_at", "0"))),
-                               (if By_Total and Wire.Field (P, "shrink") = "true" then Hegel.Counted.Total_To_Empty
+                               (if By_Total and Wire.Field (P, "shrink") = "true" then
+                                   (if Wire.Field (P, "fail_at") = "1" then Hegel.Counted.Total_To_Unit
+                                    else Hegel.Counted.Total_To_Empty)
                                 elsif By_Total then Hegel.Counted.Total_Without_Shrinking
                                 else Hegel.Counted.Count_Window));
          end;

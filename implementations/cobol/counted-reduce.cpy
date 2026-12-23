@@ -46,7 +46,10 @@ ah-extend-counted.
 *> A filter may exclude every count in the failure window.
 ah-find-minimum.
     move -1 to ah-minimum
-    if ah-total-only = 1 exit paragraph end-if
+    if ah-total-only = 1
+        if ah-shrink-total = 1 and ah-fail-at = 1 move 1 to ah-minimum end-if
+        exit paragraph
+    end-if
     perform varying ah-candidate from ah-fail-at by 1
         until ah-candidate > function min(ah-maximum, ah-fail-through)
         if function mod(ah-candidate, ah-divisor) = 0
@@ -59,6 +62,10 @@ ah-find-minimum.
 *> The original failure must satisfy the selected predicate.
 *> A positive minimum requires a maximum up to ten.
 ah-reduce-counted.
+    if ah-shrink-total = 1 and ah-fail-at = 1 and ah-reading(1) not = 1
+        display 'Unsupported first reading' upon stderr
+        stop run returning 1
+    end-if
     move ah-counted-tape to ah-donor
     move ah-count to ah-consumed
     perform ah-find-minimum
@@ -166,17 +173,25 @@ ah-reduce-short.
         end-if
         if ah-candidate > 0 move 2 to ah-sweeps end-if
     end-perform
+    move 1 to ah-element-start
+    if ah-total-only = 1
+        move 1 to ah-sweeps
+        move 2 to ah-element-start
+    end-if
     compute ah-first-longer = ah-minimum + 1
     perform ah-sweeps times
         move ah-minimum to ah-kept
         move 16 to ah-extra
         move low-values to ah-counted-tape
+        if ah-element-start = 2 move 1 to ah-reading(1) end-if
         if ah-maximum >= ah-first-longer
             move ah-first-longer to ah-count perform ah-extend-counted
         end-if
         if ah-maximum > ah-first-longer move ah-maximum to ah-count perform ah-extend-counted end-if
         perform varying ah-coordinate-index from 1 by 1 until ah-coordinate-index > ah-minimum
-            move 1 to ah-candidate perform ah-try-element
+            if ah-element-start <= ah-short-bound
+                move ah-element-start to ah-candidate perform ah-try-element
+            end-if
             move ah-short-bound to ah-candidate perform ah-try-element
         end-perform
         perform 6 times
@@ -184,6 +199,7 @@ ah-reduce-short.
                 compute ah-neighbour = ah-minimum + ah-distance
                 if ah-neighbour <= ah-maximum
                     move low-values to ah-counted-tape
+                    if ah-element-start = 2 move 1 to ah-reading(1) end-if
                     move ah-neighbour to ah-count
                     if ah-neighbour not = ah-first-longer and ah-neighbour not = ah-maximum
                         and (ah-neighbour not = ah-old-count or ah-sweeps = 2)
@@ -206,7 +222,8 @@ ah-reduce-short.
             end-perform
             move 0 to ah-extra
             perform varying ah-coordinate-index from 1 by 1 until ah-coordinate-index > ah-minimum
-                perform varying ah-candidate from 1 by 1 until ah-candidate > function min(5, ah-short-bound)
+                perform varying ah-candidate from ah-element-start by 1
+                    until ah-candidate > function min(ah-element-start + 4, ah-short-bound)
                     perform ah-try-element
                 end-perform
             end-perform
@@ -214,6 +231,7 @@ ah-reduce-short.
     end-perform
     move 'final' to ah-phase
     move low-values to ah-counted-tape
+    if ah-element-start = 2 move 1 to ah-reading(1) end-if
     move ah-minimum to ah-count ah-consumed
     perform ah-probe-counted.
 

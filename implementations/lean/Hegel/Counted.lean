@@ -110,23 +110,25 @@ private def positive (s : Search) (initial : Row) : IO Unit := do
   else
     s.known.set (Std.HashSet.ofList (initial :: prior.toList))
     many s original bound
-  let changed := original != zeros size
+  let base ← s.best.get
+  let start := if base == #[1,1] then 2 else 1
+  let changed := original != base
   for _ in [:(if changed then 2 else 1)] do
     for k in [size+1,hi].eraseDups do
-      if size < k && k <= hi then discard <| s.probe ((zeros size).set! 0 k) 16
+      if size < k && k <= hi then discard <| s.probe (base.set! 0 k) 16
     for i in [1:size+1] do
-      for x in [1,bound] do s.attempt ((zeros size).set! i x) false 16
+      for x in [start,bound] do if x <= bound then s.attempt ((zeros size).set! i x) false 16
     for _ in [:6] do
       for delta in [1:6] do
         let k := size+delta
         if k <= hi then
           if delta != 1 && k != hi && (k != n || changed) then
-            discard <| s.probe ((zeros size).set! 0 k)
+            discard <| s.probe (base.set! 0 k)
           if limit hi s.sized k != bound then
             for _ in [:5] do discard <| s.probe #[k] size
         if size >= 3 && delta < size then s.attempt (zeros (size-delta))
       for i in [1:size+1] do
-        for x in [1:min 5 bound + 1] do s.attempt ((zeros size).set! i x)
+        for x in [start:min (start+4) bound + 1] do s.attempt ((zeros size).set! i x)
 
 def reduce (initial : Row) (hi : Nat) (sized : Bool) (parent : Root)
     (run : Row → Bool → IO Bool) : IO Row := do

@@ -1,4 +1,5 @@
--- Reduction for one counted sequence whose verdict depends on the count.
+-- Reduce a counted sequence by length. A sum predicate can keep the
+-- first reading when it is one and reducing it to zero would pass.
 module Hegel.Counted (reduce) where
 
 import Control.Exception (throwIO)
@@ -103,12 +104,12 @@ reduce parent hi sized (count:choices) evaluate = do
           when (i <= k && m-k <= bound) (inspect (replace i (m-k) (zeros k)))
         forM_ [1..min 4 m-1] $ \i -> forM_ [2,4,3,7,8,bound] $ \x ->
           when (x <= bound) (inspect (replace i x (zeros (m-1))))
-      sweep m changed = replicateM_ (if changed then 2 else 1) $ do
-        let base = zeros m
+      sweep m changed base = replicateM_ (if changed then 2 else 1) $ do
+        let start = if base == [1,1] then 2 else 1
             bound = limit m
         forM_ (nub [m+1,hi]) $ \k -> when (m < k && k <= hi) $
           void (probe (k : drop 1 base) 16 False)
-        forM_ [1..m] $ \i -> forM_ [1,bound] $ \x -> do
+        forM_ [1..m] $ \i -> forM_ [min start bound,bound] $ \x -> do
           let xs = replace i x base
           novel xs (void (probe xs 16 False))
         replicateM_ 6 $ do
@@ -119,19 +120,24 @@ reduce parent hi sized (count:choices) evaluate = do
                 void (probe (k : drop 1 base) 0 False)
               when (limit k /= bound) $ replicateM_ 5 (probe [k] m False)
             when (m >= 3 && m > delta) (inspect (zeros (m-delta)))
-          forM_ [1..m] $ \i -> forM_ [1..min 5 bound] $ \x -> inspect (replace i x base)
+          forM_ [1..m] $ \i -> forM_ [start..min (start+4) bound] $ \x -> inspect (replace i x base)
   zero <- if n == 0 || n > 10 then pure True else probe [0] 0 False
   if zero then empty else do
     when (hi > 10) $ throwIO (Invalid "unsupported positive count reduction")
     m <- shorter 1
     let best = m : take m items
         bound = limit m
-    forM_ [1..m] $ \i -> inspect (replace i 0 best)
+    base <- if best == [1,1] then do
+        failed <- probe [1,0] 0 False
+        pure (if failed then zeros m else best)
+      else do
+        forM_ [1..m] $ \i -> inspect (replace i 0 best)
+        pure (zeros m)
     case best of
       [2,a,b] -> do
         when (a == 2) (inspect [1,1])
         when (a /= 0 && b /= 0) (attempt True (zeros 2))
         forM_ [0,1,2,4,3,7,8,bound] $ \x -> when (x <= bound) (inspect [1,x])
       _ -> when (m >= 3) (many m best)
-    sweep m (any (/=0) (drop 1 best))
-    pure (map toInteger (zeros m))
+    sweep m (base /= best) base
+    pure (map toInteger base)

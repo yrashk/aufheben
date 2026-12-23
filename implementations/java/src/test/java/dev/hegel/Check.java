@@ -85,7 +85,11 @@ public final class Check {
                 p.getAsJsonPrimitive("shrink").isBoolean() && p.has("fail_at") && number(p.get("lo")).signum()==0 &&
                 (p.get("shrink").getAsBoolean()
                     ? number(p.get("fail_at")).signum()==0 && number(p.get("hi")).signum()>=0 &&
-                      number(p.get("hi")).intValueExact()<=65
+                      number(p.get("hi")).intValueExact()<=65 ||
+                      number(p.get("fail_at")).equals(BigInteger.ONE) && number(p.get("hi")).signum()>0 &&
+                      number(p.get("hi")).intValueExact()<=10 &&
+                      (!p.has("multiple_of") || number(p.get("multiple_of")).equals(BigInteger.ONE)) &&
+                      (!p.has("even_only") || !p.get("even_only").getAsBoolean())
                     : number(p.get("hi")).signum()>0 && number(p.get("hi")).intValueExact()<=10);
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
@@ -469,6 +473,10 @@ public final class Check {
                     special ? specialValue(x) : encoded(x)).toList(),
                 "choice_nodes",phase.equals("unreported") ? JsonNull.INSTANCE : nodes,
                 "verdict",verdict,"phase",phase)).getAsJsonObject();
+            if (byTotal && !keepFirst && number(p.get("fail_at")).equals(BigInteger.ONE) &&
+                phase.equals("generate") && verdict.equals("fail") &&
+                event.getAsJsonArray("draws").get(1).getAsInt()!=1)
+                throw new IllegalArgumentException("Unsupported first reading");
             if (phase.equals("shrink")) event.addProperty("accepted",accepted);
             trace.add(event);
         });

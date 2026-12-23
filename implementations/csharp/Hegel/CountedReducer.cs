@@ -6,7 +6,8 @@ public sealed partial class TestCase
     internal (int Maximum, bool Sized)? Counted;
 
     /// <summary>Draw an integer count and one integer per element. Shrinking
-    /// supports one such sequence with a count-only verdict.</summary>
+    /// supports one sequence with a count predicate, or a sum predicate
+    /// minimized by an empty sequence or a leading one.</summary>
     public IReadOnlyList<I> DrawCounted(int maximum, bool sized = false)
     {
         Check();
@@ -140,16 +141,16 @@ internal sealed class CountedReducer(int[] initial, int maximum, bool sized, Str
                 if (x <= bound) Attempt(With(Zeros(m - 1), i, x));
     }
 
-    void Sweep(int m, bool changed)
+    void Sweep(int m, bool changed, int[] basis)
     {
-        var basis = Zeros(m);
+        int start = m == 1 ? basis[1] + 1 : 1;
         int bound = Limit(m);
         for (int round = 0; round < (changed ? 2 : 1); round++)
         {
             if (m < maximum) Probe(With(basis, 0, m + 1), 16);
             if (m + 1 < maximum) Probe(With(basis, 0, maximum), 16);
             for (int i = 1; i <= m; i++)
-                foreach (int x in new[] { 1, bound })
+                foreach (int x in new[] { Math.Min(start, bound), bound })
                 {
                     var xs = With(basis, i, x);
                     if (!seen.Contains(Key(xs))) Probe(xs, 16);
@@ -168,7 +169,7 @@ internal sealed class CountedReducer(int[] initial, int maximum, bool sized, Str
                     if (m >= 3 && d < m) Attempt(Zeros(m - d));
                 }
                 for (int i = 1; i <= m; i++)
-                    for (int x = 1; x <= Math.Min(5, bound); x++) Attempt(With(basis, i, x));
+                    for (int x = start; x <= Math.Min(start + 4, bound); x++) Attempt(With(basis, i, x));
             }
         }
     }
@@ -189,8 +190,12 @@ internal sealed class CountedReducer(int[] initial, int maximum, bool sized, Str
             for (int i = 0; i < 3; i++) Probe([m], 16);
         }
         var best = Prefix(initial, m);
-        bool changed = best.Skip(1).Any(x => x != 0);
-        for (int i = 1; i <= m; i++) Attempt(With(best, i, 0));
+        var basis = Zeros(m);
+        if (m == 1 && best[1] == 1)
+        {
+            if (!Probe(basis)) basis = best;
+        }
+        else for (int i = 1; i <= m; i++) Attempt(With(best, i, 0));
         if (m == 2)
         {
             if (best[1] == 2) Attempt([1, 1]);
@@ -199,7 +204,7 @@ internal sealed class CountedReducer(int[] initial, int maximum, bool sized, Str
                 if (x <= Limit(2)) Attempt([1, x]);
         }
         else if (m >= 3) Many(best, m);
-        Sweep(m, changed);
-        return Tape(Zeros(m));
+        Sweep(m, !best.SequenceEqual(basis), basis);
+        return Tape(basis);
     }
 }

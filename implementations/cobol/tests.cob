@@ -215,6 +215,13 @@ procedure division.
     perform ah-reduce-counted
     if confirmation-count not = 5 or ah-phase not = 'final' or ah-count not = 0
         or ah-verdict not = 'fail' stop run returning 1 end-if
+    move 38 to ah-seed
+    move 1 to ah-fail-at ah-divisor
+    perform ah-start-counted
+    perform ah-next-counted
+    perform ah-reduce-counted
+    if ah-count not = 1 or ah-reading(1) not = 1 or ah-verdict not = 'fail'
+        stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".

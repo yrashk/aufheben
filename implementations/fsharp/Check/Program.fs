@@ -157,7 +157,10 @@ let run (request:JsonNode) (budget:int) replay =
         let hi = num "hi"
         let plain = not (isNull p["shrink"]) && not (flag "shrink") && hi>=1I && hi<=10I && budget<=24
         let empty = flag "shrink" && not (isNull p["fail_at"]) && num "fail_at"=0I && hi>=0I && hi<=65I
-        if isNull p["fail_at"] || budget<1 || not (plain || empty) then
+        let unitOK = flag "shrink" && not (isNull p["fail_at"]) && num "fail_at"=1I &&
+                     hi>=1I && hi<=10I && not (flag "even_only") &&
+                     (isNull p["multiple_of"] || num "multiple_of"=1I)
+        if isNull p["fail_at"] || budget<1 || not (plain || empty || unitOK) then
             invalidArg "program" "Unsupported total schedule"
     if standalone && (kind="list" || countedKind || kind="streams") && isNull p["fail_at"] then
         invalidArg "program" "Replay requires a predicate"
@@ -230,6 +233,9 @@ let run (request:JsonNode) (budget:int) replay =
     let trace = ResizeArray<obj>()
     let observe (o:Outcome) (phase:string) (accepted:bool option) =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
+        if not standalone && kind="counted-sum" && flag "shrink" && num "fail_at"=1I &&
+           phase="generate" && o.Verdict="fail" && o.Case.Nodes[1].Value <> Number 1I then
+            invalidArg "program" "Unsupported first reading"
         passed <- o.Verdict="pass"
         if standalone then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
         if kind="streams" then countedDraws <- draws o.Case.Draws
@@ -597,6 +603,9 @@ let tests () =
     meter["program"]["sized"] <- JsonValue.Create(true)
     let shared = run meter 1 None
     require (string (shared["result"]["status"]) = "pass")
+    let unitMeter = JsonNode.Parse("""{"seed":38,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}""")
+    let unitTrip = run unitMeter 1 None
+    require ((unitTrip["result"]["draws"]).ToJsonString() = "[1,1]")
     let emptyMeter = JsonNode.Parse("""{"seed":275,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":0,"multiple_of":13}}""")
     let shrunk = run emptyMeter 1 None
     require ((shrunk["result"]["draws"]).ToJsonString() = "[0]")

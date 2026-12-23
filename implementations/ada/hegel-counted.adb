@@ -70,8 +70,9 @@ package body Hegel.Counted is
 
          procedure Reduce_Nonempty is
             Bound : constant Size := (if Sized then Maximum / Minimum else Maximum);
-            Zeros : constant Readings (1 .. Minimum) := [others => 0];
-            Changed : constant Boolean := Initial (1 .. Minimum) /= Zeros;
+            Start_X : constant Size := (if Rule = Total_To_Unit then 2 else 1);
+            Base : constant Readings (1 .. Minimum) := [others => Start_X - 1];
+            Changed : constant Boolean := Initial (1 .. Minimum) /= Base;
             Tried : array (1 .. Minimum, Size) of Boolean := [others => [others => False]];
 
             --  Deterministic probes skip previously seen tapes. Random
@@ -139,12 +140,12 @@ package body Hegel.Counted is
                --  A matching longer tape predicts an interrupted read.
                for I in Integer'Max (1, Minimum - 8) .. Minimum - 1 loop
                   declare
-                     Prefix : constant Readings := (Minimum - 1) & Zeros (1 .. I);
+                     Prefix : constant Readings := (Minimum - 1) & Base (1 .. I);
                   begin
                      if not (for some Tape of Known =>
                                Tape'Length >= Prefix'Length and then Tape (1 .. Prefix'Length) = Prefix)
                      then
-                        Try_New (Minimum - 1, Zeros (1 .. I));
+                        Try_New (Minimum - 1, Base (1 .. I));
                      end if;
                   end;
                end loop;
@@ -155,7 +156,7 @@ package body Hegel.Counted is
                      Minimum / 7, Minimum / 10, Minimum - 2, Minimum - 1];
                begin
                   for Length of Lengths loop
-                     if Length > 0 then Try_New (Length, Zeros (1 .. Length)); end if;
+                     if Length > 0 then Try_New (Length, Base (1 .. Length)); end if;
                   end loop;
                end;
                --  First delete a suffix, then transfer the removed count
@@ -163,7 +164,7 @@ package body Hegel.Counted is
                for I in 0 .. Natural'Min (8, Minimum) - 1 loop
                   K := Minimum / 2;
                   while K < Minimum loop
-                     Values := Zeros;
+                     Values := Base;
                      if I = 0 then
                         Try_New (K, Values (1 .. K));
                      elsif I <= K and Minimum - K <= Bound then
@@ -176,7 +177,7 @@ package body Hegel.Counted is
                for I in 1 .. Natural'Min (Minimum, 4) - 1 loop
                   for X of Bumps loop
                      if X <= Bound then
-                        Values := Zeros;
+                        Values := Base;
                         Values (I) := X;
                         Try_New (Minimum - 1, Values (1 .. Minimum - 1));
                      end if;
@@ -190,7 +191,7 @@ package body Hegel.Counted is
             end Shorter;
 
             procedure Element (I : Positive; X : Size; With_Child : Boolean) is
-               Values : Readings := Zeros;
+               Values : Readings := Base;
             begin
                Values (I) := X;
                if Minimum >= 3 then
@@ -222,7 +223,7 @@ package body Hegel.Counted is
                   if First /= 0 then Attempt (2, [0, Second]); end if;
                   if Second /= 0 then Attempt (2, [First, 0]); end if;
                   if First = 2 then Shorter (1); end if;
-                  if First /= 0 and Second /= 0 then Attempt (2, Zeros, True); end if;
+                  if First /= 0 and Second /= 0 then Attempt (2, Base, True); end if;
                   for X of Candidates loop Shorter (X); end loop;
                end;
             end if;
@@ -230,10 +231,10 @@ package body Hegel.Counted is
             --  These single-position alternatives were just visited.
             for I in 1 .. Minimum loop Tried (I, Initial (I)) := True; end loop;
             for Sweep in 1 .. (if Changed then 2 else 1) loop
-               if Maximum > Minimum then Extend (Minimum + 1, Zeros); end if;
-               if Maximum > Minimum + 1 then Extend (Maximum, Zeros); end if;
+               if Maximum > Minimum then Extend (Minimum + 1, Base); end if;
+               if Maximum > Minimum + 1 then Extend (Maximum, Base); end if;
                for I in 1 .. Minimum loop
-                  Element (I, 1, True);
+                  if Start_X <= Bound then Element (I, Start_X, True); end if;
                   Element (I, Bound, True);
                end loop;
                for Repeat in 1 .. 6 loop
@@ -244,21 +245,21 @@ package body Hegel.Counted is
                      begin
                         if K <= Maximum then
                            if K /= Minimum + 1 and K /= Maximum and (K /= N or Changed) then
-                              Attempt (K, Zeros);
+                              Attempt (K, Base);
                            end if;
                            if Sized and Maximum / K /= Bound then
                               for Retry in 1 .. 5 loop Extend (K, Extra => Minimum); end loop;
                            end if;
                         end if;
-                        if Minimum >= 3 and Short > 0 then Try_New (Short, Zeros (1 .. Short)); end if;
+                        if Minimum >= 3 and Short > 0 then Try_New (Short, Base (1 .. Short)); end if;
                      end;
                   end loop;
                   for I in 1 .. Minimum loop
-                     for X in 1 .. Natural'Min (5, Bound) loop Element (I, X, False); end loop;
+                     for X in Start_X .. Natural'Min (Start_X + 4, Bound) loop Element (I, X, False); end loop;
                   end loop;
                end loop;
             end loop;
-            Observe (Minimum, Zeros, Final, Fail, False);
+            Observe (Minimum, Base, Final, Fail, False);
          end Reduce_Nonempty;
       begin
          for Repeat in 1 .. 5 loop
@@ -329,6 +330,11 @@ package body Hegel.Counted is
    begin
       if Rule = Total_To_Empty then
          if Fail_At /= 0 then raise Constraint_Error; end if;
+      elsif Rule = Total_To_Unit then
+         if Fail_At /= 1 or Maximum not in 1 .. 10 or Even_Only or Multiple_Of /= 1 then
+            raise Constraint_Error;
+         end if;
+         Minimum := 1;
       elsif By_Total then
          if Maximum not in 1 .. 10 or Budget > 24 then raise Constraint_Error; end if;
       else
@@ -367,6 +373,9 @@ package body Hegel.Counted is
             Values : constant Readings (1 .. N) := Trial (2 .. N + 1);
          begin
             Decision := Judge (Subject (Values));
+            if Rule = Total_To_Unit and then Decision = Fail and then Values (1) /= 1 then
+               raise Constraint_Error;
+            end if;
             Observe (N, Values, Generating, Decision, False);
             if Decision = Fail then
                if Rule = Total_Without_Shrinking then

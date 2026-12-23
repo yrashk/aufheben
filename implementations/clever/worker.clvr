@@ -4374,7 +4374,7 @@ fun CountSearch.reduce(&mut this, pred: (I64) -> Bool?): Bool {
         }
         return true
     }
-    if (hi > 10) { return false }
+    if (hi > 10 || (this.byTotal && (initial[1] != 1 || pred(1) != true))) { return false }
     var k = 1u64
     while (k < n) decreases (n-k) {
         val prefix = countSlice(initial,k)
@@ -4508,26 +4508,28 @@ fun CountSearch.elements(&mut this, k: U64, options: &Buf<I64>, extra: U64, pred
 fun CountSearch.sweep(&mut this, k: U64, pred: (I64) -> Bool?) {
     val hi = this.spec.hi.truncU64()
     val bound = this.spec.limit(k)
+    val best = this.best.share()
+    val base = best[1]
     var improved = false
     for (i in 1u64 until k+1) {
-        if (this.initial[i] > 0) { improved = true }
+        if (this.initial[i] != best[i]) { improved = true }
     }
     var small = Buf<I64>()
-    for (i in 1u64 until smaller(5,bound.truncU64())+1) { small.push(i.truncI64()) }
+    for (i in 1u64 until smaller(5,(bound-base).truncU64())+1) { small.push(base+i.truncI64()) }
     var edges = Buf<I64>()
-    edges.push(1)
+    if (base < bound) { edges.push(base+1) }
     edges.push(bound)
     val sweeps = if (improved) { 2u64 } else { 1u64 }
     for (pass in 0u64 until sweeps) {
-        if (k < hi) { this.probe(countPrefix(k+1,k),16,false,pred) }
-        if (k+1 < hi) { this.probe(countPrefix(hi,k),16,false,pred) }
+        if (k < hi) { this.probe(changedWord(best,0,(k+1).truncI64()),16,false,pred) }
+        if (k+1 < hi) { this.probe(changedWord(best,0,hi.truncI64()),16,false,pred) }
         this.elements(k,edges,16,pred)
         for (i in 0u64 until 6u64) {
             for (d in 1u64 until 6u64) {
                 val n = k+d
                 if (n <= hi) {
                     if (d > 1 && n != hi && (n != this.initial[0].truncU64() || improved)) {
-                        this.probe(countPrefix(n,k),0,false,pred)
+                        this.probe(changedWord(best,0,n.truncI64()),0,false,pred)
                     }
                     if (this.spec.limit(n) != bound) {
                         for (j in 0u64 until 5u64) { this.probe(countPrefix(n,0),k,false,pred) }
@@ -4643,7 +4645,7 @@ fun countResponse(p: &JsonValue, seed: U64, budget: U64, byTotal: Bool): Bytes? 
     val maximum = if (byTotal) { hi*hi } else { hi }
     val stop = listThreshold(token(p,"fail_through") ?: wire(maximum)) ?: return null
     val shrink = !byTotal || flag(p,"shrink")
-    if (byTotal && shrink && start != 0) { return null }
+    if (byTotal && shrink && start != 0 && start != 1) { return null }
     val run = g.checkPacket(seed,budget,flag(p,"suppress_filter"),byTotal,shrink) { n ->
         if ((even && n%2 != 0) || n%divisor != 0) { null }
         else { threshold && n.toI128() >= start && n.toI128() <= stop }

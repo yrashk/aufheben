@@ -287,6 +287,23 @@ In Ada, pass `Fail_At => 13, Rule => Total_Without_Shrinking` to
 `Hegel.Counted.Run`. The [native test](tests.adb) also filters for
 multiples of 13 to check that the count stays out of the total.
 
+## Why keep one reading?
+
+Suppose the meter should always read zero. Send this check to the worker.
+
+```sh
+build/worker <<'EOF'
+{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}
+EOF
+```
+
+The first packet `[3,1,10,4]` contains three readings totaling **15**.
+An empty packet passes. Keeping just the first reading still trips the
+meter, and changing that reading to zero makes the check pass. The final
+`[1,1]` means one reading of **1**.
+
+Use `Rule => Total_To_Unit` with `Fail_At => 1` in `Hegel.Counted.Run`.
+
 ## When does an empty packet fail?
 
 Try the meter example again with `"shrink":true`, `"fail_at":0`,

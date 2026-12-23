@@ -37,6 +37,7 @@
 01 ah-verdict pic x(11).
 01 ah-consumed binary-long.
 01 ah-improved binary-char.
+01 ah-element-start binary-long.
 01 ah-sweeps binary-long.
 01 ah-probe-value binary-long.
 01 ah-candidate binary-long.

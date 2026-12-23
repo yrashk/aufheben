@@ -340,12 +340,15 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let seed := ((number (getVal req "seed")).getD 0).toNat
   let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget
   let byTotal := text p "kind" == "counted-sum"
+  let unitSum := byTotal && op != "replay" && flag p "shrink" && number (getVal p "fail_at") == some 1
   if byTotal && op != "replay" then
     let some hi := number (getVal p "hi") | return err "missing maximum"
     let some lower := number (getVal p "fail_at") | return err "missing threshold"
     let plain := getVal p "shrink" == .bool false && hi >= 1 && hi <= 10 && budget <= 24
     let empty := flag p "shrink" && lower == 0 && hi <= 65
-    unless budget >= 1 && (plain || empty) do return err "unsupported total schedule"
+    let unitOK := unitSum && hi >= 1 && hi <= 10 && !flag p "even_only" &&
+      (number (getVal p "multiple_of")).getD 1 == 1
+    unless budget >= 1 && (plain || empty || unitOK) do return err "unsupported total schedule"
   let settings : Settings := {
     phases := if (byTotal || branching) && !flag p "shrink" then #[.generate] else ({} : Settings).phases
     seed := some seed.toUInt64, maxExamples := budget.toUInt64
@@ -365,6 +368,11 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
       return err "replay mismatch"
     return Json.mkObj [("event",(← events.get)[0]!),("blob",.str (encode (e.nodes.map Node.value)))]
   let report ← checkObserved "portable" prop settings observe
+  if unitSum then
+    for e in ← events.get do
+      if text e "phase" == "generate" && text e "verdict" == "fail" then
+        let .arr xs := getVal e "draws" | return err "invalid packet"
+        unless xs[1]? == some (wire 1) do return err "unsupported first reading"
   let mut result := Json.mkObj [("status",.str "pass")]
   if let some f := report.failures[0]? then
     result := Json.mkObj [("status",.str "fail"),("blob",.str f.blob),("draws",← draws.get)]

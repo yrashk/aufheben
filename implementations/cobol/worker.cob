@@ -194,7 +194,7 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-fail-at = function numval(field-token)
-        if ah-shrink-total = 1 and ah-fail-at not = 0 perform unsupported exit paragraph end-if
+        if ah-shrink-total = 1 and ah-fail-at > 1 perform unsupported exit paragraph end-if
         move ah-maximum to ah-fail-through
         if ah-total-only = 1 compute ah-fail-through = ah-maximum * ah-maximum end-if
         move '"fail_through":' to field-name perform extract-field
@@ -508,6 +508,23 @@ run-property.
         perform ah-find-minimum
         if ah-minimum > 0 and ah-maximum > 10
             perform unsupported exit paragraph
+        end-if
+        *> Check the first failing packet before streaming any JSON.
+        if ah-shrink-total = 1 and ah-fail-at = 1
+            if ah-maximum < 1 or ah-maximum > 10 or ah-divisor not = 1 or ah-even = 1
+                perform unsupported exit paragraph
+            end-if
+            perform ah-start-counted
+            perform until ah-counted-valid >= ah-budget
+                perform ah-next-counted
+                move ah-count to ah-consumed
+                perform ah-judge-counted
+                if ah-verdict = 'fail'
+                    if ah-reading(1) not = 1 perform unsupported exit paragraph end-if
+                    exit perform
+                end-if
+                perform ah-finish-counted
+            end-perform
         end-if
         perform ah-start-counted
     else

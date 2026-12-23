@@ -126,14 +126,14 @@ final class CountedShrink extends ShrinkTrials {
                 if (x<=bound) attempt(with(zeros(m-1),i,x),false);
     }
 
-    private void sweep(int m, boolean changed) {
+    private void sweep(int m, boolean changed, int[] base) {
         int bound=limit(m);
-        var base=zeros(m);
+        int start=m==1 ? base[1]+1 : 1;
         for (int round=0;round<(changed ? 2 : 1);round++) {
             if (m<hi) probe(with(base,0,m+1),16,false);
             if (m+1<hi) probe(with(base,0,hi),16,false);
             for (int i=1;i<=m;i++)
-                for (int x : new int[]{1,bound}) {
+                for (int x : new int[]{Math.min(start,bound),bound}) {
                     var xs=with(base,i,x);
                     if (!seen.contains(tape(xs))) probe(xs,16,false);
                 }
@@ -148,7 +148,7 @@ final class CountedShrink extends ShrinkTrials {
                     if (m>=3 && d<m) attempt(zeros(m-d),false);
                 }
                 for (int i=1;i<=m;i++)
-                    for (int x=1;x<=Math.min(5,bound);x++) attempt(with(base,i,x),false);
+                    for (int x=start;x<=Math.min(start+4,bound);x++) attempt(with(base,i,x),false);
             }
         }
     }
@@ -157,6 +157,7 @@ final class CountedShrink extends ShrinkTrials {
         for (int i=0;i<5;i++)
             if (evaluate(tape(initial),"unreported",false).failure()==null) return flaky();
         int n=initial[0], m=0;
+        var base=zeros(0);
         if (n==0 || n>10 || probe(zeros(0),0,false)) empty(n);
         else {
             if (hi>10) throw new InvalidArgument("Positive minimum requires maximum <= 10");
@@ -165,17 +166,19 @@ final class CountedShrink extends ShrinkTrials {
                 for (int j=0;j<3;j++) probe(new int[]{m},16,false);
             }
             var best=prefix(initial,m);
-            boolean changed=Arrays.stream(best,1,best.length).anyMatch(x -> x!=0);
-            for (int i=1;i<=m;i++) attempt(with(best,i,0),false);
+            base=zeros(m);
+            if (m==1 && best[1]==1) {
+                if (!probe(base,0,false)) base=best;
+            } else for (int i=1;i<=m;i++) attempt(with(best,i,0),false);
             if (m==2) {
                 if (best[1]==2) attempt(new int[]{1,1},false);
                 if (best[1]!=0 && best[2]!=0) attempt(zeros(2),true);
                 for (int x : new int[]{0,1,2,4,3,7,8,limit(2)})
                     if (x<=limit(2)) attempt(new int[]{1,x},false);
             } else if (m>=3) many(best,m);
-            sweep(m,changed);
+            sweep(m,!Arrays.equals(base,best),base);
         }
-        var last=evaluate(tape(zeros(m)),"final",false);
+        var last=evaluate(tape(base),"final",false);
         if (last.failure()==null) return flaky();
         return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));
     }

@@ -324,13 +324,17 @@ procedure Tests is
       use Hegel.Counted;
       Result : Status;
       Calls : Natural := 0;
-      Shared, Reducing : Boolean := False;
+      Shared, Reducing, Unit_Sum : Boolean := False;
       procedure Observe
         (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
          Decision : Verdict; Improved : Boolean)
       is
       begin
          Calls := Calls + 1;
+         if Unit_Sum then
+            if Stage = Final then pragma Assert (Values = [1] and Decision = Fail); end if;
+            return;
+         end if;
          if Reducing then
             if Stage = Final then pragma Assert (N = 0 and Decision = Fail); end if;
             if Stage = Generating then pragma Assert (Values = [7, 3, 3]); end if;
@@ -358,6 +362,9 @@ procedure Tests is
       Hegel.Counted.Run (275, 1, 10, False, Observe'Access, Result, Multiple_Of => 13,
                          Fail_At => 0, Rule => Total_To_Empty);
       pragma Assert (Result = Failed and Calls > 7);
+      Unit_Sum := True;
+      Hegel.Counted.Run (38, 1, 10, False, Observe'Access, Result, Fail_At => 1, Rule => Total_To_Unit);
+      pragma Assert (Result = Failed);
    end Check_Generated_Total;
 
    procedure Check_Counted is
