@@ -207,8 +207,28 @@ impl Draw {
         }
     }
 
+    fn counted_integer(&mut self, high: i64) -> Option<i64> {
+        let group = self.tape.start("integer");
+        let x = self.integer(0, high)?;
+        self.tape.end(group);
+        Some(x)
+    }
+
     fn draws(&mut self, p: &Json) -> Option<String> {
-        if p.get("kind")?.text()? == "dependent" {
+        if p.get("kind")?.text()? == "counted" {
+            let high = p.int("hi")?;
+            if p.int("lo")? != 0 || high < 0 || high > 65 {
+                return None;
+            }
+            let n = self.counted_integer(high)?;
+            let sized = p.get("sized") == Some(&Json::Bool(true));
+            let limit = aufheben::element_bound(high as u32, n as u32, sized);
+            let mut values = vec![n.to_string()];
+            for _ in 0..n {
+                values.push(self.counted_integer(limit as i64)?.to_string());
+            }
+            Some(format!("[{}]", values.join(",")))
+        } else if p.get("kind")?.text()? == "dependent" {
             let lo = p.int("lo")?;
             let hi = p.int("hi")?;
             let a = self.integer(lo, hi)?;
@@ -269,6 +289,9 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                 }
             }
             "fail" => {
+                if p.get("kind")?.text()? == "counted" {
+                    return None;
+                }
                 let [Value::Int(initial)] = draw.tape.values.as_slice() else {
                     return None;
                 };
@@ -341,7 +364,7 @@ fn tenth_case_supplies_copy_candidates() {
 
 fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
     let kind = p.get("kind")?.text()?;
-    if !matches!(kind, "integer" | "list" | "affine") {
+    if !matches!(kind, "integer" | "list" | "affine" | "counted") {
         return Some(if replay { "fail" } else { "pass" });
     }
     let fields = json::parse(draws)?;
@@ -489,4 +512,19 @@ fn final_list_rebuilds_only_forced_slots() {
         assert!(replay(&p, vec![first, Int(1), Int(1)]).is_none());
         assert!(replay(&p, vec![first, Int(2), Flag(false)]).is_none());
     }
+}
+
+#[test]
+fn counted_size_and_prefix_replay() {
+    use Value::{Flag, Int};
+    let p = json::parse(r#"{"kind":"counted","lo":0,"hi":5,"sized":true,"fail_at":2}"#).unwrap();
+    let two = replay(&p, vec![Int(2), Int(2), Int(0)]).unwrap();
+    assert!(two.contains("\"draws\":[2,2,0]"));
+    assert_eq!(replay(&p, vec![Int(2), Int(2), Int(0), Int(4)]), Some(two));
+    assert!(replay(&p, vec![Int(2), Int(3), Int(0)]).is_none());
+    assert!(replay(&p, vec![Int(2), Int(1)]).is_none());
+    assert!(replay(&p, vec![Int(1), Flag(false)]).is_none());
+    assert!(replay(&p, vec![Int(0)])
+        .unwrap()
+        .contains("\"verdict\":\"pass\""));
 }

@@ -453,3 +453,15 @@ pub fn signed_width64(value: i64) -> u32
     else if -36028797018963968 <= value && value < 36028797018963968 { 7 }
     else { 8 }
 }
+
+// Sizing divides the element budget only for a nonempty sequence.
+#[total]
+pub fn element_bound(maximum: u32, count: u32, sized: bool) -> u32
+    ensures { result ≤ maximum }
+    ensures { sized ≡ false → result ≡ maximum }
+    ensures { count ≡ 0 → result ≡ maximum }
+    ensures { sized ≡ true → 0 < count → result ≡ maximum / count }
+    ensures { sized ≡ true → result * count ≤ maximum }
+{
+    if sized && count > 0 { maximum / count } else { maximum }
+}

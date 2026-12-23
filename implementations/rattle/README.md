@@ -318,3 +318,13 @@ score and `signed_width64` to size integer records. AnTT checked inclusive
 membership, rejection on reversed limits and both directions of each
 signed width boundary. The width proof does not cover byte extraction,
 base64, or the validity of the enclosing DEFLATE stream.
+
+## Counted sequences
+
+For `kind=counted` the worker draws a count in 0 through the supplied
+maximum (at most 65) and then that many integers. AnTT checked the
+`element_bound` contract, including division by a positive count and
+the product bound for sized draws. Final replay consumes exactly the
+requested number of elements, rechecks each bound, and evaluates the
+predicate on the count. Generation with a failing count still requires
+a separate shrink schedule.
