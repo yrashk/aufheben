@@ -1431,7 +1431,7 @@ fun canonicalBlob(x: I64): String {
     tinyEnvelope(envelope,envelope.sub(1,envelope.len-1))
 }
 
-// Single-block DEFLATE for payloads up to 1,024 bytes, following the
+// Single-block DEFLATE for payloads up to 4,096 bytes, following the
 // Python port of miniz_oxide 0.8.9. See LICENSE.miniz and RFC 1951.
 data Symbol(val code: U64, val value: U64, val bits: U64, val distance: Bool)
 
@@ -1632,7 +1632,7 @@ fun TinyWriter.header(&mut this, out: &mut Buf<U8>, literals: &Bytes, distances:
 }
 
 fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
-    if (src.len < 9 || src.len > 1024) { return tapeEncode(envelope) }
+    if (src.len < 9 || src.len > 4096) { return tapeEncode(envelope) }
     var out = Bytes()
     out.append(b"\x01\x78\x9c")
     var bits = TinyWriter(0)
@@ -1670,6 +1670,17 @@ fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
     tapeEncode(out)
 }
 law shortCompression(): canonicalBlob(4611686018427387904) == "AXicY2QAAi4OBjhwAAABRgBU"
+
+// The same eleven bytes appear 4,050 bytes apart in the decoded body.
+fun distantCopyExample(): Bool {
+    val blob = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    val src = decodeTape(blob) ?: return false
+    var envelope = Bytes()
+    envelope.push(0u8)
+    envelope.append(src)
+    src.len == 4096 && tinyEnvelope(envelope,src) == blob
+}
+law distantCopy(): distantCopyExample()
 
 // With budget one the first choice is random. Choose a threshold at
 // half that draw so the run always fails and has a known minimum.

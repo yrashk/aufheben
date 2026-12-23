@@ -200,7 +200,7 @@ corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
-The scalar, list, counted, tree and child writers try zlib for payloads of 9–1,024 bytes and keep the shorter representation. Failure shrinking currently requires a domain
+The scalar, list, counted, tree and child writers try zlib for payloads of 9–4,096 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Work on structured
@@ -788,3 +788,20 @@ clever test worker.clvr --law limitedHeader --n 1
 
 Expect one passing law. Checking only that the list decodes would miss
 a change to the compressed bytes.
+
+## How far back can a recording copy?
+
+Imagine writing the eleven letters `ABCDEFGHIJK` twice, with the second
+copy starting 4,050 bytes after the first. The entire recording, including
+the integer header, takes 4,096 bytes before compression. The writer can
+replace the second occurrence with a pointer back to the first.
+
+Run the [distantCopy law](worker.clvr) from the package directory.
+
+```sh
+clever test worker.clvr --law distantCopy --seed 42 --n 1
+```
+
+Expect one passing law. The example decodes the original 72-character
+recording, checks the body length and writes it again. Saving the body
+uncompressed would preserve the number but fail the last comparison.
