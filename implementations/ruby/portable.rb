@@ -125,7 +125,8 @@ module Portable
     elsif request.fetch(:op, "run") != "run"
       raise ArgumentError, "unsupported operation"
     end
-    gen = compile(p)
+    # Edited replay schedules need no reducer for the new shape.
+    gen = compile(p) unless replay && p[:kind] == "streams"
     trace = []
     engine = Hegel::Engine.new(seed: replay ? 0 : request[:seed], test_cases: request.fetch(:budget,32),
                                suppress: p[:suppress_filter], shrink_branches: p[:shrink], observer: trace.method(:<<)) do |tc|
@@ -161,7 +162,7 @@ module Portable
     rescue Hegel::ReproductionMismatch
       # The worker can inspect a changed predicate that now passes.
       # Engine#replay still requires a failure. Invalid tapes never set final.
-      raise unless replay && %w[list integer affine counted].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
+      raise unless replay && %w[list integer affine counted streams].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
     end
     error = engine.final&.error
     raise error if error && !error.is_a?(Failure)
