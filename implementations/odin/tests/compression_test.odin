@@ -43,8 +43,8 @@ short_blocks :: proc(t:^testing.T) {
     defer virtual.arena_destroy(&arena)
     context.allocator=virtual.arena_allocator(&arena)
     context.temp_allocator=context.allocator
-    for size in 9..=300 {
-        for period in ([9]int{1,2,4,13,32,49,128,193,257}) {
+    for size in 9..=1024 {
+        for period in ([12]int{1,2,4,13,32,49,128,193,257,385,513,769}) {
             raw:=make([]byte,size)
             for &x,i in raw {x=byte((i%period)*131+254)}
             block:=h.short_block(raw)

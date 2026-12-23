@@ -186,8 +186,15 @@ sample_big :: proc(s: ^Stream,lo,hi: ^big.Int) -> ^big.Int {
 signed_bytes :: proc(x: ^big.Int) -> []byte {
     neg := x.sign==.Negative
     mag := neg ? difference(big_number("-1"),x) : x
-    data := make([]byte,bit_length(mag)/8+1)
-    checked(big.int_to_bytes_little(mag,data))
+    bits := bit_length(mag)
+    data := make([]byte,bits/8+1)
+    // Extract only significant bits. A full final byte can cross the
+    // last 63-bit limb and pick up unrelated bits before sign extension.
+    for offset:=0; offset<bits; offset+=8 {
+        b,err:=big.int_bitfield_extract(mag,offset,min(8,bits-offset))
+        checked(err)
+        data[offset/8]=byte(b)
+    }
     if neg {for &d in data {d=~d}}
     return data
 }

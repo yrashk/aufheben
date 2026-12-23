@@ -249,7 +249,7 @@ supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
-positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–300 byte
+positive minima through ten. Fixed and dynamic DEFLATE blocks for 9–1,024 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 The dynamic encoder also falls back to zlib when its code-length
 alphabet needs more than seven bits.
@@ -458,3 +458,14 @@ python report_matrix.py "${cases[@]}" --worker odin "$w" --out /tmp/odin-block-m
 python recheck.py "${cases[@]}" --replay-only --check-fixed --exact-blob \
   --worker "$w" --ids odin --record /tmp/odin-block-strict.json
 ```
+
+## Can a negative number come back positive?
+
+Save −10⁶²⁴. Its last signed byte must be `fe`. Changing it to `7e`
+leaves the other 259 bytes alone and turns the number positive. A check
+that only looks at the original callback misses this error.
+
+Run `odin test tests -out:build/tests -define:ODIN_TEST_NAMES=hegel_tests.negative_decimal`.
+The [test](tests/decimal_test.odin) checks the last byte before compression,
+then opens the saved recording and compares the entire decimal number.
+Try −10¹⁰²⁴ as well. Its last byte must be `fc`.
