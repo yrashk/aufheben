@@ -317,3 +317,61 @@ A text draw cannot consume that field. Truncated words invalidate the
 tape even when unused. The worker passed 812 scalar replay checks with
 `python scalar_replay.py --cases 16 --seed 1452225` and its `--worker`
 path from `properties/`.
+
+## Cloned streams
+
+`TestCase.clone/1` opens a child inside a property. The parent, siblings
+and descendants can all draw in any order. They expire together when
+the callback returns. Each child consumes four words from its parent
+when created and inherits the parent's distribution weights.
+
+```elixir
+alias Hegel.{Generators, TestCase}
+int = Generators.integer(min_value: 0, max_value: 10)
+
+Hegel.test!(fn root ->
+  leaf = root |> TestCase.clone() |> TestCase.clone()
+  if TestCase.draw!(leaf, int) >= 1, do: raise("found")
+end, seed: 100, test_cases: 10)
+```
+
+This intentionally fails. The minimum is 1 after 111 callbacks, including
+96 interrupted attempts. Replaying `AXicY2RgYGBlhBEMXCCSEQABGAAa` with
+the threshold raised to 2 returns `:ok`. To generate and confirm a
+failure without shrinking, pass `shrink: false`.
+
+Both frontends support portable stream programs with integer and Boolean
+draws, including empty and nested children. Shrinking covers chains with
+a single integer at the leaf. Pair and sibling shrinking remain open.
+Both [native test suites](test/native_test.exs) check entropy isolation,
+the lifetime of child handles, incompatible inputs and early failure
+after a prefix of a longer child tape.
+
+After compiling both workers, run these checks from `properties/`.
+
+```bash
+w=../implementations/elixir
+families=()
+for name in clone-streams clone-failures clone-interleaved clone-idle-chain clone-cancellation clone-shrink clone-window clone-offset-window clone-unsigned-seam; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 32 --vary-budget --seed 1452094 \
+  --out /tmp/elclone2094.json --worker "$w/worker.sh"
+python recheck.py /tmp/elclone2094.json --replay --check-fixed --exact-blob \
+  --worker "$w/worker.sh" --worker "$w/adapted/worker.sh"
+python clone_replay.py /tmp/elclone2094.json \
+  --worker "$w/worker.sh" --worker "$w/adapted/worker.sh"
+python report_matrix.py /tmp/elclone2094.json reports/{clone-before,go-clone-offset-before}.json \
+  --worker elixir "$w/worker.sh" --worker elixir-adapted "$w/adapted/worker.sh" \
+  --out /tmp/elclmatrix.json
+for worker in "$w/worker.sh" "$w/adapted/worker.sh"; do
+  "$worker" "$PWD/fixtures"
+done
+```
+
+On Elixir 1.19.7 and OTP 28, each path matched 288 fresh histories and
+388 historical cases. Each replayed 191 failures with exact blobs and
+passed 191 changed predicates. Another 1,400 edits per worker exercised
+missing choices, wrong types, bounds and draw order. The separate
+`properties/fixtures` verifier matched 11 runs, 241 callbacks and nine
+failure replays. It skipped 13 pair and sibling shrink runs.

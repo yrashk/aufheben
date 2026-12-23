@@ -85,3 +85,7 @@ generators](../README.md#byte-strings-and-unicode-scalars). Their limits count
 bytes for binaries and Unicode scalar values for text.
 The adapted frontend runs the same typed replay checks, including
 incompatible choice tags and changed alphabets.
+
+The adapted frontend supports [cloned streams](../README.md#cloned-streams)
+through the shared `TestCase.clone/1` extension. It uses its own generators
+for the child draws and runs the same scalar shrink and replay checks.

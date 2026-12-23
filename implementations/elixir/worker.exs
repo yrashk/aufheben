@@ -125,6 +125,29 @@ defmodule Portable do
   defp generator(%{"kind" => "dict"} = p),
     do: Collections.select(p["values"], p["minimum"], p["maximum"], values: Generators.boolean())
 
+  defp stream_steps(tc, p) do
+    {_, sum} =
+      Enum.reduce(p["steps"], {[tc], 0}, fn [op, id | bounds], {streams, total} ->
+        owner = Enum.fetch!(streams, id)
+
+        case op do
+          "clone" ->
+            {streams ++ [TestCase.clone(owner)], total}
+
+          "int" ->
+            [lo, hi] = if bounds == [], do: [p["lo"], p["hi"]], else: bounds
+            x = TestCase.draw!(owner, Generators.integer(min_value: lo, max_value: hi))
+            {streams, total + x}
+
+          "boolean" ->
+            x = TestCase.draw!(owner, Generators.boolean())
+            {streams, if(x, do: total + 1, else: total)}
+        end
+      end)
+
+    sum
+  end
+
   def run(req) do
     p = decode(req["program"])
 
@@ -139,14 +162,18 @@ defmodule Portable do
       do: raise(ArgumentError, "missing failure threshold")
 
     unless supported?(p) or
-             (replay and (p["kind"] == "list" or (p["kind"] == "counted" and p["lo"] == 0))),
+             (replay and
+                (p["kind"] in ["list", "streams"] or (p["kind"] == "counted" and p["lo"] == 0))),
            do: raise(ArgumentError, "unsupported program")
 
-    g = if p["kind"] != "counted", do: generator(p)
+    g = if p["kind"] not in ["counted", "streams"], do: generator(p)
 
     body = fn tc ->
       x =
         case p["kind"] do
+          "streams" ->
+            stream_steps(tc, p)
+
           "counted" ->
             length(TestCase.draw_counted!(tc, p["hi"], sized: Map.get(p, "sized", false)))
 
@@ -191,6 +218,7 @@ defmodule Portable do
       opts = [
         test_cases: req["budget"] || 32,
         print_blob: false,
+        shrink: p["kind"] != "streams" or p["shrink"] == true,
         suppress_health_checks: if(p["suppress_filter"], do: [:filter_too_much], else: []),
         observe: fn e -> Process.put(ref, [e | Process.get(ref)]) end
       ]
@@ -249,6 +277,16 @@ defmodule Portable do
       raise inspect({context, pair, expected["result"], actual["result"]}, limit: 50)
     end
   end
+
+  defp supported?(%{"kind" => "streams", "shrink" => true, "steps" => steps}) do
+    {clones, draws} = Enum.split_while(steps, &(hd(&1) == "clone"))
+    depth = length(clones)
+
+    depth > 0 and Enum.with_index(clones) |> Enum.all?(fn {step, i} -> step == ["clone", i] end) and
+      match?([["int", ^depth | _]], draws)
+  end
+
+  defp supported?(%{"kind" => "streams"}), do: true
 
   defp supported?(%{"kind" => "counted", "lo" => 0, "hi" => hi} = p),
     do: hi >= 0 and (hi <= 10 or p["fail_at"] in [nil, 0])

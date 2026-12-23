@@ -125,3 +125,14 @@ Both frontends expose the same native
 [float sampler](lib/hegel/floats.ex). The default public API remains
 finite. The workers enable the tagged IEEE extension to preserve
 infinities and NaN payloads during comparison and replay.
+
+The [test case](lib/hegel/test_case.ex) adds `clone/1` to both frontends.
+Each child has a process-local stream and a separate cursor. The parent
+stores its position at creation. Once the callback ends, the engine builds
+the choice tree and releases all descendants, including on interruption.
+Draws stay in callback order. The primitive and direct span IDs match
+the integer and Boolean labels in the pinned Python oracle.
+[Tag 5](lib/hegel/tape.ex) carries a count and nested choices, including
+empty children. [Scalar shrinking](lib/hegel/shrink.ex) wraps candidate
+integers in the original depth of children and reruns the property on
+each deletion, even for repeated interrupted prefixes.

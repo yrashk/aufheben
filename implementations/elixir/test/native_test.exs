@@ -934,3 +934,114 @@ defmodule Hegel.FloatsTest do
     end
   end
 end
+
+defmodule Hegel.CloneTest do
+  use ExUnit.Case, async: true
+  alias Hegel.{TestCase, Generators, Tape, Failure, EngineError}
+
+  test "callbacks own their descendants and replay follows stream creation order" do
+    int = Generators.integer(min_value: -10, max_value: 10)
+    blob = "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA="
+
+    body = fn tc ->
+      child = TestCase.clone(tc)
+      a = TestCase.draw!(child, int)
+      b = TestCase.draw!(child, Generators.boolean())
+      leaf = TestCase.clone(child)
+      c = TestCase.draw!(leaf, int)
+      send(self(), {leaf, a, b, c})
+      raise "found"
+    end
+
+    failure =
+      assert_raise Failure, ~r/found/, fn ->
+        Hegel.test!(body, seed: 100, test_cases: 1, shrink: false, print_blob: false)
+      end
+
+    assert failure.blob == blob
+
+    for _ <- 1..6 do
+      assert_received {leaf, 9, true, -1}
+      assert_raise ArgumentError, fn -> TestCase.clone(leaf) end
+    end
+
+    refute_received {_, _, _, _}
+    assert_raise Failure, ~r/found/, fn -> Hegel.replay_blob!(body, blob, print_blob: false) end
+
+    for bad <- [
+          [9],
+          [clone: [9]],
+          [clone: [true, 9, {:clone, [-1]}]],
+          [clone: [9, true, {:clone, [11]}]]
+        ] do
+      assert_raise EngineError, fn -> Hegel.replay_blob!(body, Tape.encode(bad)) end
+    end
+
+    # A failure may occur before all the recorded choices are consumed.
+    prefix = fn tc ->
+      if TestCase.draw!(TestCase.clone(tc), int) == 9, do: raise("early")
+    end
+
+    failure =
+      assert_raise Failure, ~r/early/, fn ->
+        Hegel.replay_blob!(prefix, blob, print_blob: false)
+      end
+
+    assert Tape.decode(failure.blob) == [clone: [9]]
+  end
+
+  test "advancing a sibling cannot consume entropy from an earlier child" do
+    int = Generators.integer(min_value: -1024, max_value: 1024)
+
+    draws = fn extra ->
+      Hegel.test!(
+        fn root ->
+          a = TestCase.clone(root)
+          b = TestCase.clone(root)
+          first = TestCase.draw!(a, int)
+          if extra, do: TestCase.draw!(TestCase.clone(b), int)
+          send(self(), {:sample, first, TestCase.draw!(a, int)})
+        end, seed: 1_452_094, test_cases: 64)
+
+      for _ <- 1..64 do
+        assert_received {:sample, x, y}
+        {x, y}
+      end
+    end
+
+    assert draws.(true) == draws.(false)
+  end
+
+  test "two levels preserve interrupted deletions, minimum and changed predicate" do
+    int = Generators.integer(min_value: 0, max_value: 10)
+
+    property = fn threshold ->
+      fn root ->
+        x = root |> TestCase.clone() |> TestCase.clone() |> TestCase.draw!(int)
+        if x >= threshold, do: raise("found")
+      end
+    end
+
+    failure =
+      assert_raise Failure, ~r/found/, fn ->
+        Hegel.test!(property.(1),
+          seed: 100,
+          test_cases: 10,
+          print_blob: false,
+          observe: fn e -> send(self(), {:event, e}) end
+        )
+      end
+
+    events =
+      for _ <- 1..111 do
+        assert_received {:event, e}
+        e
+      end
+
+    refute_received {:event, _}
+    assert Enum.count(events, &(&1.verdict == "interrupted")) == 96
+    assert %{draws: [1], phase: "final"} = List.last(events)
+    assert failure.blob == "AXicY2RgYGBlhBEMXCCSEQABGAAa"
+    assert :ok == Hegel.replay_blob!(property.(2), failure.blob)
+  end
+end
