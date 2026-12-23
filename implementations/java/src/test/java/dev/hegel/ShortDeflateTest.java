@@ -23,6 +23,9 @@ class ShortDeflateTest {
         var edge=BigInteger.ONE.shiftLeft(2312);
         assertEquals("AXic7cAxAQAADMIw+k7G/IsEBxggKO7RNBg2EAAw",
                      Tape.encode(List.of(new TestCase.IntegerChoice(edge,edge,edge))));
+        var limit=BigInteger.ONE.shiftLeft(8104);
+        assertEquals("AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg==",
+                     Tape.encode(List.of(new TestCase.IntegerChoice(limit,limit,limit))));
         var x=BigInteger.ONE.shiftLeft(511).add(BigInteger.TWO);
         assertEquals("AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==",
                      Tape.encode(List.of(new TestCase.IntegerChoice(x,x,x))));

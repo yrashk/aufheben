@@ -3,6 +3,14 @@
 (define bound (expt 2 63))
 (define max-seed (sub1 (* 2 bound)))
 (define seeds (integers 0 max-seed))
+
+;; A 1,024-byte body repeats ASCII A..K after 1,000 bytes.
+(let* ([prefix 91020243411355680035258945]
+       [x (+ prefix (arithmetic-shift prefix 8000) (expt 2 8104))]
+       [encoded "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"])
+  (unless (and (equal? (failure-blob (list x)) encoded)
+               (equal? (blob-choices encoded) (list x)))
+    (error 'wide-replay "unexpected long-distance match")))
 (define (property name gen proc)
   (check-property gen proc)
   (printf "~a passed\n" name))

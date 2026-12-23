@@ -456,6 +456,13 @@
 (let ((raw (make-array 300 :element-type '(unsigned-byte 8) :initial-element 0)))
   (assert (equalp raw (codec (short-deflate raw) nil))))
 
+;; A 1,024-byte body repeats ASCII A..K after 1,000 bytes.
+(let* ((prefix 91020243411355680035258945)
+       (x (+ prefix (ash prefix 8000) (ash 1 8104)))
+       (encoded "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"))
+  (assert (equal (encode-tape (list x)) encoded))
+  (assert (equal (decode-tape encoded) (list x))))
+
 (dolist (siblings '(nil t))
   (let ((cutoff 15))
     (flet ((property ()

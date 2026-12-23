@@ -55,6 +55,12 @@ float_tests :-
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
 integer_replay_tests :-
+    % One extra magnitude byte changes the reference's DEFLATE block.
+    forall(member(Bit-Tape,[288-"AXicY2QAAi5VBuIAIwAH8AAy",
+                            296-"AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz",
+                            8104-"AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg=="]),
+           (Value is 1<<Bit, integer_blob(Value,Tape),
+            replay_integer(integer(Value,Value),Tape,Value))),
     G=integer(-200,300),
     integer_blob(-129,Canonical), Canonical="AAEAAAAACgIAAAB//w==",
     % Redundant ff sign extension, compressed and uncompressed.

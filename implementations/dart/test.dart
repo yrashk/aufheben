@@ -24,6 +24,13 @@ void main() {
     if (integerRecording(read) != expected)
       throw StateError('Replay for $input');
   }
+  final marker = BigInt.parse('91020243411355680035258945');
+  final wide = marker | (marker << 8000) | (BigInt.one << 8104);
+  const tape =
+      'AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK';
+  if (integerBlob(wide) != tape || replayInteger(tape, wide, wide).$1 != wide) {
+    throw StateError('Incorrect 1,000-byte match distance');
+  }
   final quantities = [BigInt.from(-129), BigInt.one << 160];
   final recording = integerRecording(quantities);
   final (prefix, _) = replayInteger(recording, low, high);

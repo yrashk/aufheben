@@ -73,3 +73,14 @@ END { if (NR != 5) exit 1 }'
 {"seed":42,"budget":1,"program":{"kind":"affine","lo":-5,"hi":5,"scale":-2,"offset":1}}
 {"seed":42,"budget":1,"program":{"kind":"affine","lo":-5,"hi":5,"scale":1}}
 JSON
+
+# ACCEPT used to split a long line into multiple requests. A complete
+# oversized line should also produce one response, then resume cleanly.
+awk 'BEGIN {
+    p = "{\"seed\":1,\"budget\":1,\"program\":{\"kind\":\"boolean\"}}"
+    printf "%-9500s\n%-71000s\n%s\n", p, p, p
+}' | build/worker | awk '
+NR==1 {first=$0; if (!index($0,"\"trace\"")) exit 1}
+NR==2 {if (!index($0,"\"error\"")) exit 1}
+NR==3 {if ($0 != first) exit 1}
+END {if (NR!=3) exit 1}'

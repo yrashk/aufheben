@@ -99,7 +99,7 @@ func blockRuns(sizes []int) []blockItem {
 }
 
 func shortDeflate(data []byte) []byte {
-	if len(data) > 300 {
+	if len(data) > 1024 {
 		panic("short deflate limit")
 	}
 	out := []byte{0x78, 0x9c}
@@ -150,7 +150,7 @@ func shortDeflate(data []byte) []byte {
 		return length, distance
 	}
 	lengths := []int{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258}
-	distances := []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257}
+	distances := []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769}
 	slot := func(table []int, n int) int { return sort.SearchInts(table, n+1) - 1 }
 	var items []blockItem
 	for i := 0; i < len(data); {

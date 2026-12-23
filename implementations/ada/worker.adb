@@ -11,6 +11,23 @@ with Wire; use Wire;
 
 procedure Worker is
    Unsupported : exception;
+
+   -- GNAT's unbounded Get_Line checks End_Of_File when an internal buffer
+   -- fills exactly. On a pipe that may wait for the next request. Consume
+   -- the line terminator with the bounded procedure instead.
+   function Request_Line return String is
+      Buffer : String (1 .. 4_096);
+      Last   : Natural;
+      Line   : Unbounded_String;
+   begin
+      loop
+         Get_Line (Buffer, Last);
+         Append (Line, Buffer (1 .. Last));
+         exit when Last < Buffer'Last;
+      end loop;
+      return To_String (Line);
+   end Request_Line;
+
    function Node (A, B, V : Number) return String is
      ("{""type"":""integer"",""constraints"":{""min_value"":" & Image (A)
       & ",""max_value"":" & Image (B) & ",""shrink_towards"":0,""weights"":null},"
@@ -231,11 +248,12 @@ procedure Worker is
 begin
    while not End_Of_File loop
       declare
-         Line : constant String := Get_Line;
+         Line : constant String := Request_Line;
       begin
          Put_Line (if Wire.Field (Line, "op") = """replay""" then Replay (Line) else Run (Line));
       exception
          when Unsupported | Constraint_Error => Put_Line ("{""error"":""unsupported Ada program""}");
       end;
+      Flush;
    end loop;
 end Worker;

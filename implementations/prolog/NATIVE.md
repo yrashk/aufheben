@@ -97,3 +97,14 @@ It validates all declared records, including unused nested clones.
 The current bounds apply to the first integer. The worker re-encodes
 only that choice, removing redundant sign bytes. For example, the
 three bytes `7f ff ff` represent −129 and become `7f ff` on output.
+
+## When a recording becomes shorter
+
+The [integer writer](integer_tape.pl) tries a single DEFLATE block for
+V1 bodies up to 1,024 bytes. It keeps the compressed version only when
+it saves space. The [Prolog encoder](short_deflate.pl) follows the match
+selection in miniz_oxide 0.8.9 ([license](LICENSE.miniz)) and builds its
+own Huffman codes. The fixed table applies below 48 bytes. Longer bodies
+through 1,024 bytes use dynamic tables. Beyond that range, or if the
+code length alphabet needs more than seven bits, the writer keeps the
+plain body. Logtalk calls the same encoder through its SWI backend.

@@ -264,7 +264,7 @@ inline Tape nested_tape(Tape tape,unsigned depth) {
 inline std::string blob(const Tape& tape) {
     Bytes bytes{0};
     append_records(bytes,tape);
-    if (bytes.size()-1 <= 300) {
+    if (bytes.size()-1 <= 1024) {
         auto packed = short_block::pack(std::span(bytes).subspan(1));
         if (!packed.empty()) {
             if (packed.size() >= bytes.size()-1) return base64(bytes);

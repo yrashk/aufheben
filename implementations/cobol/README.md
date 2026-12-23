@@ -194,3 +194,12 @@ shows how copying a choice changes the prices.
 On callback 11 the scheduler copies four into the second field. That
 field still applies its own formula. The result is −2 even though the
 first field shows 9.
+
+## Send two recordings in a row
+
+A 1,024-byte integer recording can require more than 8,192 characters
+when the request repeats the value as two decimal bounds and a failure
+threshold. The worker reads line-sequential records and consumes all
+pieces of an oversized request before returning one error. The next
+line starts a new case. Run `make test` to check this with a 9,500-character
+request, a 71,000-character request and a final short request.

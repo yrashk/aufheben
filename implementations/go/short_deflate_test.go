@@ -37,6 +37,14 @@ func TestShortBlocks(t *testing.T) {
 	}
 }
 
+func TestSingleBlockLimit(t *testing.T) {
+	x := new(big.Int).Lsh(big.NewInt(1), 8104)
+	got, err := blob([]any{x})
+	if err != nil || got != "AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg==" {
+		t.Fatal(got, err)
+	}
+}
+
 func TestWideOffsetShrink(t *testing.T) {
 	edge := new(big.Int).Lsh(big.NewInt(1), 511)
 	for _, negative := range []bool{false, true} {

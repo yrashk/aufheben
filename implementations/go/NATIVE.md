@@ -26,7 +26,7 @@ paths are mapped and how to interpret the output.
 ## Short replay blocks
 
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
-single-block replay bodies up to 300 bytes. Longer tapes and exceptional
+single-block replay bodies up to 1,024 bytes. Longer tapes and exceptional
 Huffman tables fall back to zlib and may differ in compressed bytes.
 
 ## Counted draws

@@ -97,7 +97,7 @@ The current build uses the 64-bit Linux zlib ABI.
 
 The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound
-and 100 nested clones. The JSON worker has a separate 8,191-character
+and 100 nested clones. The JSON worker has a separate 32,767-character
 line limit. It can apply an affine map when the input and both operands
 each fit 18 decimal characters including the sign. Generation still
 uses signed 16-bit bounds.

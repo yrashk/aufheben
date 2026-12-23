@@ -26,7 +26,7 @@ String integerRecording(List<BigInt> values) {
     out.add(raw);
   }
   final raw = out.takeBytes();
-  if (raw.length - 1 < 48) {
+  if (raw.length - 1 <= 1024) {
     final packed = _packShort(Uint8List.sublistView(raw, 1));
     if (packed.length < raw.length) return base64Encode(packed);
   }

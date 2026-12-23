@@ -5,7 +5,7 @@ const lengths = [
   83, 99, 115, 131, 163, 195, 227, 258,
 ];
 const distances = [
-  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257,
+  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769,
 ];
 const order = [
   16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
@@ -68,7 +68,7 @@ function runs(sizes: number[]) {
 }
 
 export function shortDeflate(data: Buffer) {
-  if (data.length > 300) throw RangeError("short deflate limit");
+  if (data.length > 1024) throw RangeError("short deflate limit");
   const output = [0x78, 0x9c];
   let pending = 0,
     count = 0;

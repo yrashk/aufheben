@@ -6,6 +6,10 @@
             [clojure.test :refer [deftest is run-tests]]))
 
 (deftest short-blocks
+  ;; A 1,024-byte body repeats ASCII A..K after 1,000 bytes.
+  (let [prefix (biginteger 91020243411355680035258945N)
+        x (+' prefix (.shiftLeft prefix 8000) (.shiftLeft java.math.BigInteger/ONE 8104))]
+    (is (= "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK" (tape/encode [x]))))
   (is (= "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
          (tape/encode [(+ 2N (.shiftLeft java.math.BigInteger/ONE 511))])))
   (let [encode #(.encodeToString (java.util.Base64/getEncoder) (block/pack %))

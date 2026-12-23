@@ -11,6 +11,14 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_long_distance_recording(self):
+        marker = int.from_bytes(b"ABCDEFGHIJK", "little")
+        value = marker | (marker << 8000) | (1 << 8104)
+        tape = "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"
+        self.assertEqual(blob([value]), tape)
+        self.assertEqual(list(choices(tape)), [value])
+
+
     def test_boolean_copy_group_ignores_probability(self):
         fair = dict(kind="boolean")
         for p, seed, expected in [

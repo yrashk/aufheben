@@ -193,3 +193,10 @@ the last field, where the rule `3*x - 4` yields −19.
 Use `[@,#,@,@]` with `Hegel.Products.Generate_Product` to request these
 four fields. The visitor receives the raw integers. Apply the transformations
 in that visitor. The worker uses signed 128-bit arithmetic for each step.
+
+## Keep the worker open between requests
+
+Run `python3 test_pipe.py` after building. The test pads a replay request
+to several widths and reads each reply before sending the next line.
+At 2,000 characters the old reader waited for another request. A test
+that closed the input after every example missed the problem.

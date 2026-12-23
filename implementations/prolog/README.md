@@ -156,6 +156,34 @@ The returned blob contains the one consumed integer in its shortest
 signed representation. For an affine generator, the tape holds the
 integer before scaling and the predicate sees the transformed value.
 
+## What changes at 48 bytes?
+
+Try saving two powers of two. Moving the single set bit up by
+eight adds one byte to the integer.
+
+```prolog
+compare_recordings :-
+    A is 1<<288,
+    B is 1<<296,
+    integer_blob(A, First),
+    integer_blob(B, Second),
+    replay_integer(integer(A,B), First, A),
+    replay_integer(integer(A,B), Second, B),
+    writeln(First),
+    writeln(Second).
+```
+
+| Body before compression | Recording |
+| --- | --- |
+| 47 bytes | `AXicY2QAAi5VBuIAIwAH8AAy` |
+| 48 bytes | `AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz` |
+
+The first recording uses a fixed code table. The second carries a table
+built for its own contents. Describing that table costs more space, even
+though both integers have almost entirely zero bytes. The [shared Prolog
+writer](../prolog/short_deflate.pl) handles bodies through 1,024 bytes.
+Larger integers use plain records.
+
 ## Reproduce
 
 With SWI-Prolog 9.2.9 and its core packages, run from this directory.

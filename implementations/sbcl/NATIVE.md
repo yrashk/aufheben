@@ -134,7 +134,7 @@ choice tapes and spans. The callback can alternate draws between live
 children. [engine.lisp](engine.lisp) captures these draws in callback
 order and freezes the nested records in creation order. The scalar
 shrinker descends through child boundaries and replays each interrupted
-candidate. The 300-byte encoder follows the same bounded match search
+candidate. The 1,024-byte encoder follows the same bounded match search
 as the Python implementation. Larger blocks and exceptional Huffman
 tables still use system zlib and may produce different bytes.
 

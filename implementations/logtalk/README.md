@@ -165,6 +165,34 @@ The [shared decoder](../prolog/integer_tape.pl) accepts raw and
 zlib-compressed V1 tapes up to 1 MiB after decompression. The returned
 blob uses the shortest signed encoding of the consumed integer.
 
+## What changes at 48 bytes?
+
+Inside an object, try saving two powers of two. Moving the single set bit up by
+eight adds one byte to the integer.
+
+```logtalk
+compare_recordings :-
+    A is 1<<288,
+    B is 1<<296,
+    hegel::integer_blob(A, First),
+    hegel::integer_blob(B, Second),
+    hegel::replay_integer(integer(A,B), First, A),
+    hegel::replay_integer(integer(A,B), Second, B),
+    writeln(First),
+    writeln(Second).
+```
+
+| Body before compression | Recording |
+| --- | --- |
+| 47 bytes | `AXicY2QAAi5VBuIAIwAH8AAy` |
+| 48 bytes | `AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz` |
+
+The first recording uses a fixed code table. The second carries a table
+built for its own contents. Describing that table costs more space, even
+though both integers have almost entirely zero bytes. The [shared Prolog
+writer](../prolog/short_deflate.pl) handles bodies through 1,024 bytes.
+Larger integers use plain records.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard

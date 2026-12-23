@@ -1,5 +1,7 @@
 :- module(integer_tape, [integer_blob/2, replay_integer/3]).
 :- use_module(v1).
+:- use_module(short_deflate, []).
+:- use_module(library(base64)).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 
@@ -7,7 +9,11 @@
 % the sign: 127 fits in one byte, but 128 requires a leading zero.
 integer_blob(X,Blob) :-
     integer(X), signed_bytes(X,Bytes), length(Bytes,N),
-    phrase(size_le(N),Tail,Bytes), raw_blob([1,0,0,0,0,10|Tail],Blob).
+    phrase(size_le(N),Tail,Bytes), Raw=[1,0,0,0,0,10|Tail],
+    ( short_deflate:pack(Raw,Packed), length(Packed,K), K<N+10 ->
+        string_codes(Data,[1|Packed]),
+        base64_encoded(Data,Blob,[encoding(octet)])
+    ; raw_blob(Raw,Blob) ).
 
 signed_bytes(X,[B|Bs]) :-
     B is X /\ 255,

@@ -1,15 +1,24 @@
 identification division.
 program-id. aufheben-worker.
+environment division.
+input-output section.
+file-control.
+    select requests assign to keyboard
+        organization is line sequential
+        file status is request-status.
 data division.
+file section.
+fd requests.
+01 input-line pic x(32768).
 working-storage section.
 copy "aufheben-data.cpy".
-01 input-line pic x(8192).
+01 request-status pic xx.
 01 scan-at usage binary-long.
 01 end-at usage binary-long.
 01 input-size usage binary-long.
-01 compact-line pic x(8192).
+01 compact-line pic x(32768).
 01 field-name pic x(24).
-01 field-token pic x(8192).
+01 field-token pic x(8194).
 copy "recordings-data.cpy".
 01 replay-floor pic x(4096).
 01 replay-ceiling pic x(4096).
@@ -20,7 +29,7 @@ copy "recordings-data.cpy".
 01 replay-offset pic s9(18) packed-decimal.
 01 replay-text pic -(37)9.
 01 replay-number pic x(4096).
-01 remaining-text pic x(8192).
+01 remaining-text pic x(32768).
 01 start-at usage binary-long.
 01 valid-count usage binary-long.
 01 rejected usage binary-long.
@@ -67,14 +76,24 @@ copy "recordings-data.cpy".
         03 leaf-value pic x(6).
 copy "tuple-data.cpy".
 procedure division.
+    open input requests
     perform forever
-        move spaces to input-line
-        accept input-line
-          on exception exit perform
-        end-accept
-        if input-line = spaces exit perform end-if
-        perform request-case
+        read requests
+        evaluate request-status
+          when "10" exit perform
+          when "00" perform request-case
+          when "04" perform unsupported
+          when "06"
+            *> Drain all pieces of a split request before issuing one reply.
+            perform until request-status not = "06"
+                read requests
+            end-perform
+            perform unsupported
+            if request-status = "10" exit perform end-if
+          when other exit perform
+        end-evaluate
     end-perform
+    close requests
     goback.
 
 *> The protocol uses canonical scalar or nested tuple records. A tagged seed may

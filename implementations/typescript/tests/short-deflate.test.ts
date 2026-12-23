@@ -39,3 +39,9 @@ test("300-byte body emits length 258 without extra bits", () => {
     "AXic7cAxAQAADMIw+k7G/IsEBxggKO7RNBg2EAAw",
   );
 });
+
+test("1,024-byte body uses the reference dynamic block", () => {
+  expect(encode([1n << 8104n])).toBe(
+    "AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg==",
+  );
+});

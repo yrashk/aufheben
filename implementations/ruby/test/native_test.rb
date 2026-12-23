@@ -58,6 +58,10 @@ class NativeTest < Minitest::Test
   end
 
   def test_short_blocks
+    # A 1,024-byte body repeats ASCII A..K after 1,000 bytes.
+    prefix = 91_020_243_411_355_680_035_258_945
+    x = prefix + (prefix << 8000) + (1 << 8104)
+    assert_equal "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK", Hegel::Blob.encode([x])
     assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
     assert_equal "eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==", [Hegel::ShortDeflate.encode("\0".b * 300)].pack("m0")
     distant = "!ABCDEFGHIJK".b + "\0" * 277 + "ABCDEFGHIJK"

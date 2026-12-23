@@ -23,6 +23,9 @@ int main() {
     hegel::detail::Big block_edge = hegel::detail::Big(1)<<2312;
     assert(hegel::detail::blob({block_edge})==
            "AXic7cAxAQAADMIw+k7G/IsEBxggKO7RNBg2EAAw");
+    hegel::detail::Big block_limit = hegel::detail::Big(1)<<8104;
+    assert(hegel::detail::blob({block_limit})==
+           "AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg==");
     for (int n=0; n<=300; ++n) {
         for (int period : {1,2,3,7,16,31,49,64,111}) {
             std::vector<uint8_t> body(n), decoded(301);

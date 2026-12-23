@@ -88,7 +88,7 @@ function blob(xs)
     write(io,0x00)
     writechoices(io,xs,0)
     data = take!(io)
-    if length(data)-1 <= 300
+    if length(data)-1 <= 1024
         block = ShortDeflate.compress(@view data[2:end])
         if block !== nothing
             return base64encode(length(block)<length(data)-1 ? vcat(0x01,block) : data)

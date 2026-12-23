@@ -431,6 +431,14 @@ end
     check(x->x[13]=='4' && x[17] in "89ab",uuids(version=4),seed=1452048)
 end
 
+@testset "1,024-byte body repeating ASCII A..K after 1,000 bytes" begin
+    prefix = big"91020243411355680035258945"
+    x = prefix + (prefix << 8000) + (big(1) << 8104)
+    encoded = "AXic7dM5EQAwCATAY9LFVf7Pv5XU0GKBufWwApN/Akptfcy1z30gopjcc1ED/gcK"
+    @test A.blob([x]) == encoded
+    @test A.choices(encoded) == [x]
+end
+
 @testset "300-byte block with a 258-byte match" begin
     expected = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ=="
     tape = [["bytes", A.base64encode(zeros(UInt8,291))]]
