@@ -193,6 +193,24 @@ internal static class Tests
         var sum = Property.Run(Sum, listSettings).Failures.Single();
         Require(((List<int>)sum.Draws["values"]!).SequenceEqual(new[] { 9 }));
         Throws<Counterexample>(() => Property.Test(Sum, listSettings with { ReproduceFailure = [sum.ReproduceBlob] }));
+        // F220. The minimum and maximum force their own continuation values.
+        var marked = Generators.Lists(Generators.Integers().Min(0).Max(1)).MinSize(1).MaxSize(2);
+        void MarkedSum(TestCase tc)
+        {
+            if (tc.Draw(marked, "xs").Sum() >= 1) throw new Counterexample();
+        }
+        var one = BigInteger.One;
+        foreach (object[] markers in new object[][] {
+            [false, one, true, one], [one, one, true, one, true]
+        })
+        {
+            var options = settings with { ReproduceFailure = [Blob.Encode(markers)] };
+            var markerFailure = Property.Run(MarkedSum, options).Failures.Single();
+            Require(((List<int>)markerFailure.Draws["xs"]!).SequenceEqual(new[] { 1, 1 }));
+        }
+        foreach (object[] markers in new object[][] { [false, one], [false, one, one], [false, true, false] })
+            Throws<DidNotReproduceException>(() => Property.Test(MarkedSum,
+                settings with { ReproduceFailure = [Blob.Encode(markers)] }));
         var required = Generators.Lists(Generators.Integers().Min(0).Max(2)).MinSize(3).MaxSize(4);
         foreach (int threshold in new[] { 1, 2 })
         {

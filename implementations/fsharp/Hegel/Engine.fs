@@ -136,7 +136,8 @@ module internal Blob =
         | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()
 
 type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option,
-                        ?shared:ResizeArray<string*obj>, ?level:int) =
+                        ?shared:ResizeArray<string*obj>, ?level:int, ?replay:bool) =
+    let replaying = defaultArg replay false
     let depth = defaultArg level 0
     let children = Dictionary<int,TestCase>()
     let childSpans = ResizeArray<obj[]>()
@@ -149,6 +150,9 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option,
     let choose constraints forced valid repair sample =
         let value =
             match tape with
+            // Explicit replay supplies forced decisions even at end-of-tape.
+            // A shrink trial must still validate every proposed slot.
+            | _ when replaying && forced -> sample()
             | Some xs when nodes.Count < xs.Length && valid xs[nodes.Count] -> xs[nodes.Count]
             | Some _ when strict -> raise (DidNotReproduceException "Invalid choice")
             | Some xs when nodes.Count < xs.Length -> repair xs[nodes.Count]
@@ -189,7 +193,7 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option,
             | Some (Clone xs) -> Some xs
             | _ when strict -> raise (DidNotReproduceException "Expected child stream")
             | _ -> None
-        let child = TestCase(Option.map (fun (r:Hegel.FSharp.Stream) -> r.Child()) rng,prefix,draws,depth+1)
+        let child = TestCase(Option.map (fun (r:Hegel.FSharp.Stream) -> r.Child()) rng,prefix,draws,depth+1,replaying)
         children[nodes.Count] <- child
         nodes.Add { Value=Clone [||]; Constraint=Child([||],[||]); Forced=false }
         child
@@ -380,7 +384,7 @@ module internal Engine =
         let seed = if settings.Seed.HasValue then settings.Seed.Value else BitConverter.ToUInt64(Security.Cryptography.RandomNumberGenerator.GetBytes 8)
         let stream = Stream.Seed seed
         let invoke replay partial rng tape =
-            let tc = TestCase(rng,tape)
+            let tc = TestCase(rng,tape,replay=replay)
             let result verdict failure = { Case=tc; Verdict=verdict; Failure=failure }
             try
                 try body tc; result "pass" None

@@ -12,7 +12,7 @@ public sealed partial class TestCase
 {
     readonly Stream64? rng;
     readonly object[] prefix;
-    readonly bool strict;
+    readonly bool strict, replay;
     readonly Dictionary<string, List<(int Start, int End)>> spans = [];
     internal readonly List<Node> Nodes = [];
     internal readonly Dictionary<string, object?> Draws = [];
@@ -39,10 +39,11 @@ public sealed partial class TestCase
     }
     internal bool Closed;
     internal int ListMinimum, ListLimit;
-    internal TestCase(Stream64? rng, object[]? prefix, TestCase? parent = null)
+    internal TestCase(Stream64? rng, object[]? prefix, TestCase? parent = null, bool replay = false)
     {
         this.rng = parent == null ? rng?.Parameters() : rng;
         this.parent = parent;
+        this.replay = parent?.replay ?? replay;
         if (parent != null) Draws = parent.Draws;
         strict = prefix != null && rng == null;
         this.prefix = prefix ?? [];
@@ -102,7 +103,10 @@ public sealed partial class TestCase
     {
         if (!(p >= 0 && p <= 1)) throw new HegelException("Invalid probability");
         bool value;
-        if (strict && (Nodes.Count >= prefix.Length || prefix[Nodes.Count] is not bool b || (forced != null && forced != b)))
+        // Explicit replay reconstructs forced decisions even on a truncated tape.
+        // Shrink trials still require the proposed slot to be present and valid.
+        if (strict && !(replay && forced.HasValue) &&
+            (Nodes.Count >= prefix.Length || prefix[Nodes.Count] is not bool b || (forced != null && forced != b)))
             throw new DidNotReproduceException("Invalid Boolean");
         if (forced.HasValue) value = forced.Value;
         else if (Nodes.Count < prefix.Length) value = prefix[Nodes.Count] is not false;

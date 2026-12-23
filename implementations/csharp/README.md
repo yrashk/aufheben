@@ -144,6 +144,16 @@ the reducer must try `[0, 1]` before two interrupted attempts. Scheduling
 the probes separately keeps them in order even when sorting moves earlier
 on the next sweep. Both orders produce the same final pair `[0, 7]`.
 
+### Forced list markers on replay
+
+For lists of one or two items the first decision always continues.
+Explicit replay consumes its slot even if it says stop or contains an
+integer. After two elements the end of the list is forced, so replay
+can reconstruct a missing final marker. The decision between the two
+items still requires a Boolean, and the elements must match their
+declared type and bounds. Shrink trials still check the proposed slots
+strictly. See the [F220 probes](../../properties/list_markers.py).
+
 ## Repeated choices during list shrinking
 
 Variable lists with more than two required elements now enter the

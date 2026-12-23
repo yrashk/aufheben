@@ -485,6 +485,17 @@ let tests () =
     require (trials.Count=94 && trials[29].Verdict="interrupted" && trials[29].Case.Draws.Length=0)
     try replay witness.ReproduceBlob sum; failwith "Missed list failure"
     with Counterexample -> ()
+    // F220. Overwrite forced markers but keep ordinary slots strict.
+    let marked = (Gen.list (Gen.int.Min(0).Max(1))).MinSize(1).MaxSize(2)
+    let markedSum (tc:TestCase) =
+        if List.sum (tc.Draw(marked,"xs")) >= 1 then raise Counterexample
+    let one = Number 1I
+    for tape in [[|Bit false;one;Bit true;one|]; [|one;one;Bit true;one;Bit true|]] do
+        let options = Settings(ReproduceFailure=[|Blob.encode tape|])
+        let failure = Hegel.run(options,markedSum).Failures |> Array.exactlyOne
+        require (unbox<int list> failure.Draws["xs"] = [1;1])
+    for tape in [[|Bit false;one|]; [|Bit false;one;one|]; [|Bit false;Bit true;Bit false|]] do
+        invalid (Blob.encode tape) markedSum
     let required = (Gen.list (Gen.int.Min(0).Max(2))).MinSize(3).MaxSize(4)
     for threshold in [1;2] do
         let requiredSum (tc:TestCase) =

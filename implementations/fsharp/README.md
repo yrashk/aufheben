@@ -177,6 +177,16 @@ the window, `[7, 2]` fails on the upper bound, and the minimum `[0, 7]`
 fails on the lower bound. Replaying its blob after changing the window
 to 5…6 or 8…9 must pass without changing the consumed tape.
 
+### Forced list markers on replay
+
+For lists of one or two items the first decision always continues.
+Explicit replay consumes its slot even if it says stop or contains an
+integer. After two elements the end of the list is forced, so replay
+can reconstruct a missing final marker. The decision between the two
+items still requires a Boolean, and the elements must match their
+declared type and bounds. Shrink trials still check the proposed slots
+strictly. See the [F220 probes](../../properties/list_markers.py).
+
 ## Repeated choices during list shrinking
 
 Variable lists with more than two required elements now enter the

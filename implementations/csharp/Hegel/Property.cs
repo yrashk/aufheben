@@ -44,7 +44,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
     readonly Stream64 stream = Stream64.Seed(settings.Seed ?? BitConverter.ToUInt64(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8)));
     Outcome Invoke(Stream64? rng, object[]? tape, bool partial = false, bool replay = false)
     {
-        var tc = new TestCase(rng, tape);
+        var tc = new TestCase(rng, tape, replay: replay);
         try { body(tc); return new(tc, "pass", null); }
         catch (Rejected) { return new(tc, "reject", null); }
         catch (Interrupted) { return new(tc, "interrupted", null); }
