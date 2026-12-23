@@ -308,3 +308,12 @@ shrinking remains open.
 On OTP 28.5.0.9 and Elixir 1.19.7 each worker matched 739 frozen runs,
 25,261 callbacks and 198 failure replays with zero skips. Each also
 passed 864 standalone replay probes and 36 paired boundary checks.
+
+### Unused text on replay
+
+V1 text declares a count of 32-bit words. Replay accepts a complete
+unused text field containing a surrogate or a value above U+10FFFF.
+A text draw cannot consume that field. Truncated words invalidate the
+tape even when unused. The worker passed 812 scalar replay checks with
+`python scalar_replay.py --cases 16 --seed 1452225` and its `--worker`
+path from `properties/`.

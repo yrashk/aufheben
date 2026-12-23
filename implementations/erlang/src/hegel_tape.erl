@@ -13,6 +13,7 @@ value(#{value := V}) -> V.
 
 item(X) when is_float(X); element(1,X) == ieee -> <<2,(hegel_floats:bits(X)):64/little>>;
 item({bytes,B}) -> <<3,(byte_size(B)):32/little,B/binary>>;
+item({raw_string,Data}) -> <<4,(byte_size(Data) div 4):32/little,Data/binary>>;
 item({string,S}) ->
     Data = unicode:characters_to_binary(S,utf8,{utf32,little}),
     <<4,(byte_size(Data) div 4):32/little,Data/binary>>;
@@ -51,9 +52,13 @@ parse(<<2,B:64/little,Rest/binary>>,N,Acc,D) ->
 parse(<<3,Size:32/little,B:Size/binary,Rest/binary>>,N,Acc,D) ->
     parse(Rest,N-1,[{bytes,B}|Acc],D);
 parse(<<4,Size:32/little,Data:Size/binary-unit:32,Rest/binary>>,N,Acc,D) ->
-    S = unicode:characters_to_binary(Data,{utf32,little},utf8),
-    true = is_binary(S),
-    parse(Rest,N-1,[{string,S}|Acc],D);
+    %% V1 only checks the u32 count here. A non-scalar suffix is legal
+    %% when unused. Only a valid string can satisfy a text draw.
+    Item = case unicode:characters_to_binary(Data,{utf32,little},utf8) of
+        S when is_binary(S) -> {string,S};
+        _ -> {raw_string,Data}
+    end,
+    parse(Rest,N-1,[Item|Acc],D);
 parse(<<1,B,Rest/binary>>,N,Acc,D) -> parse(Rest,N-1,[B /= 0|Acc],D);
 parse(<<0,10,Size:32/little,Rest/binary>>,N,Acc,D) -> signed(Rest,Size,N,Acc,D);
 parse(<<0,T,Rest/binary>>,N,Acc,D) when T < 5 -> signed(Rest,1 bsl T,N,Acc,D);

@@ -21,6 +21,8 @@ defmodule Hegel.Tape do
   defp item(x) when is_float(x) or elem(x, 0) == :ieee, do: <<2, Hegel.Floats.bits(x)::little-64>>
   defp item({:bytes, b}), do: <<3, byte_size(b)::little-32, b::binary>>
 
+  defp item({:raw_string, data}), do: <<4, div(byte_size(data), 4)::little-32, data::binary>>
+
   defp item({:string, s}) do
     data = :unicode.characters_to_binary(s, :utf8, {:utf32, :little})
     <<4, div(byte_size(data), 4)::little-32, data::binary>>
@@ -88,9 +90,15 @@ defmodule Hegel.Tape do
          acc,
          depth
        ) do
-    s = :unicode.characters_to_binary(data, {:utf32, :little}, :utf8)
-    unless is_binary(s), do: raise(ArgumentError, "invalid Unicode tape")
-    parse(rest, n - 1, [{:string, s} | acc], depth)
+    # V1 permits unused text with non-scalar u32 values. Keep its bytes
+    # distinct from valid strings so an attempted text draw still fails.
+    item =
+      case :unicode.characters_to_binary(data, {:utf32, :little}, :utf8) do
+        s when is_binary(s) -> {:string, s}
+        _ -> {:raw_string, data}
+      end
+
+    parse(rest, n - 1, [item | acc], depth)
   end
 
   defp parse(<<1, b, rest::binary>>, n, acc, depth), do: parse(rest, n - 1, [b != 0 | acc], depth)

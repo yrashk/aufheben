@@ -374,3 +374,12 @@ boundary checks and the frozen suite of 739 runs, 25,261 callbacks and
 child VM seed test may need extra startup time on busy machines. Its
 isolated rerun uses `eunit:test({timeout,180,fun hegel_tests:env_seed_reproduces_draws_test/0})`.
 These checks do not cover general float shrinking.
+
+### Unused text on replay
+
+V1 text declares a count of 32-bit words. Replay accepts a complete
+unused text field containing a surrogate or a value above U+10FFFF.
+A text draw cannot consume that field. Truncated words invalidate the
+tape even when unused. The worker passed 812 scalar replay checks with
+`python scalar_replay.py --cases 16 --seed 1452225` and its `--worker`
+path from `properties/`.

@@ -861,6 +861,27 @@ defmodule Hegel.SizedTest do
       assert_raise Hegel.EngineError, fn -> Hegel.replay_blob!(prop, Hegel.Tape.encode(bad)) end
     end
   end
+
+  test "unused text requires complete u32 fields but only consumed text requires scalars" do
+    prefix = <<0, 2::little-32, 1, 1, 4, 1::little-32>>
+    first = fn tc -> assert TestCase.draw!(tc, Generators.boolean()) end
+
+    more = fn tc ->
+      first.(tc)
+      TestCase.draw!(tc, Generators.text(min_size: 1, max_size: 1))
+    end
+
+    for cp <- [0xD800, 0x110000, 0xFFFFFFFF] do
+      blob = Base.encode64(<<prefix::binary, cp::little-32>>)
+      values = Hegel.Tape.decode(blob)
+      assert Hegel.Tape.decode(Hegel.Tape.encode(values)) == values
+      assert :ok = Hegel.replay_blob!(first, blob)
+      assert_raise Hegel.EngineError, fn -> Hegel.replay_blob!(more, blob) end
+    end
+
+    short = Base.encode64(<<prefix::binary, 0::24>>)
+    assert_raise Hegel.EngineError, fn -> Hegel.replay_blob!(first, short) end
+  end
 end
 
 defmodule Hegel.FloatsTest do
