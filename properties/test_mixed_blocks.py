@@ -7,12 +7,16 @@ from mixed_blocks import generate, observe, validate, variants
 
 class MixedBlocks(unittest.TestCase):
     def test_frozen(self):
-        groups = generate(1467011, 32)
+        self.check_group('block', 1467011, 32, 11)
+        self.check_group('next', 1467109, 16, 5)
+
+    def check_group(self, prefix, seed, count, visible):
+        groups = generate(seed, count)
         for name, report in groups.items():
-            path = Path(__file__).parent / 'reports' / f'mixed-block-{name}.json'
+            path = Path(__file__).parent / 'reports' / f'mixed-{prefix}-{name}.json'
             self.assertEqual(report, json.loads(path.read_text()))
         rows = groups['positive']['examples']
-        self.assertEqual(sum(x['unit_at_11'] for x in rows), 11)
+        self.assertEqual(sum(x['unit_at_11'] for x in rows), visible)
         self.assertEqual({x['case']['budget'] for x in rows}, {11, 12, 16, 24, 32})
 
     def test_unit_is_not_nearest_endpoint(self):

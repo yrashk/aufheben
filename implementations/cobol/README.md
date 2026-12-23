@@ -5,6 +5,9 @@
 Draw two integers and save the first before the next call replaces it.
 Addition must give the same answer in either order.
 
+Run [the example](example.cob) from this directory with
+`make build/example && build/example`.
+
 ```cobolfree
 identification division.
 program-id. addition.

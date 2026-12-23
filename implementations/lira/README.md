@@ -15,7 +15,7 @@ evaluate_property:
 ### What to expect
 
 With seed 42 and nine cases, false and false are followed by true. The
-complete example in `test.fi` checks that the counter stops at three.
+[complete example](test.fi) checks that the counter stops at three.
 
 ---
 

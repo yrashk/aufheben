@@ -5,6 +5,9 @@
 Pass a function pointer to the runner. Each call draws a bounded integer and
 checks that negating it twice returns the starting value.
 
+Run [the example](example.pas) from this directory with
+`./build.sh && build/example`.
+
 ```pascal
 program Example;
 {$mode objfpc}

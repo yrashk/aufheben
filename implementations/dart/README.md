@@ -3,7 +3,8 @@
 ## Pick an index that fits
 
 Choose a positive length, then draw an index using that length. The upper
-bound is one less than the length. Run `dart example.dart` in this directory.
+bound is one less than the length. Run [the example](example.dart) with
+`dart example.dart` in this directory.
 
 ```dart
 import 'lib/hegel.dart';

@@ -5,6 +5,9 @@
 Draw two bounded integers from one test case. Check that swapping the operands
 preserves their sum.
 
+Run [the example](example.f90) from this directory with
+`make build/example && build/example`.
+
 ```fortran
 program example
   use aufheben
