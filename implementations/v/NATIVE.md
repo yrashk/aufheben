@@ -57,13 +57,17 @@ different bounds it verifies the range before converting between signed
 and unsigned representations. The tape writer uses the wide codec so
 the high bit of an unsigned value survives a round trip.
 
-**Wide scalars.** The [V sampler](hegel/wide.v) follows
+**Wide scalars and dependent triples.** The [V sampler](hegel/wide.v) follows
 [Blood's wide generator](../blood/wide.blood) with V's standard
 `math.big` arithmetic. Within signed 128-bit bounds the fallback multiplies
 a pair of random words by the interval size. Beyond those bounds the
 sampler chooses a magnitude width, fills its low bytes and rejects
 values above the available range. Only distribution calculations use
-floating point. Recorded draws and constraints stay integral.
+floating point. Recorded draws and constraints stay integral. For a
+dependent triple the generator assigns each distinct value an integer
+ID. The [series scheduler](hegel/series.v) compares these IDs when
+choosing which spans to copy. The generator then checks the exact
+copied value against the new third interval.
 
 **Wide integer replay.** The [V codec](hegel/wide_replay.v) uses the
 existing envelope and nested-record validator. It decodes signed and

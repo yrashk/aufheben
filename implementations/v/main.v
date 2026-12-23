@@ -139,6 +139,7 @@ fn execute(req Object) !string {
 				return unsigned_run(s, p, kind == 'dependent')!
 			}
 			if kind == 'integer' { return wide_request(s,p,req,op)! }
+			if 'multiple_of' !in p && 'even_only' !in p { return wide_dependent(s, p)! }
 		}
 	}
 	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap',

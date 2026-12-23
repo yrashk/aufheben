@@ -66,3 +66,33 @@ fn test_unsigned_composition_tape_preserves_high_bit() ! {
 	domain := WideIntegers{ low: big.zero_int, high: big.integer_from_u64(max_u64) }
 	assert domain.inspect(encode(row.choices)!)! == domain.high
 }
+
+fn test_wide_dependent_translation() ! {
+	span := big.one_int.left_shift(128) + big.one_int
+	settings := Settings{ seed: 1471013, budget: 31 }
+	for negative in [false, true] {
+		mut offsets := [][]big.Integer{}
+		for bits in [129, 2048] {
+			anchor := big.one_int.left_shift(u32(bits))
+			low := if negative { anchor.neg() - span } else { anchor }
+			g := WideIntegers{ low: low, high: low + span }
+			scalars := g.generate(settings)!
+			rows := g.dependent(settings)!
+			assert rows.len == settings.budget
+			for i, row in rows {
+				assert row.len == 3
+				if i < 10 { assert row[0].value == scalars[i] }
+				a, b, c := row[0].value, row[1].value, row[2]
+				assert c.low == if a < b { a } else { b }
+				assert c.high == if a > b { a } else { b }
+				assert c.low <= c.value && c.value <= c.high
+				current := [scalars[i] - low, a - low, b - low, c.value - low]
+				if bits == 129 {
+					offsets << current
+				} else {
+					assert offsets[i] == current
+				}
+			}
+		}
+	}
+}

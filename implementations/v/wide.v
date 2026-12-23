@@ -58,3 +58,19 @@ fn wide_request(s hegel.Settings, p Object, req Object, op string) !string {
 	}
 	return '{"trace":[' + r.trace.map(wide_event(g, it)).join(',') + '],"result":{"status":"' + r.status.str() + '"' + extra + '}}'
 }
+
+fn wide_dependent(s hegel.Settings, p Object) !string {
+	g := hegel.WideIntegers{ low: wide_number(p, 'lo')!, high: wide_number(p, 'hi')! }
+	mut trace := []string{}
+	for row in g.dependent(s)! {
+		mut values := []string{}
+		mut nodes := []string{}
+		for n in row {
+			x := wide_value(n.value)
+			values << x
+			nodes << '{"type":"integer","value":' + x + ',"was_forced":false,"constraints":{"min_value":' + wide_value(n.low) + ',"max_value":' + wide_value(n.high) + ',"shrink_towards":0,"weights":null}}'
+		}
+		trace << '{"phase":"generate","verdict":"pass","draws":[' + values.join(',') + '],"choice_nodes":[' + nodes.join(',') + ']}'
+	}
+	return '{"trace":[' + trace.join(',') + '],"result":{"status":"pass"}}'
+}

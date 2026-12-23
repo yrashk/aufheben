@@ -154,11 +154,87 @@ fn (g WideIntegers) draw(mut s Stream) big.Integer {
 }
 
 fn (g WideIntegers) validate_settings(s Settings) ! {
-	if s.budget < 1 || g.low > g.high || g.low.bit_len() > 1088 || g.high.bit_len() > 1088 {
+	if s.budget < 1 || g.low > g.high {
 		return error('unsupported program')
 	}
 }
 
 pub fn (g WideIntegers) generate(s Settings) ![]big.Integer {
 	return g.check(s, fn (_ big.Integer) Verdict {return .pass})!.trace.map(it.value)
+}
+
+pub struct WideChoice {
+pub:
+	low   big.Integer
+	high  big.Integer
+	value big.Integer
+}
+
+// The mutation scheduler needs only equality of values and domains.
+// Intern exact values to reuse its slot selection without narrowing them.
+fn wide_id(mut ids map[string]i64, mut values []big.Integer, x big.Integer) i64 {
+	key := x.str()
+	if id := ids[key] { return id }
+	id := i64(values.len)
+	ids[key] = id
+	values << x
+	return id
+}
+
+pub fn (g WideIntegers) dependent(s Settings) ![][]WideChoice {
+	g.validate_settings(s)!
+	mut rng := root(s.seed)
+	mut rows := [][]WideChoice{}
+	mut values := []big.Integer{}
+	mut ids := map[string]i64{}
+	mut seen := map[string]bool{}
+	mut source := Event{}
+	mut attempts := 0
+	series := Series{ kind: .dependent }
+	for i in 0 .. s.budget {
+		mut prefix := []i64{}
+		for attempts > 0 {
+			attempts--
+			candidate := series.mutate(mut rng, source)
+			if candidate.len > 0 && candidate.map(it.str()).join(',') !in seen {
+				prefix = candidate.clone()
+				break
+			}
+		}
+		minimal := s.budget > 1 && i == 0
+		mut child := if minimal { Stream{} } else { rng.spawn_case() }
+		mut row := []WideChoice{}
+		mut nodes := []Choice{}
+		mut draws := []i64{}
+		for j in 0 .. 3 {
+			mut low, mut high := g.low, g.high
+			if j == 2 {
+				low, high = row[0].value, row[1].value
+				if low > high { low, high = high, low }
+			}
+			mut x := clipped(big.zero_int, low, high)
+			if prefix.len > 0 {
+				donor := values[int(prefix[j])]
+				if donor >= low && donor <= high { x = donor }
+			} else if !minimal {
+				domain := WideIntegers{ low: low, high: high }
+				x = domain.draw(mut child)
+			}
+			row << WideChoice{ low: low, high: high, value: x }
+			id := wide_id(mut ids, mut values, x)
+			draws << id
+			nodes << Choice{
+				low: wide_id(mut ids, mut values, low)
+				high: wide_id(mut ids, mut values, high)
+				value: id
+			}
+		}
+		rows << row
+		seen[draws.map(it.str()).join(',')] = true
+		if i >= 9 && prefix.len == 0 {
+			source = Event{ draws: draws, nodes: nodes }
+			attempts = 5
+		}
+	}
+	return rows
 }

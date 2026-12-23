@@ -251,11 +251,11 @@ the signed and unsigned APIs on their common domain. Above the signed limit the 
 and use the wide API to shrink and replay scalar failures. Dependent
 triple replay remains open.
 
-## Larger scalar domains
+## Larger scalar and dependent domains
 
-`hegel.WideIntegers` takes two V `math.big.Integer` bounds. The generator
-accepts magnitudes through 1,088 bits. It handles intervals crossing
-the signed 128-bit limits as well as small spans far from zero.
+`hegel.WideIntegers` takes two arbitrary-precision V `math.big.Integer`
+bounds. It handles intervals crossing the signed 128-bit limits as well
+as small spans far from zero.
 
 ```v
 import hegel
@@ -270,13 +270,18 @@ fn main() {
 }
 ```
 
-The worker uses this generator for unfiltered integer programs outside
-the signed and unsigned 64-bit domains. Multi-draw programs remain
-limited to the machine-word domains described above.
+Call `g.dependent(settings)` for triples. Each row contains three
+`WideChoice` records. The first two values bound the third, and each
+record keeps its exact `low`, `high` and `value`. The worker selects this
+path for unfiltered dependent draws beyond the machine-word domains.
+The [native tests](hegel/wide_test.v) compare scalar and dependent
+offsets after moving an interval from 2¹²⁹ to 2²⁰⁴⁸ on both sides of zero.
+Dependent triples support generation only.
 
 ## Wide failure tapes
 
 `WideIntegers.check` can shrink intervals of width at most 2⁶³ − 6.
+A saved failure must fit the codec's 137-byte signed integer field.
 The property receives the original big integers, including during
 shrink attempts. This example rejects odd offsets and finds the first
 even failure.
