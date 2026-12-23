@@ -53,6 +53,39 @@ The free-format copybooks run with GnuCOBOL 3.2.0 on Linux x86-64.
 Install the system zlib development package (`zlib1g-dev` on Debian) for
 replay. Run `make test` to compile and run the examples and native checks.
 
+## How can one reading turn into four?
+
+Give a meter six units to divide equally among its readings. Check that
+the sum never exceeds six. Run [the complete property](read-meter.cob)
+with `make build/read-meter && build/read-meter`. The program prints
+the last two cases at seed 12.
+
+```text
+Count 1   Values 4
+Count 4   Values 1 0 1 0
+```
+
+In the first line the count and the reading both range from zero to
+six. The engine copies the reading 4 into the next count. Each of the
+four readings now gets just one unit. The old 4 no longer fits, so the
+engine uses 1 in its place and draws three more values.
+
+The [data copybook](counted-data.cpy) exposes the count separately.
+Between `ah-next-counted` and `ah-finish-counted`, check the sum like this.
+
+```cobolfree
+    move 0 to reading-sum
+    perform varying reading-index from 1 by 1 until reading-index > ah-count
+        add ah-reading(reading-index) to reading-sum
+    end-perform
+    if reading-sum > ah-maximum stop run returning 1 end-if
+```
+
+Try setting `ah-sized` to zero. Each reading can now reach six and the
+sum can exceed the limit. To discard a case, move zero to `ah-accepted`
+before `ah-finish-counted`. The [tests](tests.cob) show how four accepted
+cases can take ten attempts.
+
 ## Replay a negative balance
 
 Suppose an account used to allow an overdraft of 20. A saved balance

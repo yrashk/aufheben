@@ -283,7 +283,6 @@ Map run(Map r) {
     };
   }
   final dependent = p['kind'] == 'dependent';
-  final draw = compile(dependent ? {...p, 'kind': 'integer'} : p);
   if (r['op'] == 'replay' && p['kind'] == 'float') return replay(p, r['blob']);
   if (r.containsKey('op')) {
     throw UnsupportedError('generation only');
@@ -293,6 +292,35 @@ Map run(Map r) {
   final signedSeed = seed is List
       ? BigInt.parse(seed[1]).toSigned(64).toInt()
       : seed as int;
+  if (p['kind'] == 'counted') {
+    if (p['lo'] != 0 ||
+        !p.keys.every({'kind', 'lo', 'hi', 'sized', 'multiple_of'}.contains)) {
+      throw UnsupportedError(
+        'counted generation without failure predicates only',
+      );
+    }
+    final status = generateCounted(
+      (_) {},
+      maximum: p['hi'],
+      seed: signedSeed,
+      cases: r['budget'],
+      sized: p['sized'] ?? false,
+      multipleOf: p['multiple_of'] ?? 1,
+      observe: (tc, draws, passed) => trace.add({
+        'draws': draws,
+        'verdict': passed ? 'pass' : 'reject',
+        'phase': 'generate',
+        'choice_nodes': tc.choices,
+      }),
+    );
+    return {
+      'trace': trace,
+      'result': status == 'filter_too_much'
+          ? {'status': 'health_check', 'check': status}
+          : {'status': status},
+    };
+  }
+  final draw = compile(dependent ? {...p, 'kind': 'integer'} : p);
   bool record(Object value, TestCase tc) {
     if (value is double) value = floatValue(value);
     trace.add({

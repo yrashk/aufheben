@@ -248,6 +248,10 @@ contains
     integer(wide)::seed,lo,hi,x,budget,multiple,row(3)
     type(scalar_product)::product
     type(dependent_series)::series
+    type(counted_series)::counts
+    integer,allocatable::readings(:)
+    integer::i,upper
+    logical::sized,accepted
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid
@@ -267,7 +271,7 @@ contains
     if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
-    else if(kind=='"integer"'.or.kind=='"dependent"')then
+    else if(kind=='"integer"'.or.kind=='"dependent"'.or.kind=='"counted"')then
        lo=number(field(program,'lo',''),ok)
        if(.not.ok)return
        hi=number(field(program,'hi',''),ok)
@@ -277,9 +281,21 @@ contains
     end if
     multiple=number(field(program,'multiple_of','1'),ok)
     if(.not.ok)return
-    if(field(program,'even_only','false')=='true')multiple=2
-    if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
     if(multiple<=0)return
+    if(field(program,'even_only','false')=='true')then
+       if(kind=='"counted"')then
+          multiple=min(multiple,int(max_generated_count+1,wide))
+          if(mod(multiple,2_wide)/=0)multiple=multiple*2
+       else
+          multiple=2
+       end if
+    end if
+    if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
+    if(kind=='"counted"')then
+       if(lo/=0.or.hi>max_generated_count)return
+       sized=field(program,'sized','false')=='true'
+       call counts%start(seed,int(budget),int(hi),sized,int(min(multiple,int(max_generated_count+1,wide))))
+    end if
     suppress=field(program,'suppress_filter','false')=='true'
     call r%start(seed,int(budget))
     if(kind=='"dependent"')call series%start(seed,int(budget),lo,hi)
@@ -288,7 +304,18 @@ contains
     trace=''
     status='{"status":"pass"}'
     do while(valid<budget)
-       if(kind=='"dependent"')then
+       if(kind=='"counted"')then
+          call counts%next(readings,accepted)
+          x=size(readings)
+          value=decimal(x)
+          node=integer_node(x,0_wide,hi)
+          upper=int(hi)
+          if(sized)upper=upper/max(1,size(readings))
+          do i=1,size(readings)
+             value=value//','//decimal(int(readings(i),wide))
+             node=node//','//integer_node(int(readings(i),wide),0_wide,int(upper,wide))
+          end do
+       else if(kind=='"dependent"')then
           call series%next(row)
           value=decimal(row(1))//','//decimal(row(2))//','//decimal(row(3))
           node=integer_node(row(1),lo,hi)//','//integer_node(row(2),lo,hi)//','// &
@@ -307,7 +334,8 @@ contains
           value=decimal(x)
           node=integer_node(x,lo,hi)
        end if
-       if(mod(x,multiple)==0)then
+       if(kind/='"counted"')accepted=mod(x,multiple)==0
+       if(accepted)then
           verdict='pass'
           valid=valid+1
        else

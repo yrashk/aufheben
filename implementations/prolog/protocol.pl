@@ -34,6 +34,9 @@ generator("ipv4",P,G) :-
 generator("ipv6",P,ipv6(Mixed)) :- Mixed=P.mixed.
 generator("uuid",P,uuid(Version,Nil)) :- Version=P.version, Nil=P.allow_nil.
 generator("float",P,floating(W,P)) :- W=P.width.
+generator("counted",P,counted(H,Mode)) :-
+    P.lo=0, H=P.hi,
+    ( get_dict(sized,P,true) -> Mode=shared ; Mode=each ).
 generator("dependent",P,dependent(L,H)) :- L=P.lo, H=P.hi.
 generator("integer",P,integer(L,H)) :- L=P.lo, H=P.hi.
 generator("boolean",_,boolean(0.5)).
@@ -45,6 +48,10 @@ generator("tuple",P,tuple(Parts)) :- maplist(component,P.parts,Parts).
 component(P,G) :- generator(P.kind,P,G).
 
 judge(P,X,V) :-
+    ( get_dict(kind,P,"counted"), is_list(X) -> length(X,N) ; N=X ),
+    judge_number(P,N,V).
+
+judge_number(P,X,V) :-
     ( (get_dict(even_only,P,true), X mod 2 =\= 0 ; get_dict(multiple_of,P,D), X mod D =\= 0) ->
         (get_dict(suppress_filter,P,true) -> V=reject(true) ; V=reject(false))
     ; get_dict(fail_at,P,L), X >= L, (\+get_dict(fail_through,P,_) ; X =< P.fail_through) -> V=fail
@@ -62,6 +69,12 @@ event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:Draws, choice_nodes:Node
     ; Ns=[floating(_,_)] -> draw_hex(X,Draw), Draws=[Draw]
     ; Draws=[X] ),
     ( V=reject(_) -> T=reject ; T=V ), maplist(node,Ns,Nodes).
+
+generated(counted(_,_),trial(Xs,V,Ns),Event) :- !,
+    length(Xs,N),
+    event(trial(Xs,V,Ns),Grouped),
+    Event=Grouped.put(draws,[N|Xs]).
+generated(_,Trial,Event) :- event(Trial,Event).
 
 result(passed(_), _{status:pass}).
 result(unsatisfiable, _{status:unsatisfiable}).
@@ -97,7 +110,7 @@ answer(Q,_{trace:Trace,result:Result}) :-
     (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
     (get_dict(budget,Q,Budget) -> true ; Budget=32),
     run(G,Q.seed,Budget,judge(P),Trials,Outcome),
-    result(Outcome,Result), maplist(event,Trials,Trace).
+    result(Outcome,Result), maplist(generated(G),Trials,Trace).
 
 integer_choice(L,H,X,integer(L,H,X)).
 

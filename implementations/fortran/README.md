@@ -102,6 +102,52 @@ and all three values fit.
 See [the native tests](recording_tests.f90) for the empty slice and
 a recording whose third choice is a Boolean.
 
+## What happens when the count changes?
+
+A meter can take up to six readings at a time. Each reading is an
+integer between zero and six. Check both limits in [samples.f90](samples.f90)
+with `make build/samples && build/samples`.
+
+```fortran
+program samples
+  use aufheben
+  implicit none
+  type(counted_series) :: meter
+  integer, allocatable :: readings(:)
+  integer :: i
+  logical :: accepted
+
+  call meter%start(0_wide, 12, 6, .false.)
+  do i=1,12
+     call meter%next(readings, accepted)
+     if (.not.accepted) error stop 'unexpected rejection'
+     if (size(readings)>6.or.any(readings>6)) error stop 'outside the range'
+     if (i>=10) print '(i0,a,*(1x,i0))', size(readings), ' readings =', readings
+  end do
+end program
+```
+
+The last three calls show why the first draw matters.
+
+```text
+3 readings = 2 5 6
+6 readings = 2 5 6 4 2 6
+2 readings = 2 5
+```
+
+On call ten the count is three. The generator copies the final six
+into the count slot and draws three more readings. Next it returns
+to the original sample, copies the two and keeps only two readings.
+The count itself stays outside the array.
+
+Change the fourth argument to `.true.` to share six units across
+the readings. A sample of three now allows at most two per reading.
+
+To request even counts, use `call meter%start(0_wide, 13, 6, .true., multiple_of=2)`.
+The [native test](tests.f90) shows how to process the filter.
+Count only accepted samples toward the budget. At seed zero the
+first 18 calls yield 13 accepted samples and five rejections.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

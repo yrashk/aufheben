@@ -137,5 +137,21 @@ of the maximum and count. A zero count returns an empty list.
 The worker tests the count against the failure interval. It returns a
 flat sequence of draws starting with the count, one node per draw and a
 new recording of the consumed prefix. Missing predicates, filtered counts
-and incompatible recordings return errors. Counted generation and
-shrinking remain open.
+and incompatible recordings return errors. The replay maximum may exceed
+the generation limit.
+
+## Counted generation
+
+`counted(High,Mode)` accepts integer maxima from zero through 1,024.
+The callback receives the readings. The portable trace starts with the
+count and applies filters to it. A rejected callback advances the child
+stream and leaves the valid budget unchanged. After ten valid batches
+a fresh passing case can supply five copy attempts. A copied count can
+discard readings or require fresh choices. The [native tests](tests.pl)
+cover both directions at seeds 16 and 8.
+
+A native property returns its first counterexample. Counted shrinking
+and portable failure histories remain open. SWI-Prolog 9.2.9 aborted in
+`trie_gen_compiled/2` when backtracking over the tabled integer landmarks
+during the copy tests. The sampler now computes the same two sorted sets
+once at load time and stores them together as a ground fact.

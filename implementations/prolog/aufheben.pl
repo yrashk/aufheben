@@ -35,11 +35,11 @@ loop(Start,G,Judge,R0,Budget,Valid,Invalid,[trial(X,V,Nodes)|Rest],Result) :-
         ; loop(random,G,Judge,R,Budget,N,Invalid,Rest,Result) )
     ; V=reject(Suppress) ->
         M is Invalid+1,
-        ( Valid < 10, M >= 50, Suppress=false -> Rest=[], Result=filtered
-        ; M > 458+100*Valid -> Rest=[], (Valid=0 -> Result=unsatisfiable ; Result=passed(Valid))
+        ( rejection_limit(Valid,M,Suppress,Outcome) -> Rest=[], Result=Outcome
         ; loop(random,G,Judge,R,Budget,Valid,M,Rest,Result) )
     ).
 
+product(counted(_,_)).
 product(tuple(_)).
 product(dependent(_,_)).
 

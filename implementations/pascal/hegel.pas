@@ -7,6 +7,8 @@ unit Hegel;
 interface
 uses WideInts;
 
+const MaxGeneratedCount = 65;
+
 type
   TWords = array[0..3] of QWord;
   TCase = record
@@ -33,6 +35,22 @@ type
     function NextCase: TCase;
     function IndexOf(Count: LongWord): LongWord;
     function CopyLeft: Boolean;
+  end;
+
+  TReadings = array of Byte;
+  TCountedRow = array[0..MaxGeneratedCount] of Byte;
+  TCountedSeries = record
+  private
+    Root: TRunner;
+    Maximum, Budget, Calls, Valid, Remaining: Integer;
+    Divisor: Int64;
+    Sized: Boolean;
+    Source: TCountedRow;
+    Seen: array of TCountedRow;
+    function Proposed(var Row: TCountedRow; out Used: Integer): Boolean;
+  public
+    procedure Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64 = 1);
+    procedure Next(out Values: TReadings; out Accepted: Boolean);
   end;
 
   TProperty = function(var TC: TCase): Boolean;
@@ -425,6 +443,86 @@ end;
 function TCase.DrawUnsigned(Lo, Hi: QWord): QWord;
 begin
   Result := DrawWide(UnsignedWide(Lo),UnsignedWide(Hi)).Lo;
+end;
+
+procedure TCountedSeries.Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64);
+begin
+  if (MaxCount < 0) or (MaxCount > MaxGeneratedCount) or (CaseBudget < 1) or (MultipleOf < 1) then
+    raise ERangeError.Create('unsupported counted settings');
+  Root.Init(Seed, CaseBudget);
+  Maximum := MaxCount;
+  Budget := CaseBudget;
+  Divisor := MultipleOf;
+  Sized := Share;
+  Calls := 0;
+  Valid := 0;
+  Remaining := 0;
+  SetLength(Seen, Budget);
+end;
+
+function TCountedSeries.Proposed(var Row: TCountedRow; out Used: Integer): Boolean;
+var
+  N, I, J, K: Integer;
+  Donor: Byte;
+begin
+  Used := 0;
+  while Remaining > 0 do begin
+    Dec(Remaining);
+    N := Source[0];
+    { The generator and primitive groups have the same integer slots. }
+    Root.IndexOf(2);
+    I := Root.IndexOf(N+1);
+    J := Root.IndexOf(N);
+    if J >= I then Inc(J);
+    if I > J then begin K := I; I := J; J := K; end;
+    if Sized and (N > 1) and (I = 0) then Continue;
+    Row := Source;
+    if Root.CopyLeft then Donor := Row[I] else Donor := Row[J];
+    Row[I] := Donor;
+    Row[J] := Donor;
+    { An edited count cannot match a complete row until it is resized. }
+    if Row[0] = N then begin
+      K := 0;
+      while (K < Calls) and not CompareMem(@Seen[K], @Row, N+1) do Inc(K);
+      if K < Calls then Continue;
+    end;
+    Used := N;
+    Exit(True);
+  end;
+  Result := False;
+end;
+
+procedure TCountedSeries.Next(out Values: TReadings; out Accepted: Boolean);
+var
+  TC: TCase;
+  Row: TCountedRow;
+  I, Used, N, Upper: Integer;
+  Copied: Boolean;
+begin
+  if Valid >= Budget then raise ERangeError.Create('counted budget exhausted');
+  Row := Default(TCountedRow);
+  Copied := Proposed(Row, Used);
+  TC := Root.NextCase;
+  if not Copied then Row[0] := TC.DrawInteger(0, Maximum);
+  N := Row[0];
+  Upper := Maximum;
+  if Sized and (N > 0) then Upper := Maximum div N;
+  SetLength(Values, N);
+  for I := 1 to N do begin
+    if I > Used then Row[I] := TC.DrawInteger(0, Upper)
+    else if Row[I] > Upper then Row[I] := Ord(Upper > 0);
+    Values[I-1] := Row[I];
+  end;
+  if Calls = Length(Seen) then SetLength(Seen, 2 * Calls);
+  Seen[Calls] := Row;
+  Inc(Calls);
+  Accepted := N mod Divisor = 0;
+  if not Accepted then Exit;
+  Inc(Valid);
+  if (not Copied) and (Valid >= 10) and (N > 0) then begin
+    Source := Row;
+    Remaining := 5;
+  end;
 end;
 
 function Check(Seed: QWord; Budget: LongWord; Prop: TProperty): Boolean;

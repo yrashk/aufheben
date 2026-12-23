@@ -259,3 +259,27 @@ The first reply is `[1024,1025,"fail"]`. The extra choice records the
 count itself. The second request fails before reading the first sample.
 Even the count exceeds the new maximum. To try a recording
 without a count, see the [list example](#does-the-last-reading-trip-the-alarm).
+
+## What happens when the count changes?
+
+The first word of each sample tells the meter how many readings to take.
+Run this after building the worker. Keep the seed fixed and ask for one
+more passing sample each time.
+
+```sh
+for budget in 10 11; do
+  printf '{"seed":0,"budget":%s,"program":{"kind":"counted","lo":0,"hi":8}}\n' "$budget" |
+    build/worker | sed 's/.*"draws":\(.*\),"phase".*/\1/'
+done
+```
+
+| Sample | Count | Retained readings | Fresh readings |
+| --- | ---: | --- | --- |
+| 10 | 4 | — | 3, 7, 8, 2 |
+| 11 | 8 | 3, 7, 8, 2 | 5, 2, 8, 3 |
+
+Sample eleven copies the third reading into the count. Follow
+[`count_element`](counted.fi) to see where Lira runs out of saved
+readings and switches to fresh draws. Add `"sized":true` inside
+`program` and try again. Four readings now share eight units, so each
+can be at most two. Sample eleven returns `[4,2,2,2,0]`.

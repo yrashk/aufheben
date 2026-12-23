@@ -1,6 +1,12 @@
-:- module(sampler, [seed/2, spawn/3, choose/4]).
+:- module(sampler, [seed/2, spawn/3, choose/4, rejection_limit/4]).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
+
+% The filter health check precedes the exhaustion limit on every path.
+rejection_limit(Valid,Invalid,false,filtered) :- Valid<10, Invalid>=50, !.
+rejection_limit(Valid,Invalid,_,Result) :-
+    Invalid>458+100*Valid,
+    ( Valid=0 -> Result=unsatisfiable ; Result=passed(Valid) ).
 
 % SplitMix64 seeds xoshiro256++. Thread the state explicitly so even failed
 % property clauses cannot leak random choices into the next callback.
@@ -92,8 +98,11 @@ factorial(0,1) :- !.
 factorial(N,V) :- M is N-1, factorial(M,W), V is W*N.
 diffuse(X) :- base(Y), member(S,[-1,1]), between(-1,1,D), X is S*(Y+D).
 
-:- table landmarks/2.
-landmarks(A,B) :- setof(X,special(X),A), setof(X,diffuse(X),B).
+% Build this ground fact once. SWI 9.2.9 can abort in trie_gen_compiled/2
+% under repeated backtracking over a table containing these large integers.
+:- dynamic landmarks/2.
+:- retractall(landmarks(_,_)),
+   setof(X,special(X),A), setof(X,diffuse(X),B), assertz(landmarks(A,B)).
 
 pool(L,H,A,B) :-
     landmarks(As,Bs), include(between(L,H),As,A), include(between(L,H),Bs,B).

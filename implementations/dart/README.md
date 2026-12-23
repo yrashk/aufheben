@@ -497,3 +497,33 @@ three readings fit and you get `[1, 5, 0]`.
 
 A missing reading raises `FormatException`. Increasing the maximum
 cannot restore an entry missing from the recording.
+
+## What happens when the count changes?
+
+A meter sends up to eight readings at once. Can the next sample keep all
+four previous readings and still be twice as long? Run
+[`dart readings.dart`](readings.dart) to see samples ten and eleven.
+
+```dart
+var sample = 0;
+final status = generateCounted((readings) {
+  sample++;
+  if (sample >= 10) print('$sample  $readings');
+}, maximum: 8, seed: 0, cases: 11);
+print(status);
+```
+
+```text
+10  [3, 7, 8, 2]
+11  [3, 7, 8, 2, 5, 2, 8, 3]
+pass
+```
+
+The third reading, 8, becomes the new count. The first four readings
+still fit. The runner draws four more to fill the gap.
+
+Try `sized: true`. Four readings now share eight units, so each can be at
+most two. Sample eleven becomes `[2, 2, 2, 0]`. To process only pairs,
+add `multipleOf: 2`. The callback receives accepted samples, including
+empty ones. Check the returned status because a restrictive filter can
+stop the run early.

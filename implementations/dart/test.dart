@@ -3,6 +3,7 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  checkCountedSchedule();
   checkCountedReplay();
   checkListReplay();
   checkVariableReplay();
@@ -608,4 +609,36 @@ void checkCountedReplay() {
       // A replay must specify the condition being checked.
     }
   }
+}
+
+void checkCountedSchedule() {
+  for (final sized in [false, true]) {
+    final rows = <List<int>>[];
+    final status = generateCounted(
+      rows.add,
+      maximum: 8,
+      seed: 0,
+      cases: 11,
+      sized: sized,
+    );
+    if (status != 'pass' ||
+        rows.length != 11 ||
+        rows.first.isNotEmpty ||
+        rows.last.join(',') != (sized ? '2,2,2,0' : '3,7,8,2,5,2,8,3')) {
+      throw StateError('counted copy');
+    }
+  }
+  var rejected = 0;
+  final health = generateCounted(
+    (_) {},
+    maximum: 32,
+    seed: 1,
+    cases: 11,
+    multipleOf: 33,
+    observe: (_, _, passed) {
+      if (!passed) rejected++;
+    },
+  );
+  if (health != 'filter_too_much' || rejected != 50)
+    throw StateError('counted filter');
 }

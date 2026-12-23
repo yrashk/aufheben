@@ -67,6 +67,43 @@ begin
   Invalid('AAEAAAAACgQAAAD///9/', High(Int64));
 end;
 
+procedure CheckCountedSeries;
+var
+  Series: TCountedSeries;
+  Values: TReadings;
+  Accepted: Boolean;
+  I, J, Valid: Integer;
+
+  procedure Expect(const Expected: array of Byte);
+  var K: Integer;
+  begin
+    Assert(Length(Values) = Length(Expected));
+    for K := 0 to High(Expected) do Assert(Values[K] = Expected[K]);
+  end;
+begin
+  Series.Init(0, 16, 6, False);
+  for I := 1 to 16 do begin
+    Series.Next(Values, Accepted);
+    Assert(Accepted);
+    case I of
+      10: Expect([2,5,6]);
+      11: Expect([2,5,6,4,2,6]);
+      12: Expect([2,5]);
+      14: Expect([2,5,6,0,1,0]);
+    end;
+  end;
+  Series.Init(0, 13, 6, True, 2);
+  Valid := 0;
+  for I := 1 to 18 do begin
+    Series.Next(Values, Accepted);
+    Assert(Accepted = not Odd(Length(Values)));
+    for J := 0 to High(Values) do Assert(Values[J] <= 6 div Length(Values));
+    if Accepted then Inc(Valid);
+  end;
+  Assert(Valid = 13);
+  Expect([1,1,0,0,0,1]);
+end;
+
 procedure CheckListReplay;
 const
   { Reduced from seed 713414. Two header symbols would need eight bits. }
@@ -231,6 +268,7 @@ begin
   CheckReplay;
   CheckListReplay;
   CheckCounted;
+  CheckCountedSeries;
   CheckCopies;
   CheckMixed;
   CheckMapped;

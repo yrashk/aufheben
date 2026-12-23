@@ -86,6 +86,58 @@ Bounds and readings use decimal strings so you can replay values beyond
 the compiler’s integer range. Use `CompareInteger` for numeric order.
 The returned `Blob` holds just the consumed choice, ready for another run.
 
+## What happens when the count changes?
+
+A meter can take up to six readings at a time. Each reading is an
+integer between zero and six. Check both limits in [samples.pas](samples.pas)
+with `./build.sh && build/samples`.
+
+```pascal
+program Samples;
+{$mode objfpc}
+uses Hegel;
+
+var
+  Meter: TCountedSeries;
+  Readings: TReadings;
+  Accepted: Boolean;
+  I, J: Integer;
+begin
+  Meter.Init(0, 12, 6, False);
+  for I := 1 to 12 do begin
+    Meter.Next(Readings, Accepted);
+    if not Accepted or (Length(Readings) > 6) then Halt(1);
+    if I >= 10 then Write(Length(Readings), ' readings =');
+    for J := 0 to High(Readings) do begin
+      if Readings[J] > 6 then Halt(1);
+      if I >= 10 then Write(' ', Readings[J]);
+    end;
+    if I >= 10 then WriteLn;
+  end;
+end.
+```
+
+The last three calls show why the first draw matters.
+
+```text
+3 readings = 2 5 6
+6 readings = 2 5 6 4 2 6
+2 readings = 2 5
+```
+
+On call ten the count is three. The generator copies the final six
+into the count slot and draws three more readings. Next it returns
+to the original sample, copies the two and keeps only two readings.
+The count itself stays outside the array.
+
+Change the fourth argument to `True` to share six units across
+the readings. A sample of three now allows at most two per reading.
+
+To request even counts, use `Meter.Init(0, 13, 6, True, 2)`.
+The [native test](tests.pas) shows how to process the filter.
+Count only accepted samples toward the budget. At seed zero the
+first 18 calls yield 13 accepted samples and five rejections.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

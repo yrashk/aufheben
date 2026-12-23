@@ -3,6 +3,7 @@ program-id. native-checks.
 data division.
 working-storage section.
 copy "aufheben-data.cpy".
+copy "counted-data.cpy".
 01 case-number usage binary-long.
 01 first-failure usage binary-long value 0.
 procedure division.
@@ -88,6 +89,32 @@ procedure division.
     move 10 to ah-map-offset
     perform ah-project
     if ah-projected not = -2 or ah-value not = 4 stop run returning 1 end-if
+    *> Copying 4 into the count of [1,4] leaves room for three new draws.
+    move 12 to ah-seed move 11 to ah-budget
+    move 6 to ah-maximum move 1 to ah-sized
+    perform ah-start-counted
+    perform 10 times perform ah-next-counted perform ah-finish-counted end-perform
+    if ah-count not = 1 or ah-reading(1) not = 4 stop run returning 1 end-if
+    perform ah-next-counted
+    if ah-count not = 4 or ah-reading(1) not = 1 or ah-reading(2) not = 0
+        or ah-reading(3) not = 1 or ah-reading(4) not = 0 stop run returning 1 end-if
+    *> Copying 1 into [2,2,1] drops the second reading.
+    move 16 to ah-seed move 0 to ah-sized
+    perform ah-start-counted
+    perform 10 times perform ah-next-counted perform ah-finish-counted end-perform
+    if ah-count not = 2 or ah-reading(1) not = 2 or ah-reading(2) not = 1 stop run returning 1 end-if
+    perform ah-next-counted
+    if ah-count not = 1 or ah-reading(1) not = 2 stop run returning 1 end-if
+    *> Four even counts need ten attempts at this seed.
+    move 42 to ah-seed move 4 to ah-budget move 1 to ah-sized
+    perform ah-start-counted
+    perform 10 times
+        perform ah-next-counted
+        if function mod(ah-count, 2) = 1 move 0 to ah-accepted end-if
+        perform ah-finish-counted
+    end-perform
+    if ah-counted-valid not = 4 or ah-accepted not = 1 stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
+copy "counted.cpy".

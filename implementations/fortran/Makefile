@@ -29,9 +29,10 @@ build/replay build/recording_tests: build/%: %.f90 build/recordings.o build/shor
 build/%: %.f90 build/products.o build/aufheben.o
 	$(FC) $(flags) $^ -o $@
 
-test: build/replay build/recording_tests build/tests build/example build/dependent build/worker
+test: build/replay build/recording_tests build/tests build/example build/dependent build/samples build/worker
 	./build/recording_tests
 	./build/replay
 	./build/tests
 	./build/example
 	./build/dependent
+	./build/samples

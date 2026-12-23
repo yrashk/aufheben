@@ -68,6 +68,13 @@ def main():
                 count=args.count, revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                 workers={})
     cases = list(examples(args.seed, args.count))
+    return run_matrix(args, data, cases)
+
+
+def run_matrix(args, data, cases):
+    """Run a common input list and checkpoint completed workers."""
+    if len({name for name, _ in args.worker}) != len(args.worker):
+        raise ValueError('duplicate worker name')
     data['inputs'] = [dict(family=family, **case) for family,case,_ in cases]
     print(len(cases),'programs', flush=True)
     failed = False

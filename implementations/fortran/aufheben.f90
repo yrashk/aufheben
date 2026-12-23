@@ -39,6 +39,19 @@ module aufheben
      procedure :: start => start_dependent
      procedure :: next => next_dependent
   end type
+  ! Each row begins with a count, followed by that many readings.
+  integer, parameter, public :: max_generated_count=65
+  type, public :: counted_series
+     private
+     type(runner) :: root
+     integer :: maximum,budget,divisor,calls,valid,remaining
+     logical :: sized
+     integer :: source(0:max_generated_count)
+     integer, allocatable :: seen(:,:)
+   contains
+     procedure :: start => start_counted
+     procedure :: next => next_counted
+  end type
   abstract interface
      logical function property(tc)
        import test_case
@@ -463,6 +476,91 @@ contains
     self%seen(:,self%calls)=row
     if(self%calls>=10.and..not.copied)then
        self%source=row
+       self%remaining=5
+    end if
+  end subroutine
+
+  subroutine start_counted(self,seed,budget,maximum,sized,multiple_of)
+    class(counted_series),intent(inout) :: self
+    integer(wide),intent(in) :: seed
+    integer,intent(in) :: budget,maximum
+    logical,intent(in) :: sized
+    integer,optional,intent(in) :: multiple_of
+    if(maximum<0.or.maximum>max_generated_count)error stop 'unsupported count maximum'
+    self%divisor=1
+    if(present(multiple_of))self%divisor=multiple_of
+    if(self%divisor<1)error stop 'invalid count filter'
+    call self%root%start(seed,budget)
+    self%budget=budget
+    self%maximum=maximum
+    self%sized=sized
+    self%calls=0
+    self%valid=0
+    self%remaining=0
+    if(allocated(self%seen))deallocate(self%seen)
+    allocate(self%seen(0:maximum,budget))
+  end subroutine
+
+  subroutine next_counted(self,values,accepted)
+    class(counted_series),intent(inout) :: self
+    integer,allocatable,intent(out) :: values(:)
+    logical,intent(out) :: accepted
+    type(test_case) :: tc
+    integer :: row(0:max_generated_count),i,j,k,n,used,upper,donor,label
+    integer,allocatable :: expanded(:,:)
+    logical :: copied
+    if(self%valid>=self%budget)error stop 'counted budget exhausted'
+    copied=.false.
+    used=0
+    do while(self%remaining>0)
+       self%remaining=self%remaining-1
+       n=self%source(0)
+       ! The generator and primitive labels cover the same slots.
+       label=self%root%select_index(2)
+       i=self%root%select_index(n+1)-1
+       j=self%root%select_index(n)-1
+       if(j>=i)j=j+1
+       if(self%sized.and.n>1.and.min(i,j)==0)cycle
+       row(0:n)=self%source(0:n)
+       donor=merge(row(min(i,j)),row(max(i,j)),self%root%copy_left())
+       row(i)=donor
+       row(j)=donor
+       ! A changed count cannot match a complete row before resizing.
+       if(row(0)==n)then
+          do k=1,self%calls
+             if(self%seen(0,k)/=n)cycle
+             if(all(self%seen(1:n,k)==row(1:n)))exit
+          end do
+          if(k<=self%calls)cycle
+       end if
+       copied=.true.
+       used=n
+       exit
+    end do
+    call self%root%next_case(tc)
+    if(.not.copied)row(0)=int(tc%integer(0_wide,int(self%maximum,wide)))
+    n=row(0)
+    upper=self%maximum
+    if(self%sized)upper=upper/max(1,n)
+    do i=1,min(used,n)
+       if(row(i)>upper)row(i)=min(1,upper)
+    end do
+    do i=used+1,n
+       row(i)=int(tc%integer(0_wide,int(upper,wide)))
+    end do
+    if(self%calls==size(self%seen,2))then
+       allocate(expanded(0:self%maximum,2*self%calls))
+       expanded(:,:self%calls)=self%seen
+       call move_alloc(expanded,self%seen)
+    end if
+    self%calls=self%calls+1
+    self%seen(:n,self%calls)=row(:n)
+    values=row(1:n)
+    accepted=mod(n,self%divisor)==0
+    if(.not.accepted)return
+    self%valid=self%valid+1
+    if(.not.copied.and.self%valid>=10.and.n>0)then
+       self%source(:n)=row(:n)
        self%remaining=5
     end if
   end subroutine

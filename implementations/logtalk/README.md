@@ -217,6 +217,25 @@ The two prices `[7,128]` total 135. The query binds `Before` to `fail`,
 Change the count from 2 to 3. Now the third price exceeds 128, so the
 replay fails before the budget object receives a message.
 
+## Can a generated receipt exceed the budget?
+
+Use the same `under_budget(11)` object for two ways to price a basket
+of up to ten items. It accepts any total of ten cents or less.
+
+```logtalk
+?- hegel::check(counted(10,shared), 42, 100, under_budget(11), Shared),
+   hegel::check(counted(10,each), 42, 100, under_budget(11), Each).
+```
+
+**Shared** divides ten cents evenly among the items and rounds down.
+For a three-item basket, each price can reach three cents. The query
+returns `Shared = passed(100)`.
+
+**Each** allows ten cents per item. The query returns
+`Each = counterexample([5,2,3,1,5,10,9,1])`. Those eight prices add up
+to 36 cents. The object receives just the prices. The count stays in
+the trace. The runner reports the first failure without shrinking it.
+
 ## What if the receipt starts with a count?
 
 The till saves `[2,1,33,66]`. The first number says to read two prices.

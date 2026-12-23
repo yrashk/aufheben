@@ -41,13 +41,13 @@ static U compare_density(U unused, U b) {
     double u = unit(b);
     return u < 1-0.0331*x*x*x*x || log(u) < 0.5*x*x+d*(1-v+log(v));
 }
-struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); };
+struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,U); };
 extern U check(struct devices *, U *, U, U);
 
 #ifdef SELF_TEST
 #include <assert.h>
 int main(void) {
-    struct devices table = {transform, compare_density, NULL};
+    struct devices table = {transform, compare_density, NULL, NULL};
     U state[9] = {[8]=bits(.5)}, child[4];
     assert(check(&table,state,42,2) == 1 && state[0] == 2);
     assert(check(&table,state,42,9) == 0 && state[0] == 3);
@@ -257,8 +257,9 @@ struct plan {
     U group_count, emitted, *source, attempts, *candidate, *proposal;
     U pool[64]; // endpoints plus landmarks within [-272,272]
     U scale[MAX_LEAVES], offset[MAX_LEAVES];
+    U divisor, maximum, shared, rejected, mode;
 };
-_Static_assert(sizeof(struct plan)==2200 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==2240 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
@@ -373,8 +374,43 @@ static U emit_event(U n, U forced, U mapped) {
     first = 0;
     return 1;
 }
+static U emit_count(U *row, U hi, U limit, U remainder) {
+    printf("%s{\"draws\":[", first ? "" : ",");
+    for (U i=0; i<=row[0]; i++) printf("%s%lu",i?",":"",row[i]);
+    printf("],\"phase\":\"generate\",\"verdict\":\"%s\",\"choice_nodes\":[",
+           remainder ? "reject" : "pass");
+    for (U i=0; i<=row[0]; i++)
+        printf("%s{\"type\":\"integer\",\"constraints\":{\"min_value\":0,\"max_value\":%lu,"
+               "\"shrink_towards\":0,\"weights\":null},\"value\":%lu,\"was_forced\":false}",
+               i ? "," : "", i ? limit : hi, row[i]);
+    fputs("]}",stdout);
+    first = 0;
+    return 1;
+}
+
+static int counted_request(struct devices *table, Json *p, Json *seed, U budget) {
+    int64_t hi=json_object_get_int64(get(p,"hi"));
+    int64_t divisor=get(p,"multiple_of") ? json_object_get_int64(get(p,"multiple_of")) : 1;
+    if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
+        json_object_get_int64(get(p,"lo")) || divisor<1 || get(p,"fail_at") ||
+        get(p,"even_only") || get(p,"suppress_filter")) return 0;
+    // Before a last rejection, at most 458 + 100 * valid rejects fit.
+    U rows=459 + 101*budget;
+    U *storage=calloc((rows+1)*66,sizeof(U));
+    if (!storage) return 0;
+    struct plan state={.history=storage, .candidate=storage, .proposal=storage+rows*66,
+        .divisor=divisor, .maximum=hi, .shared=json_object_get_int64(get(p,"sized"))};
+    first=1;
+    fputs("{\"trace\":[",stdout);
+    U status=check(table,state.streams,json_object_get_uint64(seed),budget);
+    free(storage);
+    puts(status==2 ? "],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}"
+                   : "],\"result\":{\"status\":\"pass\"}}");
+    return 1;
+}
+
 int main(void) {
-    struct devices table = {transform, compare_density, emit_event};
+    struct devices table = {transform, compare_density, emit_event, emit_count};
     char *line = NULL;
     size_t size = 0;
     while (getline(&line, &size, stdin) > 0) {
@@ -390,6 +426,8 @@ int main(void) {
         const char *op = json_object_get_string(get(r,"op"));
         if (op && !strcmp(op,"replay")) {
             if (!replay_request(r,p,kind)) puts("{\"error\":\"unsupported or invalid replay\"}");
+        } else if (kind && !op && !strcmp(kind,"counted")) {
+            if (!counted_request(&table,p,seed,budget)) puts("{\"error\":\"unsupported counted program\"}");
         } else if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
             !compile(p,0) || !(history = calloc((budget+1)*count,sizeof(U)))) {
             puts("{\"error\":\"unsupported program\"}");

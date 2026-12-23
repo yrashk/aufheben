@@ -186,6 +186,52 @@ in place of the last two goals.
 Boolean. A two-element replay still succeeds. Asking for three integers
 fails at the changed choice.
 
+## Can the readings add up to more than ten?
+
+Suppose a meter reports up to ten readings. Give it ten units to share
+across the whole batch. With three readings each can reach three, so the
+total stays below ten. What if each reading gets its own allowance?
+
+Add this predicate alongside the earlier examples, or load [tests.pl](tests.pl).
+
+```prolog
+within_ten(Xs) :- sum_list(Xs,Total), Total =< 10.
+```
+
+Try both rules with the same seed.
+
+```prolog
+?- check(counted(10,shared),42,100,within_ten,Shared),
+   check(counted(10,each),42,100,within_ten,Each).
+```
+
+| Rule | Result |
+| --- | --- |
+| One shared allowance | `Shared = passed(100)` |
+| Ten per reading | `Each = counterexample([5,2,3,1,5,10,9,1])` |
+
+The eight readings total 36. You get the first counterexample the
+runner found. It does not yet shrink the list.
+
+### Keep groups of three
+
+Use `run/6` to see every attempt. A rejected batch consumes randomness
+without filling a place in the budget.
+
+```prolog
+keep_triples(Xs,V) :-
+    length(Xs,N),
+    ( N mod 3 =:= 0 -> V=pass ; V=reject(false) ).
+```
+
+```prolog
+?- run(counted(10,shared),42,12,keep_triples,Trace,passed(12)),
+   length(Trace,Attempts).
+```
+
+You get `Attempts = 31`. The first batch is empty and passes because zero
+is divisible by three. The next batch contains two readings and is rejected.
+
 ## Let the first number tell you how many to read
 
 The meter now saves a count followed by its readings. The recording

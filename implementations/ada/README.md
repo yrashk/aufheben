@@ -33,6 +33,39 @@ X` to see why zero alone would miss a bug.
 
 ---
 
+## How can one reading turn into four?
+
+A meter has six units to divide equally among its readings. Check that
+the sum never exceeds six. Run [the complete property](read_meter.adb)
+with `./build.sh && build/read_meter`. The last two cases show how a
+previous reading can become the next count.
+
+```text
+Case 10   Count 1   Values 4
+Case 11   Count 4   Values 1 0 1 0
+```
+
+The count and the single reading in case 10 both range from zero to
+six. The engine copies the reading 4 into the count. Each of the four
+readings now gets just one unit. The original 4 no longer fits, so
+the engine replaces it with 1 and draws three more readings.
+
+The callback receives a one-based array. With no readings the loop
+runs zero times and the sum stays zero.
+
+```ada
+for X of Values loop Sum := Sum + X; end loop;
+pragma Assert (Sum <= 6);
+```
+
+Try passing `Multiple_Of => 2` to `Generate` to keep only even counts.
+The callback sees discarded cases with `Accepted = False`. Only accepted
+cases count toward the budget.
+
+To see a failure, remove the filter, choose seed 1 and replace the
+assertion with `pragma Assert (Sum < 6);`. The second case draws three
+readings of 2 and uses the entire allowance.
+
 ## Read a saved counterexample
 
 A temperature alarm went off below −100. Run [replay.adb](replay.adb)

@@ -85,4 +85,10 @@ The count determines the verdict and occupies one of 1,025 integer slots.
 A zero-based maximum through 2³¹ − 1 permits up to 1,024 actual readings.
 C translates the JSON fields and prints the constraints returned by
 Lira. Run `make FIAT=/path/to/fiatasm test-replay` to exercise the
-decoder directly. Counted generation and shrinking remain open.
+decoder directly. Failing counted generation and shrinking remain open.
+
+[`counted.fi`](counted.fi) generates zero-based counts up to 65 with
+budgets of 1–100 passes. Lira chooses the element bounds, copies spans,
+checks divisibility and decides when to stop. C allocates history and
+prints each completed tape through device 3. Run `make test-products`
+for growth, shared bounds and a restrictive filter.

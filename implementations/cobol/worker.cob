@@ -12,6 +12,8 @@ fd requests.
 01 input-line pic x(32768).
 working-storage section.
 copy "aufheben-data.cpy".
+copy "counted-data.cpy".
+01 require-even binary-char.
 01 request-status pic xx.
 01 scan-at usage binary-long.
 01 end-at usage binary-long.
@@ -135,8 +137,9 @@ request-case.
         move '"tuple"' to field-token
     end-if
     evaluate field-token
-      when '"integer"'
+      when '"integer"' when '"counted"'
         move 0 to boolean-case
+        if field-token = '"counted"' move 3 to boolean-case end-if
         move '"lo":' to field-name perform extract-field
         if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
             perform unsupported exit paragraph
@@ -149,6 +152,13 @@ request-case.
         compute ah-max = function numval(field-token)
         if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
             perform unsupported exit paragraph
+        end-if
+        if boolean-case = 3
+            if ah-min not = 0 or ah-max > 65 perform unsupported exit paragraph end-if
+            move ah-max to ah-maximum
+            move '"sized":' to field-name perform extract-field
+            move 0 to ah-sized
+            if field-token = 'true' move 1 to ah-sized end-if
         end-if
         move ah-min to lo-text move ah-max to hi-text
       when '"boolean"' when '"weighted"'
@@ -188,7 +198,8 @@ request-case.
         if divisor < 1 perform unsupported exit paragraph end-if
     end-if
     move '"even_only":' to field-name perform extract-field
-    if field-token = 'true' move 2 to divisor end-if
+    move 0 to require-even
+    if field-token = 'true' move 1 to require-even end-if
     move '"suppress_filter":' to field-name perform extract-field
     move 0 to suppress-health
     if field-token = 'true' move 1 to suppress-health end-if
@@ -459,30 +470,40 @@ unsupported.
     display '{"error":"unsupported scalar request"}'.
 
 run-property.
-    perform ah-start
+    if boolean-case = 3 perform ah-start-counted else perform ah-start end-if
     move 0 to valid-count rejected
     move '{"status":"pass"}' to result-text
     display '{"trace":[' with no advancing
     perform until valid-count >= ah-budget
-        perform ah-next-case
         if valid-count + rejected > 0 display ',' with no advancing end-if
-        if boolean-case = 1
+        if boolean-case not = 3 perform ah-next-case end-if
+        evaluate boolean-case
+          when 3
+            perform ah-next-counted
+            move ah-count to ah-value
+          when 1
             perform ah-draw-boolean
             move ah-boolean to ah-value
             if ah-boolean = 1 move 'true' to value-text else move 'false' to value-text end-if
-        else
+          when other
             perform ah-draw-integer
             move ah-value to output-number
             move output-number to value-text
-        end-if
-        if function mod(ah-value, divisor) = 0
+        end-evaluate
+        if function mod(ah-value, divisor) = 0 and (require-even = 0 or function mod(ah-value, 2) = 0)
             add 1 to valid-count
             move 'pass' to verdict-text
         else
             add 1 to rejected
             move 'reject' to verdict-text
         end-if
-        perform emit-event
+        if boolean-case = 3
+            if verdict-text = 'reject' move 0 to ah-accepted end-if
+            perform ah-finish-counted
+            perform emit-counted
+        else
+            perform emit-event
+        end-if
         if valid-count < 10 and rejected >= 50 and suppress-health = 0
             move '{"status":"health_check","check":"filter_too_much"}' to result-text
             exit perform
@@ -493,6 +514,26 @@ run-property.
         end-if
     end-perform
     display '],"result":' function trim(result-text) '}'.
+
+emit-counted.
+    display '{"phase":"generate","verdict":"' function trim(verdict-text)
+            '","draws":[' with no advancing
+    perform varying item-at from 1 by 1 until item-at > ah-count + 1
+        if item-at > 1 display ',' with no advancing end-if
+        move ah-slot(item-at) to output-number
+        display function trim(output-number) with no advancing
+    end-perform
+    display '],"choice_nodes":[' with no advancing
+    move ah-maximum to hi-text
+    perform varying item-at from 1 by 1 until item-at > ah-count + 1
+        if item-at > 1 display ',' with no advancing end-if
+        move ah-slot(item-at) to output-number
+        display '{"type":"integer","value":' function trim(output-number)
+            ',"was_forced":false,"constraints":{"min_value":0,"max_value":'
+            function trim(hi-text) ',"weights":null,"shrink_towards":0}}' with no advancing
+        move ah-limit to hi-text
+    end-perform
+    display ']}' with no advancing.
 
 emit-event.
     display '{"phase":"generate","verdict":"' function trim(verdict-text)
@@ -507,6 +548,7 @@ emit-event.
                 ',"weights":null,"shrink_towards":0}}]}' with no advancing
     end-if.
 copy "aufheben.cpy".
+copy "counted.cpy".
 
 copy "recordings.cpy".
 

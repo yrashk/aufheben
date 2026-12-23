@@ -95,4 +95,8 @@ differ from the reference.
 record count before iterating. The worker saves only the count and
 consumed readings. See [the example](counted.dart) and run
 `dart test.dart` for changed bounds, missing readings and removed
-scalar predicates. Counted generation and shrinking remain open.
+scalar predicates. Failing counted generation and shrinking remain open.
+
+[`generateCounted`](lib/hegel.dart) supports zero-based counts through 65,
+shared bounds and divisibility filters. Its observer sees rejected tapes
+as well as passes. Run `dart test.dart` for copy and filter regressions.

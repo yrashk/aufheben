@@ -34,3 +34,9 @@ mapped=$(printf '{"kind":"tuple","parts":[%s,%s,%s,%s]}' "$left" "$base" "$right
 test "$(last_draw "$mapped" 1468936 10)" = '[[241,-8,-248,5]]'
 test "$(last_draw "$mapped" 1468936 11)" = '[[261,-8,-248,5]]'
 test "$(last_draw "$left" 1468936 2)" = '[236]'
+
+# Changing the count can exhaust the original proposal mid-callback.
+test "$(last_draw '{"kind":"counted","lo":0,"hi":8}')" = '[8,3,7,8,2,5,2,8,3]'
+test "$(last_draw '{"kind":"counted","lo":0,"hi":8,"sized":true}')" = '[4,2,2,2,0]'
+printf '%s\n' '{"seed":1,"budget":11,"program":{"kind":"counted","lo":0,"hi":32,"multiple_of":33}}' |
+    build/worker | grep -q '"check":"filter_too_much"'

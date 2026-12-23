@@ -38,10 +38,47 @@ program tests
   call r%next_case(tc)
   tail=tc%integer(limit-2_wide**96,limit)
   if(tail/=170141183401243958097540682648397171333_wide)error stop 'high product limbs'
+  call counted_checks()
   call dependent_checks()
   call product_checks()
   print '(a)', 'Fortran properties passed'
 contains
+  subroutine counted_checks()
+    type(counted_series) :: series
+    integer,allocatable :: xs(:)
+    integer :: k,valid
+    logical :: accepted
+    call series%start(0_wide,16,6,.false.)
+    do k=1,16
+       call series%next(xs,accepted)
+       if(.not.accepted)error stop 'unfiltered count'
+       select case(k)
+       case(10)
+          if(size(xs)/=3)error stop 'count source'
+          if(any(xs/=[2,5,6]))error stop 'initial row'
+       case(11)
+          if(size(xs)/=6)error stop 'count expansion'
+          if(any(xs/=[2,5,6,4,2,6]))error stop 'fresh suffix'
+       case(12)
+          if(size(xs)/=2)error stop 'count contraction'
+          if(any(xs/=[2,5]))error stop 'short prefix'
+       case(14)
+          if(size(xs)/=6)error stop 'repeated count edit'
+          if(any(xs/=[2,5,6,0,1,0]))error stop 'cached edited prefix'
+       end select
+    end do
+    call series%start(0_wide,13,6,.true.,multiple_of=2)
+    valid=0
+    do k=1,18
+       call series%next(xs,accepted)
+       if(accepted.neqv.(mod(size(xs),2)==0))error stop 'count filter'
+       if(any(xs>6/max(1,size(xs))))error stop 'shared limit'
+       if(accepted)valid=valid+1
+    end do
+    if(valid/=13.or.size(xs)/=6)error stop 'filtered count budget'
+    if(any(xs/=[1,1,0,0,0,1]))error stop 'filtered copy'
+  end subroutine
+
   subroutine dependent_checks()
     type(dependent_series) :: g
     integer(wide) :: row(3)

@@ -1,3 +1,4 @@
+with Hegel.Counted;
 with Ada.Strings.Unbounded;
 with Hegel.Recordings;
 with Ada.Numerics.Big_Numbers.Big_Integers;
@@ -159,7 +160,42 @@ procedure Tests is
       Invalid ("AAMAAAABAAAKAQAAAP8BAQ==", "9", 1, 2);        -- missing element
       Invalid (Full, "3", 1, 2);
    end Check_List;
+   procedure Check_Counted is
+      use Hegel.Counted;
+      Result : Status;
+      Calls, Passed_Count : Natural := 0;
+      procedure Longer (Values : Readings; Accepted : Boolean) is
+      begin
+         Calls := Calls + 1;
+         pragma Assert (Accepted);
+         if Calls = 10 then pragma Assert (Values = [4]); end if;
+         if Calls = 11 then pragma Assert (Values = [1, 0, 1, 0]); end if;
+      end Longer;
+      procedure Shorter (Values : Readings; Accepted : Boolean) is
+      begin
+         Calls := Calls + 1;
+         pragma Assert (Accepted);
+         if Calls = 10 then pragma Assert (Values = [2, 1]); end if;
+         if Calls = 11 then pragma Assert (Values = [2]); end if;
+      end Shorter;
+      procedure Filtered (Values : Readings; Accepted : Boolean) is
+      begin
+         Calls := Calls + 1;
+         pragma Assert (Accepted = (Values'Length mod 2 = 0));
+         if Accepted then Passed_Count := Passed_Count + 1; end if;
+      end Filtered;
+   begin
+      Hegel.Counted.Generate (12, 11, 6, True, Longer'Access, Result);
+      pragma Assert (Calls = 11 and Result = Complete);
+      Calls := 0;
+      Hegel.Counted.Generate (16, 11, 6, False, Shorter'Access, Result);
+      pragma Assert (Calls = 11 and Result = Complete);
+      Calls := 0;
+      Hegel.Counted.Generate (42, 4, 6, True, Filtered'Access, Result, Multiple_Of => 2);
+      pragma Assert (Calls = 10 and Passed_Count = 4 and Result = Complete);
+   end Check_Counted;
 begin
+   Check_Counted;
    Check_Replay;
    Check_List;
    for V of Values loop

@@ -66,6 +66,30 @@ long_counted(K,Blob) :-
     replay_counted(integer(0,164864), shared, Blob, Xs),
     \+ replay_counted(integer(0,164863), shared, Blob, _).
 
+within_ten(Xs) :- sum_list(Xs,Total), Total =< 10.
+
+keep_triples(Xs,V) :-
+    length(Xs,N),
+    ( N mod 3 =:= 0 -> V=pass ; V=reject(false) ).
+
+counted_generation_tests :-
+    check(counted(10,shared),42,100,within_ten,passed(100)),
+    check(counted(10,each),42,100,within_ten,counterexample([5,2,3,1,5,10,9,1])),
+    run(counted(10,shared),42,12,keep_triples,Trace,passed(12)),
+    length(Trace,31),
+    findall(N,member(trial(_,_,[integer(0,10,N)|_]),Trace),
+            [0,2,8,1,5,0,6,9,8,9,8,0,4,7,8,3,7,2,6,8,2,9,5,10,8,10,0,7,10,9,9]),
+    % Copies at step eleven grow or truncate the original suffix.
+    forall(member(Seed-Before-After,[8-[4,6,6,5,6]-[4,6,6,5,6,6],16-[2,1]-[2]]),
+           (run(counted(6,each),Seed,11,always_pass,Trials,passed(11)),
+            nth1(10,Trials,trial(Before,pass,_)), last(Trials,trial(After,pass,_)))),
+    P=_{kind:"counted",lo:0,hi:10,sized:true,multiple_of:3},
+    answer(_{seed:42,budget:12,program:P},Reply),
+    length(Reply.trace,31), nth1(2,Reply.trace,Second),
+    Second.verdict=reject, Second.draws=[2,A,B],
+    Second.choice_nodes=[_,X,Y], X.value=A, Y.value=B,
+    X.constraints.max_value=5, Y.constraints.max_value=5.
+
 counted_replay_tests :-
     long_counted(600,"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw="),
     long_counted(900,"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA=="),
@@ -206,6 +230,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    counted_generation_tests,
     counted_replay_tests,
     list_replay_tests,
     float_tests,

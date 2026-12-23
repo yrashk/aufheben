@@ -659,3 +659,76 @@ const _v6 = [
   ('fc000000000000000000000000000000', 121),
   ('fe800000000000000000000000000000', 118),
 ];
+
+/// Generate a count followed by that many readings. Only accepted counts
+/// spend the budget. The observer sees every attempt, including rejections.
+String generateCounted(
+  void Function(List<int>) accept, {
+  required int maximum,
+  required int seed,
+  required int cases,
+  int multipleOf = 1,
+  bool sized = false,
+  void Function(TestCase, List<int>, bool)? observe,
+}) {
+  if (maximum < 0 || maximum > 65 || cases < 1 || multipleOf <= 0) {
+    throw ArgumentError(
+      'Expected a maximum in 0..65 and positive budget and divisor',
+    );
+  }
+  final parent = _Stream.seeded(seed);
+  final seen = <String>{};
+  var source = <int>[];
+  var attempts = 0, valid = 0, rejected = 0;
+  while (valid < cases) {
+    List<int>? proposal;
+    while (attempts > 0) {
+      attempts--;
+      parent.index(2); // Generator and primitive spans have the same slots.
+      final a = parent.index(source.length);
+      var b = parent.index(source.length - 1);
+      if (b >= a) b++;
+      final left = min(a, b), right = max(a, b);
+      if (sized && left == 0 && source.first > 1) continue;
+      final donor = parent.word() < 0 ? left : right;
+      final copy = List.of(source);
+      copy[donor == left ? right : left] = source[donor];
+      if (!seen.contains(copy.join(','))) {
+        proposal = copy;
+        break;
+      }
+    }
+    final tc = TestCase._(seen.isEmpty && cases > 1 ? null : parent.spawn());
+    final tape = <int>[];
+    int next(int hi) {
+      final i = tape.length;
+      final copy = proposal != null && i < proposal.length
+          ? BigInt.from(proposal[i])
+          : null;
+      final x = tc._wide(BigInt.zero, BigInt.from(hi), copy).toInt();
+      tape.add(x);
+      return x;
+    }
+
+    final n = next(maximum);
+    final limit = sized && n > 0 ? maximum ~/ n : maximum;
+    final values = List.generate(n, (_) => next(limit));
+    seen.add(tape.join(','));
+    final passed = n % multipleOf == 0;
+    observe?.call(tc, List.unmodifiable(tape), passed);
+    if (passed) {
+      accept(values);
+      valid++;
+      if (proposal == null && valid >= 10 && n > 0) {
+        source = tape;
+        attempts = 5;
+      }
+    } else {
+      rejected++;
+      if (valid < 10 && rejected >= 50) return 'filter_too_much';
+      if (rejected > 458 + 100 * valid)
+        return valid == 0 ? 'unsatisfiable' : 'pass';
+    }
+  }
+  return 'pass';
+}

@@ -177,6 +177,8 @@ var
   Modulus: Int64;
   History: array of TTriple;
   Current: TTriple;
+  Counts: TCountedSeries;
+  Share: Boolean;
 
   function Key(const S: String): QWord;
   begin
@@ -220,6 +222,26 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"' + Verdict + '"}';
+  end;
+
+  procedure EmitCounted;
+  var
+    Values: TReadings;
+    Accepted: Boolean;
+    N, I, Limit: Integer;
+    Draws, Nodes: String;
+  begin
+    Counts.Next(Values, Accepted);
+    N := Length(Values);
+    Draws := IntToStr(N);
+    Nodes := Node(0, Hi, N);
+    Limit := Hi;
+    if Share and (N > 0) then Limit := Limit div N;
+    for I := 0 to N-1 do begin
+      Draws := Draws + ',' + IntToStr(Values[I]);
+      Nodes := Nodes + ',' + Node(0, Limit, Values[I]);
+    end;
+    Emit(Draws, Nodes, not Accepted);
   end;
 
   procedure Scalar;
@@ -390,7 +412,7 @@ begin
     Exit(Replay(P, Input.Strings['blob']));
   end;
   if (P.Find('fail_at') <> nil)
-     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent'))
+     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'counted'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
@@ -412,12 +434,22 @@ begin
   Trace := '';
   Status := '{"status":"pass"}';
   if Kind = 'dependent' then SetLength(History,Budget);
+  if Kind = 'counted' then begin
+    if Digits(P.Elements['lo']) <> '0' then raise EUnsupported.Create('count lower bound');
+    Hi := StrToQWord(Digits(P.Elements['hi']));
+    if (Hi > MaxGeneratedCount) or (Budget > 1000) then raise EUnsupported.Create('count settings');
+    Signed := False;
+    Mask := 0;
+    Share := P.Get('sized', False);
+    if EvenOnly and Odd(Modulus) and (Modulus <= MaxGeneratedCount) then Modulus := Modulus * 2;
+    Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus);
+  end;
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then
     ProductHistory
   else if (Kind = 'integer') and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar
   else while Valid < Budget do begin
-    TC := R.NextCase;
+    if Kind <> 'counted' then TC := R.NextCase;
     if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
       Current[1] := Draw(Lo,Hi);
@@ -428,20 +460,21 @@ begin
           if Valid >= Budget then Break;
           Mutate;
         end;
-    end else begin
+    end else if Kind = 'counted' then EmitCounted
+    else begin
       V := Draw(Lo,Hi);
       Rejected := EvenOnly and Odd(V xor Mask);
       if Signed then Rejected := Rejected or (Int64(V xor Mask) mod Modulus <> 0)
       else Rejected := Rejected or (V mod QWord(Modulus) <> 0);
       Emit(Image(V),Node(Lo,Hi,V),Rejected);
-      if (Invalid >= 50) and (Valid < 10) and not Suppressed then begin
-        Status := '{"status":"health_check","check":"filter_too_much"}';
-        Break;
-      end;
-      if Invalid > 458 + 100*Valid then begin
-        if Valid = 0 then Status := '{"status":"unsatisfiable"}';
-        Break;
-      end;
+    end;
+    if (Invalid >= 50) and (Valid < 10) and not Suppressed then begin
+      Status := '{"status":"health_check","check":"filter_too_much"}';
+      Break;
+    end;
+    if Invalid > 458 + 100*Valid then begin
+      if Valid = 0 then Status := '{"status":"unsatisfiable"}';
+      Break;
     end;
   end;
   Result := '{"trace":[' + Trace + '],"result":' + Status + '}';

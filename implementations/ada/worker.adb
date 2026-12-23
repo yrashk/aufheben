@@ -1,3 +1,4 @@
+with Hegel.Counted;
 with Ada.Numerics.Big_Numbers.Big_Integers;
 with Ada.Strings.Fixed;
 with Hegel.Recordings;
@@ -301,6 +302,20 @@ procedure Worker is
       Trace : Unbounded_String;
       function Finish (Result : String) return String is
         ("{""trace"":[" & To_String (Trace) & "],""result"":" & Result & "}");
+      Sized : constant Boolean := Wire.Field (P, "sized") = "true";
+      Status : Hegel.Counted.Status;
+      procedure Counted (Values : Hegel.Counted.Readings; Accepted : Boolean) is
+         N : constant Number := Values'Length;
+         Cap : constant Number := (if Sized and N > 0 then Hi / N else Hi);
+      begin
+         if Length (Trace) > 0 then Append (Trace, ","); end if;
+         Append (Trace, "{""draws"":[" & Image (N));
+         for X of Values loop Append (Trace, "," & Image (Number (X))); end loop;
+         Append (Trace, "],""choice_nodes"":[" & Node (0, Hi, N));
+         for X of Values loop Append (Trace, "," & Node (0, Cap, Number (X))); end loop;
+         Append (Trace, "],""phase"":""generate"",""verdict"":""" &
+                 (if Accepted then "pass" else "reject") & """}");
+      end Counted;
       procedure Dependent (T : Triple) is
          X : constant Number := T (1);
          Y : constant Number := T (2);
@@ -314,13 +329,25 @@ procedure Worker is
    begin
       if Wire.Field (P, "fail_at") /= "" or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
-         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent")
+         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent" and Kind /= "counted")
       then
          raise Unsupported;
       end if;
       if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" or Kind = "affine" then
          Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
+      elsif Kind = "counted" then
+         if Lo /= 0 or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= "" then
+            raise Unsupported;
+         end if;
+         Hegel.Counted.Generate (Seed, Budget, Hegel.Counted.Size (Hi), Sized,
+                                 Counted'Access, Status, Positive (Modulus), Even, Suppress_Filter);
+         case Status is
+            when Hegel.Counted.Complete => return Finish ("{""status"":""pass""}");
+            when Hegel.Counted.Too_Many_Filters =>
+               return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");
+            when Hegel.Counted.Unsatisfiable => return Finish ("{""status"":""unsatisfiable""}");
+         end case;
       elsif Kind = "dependent" then
          Generate (R, Lo, Hi, Budget, Dependent'Access);
          return Finish ("{""status"":""pass""}");

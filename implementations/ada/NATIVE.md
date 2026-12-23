@@ -93,5 +93,19 @@ The worker checks `fail_at` and optional `fail_through` against the count.
 A changed threshold can produce a passing event. Removing the predicate
 invalidates the replay, including for scalar and affine programs (F268).
 The [counted replay campaigns](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
-cover bound changes and truncated recordings. Counted generation and
-shrinking remain open.
+cover bound changes and truncated recordings. Counted shrinking remains open.
+
+## Counted generation
+
+The [native sampler](hegel-counted.adb) draws a count from zero through the
+maximum, then one integer per reading. Maxima through 65 are supported.
+Pass a positive budget and a callback to `Hegel.Counted.Generate`.
+The [example](read_meter.adb) checks that the sum stays within the shared budget.
+
+After ten accepted cases, a fresh accepted sequence can supply up to five
+copy proposals. Copies require matching bounds. The engine checks the
+whole proposed sequence against its history before interpreting the new
+count. It discards unused choices or draws missing values from the child
+stream. The worker supports `multiple_of`, `even_only` and `suppress_filter`
+for passing properties. It reports rejected callbacks and the filter health
+check. Generation of failing counted histories remains open.

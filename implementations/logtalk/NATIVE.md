@@ -52,5 +52,11 @@ The `replay_counted/4` message delegates to the same
 [SWI-Prolog reader](../prolog/NATIVE.md#counted-integer-replay).
 A count from 0 to 1,024 determines the length of the list sent to the
 property. The [object tests](properties.lgt) exercise both `shared`
-and `each` bounds, a missing price and two budget outcomes. Counted
-generation and shrinking remain open.
+and `each` bounds, a missing price and two budget outcomes.
+
+`hegel::check(counted(High,Mode), Seed, Budget, Property, Result)`
+sends the readings to `Property::holds/1`. The
+[shared scheduler](../prolog/NATIVE.md#counted-generation) supports integer
+maxima through 1,024, including copies that change the number of prices.
+The trace worker also supports count filters. The native check reports the
+first failure. Counted shrinking and portable failure histories remain open.

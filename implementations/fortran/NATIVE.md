@@ -162,4 +162,25 @@ window can yield a pass. Removing the predicate returns an error for
 counted, scalar integer and affine replay. Both [division boundary
 batches](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
 matched, as did edits to 128 original and 64 reduced recordings.
-Counted generation and shrink histories remain open.
+Counted failure generation and shrink histories remain open.
+
+## Counted generation
+
+The [sample program](README.md#what-happens-when-the-count-changes)
+generates a count in `0..maximum` and returns an array of that length.
+The generation maximum ranges from zero through 65. The worker accepts
+budgets of 1 through 1,000 and supports shared and independent bounds,
+even counts and divisibility filters. The worker applies the filter
+health check. The native iterator returns the acceptance flag on every
+call so the caller can decide when to stop.
+
+After ten accepted samples, each fresh nonempty accepted sample permits
+up to five copy attempts. Only choices with matching bounds can exchange
+values. The duplicate check compares the proposed choices before
+truncation or extension. Two proposals that request the same longer
+array can therefore produce different endings.
+
+Both [the historical inputs](../../properties/reports/pharo-counted.json)
+and a fresh varied-budget run at seed 8423258 covered `counted-draws`,
+`sized-draws` and `counted-filter`. All 192 historical and 144 fresh
+programs matched.

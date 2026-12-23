@@ -6,6 +6,8 @@ obj.func "check"
     mov s1, r3
     mov r0, r2
     call seed_stream
+    ld r0, [s0 + 2200]
+    jne r0, 0, counted
     call group_spans
     set s4, 0
     jne s1, 1, draw_case
@@ -129,6 +131,8 @@ duplicate:
     add r1, s4
     mov r2, s2
     call copy_words
+    ld r0, [s0 + 2200]
+    jne r0, 0, count_seen
     ld r0, [s0 + 608]
     ld r1, [s0 + 648]
     ld r2, [s0 + 576]
@@ -256,6 +260,7 @@ groups_done:
 evaluate_property:
     dev 2
     return
+include "counted.fi"
 include "integer.fi"
 include "hegel.fi"
 obj.end
