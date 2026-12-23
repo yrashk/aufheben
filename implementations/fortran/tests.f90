@@ -27,9 +27,41 @@ program tests
      if(check(in_range,int(i,wide),100)/=0)error stop 'bad interval'
   end do
   if(check(always_zero,0_wide,32)/=2)error stop 'negative control'
+  call r%start(6746062367690147287_wide,31)
+  do i=1,15
+     call r%next_case(tc)
+     tail=tc%integer(-2_wide**65,-2_wide**64-1)
+  end do
+  if(tail/=-25896504526037352448_wide)error stop 'negative inverse CDF tail'
+  call r%start(1_wide,12)
+  call r%next_case(tc)
+  call r%next_case(tc)
+  tail=tc%integer(limit-2_wide**96,limit)
+  if(tail/=170141183401243958097540682648397171333_wide)error stop 'high product limbs'
+  call dependent_checks()
   call product_checks()
   print '(a)', 'Fortran properties passed'
 contains
+  subroutine dependent_checks()
+    type(dependent_series) :: g
+    integer(wide) :: row(3)
+    integer :: k
+    call g%start(1_wide,16,-100_wide,100_wide)
+    do k=1,16
+       call g%next(row)
+       if(k==10.and.any(row/=[-13,-35,-17]))error stop 'wrong dependent source'
+       if(k==11.and.any(row/=-35))error stop 'copied parent did not collapse interval'
+       if(k==12.and.any(row/=-13))error stop 'lost original dependent source'
+       if(k==14.and.any(row/=[74,6,66]))error stop 'dependent stream consumption'
+    end do
+    call g%start(8783901038470446337_wide,32,2_wide**63-1,2_wide**64-1)
+    do k=1,19
+       call g%next(row)
+       if(row(3)<min(row(1),row(2)).or.row(3)>max(row(1),row(2)))error stop 'dependent bounds'
+    end do
+    if(row(1)/=12581825371357491200_wide)error stop 'unsigned inverse CDF tail'
+  end subroutine
+
   subroutine product_checks()
     type(boolean_product) :: product
     type(test_case) :: plain,prefixed

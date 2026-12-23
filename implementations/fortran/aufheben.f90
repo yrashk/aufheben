@@ -8,7 +8,7 @@ module aufheben
   integer(wide), parameter :: radix=2_wide**64
   real(dp), parameter :: edge=.4544300216602538_dp, beta=.09113995667949251_dp, alpha=1.5128493557095921_dp
   real(dp), parameter :: right=.6996197804195076_dp
-  integer(wide), parameter, public :: limit=2_wide**66
+  integer(wide), parameter, public :: limit=huge(0_wide)
   type, public :: test_case
      private
      integer(int64) :: s(4)
@@ -28,23 +28,29 @@ module aufheben
      procedure :: select_index
      procedure :: copy_left
   end type
+  ! Each dependent run owns its proposal source and its observed triples.
+  type, public :: dependent_series
+     private
+     type(runner) :: root
+     integer(wide) :: lo,hi,source(3)
+     integer(wide), allocatable :: seen(:,:)
+     integer :: calls=0,remaining=0
+   contains
+     procedure :: start => start_dependent
+     procedure :: next => next_dependent
+  end type
   abstract interface
      logical function property(tc)
        import test_case
        type(test_case), intent(inout) :: tc
      end function
   end interface
-  ! Standard system libm functions not exposed as Fortran intrinsics.
+  ! The logarithm to base 2 is not a Fortran intrinsic.
   interface
      function log2(x) bind(c,name="log2")
        use iso_c_binding
        real(c_double),value :: x
        real(c_double) :: log2
-     end function
-     function expm1(x) bind(c,name="expm1")
-       use iso_c_binding
-       real(c_double),value :: x
-       real(c_double) :: expm1
      end function
   end interface
   public :: check
@@ -265,6 +271,36 @@ contains
     end if
   end function
 
+  ! SunPro range reduction for positive inverse-CDF tails. See LICENSE.expm1.
+  ! At large magnitudes a one-ULP difference can move a draw by thousands.
+  real(dp) function positive_expm1(v)result(value)
+    real(dp),intent(in)::v
+    real(dp),parameter::coeff(6)=[-2.0109921818362437e-7_dp,4.008217827329362e-6_dp, &
+         -7.936507578674879e-5_dp,.0015873015872548146_dp,-.03333333333333313_dp,1.0_dp]
+    real(dp)::hi,lo,x,c,h,poly,t,e,factor
+    integer::k,i
+    k=nint(v*1.4426950408889634_dp)
+    hi=v-k*.6931471803691238_dp
+    lo=k*1.9082149292705877e-10_dp
+    x=hi-lo
+    c=hi-x-lo
+    h=.5_dp*x*x
+    poly=coeff(1)
+    do i=2,size(coeff)
+       poly=coeff(i)+h*poly
+    end do
+    t=3-poly*.5_dp*x
+    e=x*(h*((poly-t)/(6-x*t))-c)-c-h
+    factor=scale(1.0_dp,k)
+    if(k>56)then
+       value=(x-e+1)*factor-1
+    else if(k<20)then
+       value=(x-e+(1-1/factor))*factor
+    else
+       value=(x-(e+1/factor)+1)*factor
+    end if
+  end function
+
   real(dp) function inverse(u)
     real(dp),intent(in) :: u
     real(dp) :: p,y
@@ -274,28 +310,35 @@ contains
     end if
     p=merge(u/alpha,right+(u-edge-beta)/alpha,u<=edge)
     y=13*((2*p-1)/sqrt(2*p*(1-p)))
-    inverse=sign(expm1(abs(y)*log(2.0_dp)),y)
+    inverse=sign(positive_expm1(abs(y)*log(2.0_dp)),y)
   end function
 
-  ! Upper half of a 128-bit uniform word times an interval length.
-  ! Accumulate each base-2**32 limb in a signed 128-bit temporary.
+  ! Multiply a uniform 128-bit word by an interval length. Splitting
+  ! both factors into four limbs keeps every partial product below 2**64.
   recursive integer(wide) function uniform_offset(s,n,correct) result(v)
     integer(int64),intent(inout) :: s(4)
     integer(wide),intent(in) :: n
     logical,intent(in) :: correct
     integer(wide),parameter :: base=2_wide**32
-    integer(wide) :: r,t,low,carry
+    integer(wide) :: r,t,low,carry,limbs(0:7)
     integer :: i,j
+    limbs=0
+    do i=0,3
+       if(mod(i,2)==0)r=modulo(int(word(s),wide),radix)
+       carry=0
+       do j=0,3
+          t=limbs(i+j)+modulo(r,base)*ibits(n,32*j,32)+carry
+          limbs(i+j)=modulo(t,base)
+          carry=t/base
+       end do
+       limbs(i+4)=carry
+       r=r/base
+    end do
     v=0
     low=0
-    do i=0,1
-       r=modulo(int(word(s),wide),radix)
-       do j=0,1
-          t=v+modulo(r,base)*n
-          low=ior(low,shiftl(modulo(t,base),64*i+32*j))
-          v=t/base
-          r=r/base
-       end do
+    do i=0,3
+       low=ior(low,shiftl(limbs(i),32*i))
+       v=ior(v,shiftl(limbs(i+4),32*i))
     end do
     if(correct.and.low<0.and.low> -n)then
        carry=uniform_offset(s,n,.false.)
@@ -308,13 +351,17 @@ contains
     integer(wide),intent(in) :: lo,hi
     integer(wide) :: a(600),b(500),ends(4)
     integer :: na,nb,i
-    real(dp) :: u,l,r
-    if(lo< -limit.or.hi>limit.or.hi<lo)error stop 'unsupported interval'
+    real(dp) :: u,l,r,y
+    logical :: small
+    if(hi<lo)error stop 'inverted interval'
     x=max(lo,min(0_wide,hi))
     if(lo==hi.or.self%simple)return
     call pools(lo,hi,a,na,b,nb)
     u=uniform(self%s)
-    if(hi-lo<256)then
+    ! A signed interval crossing zero can span more than HUGE(wide).
+    small=.false.
+    if(lo>=0.or.hi<=-1.or.(lo>=-255.and.hi<=255))small=hi-lo<256
+    if(small)then
        call insert(a,na,lo,lo,hi)
        call insert(a,na,hi,lo,hi)
        do i=1,nb
@@ -343,7 +390,80 @@ contains
        x=lo+uniform_offset(self%s,hi-lo+1,.true.)
     else
        u=uniform(self%s)
-       x=min(hi,max(lo,nint(inverse(l+u*(r-l)),wide)))
+       y=inverse(l+u*(r-l))
+       ! A rounded positive endpoint can equal 2**127 in binary64.
+       if(y>=2.0_dp**127)then
+          x=hi
+       else if(y<=-2.0_dp**127)then
+          x=lo
+       else
+          x=min(hi,max(lo,nint(y,wide)))
+       end if
     end if
   end function
+
+  subroutine start_dependent(self,seed,budget,lo,hi)
+    class(dependent_series),intent(inout) :: self
+    integer(wide),intent(in) :: seed,lo,hi
+    integer,intent(in) :: budget
+    if(hi<lo)error stop 'inverted dependent interval'
+    call self%root%start(seed,budget)
+    self%lo=lo
+    self%hi=hi
+    self%calls=0
+    self%remaining=0
+    if(allocated(self%seen))deallocate(self%seen)
+    allocate(self%seen(3,budget))
+  end subroutine
+
+  subroutine next_dependent(self,row)
+    class(dependent_series),intent(inout) :: self
+    integer(wide),intent(out) :: row(3)
+    type(test_case) :: tc
+    integer(wide) :: low,high,donor
+    integer :: i,j,k,label
+    logical :: copied
+    if(self%calls>=size(self%seen,2))error stop 'dependent budget exhausted'
+    copied=.false.
+    do while(self%remaining>0)
+       self%remaining=self%remaining-1
+       ! Both generator and raw integer labels cover the same three slots.
+       label=self%root%select_index(2)
+       i=self%root%select_index(3)
+       j=self%root%select_index(2)
+       if(j>=i)j=j+1
+       row=self%source
+       if(max(i,j)==3)then
+          if(min(row(1),row(2))/=self%lo.or.max(row(1),row(2))/=self%hi)cycle
+       end if
+       donor=merge(row(min(i,j)),row(max(i,j)),self%root%copy_left())
+       row(i)=donor
+       row(j)=donor
+       ! Check the raw candidate before repairing its dependent field.
+       do k=1,self%calls
+          if(all(self%seen(:,k)==row))exit
+       end do
+       if(k<=self%calls)cycle
+       copied=.true.
+       exit
+    end do
+    call self%root%next_case(tc)
+    if(.not.copied)then
+       row(1)=tc%integer(self%lo,self%hi)
+       row(2)=tc%integer(self%lo,self%hi)
+    end if
+    low=min(row(1),row(2))
+    high=max(row(1),row(2))
+    if(copied)then
+       if(row(3)<low.or.row(3)>high)row(3)=max(low,min(0_wide,high))
+    else
+       row(3)=tc%integer(low,high)
+    end if
+    self%calls=self%calls+1
+    self%seen(:,self%calls)=row
+    if(self%calls>=10.and..not.copied)then
+       self%source=row
+       self%remaining=5
+    end if
+  end subroutine
 end module

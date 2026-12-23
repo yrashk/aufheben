@@ -59,8 +59,8 @@ python matrix.py --worker fortran ../implementations/fortran/build/worker --out 
 python differential.py --family boolean --family integer --family wide --family weighted --family integer-tails --family integer-seam --family sparse --family exhausted --seed 1465051 --vary-budget --cases 24 --out /tmp/fortran.json --worker ../implementations/fortran/build/worker
 ```
 
-The [worker](worker.f90) accepts flat scalar programs with integer
-endpoints between −2⁶⁶ and 2⁶⁶ inclusive. It supports Boolean probabilities,
+The [worker](worker.f90) accepts scalar and dependent integer programs
+with endpoints from −2¹²⁷ through 2¹²⁷ − 1. It supports Boolean probabilities,
 integer divisibility filters, health checks and rejection exhaustion.
 The protocol adapter handles generated scalar requests up to 8,192
 characters and budgets through 1,000. Failure shrinking, replay tapes,
@@ -91,4 +91,40 @@ From `properties/`, repeat the 608 matched histories with Bash.
 
 ```bash
 python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json reports/boolean-block-{flat,grouped,nested}.json reports/mixed-block-{positive,negative,reversed,nested}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
+```
+
+## Let the first two draws bound the third
+
+A `dependent_series` generates two integers in the supplied interval,
+then a third between them. Each row is one callback. Run [this example](dependent.f90)
+with `make build/dependent && build/dependent`.
+
+```fortran
+program dependent
+  use aufheben
+  implicit none
+  type(dependent_series) :: draws
+  integer(wide) :: row(3)
+  integer :: i
+
+  call draws%start(seed=1_wide,budget=32,lo=-100_wide,hi=100_wide)
+  do i=1,32
+     call draws%next(row)
+     if(row(3)<min(row(1),row(2)).or.row(3)>max(row(1),row(2))) &
+          error stop 'third draw outside the interval'
+  end do
+end program
+```
+
+Case ten produces `[-13, -35, -17]`. The next case copies the second
+parent onto the first. Both parents now equal −35, so the third draw
+must also become −35. Change either comparison in the example to reject
+equality and even the first case will fail.
+
+To compare these traces from `properties/`, use Bash.
+
+```bash
+worker=../implementations/fortran/build/worker
+python report_matrix.py reports/{dependent-meetings,whole-word-intervals,cpp-dependent,dependent-compact-before,dependent-edges,dependent-unsigned,dependent-unsigned-holdout}.json --worker fortran "$worker" --out /tmp/fortran-dependent.json
+python differential.py --family signed-wide-tail --family integer-seam --cases 48 --vary-budget --seed 1470117 --out /tmp/fortran-tail.json --worker "$worker"
 ```

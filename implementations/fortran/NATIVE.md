@@ -3,8 +3,8 @@
 **From scratch.** No Fortran frontend appears in the pinned upstream inventory.
 The [module](aufheben.f90) implements the runner, stream splitting,
 case-specific gamma weights, probability thresholds, bounded integer
-distribution and landmark pools in Fortran. Its only foreign calls are the
-system math functions `log2` and `expm1`. There is no link to Hegel or to
+distribution and landmark pools in Fortran. Its only foreign call is
+the system math function `log2`. There is no link to Hegel or to
 a different port.
 
 Sampling follows Hegel 0.53.8 as described by
@@ -19,8 +19,8 @@ Seed 16633418762892719438 and budget 32 expose a one-ULP difference
 on callback 13 in [the native test](tests.f90). In the interval
 [72057594037927934, 1152921504606846979], the initial version used
 a quotient of natural logarithms and subtracted one after exponentiation.
-It drew 208145950648348576. Using the corresponding system `log2` and
-`expm1` functions recovered the reference value 208145950648348608.
+It drew 208145950648348576. Using `log2` and
+`expm1` recovered the reference value 208145950648348608.
 The native test guards that specific draw. The [differential command](README.md)
 also matched 192 fresh histories over eight scalar families with
 hegeltest 0.6.1 and libhegel 0.53.8.
@@ -62,3 +62,31 @@ Case ten gives `[[false,-4],[true,10]]`. Copying the first pair onto the
 second gives `[[false,-4],[false,9]]` at case eleven. The final draw is
 `[[true,-4],[true,10]]`. The worker matched all 128 mixed histories
 alongside the 480 Boolean histories.
+
+## Signed 128-bit tails
+
+If two CDF endpoints coincide, the sampler draws a uniform offset.
+Four 32-bit limbs per factor let the [sampler](aufheben.f90) retain
+both halves of the product. The high half determines the offset. The
+low half can trigger another sample for rounding. The decimal encoder
+compares both signed bounds directly so the most negative 128-bit
+integer never passes through an overflowing absolute value.
+
+For seed 6746062367690147287 and budget 31 in [−2⁶⁵, −2⁶⁴ − 1],
+the system `expm1` produced −25896504526037348352 at callback 15.
+Rust produced −25896504526037352448, one binary64 step away. The
+[Fortran translation](aufheben.f90) of the [C++ reduction](../cpp/include/hegel/integers.h)
+now follows the same rounding sequence as the reference. See the
+[SunPro license](LICENSE.expm1). The [tests](tests.f90) also check
+callback 19 of seed 8783901038470446337, where the same difference
+shifted the first parent of an unsigned dependent triple by 2,048.
+
+## Dependent copies
+
+After ten successful callbacks, the scheduler can try up to five
+copies from a freshly drawn triple. It checks that the selected slots
+have identical constraints and rejects previously seen raw proposals.
+Only then does it recalculate the third interval from the new parents.
+If a proposal changes a parent, both parents agree and the interval
+collapses. The scheduler advances the child stream for every callback,
+including one that uses a copied row.

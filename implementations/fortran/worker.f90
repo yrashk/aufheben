@@ -40,7 +40,8 @@ contains
     out=out(:j)
   end function
 
-  function number(s)result(v)
+  function number(s,ok)result(v)
+    logical,optional,intent(out)::ok
     character(*),intent(in)::s
     integer(wide) :: v
     integer :: st
@@ -49,6 +50,7 @@ contains
     else
        read(s,*,iostat=st)v
     end if
+    if(present(ok))ok=st==0
     if(st/=0)v=huge(v)
   end function
 
@@ -58,14 +60,22 @@ contains
     character(45)::buf
     write(buf,'(i0)')x
     v=trim(buf)
-    if(abs(x)>=2_wide**63)v='["integer","'//v//'"]'
+    if(x<=-2_wide**63.or.x>=2_wide**63)v='["integer","'//v//'"]'
+  end function
+
+  function integer_node(x,lo,hi)result(node)
+    integer(wide),intent(in)::x,lo,hi
+    character(:),allocatable::node
+    node='{"type":"integer","constraints":{"min_value":'//decimal(lo)//',"max_value":'//decimal(hi)// &
+         ',"weights":null,"shrink_towards":0},"was_forced":false,"value":'//decimal(x)//'}'
   end function
 
   function run(s)result(json)
     character(*),intent(in)::s
-    character(:),allocatable::json,kind,program,node,value,status,trace,verdict,bounds
-    integer(wide)::seed,lo,hi,x,budget,multiple
+    character(:),allocatable::json,kind,program,node,value,status,trace,verdict
+    integer(wide)::seed,lo,hi,x,budget,multiple,row(3)
     type(scalar_product)::product
+    type(dependent_series)::series
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid
@@ -81,36 +91,45 @@ contains
     if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
-    else if(kind=='"integer"')then
-       lo=number(field(program,'lo',''))
-       hi=number(field(program,'hi',''))
-       if(lo< -limit.or.hi>limit.or.hi<lo)return
-       bounds='{"min_value":'//decimal(lo)//',"max_value":'//decimal(hi)//',"weights":null,"shrink_towards":0}'
+    else if(kind=='"integer"'.or.kind=='"dependent"')then
+       lo=number(field(program,'lo',''),ok)
+       if(.not.ok)return
+       hi=number(field(program,'hi',''),ok)
+       if(.not.ok.or.hi<lo)return
     else
        return
     end if
-    multiple=number(field(program,'multiple_of','1'))
+    multiple=number(field(program,'multiple_of','1'),ok)
+    if(.not.ok)return
     if(field(program,'even_only','false')=='true')multiple=2
-    if(kind=='"tuple"'.and.multiple/=1)return
-    if(multiple<=0.or.multiple>limit)return
+    if((kind=='"tuple"'.or.kind=='"dependent"').and.multiple/=1)return
+    if(multiple<=0)return
     suppress=field(program,'suppress_filter','false')=='true'
     call r%start(seed,int(budget))
+    if(kind=='"dependent"')call series%start(seed,int(budget),lo,hi)
     valid=0
     invalid=0
     trace=''
     status='{"status":"pass"}'
     do while(valid<budget)
-       if(kind/='"tuple"')call r%next_case(tc)
-       if(kind=='"tuple"')then
+       if(kind=='"dependent"')then
+          call series%next(row)
+          value=decimal(row(1))//','//decimal(row(2))//','//decimal(row(3))
+          node=integer_node(row(1),lo,hi)//','//integer_node(row(2),lo,hi)//','// &
+               integer_node(row(3),min(row(1),row(2)),max(row(1),row(2)))
+          x=0
+       else if(kind=='"tuple"')then
           call product%next_product(r,value,node)
           x=0
        else if(flag)then
+          call r%next_case(tc)
           call product%draw(tc,value,node,first)
           x=merge(1_wide,0_wide,first)
        else
+          call r%next_case(tc)
           x=tc%integer(lo,hi)
           value=decimal(x)
-          node='{"type":"integer","constraints":'//bounds//',"was_forced":false,"value":'//value//'}'
+          node=integer_node(x,lo,hi)
        end if
        if(mod(x,multiple)==0)then
           verdict='pass'
