@@ -6,6 +6,7 @@ pub enum ShapeKind { Integer, Boolean, Constant, Sample, Affine, Tuple, Branch, 
 pub enum Atom { Number(i64), Flag(bool), Text(str) }
 
 pub struct Shape {
+    probability: f64 = 0.5
     kind: ShapeKind
     low: i64 = 0
     high: i64 = 0
@@ -136,7 +137,7 @@ fn DrawCase.shape(mut c: DrawCase, g: Shape) -> Value {
     let value = match g.kind {
         .Tree => Value { kind: .Tree },
         .Integer => Value { kind: .Integer, atom: .Number(c.bounded(g.low,g.high,false)) },
-        .Boolean => Value { kind: .Boolean, atom: .Flag(c.flag(0.5,false,false,false)) },
+        .Boolean => Value { kind: .Boolean, atom: .Flag(c.flag(g.probability,g.probability == 0.0 || g.probability == 1.0,false,false)) },
         .Constant => Value { kind: .Constant, atom: g.values[0].clone() },
         .Sample => {
             let index = c.bounded(0,g.values.len().to_i64()-1,false)

@@ -3,25 +3,41 @@ import 'dart:convert';
 
 import 'lib/hegel.dart';
 
-Map run(Map r) {
-  final p = r['program'] as Map;
-  if (r.containsKey('op') ||
-      p.keys.any(
-        (k) =>
-            !['kind', 'lo', 'hi', if (p['kind'] == 'weighted') 'p'].contains(k),
-      )) {
+Object Function(TestCase) compile(Map p) {
+  final kind = p['kind'];
+  final fields = switch (kind) {
+    'boolean' => {'kind'},
+    'integer' => {'kind', 'lo', 'hi'},
+    'weighted' => {'kind', 'p'},
+    'tuple' => {'kind', 'parts'},
+    _ => throw UnsupportedError('unknown generator'),
+  };
+  if (p.length != fields.length || !fields.every(p.containsKey)) {
     throw UnsupportedError('generation only');
   }
+  if (kind == 'tuple') {
+    final parts = (p['parts'] as List).cast<Map>().map(compile).toList();
+    if (parts.isEmpty) throw UnsupportedError('empty tuple');
+    return (tc) => [for (final draw in parts) draw(tc)];
+  }
+  return (tc) => switch (kind) {
+    'boolean' => tc.boolean(),
+    'weighted' => tc.boolean((p['p'] as num).toDouble()),
+    _ => tc.integer(p['lo'], p['hi']),
+  };
+}
+
+Map run(Map r) {
+  final p = r['program'] as Map;
+  if (r.containsKey('op') || (p['kind'] == 'tuple' && r['budget'] > 10)) {
+    throw UnsupportedError('generation without copy mutations only');
+  }
+  final draw = compile(p);
   final seed = r['seed'];
   final trace = [];
   check(
     (tc) {
-      final value = switch (p['kind']) {
-        'boolean' => tc.boolean(),
-        'weighted' => tc.boolean((p['p'] as num).toDouble()),
-        'integer' => tc.integer(p['lo'], p['hi']),
-        _ => throw UnsupportedError('unknown generator'),
-      };
+      final value = draw(tc);
       trace.add({
         'draws': [value],
         'verdict': 'pass',

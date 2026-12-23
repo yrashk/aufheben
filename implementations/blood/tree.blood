@@ -107,7 +107,7 @@ fn DrawCase.close(mut c: DrawCase, slot: (u64,u64)) {
 fn DrawCase.flag(mut c: DrawCase, probability: f64, forced: bool, finish: bool, retry: bool) -> bool {
     let slot = c.open("bool")
     let i = c.choices.len()
-    let value = false
+    let value = forced && probability == 1.0
     if !forced {
         if c.tape is .Some(t) {
             if t.marker(i) is .Some(x) { value = x } else { c.invalid = true }

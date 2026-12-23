@@ -138,10 +138,12 @@ check_boolean:
     call seed_stream
     jeq s1, 1, random_case
     call simplest
+    set r2, 1
     jmp evaluate
 random_case:
     call spawn
     call draw_boolean
+    set r2, 0
 evaluate:
     call evaluate_property
     jeq r0, 0, failed

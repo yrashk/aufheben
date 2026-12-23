@@ -59,3 +59,19 @@ example uses only the two math devices.
 This version handles fair and weighted Booleans. It stops on failure without shrinking
 or encoding replay blobs. It matched 160 fresh Boolean histories at
 seed 1462930. A budget of one skips the initial simplest example.
+
+## Follow the random stream through a tuple
+
+```sh
+echo '{"program":{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"boolean"}]},"seed":42,"budget":2}' | build/worker
+```
+
+The first field is always true. Remove it and the second field keeps
+the same values. Change its weight to 0.5 and it consumes a random word,
+which can change the next field.
+
+Lira walks the weights in order on one child stream per callback.
+The JSON device flattens the request and restores nesting in the reply.
+The worker accepts nonempty products up to 64 leaves, 32 levels and
+ten callbacks. It rejects longer tuple runs because copy mutations
+start after the tenth case.

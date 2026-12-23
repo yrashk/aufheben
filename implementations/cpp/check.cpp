@@ -15,7 +15,7 @@ namespace engine = hegel;
 bool supported(const json& p);
 bool composable(const json& p) {
     auto& k = p.at("kind");
-    if (k=="float" || k=="binary" || k=="text" || k=="characters") return supported(p);
+    if (k=="weighted" || k=="float" || k=="binary" || k=="text" || k=="characters") return supported(p);
     if (k=="sequence") return p.size()==4 && composable(p.at("element"));
     if (k=="branch" || k=="tuple") {
         auto& parts = p.at("parts");
@@ -217,6 +217,7 @@ hegel::Labeled<json> compile(const json& p) {
         return {k,[g](auto& tc){ return tc.draw(g); }};
     }
     if (k=="boolean") return {k,[](auto& tc){ return json(tc.draw(gs::booleans())); }};
+    if (k=="weighted") return {k,[g=gs::weighted_booleans(p.at("p").get<double>())](auto& tc){ return json(tc.draw(g)); }};
     if (needs_big(p)) {
         auto gen = gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi")));
         return {k,[gen](auto& tc){return encode_big(tc.draw(gen));}};
