@@ -619,6 +619,32 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_rattle_catalog_and_address_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / f'rattle-{name}.json').read_text())
+
+        before = read('catalog-before')
+        self.assertEqual(len(before['failures']), 1)
+        self.assertEqual(before['failures'][0]['family'], 'sum-window')
+        self.assertEqual(before['failures'][0]['difference']['call'], 238)
+        self.assertEqual(before['seed'], read('catalog-tail')['seed'])
+        self.assertEqual(before['families']['sum-window']['matched'], 31)
+        for name, count, replays in [('catalog', 16, 936), ('catalog-extra', 24, 1406),
+                                     ('catalog-tail', 32, 1926)]:
+            report = read(name)
+            self.assertEqual(report['failures'], [])
+            self.assertEqual(report['count'], count)
+            self.assertEqual(len(report['families']), 170)
+            self.assertEqual(report['families'].keys(), before['families'].keys())
+            self.assertTrue(all(v['matched'] == count for v in report['families'].values()))
+            self.assertEqual(sum(v['replayed'] for v in report['families'].values()), replays)
+        inputs, workers = supplemental_data(read('address-law'), directory)
+        self.assertEqual(len(inputs), 288)
+        self.assertEqual(workers, {'rattle': dict(matched=288, differences=0, errors=0)})
+
     def test_address_controls(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

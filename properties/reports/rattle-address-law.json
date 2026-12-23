@@ -1,0 +1,101 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "5fe2e3988e935bcb3f99f9d7a5c7a4a0d3f31ade",
+  "sources": {
+    "address-law-family.json": {
+      "count": 32,
+      "sha256": "71f7f10bcba357a104bf20d86341362d5a53ac7a9193cdeb0b2b5f21137c1e52",
+      "start": 256
+    },
+    "address-law-gate.json": {
+      "count": 32,
+      "sha256": "c1c06dae4324c57bbc087c57449e5832241956cccc58535b895c950fe4338c4a",
+      "start": 128
+    },
+    "address-law-interval.json": {
+      "count": 32,
+      "sha256": "76c5f7cc97cc2d4c50f33bce62c873b26cbbb77f2a3a8952a47b6fae1064220f",
+      "start": 192
+    },
+    "address-law-mixed.json": {
+      "count": 32,
+      "sha256": "ceb78ab505bf0a67ce1ed75127bd63a53f5b57ab5f12c97fe671b8c09b9f4a37",
+      "start": 224
+    },
+    "address-law-network.json": {
+      "count": 32,
+      "sha256": "52cd2fccbc267920803be989cc85455a49fae3cd7ebf87117e7d947ff773c6c6",
+      "start": 160
+    },
+    "address-law-nullable.json": {
+      "count": 32,
+      "sha256": "6a2bb57d88704570d7cf952cd75d2595acd80db3faee3b1544c6f8b3d2c4a87a",
+      "start": 96
+    },
+    "address-law-pair.json": {
+      "count": 32,
+      "sha256": "cfe4a6289dbf748f13a6911dd45d84cd4fcc213551c08a8c284610d3ec0b7445",
+      "start": 0
+    },
+    "address-law-plain.json": {
+      "count": 32,
+      "sha256": "63151c5d68565848b4ebab7ba712cfdc8b84be55c317eb227b262fcc62168ba9",
+      "start": 32
+    },
+    "address-law-version.json": {
+      "count": 32,
+      "sha256": "e71f4cfc562caa8b6b589678f599e03c027f5d206fa0f7f23ec6117daef29a26",
+      "start": 64
+    }
+  },
+  "workers": {
+    "rattle": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}

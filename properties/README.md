@@ -5794,8 +5794,8 @@ earn credit for rechecking the same inputs.
 
 ### Rattle catalog recheck
 
-With the native worker at cb9d0cd and hegeltest 0.6.1 / libhegel 0.53.8,
-the [shared sample](reports/matrix.json) matched all 1,020 inputs. Two
+With the native worker at 5fe2e39 and hegeltest 0.6.1 / libhegel 0.53.8,
+the [shared sample](reports/matrix.json) matched all 1,020 inputs. Three
 separate campaigns exercised every family, including the experimental
 ones. Each starts another worker for replay, sends the oracle blob and
 requires both the exact final event and the same encoded blob.
@@ -5804,6 +5804,15 @@ requires both the exact final event and the same encoded blob.
 | --- | ---: | ---: | ---: |
 | [607019554](reports/rattle-catalog.json) | 16 | 2,720 | 936 |
 | [795610342](reports/rattle-catalog-extra.json) | 24 | 4,080 | 1,406 |
+| [1013621233](reports/rattle-catalog-tail.json) | 32 | 5,440 | 1,926 |
+
+The first two reports are identical to the cb9d0cd measurements. The
+[initial third run](reports/rattle-catalog-before.json) at b73a1aa
+found one different proposal at index 238 in `sum-window`. The
+[reduced case](../implementations/rattle/witnesses/sum-window-before.json)
+reproduced natively at index 170. The correction at d7e92b5 passed this
+reduction and 384 further varied-budget replays across `sum-window`,
+`sum-required-four` and `sum-span` at seed 1187158.
 
 Counts describe requests. Different campaigns can generate the same
 program. To reproduce with the pinned dependencies from this directory,
@@ -5814,6 +5823,8 @@ and run the following commands.
 worker=../implementations/rattle/bazel-bin/worker/worker
 python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 607019554 --count 16 --out /tmp/rattle-catalog.json
 python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 795610342 --count 24 --out /tmp/rattle-catalog-extra.json
+python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 1013621233 --count 32 --out /tmp/rattle-catalog-tail.json
+python differential.py --replay ../implementations/rattle/witnesses/sum-window-before.json --worker "$worker"
 ```
 
 The [large integer campaign](reports/rattle-large.json) at a32b253
@@ -5890,4 +5901,14 @@ give the remaining suffix limit. This command regenerates the inputs.
 python decoder_campaign.py --seed 5611006 --cases 16 --worker "$worker"
 python integer_decoder.py --seed 5611006 --cases 16 --worker "$worker"
 python mixed_campaign.py --seed 5611006 --cases 16 --worker "$worker"
+```
+
+The native [address comparison](reports/rattle-address-law.json)
+at 5fe2e39 matched 288 histories across the nine UUID, network, family
+selector and primitive controls added on master. Reproduce from this
+directory with the same worker.
+
+```bash
+python report_matrix.py reports/address-law-{pair,plain,version,nullable,gate,network,interval,mixed,family}.json \
+  --worker rattle "$worker" --out /tmp/rattle-address-law.json
 ```
