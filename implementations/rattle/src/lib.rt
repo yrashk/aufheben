@@ -479,3 +479,35 @@ pub fn continuation_size(count: u32, present: u32, budget: u32) -> Option<u32>
     let needed = count - present;
     Some(if budget < needed { budget } else { needed })
 }
+
+#[total]
+pub fn shorter_or_earlier(candidate: u32, current: u32, earlier: bool) -> bool
+    ensures { candidate < current → result ≡ true }
+    ensures { current < candidate → result ≡ false }
+    ensures { candidate ≡ current → result ≡ earlier }
+    ensures { result ≡ true → candidate ≤ current }
+{
+    candidate < current || (candidate == current && earlier)
+}
+
+#[total]
+pub fn pair_precedes(a: u64, b: u64, x: u64, y: u64) -> bool
+    ensures { a < x → result ≡ true }
+    ensures { x < a → result ≡ false }
+    ensures { a ≡ x → b < y → result ≡ true }
+    ensures { a ≡ x → y ≤ b → result ≡ false }
+    ensures { result ≡ true → a ≤ x }
+{
+    a < x || (a == x && b < y)
+}
+
+// A productive deletion outranks a substitution in the next pass order.
+#[total]
+pub fn pass_priority(before: u32, after: u32, changed: bool) -> u8
+    ensures { after < before → result ≡ 0 }
+    ensures { before ≤ after → changed ≡ true → result ≡ 1 }
+    ensures { before ≤ after → changed ≡ false → result ≡ 2 }
+    ensures { result ≤ 2 }
+{
+    if after < before { 0 } else if changed { 1 } else { 2 }
+}

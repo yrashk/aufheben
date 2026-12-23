@@ -30,3 +30,11 @@ participates at runtime.
 The [counted reducer](worker/src/counted.rs) uses the callback schedule
 described in [counted.rs](../rust/src/counted.rs). It evaluates partial
 tapes and continuations locally using the same Rattle sampler and verdict.
+
+**Vector reduction.** [vector.rs](worker/src/vector.rs) adapts the MIT
+Aufheben Rust port's [pair](../rust/src/shrink/pair.rs), [variable list](../rust/src/shrink/list.rs)
+and [magnitude](../rust/src/shrink.rs) pass schedules to Rattle's Rust
+dialect. The module uses the Rattle sampler, contract helpers, callback,
+cache and wire encoder. It has no runtime or build dependency on another
+port. This shared algorithmic lineage limits the independence of comparisons
+between those two ports. The external campaigns compare against Hegel.

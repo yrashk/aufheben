@@ -4,6 +4,7 @@ mod deflate;
 mod json;
 mod mutation;
 mod shrink;
+mod vector;
 mod verify;
 use aufheben::stream::{Case, Runner};
 use json::Json;
@@ -162,6 +163,16 @@ impl Draw {
             }
             "sequence" | "list"
                 if self.case.is_none()
+                    || (kind == "list"
+                        && p.only(&[
+                            "kind",
+                            "lo",
+                            "hi",
+                            "minimum",
+                            "maximum",
+                            "fail_at",
+                            "fail_through",
+                        ]))
                     || p.only(&["kind", "lo", "hi", "minimum", "maximum", "element"]) =>
             {
                 let min = p.int("minimum")?;
@@ -290,6 +301,10 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                 }
             }
             "fail" => {
+                if p.get("kind")?.text()? == "list" {
+                    result = vector::failure(p, &mut trace, &mut runner, &draw.tape.values)?;
+                    break;
+                }
                 if p.get("kind")?.text()? == "counted" {
                     result = counted::failure(p, &mut trace, &mut runner, &draw.tape.values)?;
                     break;
