@@ -162,7 +162,7 @@ including ranges that exclude zero. The two maxima can differ when
 both lower bounds are zero. Two siblings can use independent signed
 bounds. Longer child sequences, worker attribution, general child span
 labeling and nondeterministic replay remain open. The short DEFLATE encoder follows
-miniz_oxide 0.8.9 for single blocks through 4,096 bytes. Longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).
+miniz_oxide 0.8.9 for single blocks through 8,192 bytes. Longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).
 
 ## Shrinking with required list elements
 

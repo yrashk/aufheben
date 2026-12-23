@@ -134,7 +134,7 @@ choice tapes and spans. The callback can alternate draws between live
 children. [engine.lisp](engine.lisp) captures these draws in callback
 order and freezes the nested records in creation order. The scalar
 shrinker descends through child boundaries and replays each interrupted
-candidate. The 4,096-byte encoder follows the same bounded match search
+candidate. The 8,192-byte encoder follows the same bounded match search
 as the Python implementation. The header limits codes to seven bits. Larger blocks
 still use system zlib and may produce different bytes.
 

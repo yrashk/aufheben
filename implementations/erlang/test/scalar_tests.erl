@@ -78,6 +78,17 @@ code_length_limit_test() ->
                  "Lf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=">>,
     ?assertEqual(Expected, hegel_tape:encode(Values)).
 
+distant_readings_test() ->
+    %% Two runs 4,896 or 7,296 bytes apart in an 8 KiB body.
+    Motif = lists:seq(150,161),
+    lists:foreach(fun({Gap,Saved}) ->
+        Xs = [1024] ++ Motif ++ lists:duplicate(Gap,128) ++ Motif ++
+             lists:duplicate(988-Gap,128) ++ lists:duplicate(12,0),
+        ?assertEqual(Saved,hegel_tape:encode(Xs)),
+        ?assertEqual(Xs,hegel_tape:decode(Saved))
+    end, [{600,<<"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw=">>},
+          {900,<<"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA==">>}]).
+
 short_block_test() ->
     ?assertEqual(<<"eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==">>,
                  base64:encode(hegel_short_deflate:pack(<<0:2400>>))),

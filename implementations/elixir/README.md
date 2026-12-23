@@ -62,7 +62,7 @@ mix test
 ./upstream.sh
 ```
 
-44 self-hosted tests include nested runs, wide integers, filter limits,
+49 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 739 complete runs, 25,261 callbacks and 198
 standalone failure replays with no skips. The optional upstream
@@ -266,6 +266,13 @@ check minima through ten, independent replay, changed predicates,
 narrowing element bounds and a continuation interrupted after sixteen
 new choices. Exact shrinking for element-dependent predicates and
 combinations with other draws remains open.
+
+**How big is a recording of 1,024 readings?** The answer depends on
+the values. In the [long recording test](test/native_test.exs), 1,012 readings need
+two bytes and 12 need one. Add the count and the format’s headers and
+the recording reaches exactly 8,192 bytes before compression. This is
+the largest body the native writer compresses with the reference
+algorithm. Larger bodies can produce different bytes.
 
 From `properties/` with the pinned oracle environment active, run these
 checks in Bash after compiling both projects.

@@ -220,6 +220,27 @@ defmodule Hegel.NativeTest do
     end
   end
 
+  test "two runs 4,896 or 7,296 bytes apart in an 8 KiB body" do
+    motif = Enum.to_list(150..161)
+
+    for {gap, saved} <- [
+          {600,
+           "AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw="},
+          {900,
+           "AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA=="}
+        ] do
+      xs =
+        [1024] ++
+          motif ++
+          List.duplicate(128, gap) ++
+          motif ++
+          List.duplicate(128, 988 - gap) ++ List.duplicate(0, 12)
+
+      assert Tape.encode(xs) == saved
+      assert Tape.decode(saved) == xs
+    end
+  end
+
   test "short compressed replay bodies" do
     assert Tape.encode([(1 <<< 511) + 2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
 

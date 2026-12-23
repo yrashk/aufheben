@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/main/java/dev/hegel/ShortDeflate.java) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 4,096 bytes. A 31-integer
+48 bytes and computes dynamic codes through 8,192 bytes. A 31-integer
 regression from seed 713414 forces an eight-bit code in a header that allows
 only seven. The writer redistributes code lengths to fit that limit and
 checks the 15-bit limit for literals and distances. Longer bodies use the

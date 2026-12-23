@@ -35,8 +35,8 @@ mix test
 ```
 
 The verifier matched 739 runs, 25,261 callbacks and 198 blob replays
-with no skips. The 58 tests include 13 selected upstream tests and
-45 shared native tests. The selected finite-float test covers exclusive
+with no skips. The 62 tests include 13 selected upstream tests and
+49 shared native tests. The selected finite-float test covers exclusive
 endpoints, a one-sided interval and the default generator. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 

@@ -58,11 +58,13 @@ defmodule Hegel.ShortDeflate do
     1025,
     1537,
     2049,
-    3073
+    3073,
+    4097,
+    6145
   ]
   @order [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 
-  def pack(data) when byte_size(data) > 4096, do: :zlib.compress(data)
+  def pack(data) when byte_size(data) > 8192, do: :zlib.compress(data)
 
   def pack(data) do
     items = tokens(data, chain(data), 0)

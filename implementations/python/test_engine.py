@@ -35,6 +35,10 @@ class Conformance(unittest.TestCase):
         self.assertEqual(list(choices(tape)), [value])
 
 
+    def test_counted_distance_8171(self):
+        xs = [1024, 65600] + [1]*14 + [128]*1008 + [65600]
+        self.assertEqual(blob(xs), "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4")
+
     def test_boolean_copy_group_ignores_probability(self):
         fair = dict(kind="boolean")
         for p, seed, expected in [

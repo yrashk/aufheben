@@ -50,7 +50,7 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and forty-four local tests passed. The local suite
+All six upstream hegel_tests and 50 local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 739 runs with 25,261 callbacks and 198 independent
@@ -281,6 +281,13 @@ The reducer covers a single count-prefixed sequence starting at zero.
 A positive minimum requires High at most ten. An empty minimum also
 supports larger counts and continuations. General element predicates
 and reductions combining multiple counted sequences remain open.
+
+**How big is a recording of 1,024 readings?** The answer depends on
+the values. In the [long recording test](test/scalar_tests.erl), 1,012 readings need
+two bytes and 12 need one. Add the count and the format’s headers and
+the recording reaches exactly 8,192 bytes before compression. This is
+the largest body the native writer compresses with the reference
+algorithm. Larger bodies can produce different bytes.
 
 One regression came from shrinking eleven elements at seed
 7624080738303461111 with High 15, a one-case budget and an ordinary

@@ -1,7 +1,7 @@
 (in-package #:aufheben)
 ;; Short RFC 1951 blocks matching miniz_oxide 0.8.9. See LICENSE.miniz.
 (defparameter *lengths* #(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258))
-(defparameter *distances* #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073))
+(defparameter *distances* #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073 4097 6145))
 (defparameter *order* #(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15))
 
 (defun code-index (x table)
@@ -101,7 +101,7 @@
     (nreverse runs)))
 
 (defun short-deflate (data)
-  (when (> (length data) 4096) (return-from short-deflate (codec data t)))
+  (when (> (length data) 8192) (return-from short-deflate (codec data t)))
   (let ((out (make-array 32 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0))
         (pending 0) (offset 0) (items (tokenize data)) lit dist)
     (labels ((put (x n)

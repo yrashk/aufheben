@@ -53,9 +53,9 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 454 assertions,
-643 complete fixture runs (22,250 callbacks) and 198 separate failure replays.
-96 unsupported runs were skipped. The optional upstream script downloads
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 532 assertions,
+739 complete fixture runs (25,261 callbacks) and 198 separate failure replays
+with no skips. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
 the original filter, just, sampled-from, boolean and integer test forms with local imports.
 The clojure.test integration suppresses intermediate reports, so the summary
@@ -295,6 +295,13 @@ The counted reducer handles a standalone draw starting at zero. Tests
 exercise predicates on the count, including filtered failure windows with
 a maximum through ten, and zero minima with a maximum through 65.
 General reductions of arbitrary predicates on the elements remain open.
+
+**How big is a recording of 1,024 readings?** The answer depends on
+the values. In the [long recording test](test/aufheben/properties.clj), 1,012 readings need
+two bytes and 12 need one. Add the count and the format’s headers and
+the recording reaches exactly 8,192 bytes before compression. This is
+the largest body the native writer compresses with the reference
+algorithm. Larger bodies can produce different bytes.
 
 The independent frontend matched 216 fresh varied-budget programs and
 the adaptation matched 360 at a separate seed. Each passed 1,457 replay

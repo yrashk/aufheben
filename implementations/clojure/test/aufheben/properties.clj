@@ -16,6 +16,15 @@
     (is (= saved (tape/encode prices)))
     (is (= prices (tape/decode saved)))))
 
+(deftest distant-readings
+  ;; The same 12 readings recur at distances 4,896 and 7,296 in 8 KiB.
+  (doseq [[gap saved] [[600 "AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw="]
+                       [900 "AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA=="]]]
+    (let [motif (range 150 162)
+          xs (vec (concat [1024] motif (repeat gap 128) motif (repeat (- 988 gap) 128) (repeat 12 0)))]
+      (is (= saved (tape/encode xs)))
+      (is (= xs (tape/decode saved))))))
+
 (deftest short-blocks
   ;; A 1,024-byte body repeats ASCII A..K after 1,000 bytes.
   (let [prefix (biginteger 91020243411355680035258945N)

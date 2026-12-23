@@ -3,6 +3,11 @@ require "minitest/autorun"
 require_relative "../portable"
 
 class NativeTest < Minitest::Test
+  def test_counted_distance_8171
+    xs = [1024, 65600] + [1]*14 + [128]*1008 + [65600]
+    assert_equal "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4", Hegel::Blob.encode(xs)
+  end
+
   def test_code_length_limit
     # A 31-item reduction of seed 713414 needs a seven-bit header rebalance.
     prices = [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417,
