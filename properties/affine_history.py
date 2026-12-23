@@ -97,11 +97,12 @@ def measure(command, cases):
     return groups
 
 
-def run_campaign(campaign, seed, description):
+def run_campaign(campaign, seed, description, *, export_inputs=None):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--seed', type=int, default=seed)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--subset', help='measure one named step of each history')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
@@ -109,6 +110,13 @@ def run_campaign(campaign, seed, description):
     report = dict(seed=args.seed, examples=rows, sha256=digest, hegeltest=ref.h.__version__,
                   libhegel=ref.h._native.version(), workers={},
                   revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip())
+    if args.subset is not None:
+        cases = [[step for step in history if step[0] == args.subset] for history in cases]
+        if not all(len(history) == 1 for history in cases):
+            parser.error('unknown or ambiguous subset')
+        report['subset'] = args.subset
+    if export_inputs:
+        report['inputs'] = export_inputs(cases)
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs = {key: pool.submit(measure, cmd, cases) for key, cmd in args.worker}
         for key, job in jobs.items():

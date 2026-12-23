@@ -1,0 +1,3502 @@
+{
+  "seed": 1473923,
+  "examples": [
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 38,
+        "fail_through": 84
+      },
+      "seed": 38654,
+      "budget": 15,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -90,
+        "fail_through": -41
+      },
+      "seed": 650910,
+      "budget": 3,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -70,
+        "fail_through": -32
+      },
+      "seed": 1091749864,
+      "budget": 3,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 5,
+        "fail_through": 50
+      },
+      "seed": 22797,
+      "budget": 3,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -32,
+        "fail_through": -16
+      },
+      "seed": 820,
+      "budget": 4,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -113,
+        "fail_through": -28
+      },
+      "seed": 16,
+      "budget": 3,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -31,
+        "fail_through": -6
+      },
+      "seed": 127,
+      "budget": 3,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 28,
+        "fail_through": 111
+      },
+      "seed": 14001,
+      "budget": 9,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 25,
+        "fail_through": 74
+      },
+      "seed": 2904,
+      "budget": 6,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 50,
+        "fail_through": 100
+      },
+      "seed": 958707,
+      "budget": 7,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -115,
+        "fail_through": -50
+      },
+      "seed": 4294967295,
+      "budget": 4,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -110,
+        "fail_through": -12
+      },
+      "seed": 337596,
+      "budget": 3,
+      "scale": 1
+    }
+  ],
+  "sha256": "87aaa5cc0295ce0cb675f880c861f29e171bdb9e96db191e44465a4a19e244fd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ruby": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "julia": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "clojure": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "clojure-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "typescript": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "sbcl": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "csharp": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "fsharp": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "haskell": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lean": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "nassersala": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "semantical": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "blood": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "odin": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "go": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "zig": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "nim": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "erlang": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "elixir": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "elixir-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ocaml": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ocaml-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "v": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cpp-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "rust": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "rust-adapted": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "java": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "clever": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "dart": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "prolog": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "logtalk": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "smalltalk": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "pascal": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "ada": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "fortran": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "cobol": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lira": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "lua": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:90: shrink trace unsupported"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:90: shrink trace unsupported"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:90: shrink trace unsupported"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "kotlin": {
+      "base": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "worker shrink schedule unsupported"
+          }
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "worker shrink schedule unsupported"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "worker shrink schedule unsupported"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "94230311f0ab7f00fa5a80a3912412bfbcc98d78",
+  "inputs": [
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 38,
+        "fail_through": 84
+      },
+      "seed": 38654,
+      "budget": 15
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 272,
+        "fail_through": 594
+      },
+      "seed": 38654,
+      "budget": 14
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 272,
+        "fail_through": 594
+      },
+      "seed": 38654,
+      "budget": 15
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -582,
+        "fail_through": -260
+      },
+      "seed": 38654,
+      "budget": 14
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -84,
+        "hi": 84,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -582,
+        "fail_through": -260
+      },
+      "seed": 38654,
+      "budget": 15
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -90,
+        "fail_through": -41
+      },
+      "seed": 650910,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -84,
+        "fail_through": -35
+      },
+      "seed": 650910,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -84,
+        "fail_through": -35
+      },
+      "seed": 650910,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 47,
+        "fail_through": 96
+      },
+      "seed": 650910,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -91,
+        "hi": 91,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 47,
+        "fail_through": 96
+      },
+      "seed": 650910,
+      "budget": 3
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -70,
+        "fail_through": -32
+      },
+      "seed": 1091749864,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -64,
+        "fail_through": -26
+      },
+      "seed": 1091749864,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -64,
+        "fail_through": -26
+      },
+      "seed": 1091749864,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 38,
+        "fail_through": 76
+      },
+      "seed": 1091749864,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -71,
+        "hi": 71,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 38,
+        "fail_through": 76
+      },
+      "seed": 1091749864,
+      "budget": 3
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 5,
+        "fail_through": 50
+      },
+      "seed": 22797,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": 7,
+        "offset": 13,
+        "multiple_of": 2,
+        "fail_at": 41,
+        "fail_through": 356
+      },
+      "seed": 22797,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": 7,
+        "offset": 13,
+        "multiple_of": 2,
+        "fail_at": 41,
+        "fail_through": 356
+      },
+      "seed": 22797,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": -7,
+        "offset": -1,
+        "multiple_of": 2,
+        "fail_at": -344,
+        "fail_through": -29
+      },
+      "seed": 22797,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -49,
+        "hi": 49,
+        "scale": -7,
+        "offset": -1,
+        "multiple_of": 2,
+        "fail_at": -344,
+        "fail_through": -29
+      },
+      "seed": 22797,
+      "budget": 3
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -32,
+        "fail_through": -16
+      },
+      "seed": 820,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -218,
+        "fail_through": -106
+      },
+      "seed": 820,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -218,
+        "fail_through": -106
+      },
+      "seed": 820,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 118,
+        "fail_through": 230
+      },
+      "seed": 820,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -32,
+        "hi": 32,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 118,
+        "fail_through": 230
+      },
+      "seed": 820,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -113,
+        "fail_through": -28
+      },
+      "seed": 16,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -107,
+        "fail_through": -22
+      },
+      "seed": 16,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -107,
+        "fail_through": -22
+      },
+      "seed": 16,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 119
+      },
+      "seed": 16,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 119
+      },
+      "seed": 16,
+      "budget": 3
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -31,
+        "fail_through": -6
+      },
+      "seed": 127,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -87,
+        "fail_through": -12
+      },
+      "seed": 127,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -87,
+        "fail_through": -12
+      },
+      "seed": 127,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 24,
+        "fail_through": 99
+      },
+      "seed": 127,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 24,
+        "fail_through": 99
+      },
+      "seed": 127,
+      "budget": 3
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 28,
+        "fail_through": 111
+      },
+      "seed": 14001,
+      "budget": 9
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 117
+      },
+      "seed": 14001,
+      "budget": 8
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 117
+      },
+      "seed": 14001,
+      "budget": 9
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": -1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -105,
+        "fail_through": -22
+      },
+      "seed": 14001,
+      "budget": 8
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": -1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -105,
+        "fail_through": -22
+      },
+      "seed": 14001,
+      "budget": 9
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 25,
+        "fail_through": 74
+      },
+      "seed": 2904,
+      "budget": 6
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": 7,
+        "offset": 13,
+        "multiple_of": 2,
+        "fail_at": 181,
+        "fail_through": 524
+      },
+      "seed": 2904,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": 7,
+        "offset": 13,
+        "multiple_of": 2,
+        "fail_at": 181,
+        "fail_through": 524
+      },
+      "seed": 2904,
+      "budget": 6
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": -7,
+        "offset": -1,
+        "multiple_of": 2,
+        "fail_at": -512,
+        "fail_through": -169
+      },
+      "seed": 2904,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -73,
+        "hi": 73,
+        "scale": -7,
+        "offset": -1,
+        "multiple_of": 2,
+        "fail_at": -512,
+        "fail_through": -169
+      },
+      "seed": 2904,
+      "budget": 6
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 50,
+        "fail_through": 100
+      },
+      "seed": 958707,
+      "budget": 7
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": 56,
+        "fail_through": 106
+      },
+      "seed": 958707,
+      "budget": 6
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": 56,
+        "fail_through": 106
+      },
+      "seed": 958707,
+      "budget": 7
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": -94,
+        "fail_through": -44
+      },
+      "seed": 958707,
+      "budget": 6
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -99,
+        "hi": 99,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": -94,
+        "fail_through": -44
+      },
+      "seed": 958707,
+      "budget": 7
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -115,
+        "fail_through": -50
+      },
+      "seed": 4294967295,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -339,
+        "fail_through": -144
+      },
+      "seed": 4294967295,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -339,
+        "fail_through": -144
+      },
+      "seed": 4294967295,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 156,
+        "fail_through": 351
+      },
+      "seed": 4294967295,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -115,
+        "hi": 115,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 156,
+        "fail_through": 351
+      },
+      "seed": 4294967295,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -110,
+        "fail_through": -12
+      },
+      "seed": 337596,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -104,
+        "fail_through": -6
+      },
+      "seed": 337596,
+      "budget": 2
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": -104,
+        "fail_through": -6
+      },
+      "seed": 337596,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 18,
+        "fail_through": 116
+      },
+      "seed": 337596,
+      "budget": 2
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -111,
+        "hi": 111,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": 18,
+        "fail_through": 116
+      },
+      "seed": 337596,
+      "budget": 3
+    }
+  ]
+}

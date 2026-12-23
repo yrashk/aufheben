@@ -109,8 +109,18 @@ static bool filtered_window(ah_case *tc, void *ctx) {
     return *x < 31;
 }
 
+static bool shifted_multiple(ah_case *tc, void *ctx) {
+    int64_t *x = ctx;
+    *x = ah_int(tc, 0, 4);
+    if ((*x + 2) % 3) return ah_reject(tc);
+    return *x + 2 < 3;
+}
+
 static void scalar_history(void) {
     int64_t x;
+    // The rejected midpoints 2 and 3 cannot rule out the smaller failure 1.
+    ah_result shifted = ah_check(shifted_multiple, &x, 4, 1);
+    assert(shifted.status == AH_FAIL && x == 1 && !strcmp(shifted.blob, "AAEAAAAACgEAAAAB"));
     ah_result short_run = ah_check(filtered_window, &x, 306251199, 3);
     assert(short_run.status == AH_PASS && short_run.cases == 7 && short_run.rejected == 4);
     ah_result full = ah_check(filtered_window, &x, 306251199, 4);

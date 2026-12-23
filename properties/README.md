@@ -7724,3 +7724,34 @@ It compares search digests and verifies identical event and tape
 expectations wherever the same program and recording recur. The union
 covers 323 requests and 55 histories. This does not change ranked scores
 or measure the native search that would have produced those recordings.
+
+### Filter before shrinking a changed formula
+
+[Filtered histories](filtered_history.py) extend [the change of units
+check](affine_history.py) through rejection during generation and
+reduction. Hegel generates signed windows and budgets. Keep a history
+only if a valid case fails after at least two passes, a reduction succeeds
+and both generation and shrinking see rejected values. Enumerate the
+domain to verify the closest legal failure. An odd multiplier and an
+even shift preserve the accepted choices. Reverse the window for a
+negative multiplier. The shortened run must stop immediately after the
+last valid pass, even when more rejected draws precede the failure.
+
+```sh
+python filtered_history.py --worker c ../implementations/c/build/worker --out /tmp/history.json
+python filtered_history.py --seed 1473923 --worker c ../implementations/c/build/worker --out /tmp/fresh.json
+python filtered_history.py --subset negative_short --worker c ../implementations/c/build/worker --out /tmp/short.json
+python -m unittest test_filtered_history
+```
+
+Each batch contains 12 histories. The nine independent steps are base,
+positive_short, positive, positive_replay, positive_repair, negative_short,
+negative, negative_replay and negative_repair. The repair step moves
+the failure interval beyond the recorded value. A subset report keeps
+the digest of the whole schedule for comparison. The matrix and original
+bindings use separate evidence. For an original worker, follow the
+[baseline setup](../baselines/README.md) and pass
+`--matrix properties/reports/filtered-history.json` to baselines/sample.py
+from the repository root. The 60 initial inputs include the shortened runs.
+Only the 36 failing searches have an unchanged replay. The original adapters
+do not attempt the repaired window.

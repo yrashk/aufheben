@@ -1,0 +1,62 @@
+{
+  "families": {
+    "filtered-base": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[9].draws[0]",
+        "index": 0,
+        "oracle": 52
+      }
+    },
+    "filtered-negative": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 6,
+        "field": ".trace[9].draws[0]",
+        "index": 4,
+        "oracle": -46
+      }
+    },
+    "filtered-negative_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    },
+    "filtered-positive": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 6,
+        "field": ".trace[9].draws[0]",
+        "index": 2,
+        "oracle": 58
+      }
+    },
+    "filtered-positive_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    }
+  },
+  "identity": {
+    "compiler": "dev-2026-08",
+    "core": "0.43.7"
+  },
+  "inputs_sha256": "3b179f31c80a9f4ed4f217f90815a625e38e69f8e937dae6009103d838371c11",
+  "project": "odin",
+  "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
+}

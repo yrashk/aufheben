@@ -1,0 +1,80 @@
+{
+  "families": {
+    "filtered-base": {
+      "counts": {
+        "replay": 12,
+        "replay_extra_confirmation": 12,
+        "run": 12
+      },
+      "replay_difference": {
+        "actual": 2,
+        "field": ".trace.length",
+        "index": 0,
+        "oracle": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[14].draws.length",
+        "index": 0,
+        "oracle": 1
+      }
+    },
+    "filtered-negative": {
+      "counts": {
+        "replay": 12,
+        "replay_extra_confirmation": 12,
+        "run": 12
+      },
+      "replay_difference": {
+        "actual": 2,
+        "field": ".trace.length",
+        "index": 4,
+        "oracle": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[14].draws.length",
+        "index": 4,
+        "oracle": 1
+      }
+    },
+    "filtered-negative_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    },
+    "filtered-positive": {
+      "counts": {
+        "replay": 12,
+        "replay_extra_confirmation": 12,
+        "run": 12
+      },
+      "replay_difference": {
+        "actual": 2,
+        "field": ".trace.length",
+        "index": 2,
+        "oracle": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[14].draws.length",
+        "index": 2,
+        "oracle": 1
+      }
+    },
+    "filtered-positive_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    }
+  },
+  "identity": {
+    "core": "0.44.1",
+    "runtime": "1.19.7"
+  },
+  "inputs_sha256": "3b179f31c80a9f4ed4f217f90815a625e38e69f8e937dae6009103d838371c11",
+  "project": "elixir",
+  "revision": "82706da487e508097b87bebd283b0daf02149ecb"
+}

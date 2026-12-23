@@ -93,9 +93,9 @@ def probes(program, seed, budget, scale):
             yield name + '_' + suffix, dict(op='replay', program=q, blob=blob), dict(trace=[event], result=dict(blob=blob))
 
 
-def inputs(rows):
-    return [dict(family='filtered-' + name, **request) for row in rows
-            for name, request, _ in probes(**row) if 'op' not in request]
+def inputs(cases):
+    return [dict(family='filtered-' + name, **request) for history in cases
+            for name, request, _ in history if 'op' not in request]
 
 
 def campaign(seed):
@@ -105,4 +105,4 @@ def campaign(seed):
 
 
 if __name__ == '__main__':
-    run_campaign(campaign, 1473801, __doc__)
+    run_campaign(campaign, 1473801, __doc__, export_inputs=inputs)

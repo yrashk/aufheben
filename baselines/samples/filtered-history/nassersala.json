@@ -1,0 +1,72 @@
+{
+  "families": {
+    "filtered-base": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 31,
+        "field": ".trace[1].draws[0]",
+        "index": 0,
+        "oracle": -6
+      }
+    },
+    "filtered-negative": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": -25,
+        "field": ".trace[1].draws[0]",
+        "index": 4,
+        "oracle": 12
+      }
+    },
+    "filtered-negative_short": {
+      "counts": {
+        "run": 12
+      },
+      "run_difference": {
+        "actual": "fail",
+        "field": ".status",
+        "index": 3,
+        "oracle": "pass"
+      }
+    },
+    "filtered-positive": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 37,
+        "field": ".trace[1].draws[0]",
+        "index": 2,
+        "oracle": 0
+      }
+    },
+    "filtered-positive_short": {
+      "counts": {
+        "run": 12
+      },
+      "run_difference": {
+        "actual": "fail",
+        "field": ".status",
+        "index": 1,
+        "oracle": "pass"
+      }
+    }
+  },
+  "identity": {
+    "core": "0.43.1",
+    "platform": "Linux source build"
+  },
+  "inputs_sha256": "3b179f31c80a9f4ed4f217f90815a625e38e69f8e937dae6009103d838371c11",
+  "project": "nassersala",
+  "revision": "4aa279f81b67a4905a75ab9f6ebad1b86577b302"
+}

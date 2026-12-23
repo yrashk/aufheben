@@ -1,0 +1,62 @@
+{
+  "families": {
+    "filtered-base": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[9].draws[0]",
+        "index": 0,
+        "oracle": 52
+      }
+    },
+    "filtered-negative": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 6,
+        "field": ".trace[9].draws[0]",
+        "index": 4,
+        "oracle": -46
+      }
+    },
+    "filtered-negative_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    },
+    "filtered-positive": {
+      "counts": {
+        "replay": 12,
+        "replay_matches": 12,
+        "run": 12
+      },
+      "run_difference": {
+        "actual": 6,
+        "field": ".trace[9].draws[0]",
+        "index": 2,
+        "oracle": 58
+      }
+    },
+    "filtered-positive_short": {
+      "counts": {
+        "run": 12,
+        "run_matches": 12
+      }
+    }
+  },
+  "identity": {
+    "core": "0.43.7",
+    "runtime": "28"
+  },
+  "inputs_sha256": "3b179f31c80a9f4ed4f217f90815a625e38e69f8e937dae6009103d838371c11",
+  "project": "erlang",
+  "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
+}

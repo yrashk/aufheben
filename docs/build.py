@@ -1202,6 +1202,49 @@ def pair_windows_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
+def filtered_history_law(data):
+    slug = 'filtered-history'
+    steps = ('base', 'positive_short', 'positive', 'positive_replay', 'positive_repair',
+             'negative_short', 'negative', 'negative_replay', 'negative_repair')
+    matched, rows, code = history_results(data, slug, 12, steps)
+    directory = ROOT / 'baselines/samples' / slug
+    report = json.loads((ROOT / 'properties/reports/filtered-history.json').read_text())
+    groups = {item['family'] for item in report['inputs']}
+    report['upstream'] = [
+        (f'<a href="{BLOB}/baselines/samples/{slug}/{key}.json">{esc(key)}</a>',
+         upstream_sample(port, report, groups, directory))
+        for key, port in sorted({p['baseline']: p for p in data if p.get('baseline')}.items())]
+    originals = ''.join(
+        f'<details><summary>{esc(group.removeprefix("filtered-").replace("_", " ").title())}</summary>'
+        f'{upstream_results(group, report)}</details>' for group in sorted(groups))
+    return f'''<details class="prose" id="filtered-history">
+    <summary>Does a filter change when a failure shrinks? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Draw from −63 through 63. Keep only even numbers and fail from 31 through 63.
+    With seed 306251199 the first eight draws are 0, −6, −43, −3, 31, 27, 2 and 52.
+    The filter discards four, including 31. Three valid cases stop at 2.
+    A fourth reaches 52 and the smallest failing input is 32.</p>
+    <p>Now display <code>6 − x</code> and reverse the limits. The same input becomes −26.
+    Every accepted reduction, rejected candidate, confirmation and raw choice should stay
+    in the same order. We enumerate the small domain to check the minimum independently.</p>
+    <details><summary>Compare native paths</summary>
+    <p>Each column counts exact matches out of 24 histories. Short stops one valid case early.
+    Full includes shrinking and the final recording. Replay repeats the failure.
+    Repair moves the window and requires a passing event. A zero means the worker
+    returned an error on these inputs. The supplemental scores do not affect ranking.</p>
+    <table><thead><tr><th rowspan="2">Path</th><th rowspan="2">Base</th>
+    <th colspan="4">Positive scale</th><th colspan="4">Negative scale</th></tr>
+    <tr>{'<th>Short</th><th>Full</th><th>Replay</th><th>Repair</th>' * 2}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/filtered-history-before.json">Before C reduction</a> ·
+    <a href="{BLOB}/properties/reports/filtered-history.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/filtered-history-fresh.json">Fresh inputs</a></p></details>
+    <details><summary>Compare original bindings</summary>
+    <p>These use the 60 original search requests from the first batch.
+    Failed searches also supply an unchanged recording. The changed predicate
+    is checked separately on native paths.</p>{originals}</details>
+    <details><summary>Read the executable property</summary>{code}</details></details>'''
+
+
 def affine_history_law(data):
     matched, rows, code = history_results(data, 'affine-history', 17,
                                           ('raw', 'short', 'mapped', 'replay', 'repair'))
@@ -3010,6 +3053,7 @@ def guide(items, branches, source, data):
     {list_prefix_law(data)}
     {pair_windows_law(data)}
     {affine_history_law(data)}
+    {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
     Each branch should pick up at the copy point, even when we shrink a failure.
