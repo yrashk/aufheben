@@ -1431,6 +1431,45 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def count_totals_law(data):
+    steps = ('restore', 'switch', 'exact', 'raise', 'share', 'multiple', 'filter', 'restart')
+    matched, rows, code = count_results(data, 'count-totals', 'count_totals.py', steps, 16)
+    return f'''<details class="prose" id="count-totals">
+    <summary>Does the count belong in the total? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>A receipt stores <code>[2, 3, 4, 8]</code>. The first number asks for two prices.
+    The cashier reads 3 and 4, then stops. The bill is <strong>7</strong>. The 8 goes unread.</p>
+    <table><thead><tr><th>Step</th><th>Rule</th><th>Result for this receipt</th></tr></thead><tbody>
+    <tr><th>1 · Restore</th><td>Fail at exactly two items</td><td>Fail. Save <code>[2, 3, 4]</code>.</td></tr>
+    <tr><th>2 · Switch</th><td>Fail at a total of two</td><td>Pass. The two prices add up to seven.</td></tr>
+    <tr><th>3 · Exact</th><td>Fail at a total of seven</td><td>Fail. The count contributes nothing.</td></tr>
+    <tr><th>4 · Raise</th><td>Fail at a total of eight</td><td>Pass. Keep the same recording.</td></tr>
+    <tr><th>5 · Share</th><td>Split the maximum of eight between the two items</td><td>Both prices fit. Seven still fails.</td></tr>
+    <tr><th>6 · Multiple</th><td>Only test multiples of seven</td><td>Fail. The total passes the filter.</td></tr>
+    <tr><th>7 · Filter</th><td>Only test multiples of eight</td><td>Reject. No failure can be replayed.</td></tr>
+    <tr><th>8 · Restart</th><td>Reopen the original tape without the filter</td><td>Fail at seven. Drop the spare 8 again.</td></tr>
+    </tbody></table>
+    <p>Follow the receipt in <a href="implementation-python.html#guide-what-does-a-two-item-receipt-cost">Python</a>,
+    <a href="implementation-typescript.html#guide-which-prices-belong-to-the-receipt">TypeScript</a> or
+    <a href="implementation-logtalk.html#guide-what-is-the-total-on-this-receipt">Logtalk</a>.
+    Try a meter in <a href="implementation-dart.html#guide-what-does-the-packet-add-up-to">Dart</a> or
+    <a href="implementation-racket.html#guide-which-readings-count-toward-the-total">Racket</a>.</p>
+    <details><summary>Compare paths · 32 runs per step</summary>
+    <p>Steps two through seven reuse each worker’s last saved bytes. Each run checks
+    the verdict, the consumed choices, their bounds and the exact saved bytes.
+    A rejected filter must return a replay error. The
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L275">reference runner</a>
+    also reports a missing failure when the callback passes. We check that the
+    callback actually finished before accepting a pass.</p>
+    <table><thead><tr><th>Path</th>{''.join(f'<th>{i}</th>' for i in range(1, 9))}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>The two batches overlap and cover 26 distinct inputs. These checks cover
+    replay only and add no ranking points.
+    <a href="{BLOB}/properties/reports/count-totals-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/count-totals.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/count-totals-fresh.json">Second batch</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>'''
+
+
 def count_groups_law(data):
     summary, comparison = count_comparison(data, 'count-groups')
     return f'''<details class="prose" id="count-groups">
@@ -2672,6 +2711,7 @@ def guide(items, branches, source, data):
     {count_single_law(data)}
     {count_pairs_law(data)}
     {count_groups_law(data)}
+    {count_totals_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

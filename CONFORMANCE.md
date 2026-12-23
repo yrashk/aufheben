@@ -4777,3 +4777,41 @@ histories and the same 975 replay checks in both runs. These overlapping
 checks add no points. The common pair comparison covers upper count
 bounds through ten. Failures requiring three or more readings and
 element-dependent predicates remain open on the eight newer paths.
+
+### Retain three through ten readings
+
+[The group comparison](properties/count_groups.py) varies failure windows,
+filters and shared bounds. In the first batch, six of the eight newer
+paths matched no requests and two matched seven. At 896fb6b all 42 local
+paths matched both 48-request batches, with 72 distinct requests overall.
+The eight updated paths replayed all 41 failures in the first batch with
+exact bytes before and after changing the failure interval. They also
+matched all 64 earlier histories and 975 recording checks each.
+
+The 1,020-input matrix added ten matched families per updated path.
+SWI-Prolog and Logtalk each match 61 of 170, Dart 58, Ada, Fortran and
+Free Pascal 44 each, GnuCOBOL 29 and Lira 27. The group comparison adds
+no extra points. Positive failure minima with maxima above ten remain
+open on these paths.
+
+### Reuse a packet under a different predicate
+
+[The total comparison](properties/count_totals.py) exercises a separate
+replay rule, `counted-sum`. Only the readings contribute to the total.
+The familiar `counted` rule still tests length. Both rules consume the
+same leading count and recompute the allowed range of each reading.
+
+At a423b59, all 42 local paths restored the length failure and returned
+an error on the first switch to a sum. The next five steps depended on
+the missing recording and stayed untested. All 42 also returned errors
+when restarting directly from a full packet under the new rule.
+
+At 421b9db each path matched 128 steps in each of two batches. The 32
+chains include 26 distinct packets. They exercise an empty packet,
+nonempty zero totals, totals equal to the count, trailing choices,
+pass and fail windows, divisibility and changes to the shared limit.
+The previous count-edit comparison still matched 96 steps per path.
+Rattle runs separately and was outside both comparisons.
+
+This supplements the matrix without adding points. The next gap is
+generation and shrinking when a shorter packet changes the total.

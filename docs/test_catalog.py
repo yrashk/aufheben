@@ -1571,7 +1571,7 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
@@ -1600,6 +1600,11 @@ class CatalogTest(unittest.TestCase):
             (('lira',), 'why-can-a-failing-count-never-occur'),
             (('logtalk',), 'sell-items-in-pairs'),
             (('dart',), 'which-threes-can-disappear'),
+            (('dart',), 'what-does-the-packet-add-up-to'),
+            (('python',), 'what-does-a-two-item-receipt-cost'),
+            (('racket',), 'which-readings-count-toward-the-total'),
+            (('logtalk',), 'what-is-the-total-on-this-receipt'),
+            (('typescript',), 'which-prices-belong-to-the-receipt'),
             (('lira',), 'can-two-readings-shrink-together'),
             (('fortran', 'pascal'), 'what-if-exactly-three-readings-cause-a-failure'),
             (('ada', 'cobol'), 'why-did-two-readings-change-together'),

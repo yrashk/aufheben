@@ -1343,3 +1343,36 @@ class ListPrefix(TestCase):
             self.assertNotIn('exact', counts[name])
             if name != 'restart':
                 self.assertEqual(counts['restart'], {'exact': 1})
+
+    def test_count_totals_reports(self):
+        from count_totals import campaign
+        def read(suffix):
+            return json.loads((REPORTS/f'count-totals{suffix}.json').read_text())
+
+        before = read('-before')
+        paths = json.loads((REPORTS/'count-groups.json').read_text())['workers'].keys()
+        self.assertEqual(paths, before['workers'].keys())
+        self.assertEqual(before['seed'], 8423291)
+        examples = set()
+        steps = ('restore', 'switch', 'exact', 'raise', 'share', 'multiple', 'filter', 'restart')
+        for suffix, seed in [('', 8423291), ('-fresh', 8423292)]:
+            report = read(suffix)
+            rows, digest = campaign(seed)
+            self.assertEqual((report['seed'], report['sha256']), (seed, digest))
+            self.assertEqual(report['workers'].keys(), paths)
+            self.assertEqual(len(rows), 16)
+            for packet, chain in rows:
+                examples.add(json.dumps(packet))
+                self.assertEqual(tuple(step[0] for step in chain), steps)
+            if not suffix:
+                self.assertEqual(digest, before['sha256'])
+                for name, result in before['workers'].items():
+                    self.assertEqual(result['counts']['restore'], {'exact': 16}, name)
+                    for step in ('switch', 'restart'):
+                        self.assertEqual(result['counts'][step], {'replay:error': 16}, name)
+                    for step in steps[2:-1]:
+                        self.assertEqual(result['counts'][step], {'untested': 16}, name)
+            for name, result in report['workers'].items():
+                self.assertEqual(result['first'], {}, name)
+                self.assertEqual(result['counts'], {step: {'exact': 16} for step in steps}, name)
+        self.assertEqual(len(examples), 26)
