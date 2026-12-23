@@ -1,0 +1,803 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cd861ef22144ff8be44b26ea36f1ec12a4ddd0e5",
+  "sources": {
+    "boolean-stream-fair.json": {
+      "count": 48,
+      "sha256": "83cd2bd1d363dadcb943252be008e75b4d51eadf4937703f2a882f8ae1e4550a",
+      "start": 96
+    },
+    "boolean-stream-forced.json": {
+      "count": 48,
+      "sha256": "16e6661d918f50830931c209b0b6f27ade70b0a4da5b9c2d9f85183c9f05a91d",
+      "start": 48
+    },
+    "boolean-stream-plain.json": {
+      "count": 48,
+      "sha256": "b1dd47aa530f03ea32da23ec045a51950c595a2fab1094532e0870da7b48bba0",
+      "start": 0
+    },
+    "boolean-stream-weighted.json": {
+      "count": 48,
+      "sha256": "2e026c672d8a5d8f1eac86e0b1cd121a327006d1658b332bee763e855e895610",
+      "start": 144
+    }
+  },
+  "workers": {
+    "blood": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 144,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 48,
+        "matched": 0
+      }
+    },
+    "clever": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 144,
+          "message": "unsupported or invalid request"
+        },
+        "errors": 48,
+        "matched": 0
+      }
+    },
+    "clojure": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "clojure-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "cpp": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 144,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      }
+    },
+    "cpp-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "csharp": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "elixir": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "elixir-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "erlang": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "fsharp": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "weighted"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 144,
+          "message": "weighted"
+        },
+        "errors": 48,
+        "matched": 0
+      }
+    },
+    "go": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "haskell": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "java": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "julia": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "lean": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "nassersala": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "nim": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ocaml": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "odin": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python-frontend": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "racket": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ruby": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "rust": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "rust-adapted": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "sbcl": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "semantical": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "typescript": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "v": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 48,
+          "message": "unsupported element"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 144,
+          "message": "unsupported element"
+        },
+        "errors": 48,
+        "matched": 0
+      }
+    },
+    "zig": {
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 49,
+          "message": "unsupported"
+        },
+        "errors": 25,
+        "matched": 23
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 145,
+          "message": "unsupported"
+        },
+        "errors": 25,
+        "matched": 23
+      }
+    }
+  }
+}

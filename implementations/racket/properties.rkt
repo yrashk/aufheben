@@ -69,7 +69,20 @@
             (and (equal? (hash-ref result 'draws) '(14))
                  (equal? (last events) (replay p (hash-ref result 'blob))))))
 
-(property 'forced-true (hash 'kind "weighted" 'p 1.0) (lambda (v) (eq? v #t)))
+;; The eleventh callback can copy a choice between the two Boolean spans.
+(let-values ([(calls _) (run (tuple (weighted-booleans 0) (booleans)) 2 11)])
+  (unless (equal? (hash-ref (last calls) 'draws) '((#f #t)))
+    (error 'boolean-copy "incorrect first mutation")))
+
+(property 'forced-prefix seeds
+          (lambda (seed)
+            (define (suffix prefix)
+              (define-values (events _) (run (apply tuple (append prefix (make-list 4 (booleans)))) seed 8))
+              (for/list ([e events]) (take-right (car (hash-ref e 'draws)) 4)))
+            (and (equal? (suffix '()) (suffix (map weighted-booleans '(0 1))))
+                 (equal? (suffix (list (booleans))) (suffix (list (weighted-booleans 5e-324)))))))
+
+(property 'forced-true (weighted-booleans 1) (lambda (v) (eq? v #t)))
 (property 'unicode (hash 'kind "text" 'alphabet "λ🙂0" 'minimum 1 'maximum 7)
           (lambda (s) (and (<= 1 (string-length s) 7)
                            (for/and ([c s]) (memv c '(#\λ #\🙂 #\0))))))

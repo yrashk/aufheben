@@ -1,0 +1,173 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "131db46727d4919a0f221f83989be52cd31277cd",
+  "sources": {
+    "boolean-copy-fair.json": {
+      "count": 48,
+      "sha256": "592bddc91cf0a0b86826b69eb4e7d5891c17c1409f47f69455674eaaa9c53de4",
+      "start": 96
+    },
+    "boolean-copy-forced.json": {
+      "count": 48,
+      "sha256": "20788413f461d67c746463762d5e6596c58d08a5ad8c0848dd645011f736a006",
+      "start": 48
+    },
+    "boolean-copy-plain.json": {
+      "count": 48,
+      "sha256": "8c8c019b7cdba80c49008cea92bf8aa2ade01dd79e73a740ffbe646e4f330cca",
+      "start": 0
+    },
+    "boolean-copy-weighted.json": {
+      "count": 48,
+      "sha256": "889b32fcf593d26c7eb0700bab19efbc790ae3311dc8859c6bd895d133bcc9c9",
+      "start": 144
+    }
+  },
+  "workers": {
+    "cpp": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 48,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 144,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "racket": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 48,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 144,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      }
+    }
+  }
+}

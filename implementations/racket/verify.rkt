@@ -16,7 +16,7 @@
     (case (hash-ref p 'kind)
       [("boolean") (check (and (= 1 (length xs)) (boolean? (car xs))) xs) 0]
       [("affine") (check (and (= 1 (length xs)) (exact-integer? (car xs))) xs) (car xs)]
-      [("branch" "tuple" "sequence" "constant" "sample") (check (= 1 (length xs)) xs) 0]
+      [("branch" "tuple" "sequence" "constant" "sample" "weighted") (check (= 1 (length xs)) xs) 0]
       [("integer") (check (and (= 1 (length xs)) (bounded? (car xs))) xs) (car xs)]
       [("dependent")
        (check (and (= 3 (length xs)) (andmap bounded? xs)) xs)
@@ -65,6 +65,12 @@
         [("integer" "affine")
          (define v (int (consume) (hash-ref q 'lo) (hash-ref q 'hi)))
          (+ (hash-ref q 'offset 0) (* v (hash-ref q 'scale 1)))]
+        [("weighted")
+         (define prob (hash-ref q 'p))
+         (define forced? (or (= prob 0) (= prob 1)))
+         (define x (bool (consume) prob forced?))
+         (check (or (not forced?) (eq? x (= prob 1))) q)
+         x]
         [("boolean") (bool (consume) 0.5 #f)]
         [("constant") (hash-ref q 'value)]
         [("sample") (pick (hash-ref q 'values))]
@@ -89,7 +95,7 @@
          (check (list? ns) event)
          (define xs
            (case (hash-ref p 'kind)
-             [("affine" "constant" "sample" "branch" "tuple" "sequence") (read-composite p)]
+             [("affine" "constant" "sample" "branch" "tuple" "sequence" "weighted") (read-composite p)]
       [("integer") (check (= 1 (length ns)) ns) (list (bounded (car ns)))]
              [("boolean") (check (= 1 (length ns)) ns) (list (bool (car ns) 0.5 #f))]
              [("dependent")

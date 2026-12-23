@@ -68,6 +68,19 @@ def generate(seed, count):
             for k, rows in groups.items()}
 
 
+def copy_cases(groups):
+    """Keep shapes and seeds fixed while entering the copy phase."""
+    result = {}
+    for key, report in groups.items():
+        examples = []
+        for row in report['examples']:
+            case = dict(row['case'], budget=24)
+            oracle.record(case['program'], case['seed'], case['budget'])
+            examples.append(dict(case=case))
+        result[key] = dict(report, examples=examples)
+    return result
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=1465061)
@@ -75,5 +88,7 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, result in generate(args.seed, args.count).items():
-        (args.out / f'boolean-stream-{name}.json').write_text(json.dumps(result, indent=2)+'\n')
+    groups = generate(args.seed, args.count)
+    for subset, reports in [('stream', groups), ('copy', copy_cases(groups))]:
+        for name, result in reports.items():
+            (args.out / f'boolean-{subset}-{name}.json').write_text(json.dumps(result, indent=2)+'\n')
