@@ -11,7 +11,7 @@ typedef json_object json;
 typedef struct {
     int64_t lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
-    bool integer, first, even, list;
+    bool integer, first, even, list, bounded, threshold;
     int64_t values[64];
     unsigned minimum, maximum, size;
 } program;
@@ -51,8 +51,11 @@ static bool evaluate(ah_case *tc, void *ctx) {
     program *p = ctx;
     if (p->list) {
         p->size = ah_int_list(tc, p->minimum, p->maximum, p->lo, p->hi, p->values);
-        p->value = 0;
-        for (unsigned i=0; i<p->size; i++) p->value += p->values[i];
+        // Up to 64 signed 64-bit elements. Test the sum before narrowing.
+        __int128 sum = 0;
+        for (unsigned i=0; i<p->size; i++) sum += p->values[i];
+        if ((p->even && sum % 2) || (p->divisor && sum % p->divisor)) return ah_reject(tc);
+        return !p->threshold || sum < p->floor || (p->bounded && sum > p->ceiling);
     } else {
         p->raw = p->integer ? ah_int(tc, p->lo, p->hi) : ah_bool(tc, p->p);
         p->value = (int64_t)((__int128)p->raw * p->scale + p->offset);
@@ -175,8 +178,10 @@ static bool request(json *input) {
         if (op || json_object_object_get(obj, "fail_at")) {
             if (!number(json_object_object_get(obj, "fail_at"), &p.floor)) return false;
             fields--;
+            p.threshold = true;
             p.ceiling = INT64_MAX;
             if (json_object_object_get_ex(obj, "fail_through", &v)) {
+                p.bounded = true;
                 if (!number(v, &p.ceiling)) return false;
                 fields--;
             }
@@ -189,7 +194,6 @@ static bool request(json *input) {
         __int128 right = (__int128)p.hi * p.scale + p.offset;
         if (left < INT64_MIN || left > INT64_MAX || right < INT64_MIN || right > INT64_MAX)
             return false;
-        if (p.list && (left*p.maximum < INT64_MIN || right*p.maximum > INT64_MAX)) return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");

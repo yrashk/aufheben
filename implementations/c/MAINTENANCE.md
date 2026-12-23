@@ -137,7 +137,7 @@ pages gave rows=1 pages=0 and AAEAAAAACgEAAAAB. Running each version with
 that recording failed before repair and passed afterward.
 
 The worker accepts generation without a failure threshold and list
-replay with one. The sum must fit signed 64 bits across the domain.
+replay with one. Sums use 128 bits. Bounds, thresholds and divisors must fit signed 64 bits.
 The case limit is 64 choices, including variable list markers. Copy
 attempts apply only to a single homogeneous list. Compound reduction
 uses the existing local simplifier and exact shrink traces remain open.
