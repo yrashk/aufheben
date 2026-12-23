@@ -399,7 +399,7 @@ class CatalogTest(unittest.TestCase):
     def test_clever_property_is_the_checked_law(self):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
-        laws = ['orderedDraws', 'affineShrink', 'affineReplay']
+        laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)

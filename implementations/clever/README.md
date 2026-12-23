@@ -84,6 +84,42 @@ The affine example passed. The signed tape law checked 248 inputs.
 and still fails. Use `Integers.inspect` to get the choice and the
 mapped value independently of the predicate.
 
+## Check dependent bounds
+
+The first two choices are independent integers in the original domain.
+The third must stay between them, even if the runner copies a previous
+choice and the interval collapses. The small domain and 24 callbacks
+exercise the copy attempts that start after ten valid cases.
+
+```clever
+fun betweenParents(seed: U64): Bool {
+    val g = Series(Shape.Dependent,-3,3,0,0,1)
+    val run = g.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val xs = run.rows[i].words.share()
+        if (xs.len != 3) { return false }
+        if (xs[2] < xs[0] && xs[2] < xs[1]) { return false }
+        if (xs[2] > xs[0] && xs[2] > xs[1]) { return false }
+    }
+    run.rows.len == 24
+}
+law dependentBounds(seed: U64): betweenParents(seed)
+```
+
+Run `./worker --self-test` after building. It checks this property,
+subsequence positions and filter exhaustion over 64 seeds. The
+filter control rejects all three attempts in a callback. It expects
+the health check at 50 interrupted callbacks or exhaustion after 459
+if the check is suppressed.
+
+Use `Shape.Numbers` or `Shape.Flags` for lists, `Shape.FlatMap` for an
+integer followed by that many Booleans, and `Shape.Filter` for a
+bounded integer excluding multiples of the divisor. The raw choices
+remain in `Row.words` even when a filter only returns its last draw.
+For permutations, subsequences and dictionaries, `Series.positions`
+converts each choice among the remaining positions into an index in
+the original population. Equal values can occupy different positions.
+
 ## Build and run
 
 The tested Linux x86-64 distribution was
@@ -104,8 +140,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 393 histories and 13,540
-callbacks, skipping 346 unsupported histories. It also independently
+limit for the largest frozen input. It matched 544 histories and 18,627
+callbacks, skipping 195 unsupported histories. It also independently
 replayed 134 saved failures, comparing the last event and consumed
 integer. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
@@ -121,11 +157,12 @@ Replay accepts raw and zlib envelopes with one signed 64-bit integer
 or affine draw. The worker uses zlib when the compressed
 payload is shorter. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
-Multi-choice callbacks, arbitrary-width integers, collections and
-stateful generators remain open.
+Series generation supports up to 1,024 elements and signed 64-bit
+integer bounds. The worker accepts string populations. Collection
+failure shrinking, arbitrary-width integers, binary data, Unicode
+generators and state machines remain open.
 
-The native law exercises dependent bounds directly. The worker does
-not yet expose dependent programs with span copying. Gamma sampling
+Gamma sampling
 bounds the rejection loop at 1,024 attempts and returns zero if all
 attempts fail. This limit was never observed in the sampled campaigns.
 

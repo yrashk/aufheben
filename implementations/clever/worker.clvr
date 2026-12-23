@@ -333,7 +333,7 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
     val coin = kind == "boolean" || kind == "weighted"
-    if (!coin && kind != "integer" && kind != "affine") { return null }
+    if (!coin && kind != "integer" && kind != "affine") { return seriesResponse(p,kind,seed,budget) }
     if (coin) {
         if (p.get("fail_at") != null) { return null }
         val probability = prob(token(p,"p") ?: "0.5") ?: return null
@@ -469,6 +469,14 @@ fun main(io: Io): U8 {
                 return 1
             }
         }
+        for (i in 0u64 until 64u64) {
+            val seed = mix(47,i)
+            if (!betweenParents(seed) || !seriesControls(seed)) {
+                io.out.println("Series property failed at seed $seed")
+                return 1
+            }
+        }
+        io.out.println("64 seeds passed dependent bounds, filter controls and positional sampling")
         io.out.println("4096 seeds passed ordering, shrinking and tape round trips")
         return 0
     }
@@ -1276,3 +1284,317 @@ fun thresholdMinimum(seed: U64): Bool {
     x == threshold && r.trace[r.trace.len-1].value == threshold
 }
 law smallestThreshold(seed: U64): thresholdMinimum(seed)
+
+// Homogeneous lists and multi-draw generators retain primitive choices,
+// even when the callback sees just one filtered value or no value at all.
+enum Shape { Dependent, Filter, FlatMap, Numbers, Flags, Palette, Permutation, Subsequence, Dictionary }
+data Series(val shape: Shape, val lo: I64, val hi: I64, val minimum: U64, val maximum: U64, val divisor: I64)
+data Row(val words: Buf<I64>, val interrupted: Bool)
+data History(val rows: Buf<Row>, val health: Bool, val exhausted: Bool)
+data Domain(val lo: I64, val hi: I64)
+
+fun Series.positional(&this): Bool =
+    this.shape == Shape.Permutation || this.shape == Shape.Subsequence || this.shape == Shape.Dictionary
+
+fun Series.stride(&this): U64 = if (this.shape == Shape.Dictionary) { 2u64 } else { 1u64 }
+
+fun Series.variable(&this): Bool =
+    (this.shape == Shape.Numbers || this.shape == Shape.Flags || this.shape == Shape.Palette ||
+     this.shape == Shape.Subsequence || this.shape == Shape.Dictionary) && this.minimum != this.maximum
+
+fun Series.booleanAt(&this, i: U64): Bool =
+    this.shape == Shape.Flags || (this.shape == Shape.FlatMap && i > 0) ||
+    (this.shape == Shape.Dictionary && i%2 == 1)
+
+fun Series.domain(&this, words: &Buf<I64>, i: U64): Domain {
+    if (this.booleanAt(i)) { return Domain(0,1) }
+    if (this.positional()) { return Domain(0,this.hi-(i/this.stride()).truncI64()) }
+    if (this.shape == Shape.Dependent && i == 2) {
+        val a = words[0]
+        val b = words[1]
+        return if (a < b) { Domain(a,b) } else { Domain(b,a) }
+    }
+    Domain(this.lo,this.hi)
+}
+
+fun Series.probability(&this): F64 {
+    val half = (this.maximum-this.minimum).toF64()/2.0
+    val target = if (this.minimum < 5) { 5.0 } else { this.minimum.toF64() }
+    val mean = if (half < target) { half } else { target }
+    1.0 - 1.0/(2.0+mean)
+}
+
+fun Series.draw(&this, s: &mut Case, prefix: &Buf<I64>): Row {
+    var words = Buf<I64>()
+    val stride = this.stride()
+    var count = this.maximum*stride
+    if (this.shape == Shape.Dependent || this.shape == Shape.Filter) { count = 3 }
+    if (this.shape == Shape.FlatMap) { count = 1 }
+    val variable = this.variable()
+    val cutoff = (256.0*(1.0-this.probability())).truncU64()
+    var i = 0u64
+    while (i < count) decreases (2048u64-i) {
+        if (variable && i%stride == 0 && i/stride >= this.minimum) {
+            if (prefix.len > 0) {
+                if (i >= prefix.len) { break }
+            } else if (s.minimal || (s.rng.word() & 255u64) < cutoff) { break }
+        }
+        val bounds = this.domain(words,i)
+        var x = clamp(0,bounds.lo,bounds.hi)
+        if (i < prefix.len) {
+            // A copied parent can invalidate the old dependent choice.
+            if (prefix[i] >= bounds.lo && prefix[i] <= bounds.hi) { x = prefix[i] }
+        } else if (this.booleanAt(i)) {
+            if (s.boolean(0.5)) { x = 1 }
+        } else {
+            x = s.integer(bounds.lo,bounds.hi)
+        }
+        words.push(x)
+        if (this.shape == Shape.FlatMap && i == 0) { count = 1+x.truncU64() }
+        if (this.shape == Shape.Filter && x%this.divisor != 0) { return Row(words,false) }
+        i = i+1
+    }
+    Row(words,this.shape == Shape.Filter)
+}
+
+// The list length is implicit in this exact key. Forced and optional
+// continuation bits are determined by the length and generator.
+fun rowKey(words: &Buf<I64>): Bytes {
+    var key = Bytes()
+    for (i in 0u64 until words.len) {
+        val x = words[i].truncU64()
+        for (j in 0u64 until 8u64) { key.push((x >> (j*8)).truncU8()) }
+    }
+    key
+}
+
+data Copies(val source: Buf<I64>, val left: U64)
+
+fun Copies.next(&mut this, root: &mut Stream, g: &Series, seen: &HashSet<Bytes>): Buf<I64> {
+    val stride = g.stride()
+    val skip = if (g.shape == Shape.FlatMap) { 1u64 } else { 0u64 }
+    while (this.left > 0) decreases (this.left) {
+        this = this.copy(left = this.left-1)
+        // Generator and primitive spans have distinct labels. A filter
+        // adds a third label for its retries.
+        val labels = if (g.shape == Shape.Filter || stride == 2) { 3u64 }
+                     else if (g.positional()) { 1u64 } else { 2u64 }
+        val label = root.index(labels)
+        val first = if (stride == 2 && label != 0) { 1u64 } else { skip }
+        val n = (this.source.len-skip)/stride
+        val i = first+stride*root.index(n)
+        val k = first+stride*root.index(n-1)
+        val j = if (k < i) { k } else { k+stride }
+        val a = g.domain(this.source,i)
+        val b = g.domain(this.source,j)
+        if (a.lo == b.lo && a.hi == b.hi) {
+            val earlier = (root.word() >> 63) != 0
+            val donor = if (earlier == (i < j)) { i } else { j }
+            var candidate = this.source.share()
+            candidate[i] = this.source[donor]
+            candidate[j] = this.source[donor]
+            if (!seen.contains(rowKey(candidate))) { return candidate }
+        }
+    }
+    Buf<I64>()
+}
+
+fun Series.generate(&this, seed: U64, budget: U64, suppress: Bool): History? {
+    if ((!this.positional() && this.lo > this.hi) || this.minimum > this.maximum || this.maximum > 1024 ||
+        this.divisor <= 0 || budget == 0 || budget > 10000) { return null }
+    if (this.positional() && (this.hi < -1 || this.hi >= 1024 ||
+        this.maximum > (this.hi+1).truncU64())) { return null }
+    if (this.shape == Shape.FlatMap && (this.lo < 0 || this.hi > 1024)) { return null }
+    var root = stream(seed)
+    var copies = Copies(Buf<I64>(),0)
+    var seen = hashSetOf<Bytes>()
+    var rows = Buf<Row>()
+    var valid = 0u64
+    var bad = 0u64
+    while (valid < budget && bad <= 458+100*valid) decreases (budget*101+459-valid-bad) {
+        val prefix = copies.next(root,this,seen)
+        var s = root.child(rows.len == 0 && budget > 1)
+        val row = this.draw(s,prefix)
+        val empty = row.words.len == 0 && !this.variable()
+        if (row.interrupted) { bad = bad+1 } else { valid = valid+1 }
+        val needed = if (this.shape == Shape.FlatMap) { 3u64 } else { 2*this.stride() }
+        if (row.words.len >= needed) {
+            seen.add(rowKey(row.words))
+            if (!row.interrupted && valid >= 10 && prefix.len == 0) {
+                copies = copies.copy(source = row.words.share(), left = 5)
+            }
+        }
+        rows.push(row)
+        if (empty) { break }
+        if (!suppress && bad >= 50 && valid < 10) {
+            val stopped = History(rows,true,false)
+            return stopped
+        }
+    }
+    History(rows,false,valid == 0)
+}
+
+// Without replacement means removing a position, not a distinct value.
+// Subsequence draws are restored to input order only after sampling.
+fun Series.positions(&this, row: &Row): Buf<U64> {
+    var available = Buf<U64>()
+    for (i in 0u64 until (this.hi+1).truncU64()) { available.push(i) }
+    var result = Buf<U64>()
+    for (i in 0u64 until row.words.len) {
+        if (i%this.stride() == 0) {
+            val index = row.words[i].truncU64()
+            result.push(available[index])
+            available.removeAt(index)
+        }
+    }
+    if (this.shape == Shape.Subsequence) { result.sort() }
+    result
+}
+
+fun Series.writeEvent(&this, row: &Row, population: &Buf<String>, out: &mut Buf<U8>) {
+    val verdict = if (row.interrupted) { "interrupted" } else { "pass" }
+    val start = "{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":["
+    out.append(start.utf8)
+    val n = row.words.len
+    val flat = this.shape == Shape.FlatMap
+    val list = this.shape == Shape.Numbers || this.shape == Shape.Flags || this.shape == Shape.Palette
+    if (flat) {
+        val head = "[${row.words[0]},["
+        out.append(head.utf8)
+    } else if (list) { out.push(91u8) }
+    if (this.positional()) {
+        val dict = this.shape == Shape.Dictionary
+        out.push(if (dict) { 123u8 } else { 91u8 })
+        val indices = this.positions(row)
+        for (i in 0u64 until indices.len) {
+            if (i > 0) { out.push(44u8) }
+            out.append(population[indices[i]].utf8)
+            if (dict) {
+                if (row.words[2*i+1] != 0) { out.append(b":true") } else { out.append(b":false") }
+            }
+        }
+        out.push(if (dict) { 125u8 } else { 93u8 })
+    } else if (!row.interrupted) {
+        val begin = if (flat) { 1u64 } else if (this.shape == Shape.Filter) { n-1 } else { 0u64 }
+        for (i in begin until n) {
+            if (i != begin) { out.push(44u8) }
+            if (this.booleanAt(i)) {
+                if (row.words[i] == 0) { out.append(b"false") } else { out.append(b"true") }
+            } else if (this.shape == Shape.Palette) {
+                out.append(population[row.words[i].truncU64()].utf8)
+            } else { out.append(wire(row.words[i]).utf8) }
+        }
+    }
+    if (flat) { out.append(b"]]") } else if (list) { out.push(93u8) }
+    out.append(b"],\"choice_nodes\":[")
+    for (i in 0u64 until n+1) {
+        val stride = this.stride()
+        val full = this.positional() && i/stride == (this.hi+1).truncU64()
+        if (this.variable() && i%stride == 0 && !full) {
+            if (i > 0) { out.push(44u8) }
+            val forced = i/stride < this.minimum || i/stride == this.maximum
+            val p = this.probability().toStr()
+            val node = "{\"type\":\"boolean\",\"value\":${i < n},\"was_forced\":$forced,\"constraints\":{\"p\":$p}}"
+            out.append(node.utf8)
+        }
+        if (i == n) { break }
+        if (this.variable() || i > 0) { out.push(44u8) }
+        if (this.booleanAt(i)) {
+            out.append(boolNode(row.words[i] != 0,0.5).utf8)
+        } else {
+            val bounds = this.domain(row.words,i)
+            out.append(intNode(row.words[i],bounds.lo,bounds.hi).utf8)
+        }
+    }
+    out.append(b"]}")
+}
+
+fun seriesProgram(p: &JsonValue, kind: &String, population: &mut Buf<String>): Series? {
+    val minimum = unsigned(token(p,"minimum") ?: "0") ?: return null
+    val maximum = unsigned(token(p,"maximum") ?: "0") ?: return null
+    val divisor = signed(token(p,"divisor") ?: "1") ?: return null
+    var shape = Shape.Numbers
+    var element = p.valueOf(p.node())
+    if (kind == "sequence") {
+        element = p.get("element") ?: return null
+        val tag = token(element,"kind") ?: return null
+        if (tag == "boolean") { shape = Shape.Flags }
+        else if (tag == "sample") { shape = Shape.Palette }
+        else if (tag != "integer") { return null }
+    } else if (kind == "dependent") { shape = Shape.Dependent }
+    else if (kind == "filter") { shape = Shape.Filter }
+    else if (kind == "flatmap") { shape = Shape.FlatMap }
+    else if (kind == "permutation") { shape = Shape.Permutation }
+    else if (kind == "subsequence") { shape = Shape.Subsequence }
+    else if (kind == "dict") { shape = Shape.Dictionary }
+    else if (kind != "list") { return null }
+    if (shape == Shape.Palette || shape == Shape.Permutation ||
+        shape == Shape.Subsequence || shape == Shape.Dictionary) {
+        val values = element.get("values") ?: return null
+        val n = values.size()
+        if (n > 1024 || (shape == Shape.Palette && n == 0)) { return null }
+        for (i in 0u64 until n) {
+            val item = values.at(i) ?: return null
+            if (item.kind() != JsonKind.Str) { return null }
+            population.push(item.stringify())
+        }
+        if (shape == Shape.Permutation) { return Series(shape,0,n.truncI64()-1,n,n,1) }
+        return Series(shape,0,n.truncI64()-1,minimum,maximum,1)
+    }
+    if (shape == Shape.Flags) { return Series(shape,0,1,minimum,maximum,1) }
+    val lo = signed(token(element,"lo") ?: "") ?: return null
+    val hi = signed(token(element,"hi") ?: "") ?: return null
+    Series(shape,lo,hi,minimum,maximum,divisor)
+}
+
+fun seriesResponse(p: &JsonValue, kind: &String, seed: U64, budget: U64): Bytes? {
+    if (p.get("fail_at") != null) { return null }
+    var population = Buf<String>()
+    val g = seriesProgram(p,kind,population) ?: return null
+    val run = g.generate(seed,budget,flag(p,"suppress_filter")) ?: return null
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until run.rows.len) {
+        if (i > 0) { out.push(44u8) }
+        g.writeEvent(run.rows[i],population,out)
+    }
+    if (run.health) { out.append(b"],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}") }
+    else if (run.exhausted) { out.append(b"],\"result\":{\"status\":\"unsatisfiable\"}}") }
+    else { out.append(b"],\"result\":{\"status\":\"pass\"}}") }
+    out
+}
+
+// Check the derived bounds independently of the mutation scheduler.
+fun betweenParents(seed: U64): Bool {
+    val g = Series(Shape.Dependent,-3,3,0,0,1)
+    val run = g.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val xs = run.rows[i].words.share()
+        if (xs.len != 3) { return false }
+        if (xs[2] < xs[0] && xs[2] < xs[1]) { return false }
+        if (xs[2] > xs[0] && xs[2] > xs[1]) { return false }
+    }
+    run.rows.len == 24
+}
+law dependentBounds(seed: U64): betweenParents(seed)
+
+fun seriesControls(seed: U64): Bool {
+    val g = Series(Shape.Filter,0,0,0,0,2)
+    val stopped = g.generate(seed,1,false) ?: return false
+    if (!stopped.health || stopped.rows.len != 50) { return false }
+    val exhausted = g.generate(seed,1,true) ?: return false
+    if (!exhausted.exhausted || exhausted.rows.len != 459) { return false }
+    for (i in 0u64 until exhausted.rows.len) {
+        if (!exhausted.rows[i].interrupted || exhausted.rows[i].words.len != 3) { return false }
+    }
+    val sub = Series(Shape.Subsequence,0,6,2,7,1)
+    val run = sub.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val indices = sub.positions(run.rows[i])
+        if (indices.len < 2 || indices.len > 7) { return false }
+        for (j in 1u64 until indices.len) {
+            if (indices[j] <= indices[j-1] || indices[j] >= 7) { return false }
+        }
+    }
+    run.rows.len == 24
+}

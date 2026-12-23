@@ -44,3 +44,18 @@ both endpoints before running a mapped property.
 most 18 bytes) for DEFLATE matches, looking ahead one byte. Fixed codes
 and an Adler-32 trailer suffice for these short inputs. It keeps the
 raw representation on ties. This encoder is specific to one integer.
+
+**Series generation.** The copy scheduler follows the independent
+[V series implementation](../v/hegel/series.v) and the earlier
+[Blood worker](../blood/hegel.blood). Clever stores typed rows of
+primitive choices. The history set compares full byte keys with eight
+bytes per choice, preserving adjacent 64-bit integers. The scheduler
+consumes the random label and both indices even for incompatible
+domains. It spends at most five proposals per donor. If a copied parent
+changes a dependent interval, the third value must still fit or fall
+back to the closest admissible integer to zero.
+
+Variable lists reconstruct continuation nodes from the element count.
+Forced markers do not consume entropy. Positional sampling removes
+indices, then sorts the selected indices for subsequences. Dictionaries
+stop when the population is exhausted without adding a stop marker.
