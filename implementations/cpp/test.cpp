@@ -17,9 +17,13 @@ void expect(Body body) {
 int main() {
     test_streams([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
     test_counted([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
-    for (int n=0; n<=128; ++n) {
+    // A 300-byte body reaches DEFLATE length 258, with no extra bits.
+    hegel::detail::Big block_edge = hegel::detail::Big(1)<<2312;
+    assert(hegel::detail::blob({block_edge})==
+           "AXic7cAxAQAADMIw+k7G/IsEBxggKO7RNBg2EAAw");
+    for (int n=0; n<=300; ++n) {
         for (int period : {1,2,3,7,16,31,49,64,111}) {
-            std::vector<uint8_t> body(n), decoded(129);
+            std::vector<uint8_t> body(n), decoded(301);
             for (int i=0; i<n; ++i) body[i] = uint8_t((i%period)*131+254);
             auto packed = hegel::detail::short_block::pack(body);
             uLongf size = decoded.size();

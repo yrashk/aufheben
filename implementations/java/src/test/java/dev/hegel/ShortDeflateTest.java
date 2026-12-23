@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ShortDeflateTest {
     @Test void shortBodies() throws Exception {
-        for (int n=0; n<=128; n++) for (int period : new int[]{1,3,7,19,37,71}) {
+        for (int n=0; n<=300; n++) for (int period : new int[]{1,3,7,19,37,71}) {
             byte[] raw = new byte[n+1];
             for (int i=1; i<=n; i++) raw[i]=(byte)((i%period)*131+254);
             byte[] packed=ShortDeflate.pack(raw);
@@ -19,6 +19,10 @@ class ShortDeflateTest {
                 assertArrayEquals(java.util.Arrays.copyOfRange(raw,1,raw.length),stream.readAllBytes());
             }
         }
+        // A 300-byte body reaches DEFLATE length 258, with no extra bits.
+        var edge=BigInteger.ONE.shiftLeft(2312);
+        assertEquals("AXic7cAxAQAADMIw+k7G/IsEBxggKO7RNBg2EAAw",
+                     Tape.encode(List.of(new TestCase.IntegerChoice(edge,edge,edge))));
         var x=BigInteger.ONE.shiftLeft(511).add(BigInteger.TWO);
         assertEquals("AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==",
                      Tape.encode(List.of(new TestCase.IntegerChoice(x,x,x))));

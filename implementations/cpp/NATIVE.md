@@ -56,8 +56,13 @@ and tests/test_generators_combinators.cpp.
 The adapted umbrella header adds a local GMP generator alongside the upstream numeric templates. Both C++ frontends use the same encoder.
 
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
-single-block replay bodies up to 147 bytes. Longer tapes and exceptional
+single-block replay bodies up to 300 bytes. Longer tapes and exceptional
 Huffman tables fall back to zlib and may differ in compressed bytes.
+
+The matcher follows hash chains in groups of three. It limits the search
+to 43 groups for short matches and 11 when extending 32 or more bytes.
+At 128 bytes it takes the current match without checking the next offset.
+A 300-byte integer tape tests the special length-258 symbol.
 
 ## Collection adaptation
 

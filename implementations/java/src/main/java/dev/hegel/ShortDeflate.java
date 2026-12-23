@@ -3,12 +3,13 @@ package dev.hegel;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.PriorityQueue;
 
 // Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 final class ShortDeflate {
-    private static final int[] lengths = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131};
-    private static final int[] distances = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129};
+    private static final int[] lengths = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258};
+    private static final int[] distances = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257};
     private static final int[] order = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
     private record Token(int symbol, int value, int extra) {}
     private record Tree(int weight, int serial, Tree left, Tree right) {}
@@ -115,26 +116,51 @@ final class ShortDeflate {
 
     // raw[0] is the envelope tag. Offset zero of the body is the empty chain.
     static byte[] pack(byte[] raw) {
-        if (raw.length>148) return null;
+        if (raw.length>301) return null;
         return new ShortDeflate().encode(raw);
     }
 
-    private byte[] encode(byte[] raw) {
-        int[] best=new int[raw.length+1], back=new int[raw.length];
-        for (int i=1; i<raw.length; i++) {
-            best[i]=2;
-            for (int j=i-1; j>1; j--) {
+    private record Match(int length, int distance) {}
+
+    // Level six searches in groups of three. A matching two-byte suffix
+    // consumes the rest of that group, even when the match is shorter.
+    private static Match match(byte[] raw, int[] prior, int i, int length) {
+        int limit=Math.min(258,raw.length-i), distance=0, j=i;
+        for (int groups=length<32 ? 43 : 11; groups>0 && length<limit; groups--) {
+            for (int probe=0; probe<3; probe++) {
+                j=prior[j];
+                if (j==0) return new Match(length,distance);
+                if (raw[i+length-1]!=raw[j+length-1] || raw[i+length]!=raw[j+length]) continue;
                 int k=0;
-                while (i+k<raw.length && raw[i+k]==raw[j+k]) k++;
-                if (k>best[i]) { best[i]=k; back[i]=i-j; }
+                while (k<limit && raw[i+k]==raw[j+k]) k++;
+                if (k>length) { length=k; distance=i-j; }
+                break;
             }
+        }
+        return new Match(length,distance);
+    }
+
+    private byte[] encode(byte[] raw) {
+        int[] prior=new int[raw.length];
+        var heads=new HashMap<Integer,Integer>();
+        for (int i=2; i+2<raw.length; i++) {
+            int key=((raw[i]&255)<<10 ^ (raw[i+1]&255)<<5 ^ (raw[i+2]&255)) & 32767;
+            var previous=heads.put(key,i);
+            if (previous!=null) prior[i]=previous;
         }
         var items=new ArrayList<Token>();
         for (int i=1; i<raw.length;) {
-            if (back[i]==0 || best[i+1]>best[i]) items.add(new Token(raw[i++]&255,0,0));
+            var best=match(raw,prior,i,2);
+            while (best.distance!=0 && best.length<128) {
+                var longer=match(raw,prior,i+1,best.length);
+                if (longer.distance==0) break;
+                items.add(new Token(raw[i++]&255,0,0));
+                best=longer;
+            }
+            if (best.distance==0) items.add(new Token(raw[i++]&255,0,0));
             else {
-                items.add(new Token(257+slot(lengths,best[i]),best[i],back[i]));
-                i+=best[i];
+                items.add(new Token(257+slot(lengths,best.length),best.length,best.distance));
+                i+=best.length;
             }
         }
         items.add(new Token(256,0,0));
@@ -160,7 +186,7 @@ final class ShortDeflate {
             emit(literals[t.symbol],lit[t.symbol]);
             if (t.extra==0) continue;
             int j=t.symbol-257;
-            emit(t.value-lengths[j],Math.max(0,j/4-1));
+            emit(t.value-lengths[j],j==28 ? 0 : Math.max(0,j/4-1));
             j=slot(distances,t.extra);
             emit(offsets[j],dist[j]);
             emit(t.extra-distances[j],Math.max(0,j/2-1));

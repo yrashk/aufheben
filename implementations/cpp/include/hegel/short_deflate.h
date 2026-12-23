@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <map>
 #include <span>
 #include <tuple>
 #include <vector>
@@ -73,27 +74,49 @@ inline std::vector<Item> runs(const Sizes& sizes) {
 
 // Return an empty vector for a block outside the supported Huffman limits.
 inline std::vector<uint8_t> pack(std::span<const uint8_t> data) {
-    if (data.size()>147) return {};
-    constexpr std::array lengths{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131};
-    constexpr std::array distances{1,2,3,4,5,7,9,13,17,25,33,49,65,97,129};
+    if (data.size()>300) return {};
+    constexpr std::array lengths{3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258};
+    constexpr std::array distances{1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257};
     constexpr std::array order{16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
     auto slot = [](const auto& table,int n) {
         return int(std::upper_bound(table.begin(),table.end(),n)-table.begin())-1;
     };
-    auto match = [&](int i) {
-        int length=2, distance=0;
-        // The reference reserves offset zero as the empty chain.
-        for (int j=i-1; j>0; --j) {
-            int k=0;
-            while (i+k<int(data.size()) && data[i+k]==data[j+k]) ++k;
-            if (k>length) { length=k; distance=i-j; }
+    // Offset zero is the empty hash chain. A suffix hit consumes the
+    // remainder of its group even if the full comparison cannot improve.
+    Sizes prior(data.size());
+    std::map<int,int> heads;
+    for (int i=1;i+2<int(data.size());++i) {
+        int key = (data[i]<<10 ^ data[i+1]<<5 ^ data[i+2]) & 32767;
+        auto& head = heads[key];
+        prior[i] = head;
+        head = i;
+    }
+    auto match = [&](int i,int length) {
+        int limit = std::min(258,int(data.size())-i);
+        int distance = 0, j = i;
+        for (int groups=length<32 ? 43 : 11; groups && length<limit; --groups) {
+            for (int probe=0;probe<3;++probe) {
+                j = prior[j];
+                if (!j) return std::pair{length,distance};
+                if (data[i+length-1]!=data[j+length-1] || data[i+length]!=data[j+length]) continue;
+                int k = 0;
+                while (k<limit && data[i+k]==data[j+k]) ++k;
+                if (k>length) { length=k; distance=i-j; }
+                break;
+            }
         }
         return std::pair{length,distance};
     };
     std::vector<Item> items;
     for (int i=0; i<int(data.size());) {
-        auto [n,d] = match(i);
-        if (!d || match(i+1).first>n) items.push_back({data[i++],0,0});
+        auto [n,d] = match(i,2);
+        while (d && n<128) {
+            auto longer = match(i+1,n);
+            if (!longer.second) break;
+            items.push_back({data[i++],0,0});
+            std::tie(n,d) = longer;
+        }
+        if (!d) items.push_back({data[i++],0,0});
         else { items.push_back({257+slot(lengths,n),n,d}); i+=n; }
     }
     items.push_back({256,0,0});
@@ -139,7 +162,7 @@ inline std::vector<uint8_t> pack(std::span<const uint8_t> data) {
         emit(literals[v],lit[v]);
         if (!d) continue;
         int j = v-257;
-        emit(n-lengths[j],std::max(0,j/4-1));
+        emit(n-lengths[j],j==28 ? 0 : std::max(0,j/4-1));
         j = slot(distances,d);
         emit(offsets[j],dist[j]);
         emit(d-distances[j],std::max(0,j/2-1));

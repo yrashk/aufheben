@@ -2,9 +2,11 @@
 import { deflateSync } from "node:zlib";
 const lengths = [
   3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67,
-  83, 99, 115, 131,
+  83, 99, 115, 131, 163, 195, 227, 258,
 ];
-const distances = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129];
+const distances = [
+  1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257,
+];
 const order = [
   16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15,
 ];
@@ -66,7 +68,7 @@ function runs(sizes: number[]) {
 }
 
 export function shortDeflate(data: Buffer) {
-  if (data.length > 147) throw RangeError("short deflate limit");
+  if (data.length > 300) throw RangeError("short deflate limit");
   const output = [0x78, 0x9c];
   let pending = 0,
     count = 0;
@@ -82,15 +84,39 @@ export function shortDeflate(data: Buffer) {
   function code(n: number, width: number) {
     while (width) bits((n >>> --width) & 1, 1);
   }
-  function match(i: number) {
-    let length = 2,
-      distance = 0;
-    for (let j = i - 1; j > 0; --j) {
-      let k = 0;
-      while (i + k < data.length && data[j + k] === data[i + k]) k++;
-      if (k > length) {
-        length = k;
-        distance = i - j;
+  // Body offset zero is the empty chain. A matching suffix consumes
+  // the rest of a group even if the full comparison cannot improve.
+  const prior = new Uint16Array(data.length);
+  const heads = new Map<number, number>();
+  for (let i = 1; i + 2 < data.length; i++) {
+    const key = ((data[i] << 10) ^ (data[i + 1] << 5) ^ data[i + 2]) & 32767;
+    prior[i] = heads.get(key) ?? 0;
+    heads.set(key, i);
+  }
+  function match(i: number, length: number) {
+    const limit = Math.min(258, data.length - i);
+    let distance = 0;
+    let j = i;
+    for (
+      let groups = length < 32 ? 43 : 11;
+      groups && length < limit;
+      groups--
+    ) {
+      for (let probe = 0; probe < 3; probe++) {
+        j = prior[j];
+        if (!j) return { length, distance };
+        if (
+          data[i + length - 1] !== data[j + length - 1] ||
+          data[i + length] !== data[j + length]
+        )
+          continue;
+        let k = 0;
+        while (k < limit && data[j + k] === data[i + k]) k++;
+        if (k > length) {
+          length = k;
+          distance = i - j;
+        }
+        break;
       }
     }
     return { length, distance };
@@ -99,8 +125,15 @@ export function shortDeflate(data: Buffer) {
     table.findLastIndex((x) => x <= n);
   const items: Token[] = [];
   for (let i = 0; i < data.length;) {
-    const { length: n, distance: d } = match(i);
-    if (!d || match(i + 1).length > n) items.push([data[i++], 0, 0]);
+    let { length: n, distance: d } = match(i, 2);
+    while (d && n < 128) {
+      const longer = match(i + 1, n);
+      if (!longer.distance) break;
+      items.push([data[i++], 0, 0]);
+      n = longer.length;
+      d = longer.distance;
+    }
+    if (!d) items.push([data[i++], 0, 0]);
     else {
       items.push([257 + slot(lengths, n), n, d]);
       i += n;
@@ -148,7 +181,7 @@ export function shortDeflate(data: Buffer) {
     if (!d) continue;
     const i = v - 257,
       j = slot(distances, d);
-    bits(n - lengths[i], Math.max(0, (i >> 2) - 1));
+    bits(n - lengths[i], i === 28 ? 0 : Math.max(0, (i >> 2) - 1));
     code(offsets[j], dist[j]);
     bits(d - distances[j], Math.max(0, (j >> 1) - 1));
   }

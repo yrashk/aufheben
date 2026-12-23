@@ -58,7 +58,7 @@ export function encode(choices: Choice[], compress = true) {
   const raw = Buffer.concat(parts);
   if (compress && raw.length - 1 <= 64 << 20) {
     const packed =
-      raw.length <= 148
+      raw.length <= 301
         ? shortDeflate(raw.subarray(1))
         : deflateSync(raw.subarray(1), { level: 6 });
     if (packed.length < raw.length - 1)

@@ -27,9 +27,14 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/short-deflate.ts) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 300 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+The matcher follows hash chains in groups of three. It limits the search
+to 43 groups for short matches and 11 when extending 32 or more bytes.
+At 128 bytes it takes the current match without checking the next offset.
+A 300-byte integer tape tests the special length-258 symbol.
 
 For bounded sum lists the shrinker prioritizes passes that deleted
 choices, then passes that changed values, then idle passes. Ties keep
