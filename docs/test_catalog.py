@@ -619,6 +619,32 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_boolean_stream_recheck(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            path = directory / f'boolean-{name}.json'
+            return supplemental_data(json.loads(path.read_text()), directory)
+
+        short, initial = read('stream-before')
+        long, copies = read('copy-before')
+        cases, workers = read('stream-matrix')
+        repeated, updates = read('stream-recheck')
+        self.assertEqual(cases, short + long)
+        self.assertEqual(repeated, cases)
+        self.assertEqual([dict(case, budget=24) for case in short], long)
+        self.assertEqual(len(initial), 33)
+        self.assertEqual(len(workers), 42)
+        self.assertEqual({k: row['differences'] for k, row in copies.items()},
+                         {'racket': 96, 'cpp': 96})
+        self.assertEqual(updates.keys(), {k for k, v in workers.items() if v['differences']})
+        self.assertTrue(all(row['matched'] == 384 for row in updates.values()))
+        limited = {'ada', 'cobol', 'dart', 'fortran', 'lira', 'pascal', 'smalltalk'}
+        for key, row in (workers | updates).items():
+            self.assertEqual(row['matched'], 192 if key in limited else 384)
+            self.assertEqual(row['errors'], 192 if key in limited else 0)
+
     def test_boolean_boundary_recheck(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

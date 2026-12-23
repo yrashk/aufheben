@@ -31,8 +31,7 @@ flag is forced and the second field is a pair.
 ```smalltalk
 | pair |
 pair := {[:c | c boolean: 0.5]. [:c | c boolean: 0.25]}.
-Aufheben
-    seed: 1465061 cases: 10
+Aufheben seed: 1465061 cases: 10
     draw: [:sample | sample tuple: {
         [:c | c boolean: 1.0].
         [:c | c tuple: pair]}]

@@ -1998,6 +1998,33 @@
       "case": "Use seed 1464091, one case and a true probability of 0.1737823832911729.",
       "body": "The original Python and Rust bindings drew **true**. Lean and Nassersala Swift drew **false**. Both use libhegel 0.43.1. The sample compares what the callback sees. It cannot identify which layer changed the random sequence.\n\nEach of those two bindings matched all 192 endpoint histories, 27 of 96 adjacent-probability histories and 24 of 96 fair or half-weighted histories. The fair draws show that decimal rounding alone cannot explain the difference.\n\nThe Elixir adapter ran only the 48 unweighted cases. The hiasinho Ruby adapter supports neither Boolean operation. Eight seeds exceeded the OCaml adapter’s range. See [how to repeat the comparison](baselines/README.md#boolean-decision-boundaries).",
       "original_booleans": true
+    },
+    {
+      "id": "F231",
+      "category": "Generation",
+      "title": "A forced Boolean still matters when earlier choices are copied",
+      "case": "At seed 2, draw a pair with probability zero followed by a fair Boolean. Run eleven cases.",
+      "body": "The first ten callbacks agree. On callback eleven, Rust returns **(false, true)**. The earlier Racket implementation returns **(false, false)**. [Run the example in Racket](implementations/racket/README.md#which-draws-change-the-next-value).\n\nA forced field takes no random word during fresh generation. It still occupies a position on the choice tape. When the engine looks for places to copy earlier choices, a fair Boolean and a weighted Boolean belong to the same generator family. The destination retains its own probability constraint.\n\nThe [original short runs](properties/reports/boolean-stream-before.json) uncovered missing support for weighted values inside tuples. After that repair, raising the budget to 24 exposed a second problem in Racket and C++. Both used different labels for fair and weighted fields. The first forced-prefix program at seed 1465061 produced `(false, true, true, true, true)` instead of `(false, true, false, true, false)` on callback eleven.\n\nThe first table shows the original 24-case comparisons for those two paths. The follow-up includes both budgets and more implementations. The [subsequent recheck](properties/reports/boolean-stream-recheck.json) records further repairs separately.",
+      "matrix": "boolean-copy-before.json",
+      "campaigns": {
+        "boolean-copy-plain.json": "Fair tuple",
+        "boolean-copy-fair.json": "Extra fair draw",
+        "boolean-copy-weighted.json": "One weighted draw",
+        "boolean-copy-forced.json": "Two forced draws"
+      },
+      "followup": {
+        "matrix": "boolean-stream-matrix.json",
+        "campaigns": {
+          "boolean-stream-plain.json": "Fair tuple · 1–10 cases",
+          "boolean-stream-fair.json": "Extra fair draw · 1–10 cases",
+          "boolean-stream-weighted.json": "One weighted draw · 1–10 cases",
+          "boolean-stream-forced.json": "Two forced draws · 1–10 cases",
+          "boolean-copy-plain.json": "Fair tuple · 24 cases",
+          "boolean-copy-fair.json": "Extra fair draw · 24 cases",
+          "boolean-copy-weighted.json": "One weighted draw · 24 cases",
+          "boolean-copy-forced.json": "Two forced draws · 24 cases"
+        }
+      }
     }
   ]
 }
