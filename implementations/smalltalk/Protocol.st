@@ -17,13 +17,14 @@ productShape: p
     kind := p at: 'kind'.
     kind = 'boolean' ifTrue: [^ 0.5].
     kind = 'weighted' ifTrue: [^ p at: 'p'].
-    kind = 'integer' ifTrue: [
-        | lo hi |
+    (#('integer' 'affine') includes: kind) ifTrue: [
+        | lo hi scale offset |
         lo := p at: 'lo'. hi := p at: 'hi'.
-        (lo isInteger and: [hi isInteger and: [
-            lo >= -32768 and: [hi <= 32767 and: [lo <= hi and: [hi - lo < 256]]]]])
+        (lo isInteger and: [hi isInteger and: [lo <= hi]])
             ifFalse: [self error: 'Unsupported integer interval'].
-        ^ lo to: hi].
+        kind = 'integer' ifTrue: [^ lo to: hi].
+        scale := p at: 'scale'. offset := p at: 'offset'.
+        ^ (lo to: hi) -> [:x | x * scale + offset]].
     kind = 'tuple' ifFalse: [self error: 'Unsupported tuple leaf'].
     parts := p at: 'parts'.
     (parts isArray and: [parts notEmpty]) ifFalse: [self error: 'Expected tuple fields'].

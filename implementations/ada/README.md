@@ -165,3 +165,31 @@ unbounded string. Use `Less` to compare two readings in numeric order.
 After building the worker, run the [regression](../../properties/test_ada_recordings.py)
 from `properties/` with `python -m unittest test_ada_recordings`. It replays
 both signs across the limit and finishes with zero in the same worker.
+
+## Why two identical tuples can be different tests
+
+Run the worker with four integers between −8 and 8. The third field
+multiplies its input by zero and adds 100. Can you tell when it receives
+a different input?
+
+```sh
+build/worker <<'JSON'
+{"seed":42,"budget":12,"program":{"kind":"tuple","parts":[{"kind":"affine","lo":-8,"hi":8,"scale":-2,"offset":5},{"kind":"integer","lo":-8,"hi":8},{"kind":"affine","lo":-8,"hi":8,"scale":0,"offset":100},{"kind":"affine","lo":-8,"hi":8,"scale":3,"offset":-4}]}}
+JSON
+```
+
+Read the last three events in the trace.
+
+| Callback | Raw choices | Tuple seen by the property |
+| --- | --- | --- |
+| 10 | 7, 3, −5, −8 | −9, 3, 100, −28 |
+| 11 | 7, 3, 3, −8 | −9, 3, 100, −28 |
+| 12 | 7, 3, −5, −5 | −9, 3, 100, −19 |
+
+At callback 11, the third input changes from −5 to 3. Both become 100.
+Inspect `choice_nodes` to see the difference. Callback 12 copies −5 into
+the last field, where the rule `3*x - 4` yields −19.
+
+Use `[@,#,@,@]` with `Hegel.Products.Generate_Product` to request these
+four fields. The visitor receives the raw integers. Apply the transformations
+in that visitor. The worker uses signed 128-bit arithmetic for each step.

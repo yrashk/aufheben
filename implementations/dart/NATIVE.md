@@ -48,3 +48,10 @@ one integer. It accepts the ten legacy fixed-width tags and the signed
 variable-length format. Output uses the shortest signed little-endian
 encoding and a raw envelope. A different envelope can represent identical
 choice bytes. The worker also supports affine projections of that first integer. It validates unused records, including nested clones. Multi-draw replay and automatic integer shrinking remain open.
+
+## Mapped fields
+
+`MappedInteger` adds a map span around the integer generator and its
+primitive choice. Copy scheduling and duplicate detection use the raw
+integer. The destination applies its own mapping to that integer. The
+worker matched 48 varied-budget `affine-copies` histories at seed 1473073.

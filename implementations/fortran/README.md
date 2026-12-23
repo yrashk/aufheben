@@ -115,7 +115,7 @@ most 32 levels deep, with budgets 1 through 1,000. After the tenth
 passing case the scheduler can copy repeated spans of the same shape.
 
 Inside tuples an integer interval must have both endpoints in
-[−32768, 32767] and at most 256 values. Use `type(scalar_product)` for
+[−32768, 32767]. Use `type(scalar_product)` for
 mixed layouts. A repeated pair of a flag and an integer can be copied
 even when its second field uses a different interval. The
 [scheduler](NATIVE.md) restores that field to a valid value.
@@ -161,3 +161,31 @@ worker=../implementations/fortran/build/worker
 python report_matrix.py reports/{dependent-meetings,whole-word-intervals,cpp-dependent,dependent-compact-before,dependent-edges,dependent-unsigned,dependent-unsigned-holdout}.json --worker fortran "$worker" --out /tmp/fortran-dependent.json
 python differential.py --family signed-wide-tail --family integer-seam --cases 48 --vary-budget --seed 1470117 --out /tmp/fortran-tail.json --worker "$worker"
 ```
+
+## Why two identical tuples can be different tests
+
+Run the worker with four integers between −8 and 8. The third field
+multiplies its input by zero and adds 100. Can you tell when it receives
+a different input?
+
+```sh
+build/worker <<'JSON'
+{"seed":42,"budget":12,"program":{"kind":"tuple","parts":[{"kind":"affine","lo":-8,"hi":8,"scale":-2,"offset":5},{"kind":"integer","lo":-8,"hi":8},{"kind":"affine","lo":-8,"hi":8,"scale":0,"offset":100},{"kind":"affine","lo":-8,"hi":8,"scale":3,"offset":-4}]}}
+JSON
+```
+
+Read the last three events in the trace.
+
+| Callback | Raw choices | Tuple seen by the property |
+| --- | --- | --- |
+| 10 | 7, 3, −5, −8 | −9, 3, 100, −28 |
+| 11 | 7, 3, 3, −8 | −9, 3, 100, −28 |
+| 12 | 7, 3, −5, −5 | −9, 3, 100, −19 |
+
+At callback 11, the third input changes from −5 to 3. Both become 100.
+Inspect `choice_nodes` to see the difference. Callback 12 copies −5 into
+the last field, where the rule `3*x - 4` yields −19.
+
+Compile the product with a budget and call `next_product` to get both
+the transformed value and the raw nodes. The integer bounds fit 16 bits,
+the scale and offset fit 32 bits, and the calculation uses 64 bits.

@@ -78,6 +78,16 @@ procedure division.
     move 5.421010862427522e-20 to ah-probability
     perform ah-probability-cut
     if ah-cut not = 1 stop run returning 1 end-if
+    *> Two projections can share a single choice.
+    move 4 to ah-value
+    move 2 to ah-map-scale
+    move 1 to ah-map-offset
+    perform ah-project
+    if ah-projected not = 9 or ah-value not = 4 stop run returning 1 end-if
+    move -3 to ah-map-scale
+    move 10 to ah-map-offset
+    perform ah-project
+    if ah-projected not = -2 or ah-value not = 4 stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".

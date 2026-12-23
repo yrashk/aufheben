@@ -106,6 +106,44 @@ outside 65–68. The runner takes one step from the simplest legal value
 toward the interior, so you see `[[false, 35], [false, 66]]`. Try
 `(-68, -65)` for the second range and the last number becomes −66.
 
+## Turn two digits into an even and an odd number
+
+Run [mapped.dart](mapped.dart) with `dart mapped.dart`. Both fields draw a
+digit from 0 through 9. One doubles it, the other doubles it and adds one.
+The property checks that the first result is even and the second odd.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final digit = (BigInt.zero, BigInt.from(9));
+  final even = MappedInteger(digit, (n) => n * BigInt.two);
+  final odd = MappedInteger(digit, (n) => n * BigInt.two + BigInt.one);
+  checkProduct(
+    [even, odd],
+    (row, tc) {
+      final raw = tc.choices.map((node) => node['value']).toList();
+      print('$raw -> $row');
+      return (row.first as BigInt).isEven && (row.last as BigInt).isOdd;
+    },
+    seed: 0,
+    cases: 11,
+  );
+}
+```
+
+Watch the final two lines. On the left you see the original digits. On the
+right you see what the property receives.
+
+```text
+[5, 3] -> [10, 7]
+[5, 5] -> [10, 11]
+```
+
+The runner copied the first digit into the second field. The second field
+still applied its own rule, so the property passed. Try removing
+`+ BigInt.one` to make it fail on the first case.
+
 ## Inspect a UUID before and after formatting
 
 Run [this property](addresses.dart) with `dart addresses.dart`. It checks

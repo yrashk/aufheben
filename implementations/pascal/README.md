@@ -177,3 +177,31 @@ uses `[[?,[#,?]],[?,[#,?]]]` with fair flags and intervals 33…36 and
 the right produces `[[false,[35,true]],[false,[-66,true]]]`. The
 copied 35 falls outside the destination interval, so it becomes −66,
 one step from the closest endpoint to zero.
+
+## Why two identical tuples can be different tests
+
+Run the worker with four integers between −8 and 8. The third field
+multiplies its input by zero and adds 100. Can you tell when it receives
+a different input?
+
+```sh
+build/worker <<'JSON'
+{"seed":42,"budget":12,"program":{"kind":"tuple","parts":[{"kind":"affine","lo":-8,"hi":8,"scale":-2,"offset":5},{"kind":"integer","lo":-8,"hi":8},{"kind":"affine","lo":-8,"hi":8,"scale":0,"offset":100},{"kind":"affine","lo":-8,"hi":8,"scale":3,"offset":-4}]}}
+JSON
+```
+
+Read the last three events in the trace.
+
+| Callback | Raw choices | Tuple seen by the property |
+| --- | --- | --- |
+| 10 | 7, 3, −5, −8 | −9, 3, 100, −28 |
+| 11 | 7, 3, 3, −8 | −9, 3, 100, −28 |
+| 12 | 7, 3, −5, −5 | −9, 3, 100, −19 |
+
+At callback 11, the third input changes from −5 to 3. Both become 100.
+Inspect `choice_nodes` to see the difference. Callback 12 copies −5 into
+the last field, where the rule `3*x - 4` yields −19.
+
+Pass `'[@,#,@,@]'` to `GenerateProduct` with four integer sites.
+The visitor receives the raw integers. Apply each transformation inside
+the visitor. The worker checks that each arithmetic step fits `Int64`.

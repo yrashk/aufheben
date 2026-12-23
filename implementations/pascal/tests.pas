@@ -78,6 +78,33 @@ begin
   Assert(Calls = 11);
 end;
 
+procedure CheckMapped;
+const
+  Expected: array[10..12,0..3] of Int64 = ((7,3,-5,-8),(7,3,3,-8),(7,3,-5,-5));
+var
+  Runner: TRunner;
+  Fields: array[0..3] of TSite;
+  I,Calls: Integer;
+  procedure RecordChoices(const T: TChoices);
+  var
+    K: Integer;
+  begin
+    Inc(Calls);
+    if Calls >= 10 then
+      for K := 0 to High(T) do Assert(T[K] = Expected[Calls,K]);
+  end;
+begin
+  Calls := 0;
+  for I := 0 to High(Fields) do begin
+    Fields[I].IsFlag := False;
+    Fields[I].Lo := -8;
+    Fields[I].Hi := 8;
+  end;
+  Runner.Init(42,12);
+  GenerateProduct(Runner,'[@,#,@,@]',Fields,12,@RecordChoices);
+  Assert(Calls = 12);
+end;
+
 function OnlyFalse(var TC: TCase): Boolean;
 begin
   Result := not TC.DrawBoolean;
@@ -108,6 +135,7 @@ begin
   CheckReplay;
   CheckCopies;
   CheckMixed;
+  CheckMapped;
   { The second draw crosses the signed 64-bit boundary. }
   R.Init(42,4);
   for I := 1 to 2 do TC := R.NextCase;

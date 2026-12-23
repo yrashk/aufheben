@@ -134,6 +134,10 @@ ah-probability-cut.
         ah-probability * ah-denominator
     compute ah-cut = ah-significand * ah-base / ah-denominator.
 
+*> A map consumes no random words. Keep the original choice available.
+ah-project.
+    compute ah-projected = ah-value * ah-map-scale + ah-map-offset.
+
 ah-draw-integer.
     if ah-min < -32768 or ah-max > 32767 or ah-min > ah-max
         display "Invalid signed 16-bit interval" upon stderr

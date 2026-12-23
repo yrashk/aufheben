@@ -40,7 +40,7 @@ package body Hegel.Products is
          Stop, Level, Count : Natural := 0;
       begin
          if Depth > 32 then raise Constraint_Error; end if;
-         if Layout (At_Char) in '?' | '#' then
+         if Layout (At_Char) in '?' | '#' | '@' then
             if Fields (At_Slot).Is_Flag /= (Layout (At_Char) = '?') then
                raise Constraint_Error;
             end if;
@@ -48,6 +48,8 @@ package body Hegel.Products is
                Add ("boolean", (At_Slot, 1));
                Add ("raw.bool", (At_Slot, 1));
             else
+               --  Map is an outer generator span sharing the raw integer slot.
+               if Layout (At_Char) = '@' then Add ("affine", (At_Slot, 1)); end if;
                Add ("integer", (At_Slot, 1));
                Add ("raw.int", (At_Slot, 1));
             end if;
@@ -60,7 +62,7 @@ package body Hegel.Products is
             case Layout (I) is
                when '[' => Level := Level+1;
                when ']' => Level := Level-1;
-               when '?' | '#' => Count := Count+1;
+               when '?' | '#' | '@' => Count := Count+1;
                when others => null;
             end case;
             Stop := I;

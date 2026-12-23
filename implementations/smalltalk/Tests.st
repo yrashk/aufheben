@@ -48,6 +48,17 @@ Aufheben seed: 1 cases: 12 draw: repeated check: [:fields | values add: fields. 
 (values at: 10) = #((false -4) (true 10)) ifFalse: [self error: 'Mixed source'].
 (values at: 11) = #((false -4) (false 9)) ifFalse: [self error: 'Unrepaired integer'].
 (values at: 12) = #((true -4) (true 10)) ifFalse: [self error: 'Mixed copy cursor'].
+repeated := AufhebenProduct fields: {
+    (0 to: 9) -> [:x | x * 2].
+    (0 to: 9) -> [:x | x * 2 + 1]}.
+values := OrderedCollection new.
+Aufheben seed: 0 cases: 12 draw: repeated
+    judge: [:pair | #pass] suppressFilter: false
+    observe: [:pair :verdict :nodes |
+        values add: {nodes collect: [:node | node at: 'value']. pair}].
+(values at: 10) = #((5 3) (10 7)) ifFalse: [self error: 'Wrong source digits'].
+(values at: 11) = #((5 5) (10 11)) ifFalse: [self error: 'Wrong destination map'].
+(values at: 12) = #((2 1) (4 3)) ifFalse: [self error: 'Wrong stream after mapped copy'].
 dependent := AufhebenDependent from: -100 to: 94.
 2 timesRepeat: [
     values := OrderedCollection new.

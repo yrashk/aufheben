@@ -185,6 +185,9 @@ var
   var
     Layout: String;
     Sites: array of TSite;
+    Maps: array of record
+      Scale, Offset: Int64;
+    end;
     Constraints: array of String;
     procedure CompilePart(Part: TJSONObject; Depth: Integer);
     var
@@ -208,12 +211,17 @@ var
       I := Length(Sites);
       SetLength(Sites,I+1);
       SetLength(Constraints,I+1);
-      if Name = 'integer' then begin
-        Layout := Layout + '#';
+      if (Name = 'integer') or (Name = 'affine') then begin
+        if Name = 'affine' then begin
+          Layout := Layout + '@';
+          SetLength(Maps,I+1);
+          Maps[I].Scale := StrToInt64(Digits(Part.Elements['scale']));
+          Maps[I].Offset := StrToInt64(Digits(Part.Elements['offset']));
+        end else Layout := Layout + '#';
         Sites[I].Lo := StrToInt64(Digits(Part.Elements['lo']));
         Sites[I].Hi := StrToInt64(Digits(Part.Elements['hi']));
         Constraints[I] := '{"type":"integer","constraints":{"min_value":' +
-          IntToStr(Sites[I].Lo) + ',"max_value":' + IntToStr(Sites[I].Hi) +
+          Tagged(IntToStr(Sites[I].Lo)) + ',"max_value":' + Tagged(IntToStr(Sites[I].Hi)) +
           ',"shrink_towards":0,"weights":null},"was_forced":false,"value":';
       end else if (Name = 'boolean') or (Name = 'weighted') then begin
         Probability := 0.5;
@@ -231,6 +239,7 @@ var
       end else raise EUnsupported.Create('tuple leaf');
     end;
 
+    {$push}{$Q+}
     procedure Project(const Values: TChoices);
     var
       Draws, Nodes, ValueText: String;
@@ -240,10 +249,12 @@ var
       Nodes := '';
       Slot := 0;
       for I := 1 to Length(Layout) do begin
-        if Layout[I] in ['?', '#'] then begin
-          if Layout[I] = '#' then ValueText := IntToStr(Values[Slot])
+        if Layout[I] in ['?', '#', '@'] then begin
+          if Layout[I] <> '?' then ValueText := Tagged(IntToStr(Values[Slot]))
           else if Values[Slot] = 1 then ValueText := 'true' else ValueText := 'false';
-          Draws := Draws + ValueText;
+          if Layout[I] = '@' then
+            Draws := Draws + Tagged(IntToStr(Values[Slot]*Maps[Slot].Scale + Maps[Slot].Offset))
+          else Draws := Draws + ValueText;
           if Slot > 0 then Nodes := Nodes + ',';
           Nodes := Nodes + Constraints[Slot] + ValueText + '}';
           Inc(Slot);
@@ -251,6 +262,7 @@ var
       end;
       Emit(Draws,Nodes,False);
     end;
+    {$pop}
   begin
     Layout := '';
     CompilePart(P,0);
@@ -266,7 +278,7 @@ begin
   Kind := P.Strings['kind'];
   if Input.Get('op','') = 'replay' then Exit(Replay(P, Input.Strings['blob']));
   if (P.Find('fail_at') <> nil)
-     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'dependent'))
+     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
@@ -288,7 +300,7 @@ begin
   Trace := '';
   Status := '{"status":"pass"}';
   if Kind = 'dependent' then SetLength(History,Budget);
-  if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
+  if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then
     ProductHistory
   else if (Kind = 'integer') and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar

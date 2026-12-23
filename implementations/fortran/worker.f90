@@ -151,7 +151,7 @@ contains
     seed=number(field(s,'seed',''))
     budget=number(field(s,'budget','32'))
     if(seed<0.or.seed>=2_wide**64.or.budget<1.or.budget>1000)return
-    flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'
+    flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'.or.kind=='"affine"'
     if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
@@ -166,7 +166,7 @@ contains
     multiple=number(field(program,'multiple_of','1'),ok)
     if(.not.ok)return
     if(field(program,'even_only','false')=='true')multiple=2
-    if((kind=='"tuple"'.or.kind=='"dependent"').and.multiple/=1)return
+    if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
     if(multiple<=0)return
     suppress=field(program,'suppress_filter','false')=='true'
     call r%start(seed,int(budget))

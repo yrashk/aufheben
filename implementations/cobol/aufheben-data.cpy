@@ -4,6 +4,9 @@
 01 ah-min usage binary-long.
 01 ah-max usage binary-long.
 01 ah-value usage binary-long.
+01 ah-map-scale pic s9(18) packed-decimal value 1.
+01 ah-map-offset pic s9(18) packed-decimal value 0.
+01 ah-projected pic s9(28) packed-decimal.
 01 ah-probability pic 9v9(37) packed-decimal value 0.5.
 01 ah-boolean usage binary-char unsigned.
 

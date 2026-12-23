@@ -22,6 +22,11 @@ procedure Worker is
    is
       package Tokens is new Ada.Containers.Vectors (Positive, Unbounded_String);
       package Specs is new Ada.Containers.Vectors (Positive, Site);
+      type Projection is record
+         Scale, Offset : Number;
+      end record;
+      package Maps is new Ada.Containers.Vectors (Positive, Projection);
+      Transform : Maps.Vector;
       Fields : Specs.Vector;
       Layout : Unbounded_String;
       Texts : Tokens.Vector;
@@ -42,12 +47,20 @@ procedure Worker is
             For_Each_Part (Wire.Field (Item, "parts"), Part'Access);
             Append (Layout, "]");
          elsif Kind = "boolean" or Kind = "weighted" then
+            Transform.Append (Projection'(1, 0));
             Append (Layout, "?");
             Texts.Append (To_Unbounded_String
               (if Kind = "weighted" then Wire.Field (Item, "p") else "0.5"));
             Fields.Append (Site'(True, Long_Float'Value (To_String (Texts.Last_Element))));
-         elsif Kind = "integer" then
-            Append (Layout, "#");
+         elsif Kind = "integer" or Kind = "affine" then
+            if Kind = "affine" then
+               Append (Layout, "@");
+               Transform.Append (Projection'(Parse (Wire.Field (Item, "scale")),
+                                             Parse (Wire.Field (Item, "offset"))));
+            else
+               Append (Layout, "#");
+               Transform.Append (Projection'(1, 0));
+            end if;
             Texts.Append (Null_Unbounded_String);
             Fields.Append (Site'(False, Parse (Wire.Field (Item, "lo")),
                                  Parse (Wire.Field (Item, "hi"))));
@@ -66,9 +79,11 @@ procedure Worker is
             if Length (Trace) > 0 then Append (Trace, ","); end if;
             Append (Trace, "{""draws"":[");
             for C of Shape loop
-               if C in '?' | '#' then
+               if C in '?' | '#' | '@' then
                   I := I+1;
                   Append (Trace, (if C = '?' then Image (Values (I) = 1)
+                                  elsif C = '@' then Image
+                                    (Values (I) * Transform (I).Scale + Transform (I).Offset)
                                   else Image (Values (I))));
                else
                   Append (Trace, C);
@@ -177,11 +192,11 @@ procedure Worker is
    begin
       if Wire.Field (P, "fail_at") /= "" or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
-         Kind /= "tuple" and Kind /= "dependent")
+         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent")
       then
          raise Unsupported;
       end if;
-      if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
+      if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" or Kind = "affine" then
          Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
       elsif Kind = "dependent" then

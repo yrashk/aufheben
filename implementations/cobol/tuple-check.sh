@@ -45,3 +45,31 @@ JSON
 build/worker <<'JSON' | grep -Fq '"draws":[[239,258,146,112,116]]'
 {"program":{"kind":"tuple","parts":[{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261},{"kind":"integer","lo":6,"hi":261}]},"seed":4297396995192275050,"budget":2}
 JSON
+
+# Only raw choices participate in copy proposals, including zero-scale
+# maps. Reuse the process to check scalar, nested and mixed layouts.
+build/worker <<'JSON' | awk -F'"draws":' '
+NR == 1 {
+    if (NF != 12 || index($11, "[[9,4]],") != 1 ||
+        index($12, "[[9,-2]],") != 1 || gsub(/"value":4,/, "", $12) != 2) exit 1
+}
+NR == 2 {
+    if (NF != 13 || index($12, "[[4,5,false,1,7]],") != 1 ||
+        index($13, "[[4,5,false,4,7]],") != 1 || gsub(/"value":3,/, "", $12) != 2) exit 1
+}
+NR == 3 {
+    if (NF != 13 || index($13, "[[[-2,2],[9,2],[0,7]]],") != 1) exit 1
+}
+NR == 4 {
+    if (NF != 2 || index($2, "[7],") != 1 || !index($2, "\"value\":-3,")) exit 1
+}
+NR == 5 {
+    if (!index($1, "\"error\"")) exit 1
+}
+END { if (NR != 5) exit 1 }'
+{"seed":42,"budget":11,"program":{"kind":"tuple","parts":[{"kind":"affine","lo":-5,"hi":5,"scale":2,"offset":1},{"kind":"affine","lo":-5,"hi":5,"scale":-3,"offset":10}]}}
+{"seed":42,"budget":12,"program":{"kind":"tuple","parts":[{"kind":"integer","lo":-5,"hi":5},{"kind":"affine","lo":-5,"hi":5,"scale":2,"offset":1},{"kind":"boolean"},{"kind":"affine","lo":-5,"hi":5,"scale":-3,"offset":10},{"kind":"affine","lo":-5,"hi":5,"scale":0,"offset":7}]}}
+{"seed":42,"budget":12,"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"affine","lo":-5,"hi":5,"scale":-3,"offset":10},{"kind":"integer","lo":-5,"hi":5}]},{"kind":"tuple","parts":[{"kind":"affine","lo":-5,"hi":5,"scale":2,"offset":1},{"kind":"integer","lo":-5,"hi":5}]},{"kind":"tuple","parts":[{"kind":"integer","lo":-5,"hi":5},{"kind":"affine","lo":-5,"hi":5,"scale":0,"offset":7}]}]}}
+{"seed":42,"budget":1,"program":{"kind":"affine","lo":-5,"hi":5,"scale":-2,"offset":1}}
+{"seed":42,"budget":1,"program":{"kind":"affine","lo":-5,"hi":5,"scale":1}}
+JSON

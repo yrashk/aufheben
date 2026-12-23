@@ -49,6 +49,8 @@ copy "recordings-data.cpy".
         03 frame-p pic x(48).
         03 frame-low pic x(64).
         03 frame-high pic x(64).
+        03 frame-scale pic x(64).
+        03 frame-offset pic x(64).
         03 has-parts usage binary-char.
         03 child-count usage binary-long.
         03 frame-span usage binary-long.
@@ -57,6 +59,8 @@ copy "recordings-data.cpy".
         03 leaf-kind pic x.
         03 leaf-low usage binary-long.
         03 leaf-high usage binary-long.
+        03 leaf-scale pic s9(18) packed-decimal.
+        03 leaf-offset pic s9(18) packed-decimal.
         03 flag-probability pic 9v9(37) packed-decimal.
         03 flag-p-text pic x(48).
         03 flag-forced pic x(5).
@@ -130,7 +134,7 @@ request-case.
         if field-token = space move '0.5' to field-token end-if
         perform parse-probability
         if parse-error = 1 perform unsupported exit paragraph end-if
-      when '"tuple"'
+      when '"tuple"' when '"affine"'
         move 2 to boolean-case
         perform parse-tuple
         if parse-error = 1 perform unsupported exit paragraph end-if
@@ -194,6 +198,7 @@ parse-probability.
 
 *> Compile the tuple shape before emitting any JSON. Brackets and
 *> commas preserve nesting while X and I address Boolean and integer slots.
+*> AI wraps a single I slot and gives the map its own copy group.
 parse-tuple.
     move 0 to parse-error depth-now plan-size item-count span-count
     move 1 to pos-in-program
@@ -245,6 +250,18 @@ parse-tuple.
                 into frame-high(depth-now) with pointer pos-in-program
             end-unstring
             subtract 1 from pos-in-program
+          when compact-line(pos-in-program:8) = '"scale":'
+            add 8 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-scale(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
+          when compact-line(pos-in-program:9) = '"offset":'
+            add 9 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-offset(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
           when compact-line(pos-in-program:4) = '"p":'
             add 4 to pos-in-program
             unstring compact-line delimited by ',' or '}'
@@ -279,6 +296,10 @@ parse-tuple.
     move 1 to parse-error.
 
 finish-part.
+    if frame-kind(depth-now) not = '"affine"' and
+        (frame-scale(depth-now) not = spaces or frame-offset(depth-now) not = spaces)
+        move 1 to parse-error exit paragraph
+    end-if
     if frame-kind(depth-now) = '"tuple"'
         if has-parts(depth-now) not = 2 or child-count(depth-now) = 0
             move 1 to parse-error
@@ -290,6 +311,9 @@ finish-part.
     end-if
     add 1 to item-count plan-size
     evaluate frame-kind(depth-now)
+      when '"affine"'
+        perform compile-affine
+        exit paragraph
       when '"integer"'
         perform compile-integer
         exit paragraph
@@ -303,6 +327,25 @@ finish-part.
     move ah-probability to flag-probability(item-count)
     move p-text to flag-p-text(item-count)
     move forced-text to flag-forced(item-count).
+
+compile-affine.
+    if span-count >= 2048
+       or function length(function trim(frame-scale(depth-now))) > 18
+       or function length(function trim(frame-offset(depth-now))) > 18
+       or function test-numval(frame-scale(depth-now)) not = 0
+       or function test-numval(frame-offset(depth-now)) not = 0
+        move 1 to parse-error exit paragraph
+    end-if
+    compute leaf-scale(item-count) = function numval(frame-scale(depth-now))
+    compute leaf-offset(item-count) = function numval(frame-offset(depth-now))
+    *> Keep the mapped node first, then register its underlying integer.
+    *> Both refer to a single raw choice in the tape.
+    move 'A' to draw-plan(plan-size:1)
+    add 1 to span-count plan-size
+    move plan-size to span-at(span-count)
+    move item-count to span-first(span-count)
+    move 1 to span-size(span-count) span-width(span-count)
+    perform compile-integer.
 
 compile-integer.
     if function test-numval(frame-low(depth-now)) not = 0
@@ -338,6 +381,18 @@ run-tuple.
                 if current-value(item-at) = 1 move 'true' to leaf-value(item-at)
                 else move 'false' to leaf-value(item-at) end-if
                 display function trim(leaf-value(item-at)) with no advancing
+              when 'A'
+                *> The I marker that follows owns the only choice node.
+                add 1 to item-at step-at
+                move current-value(item-at) to output-number
+                move function trim(output-number) to leaf-value(item-at)
+                move current-value(item-at) to ah-value
+                move leaf-scale(item-at) to ah-map-scale
+                move leaf-offset(item-at) to ah-map-offset
+                perform ah-project
+                move ah-projected to replay-text
+                move function trim(replay-text) to replay-number
+                perform display-integer
               when 'I'
                 add 1 to item-at
                 move current-value(item-at) to output-number

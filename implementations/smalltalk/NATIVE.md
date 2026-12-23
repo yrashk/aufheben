@@ -79,3 +79,10 @@ before drawing. For an affine map, the trace includes the underlying
 choice and the projected result. The predicate tests the projected result.
 The replay checks passed 800 wide integer probes, 1,682 scalar probes
 and 58 signed-boundary probes.
+
+## Mapped fields
+
+An interval associated with a mapping block adds a map span around the integer generator and its
+primitive choice. Copy scheduling and duplicate detection use the raw
+integer. The destination applies its own mapping to that integer. The
+worker matched 48 varied-budget `affine-copies` histories at seed 1473073.

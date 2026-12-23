@@ -25,6 +25,7 @@ Object Function(TestCase) compile(Map p) {
     'ipv4' => p.containsKey('base') ? {'kind', 'base', 'prefix'} : {'kind'},
     'ipv6' => {'kind', 'mixed'},
     'integer' => {'kind', 'lo', 'hi'},
+    'affine' => {'kind', 'lo', 'hi', 'scale', 'offset'},
     'weighted' => {'kind', 'p'},
     'tuple' => {'kind', 'parts'},
     _ => throw UnsupportedError('unknown generator'),
@@ -38,6 +39,9 @@ Object Function(TestCase) compile(Map p) {
     return (tc) => [for (final draw in parts) draw(tc)];
   }
   return (tc) => switch (kind) {
+    'affine' =>
+      tc.bigInteger(big(p['lo']), big(p['hi'])) * big(p['scale']) +
+          big(p['offset']),
     'boolean' => tc.boolean(),
     'float' => tc.floating(
       width: p['width'],
@@ -177,6 +181,10 @@ Map run(Map r) {
       'boolean' => .5,
       'weighted' => spec['p'] as num,
       'integer' => (big(spec['lo']), big(spec['hi'])),
+      'affine' => MappedInteger((
+        big(spec['lo']),
+        big(spec['hi']),
+      ), (x) => x * big(spec['scale']) + big(spec['offset'])),
       _ => throw UnsupportedError('unknown field'),
     };
     checkProduct(

@@ -128,6 +128,20 @@ begin
          11, Mixed'Access);
       pragma Assert (Calls = 11);
    end;
+   declare
+      Calls : Natural := 0;
+      procedure Mapped (T : Choices) is
+      begin
+         Calls := Calls + 1;
+         if Calls = 10 then pragma Assert (T = [7, 3, -5, -8]); end if;
+         if Calls = 11 then pragma Assert (T = [7, 3, 3, -8]); end if;
+         if Calls = 12 then pragma Assert (T = [7, 3, -5, -5]); end if;
+      end Mapped;
+   begin
+      R := Start (42, 12);
+      Generate_Product (R, "[@,#,@,@]", [1 .. 4 => (False, -8, 8)], 12, Mapped'Access);
+      pragma Assert (Calls = 12);
+   end;
    --  Cross the signed 64-bit boundary, exercise the inverse CDF,
    --  then a uniform draw with more than 64 bits of interval width.
    R := Start (42, 4);

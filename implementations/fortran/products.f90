@@ -1,7 +1,7 @@
 ! Portable scalar products. Array shape is separate from the flat
 ! choice stream, so nesting never creates an additional random case.
 module products
-  use iso_fortran_env, only: real64
+  use iso_fortran_env, only: real64,int64
   use aufheben, only: test_case, runner, wide
   implicit none
   private
@@ -9,7 +9,7 @@ module products
   type :: leaf
      real(real64) :: probability
      character(:),allocatable :: token
-     integer :: lo=0,hi=0
+     integer :: lo=0,hi=0,scale=1,offset=0
   end type
   type :: span_group
      character(:),allocatable :: label
@@ -124,7 +124,7 @@ contains
           i=j+2
        end do
        self%layout=self%layout//']'
-    case('"integer"')
+    case('"integer"','"affine"')
        if(self%count==leaf_limit)return
        token=field(s,'lo','')
        read(token,*,iostat=st)lo
@@ -133,11 +133,20 @@ contains
        read(token,*,iostat=st)hi
        if(st/=0)return
        if(lo< -32768.or.hi>32767.or.hi<lo)return
-       if(hi-lo>255)return
        self%count=self%count+1
        token='{"min_value":'//decimal(lo)//',"max_value":'//decimal(hi)//',"weights":null,"shrink_towards":0}'
        self%leaves(self%count)=leaf(-1.0_real64,token,lo,hi)
-       self%layout=self%layout//'#'
+       if(kind=='"affine"')then
+          token=field(s,'scale','')
+          read(token,*,iostat=st)self%leaves(self%count)%scale
+          if(st/=0)return
+          token=field(s,'offset','')
+          read(token,*,iostat=st)self%leaves(self%count)%offset
+          if(st/=0)return
+          self%layout=self%layout//'@'
+       else
+          self%layout=self%layout//'#'
+       end if
        ok=.true.
     case('"boolean"','"weighted"')
        if(self%count==leaf_limit)return
@@ -159,15 +168,16 @@ contains
     character(:),allocatable :: layout
     integer :: i,j,width,slot,g,n
     layout=self%layout//','
-    allocate(self%groups(len(layout)+1))
+    allocate(self%groups(len(layout)+2))
     slot=1
     do i=1,len(self%layout)
        select case(layout(i:i))
        case('[')
           j=last(layout,i)
-          width=count([(index('?#',layout(g:g))>0,g=i,j)])
+          width=count([(index('?#@',layout(g:g))>0,g=i,j)])
           call add(layout(i:j),width)
-       case('#')
+       case('#','@')
+          if(layout(i:i)=='@')call add('affine',1)
           call add('integer',1)
           call add('raw_integer',1)
           slot=slot+1
@@ -298,6 +308,7 @@ contains
     integer,optional,intent(out) :: values(:)
     integer,optional,intent(in) :: prefix(:)
     character(:),allocatable :: text
+    character(24) :: mapped
     real(real64) :: p
     integer :: i,j,begin,n
     logical :: x
@@ -306,11 +317,11 @@ contains
     j=0
     begin=1
     do i=1,len(self%layout)
-       if(index('?#',self%layout(i:i))==0)cycle
+       if(index('?#@',self%layout(i:i))==0)cycle
        j=j+1
        if(j>1)nodes=nodes//','
        associate(slot=>self%leaves(j))
-         if(self%layout(i:i)=='#')then
+         if(self%layout(i:i)/='?')then
             if(present(prefix))then
                n=normalize(prefix(j),slot%lo,slot%hi)
             else
@@ -319,6 +330,11 @@ contains
             text=decimal(n)
             nodes=nodes//'{"type":"integer","constraints":'//slot%token// &
                  ',"was_forced":false,"value":'//text//'}'
+            if(self%layout(i:i)=='@')then
+               ! Keep n raw for the scheduler and node. Map only the callback.
+               write(mapped,'(i0)')int(n,int64)*slot%scale+slot%offset
+               text=trim(mapped)
+            end if
          else
             p=slot%probability
             if(present(prefix))then

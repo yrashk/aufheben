@@ -14,7 +14,8 @@ type
   TFlags = array of Boolean;
   TVisit = procedure(const Values: TFlags) is nested;
 
-{ '?' denotes a flag (0 or 1), '#' a bounded integer. }
+{ '?' denotes a flag (0 or 1), '#' a bounded integer, '@' a mapped integer.
+  Emit gets raw choices. Apply each map in the callback. }
 procedure GenerateProduct(var R: TRunner; const Layout: String; const Spec: array of TSite;
                           Budget: Integer; Emit: TProductVisit);
 
@@ -61,13 +62,14 @@ var
     Width, Level, Last: Integer;
   begin
     if (Depth > 32) or (Cursor > Length(Layout)) then raise ERangeError.Create('product shape');
-    if Layout[Cursor] in ['?', '#'] then begin
+    if Layout[Cursor] in ['?', '#', '@'] then begin
       if (Slot >= Length(Fields)) or (Fields[Slot].IsFlag <> (Layout[Cursor] = '?')) then
         raise ERangeError.Create('tuple site');
       if Fields[Slot].IsFlag then begin
         Add('boolean',Slot,1);
         Add('raw.bool',Slot,1);
       end else begin
+        if Layout[Cursor] = '@' then Add('affine',Slot,1);
         Add('integer',Slot,1);
         Add('raw.int',Slot,1);
       end;
@@ -84,7 +86,7 @@ var
       case Layout[Last] of
         '[': Inc(Level);
         ']': Dec(Level);
-        '?', '#': Inc(Width);
+        '?', '#', '@': Inc(Width);
       end;
       Inc(Last);
     until Level = 0;

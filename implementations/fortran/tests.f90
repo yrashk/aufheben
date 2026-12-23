@@ -110,8 +110,26 @@ contains
        if(k==11.and.value/='[[false,-4],[false,9]]')error stop 'invalid integer copy'
        if(k==12.and.value/='[[true,-4],[true,10]]')error stop 'mixed copy cursor'
     end do
+    ! The constant third projection hides a raw copy at callback 11.
+    call product%compile('{"kind":"tuple","parts":['// &
+         '{"kind":"affine","lo":-8,"hi":8,"scale":-2,"offset":5},'// &
+         '{"kind":"integer","lo":-8,"hi":8},'// &
+         '{"kind":"affine","lo":-8,"hi":8,"scale":0,"offset":100},'// &
+         '{"kind":"affine","lo":-8,"hi":8,"scale":3,"offset":-4}]}',ok,12)
+    if(.not.ok)error stop 'missing affine layout'
+    call sequence%start(42_wide,12)
+    do k=1,12
+       call product%next_product(sequence,value,nodes)
+       if(k==10.or.k==11)then
+          if(value/='[-9,3,100,-28]')error stop 'incorrect affine projection'
+          if((index(nodes,'"value":-5}')/=0).neqv.(k==10))error stop 'hidden raw copy'
+       end if
+       if(k==12.and.value/='[-9,3,100,-19]')error stop 'copied value used the wrong map'
+    end do
     call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":-128,"hi":128}]}',ok)
-    if(ok)error stop 'accepted oversized interval'
+    if(.not.ok)error stop 'signed interval across sampler boundary'
+    call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":-128,"hi":32768}]}',ok)
+    if(ok)error stop 'accepted a bound above signed 16 bits'
   end subroutine
   logical function in_range(c)
     type(test_case), intent(inout) :: c

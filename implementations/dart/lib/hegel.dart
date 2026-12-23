@@ -437,7 +437,7 @@ TestCase? checkBooleans(
   int cases = 100,
 }) => checkProduct(shape, property, seed: seed, cases: cases);
 
-/// Use the previous two BigInt fields as inclusive bounds, in either order.
+/// Use the previous two raw BigInt choices as inclusive bounds, in either order.
 class BetweenPrevious {
   const BetweenPrevious();
 
@@ -448,7 +448,16 @@ class BetweenPrevious {
   }
 }
 
-/// Combine probabilities and inclusive (lo, hi) integer bounds in nested lists.
+/// Draw from [bounds] and apply [map] to the chosen integer.
+/// A copy transfers the raw choice. The destination runs its own map.
+class MappedInteger {
+  final (BigInt, BigInt) bounds;
+  final BigInt Function(BigInt) map;
+
+  const MappedInteger(this.bounds, this.map);
+}
+
+/// Combine probabilities, inclusive integer bounds and mapped fields in nested lists.
 TestCase? checkProduct(
   List<Object> shape,
   bool Function(List<Object>, TestCase) property, {
@@ -465,6 +474,11 @@ TestCase? checkProduct(
       spans.add(('boolean', start, 1));
       spans.add(('raw', start, 1));
       return 'b';
+    }
+    if (part is MappedInteger) {
+      spans.add(('mapped', start, 1));
+      layout(part.bounds);
+      return 'm';
     }
     if (part is BetweenPrevious &&
         (start < 2 ||
@@ -519,6 +533,9 @@ TestCase? checkProduct(
       // bounds can change again as we consume the proposed tape.
       Object domain(int i) {
         final field = fields[i];
+        if (field is (int, int)) {
+          return (BigInt.from(field.$1), BigInt.from(field.$2));
+        }
         return field is BetweenPrevious ? field.bounds(source, i) : field;
       }
 
@@ -576,8 +593,12 @@ TestCase? checkProduct(
       );
     }
     var cursor = 0;
-    Object project(Object x) =>
-        x is List<Object> ? x.map(project).toList() : values[cursor++];
+    Object project(Object x) {
+      if (x is List<Object>) return x.map(project).toList();
+      final value = values[cursor++];
+      return x is MappedInteger ? x.map(value as BigInt) : value;
+    }
+
     if (!property(shape.map(project).toList(), tc)) return tc;
     seen.add(values.join(','));
     if (proposal == null && i >= 9 && groups.isNotEmpty) {

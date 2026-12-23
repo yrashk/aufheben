@@ -270,7 +270,7 @@ nodes
 
 !AufhebenProduct class methodsFor: 'instance creation'!
 fields: aShape
-    "Nested arrays describe tuples. A probability draws a flag, an interval an integer."
+    "An interval draws an integer. Associate it with a block to map that integer."
     ^ self new initializeShape: aShape
 !
 probabilities: aShape
@@ -288,6 +288,7 @@ initializeShape: aShape
 !
 label: part
     "A probability is a constraint, not part of the generator label."
+    part isAssociation ifTrue: [^ #mapped].
     ^ part isArray
         ifTrue: [part collect: [:child | self label: child]]
         ifFalse: [part isNumber ifTrue: [#boolean] ifFalse: [#integer]]
@@ -296,6 +297,12 @@ register: part spans: spans
     | starts first |
     first := leafCount + 1.
     starts := spans at: (self label: part) ifAbsentPut: [OrderedCollection new].
+    part isAssociation ifTrue: [
+        ((part key isKindOf: Interval) and: [part value isBlock and: [part value numArgs = 1]])
+            ifFalse: [self error: 'Expected an integer interval and a unary mapping block'].
+        self register: part key spans: spans.
+        starts add: (first to: leafCount).
+        ^ self].
     part isArray
         ifTrue: [
             part ifEmpty: [self error: 'Expected nonempty tuple'].
@@ -309,8 +316,7 @@ register: part spans: spans
                 ifFalse: [
                     ((part isKindOf: Interval) and: [
                         part notEmpty and: [part increment = 1 and: [
-                        part first isInteger and: [part last isInteger and: [
-                        part first >= -32768 and: [part last <= 32767 and: [part size <= 256]]]]]]])
+                        part first isInteger and: [part last isInteger]]]])
                         ifFalse: [self error: 'Unsupported integer interval'].
                     rawLabel := #rawInteger].
             leafCount := leafCount + 1.
@@ -361,6 +367,7 @@ value: stream
     ^ self draw: shape on: stream
 !
 draw: part on: stream
+    part isAssociation ifTrue: [^ part value value: (self draw: part key on: stream)].
     ^ part isArray
         ifTrue: [part collect: [:child | self draw: child on: stream]]
         ifFalse: [part isNumber

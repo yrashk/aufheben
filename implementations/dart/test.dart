@@ -227,6 +227,39 @@ void main() {
       throw StateError('wrong copied integer');
   }
 
+  final digit = (BigInt.zero, BigInt.from(9));
+  final even = MappedInteger(digit, (x) => x * BigInt.two);
+  final odd = MappedInteger(digit, (x) => x * BigInt.two + BigInt.one);
+  final mappedRows = <String>[];
+  checkProduct(
+    [even, odd],
+    (pair, tc) {
+      final digits = tc.choices.map((node) => node['value']).toList();
+      mappedRows.add('$digits -> $pair');
+      return true;
+    },
+    seed: 0,
+    cases: 12,
+  );
+  if (mappedRows[9] != '[5, 3] -> [10, 7]' ||
+      mappedRows[10] != '[5, 5] -> [10, 11]' ||
+      mappedRows[11] != '[2, 1] -> [4, 3]') {
+    throw StateError('Expected raw digit copies with destination maps');
+  }
+  rows.clear();
+  checkProduct(
+    [(0, 9), odd],
+    (pair, tc) {
+      rows.add(pair);
+      return true;
+    },
+    seed: 0,
+    cases: 11,
+  );
+  if (rows.last.toString() != '[5, 11]') {
+    throw StateError('Equivalent int and BigInt bounds must allow copies');
+  }
+
   final raw = <String>[];
   final ids = <String>[];
   for (final version in [0, 4]) {

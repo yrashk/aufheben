@@ -7,7 +7,8 @@ package Hegel.Products is
    end record;
    type Sites is array (Positive range <>) of Site;
    type Choices is array (Positive range <>) of Number;
-   --  '?' denotes a flag (0 or 1), '#' a bounded integer.
+   --  '?' denotes a flag (0 or 1), '#' a bounded integer, '@' a mapped integer.
+   --  Visit gets raw choices. Apply each map in the callback.
    procedure Generate_Product
      (R : in out Runner; Layout : String; Spec : Sites; Budget : Positive;
       Visit : not null access procedure (Values : Choices));

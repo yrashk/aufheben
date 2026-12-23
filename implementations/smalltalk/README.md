@@ -51,14 +51,36 @@ Nested arrays preserve the field boundaries. The example checks that
 the last flag of each pair keeps its forced value when copied.
 
 For mixed tuples, use an `AufhebenProduct` with probabilities and
-integer intervals. Each interval must have unit step, endpoints in
-[−32768, 32767] and at most 256 values.
+integer intervals. Use nonempty intervals with integer endpoints
+and unit steps.
 
 ```smalltalk
 Aufheben seed: 1 cases: 32
     draw: (AufhebenProduct fields: {{0.5. -5 to: -3}. {0.5. 8 to: 10}})
     check: [:pairs | pairs second second between: 8 and: 10]
 ```
+
+## Turn two digits into an even and an odd number
+
+Use `->` to associate a range with a block. Each field draws a digit from
+0 through 9, then applies its block. The property checks both results.
+
+```smalltalk
+| digit even odd |
+digit := 0 to: 9.
+even := digit -> [:n | n * 2].
+odd := digit -> [:n | n * 2 + 1].
+Aufheben seed: 0 cases: 11
+    draw: (AufhebenProduct fields: {even. odd})
+    check: [:pair |
+        Stdio stdout nextPutAll: pair printString; lf.
+        pair first even and: [pair last odd]]
+```
+
+The last two lines are `#(10 7)` and `#(10 11)`. The runner starts with
+digits 5 and 3, then tries 5 in both positions. The second block still adds
+one, so its result stays odd. Remove `+ 1` and the property returns the
+counterexample `#(0 0)` on its first call.
 
 ## Draw a third integer between the first two
 
