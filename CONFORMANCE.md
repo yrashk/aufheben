@@ -3523,3 +3523,17 @@ generation remains unsupported. V and Blood checked 572 of 739 frozen
 histories (19,462 callbacks). Clever checked 544 (18,627 callbacks).
 These supplemental runs leave the six-per-family ranking unchanged.
 [Commands and scope](properties/README.md#sequence-comparisons)
+
+### Sized choices in Clever
+
+At c5f3b17 Clever 0.4.0 matched all six samples in 64 of 168 families
+and four each in dependent-pool and dependent-span (392 of 1,008
+histories overall). The standalone verifier matched 572 of 739 frozen
+histories, 19,462 callbacks and 198 replays. It skipped 167 histories
+for generation. The Unicode round-trip law passed 246 inputs and the
+fixed controls rejected incompatible tags, invalid scalar values and
+an out-of-range emoji. Text and byte shrinking remain open.
+
+All 33 paths matched 480 fresh histories across ten families and 63
+alphabet checks. Clever and Racket matched 2,082 historical inputs.
+[Commands, versions and reports](properties/README.md#alphabet-equivalence-and-sized-choices)

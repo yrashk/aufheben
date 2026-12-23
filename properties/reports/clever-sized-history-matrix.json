@@ -1,0 +1,103 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c5f3b1782fb537a4fab0fe1e6c054c0edb53d975",
+  "sources": {
+    "blood-sized.json": {
+      "count": 320,
+      "sha256": "143a1ac52ed3a568bd33f9b65eac1b9a2034604069a04ac2b1548adc5a295a07",
+      "start": 0
+    },
+    "clojure-sized.json": {
+      "count": 320,
+      "sha256": "2aac4574da7093a105ee3f9dd742483ebeaaf8d14a1922d98caded90238fc67a",
+      "start": 801
+    },
+    "haskell-sized-before.json": {
+      "count": 481,
+      "sha256": "9b6a2dcdf6da1b350ac186e5c5d9edee7514f9d8b062f386c5cb070444a627d3",
+      "start": 1601
+    },
+    "nim-strings.json": {
+      "count": 241,
+      "sha256": "caabcb064b3d43a788c480dd2830bd1437e8716d9214ebe33855a95f37f052e3",
+      "start": 560
+    },
+    "rust-sized.json": {
+      "count": 480,
+      "sha256": "1a6cb7c95f6454a3901784700bb1c6ccc627e58078f5796d4c33a3d10e6bd1a3",
+      "start": 1121
+    },
+    "v-sized.json": {
+      "count": 240,
+      "sha256": "5593a7743e5aee99655431547b0eddd1bea63c46c51ea6a3e737f55f4fceeebc",
+      "start": 320
+    }
+  },
+  "workers": {
+    "clever": {
+      "blood-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clojure-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "haskell-sized-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 481
+      },
+      "nim-strings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "rust-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      }
+    },
+    "racket": {
+      "blood-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "clojure-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "haskell-sized-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 481
+      },
+      "nim-strings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 241
+      },
+      "rust-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 480
+      },
+      "v-sized.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      }
+    }
+  }
+}

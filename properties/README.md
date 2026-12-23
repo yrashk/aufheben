@@ -4515,3 +4515,34 @@ The [list comparison](reports/new-ports-list-replay.json) has 55 failures,
 nonfailures. The [nine-source run](reports/new-ports-sequence-replay.json)
 has 401 failures and 401 changed predicates per worker, skipping 244
 nonfailures. The campaigns overlap and their counts should stay separate.
+
+## Alphabet equivalence and sized choices
+
+With hegeltest 0.6.1 and libhegel 0.53.8, [the alphabet check](alphabet_equivalence.py)
+compares each generated history with the same seed and budget under two
+changes to the alphabet. It reverses the string and then duplicates the
+first character of that reversal. The check keeps precomposed and
+decomposed accents separate. All 33 paths matched [63 histories](reports/alphabet-equivalence-matrix.json).
+The [fresh sized comparison](reports/clever-sized-matrix.json) used 48
+programs in each of ten families. Clever and Racket also matched
+[2,082 historical cases](reports/clever-sized-history-matrix.json).
+
+Run these commands in this directory using the Bash `all` array from
+the scalar tape comparison.
+
+```bash
+python alphabet_equivalence.py /tmp/alphabet-equivalence.json
+cmp /tmp/alphabet-equivalence.json reports/alphabet-equivalence.json
+python -m unittest test_sized
+python report_matrix.py reports/alphabet-equivalence.json --out /tmp/alphabet-equivalence-matrix.json "${all[@]}"
+families=(binary byte-lengths byte-plateau text alphabet alphabet-order unicode unicode-seams string-boundaries character-filters)
+opts=()
+for f in "${families[@]}"; do opts+=(--family "$f"); done
+c=../implementations/clever/worker
+python differential.py --vary-budget --seed 1452421 --cases 48 "${opts[@]}" --out /tmp/clever-sized.json --worker "$c"
+cmp /tmp/clever-sized.json reports/clever-sized.json
+python report_matrix.py reports/clever-sized.json --out /tmp/clever-sized-matrix.json "${all[@]}"
+python report_matrix.py reports/{blood-sized,v-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+    --out /tmp/clever-sized-history-matrix.json --worker clever "$c" --worker racket "racket ../implementations/racket/worker.rkt"
+python matrix.py --worker clever "$c" --out /tmp/clever-ranked.json
+```
