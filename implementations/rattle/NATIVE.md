@@ -13,7 +13,9 @@ the algorithms in [collections.rs](../rust/src/collections.rs) and
 owns the oracle and all expected traces.
 
 **Failure tapes.** The [codec](worker/src/blob.rs) implements a subset of
-the wire format described by [the Rust port](../rust/src/blob.rs). The V1 framing and base64 code are local. Compressed inputs use the upstream Rattle decoder. Short outputs use a local fixed-block DEFLATE encoder. No system zlib or foreign core is linked. [Verifier mode](worker/src/verify.rs) reads corpora
+the wire format described by [the Rust port](../rust/src/blob.rs). The V1 framing and base64 code are local. Compressed inputs use the upstream Rattle decoder. For payloads up to 300 bytes a local DEFLATE encoder follows the miniz
+level-six short-block conventions described by the [Odin port](../odin/hegel/short_deflate.odin)
+and carries the [miniz notice](LICENSE.miniz). No system zlib or foreign core is linked. [Verifier mode](worker/src/verify.rs) reads corpora
 only when explicitly invoked. Test controls exercise incorrect flags,
 types, numeric values, ordering, missing records and invalid intervals.
 
@@ -23,3 +25,8 @@ by [the Rust port](../rust/src/shrink.rs). It uses the Rattle rank and
 descent helpers and reevaluates proposals through the same strict draw
 path as explicit replay. Neither the oracle nor a second implementation
 participates at runtime.
+
+
+The [counted reducer](worker/src/counted.rs) uses the callback schedule
+described in [counted.rs](../rust/src/counted.rs). It evaluates partial
+tapes and continuations locally using the same Rattle sampler and verdict.

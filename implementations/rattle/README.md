@@ -91,7 +91,7 @@ The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, 
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Open areas include dynamic DEFLATE output, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
+Open areas include multi-block DEFLATE output, general list shrinking, wider numeric domains, floating-point choices, clones and general predicates.
 
 ## JSON-lines worker
 
@@ -162,9 +162,10 @@ the declared record count are ignored.
 Native builds decode zlib inputs up to 16 KiB compressed with the pinned
 [Rattle format library](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/format).
 Its theorem relates decoding to its AnTT model. The rustc harness omits
-this branch. The local [fixed-block encoder](worker/src/fixed.rs) emits zlib
-when it shortens a tape under 48 bytes. Longer tapes remain raw and can
-differ from Hegel. The compatibility harness can emit compressed output
+this branch. The local [encoder](worker/src/deflate.rs) uses fixed Huffman codes
+below 48 bytes and builds dynamic trees through 300 bytes. It keeps the
+compressed representation only when shorter. Longer tapes and unsupported
+tree depths fall back to raw output and may differ from Hegel. The compatibility harness can emit compressed output
 but cannot decode it. The signed
 integer and Boolean contracts apply to the decoded choices only.
 Validation of framing, parsing and end-to-end replay still relies on tests.
@@ -334,5 +335,16 @@ maximum (at most 65) and then that many integers. AnTT checked the
 `element_bound` contract, including division by a positive count and
 the product bound for sized draws. Final replay consumes exactly the
 requested number of elements, rechecks each bound, and evaluates the
-predicate on the count. Generation with a failing count still requires
-a separate shrink schedule.
+predicate on the count. The [count shrinker](worker/src/counted.rs)
+handles count-only predicates with positive minima through ten for maxima
+through ten, plus empty minima up to a maximum of 65. It follows the
+reference pass order including interrupted prefixes and fresh child streams.
+The `continuation_size` contract specifies the shorter of the missing suffix
+and the remaining budget, rejecting overlong prefixes. The order, search
+outcome and cache behavior have test evidence only.
+
+The first supplementary run differed on 19 final envelopes. The
+[six-element witness](witnesses/count-compression-before.json) crosses
+the dynamic-block threshold. A native regression checks the exact envelope.
+The native tests also check minima and replay at counts 0 through 10,
+with both uniform and sized bounds.

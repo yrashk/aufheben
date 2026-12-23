@@ -69,7 +69,7 @@ pub fn uncompressed(values: &[Value]) -> String {
 
 pub fn encode(values: &[Value]) -> String {
     let bytes = raw(values);
-    if let Some(packed) = super::fixed::pack(&bytes[1..]) {
+    if let Some(packed) = super::deflate::pack(&bytes[1..]) {
         return base64(&packed);
     }
     base64(&bytes)
