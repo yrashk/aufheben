@@ -494,23 +494,28 @@ impl<'a> Leaf<'a> {
         };
         // Promote productive passes without changing their relative order.
         loop {
-            let (mut improved, idle): (Vec<_>, Vec<_>) = passes.into_iter().partition(|&p| {
-                let before = self.best;
-                if matches!(
-                    p,
-                    Descend(_) | Groups | Trivial | Binary | Bisect | Transfer
-                ) {
-                    self.stable(p);
-                } else {
-                    self.pass(p);
-                }
-                self.best != before
-            });
-            if improved.is_empty() {
+            let priorities: Vec<_> = passes
+                .iter()
+                .map(|&p| {
+                    let before = self.best;
+                    if matches!(
+                        p,
+                        Descend(_) | Groups | Trivial | Binary | Bisect | Transfer
+                    ) {
+                        self.stable(p);
+                    } else {
+                        self.pass(p);
+                    }
+                    if self.best != before {
+                        1
+                    } else {
+                        2
+                    }
+                })
+                .collect();
+            if !super::schedule::promote(&mut passes, &priorities) {
                 break;
             }
-            improved.extend(idle);
-            passes = improved;
         }
     }
 }

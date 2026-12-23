@@ -3,9 +3,10 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from RattleGenerated.Prelude use max, ◌≤◌, ◌-◌
 from Rattle.aufheben.crate.given use threshold_minimum-given
-from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given
-from Rattle.aufheben.specs use append_mod, residue, accumulate
-from Prim.Native.Nat use ◌<◌
+from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given, sweep_rank-given, sweep_order_law-given
+from Rattle.aufheben.specs use append_mod, residue, accumulate, ahead, hits
+from Prim.Native.Nat use ◌<◌, ◌+◌
+from native.List use length
 from std.List use foldl
 from std.Path use ◌≡◌
 
@@ -30,4 +31,22 @@ frame_checksum = record {
   loop-byte = λ now.
     (now.low < 65521) × (now.high < 65521) ×
     (foldl accumulate (now.low, now.high) now.byte-iterator ≡ foldl accumulate (1, 0) now.bytes.now);
+}
+
+abbrev pub sweep_rank {𝓁} : sweep_rank-given {𝓁, _}
+sweep_rank = record {
+  loop-entry = λ now.
+    (now.rank ≤ now.i) ×
+    (now.i + length now.entry-iterator ≡ length now.priorities.now) ×
+    (now.rank + ahead now.key now.pos now.i now.entry-iterator ≡ ahead now.key now.pos 0 now.priorities.now);
+}
+
+abbrev pub sweep_order_law {𝓁} : sweep_order_law-given {𝓁, _}
+sweep_order_law = record {
+  loop-x = λ now.
+    (now.left + now.hits ≤ now.right) × (now.right ≤ now.at) ×
+    (now.at + length now.x-iterator ≡ length now.priorities.now) ×
+    (now.left + ahead now.a now.i now.at now.x-iterator ≡ ahead now.a now.i 0 now.priorities.now) ×
+    (now.right + ahead now.b now.j now.at now.x-iterator ≡ ahead now.b now.j 0 now.priorities.now) ×
+    (now.hits + hits now.a now.i now.at now.x-iterator ≡ hits now.a now.i 0 now.priorities.now);
 }

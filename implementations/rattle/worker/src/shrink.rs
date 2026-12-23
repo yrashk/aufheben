@@ -218,71 +218,70 @@ impl Search<'_> {
             Neighbors,
         }
         use Pass::*;
-        let mut order = vec![
+        let mut order = [
             Zero, Positive, Magnitude, Bisect, Previous, Endpoint, Neighbors,
         ];
-        loop {
-            let mut productive = Vec::new();
-            let mut idle = Vec::new();
-            for pass in order {
-                let start = self.best;
-                loop {
-                    let old = self.best;
-                    match pass {
-                        Zero => {
-                            self.trial(0, Mode::Reduce)?;
-                        }
-                        Positive => {
-                            if old < 0 {
-                                self.trial(-old, Mode::Reduce)?;
-                            }
-                        }
-                        Magnitude => self.minimize()?,
-                        Bisect | Previous => {
-                            let mut left = 0;
-                            while self.sign > 0 && self.best - left > 1 {
-                                let mid = left + (self.best - left) / 2;
-                                if !self.trial(mid, Mode::Reduce)? {
-                                    left = mid;
-                                }
-                            }
-                            if matches!(pass, Previous) && self.best == old {
-                                self.trial(old - old.signum(), Mode::Inspect)?;
-                            }
-                        }
-                        Endpoint => {
-                            self.neighbor(old, 1)?;
-                            let end = if self.high > -self.low {
-                                self.high
-                            } else {
-                                self.low
-                            };
-                            self.trial(end, Mode::Probe)?;
-                        }
-                        Neighbors => {
-                            for d in 1..=5 {
-                                self.neighbor(old, d)?;
-                                self.neighbor(old, -d)?;
-                            }
-                            break;
-                        }
-                    }
-                    if self.best == old {
-                        break;
+        let mut priorities = [2; 7];
+        let mut ticket = 7u8;
+        while ticket != 0 {
+            let i = aufheben::scalar_slot(ticket)?;
+            let pass = order[i];
+            let old = self.best;
+            match pass {
+                Zero => {
+                    self.trial(0, Mode::Reduce)?;
+                }
+                Positive => {
+                    if old < 0 {
+                        self.trial(-old, Mode::Reduce)?;
                     }
                 }
-                if self.best == start {
-                    idle.push(pass);
-                } else {
-                    productive.push(pass);
+                Magnitude => self.minimize()?,
+                Bisect | Previous => {
+                    let mut left = 0;
+                    while self.sign > 0 && self.best - left > 1 {
+                        let mid = left + (self.best - left) / 2;
+                        if !self.trial(mid, Mode::Reduce)? {
+                            left = mid;
+                        }
+                    }
+                    if matches!(pass, Previous) && self.best == old {
+                        self.trial(old - old.signum(), Mode::Inspect)?;
+                    }
+                }
+                Endpoint => {
+                    self.neighbor(old, 1)?;
+                    let end = if self.high > -self.low {
+                        self.high
+                    } else {
+                        self.low
+                    };
+                    self.trial(end, Mode::Probe)?;
+                }
+                Neighbors => {
+                    for d in 1..=5 {
+                        self.neighbor(old, d)?;
+                        self.neighbor(old, -d)?;
+                    }
                 }
             }
-            if productive.is_empty() {
-                return Some(());
+            let before = rank(old)?;
+            let after = rank(self.best)?;
+            if after > before {
+                return None;
             }
-            productive.extend(idle);
-            order = productive;
+            if after < before {
+                priorities[i] = 1;
+            }
+            ticket = aufheben::scalar_next(ticket, before, after, !matches!(pass, Neighbors));
+            if ticket == 7 {
+                if !super::schedule::promote(&mut order, &priorities) {
+                    return None;
+                }
+                priorities = [2; 7];
+            }
         }
+        Some(())
     }
 }
 

@@ -1,5 +1,7 @@
 from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌
-from std.List use List, foldl
+from std.List use List, foldl, [], ◌∷◌
+from std.Bool use cond
+from native.Bool use ltb, eqb
 
 -- A big-endian base-256 numeral evaluated in the residue ring.
 abbrev pub append_mod : ℕ → ℕ → ℕ → ℕ
@@ -14,3 +16,16 @@ accumulate pair x = let low = (pair.0 + x) % 65521 in (low, (pair.1 + low) % 655
 
 abbrev pub checksum : List ℕ → ℕ
 checksum xs = let pair = foldl accumulate (1, 0) xs in pair.1 * 65536 + pair.0
+
+-- Stable rank in a sweep. Earlier passes win ties.
+abbrev pub ahead : ℕ → ℕ → ℕ → List ℕ → ℕ
+ahead key pos i [] = 0
+ahead key pos i (x ∷ xs) =
+    cond (ltb x key) 1 (cond (eqb x key) (cond (ltb i pos) 1 0) 0)
+    + ahead key pos (i + 1) xs
+
+-- How many times the particular indexed pass occurs (zero or one).
+abbrev pub hits : ℕ → ℕ → ℕ → List ℕ → ℕ
+hits key pos i [] = 0
+hits key pos i (x ∷ xs) =
+    cond (eqb x key) (cond (eqb i pos) 1 0) 0 + hits key pos (i + 1) xs

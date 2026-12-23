@@ -914,3 +914,85 @@ pub fn frame_checksum(bytes: &[u8]) -> u32
     }
     high * 65536 + low
 }
+
+// Rank a pass among the whole preceding sweep, not just the productive
+// ones. Querying (2, 0) counts all passes that made progress.
+#[total]
+pub fn sweep_rank(priorities: &[u8], key: u8, pos: usize) -> usize
+    ensures { result ≡ specs.ahead key pos 0 priorities.now }
+    ensures { result ≤ length priorities.now }
+{
+    let mut rank = 0usize;
+    let mut i = 0usize;
+    for &entry in priorities {
+        if entry < key || (entry == key && i < pos) {
+            rank += 1;
+        }
+        i += 1;
+    }
+    rank
+}
+
+#[total]
+pub fn sweep_finished(priorities: &[u8]) -> bool
+    ensures { specs.ahead 2 0 0 priorities.now ≡ 0 → result ≡ true }
+    ensures { 0 < specs.ahead 2 0 0 priorities.now → result ≡ false }
+{
+    sweep_rank(priorities, 2, 0) == 0
+}
+
+// Proof witness for two arbitrary passes. Their relative order is
+// strict once the sweep contains the earlier pass. No code generation
+// for this comparison is needed in the scheduler.
+#[total]
+pub fn sweep_order_law(priorities: &[u8], a: u8, i: usize, b: u8, j: usize)
+    requires { a ≤ b }
+    requires { a ≡ b → i < j }
+    ensures { specs.ahead a i 0 priorities.now + specs.hits a i 0 priorities.now ≤ specs.ahead b j 0 priorities.now }
+    ensures { specs.ahead b j 0 priorities.now ≤ length priorities.now }
+{
+    let mut left = 0usize;
+    let mut right = 0usize;
+    let mut hits = 0usize;
+    let mut at = 0usize;
+    for &x in priorities {
+        if x < a || (x == a && at < i) { left += 1; }
+        if x < b || (x == b && at < j) { right += 1; }
+        if x == a && at == i { hits += 1; }
+        at += 1;
+    }
+    assert!(left + hits <= right);
+}
+
+#[total]
+pub fn scalar_slot(ticket: u8) -> Option<usize>
+    ensures { ticket ≡ 0 → result ≡ None }
+    ensures { 14 < ticket → result ≡ None }
+    ensures { 1 ≤ ticket → ticket ≤ 7 → result ≡ Some (7 - ticket) }
+    ensures { 8 ≤ ticket → ticket ≤ 14 → result ≡ Some (14 - ticket) }
+    ensures { (slot : ℕ) → result ≡ Some slot → slot < 7 }
+{
+    if ticket == 0 || ticket > 14 { return None; }
+    Some((6 - (ticket - 1) % 7) as usize)
+}
+
+// Seven scalar passes. Tickets 8..14 reserve a fresh sweep because
+// something improved. Every completed pass consumes one ticket unless
+// it improved the witness and must be repeated immediately.
+#[total]
+pub fn scalar_next(ticket: u8, before: u64, after: u64, repeat: bool) -> u8
+    ensures { result ≤ 14 }
+    ensures { ticket ≡ 0 → result ≡ 0 }
+    ensures { 14 < ticket → result ≡ 0 }
+    ensures { before < after → result ≡ 0 }
+    ensures { 0 < ticket → ticket ≤ 14 → after ≤ before → 14 * after + result < 14 * before + ticket }
+    ensures { 0 < ticket → ticket ≤ 14 → after ≡ before → result + 1 ≡ ticket }
+    ensures { 0 < ticket → ticket ≤ 14 → after < before → repeat ≡ true → result ≡ 8 + (ticket - 1) % 7 }
+    ensures { 0 < ticket → ticket ≤ 14 → after < before → repeat ≡ false → result ≡ 7 + (ticket - 1) % 7 }
+    ensures { 0 < ticket → ticket ≤ 14 → after ≤ before → result ≡ 0 → (ticket ≡ 1) × (after ≡ before) }
+{
+    if ticket == 0 || ticket > 14 || after > before { return 0; }
+    if after == before { return ticket - 1; }
+    let remaining = (ticket - 1) % 7;
+    if repeat { remaining + 8 } else { remaining + 7 }
+}

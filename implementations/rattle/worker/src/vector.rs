@@ -911,7 +911,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             Neighbors,
         ];
         loop {
-            let mut ranked = passes.map(|pass| {
+            let priorities = passes.map(|pass| {
                 let before = self.best.clone();
                 match pass {
                     Delete => self.delete(),
@@ -926,19 +926,15 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                     LowerTogether => self.lower_together(),
                     Neighbors => self.neighbors(),
                 }
-                let priority = aufheben::pass_priority(
+                aufheben::pass_priority(
                     before.len() as u32,
                     self.best.len() as u32,
                     self.best != before,
-                );
-                (priority, pass)
+                )
             });
-            if ranked.iter().all(|(priority, _)| *priority == 2) {
+            if !super::schedule::promote(&mut passes, &priorities) {
                 break;
             }
-            // Stable ties keep their relative order from the previous sweep.
-            ranked.sort_by_key(|&(priority, _)| priority);
-            passes = ranked.map(|(_, pass)| pass);
         }
     }
 }

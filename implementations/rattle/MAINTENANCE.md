@@ -666,3 +666,38 @@ fallback and byte identity with miniz still require testing. The native
 worker matched 1,429 supplemental histories including 418 branch cases,
 all 739 fixtures and 198 replays. Seed 80993712 with 18 inputs per family
 matched 3,060 histories and 1,071 independently replayed failures.
+
+## Scheduling complete sweeps
+
+The scalar, list and child reducers use [one stable ranking rule](worker/src/schedule.rs).
+The [AnTT model](specs/Lib.antt) counts passes with a smaller key or the
+same key at an earlier index. `sweep_rank` computes that count for any
+priority slice. `sweep_order_law` checks that two ordered keys have
+ordered ranks, with the gap at least the number of hits of the earlier
+indexed pass. `sweep_finished` detects zero priorities below 2. The
+meaning of the three classes is shorter, changed, idle. Scalars and
+child passes use only changed and idle.
+
+The seven scalar passes now use a countdown. Values 1–7 describe the
+remaining suffix. Values 8–14 also reserve another sweep. A successful
+pass repeats immediately except for Neighbors. A return to 7 promotes
+the productive passes. `scalar_slot` and `scalar_next` check the index,
+retry and restart arithmetic and the exact stop condition. Given a
+valid countdown and nonincreasing rank, every completed dispatch
+strictly decreases the natural number `14 * rank + ticket`. Returning
+an unchanged ticket on an idle pass failed the decrease and countdown
+proofs. The driver rejects rank increases.
+
+These contracts concern scheduling after each pass returns. They do
+not prove that arbitrary pass bodies terminate, that the callback or
+cache makes the correct decision, or that the dialect driver realizes
+the model for every history. The specialized pair and counted reducers
+still have their own schedules. Stable scatter and dispatch are checked
+empirically against a stable sort on all 193,923 priority patterns at
+the five supported widths and against nested scalar loops on all 16,384
+fourteen-outcome prefixes followed by idle passes.
+
+The native run matched 1,020 matrix inputs, 739 fixtures and 198 replays,
+1,429 numeric and branch cases and 768 float histories. The 32-case
+catalog run at seed 274517005 matched 5,440 histories and 1,936 replays.
+The manual checks, 298 site and integration tests and site build passed.

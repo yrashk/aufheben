@@ -9,6 +9,7 @@ mod floats;
 mod json;
 mod leaves;
 mod mutation;
+mod schedule;
 mod shrink;
 mod sized;
 mod streams;
