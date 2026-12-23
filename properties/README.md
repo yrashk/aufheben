@@ -5739,3 +5739,16 @@ exact replay and requires rejection under new bounds.
 python float_rounding.py --worker rattle "$worker" --out /tmp/rattle-rounding.json
 python float_bounds.py --worker rattle "$worker" --out /tmp/rattle-bounds.json
 ```
+
+### Native Rattle networks and wider integers
+
+At 2487399 the [varied-budget comparison](reports/rattle-addresses.json)
+matched all 192 inputs. These include address and UUID draws, unsigned
+bounds, adjacent large list elements and dependent interval changes.
+The native verifier matched all 739 generation cases and 198 failure
+replays in 13 files. The six-per-family sample matched 935 requests
+across 155 complete families, with 85 unsupported and no differences.
+
+```sh
+python differential.py --seed 822560914 --cases 16 --vary-budget --family unsigned64 --family ipv4 --family ipv6 --family uuid --family dependent-unsigned --family ipv4-boundaries --family dependent-span --family integer-upper-seam --family list-precision --family signed-wide-tail --family dependent-pool --family integer-seam --out /tmp/rattle-addresses.json --worker ../implementations/rattle/bazel-bin/worker/worker
+```
