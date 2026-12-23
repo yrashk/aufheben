@@ -121,7 +121,7 @@ Blood's built-in property runner supplies seeds and test domains through `std.Ta
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the seven seeded properties on Blood’s test VM.
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the eight seeded properties on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 
@@ -158,8 +158,26 @@ the third choice still respects both endpoints after a previous draw is copied.
 Population sizes are limited to 1,024. For subsequences and dictionaries
 set `minimum` and `maximum` within the population size.
 
-These generators support generation only. Failure shrinking and replay
-remain limited to the domains described above.
+## Replay integer lists and counted choices
+
+Use `series_blob(event.choices)` to save a generated history entry as a
+v1 choice tape. `Series.inspect_list(blob, predicate)` invokes a verdict
+callback with the list elements. `Series.replay_list` returns a result
+only when the failure still reproduces. For variable lengths the tape
+must include every continuation marker, including the final stop. A fixed
+length consumes exactly that many integers with no markers. The worker
+uses Blood's `BigInt` for sums and thresholds so a sum can exceed the
+signed 64-bit range of an individual element.
+
+`Counted.inspect` and `Counted.replay` read a count followed by that many
+integer choices. Their callback receives the count followed by the values.
+With `sized: true` and a positive count, elements range from zero through
+`high / count`. Both APIs validate all declared tape records and return the
+consumed prefix. The count is limited to 1,024.
+
+See the [native replay tests](list_replay_tests.blood) for generated list
+round trips, repaired predicates, and rejected tapes. Counted generation,
+list shrinking and replay for other series kinds remain open.
 
 ## Differential checks
 
@@ -236,6 +254,24 @@ python differential.py --family permutation --family subsequence \
 python recheck.py /tmp/blood214.json --worker ../implementations/blood/worker
 ```
 
+The list replay suite passed 117 checks. The fixed-pair suite checked
+42 reproductions and 42 negative controls. Two saved counted campaigns
+passed 1,799 and 975 checks. A fresh counted run passed 493 checks across
+32 examples, including malformed tapes and predicates that no longer fail.
+An overlapping strict recheck matched 401 failures and 401 repaired
+predicates, skipping 244 programs with no failure tape.
+
+```bash
+w=../implementations/blood/worker
+python list_replay.py --worker "$w" --ids blood --record /tmp/blood216list.json
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"
+python counted_replay.py /tmp/blood216counted.json --cases 32 --seed 1452161 --shrink --worker "$w"
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,typescript-counted}.json \
+  --replay-only --check-fixed --worker "$w"
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 572 of 739 histories, comprising 19,462 callbacks, and independently verified 134 failure blobs and final events. It skipped 167 histories. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 572 of 739 histories, comprising 19,462 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 167 histories for generation. The skipped histories do not count as generation matches.

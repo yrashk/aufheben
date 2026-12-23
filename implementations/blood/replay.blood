@@ -5,6 +5,11 @@ namespace hegel
 pub fn integer_blob(x: i64) -> str {
     let bytes = std.bytes.Bytes.new()
     bytes.push_u32_le(1)
+    append_integer(mut bytes,x)
+    envelope(bytes.view_of())
+}
+
+fn append_integer(mut bytes: std.bytes.Bytes, x: i64) {
     bytes.push_byte(0)
     bytes.push_byte(10)
     let size: u64 = 1
@@ -17,7 +22,6 @@ pub fn integer_blob(x: i64) -> str {
     for i in 0..size {
         bytes.push_byte(((x.to_u64() >> (i*8)) & 255).to_u8())
     }
-    envelope(bytes.view_of())
 }
 
 fn read_count(raw: [u8], pos: u64) -> u64 {
@@ -73,8 +77,13 @@ fn integer_record(raw: [u8]) -> Option<i64> {
         pos = next
     }
 
-    let code = raw[5]
-    let start: u64 = if code == 10 { 10 } else { 6 }
+    integer_at(raw,4,end)
+}
+
+// The caller has validated this record with skip_record.
+fn integer_at(raw: [u8], offset: u64, end: u64) -> Option<i64> {
+    let code = raw[offset+1]
+    let start = offset + (if code == 10 { 6 } else { 2 })
     let signed = code < 5 || code == 10
     let negative = signed && end > start && raw[end-1] >= 128
     let bits: u64 = if negative { 0xffffffffffffffff } else { 0 }

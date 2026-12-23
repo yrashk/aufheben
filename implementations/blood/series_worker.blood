@@ -23,17 +23,23 @@ fn series_event(kind: SeriesKind, event: SeriesEvent, palette: Vec<str>) -> str 
     if kind == .Flatmap { out.push("]") }
     if nested { out.push("]") }
     if kind == .Dict { out.push("}") }
-    out.push("],\"choice_nodes\":[")
+    out.push("],\"choice_nodes\":")
+    append_choices(mut out,event.choices)
+    out.push("}")
+    out
+}
+
+fn append_choices(mut out: str, choices: Vec<Choice>) {
+    out.push("[")
     let first = true
-    for node in event.choices {
+    for node in choices {
         if !first { out.push(",") }
         first = false
         if node.flag {
             out.push(flag_node(node.value == 1,node.probability,node.forced))
         } else { out.push(int_node(node.value,node.low,node.high)) }
     }
-    out.push("]}")
-    out
+    out.push("]")
 }
 
 fn series_run(p: std.json.Cursor, kind: str, settings: Settings) -> str fails { std.json.Bad } {

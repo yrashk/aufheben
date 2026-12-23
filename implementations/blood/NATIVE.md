@@ -6,6 +6,8 @@
 
 **Sequences.** [`series.blood`](series.blood) implements dependent draws, filter retries, length-dependent flags, lists, permutations, subsequences and Boolean-valued dictionaries. The generator preserves original population positions while its recorded choices index the remaining pool. It follows the [V generator](../v/hegel/series.v) for continuation probabilities and span copying. [`series_worker.blood`](series_worker.blood) projects these typed events into JSON, including sampled palette values and dictionary keys.
 
+**List replay.** [`list_replay.blood`](list_replay.blood) validates tape structure before the callback, checks continuation markers and recomputes count-dependent bounds. It follows the [V replay rules](../v/hegel/list_replay.v) and shares scalar integer encoding with [`replay.blood`](replay.blood). [`list_worker.blood`](list_worker.blood) evaluates list sums and changed thresholds with Blood’s standard arbitrary-precision integer type.
+
 **Bytes and Unicode.** [`sized.blood`](sized.blood) prepares scalar intervals, draws bytes and text, and validates typed tapes. [`sized_worker.blood`](sized_worker.blood) handles the portable protocol for these programs. The sampling order follows the [V implementation](../v/hegel/sized.v). [`constants.blood`](constants.blood) preserves Hegel’s ordered text examples under its MIT license.
 
 **Attribution.** The stream arithmetic and span-copy schedule follow the Hegel behavior implemented by the [Zig port](../zig/src/stream.zig). The scalar reducer follows the pass ordering and signed distance search of the [V port](../v/hegel/shrink.v). See [LICENSE.hegel](LICENSE.hegel) and the [SunPro notice](LICENSE.expm1) for the positive-tail numerical reduction. No other port runs alongside this one.

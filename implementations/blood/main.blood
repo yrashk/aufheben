@@ -35,6 +35,9 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let op = req.str_or("op","run")?
     if kind == "binary" || kind == "text" || kind == "characters" { return sized_run(req,p,kind,op)? }
     if kind == "integer" || kind == "affine" { return scalar_run(req,p,op)? }
+    if op == "replay" && (kind == "list" || kind == "counted") {
+        return replay_sequence(p,kind == "counted",req.field("blob")?.as_str()?)?
+    }
     if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
     let c = req.field("seed")?
     let seed = c.as_u64() ?? parse_seed(c)?

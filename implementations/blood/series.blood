@@ -43,11 +43,15 @@ fn Series.positional(g: Series) -> bool {
     g.kind == .Permutation || g.kind == .Subsequence || g.kind == .Dict
 }
 
+fn Series.continuation_probability(g: Series) -> f64 {
+    let mean = std.num.max(g.minimum,5).to_f64().min((g.maximum-g.minimum).to_f64()/2.0)
+    1.0 - 1.0/(2.0+mean)
+}
+
 // The continuation marker is a separate choice. Its low-byte threshold
 // differs from the Bernoulli sampler used for the flag elements themselves.
 fn Series.more(g: Series, mut rng: Stream, i: u64, copied: u64) -> Choice {
-    let mean = std.num.max(g.minimum,5).to_f64().min((g.maximum-g.minimum).to_f64()/2.0)
-    let p = 1.0 - 1.0/(2.0+mean)
+    let p = g.continuation_probability()
     let forced = i < g.minimum || i == g.maximum
     let more = if copied > 0 { i < copied }
         else if forced { i < g.maximum }
