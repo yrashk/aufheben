@@ -483,9 +483,18 @@ For seed 1 the final draw is 4. Its tape is
 `AXicY2RgYGBlhBEMXCCSBQABGwAd`. Use `tc.disable_branch_shrinking()`
 for generation and confirmation alone. Child streams are limited to
 100 levels. The portable workers generate and replay arbitrary child
-schedules of integer and Boolean draws. Shrinking covers one integer
-at the end of a child chain, with the same range limits as the scalar
-reducer. Sibling and pair reductions remain open.
+schedules of integer and Boolean draws. The reducer supports these shapes.
+
+- One integer at the end of a chain uses the scalar search.
+- Two siblings created before either draws can each draw one integer in
+  either order. Each signed distance from its nearest endpoint must fit
+  the scalar reducer, even when the endpoints themselves need GMP.
+- A chain ending in two integer draws can use equal ranges or different
+  upper bounds when both lower bounds are zero. Each distance from the
+  simplest value is limited to 2^60. The search stops after 500 improvements.
+
+General multi-child shrinking and arbitrary-width search distances
+remain open.
 
 Run from `properties/` after building both workers.
 
@@ -500,4 +509,28 @@ python differential.py "${families[@]}" --seed 145253811 --cases 24 --vary-budge
 python differential.py "${families[@]}" --seed 145253812 --cases 24 --vary-budget --out /tmp/adapted254-streams.json --worker "$adapted"
 python recheck.py /tmp/{cpp255,adapted254}-streams.json --replay --check-fixed --worker "$cpp" --worker "$adapted"
 python clone_prefix.py --worker cpp "$cpp" --worker cpp-adapted "$adapted" --out /tmp/cpp-prefix.json
+```
+
+### Two integer draws
+
+The [native tests](test_streams.h) use different draw orders and limits.
+With two siblings in 0 through 100 and a failing sum of at least 4, the
+reverse schedule reaches `[4, 0]` after 111 callbacks. With one grandchild
+drawing in 0 through 255 and then 0 through 9, a failing sum of at least
+12 reaches `[3, 9]` after 166 callbacks. Replaying this second failure
+with threshold 13 checks that the callback runs again.
+
+Repeat the 17 paired and sibling families from `properties/` with the
+worker paths above. Seed 1452573 generated 408 varied-budget programs.
+
+```bash
+families=()
+for f in $(python -c 'from differential import FAMILIES;print(*(x for x in FAMILIES if x.startswith(("clone-pair","clone-sibling"))))'); do
+  families+=(--family "$f")
+done
+workers=(--worker "$cpp" --worker "$adapted")
+python differential.py "${families[@]}" --cases 24 --seed 1452573 --vary-budget --out /tmp/cpp257.json --worker "$cpp"
+python recheck.py /tmp/cpp257.json --replay --check-fixed --exact-blob "${workers[@]}"
+python recheck.py reports/clone-{pair,limits,sibling-bounds}-before.json --reduced-only --replay --check-fixed --exact-blob "${workers[@]}"
+python clone_replay.py /tmp/cpp257.json "${workers[@]}"
 ```

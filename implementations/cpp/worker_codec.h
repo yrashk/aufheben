@@ -165,9 +165,16 @@ template<class Case> std::string draw_address(Case& tc, const json& p) {
 bool streams_supported(const json& p) {
     if (!p.value("shrink",false)) return true;
     const auto& steps = p.at("steps");
-    if (steps.size()<2 || steps.back().at(0)!="int") return false;
-    for (size_t i=0;i<steps.size();++i)
-        if (number(steps[i].at(1))!=i || (i+1<steps.size() && steps[i].at(0)!="clone")) return false;
+    if (steps.size()==4 && steps[0]==json::array({"clone",0}) && steps[1]==steps[0]) {
+        auto a = number(steps[2].at(1)), b = number(steps[3].at(1));
+        return steps[2].at(0)=="int" && steps[3].at(0)=="int" &&
+               ((a==1 && b==2) || (a==2 && b==1));
+    }
+    size_t depth = 0;
+    while (depth<steps.size() && steps[depth]==json::array({"clone",depth})) ++depth;
+    if (!depth || depth==steps.size() || steps.size()-depth>2) return false;
+    for (size_t i=depth;i<steps.size();++i)
+        if (steps[i].at(0)!="int" || number(steps[i].at(1))!=depth) return false;
     return true;
 }
 
@@ -213,7 +220,7 @@ json stream_program(const json& p,uint64_t seed,uint64_t budget,
                     // Direct draw and primitive labels from the pinned frontend.
                     // An interrupted draw still opens both zero-length spans.
                     auto start = state.choices().size();
-                    auto end = start + !state.incomplete();
+                    auto end = start + !state.interrupted_draw();
                     auto& labels = spans.at(&state);
                     labels.push_back({integer ? "12151622342271564127" : "11831254163728645249",start,end,false});
                     labels.push_back({integer ? "4292566895643532246" : "14264759746430117512",start,end,false});

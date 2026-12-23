@@ -137,7 +137,7 @@ uses the adapted case for generation, shrinking and replay. The method
 is an Aufheben addition. Its [tests](../test_counted.h) run through
 both public facades.
 
-### Child streams
+## Child streams
 
 `TestCase::branch()` returns a callback-scoped facade over an independent
 native child. It shares the [C++ engine and tests](../NATIVE.md#child-streams).

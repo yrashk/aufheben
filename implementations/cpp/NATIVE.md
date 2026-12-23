@@ -165,3 +165,14 @@ On callback 11 the oracle and the adapted API produced
 `[true, 40, true, 11]` because it skipped the first Boolean label
 before opening any integer spans. The shared test now checks the full
 draw order on both APIs.
+
+The [two-choice reducer](include/hegel/branch_shrink.h) follows the
+[Java pair search](../java/src/main/java/dev/hegel/BranchPairShrink.java)
+and [Go sibling search](../go/clone_siblings.go). In a single leaf it
+compares signed distances from the simplest value, coordinating both
+draws when a transfer or reordering can simplify the first. Across
+siblings it runs scalar passes against a cache keyed by both values in
+creation order. Every partial trial re-enters the property, preserving
+the choices actually consumed before interruption. The shared
+[worker](worker_codec.h) uses the child cursor to distinguish a completed
+draw from an empty span. See [limits and checks](README.md#two-integer-draws).

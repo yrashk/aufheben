@@ -67,4 +67,47 @@ void test_streams(Encode encode) {
         if (++calls==11) assert(a && x==51 && b && y==15);
     },{.test_cases=20,.seed=1});
     assert(calls==20);
+
+    // Structural attempts can leave only the second sibling readable.
+    calls = 0;
+    int x = 0, y = 0;
+    auto reverse = [&](hegel::TestCase& tc) {
+        ++calls;
+        auto&& left = tc.branch();
+        auto&& right = tc.branch();
+        y = right.draw(gs::integers<int>({0,100}));
+        if (calls==10) assert(y==14);
+        x = left.draw(gs::integers<int>({0,100}));
+        if (x+y>=4) {
+            tape = encode(tc);
+            throw Found{};
+        }
+    };
+    try { hegel::test(reverse,{.test_cases=1,.seed=1}); assert(false); }
+    catch (const Found&) {}
+    assert(calls==111 && x==0 && y==4 && tape=="AXicY2JgYGBlBBIMXGASic0CAAI0ACk=");
+    try { hegel::test(reverse,{},{tape}); assert(false); }
+    catch (const Found&) {}
+    assert(calls==112 && x==0 && y==4);
+
+    // An unequal maximum prevents moving the entire sum to the second draw.
+    calls = 0;
+    threshold = 12;
+    auto transfer = [&](hegel::TestCase& tc) {
+        ++calls;
+        auto&& leaf = tc.branch().branch();
+        x = leaf.draw(gs::integers<int>({0,255}));
+        y = leaf.draw(gs::integers<int>({0,9}));
+        if (x+y>=threshold) {
+            tape = encode(tc);
+            throw Found{};
+        }
+    };
+    try { hegel::test(transfer,{.test_cases=20,.seed=1}); assert(false); }
+    catch (const Found&) {}
+    assert(calls==166 && x==3 && y==9 && tape=="AXicY2RgYGBlBBFMQIKBC8RkhlCcAAI6ADE=");
+    threshold = 13;
+    try { hegel::test(transfer,{},{tape}); assert(false); }
+    catch (const std::runtime_error&) {}
+    assert(calls==167 && x==3 && y==9);
 }

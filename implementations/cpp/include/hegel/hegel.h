@@ -523,6 +523,7 @@ public:
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
     bool incomplete() const { return partial; }
+    bool interrupted_draw() const { return partial && tape && nodes.size()>=tape->size(); }
     void disable_branch_shrinking() { reduce_branches = false; }
     bool branch_shrinking() const { return reduce_branches; }
     // The parent retains the child so that siblings can be revisited in any
@@ -919,6 +920,8 @@ inline Generator<std::string> generators::ip_addresses(IpAddressesParams params)
 struct FailedHealthCheck : std::runtime_error { using runtime_error::runtime_error; };
 struct Unsatisfiable : std::runtime_error { using runtime_error::runtime_error; };
 
+#include "branch_shrink.h"
+
 namespace detail {
 // A proposal is consumed before the next one is sampled. Generating the
 // whole batch up front would advance the parent stream in the wrong order.
@@ -1090,6 +1093,13 @@ inline void run(const std::function<void(TestCase&)>& body, Settings settings,
                 if (!branch) break;
                 leaf = branch->child.get();
                 ++depth;
+            }
+            if (tc.branch_shrinking() && leaf->choices().size()==2) {
+                auto trial = [&](const Tape& tape, const char* phase, bool eligible, bool partial) {
+                    TestCase candidate(std::nullopt,&tape,nullptr,partial);
+                    return evaluate(candidate,phase,eligible)==Status::fail;
+                };
+                if (shrink_branches(*leaf,depth,trial)) std::rethrow_exception(failure);
             }
             if (std::any_of(tc.choices().begin(),tc.choices().end(),
                     [](const Choice& c){return std::holds_alternative<CloneChoice>(c);}) &&

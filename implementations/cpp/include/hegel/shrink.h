@@ -28,8 +28,12 @@ void search(Attempt attempt) {
 }
 
 template<class Current, class Attempt>
-void minimize(Current current, Attempt attempt) {
-    auto lower = [&](Wide x) { return attempt(x) || (x > 0 && attempt(-x)); };
+void minimize(Current current, Attempt attempt, std::function<void()> on_lower = {}) {
+    auto lower = [&](Wide x) {
+        if (!attempt(x) && !(x > 0 && attempt(-x))) return false;
+        if (on_lower) on_lower();
+        return true;
+    };
     auto magnitude = [&] { Wide x = current(); return x < 0 ? -x : x; };
     lower(0);
     lower(1);
@@ -78,7 +82,7 @@ void minimize(Current current, Attempt attempt) {
 enum class Mode { reduce, probe, inspect, continuation };
 template<class Evaluate>
 Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate,
-            unsigned depth = 0, std::function<void(unsigned)> interrupt = {}) {
+            unsigned depth = 0, std::function<void(unsigned)> interrupt = {}, bool sibling = false) {
     const Wide origin = std::clamp(Wide(0),lo,hi);
     const bool reflected = hi < 0;
     auto restore = [&](Wide distance) { return origin + (reflected ? -distance : distance); };
@@ -165,7 +169,8 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate,
                       {[&] { interrupt(level+1); }},
                       {[&] { self(self,level+1); }}});
         };
-        descend(descend,0);
+        if (sibling) schedule(passes);
+        else descend(descend,0);
     }
     return restore(best);
 }
