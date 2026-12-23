@@ -43,3 +43,11 @@ arithmetic. These devices are single-threaded. The [test driver](replay_test.c)
 substitutes small integer operations and calls the assembled object without
 those libraries or JSON. Replay does not extend generation bounds or add
 general shrinking.
+
+## Mapped integers
+
+The JSON device adds an outer map label to the integer and primitive
+spans and passes signed 32-bit scales and offsets. [Lira](worker.fi)
+writes the unmodified choice to the history before applying the formula
+in 64-bit registers. The device receives both values. The existing
+sampling limits apply to the input interval.

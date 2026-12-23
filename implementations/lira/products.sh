@@ -25,3 +25,12 @@ test "$(last_draw "$mixed" 1467011 11)" = '[[[false,[35,true]],[false,[-66,true]
 # Hegel's CDF starts bending beyond 256. A uniform sampler would give 261.
 test "$(last_draw '{"kind":"integer","lo":6,"hi":261}' 1439 1)" = '[260]'
 test "$(last_draw '{"kind":"integer","lo":-5,"hi":-5}' 42 1)" = '[-5]'
+
+# Both maps consume 51 on callback 11, each with its own projection.
+base='{"kind":"integer","lo":-11,"hi":53}'
+left='{"kind":"affine","lo":-11,"hi":53,"scale":5,"offset":6}'
+right='{"kind":"affine","lo":-11,"hi":53,"scale":-5,"offset":7}'
+mapped=$(printf '{"kind":"tuple","parts":[%s,%s,%s,%s]}' "$left" "$base" "$right" "$base")
+test "$(last_draw "$mapped" 1468936 10)" = '[[241,-8,-248,5]]'
+test "$(last_draw "$mapped" 1468936 11)" = '[[261,-8,-248,5]]'
+test "$(last_draw "$left" 1468936 2)" != ''

@@ -126,3 +126,21 @@ change in density above 256.
 ```sh
 echo '{"program":{"kind":"integer","lo":6,"hi":261},"seed":1439,"budget":1}' | build/worker
 ```
+
+## Apply a formula after copying a choice
+
+Draw four integers. Report the first as `5x + 6` and the third as
+`−5x + 7`. Leave the other two alone. Run this from the Lira directory
+after building the worker.
+
+```sh
+build/worker <<'JSON'
+{"seed":1468936,"budget":11,"program":{"kind":"tuple","parts":[{"kind":"affine","lo":-11,"hi":53,"scale":5,"offset":6},{"kind":"integer","lo":-11,"hi":53},{"kind":"affine","lo":-11,"hi":53,"scale":-5,"offset":7},{"kind":"integer","lo":-11,"hi":53}]}}
+JSON
+```
+
+Look at the final callback. The first and third choice nodes both hold
+51. Their formulas produce 261 and −248, so the callback sees
+`[261, -8, -248, 5]`. Change both scales to zero. The results become
+6 and 7 while those choice nodes still hold 51. The [product tests](products.sh)
+compare the tenth and eleventh callbacks.

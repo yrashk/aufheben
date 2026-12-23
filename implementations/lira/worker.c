@@ -41,7 +41,7 @@ static U compare_density(U unused, U b) {
     double u = unit(b);
     return u < 1-0.0331*x*x*x*x || log(u) < 0.5*x*x+d*(1-v+log(v));
 }
-struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U); };
+struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); };
 extern U check(struct devices *, U *, U, U);
 
 #ifdef SELF_TEST
@@ -191,7 +191,7 @@ done:
 
 // The JSON device keeps the tuple shape and serializes the flat tape
 // produced by Lira. Only Lira advances the stream or decides a draw.
-enum { MAX_LEAVES = 64, MAX_NODES = 34 * MAX_LEAVES };
+enum { MAX_LEAVES = 64, MAX_NODES = 35 * MAX_LEAVES };
 // Preorder tree. Each scalar contains one primitive. Tuple tags encode arity.
 struct node { U tag, start, width; struct node *end; U used; };
 static struct node nodes[MAX_NODES], *cursor;
@@ -205,15 +205,17 @@ struct plan {
     U *history;
     U group_count, emitted, *source, attempts, *candidate, *proposal;
     U pool[64]; // endpoints plus landmarks within [-272,272]
+    U scale[MAX_LEAVES], offset[MAX_LEAVES];
 };
-_Static_assert(sizeof(struct plan)==1176 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==2200 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
 static U constraints[MAX_LEAVES];
 static double weights[MAX_LEAVES];
 static int lower[MAX_LEAVES], upper[MAX_LEAVES];
-static U values[MAX_LEAVES], flags[MAX_LEAVES];
+static U values[MAX_LEAVES], flags[MAX_LEAVES], projected[MAX_LEAVES];
+static int64_t scales[MAX_LEAVES], offsets[MAX_LEAVES];
 static int first;
 
 static int compile(Json *p, int depth) {
@@ -233,7 +235,22 @@ static int compile(Json *p, int depth) {
         return 1;
     }
     if (count == MAX_LEAVES) return 0;
-    if (!strcmp(kind,"integer")) {
+    scales[count]=1;
+    offsets[count]=0;
+    if (!strcmp(kind,"affine")) {
+        Json *scale=get(p,"scale"), *offset=get(p,"offset");
+        if (!scale || !offset || json_object_get_type(scale)!=3 ||
+            json_object_get_type(offset)!=3 || cursor==nodes+MAX_NODES) return 0;
+        int64_t a=json_object_get_int64(scale), b=json_object_get_int64(offset);
+        if (a<INT32_MIN || a>INT32_MAX || b<INT32_MIN || b>INT32_MAX) return 0;
+        scales[count]=a;
+        offsets[count]=b;
+        // A map introduces an outer span around the integer and primitive.
+        if (nodes+MAX_NODES-cursor<2) return 0;
+        *slot=(struct node){UINT64_MAX-2,count,1,cursor+2,0};
+        slot=cursor++;
+    }
+    if (!strcmp(kind,"integer") || !strcmp(kind,"affine")) {
         Json *a = get(p,"lo"), *b = get(p,"hi");
         if (!a || !b || json_object_get_type(a)!=3 || json_object_get_type(b)!=3 ||
             get(p,"multiple_of") || get(p,"even_only") || cursor==nodes+MAX_NODES) return 0;
@@ -266,7 +283,7 @@ static int compile(Json *p, int depth) {
 
 static void print_draw(Json *p) {
     if (strcmp(json_object_get_string(get(p,"kind")),"tuple")) {
-        if (constraints[position] >> 63) printf("%d",(int)values[position]);
+        if (constraints[position] >> 63) printf("%lld",(long long)projected[position]);
         else fputs(values[position] ? "true" : "false",stdout);
         position++;
         return;
@@ -280,7 +297,8 @@ static void print_draw(Json *p) {
     putchar(']');
 }
 
-static U emit_event(U n, U forced) {
+static U emit_event(U n, U forced, U mapped) {
+    projected[position] = mapped;
     values[position] = n;
     flags[position++] = forced;
     if (position < count) return 1;
@@ -328,7 +346,11 @@ int main(void) {
             struct plan state = {.length=count, .nodes=nodes, .end=cursor,
                                  .groups=groups, .history=history,
                                  .candidate=history, .proposal=history+budget*count};
-            for (size_t i=0; i<count; i++) state.weights[i] = constraints[i];
+            for (size_t i=0; i<count; i++) {
+                state.weights[i] = constraints[i];
+                state.scale[i] = scales[i];
+                state.offset[i] = offsets[i];
+            }
             first = 1;
             fputs("{\"trace\":[",stdout);
             check(&table,state.streams,json_object_get_uint64(seed),budget);

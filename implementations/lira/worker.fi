@@ -42,6 +42,12 @@ emit:
     ld r3, [s0 + 648]
     add r3, r2
     st [r3 + 0], r0
+    ; Copying and duplicate checks use r0. Only the callback sees r2.
+    add r2, s0
+    ld r3, [r2 + 1176]
+    mul r3, r0
+    ld r2, [r2 + 1688]
+    add r2, r3
     dev 2
     add s3, 1
     ld r0, [s0 + 576]
