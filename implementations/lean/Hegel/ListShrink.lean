@@ -324,7 +324,6 @@ private def neighbor (i v : Nat) : M Unit := do
 private def coordinated : M Unit := do
   let s ← get
   let n := s.best.size
-  transfer
   for i in [:n] do
     for j in [i+1:min n (i+4)] do
       let x ← slot i
@@ -351,11 +350,11 @@ private def coordinated : M Unit := do
             if ← attempt (xs.extract 0 size) then return
           if size == n && n < s.hi then openTail xs
 
-private def redistribute : M Unit := do
+private def lowerTogether : M Unit := do
   let s ← get
+  if s.best.isEmpty then return
   if s.best.size >= 2 then
-    if s.best.foldl (· + ·) 0 > s.bound then return ← coordinated
-    transfer
+    if s.lo == s.hi || s.best.foldl (· + ·) 0 > s.bound then return ← coordinated
     if s.best.size < s.hi then discard <| attempt (← best).pop
   for k in [1:(← best).size] do
     let xs ← best
@@ -398,70 +397,65 @@ private def extend : M Unit := do
   let ts := tape s xs
   discard <| s.test (ts.set! (ts.size-1) (.boolean true)) false
 
-private def sortPass : M Unit := do
+private def zero : M Unit := do
+  for i in [:(← best).size] do discard <| replace i 0
+
+private def simplify : M Unit := do
   let s ← get
-  let zero : M Unit := do
-    for i in [:(← best).size] do discard <| replace i 0
+  if s.lo == s.hi then zero
+  else
+    if s.lo > 0 then discard <| attempt (Array.replicate s.lo 0)
+    stable zero
+
+private def reorder : M Unit := do
+  let s ← get
+  if s.best.size < 2 then return
+  discard <| attempt (s.best.qsort (· < ·))
   if s.lo == s.hi then
     zero
-    if ← attempt ((← best).qsort (· < ·)) then zero
     let tail ← slot 1
     let t ← get
     if t.improvements < 500 && !t.seen.toList.any (fun e => e.1[0]! == tail) then
       for _ in [:2] do discard <| t.test #[.integer tail] false
-  else
-    stable zero
-    if (← best).size > 1 then
-      discard <| attempt ((← best).qsort (· < ·))
-      chunks
+
+private def neighbors : M Unit := do
+  let s ← get
+  for i in [:s.best.size] do
+    discard <| replace i ((← slot i)+1) .probe
+    discard <| replace i s.bound .probe
+  extend
+  for i in [:(← best).size] do
+    for d in [1:6] do
+      let v ← slot i
+      discard <| replace i (v+d) .inspect
+      if v >= d then discard <| replace i (v-d) .inspect
 
 private partial def sweep : M Tape := do
   let s ← get
-  let pair := s.lo == s.hi
   for i in [:s.best.size] do
     if (← slot i) <= 10 then discard <| replace i 0 .inspect
-  if pair then discard <| attempt #[0,0]
-  let mut early := false
-  let mut afterDelete := false
-  let mut groupsFirst := false
+  -- Fixed pairs have no continuation flags or variable-length deletion passes.
+  let mut passes : Array (M Unit) := #[]
+  if s.lo == s.hi then discard <| attempt #[0,0]
+  else passes := passes.push deleteSpans
+  passes := passes ++ #[duplicates, simplify, reorder]
+  if s.lo != s.hi then
+    passes := passes.push (do if (← best).size > 1 then chunks)
+  passes := passes ++ #[binary, bisect, offset, transfer, lowerTogether, neighbors]
   repeat
-    let original ← best
-    if early then binary
-    if pair then duplicates
-    else if groupsFirst then
-      duplicates
-      let n := (← best).size
-      deleteSpans
-      if (← best).size < n then groupsFirst := false
-    else
-      let n := (← best).size
-      deleteSpans
-      let beforeGroups ← best
-      duplicates
-      let xs ← best
-      groupsFirst := n == xs.size && xs != beforeGroups
-    if afterDelete then binary
-    if s.lo > 0 then discard <| attempt (Array.replicate s.lo 0)
-    sortPass
-    let before ← best
-    if !early && !afterDelete then binary
-    let xs ← best
-    afterDelete := original.size > xs.size && xs.size == s.lo && s.lo > 1 && before != xs
-    early := original.size == xs.size && xs.size > 1 && before != xs
-    bisect
-    offset
-    if pair then coordinated
-    else if !(← best).isEmpty then redistribute
-    for i in [:(← best).size] do
-      discard <| replace i ((← slot i)+1) .probe
-      discard <| replace i s.bound .probe
-    extend
-    for i in [:(← best).size] do
-      for d in [1:6] do
-        let v ← slot i
-        discard <| replace i (v+d) .inspect
-        if v >= d then discard <| replace i (v-d) .inspect
-    if original == (← best) then return tape s original
+    -- Preserve the previous sweep's order within each class of progress.
+    let mut shorter := #[]
+    let mut improved := #[]
+    let mut idle := #[]
+    for pass in passes do
+      let before ← best
+      pass
+      let after ← best
+      if after.size < before.size then shorter := shorter.push pass
+      else if after != before then improved := improved.push pass
+      else idle := idle.push pass
+    if shorter.isEmpty && improved.isEmpty then return tape s (← best)
+    passes := shorter ++ improved ++ idle
 
 def reduce (shape : Shape) (root : Root) (test : Tape → Bool → IO Bool) : IO Tape := do
   let xs := shape.initial

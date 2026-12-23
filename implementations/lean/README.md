@@ -185,3 +185,24 @@ The three saved minima reports and 528 varied-budget programs matched
 and 465 raised thresholds. The separate minima check matched all 64 generated histories, replays
 and raised thresholds. The pair reports matched 96 generated inputs and
 19 witnesses, with 33 independent replays and 33 raised thresholds.
+
+### List pass priorities
+
+With seed 1451900 and three examples, the property fails when the sum of
+three to five integers in 0 through 3 reaches 9. The [native regression](Tests.lean)
+checks the 198 callbacks, the accepted deletion at callback 131, and the
+six proposals that follow. Lean first tries `[3, 0, 3]`. It tries
+`[1, 1, 1]` sixth. Both probes pass, so checking only the final minimum
+would miss the ordering error.
+
+Run `lake test` and `lake build checker`, then from `properties/` use
+
+```bash
+w=../implementations/lean/.lake/build/bin/checker
+python list_replay.py --worker "$w"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed --worker "$w"
+```
+
+On Lean 4.37.1, the seven replay checks passed and the worker matched
+all 229 histories (208 generated programs, one reduction and 20 saved
+witnesses), 88 independent replays and 88 raised thresholds.

@@ -43,3 +43,10 @@ element and a common zero-based interval. The pass order follows the
 property on proposed tapes, including incomplete cuts, and preserves
 the failure identity during deletion and coordinated integer reduction.
 The reducer and its cache run entirely in Lean.
+
+After each sweep the reducer first runs passes that removed choices, then
+those that lowered values, then idle passes. Each group keeps its previous
+order. Moving value between positions and lowering both positions run
+independently, following the [native Python scheduler](../python/hegel/shrink.py).
+Fixed pairs skip both span and block deletion because they have no
+continuation flags.

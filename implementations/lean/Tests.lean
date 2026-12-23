@@ -61,6 +61,17 @@ private def probes : IO Unit := do
     {seed := some 4347296510, maxExamples := 9} observe
   ensure ((← events.get).size == 164 && reduced.failures[0]?.map (·.blob) == some blob)
     "list reduction missed the coordinated minimum"
+  events.set #[]
+  let _ ← checkObserved "list progress" (sumBelow 3 5 3 9)
+    {seed := some 1451900, maxExamples := 3} observe
+  let progress ← events.get
+  let proposals := (progress.extract 131 137).map fun e => e.nodes.map Internal.Node.value
+  let triple (a b c : Int) : Array Internal.Value :=
+    #[.boolean true,.integer a,.boolean true,.integer b,.boolean true,.integer c,.boolean false]
+  ensure (progress.size == 198 && progress[130]?.map (·.accepted) == some true &&
+    proposals == #[triple 3 0 3, triple 3 1 3, triple 3 3 0,
+                   triple 3 3 1, triple 3 3 2, triple 1 1 1])
+    "wrong list pass order after a deletion"
   for (threshold,count) in [(1,58),(2,63)] do
     events.set #[]
     let _ ← checkObserved "partial cuts" (sumBelow 3 4 2 threshold)
