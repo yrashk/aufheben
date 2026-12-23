@@ -67,7 +67,7 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
             total.skipped = total.skipped+1
             return
         }
-    } else if kind != "integer" && kind != "permutation" && kind != "subsequence" && kind != "dict"
+    } else if kind != "tree" && kind != "integer" && kind != "permutation" && kind != "subsequence" && kind != "dict"
               && kind != "boolean" && kind != "weighted" && kind != "text" && kind != "binary" && kind != "characters" {
         if !(kind == "affine" || kind == "filter" || kind == "flatmap") || !fits(p)? {
             total.skipped = total.skipped+1

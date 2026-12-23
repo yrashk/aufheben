@@ -1,0 +1,58 @@
+namespace hegel
+
+fn BinaryTree.append_node(tree: BinaryTree, mut out: str, i: u64) {
+    let node = tree.nodes[i]
+    if node.leaf { out.push(int_wire(node.value))
+        return }
+    out.push("[")
+    tree.append_node(mut out,node.left)
+    out.push(",")
+    tree.append_node(mut out,node.right)
+    out.push("]")
+}
+
+fn tree_event(mut out: str, e: TreeEvent, phase: str) {
+    let verdict = if e.interrupted { "interrupted" } else {
+        match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
+    }
+    out.push("{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[")
+    if !e.interrupted { e.tree.append_node(mut out,e.tree.nodes.len()-1) }
+    out.push("],\"choice_nodes\":")
+    append_choices(mut out,e.choices)
+    out.push("}")
+}
+
+fn tree_request(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let g = Trees { low: integer(p.field("lo")?)?, high: integer(p.field("hi")?)?,
+        depth: p.field("depth")?.as_u64()?, leaves: p.field("leaves")?.as_u64()? }
+    if op == "replay" {
+        let replay = g.replay(req.field("blob")?.as_str()?) { tree => Verdict.Fail }
+        let .Some(e) = replay else { return BAD.clone() }
+        let out = "{\"event\":"
+        tree_event(mut out,e,"final")
+        out.push(",\"blob\":\"${series_blob(e.choices)}\"}")
+        return out
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+    let report = g.check(settings) { tree => Verdict.Pass }
+    let .Some(r) = report else { return BAD.clone() }
+    let out = "{\"trace\":["
+    for i in 0..r.trace.len() {
+        if i > 0 { out.push(",") }
+        tree_event(mut out,r.trace[i],"generate")
+    }
+    out.push("],\"result\":")
+    match r.status {
+        .Pass => out.push("{\"status\":\"pass\"}"),
+        .Unsatisfiable => out.push("{\"status\":\"unsatisfiable\"}"),
+        .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
+        .Fail => { return BAD.clone() },
+    }
+    out.push("}")
+    out
+}

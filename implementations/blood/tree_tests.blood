@@ -1,0 +1,84 @@
+namespace hegel
+
+fn more_than_one_leaf(tree: BinaryTree) -> Verdict {
+    if tree.nodes.len() > 1 { return .Fail }
+    .Pass
+}
+
+test "save and replay an unshrunk binary tree" {
+    let trees = Trees { depth: 4, leaves: 7, low: -3, high: 4 }
+    let .Some(report) = trees.check(Settings { seed: 42, budget: 16 },more_than_one_leaf) else {
+        assert false
+        return
+    }
+    assert report.status == .Fail && report.trace.len() == 2
+    let .Some(event) = trees.replay(report.blob,more_than_one_leaf) else {
+        assert false
+        return
+    }
+    assert event.tree.nodes == report.trace[1].tree.nodes
+    assert event.tree.nodes[0].value == -2 && event.tree.nodes[1].value == 3
+    let repaired = trees.replay(report.blob) { tree =>
+        if tree.nodes.len() > 3 { Verdict.Fail } else { Verdict.Pass }
+    }
+    assert repaired.is_none()
+}
+
+test "a forced third finish marker ignores its tape position" {
+    let trees = Trees { depth: 0, leaves: 1, low: 1, high: 3 }
+    let short = "AAgAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAAD"
+    let stale = "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAAoBAAAAAQ=="
+    for blob in [short,stale] {
+        let result = trees.inspect(blob,more_than_one_leaf)
+        let .Some(e) = result else { assert false
+            return }
+        assert e.tree.nodes.len() == 1 && e.tree.nodes[0].value == 3
+        assert e.choices.len() == 9 && e.choices[8].forced && e.choices[8].value == 0
+    }
+    assert trees.inspect("AAIAAAABAAAKAQAAAAE=",more_than_one_leaf).is_none()
+}
+
+test "span copies retain decisions from retried attempts" {
+    let trees = Trees { depth: 4, leaves: 7, low: -3, high: 4 }
+    let result = trees.check(Settings { seed: 42, budget: 16 }) { tree => Verdict.Pass }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 16
+    assert r.trace[9].tree.nodes[0].value == -2
+    assert r.trace[10].tree.nodes[0].value == -3
+    assert r.trace[11].tree.nodes[0].value == 0
+    for i in 9..12 {
+        assert r.trace[i].choices.len() == 39
+        assert r.trace[i].tree.nodes.len() == 9
+    }
+}
+
+test "recursive tree depth and leaves survive independent replay" (seed: u64, mut random: std.Tape) {
+    let trees = Trees { depth: random.pick(10), leaves: 1+random.pick(12), low: -4, high: 5 }
+    let result = trees.check(Settings { seed, budget: 14 }) { tree => Verdict.Pass }
+    let .Some(r) = result else { assert false
+        return }
+    for e in r.trace {
+        if e.interrupted { continue }
+        let depths = Vec.new<u64>()
+        let leaves: u64 = 0
+        for node in e.tree.nodes {
+            if node.leaf {
+                assert node.value >= trees.low && node.value <= trees.high
+                leaves = leaves+1
+                depths.push(0)
+            } else {
+                assert node.left < node.right && node.right < depths.len()
+                let depth = 1+std.num.max(depths[node.left],depths[node.right])
+                assert depth <= trees.depth
+                depths.push(depth)
+            }
+        }
+        assert leaves >= 1 && leaves <= trees.leaves && depths.len() == 2*leaves-1
+        let .Some(replay) = trees.inspect(series_blob(e.choices),more_than_one_leaf) else {
+            assert false
+            return
+        }
+        assert replay.tree.nodes == e.tree.nodes
+    }
+}

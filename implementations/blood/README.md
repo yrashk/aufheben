@@ -129,7 +129,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, recursive generators, nested lists and arbitrary map values and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, general recursive shrinking, nested lists, arbitrary map values and database support remain open.
 
 ## Generate, shrink and replay wide integers
 
@@ -459,6 +459,64 @@ python differential.py "${pairs[@]}" --vary-budget --seed 1452611 --cases 12 --o
 python recheck.py /tmp/blood-pairs261.json reports/branch-blocks-shrink.json --replay-only --check-fixed --exact-blob --worker "$w"
 ```
 
+## Generate and replay binary trees
+
+`Trees.check` draws a signed integer leaf or two child trees. A completed
+tree stores nodes in postorder, so each child index precedes its parent
+and the root comes last. The example below fails for the first pair,
+replays its original tape, and checks a changed predicate against it.
+
+```blood
+fn more_than_one_leaf(tree: BinaryTree) -> Verdict {
+    if tree.nodes.len() > 1 { return .Fail }
+    .Pass
+}
+
+test "save and replay an unshrunk binary tree" {
+    let trees = Trees { depth: 4, leaves: 7, low: -3, high: 4 }
+    let .Some(report) = trees.check(Settings { seed: 42, budget: 16 },more_than_one_leaf) else {
+        assert false
+        return
+    }
+    assert report.status == .Fail && report.trace.len() == 2
+    let .Some(event) = trees.replay(report.blob,more_than_one_leaf) else {
+        assert false
+        return
+    }
+    assert event.tree.nodes == report.trace[1].tree.nodes
+    assert event.tree.nodes[0].value == -2 && event.tree.nodes[1].value == 3
+    let repaired = trees.replay(report.blob) { tree =>
+        if tree.nodes.len() > 3 { Verdict.Fail } else { Verdict.Pass }
+    }
+    assert repaired.is_none()
+}
+```
+
+The [native tests](tree_tests.blood) also check copied subtree spans after
+retries. Blood accepts depths 0 through 64 and leaf budgets 1 through
+1,024. Tree failures preserve the first failing draw. Tree shrinking
+remains open.
+
+The four varied-budget families matched 128 fresh programs. A second run
+matched 96 trees near signed integer boundaries. The two fresh campaigns
+and 65 historical integer cases passed independent replay in compressed
+and uncompressed envelopes. All eleven marker probes passed. A forced
+third stop can be reconstructed if absent. An ordinary stop is required.
+These replay checks compare decoded choices. Exact compressed bytes remain unverified.
+
+Run from `properties/` with the built worker.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family tree --family tree-budgets --family tree-capacity --family tree-limits \
+  --vary-budget --cases 32 --seed 1452671 --out /tmp/blood-trees267.json --worker "$w"
+python tree_integers.py --seed 14526711 --cases 96 --out /tmp/blood-tree-signed267.json --worker "$w"
+for input in /tmp/blood-trees267.json /tmp/blood-tree-signed267.json reports/cpp-tree-integers-before.json; do
+  python tree_replay.py "$input" --worker "$w"
+done
+python tree_markers.py --worker blood "$w" --out /tmp/blood-tree-markers.json
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 577 of 739 histories, comprising 19,509 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 162 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 583 of 739 histories, comprising 19,701 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 156 histories for generation. The skipped histories do not count as generation matches.

@@ -1,0 +1,337 @@
+namespace hegel
+
+@derive(Copy)
+pub struct Trees {
+    depth: u64
+    leaves: u64
+    low: i64
+    high: i64
+}
+
+/// Postorder storage keeps both child positions stable across vector growth.
+/// A completed tree ends with its root. A leaf stores a signed integer.
+@derive(Copy, Eq)
+pub struct TreeNode {
+    leaf: bool
+    value: i64 = 0
+    left: u64 = 0
+    right: u64 = 0
+}
+
+pub struct BinaryTree {
+    nodes: Vec<TreeNode>
+}
+
+pub struct TreeEvent {
+    tree: BinaryTree
+    choices: Vec<Choice>
+    interrupted: bool
+    verdict: Verdict
+}
+
+pub struct TreeReport {
+    trace: Vec<TreeEvent>
+    status: Status
+    blob: str = ""
+}
+
+@derive(Copy)
+struct TreeProfile {
+    boundary: u64
+    middle: f64
+    reachable: f64
+}
+
+const GROW: f64 = 0.95
+
+// Both children close before a branch can contribute to the arity
+// estimate, so the smoothed arity stays at two throughout all retries.
+fn tree_profile(depth: u64, target: u64, tail: f64) -> TreeProfile {
+    if depth == 0 { return TreeProfile { boundary: 0, middle: tail, reachable: 1.0 } }
+    let goal = target.to_f64()
+    let lo = (1.0-tail)/(1.0-2.0*tail)
+    let hi = (1.0-GROW)+GROW*2.0*lo
+    let boundary: u64 = 0
+    while hi < goal && boundary < depth {
+        lo = hi
+        hi = (1.0-GROW)+GROW*2.0*lo
+        boundary = boundary+1
+    }
+    if hi <= goal { return TreeProfile { boundary, middle: GROW, reachable: hi } }
+    if lo >= goal { return TreeProfile { boundary, middle: tail, reachable: lo } }
+    let middle = tail+(GROW-tail)*((goal-lo)/(hi-lo))
+    TreeProfile { boundary, middle, reachable: goal }
+}
+
+@derive(Copy, Eq)
+enum TreeLabel { Tree, Pair, Flag, Integer, Leaf }
+
+@derive(Copy)
+struct TreeSpan {
+    start: u64
+    end: u64
+}
+
+struct TreeGroup {
+    label: TreeLabel
+    spans: Vec<TreeSpan>
+}
+
+struct TreeCase {
+    g: Trees
+    rng: Stream
+    tape: Option<ListTape>
+    prefix: Vec<Choice>
+    choices: Vec<Choice>
+    groups: Vec<TreeGroup>
+    nodes: Vec<TreeNode>
+    count: u64 = 0
+    invalid: bool = false
+}
+
+// Reserve each slot on entry to keep enclosing spans ahead of descendants.
+// Within one label all starts are distinct and already in tape order.
+fn TreeCase.open(mut c: TreeCase, label: TreeLabel) -> (u64,u64) {
+    let group: u64 = 0
+    while group < c.groups.len() && c.groups[group].label != label { group = group+1 }
+    if group == c.groups.len() { c.groups.push(TreeGroup { label, spans: [] }) }
+    let slot = c.groups[group].spans.len()
+    c.groups[group].spans.push(TreeSpan { start: c.choices.len(), end: c.choices.len() })
+    (group,slot)
+}
+
+fn TreeCase.close(mut c: TreeCase, slot: (u64,u64)) {
+    c.groups[slot.0].spans[slot.1].end = c.choices.len()
+}
+
+// Forced stops consume a position even if it contains a stale value or is
+// absent. A completed attempt's retry flag never consumes a random word.
+fn TreeCase.flag(mut c: TreeCase, probability: f64, forced: bool, finish: bool, retry: bool) -> bool {
+    let slot = c.open(.Flag)
+    let i = c.choices.len()
+    let value = false
+    if !forced {
+        if c.tape is .Some(t) {
+            if t.marker(i) is .Some(x) { value = x } else { c.invalid = true }
+        } else if i < c.prefix.len() {
+            value = !c.prefix[i].flag || c.prefix[i].value != 0
+        } else if finish { value = !c.rng.minimal && retry }
+        else { value = c.rng.boolean(probability) }
+    }
+    c.choices.push(Choice { flag: true, value: if value { 1 } else { 0 }, probability, forced })
+    c.close(slot)
+    value
+}
+
+fn Stream.tree_target(mut s: Stream, maximum: u64) -> i64 {
+    if s.minimal { return 2 }
+    // Even the singleton target [2,2] advances the stream by one word.
+    let n = maximum-1
+    let product = s.word().mul_wide(n)
+    let x = product.hi
+    if product.lo > 0xffffffffffffffff-n+1 && s.word().mul_wide(n).hi > 0xffffffffffffffff-product.lo {
+        x = x+1
+    }
+    2+x.to_i64()
+}
+
+fn TreeCase.integer(mut c: TreeCase, target: bool) -> i64 {
+    let slot = c.open(.Integer)
+    let low = if target { 2i64 } else { c.g.low }
+    let high = if target { c.g.leaves.to_i64() } else { c.g.high }
+    let i = c.choices.len()
+    let value = std.num.clamp(0i64,low,high)
+    if c.tape is .Some(t) {
+        if t.integer(i,low,high) is .Some(x) { value = x.value } else { c.invalid = true }
+    } else if i < c.prefix.len() {
+        let x = c.prefix[i]
+        if !x.flag && x.value >= low && x.value <= high { value = x.value }
+        else if value < high { value = value+1 }
+        else if value > low { value = value-1 }
+    } else if target { value = c.rng.tree_target(c.g.leaves) }
+    else { value = c.rng.integer(low,high) }
+    c.choices.push(Choice { value, low, high })
+    c.close(slot)
+    value
+}
+
+fn TreeCase.visit(mut c: TreeCase, level: u64, profile: TreeProfile, tail: f64) -> Option<u64> {
+    let p = if level == c.g.depth { 0.0 }
+        else if level < profile.boundary { GROW }
+        else if level == profile.boundary { profile.middle }
+        else { tail }
+    let split = c.flag(p,p == 0.0,false,false)
+    if c.invalid { return .None }
+    if !split {
+        // An over-budget leaf records the split decision but no integer.
+        if c.count >= c.g.leaves { return .None }
+        c.count = c.count+1
+        let slot = c.open(.Leaf)
+        let value = c.integer(false)
+        c.close(slot)
+        if c.invalid { return .None }
+        c.nodes.push(TreeNode { leaf: true, value })
+    } else {
+        let pair = c.open(.Pair)
+        let children = [0u64,0u64]
+        for i in 0..2 {
+            let child = c.open(.Tree)
+            let result = c.visit(level+1,profile,tail)
+            c.close(child)
+            let .Some(index) = result else {
+                c.close(pair)
+                return .None
+            }
+            children[i] = index
+        }
+        c.close(pair)
+        c.nodes.push(TreeNode { leaf: false, left: children[0], right: children[1] })
+    }
+    .Some(c.nodes.len()-1)
+}
+
+fn TreeCase.draw(mut c: TreeCase) -> bool {
+    let root = c.open(.Tree)
+    let large = c.g.leaves >= 2 && c.flag(0.75,false,false,false)
+    let target = if large { c.integer(true).to_u64() } else { 1u64 }
+    let retries: u64 = 0
+    for attempt in 0..9 {
+        c.count = 0
+        c.nodes.clear()
+        let effective = std.num.max(1u64,target>>attempt)
+        let tail = 1.0/(3.0+2.0*attempt.to_f64())
+        let profile = tree_profile(c.g.depth,effective,tail)
+        let result = c.visit(0,profile,tail)
+        if c.invalid { return false }
+        if result.is_none() { continue }
+        let reachable = tree_profile(c.g.depth,effective,0.0).reachable
+        let retry = 2*c.count < effective && effective.to_f64() <= 2.0*reachable
+        if !c.flag(0.5,retries >= 2,true,retry) {
+            c.close(root)
+            return !c.invalid
+        }
+        retries = retries+1
+    }
+    c.nodes.clear()
+    c.close(root)
+    false
+}
+
+struct TreeCopies {
+    groups: Vec<TreeGroup>
+    source: Vec<Choice>
+    remaining: u64 = 0
+    seen: Map<str,bool>
+}
+
+fn tree_key(xs: Vec<Choice>) -> str {
+    let key = ""
+    for x in xs {
+        if x.flag { key.push(if x.value == 0 { "f" } else { "t" }) }
+        else { key.push(int_wire(x.value)) }
+        key.push(",")
+    }
+    key
+}
+
+fn same_tree_constraints(x: Choice, y: Choice) -> bool {
+    if x.flag != y.flag { return false }
+    if x.flag { return x.probability == y.probability }
+    x.low == y.low && x.high == y.high
+}
+
+fn copy_tree_slice(mut xs: Vec<Choice>, source: Vec<Choice>, start: u64, end: u64) {
+    for i in start..end { xs.push(source[i]) }
+}
+
+fn TreeCopies.prefix(mut m: TreeCopies, mut rng: Stream) -> Vec<Choice> {
+    while m.remaining > 0 {
+        m.remaining = m.remaining-1
+        let group = m.groups[rng.index(m.groups.len())]
+        let i = rng.index(group.spans.len())
+        let j = rng.index(group.spans.len()-1)
+        if j >= i { j = j+1 }
+        let a = group.spans[std.num.min(i,j)]
+        let b = group.spans[std.num.max(i,j)]
+        if a.start == a.end || b.start == b.end || !same_tree_constraints(m.source[a.start],m.source[b.start]) { continue }
+        let values = Vec.new<Choice>()
+        if b.end <= a.end {
+            // A nested copy inserts the enclosing span at the child start.
+            copy_tree_slice(mut values,m.source,0,b.start)
+            copy_tree_slice(mut values,m.source,a.start,m.source.len())
+        } else {
+            let donor = if rng.word()>>63 == 1 { a } else { b }
+            copy_tree_slice(mut values,m.source,0,a.start)
+            copy_tree_slice(mut values,m.source,donor.start,donor.end)
+            copy_tree_slice(mut values,m.source,a.end,b.start)
+            copy_tree_slice(mut values,m.source,donor.start,donor.end)
+            copy_tree_slice(mut values,m.source,b.end,m.source.len())
+        }
+        if m.seen.lookup(tree_key(values)).is_none() { return values }
+    }
+    []
+}
+
+fn Trees.valid(g: Trees) -> bool {
+    g.depth <= 64 && g.leaves > 0 && g.leaves <= 1024 && g.low <= g.high
+}
+
+pub fn Trees.inspect(g: Trees, blob: str, pred: BinaryTree -> Verdict) -> Option<TreeEvent> {
+    if !g.valid() { return .None }
+    let .Some(tape) = list_tape(blob) else { return .None }
+    let c = TreeCase { g, rng: Stream.new(0), tape: .Some(tape), prefix: [], groups: [], choices: [], nodes: [] }
+    if !c.draw() { return .None }
+    let tree = BinaryTree { nodes: c.nodes }
+    let verdict = pred(tree)
+    .Some(TreeEvent { tree, choices: c.choices, interrupted: false, verdict })
+}
+
+pub fn Trees.replay(g: Trees, blob: str, pred: BinaryTree -> Verdict) -> Option<TreeEvent> {
+    let .Some(e) = g.inspect(blob,pred) else { return .None }
+    if e.verdict != .Fail { return .None }
+    .Some(e)
+}
+
+/// Stop on the first failure and save the original, unshrunk choice tape.
+pub fn Trees.check(g: Trees, settings: Settings, pred: BinaryTree -> Verdict) -> Option<TreeReport> {
+    if !g.valid() || settings.budget == 0 { return .None }
+    let trace = Vec.new<TreeEvent>()
+    let root = Stream.new(settings.seed)
+    let copies = TreeCopies { groups: [], source: [], seen: Map.new<str,bool>() }
+    let valid: u64 = 0
+    let invalid: u64 = 0
+    while valid < settings.budget {
+        let prefix = copies.prefix(mut root)
+        let fresh = prefix.is_empty()
+        let rng = root.child(trace.is_empty() && settings.budget > 1)
+        let c = TreeCase { g, rng, tape: .None, prefix, groups: [], choices: [], nodes: [] }
+        let interrupted = !c.draw()
+        let tree = BinaryTree { nodes: c.nodes }
+        let verdict = if interrupted { Verdict.Reject } else { pred(tree) }
+        copies.seen.insert(tree_key(c.choices),true)
+        if verdict == .Pass {
+            valid = valid+1
+            if fresh && valid >= 10 {
+                copies.groups.clear()
+                for group in c.groups {
+                    if group.spans.len() > 1 { copies.groups.push(group.clone()) }
+                }
+                copies.remaining = if copies.groups.is_empty() { 0 } else { 5 }
+                copies.source = c.choices.clone()
+            }
+        }
+        trace.push(TreeEvent { tree, choices: c.choices, interrupted, verdict })
+        if verdict == .Fail {
+            let blob = series_blob(trace[trace.len()-1].choices)
+            return .Some(TreeReport { status: .Fail, trace, blob })
+        }
+        if verdict == .Reject {
+            invalid = invalid+1
+            if valid < 10 && invalid >= 50 && !settings.suppress_filter {
+                return .Some(TreeReport { status: .FilterTooMuch, trace })
+            }
+            if invalid > 458+100*valid { break }
+        }
+    }
+    .Some(TreeReport { status: if valid == 0 { .Unsatisfiable } else { .Pass }, trace })
+}

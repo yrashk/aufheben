@@ -40,6 +40,7 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let kind = p.field("kind")?.as_str()?
     let op = req.str_or("op","run")?
     if kind == "streams" { return branch_request(req,p,op)? }
+    if kind == "tree" { return tree_request(req,p,op)? }
     if (kind == "integer" || kind == "dependent") && !fits(p)? {
         if kind == "integer" && (op == "replay" || (op == "run" && p.get_field("fail_at")?.is_some())) {
             return wide_property(req,p,op)?
