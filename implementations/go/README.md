@@ -215,3 +215,22 @@ checks 88 generated programs and two reductions with three to five
 required integers. All 90 traces, independent failure replays and
 changed thresholds matched. The smallest examples include three
 identical interruptions before the engine finishes shrinking.
+
+### Recursive replay
+
+The worker matched all 96 [tree programs](../../properties/reports/tree-varied.json)
+with one draw per program. The [replay check](../../properties/tree_replay.py)
+compares the final event and consumed choices, cross-decodes the failure
+in both directions, tries raw and compressed envelopes and removes the
+finish marker to test rejection. Run from this directory with the pinned
+oracle environment active.
+
+```bash
+CGO_ENABLED=0 go build -o /tmp/go194 ./cmd/worker
+cd ../../properties
+python tree_replay.py reports/tree-varied.json --worker /tmp/go194
+```
+
+The [native regression](recursive_test.go) uses a tape that discards the
+leaf `-2` before drawing the pair `[3, 0]`. Recursive shrinking remains
+outside this replay check.

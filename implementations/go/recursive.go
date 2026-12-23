@@ -143,10 +143,13 @@ func (s *recursion) finish(tc *testCase, initial float64) bool {
 		retry = s.leaves*2 < target && float64(target) <= 2*reachable
 	}
 	forced := s.reprices >= 2
-	if forced || tc.rng == nil {
+	if forced {
 		retry = false
 	} else if i := len(tc.nodes); i < len(tc.prefix) {
+		// Explicit replay has no RNG, but retains abandoned trees.
 		retry = tc.prefix[i] != false
+	} else if tc.rng == nil {
+		retry = false
 	}
 	tc.startSpan(labelFromName("bool"))
 	tc.nodes = append(tc.nodes, boolNode(.5, retry, forced))

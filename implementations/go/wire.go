@@ -146,7 +146,9 @@ func ExecuteProgram(line []byte) (out []byte) {
 			result = object{"event": event, "blob": encoded}
 			break
 		}
-		if p["kind"] != "tuple" && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
+		// Tree and tuple replay fail immediately after a complete draw.
+		alwaysFail := p["kind"] == "tuple" || p["kind"] == "tree"
+		if !alwaysFail && p["kind"] != "list" && p["kind"] != "integer" && p["kind"] != "affine" {
 			panic("unsupported replay")
 		}
 		tape, e := choices(req["blob"].(string))
@@ -158,7 +160,7 @@ func ExecuteProgram(line []byte) (out []byte) {
 		status := "fail"
 		err := tc.invoke(func(TestCase) {
 			draw = tc.draw(p)
-			if p["kind"] != "tuple" {
+			if !alwaysFail {
 				status = verdict(p, []any{draw})
 			}
 			if status == "fail" {

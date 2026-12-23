@@ -1,6 +1,7 @@
 package hegel
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -108,5 +109,32 @@ func TestRecursiveRejectsNegativeLimits(t *testing.T) {
 				t.Fatalf("draw error = %v, want %q", err, test.want)
 			}
 		})
+	}
+}
+
+func TestRecursiveWorkerReplayAfterRetry(t *testing.T) {
+	// Rust seed 15998078693349660331. The first leaf (-2) is discarded
+	// after the finish decision requests a second attempt.
+	const tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+	run := func(encoded string) object {
+		return parse(ExecuteProgram([]byte(`{"op":"replay","program":{"kind":"tree","depth":2,"leaves":11,"lo":-3,"hi":3},"blob":"` + encoded + `"}`)))
+	}
+	out := run(tape)
+	event, ok := out["event"].(object)
+	if !ok || event["verdict"] != "fail" || event["phase"] != "final" ||
+		!reflect.DeepEqual(event["draws"], []any{[]any{int64(3), int64(0)}}) {
+		t.Fatalf("expected the second tree, got %v", out)
+	}
+	want := []any{true, int64(7), false, int64(-2), true, true, false, int64(3), false, int64(0), false}
+	got, err := choices(out["blob"].(string))
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("replayed choices = %v, err = %v", got, err)
+	}
+	short, err := blob(want[:len(want)-1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run(short)["error"] == nil {
+		t.Fatal("accepted a tree missing the finish marker")
 	}
 }

@@ -81,3 +81,9 @@ then idle passes. Equal priorities retain the last sweep's order. Moving
 value between two elements has a separate priority from lowering both.
 This covers the retained integer-list cases. It does not implement every
 upstream pass or its stochastic retry policy.
+
+The [recursive generator](recursive.go) honors recorded retry decisions
+even when explicit replay supplies no random stream. A forced finish
+still stops the draw. The [worker](wire.go) treats a complete tree like
+a complete tuple for the unconditional failure probe and checks that
+the original choices match the consumed prefix.
