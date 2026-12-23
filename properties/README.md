@@ -5794,6 +5794,38 @@ earn credit for rechecking the same inputs.
 
 ### Rattle catalog recheck
 
+The native worker at 0a7a6454 uses checked multi-byte operations, match
+scanning, token encoding, checksum and pass ordering. See the
+[proof scope](../implementations/rattle/MAINTENANCE.md#multi-byte-divisibility)
+for the models, negative controls and remaining assumptions. The [matrix](reports/matrix.json)
+matched 1,020 requests. The [supplemental run](reports/rattle-supplemental.json)
+matched 962 requests from 13 schedules, including translated dependent
+intervals, long tapes, open floats and branch blocks. These do not add
+ranked families.
+
+| Seed | Inputs per family | Histories matched | Failures replayed |
+| --- | ---: | ---: | ---: |
+| [609123481](reports/rattle-sweep-609123481.json) | 16 | 2,720 | 942 |
+| [274517005](reports/rattle-sweep-274517005.json) | 32 | 5,440 | 1,936 |
+| [4918637](reports/rattle-sweep-4918637.json) | 32 | 5,440 | 1,912 |
+| [915900493](reports/rattle-sweep-915900493.json) | 64 | 10,880 | 3,864 |
+| **Total** | **144** | **24,480** | **8,654** |
+
+Each campaign uses hegeltest 0.6.1 and libhegel 0.53.8. Replays run
+in a second worker and must recover the final event and exact blob.
+Counts are requests, which can repeat across seeds. Reproduce the
+four rows from this directory with the native binary.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+for run in 609123481:16 274517005:32 4918637:32 915900493:64; do
+  python ../implementations/rattle/check_campaign.py --worker "$worker" \
+    --seed "${run%:*}" --count "${run#*:}" --out "/tmp/rattle-sweep-${run%:*}.json"
+done
+```
+
+#### Earlier catalog measurements
+
 With the native worker at a80675d and hegeltest 0.6.1 / libhegel 0.53.8,
 the [shared sample](reports/matrix.json) matched all 1,020 inputs. Four
 separate campaigns exercised every family, including the experimental
