@@ -1,4 +1,4 @@
-:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4]).
+:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4, replay_marked/6, marked_blob/2]).
 :- use_module(v1).
 :- use_module(short_deflate, []).
 :- use_module(library(base64)).
@@ -11,7 +11,11 @@ integer_blob(X,Blob) :- integer_list_blob([X],Blob).
 
 integer_list_blob(Xs,Blob) :-
     is_list(Xs), length(Xs,Count), Count=<255,
-    phrase((size_le(Count),integer_records(Xs)),Raw), length(Raw,Size),
+    phrase((size_le(Count),integer_records(Xs)),Raw),
+    encode_records(Raw,Blob).
+
+encode_records(Raw,Blob) :-
+    length(Raw,Size),
     ( Size>=9, short_deflate:pack(Raw,Packed), length(Packed,K), K<Size ->
         string_codes(Data,[1|Packed]),
         base64_encoded(Data,Blob,[encoding(octet)])
@@ -32,6 +36,8 @@ size_le(N) -->
 
 replay_integer(G,Blob,X) :- replay_list(G,1,Blob,[X]).
 
+replay_list(integer(L,H),sizes(A,B),Blob,Xs) :-
+    replay_marked(integer(L,H),A,B,Blob,Xs,_).
 replay_list(integer(L,H),N,Blob,Xs) :-
     integer(L), integer(H), L=<H, integer(N), between(0,255,N),
     read_payload(Blob,1048576,Payload),
@@ -74,3 +80,30 @@ skip_record(4,_) --> u32(N), { K is 4*N }, skip_bytes(K).
 skip_record(5,D) --> { D<100, Next is D+1 }, u32(N), suffix(N,Next).
 skip_bytes(0) --> !.
 skip_bytes(N) --> [_], { K is N-1 }, skip_bytes(K).
+
+
+% A forced decision consumes one complete slot if present. The stop at
+% maximum can be supplied even when the recording has no more slots.
+replay_marked(integer(L,H),A,B,Blob,Xs,Nodes) :-
+    integer(A), integer(B), 0=<A, A<B, B=<255, integer(L), integer(H), L=<H,
+    P is 1-1/(2+min(max(A,5),(B-A)/2)),
+    read_payload(Blob,1048576,Payload),
+    phrase((u32(Count), marked(0,A,B,Count,L,H,P,Xs,Nodes)),Payload,_).
+
+marked(I,A,B,N,L,H,P,Xs,[marker(P,Go,Forced)|Tail]) -->
+    ( {I=:=B} ->
+        { Go=false, Forced=true }, suffix(N,0), { Xs=[], Tail=[] }
+    ; {N>0, Rest is N-1},
+      ( {I<A} -> [Tag], skip_record(Tag,0), { Go=true, Forced=true }
+      ; [1,Byte], { Forced=false, (Byte=:=0 -> Go=false ; Go=true) } ),
+      ( {Go==false} -> suffix(Rest,0), { Xs=[], Tail=[] }
+      ; {Rest>0, Left is Rest-1, J is I+1}, integer_values([X]),
+        { between(L,H,X), Xs=[X|More], Tail=[integer(L,H,X)|Nodes] },
+        marked(J,A,B,Left,L,H,P,More,Nodes) ) ).
+
+marked_blob(Xs,Blob) :-
+    is_list(Xs), length(Xs,N), N=<255, Count is 2*N+1,
+    phrase((size_le(Count), marked_records(Xs)),Raw), encode_records(Raw,Blob).
+
+marked_records([]) --> [1,0].
+marked_records([X|Xs]) --> [1,1], integer_records([X]), marked_records(Xs).

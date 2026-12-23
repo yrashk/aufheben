@@ -144,7 +144,8 @@ also handles one integer per sibling created before either draw. It
 shares the scalar reducer and the descent scheduler, with separate
 outcome caches for completed pairs. Arbitrary mixed shrinking is open.
 
-[The portable adapter](portable.lisp) allows fixed integer vectors during
-replay even when fresh failure reduction is unavailable for that length.
+[The portable adapter](portable.lisp) allows fixed and variable integer
+vectors during replay even when fresh failure reduction is unavailable
+for that length or for a negative lower bound.
 [The regression test](prefix-tests.lisp) checks the consumed records and
 both verdicts and confirms that the fresh search restriction still applies.

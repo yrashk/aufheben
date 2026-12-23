@@ -64,6 +64,25 @@ int main(void) {
     assert(list.values[0]==255 && list.length==12 && work.tape[11]==0);
     const unsigned char negative[]={1,0,0,0,0,0,255};
     assert(!replay(&devices,negative,sizeof negative,&work));
+    // A false in the second slot becomes mandatory when the lower
+    // length bound moves from one to two. The final forced stop may
+    // be absent, but a missing ordinary stop is incompatible.
+    const unsigned char marked[]={5,0,0,0,1,0,0,0,253,1,0,0,0,5,1,0};
+    list=(struct list_request){.minimum=1,.maximum=3,.low=-5,.high=5,.floor=0,.ceiling=2};
+    assert(replay(&devices,marked,sizeof marked,&work)==1);
+    assert(list.count==1 && list.sum==-3 && list.twice_denominator==6);
+    assert(work.tape[0]==3 && work.tape[5]==1 && work.tape[14]==0);
+    list.minimum=2;
+    assert(replay(&devices,marked,sizeof marked,&work)==2);
+    assert(list.count==2 && list.sum==2 && list.twice_denominator==5);
+    assert(work.tape[0]==5 && work.tape[14]==1 && work.tape[23]==0);
+    const unsigned char no_stop[]={4,0,0,0,1,0,0,0,253,1,1,0,0,5};
+    assert(!replay(&devices,no_stop,sizeof no_stop,&work));
+    list.minimum=1;
+    list.maximum=2;
+    assert(replay(&devices,no_stop,sizeof no_stop,&work)==2);
+    assert(work.tape[0]==5 && work.tape[23]==0);
+    list.maximum=0;
     list.low=INT32_MIN;
     list.high=INT32_MAX;
     list.floor=-1;

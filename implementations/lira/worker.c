@@ -144,11 +144,15 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     }
     if (!strcmp(kind,"list")) {
         if (!endpoints || !read_number(get(p,"minimum"),0) || !read_number(get(p,"maximum"),3) ||
-            mpz_cmp(slots[0],slots[3]) || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[0],96)>0 ||
+            mpz_cmp(slots[0],slots[3])>0 || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[3],96)>0 ||
             !mpz_fits_sint_p(slots[1]) || !mpz_fits_sint_p(slots[2]) || mpz_cmp(slots[1],slots[2])>0 ||
             !mpz_fits_slong_p(slots[4]) || !mpz_fits_slong_p(slots[5]) ||
             get(p,"unique") || get(p,"element")) goto done;
         list.count=mpz_get_ui(slots[0]);
+        if (mpz_cmp(slots[0],slots[3])) {
+            list.minimum=list.count;
+            list.maximum=mpz_get_ui(slots[3]);
+        }
         list.high=mpz_get_si(slots[2]);
         list.low=mpz_get_si(slots[1]);
         list.floor=mpz_get_si(slots[4]);
@@ -194,10 +198,17 @@ static int replay_request(Json *r, Json *p, const char *kind) {
             putchar('[');
             for (U i=0;i<list.count;i++) printf("%s%d",i?",":"",list.values[i]);
             fputs("]],\"choice_nodes\":[",stdout);
-            for (U i=0;i<list.count;i++)
+            for (U i=0;i<=list.count;i++) {
+                if (list.maximum)
+                    printf("%s{\"type\":\"boolean\",\"constraints\":{\"p\":%.17g},"
+                           "\"value\":%s,\"was_forced\":%s}", i?",":"",
+                           1.0-2.0/list.twice_denominator, i<list.count?"true":"false",
+                           i<list.minimum || i==list.maximum?"true":"false");
+                if (i==list.count) break;
                 printf("%s{\"type\":\"integer\",\"value\":%d,\"was_forced\":false,\"constraints\":"
                        "{\"min_value\":%ld,\"max_value\":%ld,\"weights\":null,\"shrink_towards\":0}}",
-                       i?",":"",list.values[i],list.low,list.high);
+                       i || list.maximum?",":"",list.values[i],list.low,list.high);
+            }
             puts("]}}");
             goto done;
         }

@@ -53,6 +53,7 @@ judge(P,X,V) :-
 node(floating(C,Raw), _{type:float,value:X,was_forced:false,constraints:C}) :- float_wire(Raw,X).
 node(integer(L,H,X), _{type:integer, value:X, was_forced:false,
     constraints:_{min_value:L, max_value:H, shrink_towards:0, weights:null}}).
+node(marker(P,X,F), _{type:boolean,value:X,was_forced:F,constraints:_{p:P}}).
 node(boolean(P,X), _{type:boolean, value:X, was_forced:F, constraints:_{p:P}}) :-
     ( (P =:= 0 ; P =:= 1) -> F=true ; F=false ).
 
@@ -68,14 +69,15 @@ result(filtered, _{status:health_check,check:filter_too_much}).
 
 answer(Q,_{event:Event,blob:Blob}) :-
     get_dict(op,Q,"replay"), P=Q.program, P.kind="list", !,
-    N=P.minimum, N=P.maximum, L=P.lo, H=P.hi,
+    N=P.minimum, M=P.maximum, L=P.lo, H=P.hi,
     \+ (member(K,[even_only,multiple_of,weights,shrink_towards]), get_dict(K,P,_)),
     \+ get_dict(unique,P,true),
-    replay_list(integer(L,H),N,Q.blob,Xs),
+    ( N=:=M ->
+        replay_list(integer(L,H),N,Q.blob,Xs),
+        maplist(integer_choice(L,H),Xs,Choices), integer_list_blob(Xs,Blob)
+    ; replay_marked(integer(L,H),N,M,Q.blob,Xs,Choices), marked_blob(Xs,Blob) ),
     sum_list(Xs,Sum), judge(P,Sum,Verdict),
-    maplist(integer_choice(L,H),Xs,Choices),
-    event(trial(Xs,Verdict,Choices),Generated), Event=Generated.put(phase,final),
-    integer_list_blob(Xs,Blob).
+    event(trial(Xs,Verdict,Choices),Generated), Event=Generated.put(phase,final).
 answer(Q,_{event:Event,blob:Blob}) :-
     get_dict(op,Q,"replay"), !,
     P=Q.program, generator(P.kind,P,G),

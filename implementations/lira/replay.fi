@@ -28,9 +28,82 @@ obj.func "replay"
     st [r1 + 32], r2
     set r2, 0
     st [r1 + 40], r2
+    ld r3, [r1 + 448]
+    jeq r3, 0, ready
+    jgt r3, 96, invalid
+    ld r4, [r1 + 440]
+    jge r4, r3, invalid
+    set r6, 0
+    st [r1 + 0], r6
+    st [r1 + 456], r6
+    ; Twice the denominator of the continuation probability.
+    mov r5, r4
+    jge r5, 5, scaled
+    set r5, 5
+scaled:
+    shl r5, 1
+    sub r3, r4
+    jle r5, r3, denominator
+    mov r5, r3
+denominator:
+    add r5, 4
+    st [r1 + 464], r5
 ready:
     jlt r0, r6, invalid
 next_record:
+    ; Only the outer list has a marker cursor. Nested records in an
+    ; ignored slot are parsed by the normal structural validator.
+    jne s2, s3, read_record
+    ld r2, [ctx + 24]
+    jeq r2, 0, read_record
+    ld r0, [r2 + 448]
+    jeq r0, 0, read_record
+    ld r1, [r2 + 456]
+    jeq r1, 2, read_record
+    ld r3, [r2 + 0]
+    jeq r1, 1, need_integer
+    set r1, 0
+    jeq r3, r0, put_marker
+    ld r4, [s2 + 0]
+    jeq r4, 0, invalid
+    set r1, 1
+    ld r4, [r2 + 440]
+    jlt r3, r4, put_marker
+    ; Ordinary markers must be Boolean. Peek before consuming the slot.
+    mov r4, s1
+    sub r4, s0
+    jlt r4, 2, invalid
+    ld1 r4, [s0 + 0]
+    jne r4, 1, invalid
+    ld1 r4, [s0 + 1]
+    jne r4, 0, put_marker
+    set r1, 0
+put_marker:
+    ld r4, [r2 + 32]
+    mov r5, s4
+    add r5, r4
+    add r4, 2
+    st [r2 + 32], r4
+    set r4, 1
+    st1 [r5 + 0], r4
+    st1 [r5 + 1], r1
+    jne r1, 0, marker_state
+    set r1, 2
+    shl r3, 1
+    add r3, 1
+    st4 [s4 + 0], r3
+marker_state:
+    st [r2 + 456], r1
+    jmp read_record
+need_integer:
+    ld r4, [s2 + 0]
+    jeq r4, 0, invalid
+    set r6, 1
+    add r3, 1
+    st [r2 + 0], r3
+    set r1, 0
+    st [r2 + 456], r1
+read_record:
     ld r0, [s2 + 0]
     jeq r0, 0, end_list
     sub r0, 1

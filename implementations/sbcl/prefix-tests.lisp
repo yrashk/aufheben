@@ -19,3 +19,13 @@
   (setf (gethash "op" request) "run")
   (assert (handler-case (progn (execute request) nil)
             (simple-error (e) (equal "Unsupported list shrinking" (princ-to-string e))))))
+
+;; A signed list may replay even when its lower bound rules out shrinking.
+(let* ((q (parse-json "{\"op\":\"replay\",\"blob\":\"AAUAAAABAAAKAQAAAP0BAAAKAQAAAAUBAA==\",\"program\":{\"kind\":\"list\",\"lo\":-5,\"hi\":5,\"minimum\":1,\"maximum\":3,\"fail_at\":0}}"))
+       (p (field q "program")))
+  (assert (not (supported-list-p p)))
+  (assert (equal "pass" (getf (getf (execute q) :event) :verdict)))
+  (setf (gethash "minimum" p) 2)
+  (let ((response (execute q)))
+    (assert (equal "fail" (getf (getf response :event) :verdict)))
+    (assert (equal "AAUAAAABAQAKAQAAAP0BAQAKAQAAAAUBAA==" (getf response :blob)))))

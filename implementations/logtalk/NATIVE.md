@@ -44,5 +44,6 @@ verify that an incompatible generator rejects it.
 of 0–255 integer records. It applies the bounds only to the prefix and
 validates the remaining declared records. The [object tests](properties.lgt)
 send the same prefix to two budget objects. They also cover empty,
-exhausted, out-of-range and mixed-type recordings. List generation and
-variable-length replay remain open.
+exhausted, out-of-range and mixed-type recordings. With `sizes(Min,Max)` in place of a count, the same
+message follows variable-length markers. The `marked_blob/2` message
+encodes those decisions. List generation and shrinking remain open.

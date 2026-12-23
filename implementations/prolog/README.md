@@ -232,5 +232,5 @@ IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy
 histories. The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. With each budget raised to 24, the same 192 histories
 matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.
-Counterexamples are unshrunk. Replay beyond a single float, integer or fixed integer list, variable-length
+Counterexamples are unshrunk. Replay beyond a single float, integer or integer list, variable-length
 collection mutation and sequence traces are still open.

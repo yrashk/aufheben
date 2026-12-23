@@ -1,7 +1,7 @@
 :- object(hegel).
 
     :- public([check/5, replay/3, replay_integer/3, integer_blob/2,
-               replay_list/4, integer_list_blob/2, replay_float/3, float_blob/2, answer/2]).
+               replay_list/4, marked_blob/2, integer_list_blob/2, replay_float/3, float_blob/2, answer/2]).
 
     % A property object implements holds/1. Dispatch goes through the
     % public protocol of the object rather than a Prolog call/1.
@@ -16,6 +16,9 @@
 
     replay_integer(Generator, Blob, X) :-
         {aufheben:replay_integer(Generator, Blob, X)}.
+
+    marked_blob(Values, Blob) :-
+        {aufheben:marked_blob(Values, Blob)}.
 
     integer_list_blob(Values, Blob) :-
         {aufheben:integer_list_blob(Values, Blob)}.

@@ -119,5 +119,8 @@ agree and fall between 0 and 255. The entire declared suffix must parse,
 but only the consumed prefix is checked against the bounds and saved.
 The result has one list draw, one node per element and a failure when
 the sum falls inside `fail_at` through `fail_through` inclusive. Omit
-`fail_through` for a lower threshold alone. Variable lengths, filters
-on lists, list generation and shrinking remain open.
+`fail_through` for a lower threshold alone. For variable-length replay pass `sizes(Min,Max)` instead of a count,
+with 0 ≤ Min < Max ≤ 255. The reader consumes one marker per decision,
+validates every remaining declared record, and writes the actual
+continuations and stop with `marked_blob/2`. Filters on lists, list
+generation and shrinking remain open.

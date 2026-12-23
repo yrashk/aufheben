@@ -6,6 +6,8 @@ struct list_request {
     U length;
     int64_t sum, low;
     int32_t values[96];
+    // A nonzero maximum enables interleaved continuation choices.
+    U minimum, maximum, state, twice_denominator;
 };
 struct workspace { U remaining[101]; unsigned char tape[4106]; };
 struct replay_devices {

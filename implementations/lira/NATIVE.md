@@ -71,4 +71,8 @@ sum, tests an inclusive failure window and writes the consumed prefix.
 The [transport](worker.c) accepts signed 64-bit thresholds and supplies
 the [request layout](replay.h). The [direct tests](replay_test.c)
 exercise both a valid unused choice and a type error at that position.
-Variable-length lists, list generation and list shrinking remain open.
+For variable lengths through 96, the Lira cursor consumes a slot for
+each forced continuation and supplies the final forced stop at the
+maximum. It validates unused records, including nested clones. It passes
+twice the probability denominator to the JSON writer for conversion to
+a floating-point value. List generation and shrinking remain open.
