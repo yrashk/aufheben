@@ -30,9 +30,13 @@ miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
 48 bytes and computes dynamic codes through 1,024 bytes. The three-byte
 hash chain limits probes in groups of three and checks for a longer
 match one byte ahead for lengths below 128. Native tests check exact
-bytes for a 258-byte match and distances through 1,013. Longer bodies and
-exceptional code tables use the existing compressor. Exact output there
-is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+bytes for a 258-byte match and distances through 1,013.
+
+A signed list from seed 713414 exposed a difference even though the decoded
+values agreed. Its header needed an eight-bit code where DEFLATE permits
+only seven. The writer now redistributes code lengths and breaks frequency
+ties by symbol. A native test checks the exact recording for a reduced
+31-item list. Bodies above 1,024 bytes still use zlib and may differ. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 ## Variable-length lists
 

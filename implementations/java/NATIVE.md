@@ -27,9 +27,12 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/main/java/dev/hegel/ShortDeflate.java) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. Longer bodies and
-exceptional code tables use the existing compressor. Exact output there
-is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+48 bytes and computes dynamic codes through 1,024 bytes. A 31-integer
+regression from seed 713414 forces an eight-bit code in a header that allows
+only seven. The writer redistributes code lengths to fit that limit and
+checks the 15-bit limit for literals and distances. Longer bodies use the
+platform compressor, where exact bytes remain unverified. See the
+[patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 The matcher follows hash chains in groups of three. It limits the search
 to 43 groups for short matches and 11 when extending 32 or more bytes.

@@ -9,9 +9,10 @@ module Hegel
     DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769].freeze
     ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15].freeze
 
-    def widths(symbols, minimum)
+    def widths(symbols, minimum, limit = 15)
       result = Array.new([minimum, (symbols.max || 0)+1].max, 0)
-      queue = symbols.tally.map { |v,w| [w,v,[v]] }
+      frequency = symbols.tally
+      queue = frequency.map { |v,w| [w,v,[v]] }
       serial = result.length
       result[queue.first[1]] = 1 if queue.length == 1
       while queue.length > 1
@@ -22,6 +23,21 @@ module Hegel
         queue << [a[0]+b[0], serial, leaves]
         serial += 1
       end
+      return result if result.max <= limit
+
+      # Count occupied slots at the deepest allowed level. Splitting a
+      # shorter code lets us retire one excess slot without losing a symbol.
+      counts = Array.new(limit + 1, 0)
+      result.each { |w| counts[[w, limit].min] += 1 if w.positive? }
+      occupied = counts.each_index.sum { |w| counts[w] << (limit - w) }
+      (occupied - (1 << limit)).times do
+        counts[limit] -= 1
+        w = (limit - 1).downto(1).find { |i| counts[i].positive? }
+        counts[w] -= 1
+        counts[w + 1] += 2
+      end
+      ranked = frequency.keys.sort_by { |symbol| [frequency[symbol], symbol] }
+      counts.each_with_index { |n, w| n.times { result[ranked.pop] = w } }
       result
     end
 
@@ -131,8 +147,7 @@ module Hegel
         lit = widths(items.map(&:first),257)
         dist = widths(items.filter_map { |_,_,d| DISTANCES.rindex { |v| v <= d } if d > 0 },1)
         packed = runs(lit + dist)
-        sizes = widths(packed.map(&:first),19)
-        return Zlib::Deflate.deflate(raw,6) if sizes.max > 7
+        sizes = widths(packed.map(&:first), 19, 7)
         table = codes(sizes)
         count = [4, 1 + ORDER.rindex { |v| sizes[v] > 0 }].max
         emit.call(5,3)

@@ -48,8 +48,6 @@ defmodule Hegel.ShortDeflate do
     pad = band(-bit_size(bits), 7)
     body = for <<(x <- <<bits::bitstring, 0::size(pad)>>)>>, into: <<>>, do: <<reverse(x, 8)>>
     <<120, 156, body::binary, :erlang.adler32(data)::32>>
-  catch
-    :long_code -> :zlib.compress(data)
   end
 
   defp reverse(x, n), do: Enum.reduce(0..(n - 1)//1, 0, fn i, a -> 2 * a + band(x >>> i, 1) end)
@@ -117,11 +115,38 @@ defmodule Hegel.ShortDeflate do
     end
   end
 
-  defp widths(symbols, minimum) do
+  defp widths(symbols, minimum, limit \\ 15) do
     size = max(minimum, Enum.max([0 | symbols]) + 1)
     queue = Enum.frequencies(symbols) |> Enum.map(fn {v, w} -> {w, v, [v]} end) |> Enum.sort()
-    sizes = merge(queue, size, %{})
+    sizes = merge(queue, size, %{}) |> limit_widths(queue, limit)
     for i <- 0..(size - 1), do: Map.get(sizes, i, 0)
+  end
+
+  # miniz_oxide enforce_max_code_size. Clamp the depths, then count the
+  # occupied slots at the deepest level. Break ties by original symbol.
+  defp limit_widths(sizes, queue, limit) do
+    if Enum.any?(sizes, fn {_, w} -> w > limit end) do
+      counts = Enum.frequencies_by(sizes, fn {_, w} -> min(w, limit) end)
+      slots = Enum.sum_by(counts, fn {w, n} -> n <<< (limit - w) end)
+      balanced = redistribute(counts, limit, slots - (1 <<< limit))
+      depths = Enum.flat_map(limit..1//-1, &List.duplicate(&1, Map.get(balanced, &1, 0)))
+      Map.new(Enum.zip(queue, depths), fn {{_, symbol, _}, width} -> {symbol, width} end)
+    else
+      sizes
+    end
+  end
+
+  defp redistribute(counts, _, 0), do: counts
+
+  defp redistribute(counts, limit, extra) do
+    # Delete one excess leaf and split a shorter leaf to keep the alphabet.
+    w = Enum.find((limit - 1)..1//-1, &(Map.get(counts, &1, 0) > 0))
+
+    counts
+    |> Map.update!(limit, &(&1 - 1))
+    |> Map.update!(w, &(&1 - 1))
+    |> Map.update(w + 1, 2, &(&1 + 2))
+    |> redistribute(limit, extra - 1)
   end
 
   defp merge([], _, m), do: m
@@ -169,8 +194,7 @@ defmodule Hegel.ShortDeflate do
         [w | xs] -> [{w, 0, 0} | repeat(w, length(xs))]
       end)
 
-    sizes = widths(Enum.map(runs, &elem(&1, 0)), 19)
-    if Enum.max(sizes) > 7, do: throw(:long_code)
+    sizes = widths(Enum.map(runs, &elem(&1, 0)), 19, 7)
     table = codes(sizes)
     ordered = Enum.map(@order, &Enum.at(sizes, &1))
     count = max(4, ordered |> Enum.reverse() |> Enum.drop_while(&(&1 == 0)) |> length())

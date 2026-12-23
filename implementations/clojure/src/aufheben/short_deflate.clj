@@ -6,7 +6,22 @@
 (def ^:private distances [1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769])
 (def ^:private order [16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15])
 
-(defn- widths [symbols minimum]
+(defn- limit-widths [sizes counts limit]
+  ;; Each split preserves space and adds a leaf. Retire one excess
+  ;; deepest slot per split to preserve the number of symbols.
+  (let [depths (frequencies (for [w sizes :when (pos? w)] (min w limit)))
+        slots (reduce + (for [[w n] depths] (bit-shift-left n (- limit w))))
+        ranked (reverse (sort-by (juxt val key) counts))]
+    (loop [depths depths excess (- slots (bit-shift-left 1 limit))]
+      (if (pos? excess)
+        (let [w (first (filter #(pos? (get depths % 0)) (range (dec limit) 0 -1)))]
+          (recur (-> depths (update limit dec) (update w dec)
+                     (update (inc w) (fnil + 0) 2))
+                 (dec excess)))
+        (let [widths (mapcat #(repeat (get depths % 0) %) (range 1 (inc limit)))]
+          (reduce (fn [v [i w]] (assoc v i w)) sizes (map vector (map key ranked) widths)))))))
+
+(defn- widths [symbols minimum limit]
   (let [counts (frequencies symbols)
         size (max minimum (inc (reduce max 0 symbols)))
         queue (map (fn [[i w]] [w i [i]]) counts)]
@@ -16,7 +31,9 @@
               leaves (into xs ys)]
           (recur (sort (cons [(+ a b) serial leaves] (drop 2 q)))
                  (inc serial) (reduce #(update %1 %2 inc) sizes leaves)))
-        (if (= 1 (count counts)) (assoc sizes (ffirst counts) 1) sizes)))))
+        (cond (= 1 (count counts)) (assoc sizes (ffirst counts) 1)
+              (> (apply max sizes) limit) (limit-widths sizes counts limit)
+              :else sizes)))))
 
 (defn- little [n w]
   (map #(bit-and 1 (bit-shift-right n %)) (range w)))
@@ -82,18 +99,17 @@
 (defn- tables [size items]
   (if (< size 48)
     [(little 3 3) (concat (repeat 144 8) (repeat 112 9) (repeat 24 7) (repeat 8 8)) (repeat 32 5)]
-    (let [lit (widths (map first items) 257)
-          dist (widths (for [[_ _ d] items :when (pos? d)] (slot distances d)) 1)
+    (let [lit (widths (map first items) 257 15)
+          dist (widths (for [[_ _ d] items :when (pos? d)] (slot distances d)) 1 15)
           packed (runs (concat lit dist))
-          sizes (widths (map first packed) 19)
+          sizes (widths (map first packed) 19 7)
           table (codes sizes)
           ordered (map sizes order)
           n (max 4 (count (drop-while zero? (reverse ordered))))]
-      (when (<= (apply max sizes) 7)
-        [(concat (little 5 3) (little (- (count lit) 257) 5) (little (dec (count dist)) 5)
-                 (little (- n 4) 4) (mapcat #(little % 3) (take n ordered))
-                 (mapcat (fn [[v x w]] (concat (table v) (little x w))) packed))
-         lit dist]))))
+      [(concat (little 5 3) (little (- (count lit) 257) 5) (little (dec (count dist)) 5)
+               (little (- n 4) 4) (mapcat #(little % 3) (take n ordered))
+               (mapcat (fn [[v x w]] (concat (table v) (little x w))) packed))
+       lit dist])))
 
 (defn- item [lit dist [v n d]]
   (if (zero? d) (lit v)

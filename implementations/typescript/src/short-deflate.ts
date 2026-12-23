@@ -1,5 +1,4 @@
 // Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
-import { deflateSync } from "node:zlib";
 const lengths = [
   3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67,
   83, 99, 115, 131, 163, 195, 227, 258,
@@ -12,7 +11,7 @@ const order = [
 ];
 type Token = [number, number, number];
 
-function widths(symbols: number[], minimum: number) {
+function widths(symbols: number[], minimum: number, limit = 15) {
   const counts: number[] = Array(
     Math.max(minimum, 1 + Math.max(...symbols)),
   ).fill(0);
@@ -28,6 +27,29 @@ function widths(symbols: number[], minimum: number) {
     const leaves = a.leaves.concat(b.leaves);
     for (const i of leaves) result[i]++;
     q.push({ weight: a.weight + b.weight, serial, leaves });
+  }
+  if (Math.max(...result) > limit) {
+    // Count deepest-level slots after clamping. Each split lets us retire
+    // one excess slot without changing the number of symbols.
+    const histogram: number[] = Array(limit + 1).fill(0);
+    const ranked = counts.flatMap((n, i) => (n ? [i] : []));
+    let occupied = 0;
+    for (const i of ranked) {
+      const w = Math.min(result[i], limit);
+      histogram[w]++;
+      occupied += 1 << (limit - w);
+    }
+    for (; occupied > 1 << limit; occupied--) {
+      let w = limit - 1;
+      while (!histogram[w]) w--;
+      histogram[limit]--;
+      histogram[w]--;
+      histogram[w + 1] += 2;
+    }
+    // miniz_oxide assigns shorter widths to higher symbols on a tie.
+    ranked.sort((a, b) => counts[a] - counts[b] || a - b);
+    for (let w = 1; w <= limit; w++)
+      for (let n = 0; n < histogram[w]; n++) result[ranked.pop()!] = w;
   }
   return result;
 }
@@ -160,8 +182,8 @@ export function shortDeflate(data: Buffer) {
     const sizes = widths(
       packed.map(([v]) => v),
       19,
+      7,
     );
-    if (Math.max(...sizes) > 7) return deflateSync(data, { level: 6 });
     const table = codes(sizes);
     const n = Math.max(4, 1 + order.findLastIndex((i) => sizes[i] > 0));
     bits(5, 3);

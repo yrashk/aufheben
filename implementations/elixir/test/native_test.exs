@@ -4,6 +4,45 @@ defmodule Hegel.NativeTest do
   alias Hegel.{Generators, TestCase, Tape, Failure, EngineError}
   @opts [seed: 459_291_287_244, test_cases: 128, print_blob: false]
 
+  test "seed 713414 reduced to 31 choices still needs seven-bit code length limits" do
+    values = [
+      -63,
+      -1811,
+      6103,
+      428,
+      28664,
+      -128,
+      -2603,
+      -2218,
+      32766,
+      417,
+      -6769,
+      2983,
+      -8,
+      12456,
+      27038,
+      -2876,
+      -371,
+      6469,
+      2019,
+      -407,
+      -29,
+      -20379,
+      -24741,
+      335,
+      -981,
+      -32768,
+      20419,
+      -571,
+      17403,
+      8989,
+      -3263
+    ]
+
+    assert Tape.encode(values) ==
+             "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="
+  end
+
   test "empty spans at different positions alter the pair mutation schedule" do
     empty = Generators.list(Generators.boolean(), min_size: 0, max_size: 0)
     pair = Generators.tuple([Generators.boolean(), Generators.boolean()])

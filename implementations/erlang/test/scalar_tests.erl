@@ -68,6 +68,16 @@ cleanup_test() ->
     ok = hegel:check(P,opts()),
     ?assertEqual([second,first],[receive {R,X} -> X after 0 -> missing end || _ <- [1,2]]).
 
+%% Reduced from the 64 choices of seed 713414. The header would need eight bits.
+code_length_limit_test() ->
+    Values = [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983, -8,
+              12456, 27038, -2876, -371, 6469, 2019, -407, -29, -20379, -24741,
+              335, -981, -32768, 20419, -571, 17403, 8989, -3263],
+    Expected = <<"AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTU"
+                 "H/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOham"
+                 "Lf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=">>,
+    ?assertEqual(Expected, hegel_tape:encode(Values)).
+
 short_block_test() ->
     ?assertEqual(<<"eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==">>,
                  base64:encode(hegel_short_deflate:pack(<<0:2400>>))),

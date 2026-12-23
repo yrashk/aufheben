@@ -8,16 +8,13 @@
 pack(B) when byte_size(B)>1024 -> zlib:compress(B);
 pack(B) ->
     Items = tokens(B,chain(B,1,#{},#{}),0),
-    try
-        {Header,Lit,Dist} = header(byte_size(B),Items),
-        LC = codes(Lit),
-        DC = codes(Dist),
-        Bits = list_to_bitstring([Header|[item(T,LC,DC) || T <- Items]]),
-        Pad = (-bit_size(Bits)) band 7,
-        Body = << <<(reverse(X,8)):8>> || <<X>> <= <<Bits/bitstring,0:Pad>> >>,
-        <<120,156,Body/binary,(erlang:adler32(B)):32>>
-    catch throw:long_code -> zlib:compress(B)
-    end.
+    {Header,Lit,Dist} = header(byte_size(B),Items),
+    LC = codes(Lit),
+    DC = codes(Dist),
+    Bits = list_to_bitstring([Header|[item(T,LC,DC) || T <- Items]]),
+    Pad = (-bit_size(Bits)) band 7,
+    Body = << <<(reverse(X,8)):8>> || <<X>> <= <<Bits/bitstring,0:Pad>> >>,
+    <<120,156,Body/binary,(erlang:adler32(B)):32>>.
 
 reverse(X,N) -> lists:foldl(fun(I,A) -> 2*A+((X bsr I) band 1) end,0,lists:seq(0,N-1)).
 little(X,N) -> <<(reverse(X,N)):N>>.
@@ -60,12 +57,37 @@ token(B,Links,I,{N,D}) ->
         _ -> [{257+slot(N,?LENGTHS),N,D}|tokens(B,Links,I+N)]
     end.
 
-widths(Symbols,Min) ->
+widths(Symbols,Min) -> widths(Symbols,Min,15).
+widths(Symbols,Min,Limit) ->
     Counts = lists:foldl(fun(V,M) -> maps:update_with(V,fun(X)->X+1 end,1,M) end,#{},Symbols),
     Size = max(Min,1+lists:max([0|Symbols])),
-    Queue = [{W,V,[V]} || {V,W} <- maps:to_list(Counts)],
-    Sizes = merge(lists:sort(Queue),Size,#{}),
+    Queue = lists:sort([{W,V,[V]} || {V,W} <- maps:to_list(Counts)]),
+    Sizes = limit_widths(merge(Queue,Size,#{}),Queue,Limit),
     [maps:get(I,Sizes,0) || I <- lists:seq(0,Size-1)].
+
+%% miniz_oxide enforce_max_code_size. Count deepest slots after clamping,
+%% then assign long codes to low frequencies, breaking ties by symbol.
+limit_widths(Sizes,Queue,Limit) ->
+    Widths = maps:values(Sizes),
+    case lists:any(fun(W) -> W > Limit end, Widths) of
+        false -> Sizes;
+        true ->
+            Counts = lists:foldl(fun(W,C) ->
+                maps:update_with(min(W,Limit),fun(N)->N+1 end,1,C)
+            end, #{}, Widths),
+            Slots = lists:sum([N bsl (Limit-W) || {W,N} <- maps:to_list(Counts)]),
+            Balanced = redistribute(Counts,Limit,Slots-(1 bsl Limit)),
+            Depths = lists:append([lists:duplicate(maps:get(W,Balanced,0),W)
+                                   || W <- lists:seq(Limit,1,-1)]),
+            maps:from_list(lists:zip([V || {_,V,_} <- Queue],Depths))
+    end.
+
+redistribute(Counts,_,0) -> Counts;
+redistribute(Counts,Limit,Extra) ->
+    %% Delete an excess leaf and split the deepest available shorter leaf.
+    W = lists:max([I || {I,N} <- maps:to_list(Counts), I < Limit, N > 0]),
+    C = Counts#{Limit := maps:get(Limit,Counts)-1, W := maps:get(W,Counts)-1},
+    redistribute(maps:update_with(W+1,fun(N)->N+2 end,2,C),Limit,Extra-1).
 
 merge([],_,M) -> M;
 merge([{_,_,[V]}],_,M) -> M#{V=>1};
@@ -101,8 +123,7 @@ header(_,Items) ->
     L = widths([V || {V,_,_} <- Items],257),
     D = widths([slot(X,?DISTANCES) || {_,_,X} <- Items,X>0],1),
     Runs = runs(L++D),
-    Sizes = widths([V || {V,_,_} <- Runs],19),
-    lists:max(Sizes)>7 andalso throw(long_code),
+    Sizes = widths([V || {V,_,_} <- Runs],19,7),
     Table = codes(Sizes),
     Ordered = [lists:nth(I+1,Sizes) || I <- ?ORDER],
     N = lists:max([4|[I || {I,W} <- lists:enumerate(Ordered),W>0]]),

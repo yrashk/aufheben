@@ -22,7 +22,7 @@ final class ShortDeflate {
         }
     }
 
-    private static int[] widths(int[] counts, int minimum) {
+    private static int[] widths(int[] counts, int minimum, int limit) {
         // Equal weights use symbol order and then creation order.
         var queue = new PriorityQueue<Tree>(Comparator.comparingInt(Tree::weight).thenComparingInt(Tree::serial));
         int serial = counts.length;
@@ -37,7 +37,36 @@ final class ShortDeflate {
         }
         int[] sizes = new int[minimum];
         if (queue.size()>0) depths(queue.remove(),sizes,0);
+        for (int w : sizes) if (w>limit) {
+            limitWidths(counts, sizes, limit);
+            break;
+        }
         return sizes;
+    }
+
+    private static void limitWidths(int[] counts, int[] sizes, int limit) {
+        // Count deepest-level slots after clamping. Each split leaves room
+        // to retire one excess slot without changing the number of symbols.
+        int[] histogram = new int[limit+1];
+        var symbols = new ArrayList<Integer>();
+        int occupied = 0;
+        for (int i=0; i<sizes.length; i++) if (sizes[i]>0) {
+            int w = Math.min(limit,sizes[i]);
+            histogram[w]++;
+            occupied += 1 << (limit-w);
+            symbols.add(i);
+        }
+        for (; occupied>(1<<limit); occupied--) {
+            int w = limit-1;
+            while (histogram[w]==0) w--;
+            histogram[limit]--;
+            histogram[w]--;
+            histogram[w+1]+=2;
+        }
+        // miniz_oxide assigns shorter widths to higher symbols on a tie.
+        symbols.sort(Comparator.<Integer>comparingInt(i -> counts[i]).thenComparingInt(i -> i));
+        for (int w=1; w<=limit; w++)
+            for (int n=0; n<histogram[w]; n++) sizes[symbols.removeLast()] = w;
     }
 
     private static int[] codes(int[] sizes) {
@@ -90,15 +119,14 @@ final class ShortDeflate {
         }
     }
 
-    private boolean header(int[] lit,int[] dist) {
+    private void header(int[] lit,int[] dist) {
         int[] both = new int[lit.length+dist.length];
         System.arraycopy(lit,0,both,0,lit.length);
         System.arraycopy(dist,0,both,lit.length,dist.length);
         var packed=runs(both);
         int[] counts=new int[19];
         for (var t : packed) counts[t.symbol]++;
-        int[] sizes=widths(counts,19);
-        for (int v : sizes) if (v>7) return false;
+        int[] sizes=widths(counts,19,7);
         int[] table=codes(sizes);
         int n=4;
         for (int j=4; j<19; j++) if (sizes[order[j]]>0) n=j+1;
@@ -111,7 +139,6 @@ final class ShortDeflate {
             emit(table[t.symbol],sizes[t.symbol]);
             emit(t.value,t.extra);
         }
-        return true;
     }
 
     // raw[0] is the envelope tag. Offset zero of the body is the empty chain.
@@ -177,9 +204,9 @@ final class ShortDeflate {
                 lit[t.symbol]++;
                 if (t.extra>0) dist[slot(distances,t.extra)]++;
             }
-            lit=widths(lit,257);
-            dist=widths(dist,1);
-            if (!header(lit,dist)) return null;
+            lit=widths(lit,257,15);
+            dist=widths(dist,1,15);
+            header(lit,dist);
         }
         int[] literals=codes(lit), offsets=codes(dist);
         for (var t : items) {
