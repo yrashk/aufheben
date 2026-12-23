@@ -3703,3 +3703,17 @@ and 198 replays, with 138 histories still skipped. V collection shrinking
 outside counted sequences remains open.
 
 See [commands and campaign seeds](properties/README.md#paired-children-counted-draws-and-composition).
+
+At 1f21fab C# and F# each matched 1,008 ranked programs across 168
+families. The [paired rerun](properties/reports/dotnet-pairs-matrix.json)
+matched all 540 programs on C#, F#, SBCL, V and Racket. Each .NET path
+passed [435 exact replays and 435 changed predicates](properties/reports/dotnet-pairs-strict.json),
+skipping 105 nonfailures. Each standalone verifier matched 739 histories,
+25,261 callbacks and 198 replays. Mixed child types remain open.
+
+At 11ae540 V matched 846 ranked programs in 141 families.
+[Four address families](properties/reports/v-address-matrix.json)
+matched 256 fresh programs each on V, Go, Racket and SBCL. The V
+standalone run covered 637 histories, 21,434 callbacks and 198 replays.
+It skipped generation on 102 histories. These checks exercise generation
+of IP addresses and UUIDs, leaving their shrinking and replay open.

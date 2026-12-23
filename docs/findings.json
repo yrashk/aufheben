@@ -1790,10 +1790,13 @@
       "category": "Shrinking",
       "title": "A paired child failure can bypass shrinking",
       "case": "The first C# and F# stream implementations reproduced two zeros but skipped the attempts that established the minimum.",
-      "body": "Use seed **0**, budget **1** and one child. Draw zero, then an integer in 0 through 1. Fail whenever their sum is at least zero.\n\n| History | Rust | Initial C# and F# |\n| --- | --- | --- |\n| First failure | [0, 0] | [0, 0] |\n| Sixth callback | Unreported, no choice nodes | Final, with child choices |\n| Rejected [0, 1] probe | Present | Missing |\n\nThe first reducer handled one integer per chain. With two draws it followed the path for runs with shrinking disabled. The final blob alone could not reveal the missing work. These are separate native implementations. The original upstream bindings were untouched. See [the first comparison](properties/reports/dotnet-pairs-before-matrix.json) and the [same cases on other paths](properties/reports/child-limits-matrix.json).",
-      "matrix": "dotnet-pairs-before-matrix.json",
+      "body": "Use seed **0**, budget **1** and one child. Draw zero, then an integer in 0 through 1. Fail whenever their sum is at least zero.\n\n| History | Rust | Initial C# and F# |\n| --- | --- | --- |\n| First failure | [0, 0] | [0, 0] |\n| Sixth callback | Unreported, no choice nodes | Final, with child choices |\n| Rejected [0, 1] probe | Present | Missing |\n\nThe first reducer handled one integer per chain. With two draws it followed the path for runs with shrinking disabled. The final blob alone could not reveal the missing work. These are separate native implementations. The original upstream bindings were untouched. See [the first comparison](properties/reports/dotnet-pairs-before-matrix.json) and the [same cases on other paths](properties/reports/child-limits-matrix.json).\n\n**Fixed in the native C# and F# reducers.** Both now shrink pairs inside one child and across siblings. The same 36 cases matched, including the sixth callback. The wider comparison includes 408 fresh programs and 96 saved shrinking cases. Each .NET worker also passed [435 exact replays and 435 changed predicates](properties/reports/dotnet-pairs-strict.json). Mixed child types remain outside this check.",
+      "matrix": "dotnet-pairs-matrix.json",
       "campaigns": {
-        "child-limits.json": "One fixed zero and one varying integer before paired reduction"
+        "child-limits.json": "One fixed zero and one varying integer after paired reduction",
+        "csharp-pairs.json": "Paired and sibling streams from seed 1452641",
+        "fsharp-pairs.json": "Paired and sibling streams from seed 1452642",
+        "branch-blocks-shrink.json": "Saved child shrinking programs"
       }
     }
   ]

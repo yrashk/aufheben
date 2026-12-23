@@ -4911,3 +4911,22 @@ For the full [copy comparison](reports/count-mutations-matrix.json)
 use the 31 worker IDs from that report. The short command checks four.
 The [standalone test](test_counted_replay.py) also checks the Rust
 replay verdict on tapes with the original element after a count change.
+
+For the paired .NET reducers at 1f21fab use the same 17 families and
+worker variables as above. The 36 child limits also serve as the
+[pre-fix comparison](reports/dotnet-pairs-before-matrix.json).
+
+```bash
+python differential.py "${pairs[@]}" --vary-budget --cases 12 --seed 1452641 --out /tmp/csharp-pairs.json --worker dotnet "$b/csharp/Check/bin/Release/net8.0/Check.dll"
+python differential.py "${pairs[@]}" --vary-budget --cases 12 --seed 1452642 --out /tmp/fsharp-pairs.json --worker dotnet "$b/fsharp/Check/bin/Release/net8.0/Check.dll"
+programs=(reports/{csharp-pairs,fsharp-pairs,child-limits,branch-blocks-shrink}.json)
+python report_matrix.py "${programs[@]}" "${net[@]}" "${duo[@]}" --worker racket "$rk" --out /tmp/dotnet-pairs-matrix.json
+python recheck.py "${programs[@]}" --replay-only --check-fixed --exact-blob --worker "$cs" --worker "$fs" --record /tmp/dotnet-pairs-strict.json --ids csharp fsharp
+```
+
+For V address generation, reuse the four workers in `wide` above.
+
+```bash
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid --vary-budget --cases 64 --seed 1452643 --out /tmp/v-address.json --worker "$v"
+python report_matrix.py reports/v-address.json "${wide[@]}" --out /tmp/v-address-matrix.json
+```

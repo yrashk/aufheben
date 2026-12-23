@@ -462,6 +462,8 @@ class CatalogTest(unittest.TestCase):
                 ('count-mutations', 54, integer_paths),
                 ('v-counted', 1153, wide),
                 ('v-shapes', 720, wide),
+                ('v-address', 256, wide),
+                ('dotnet-pairs', 540, dotnet | {'v', 'sbcl', 'racket'}),
                 ('paired-ports', 540, four | {'racket'}),
                 ('dotnet-streams', 574, dotnet | {'racket', 'go'}),
                 ('child-limits', 36, paired),
@@ -482,6 +484,7 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(row['difference']['category'], 'unreported:.choice_nodes')
 
         for name, workers, replays, skipped in [
+                ('dotnet-pairs', dotnet, 435, 105),
                 ('paired-ports', four, 419, 121),
                 ('dotnet-streams', dotnet, 470, 104),
                 ('v-counted', {'v', 'sbcl', 'racket'}, 747, 406),

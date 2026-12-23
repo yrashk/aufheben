@@ -1,0 +1,42 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "11ae540a2d4af22eb0dc343bccb26f7c92d66c3a",
+  "sources": {
+    "v-address.json": {
+      "count": 256,
+      "sha256": "cc9091555426d2e8f6e25520d5343a767510b9cb2ca8861850a2ae5f5d9f14d6",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "v-address.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "racket": {
+      "v-address.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "sbcl": {
+      "v-address.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    },
+    "v": {
+      "v-address.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      }
+    }
+  }
+}
