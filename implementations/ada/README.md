@@ -296,3 +296,34 @@ Run `python3 test_pipe.py` after building. The test pads a replay request
 to several widths and reads each reply before sending the next line.
 At 2,000 characters the old reader waited for another request. A test
 that closed the input after every example missed the problem.
+
+## How many digits fit in a short recording?
+
+This recording holds a single positive integer. Its 4,096-byte body
+contains long stretches of zeros and two copies of `ABCDEFGHIJK`,
+4,050 bytes apart. Count the decimal digits and check that saving
+the number again reproduces every byte.
+
+Save this as `digits_count.adb`. After `./build.sh`, run
+`gnatmake -gnat2022 -D build digits_count.adb -o build/digits -bargs -static`
+and then `build/digits`.
+
+```ada
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO; use Ada.Text_IO;
+with Hegel.Recordings; use Hegel.Recordings;
+
+procedure Digits_Count is
+   Saved : constant String :=
+     "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW";
+   Number : constant Decimal_Recording :=
+     Replay_Decimal (Saved, "0", (1 .. 10_000 => '9'));
+begin
+   Put_Line (Natural'Image (Length (Number.Value)));
+   Put_Line (Boolean'Image (To_String (Number.Blob) = Saved));
+end Digits_Count;
+```
+
+Expect `9838` and then `TRUE`. Try changing the upper bound from 10,000 nines
+to 9,837. The reader rejects the same recording because its value
+needs one more digit.

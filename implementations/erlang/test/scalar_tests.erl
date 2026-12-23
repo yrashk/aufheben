@@ -93,8 +93,23 @@ short_block_test() ->
     [begin
         Raw = << <<((I rem P)*131+254):8>> || I <- lists:seq(1,N) >>,
         ?assertEqual(Raw,zlib:uncompress(hegel_short_deflate:pack(Raw)))
-     end || N <- lists:seq(0,128) ++ [147,148,193,257,258,259,300,301,512,1024], P <- [1,3,7,19,37,71]],
+     end || N <- lists:seq(0,128) ++ [147,148,193,257,258,259,300,301,512,1024,1025,4096,4097], P <- [1,3,7,19,37,71]],
     ok.
+
+f262_recording_test() ->
+    %% The first body above the old 1,024-byte limit.
+    Prefix = binary:decode_unsigned(<<0,1,0,1,0,1,0,1,0,1>>,little),
+    Number = Prefix + (Prefix bsl 8032) + (1 bsl 8112),
+    ?assertEqual(<<"AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER">>,
+                 hegel_tape:encode([Number])).
+
+long_distance_recording_test() ->
+    %% Repeat the prefix after 4,050 bytes in a 4,096-byte body.
+    Prefix = binary:decode_unsigned(<<"ABCDEFGHIJK">>,little),
+    Number = Prefix + (Prefix bsl 32400) + (1 bsl 32680),
+    Saved = <<"AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW">>,
+    ?assertEqual(Saved,hegel_tape:encode([Number])),
+    ?assertEqual([Number],hegel_tape:decode(Saved)).
 
 boolean_pair_mutation_test() ->
     Bit = hegel_gen:boolean(),

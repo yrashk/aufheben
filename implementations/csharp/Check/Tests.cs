@@ -70,6 +70,12 @@ internal static class Tests
             Throws<DidNotReproduceException>(() => Property.Run(tc => Threshold(tc, 18), replay));
             Throws<DidNotReproduceException>(() => Property.Run(tc => tc.Clone().Draw(Generators.Booleans()), replay));
         }
+        // F262. A 4,096-byte body repeats A..K after 4,050 bytes.
+        var prefix = BigInteger.Parse("91020243411355680035258945");
+        var far = prefix + (prefix << 32400) + (BigInteger.One << 32680);
+        var encoded = Blob.Encode([far]);
+        Require(encoded == "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW");
+        Require((BigInteger)Blob.Decode(encoded).Single() == far);
         // F258. The reduced list forces eight-bit codes in a seven-bit header.
         int[] signed = [
             -63, -1811, 6103, 428, 28664, -128, -2603, -2218,

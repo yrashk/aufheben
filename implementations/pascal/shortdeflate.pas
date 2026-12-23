@@ -9,10 +9,11 @@ function Envelope(const Body: RawByteString): RawByteString;
 implementation
 
 const
+  MaxBody = 4096;
   LengthBase: array[0..28] of Integer =
     (3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258);
-  DistanceBase: array[0..19] of Integer =
-    (1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769);
+  DistanceBase: array[0..23] of Integer =
+    (1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073);
   Order: array[0..18] of Integer =
     (16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15);
 
@@ -132,8 +133,8 @@ end;
 function Envelope(const Body: RawByteString): RawByteString;
 var
   Head: array[0..32767] of Word;
-  Prior: array[0..1023] of Word;
-  Items: array[0..1024] of TToken;
+  Prior: array[0..MaxBody-1] of Word;
+  Items: array[0..MaxBody] of TToken;
   Lit, Dist: TBook;
   Buf: RawByteString;
   Bits, Used, I, J, N, D, NextN, NextD, Key, Count, Extra, S1, S2: Integer;
@@ -200,10 +201,11 @@ var
   end;
 
   procedure DynamicHeader;
+  const MaxWidths = 286 + Length(DistanceBase);
   var
     Tree: TBook;
-    Widths: array[0..305] of Integer;
-    Runs: array[0..305] of TToken;
+    Widths: array[0..MaxWidths-1] of Integer;
+    Runs: array[0..MaxWidths-1] of TToken;
     At, Stop, W, Left, K, Total, RunCount, Last: Integer;
     procedure Push(V, Value, Width: Integer);
     begin
@@ -262,7 +264,7 @@ var
 
 begin
   Result := #0 + Body;
-  if (Length(Body) < 9) or (Length(Body) > 1024) then Exit;
+  if (Length(Body) < 9) or (Length(Body) > MaxBody) then Exit;
   FillChar(Lit,SizeOf(Lit),0);
   FillChar(Dist,SizeOf(Dist),0);
   FillChar(Head,SizeOf(Head),0);

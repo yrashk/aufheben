@@ -7,6 +7,7 @@ procedure CheckReplay;
 const
   Upper = '1' + '00000000000000000000000000000000000000000000000000' +
                 '00000000000000000000000000000000000000000000000000';
+  Distant = 'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW';
   Big = '1461501637330902918203684832716283019655932542977';
   procedure Invalid(const Blob, Lower, Upper: String);
   begin
@@ -18,6 +19,8 @@ const
     end;
   end;
 begin
+  { The 4,096-byte body repeats A..K at distance 4,050. }
+  Assert(ReplayInteger(Distant, '0', StringOfChar('9',10000)).Blob = Distant);
   { Two 47-byte bodies. One ties and the other saves just one byte. }
   Assert(ReplayInteger('AXicY2QAAi5VBjgwrTsuELnotUntMf6Iha+Ma47yhS94aVR9hDds/gtDRgDhgg35',
     '0', Upper).Blob = 'AAEAAAAACiUAAAAAAAAAAAAANX7HEFmi6zR9xg9YoeozfMUOV6DpMnvEDVaf6DEB');

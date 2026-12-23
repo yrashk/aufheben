@@ -344,6 +344,12 @@ let tests () =
         require ((Hegel.run(replay, paired shape (a+b))).Status=Failed)
         try Hegel.run(replay, paired shape (a+b+1)) |> ignore; failwith "Expected repaired pair"
         with DidNotReproduceException _ -> ()
+    // F262. A 4,096-byte body repeats A..K after 4,050 bytes.
+    let prefix = 91020243411355680035258945I
+    let far = [|Number (prefix + (prefix <<< 32400) + (1I <<< 32680))|]
+    let encoded = Blob.encode far
+    require (encoded = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW")
+    require (Blob.decode encoded = far)
     // F258. The reduced list forces eight-bit codes in a seven-bit header.
     let signed =
         [|

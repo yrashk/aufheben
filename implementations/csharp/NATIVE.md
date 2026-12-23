@@ -27,9 +27,21 @@ paths are mapped and how to interpret the output.
 
 The [native writer](Hegel/ShortDeflate.cs) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. Longer bodies
+48 bytes and computes dynamic codes through 4,096 bytes. Longer bodies
 use the existing compressor. Exact output there is still unverified.
 See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+**What changed after 1,024 bytes?** With 96 readings, widening one
+integer pushed the recording from 1,024 to 1,025 bytes. The old writer
+switched compressors. The values and verdict still matched Rust, but
+the saved bytes differed. Reading one fewer entry brought the recording
+back under the limit. The [size checks](../../properties/README.md#how-many-entries-fit-in-the-same-space)
+exercise both lengths.
+
+The [native regression](Check/Tests.cs) also checks the new upper boundary.
+It stores the letters A through K twice inside one large integer.
+The second copy points back 4,050 bytes. Matching the reference recording
+requires the writer to represent that distance exactly.
 
 **Why compare compressed bytes?** The 31 readings in the
 [signed-list regression](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)

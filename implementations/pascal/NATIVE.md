@@ -57,7 +57,7 @@ may follow each fresh callback starting with the tenth.
 
 [ShortDeflate](shortdeflate.pas) follows the Python port of
 [miniz_oxide 0.8.9](LICENSE.miniz) in Object Pascal. It tries a single
-block for 9 through 1,024 bytes. A body under 48 bytes uses fixed codes.
+block for 9 through 4,096 bytes. A body under 48 bytes uses fixed codes.
 Longer bodies use dynamic tables. The writer keeps the raw body if
 compression fails to save space.
 
@@ -65,5 +65,5 @@ The writer limits codes to 15 bits for data and seven bits for the
 header. When a code exceeds the limit, it redistributes lengths by
 frequency and symbol order as miniz_oxide does. The regression test
 uses 31 signed integers reduced from seed 713414. Two header symbols
-would otherwise need eight bits. Bodies over 1,024 bytes stay raw and
+would otherwise need eight bits. Bodies over 4,096 bytes stay raw and
 can differ from the reference.

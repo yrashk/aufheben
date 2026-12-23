@@ -2,7 +2,7 @@
 --  short_deflate.py. See LICENSE.miniz and RFC 1951 sections 3.2-3.3.
 separate (Hegel.Recordings)
 function Short_Envelope (Data : String) return String is
-   Max_Size : constant := 1_024;
+   Max_Size : constant := 4_096;
    Raw : constant String := ASCII.NUL & Data;
    Use_Raw : exception;
    type Numbers is array (Natural range <>) of Natural;
@@ -10,7 +10,7 @@ function Short_Envelope (Data : String) return String is
      [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,
       67,83,99,115,131,163,195,227,258];
    Distances : constant Numbers :=
-     [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769];
+     [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073];
    Order : constant Numbers := [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
 
    function Slot (Bases : Numbers; Value : Natural) return Natural is

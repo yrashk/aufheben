@@ -27,16 +27,18 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/hegel_short_deflate.erl) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. The three-byte
+48 bytes and computes dynamic codes through 4,096 bytes. The three-byte
 hash chain limits probes in groups of three and checks for a longer
 match one byte ahead for lengths below 128. Native tests check exact
-bytes for a 258-byte match and distances through 1,013.
+bytes for a 258-byte match and a 4,050-byte backward match. Another test
+stores one integer in a 1,025-byte body. On this input the old zlib fallback
+decoded to the same integer but wrote different bytes from Rust (F262).
 
 A signed list from seed 713414 exposed a difference even though the decoded
 values agreed. Its header needed an eight-bit code where DEFLATE permits
 only seven. The writer now redistributes code lengths and breaks frequency
 ties by symbol. A native test checks the exact recording for a reduced
-31-item list. Bodies above 1,024 bytes still use zlib and may differ. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+31-item list. Bodies above 4,096 bytes still use zlib and may differ. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
 ## Tuple mutation
 

@@ -50,7 +50,7 @@ The [Ada writer](hegel-recordings-short_envelope.adb) follows the
 [Python encoder](../python/hegel/short_deflate.py) and miniz_oxide 0.8.9
 ([license](LICENSE.miniz)). It searches three-byte hash chains with lazy
 lookahead, uses fixed Huffman codes for 9–47 body bytes and builds dynamic
-tables for 48–1,024. Ada computes the Adler-32 checksum and selects the
+tables for 48–4,096. Ada computes the Adler-32 checksum and selects the
 compressed envelope only when it is shorter. Larger bodies stay raw,
 which can change the exact recording relative to Rust.
 

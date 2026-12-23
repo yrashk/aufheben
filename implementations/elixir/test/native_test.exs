@@ -235,11 +235,27 @@ defmodule Hegel.NativeTest do
     assert :zlib.uncompress(Hegel.ShortDeflate.pack(far)) == far
     assert Tape.encode([1 <<< 8104]) == "AXic7cCxEQAACMJAODv3n9Va9iBvxd4IQBs/DjIBBg=="
 
-    for n <- Enum.to_list(0..128) ++ [147, 148, 193, 257, 258, 259, 300, 301, 512, 1024],
+    for n <-
+          Enum.to_list(0..128) ++
+            [147, 148, 193, 257, 258, 259, 300, 301, 512, 1024, 1025, 4096, 4097],
         period <- [1, 3, 7, 19, 37, 71] do
       data = for i <- 1..n//1, into: <<>>, do: <<rem(i, period) * 131 + 254>>
       assert :zlib.uncompress(Hegel.ShortDeflate.pack(data)) == data
     end
+  end
+
+  test "F262 keeps canonical bytes just above 1,024 bytes" do
+    prefix = :binary.decode_unsigned(<<0, 1, 0, 1, 0, 1, 0, 1, 0, 1>>, :little)
+    number = prefix + (prefix <<< 8032) + (1 <<< 8112)
+    assert Tape.encode([number]) == "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER"
+  end
+
+  test "the writer can refer back 4,050 bytes in a 4,096-byte body" do
+    prefix = :binary.decode_unsigned("ABCDEFGHIJK", :little)
+    number = prefix + (prefix <<< 32_400) + (1 <<< 32_680)
+    saved = "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+    assert Tape.encode([number]) == saved
+    assert Tape.decode(saved) == [number]
   end
 
   test "self-hosted intervals, deterministic subruns and lossless integer tapes" do

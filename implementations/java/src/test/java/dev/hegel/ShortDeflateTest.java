@@ -21,6 +21,15 @@ class ShortDeflateTest {
                    + "Lprq2mXC9bvExGzG8Y7HM96aBcLiIkw=", Tape.encode(choices));
     }
 
+    @Test void repeatAfter4050Bytes() {
+        // F262. A 4,096-byte body repeats A..K after 4,050 bytes.
+        var prefix = new BigInteger("91020243411355680035258945");
+        var far = prefix.add(prefix.shiftLeft(32400)).add(BigInteger.ONE.shiftLeft(32680));
+        var encoded = Tape.encode(List.of(new TestCase.IntegerChoice(far,far,far)));
+        assertEquals("AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW", encoded);
+        assertEquals(far, new Tape(encoded).integer(far, far));
+    }
+
     @Test void shortBodies() throws Exception {
         for (int n=0; n<=300; n++) for (int period : new int[]{1,3,7,19,37,71}) {
             byte[] raw = new byte[n+1];

@@ -96,11 +96,13 @@ program recording_tests
   ! Both signs of a repeated marker at distance 999, filling 1,024 bytes.
   call check_encoding('AXic7dOxDQAABEXBJzpTm1pNKUaQfzucMaIcjCURkX9O8wYH1AIH')
   call check_encoding('AXic7dM5DQAACAPAEjZM45qRZyRIID0PJxgWCmQtXkT0z2ne3K/yOg==')
+  ! The 4,096-byte body repeats A..K at distance 4,050.
+  call check_encoding('AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW')
 contains
   subroutine check_encoding(input,expected)
     character(*),intent(in) :: input
     character(*),intent(in),optional :: expected
-    character(*),parameter :: bound=repeat('9',2442)
+    character(*),parameter :: bound=repeat('9',10000)
     character(:),allocatable :: value,saved,reopened,resaved
     logical :: valid
     call replay_integer(input,'-'//bound,bound,value,saved,valid)

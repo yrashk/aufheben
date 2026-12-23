@@ -65,6 +65,13 @@ procedure Tests is
       begin
          pragma Assert (Ada.Strings.Unbounded.To_String (Result.Blob) = Saved);
       end;
+      --  The 4,096-byte body repeats A..K at distance 4,050.
+      declare
+         Saved : constant String := "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW";
+         Result : constant Decimal_Recording := Replay_Decimal (Saved, "0", (1 .. 10_000 => '9'));
+      begin
+         pragma Assert (Ada.Strings.Unbounded.To_String (Result.Blob) = Saved);
+      end;
       Invalid ("AXicY2QAAi4mIFH/HwACZwE=");
       Invalid ("AXicY2QAAi4mIFH/HwACZwGN");
       Invalid ("AXicY2QAAi4mIFH/HwACZwGM", -128);

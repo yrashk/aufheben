@@ -110,6 +110,24 @@ and [F141](https://yrashk.com/aufheben/findings.html#F141).
 This coverage concerns generation. General shrinking of dependent
 failures remains open.
 
+## Can different recordings contain the same choice?
+
+These two recordings each hold one large integer. The older writer used
+zlib for this 1,025-byte body. The current writer follows Rust’s choice of
+compression codes. Start `iex -S mix` in either Elixir project.
+
+```elixir
+old = "AXicY2QAAq7vzECSEQ5HwSgYBcMZwPM6IwAnCgER"
+current = "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER"
+choices = Hegel.Tape.decode(old)
+{choices === Hegel.Tape.decode(current), Hegel.Tape.encode(choices) === current}
+```
+
+Expect `{true, true}`. The first check compares the choices. The second
+checks the exact recording you get when you save the old choices again.
+Change the last comparison to use the older recording and only the
+second answer turns false.
+
 ## Bounded sequence coverage
 
 The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam) cover integer elements, booleans

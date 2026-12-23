@@ -279,3 +279,30 @@ The flag costs a byte either way. In a tie the writer keeps the raw body.
 Run `build/tests` to check both directions. The first example starts with
 compressed input and saves it raw. The second starts raw and saves it
 compressed. The test checks the complete Base64 string, including the flag.
+
+## How many digits fit in a short recording?
+
+This recording holds a single positive integer. Its 4,096-byte body
+contains long stretches of zeros and two copies of `ABCDEFGHIJK`,
+4,050 bytes apart. Count the decimal digits and check that saving
+the number again reproduces every byte.
+
+Save this as `digits.pas`. After `./build.sh`, run
+`fpc -FEbuild -FUbuild digits.pas` and then `build/digits`.
+
+```pascal
+program Digits;
+{$mode objfpc}{$H+}
+uses IntegerTapes;
+const Saved =
+  'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW';
+var Number: TRecordedInteger;
+begin
+  Number := ReplayInteger(Saved, '0', StringOfChar('9',10000));
+  WriteLn(Length(Number.Value), ' ', Number.Blob = Saved);
+end.
+```
+
+Expect `9838 TRUE`. Try changing the upper bound from 10,000 nines
+to 9,837. The reader rejects the same recording because its value
+needs one more digit.

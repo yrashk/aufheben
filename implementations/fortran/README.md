@@ -288,3 +288,33 @@ the last field, where the rule `3*x - 4` yields −19.
 Compile the product with a budget and call `next_product` to get both
 the transformed value and the raw nodes. The integer bounds fit 16 bits,
 the scale and offset fit 32 bits, and the calculation uses 64 bits.
+
+## How many digits fit in a short recording?
+
+This recording holds a single positive integer. Its 4,096-byte body
+contains long stretches of zeros and two copies of `ABCDEFGHIJK`,
+4,050 bytes apart. Count the decimal digits and check that saving
+the number again reproduces every byte.
+
+Save this as `digits.f90`. After `make`, run
+`gfortran -Ibuild digits.f90 build/recordings.o build/short_deflate.o -lz -o build/digits`
+and then `build/digits`.
+
+```fortran
+program digits_count
+  use recordings
+  implicit none
+  character(*),parameter :: saved= &
+       'AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW'
+  character(:),allocatable :: value,canonical
+  logical :: ok
+
+  call replay_integer(saved,'0',repeat('9',10000),value,canonical,ok)
+  if(.not.ok)error stop 'recording rejected'
+  print '(i0,1x,l1)',len(value),canonical==saved
+end program
+```
+
+Expect `9838 T`. Try changing the upper bound from 10,000 nines
+to 9,837. The reader rejects the same recording because its value
+needs one more digit.

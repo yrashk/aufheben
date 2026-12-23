@@ -107,6 +107,24 @@ index, then returns the corresponding element. The original `sample/2`
 continues to run a generator repeatedly. The worker encodes native tuples
 as JSON arrays. Mutation of groups containing multiple choices remains open.
 
+## Can different recordings contain the same choice?
+
+These two recordings each hold one large integer. The older writer used
+zlib for this 1,025-byte body. The current writer follows Rust’s choice of
+compression codes. After running `./test.sh`, start `erl -pa ebin`.
+
+```erlang
+Old = <<"AXicY2QAAq7vzECSEQ5HwSgYBcMZwPM6IwAnCgER">>,
+Current = <<"AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER">>,
+Choices = hegel_tape:decode(Old),
+{Choices =:= hegel_tape:decode(Current), hegel_tape:encode(Choices) =:= Current}.
+```
+
+Expect `{true, true}`. The first check compares the choices. The second
+checks the exact recording you get when you save the old choices again.
+Change the last comparison to use the older recording and only the
+second answer turns false.
+
 ## Bounded sequence coverage
 
 The [bounded list checks](../../properties/README.md#bounded-lists-and-replay-on-the-beam) cover integer elements, booleans

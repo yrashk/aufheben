@@ -27,12 +27,24 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/main/java/dev/hegel/ShortDeflate.java) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 1,024 bytes. A 31-integer
+48 bytes and computes dynamic codes through 4,096 bytes. A 31-integer
 regression from seed 713414 forces an eight-bit code in a header that allows
 only seven. The writer redistributes code lengths to fit that limit and
 checks the 15-bit limit for literals and distances. Longer bodies use the
 platform compressor, where exact bytes remain unverified. See the
 [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+**What changed after 1,024 bytes?** With 96 readings, widening one
+integer pushed the recording from 1,024 to 1,025 bytes. The old writer
+switched compressors. The values and verdict still matched Rust, but
+the saved bytes differed. Reading one fewer entry brought the recording
+back under the limit. The [size checks](../../properties/README.md#how-many-entries-fit-in-the-same-space)
+exercise both lengths.
+
+The [native regression](src/test/java/dev/hegel/ShortDeflateTest.java) also checks the new upper boundary.
+It stores the letters A through K twice inside one large integer.
+The second copy points back 4,050 bytes. Matching the reference recording
+requires the writer to represent that distance exactly.
 
 The matcher follows hash chains in groups of three. It limits the search
 to 43 groups for short matches and 11 when extending 32 or more bytes.
