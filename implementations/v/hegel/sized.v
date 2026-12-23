@@ -203,7 +203,7 @@ pub fn (g SizedGenerator) blob(value []u8) !string {
 }
 
 pub fn (g SizedGenerator) replay(blob string) ![]u8 {
-	data := payload(blob)!
+	data := single_payload(blob)!
 	count := binary.little_endian_u32(data)
 	if !g.spec.bytes_only && g.size == 0 && count == 0 && data.len == 4 { return []u8{} }
 	if count != 1 || data.len < 9 || data[4] != (if g.spec.bytes_only { 3 } else { 4 }) {

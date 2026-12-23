@@ -115,7 +115,14 @@ Affine results must fit the signed range. Shrinking requires a span
 of at most `max_i64 - 5`. Scalar tape replay accepts raw and zlib
 envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
-Unicode scalars. Sized shrinking and trailing choices remain unsupported.
+Unicode scalars. Sized shrinking remains unsupported.
 Series support covers generation and copy attempts. Collection
 shrinking, general nested composition, floating draws, arbitrary-width
 integers, clone schedules and database behavior remain open.
+
+Scalar and sized replay read the first choice and validate the structure
+of all declared trailing records, including nested clones up to depth
+100. A legacy 128-bit integer is accepted when it fits exactly in signed
+64 bits. Unused text is length-checked as a sequence of 32-bit words.
+A text draw also checks Unicode scalar validity and the alphabet.
+Re-encoding a scalar replay emits only the consumed choice.

@@ -134,7 +134,7 @@ pub fn (g Integers) check(s Settings, property Property) !Report {
 
 pub fn (g Integers) inspect(blob string, property Property) !Event {
 	g.validate()!
-	tape := decode(blob)!
+	tape := decode_choices(single_payload(blob)!)!
 	if tape.len == 0 || tape[0].flag || tape[0].value < g.low || tape[0].value > g.high {
 		return error('incompatible integer')
 	}

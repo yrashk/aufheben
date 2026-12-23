@@ -56,3 +56,20 @@ fn test_budget_and_forcing() ! {
 		}
 	}
 }
+
+fn test_sign_extension_and_unused_records() ! {
+	assert decode('AAEAAAAABAAAAAAAAACA//////////8=')![0].value == min_i64
+	assert decode('AAEAAAAABP////////9/AAAAAAAAAAA=')![0].value == max_i64
+	for blob in ['AAEAAAAABAAAAAAAAACAAAAAAAAAAAA=', 'AAEAAAAABP////////9///////////8='] {
+		if _ := decode(blob) { assert false }
+	}
+	g := Integers{ low: 0, high: 0 }
+	for blob in ['AAIAAAAACgEAAAAABQAAAAA=', 'AAIAAAAACgEAAAAABAEAAAAA2AAA'] {
+		e := g.inspect(blob, fn (_ i64) Verdict { return .fail })!
+		assert e.draws == [i64(0)]
+		assert encode(e.nodes)! == 'AAEAAAAACgEAAAAA'
+	}
+	if _ := g.inspect('AAIAAAAACgEAAAAABQEAAAA=', fn (_ i64) Verdict { return .fail }) {
+		assert false
+	}
+}
