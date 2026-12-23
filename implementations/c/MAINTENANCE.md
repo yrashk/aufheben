@@ -23,7 +23,7 @@ signed-cardinality programs returned unsupported. The worker accepts
 plain signed 64-bit integer and Boolean generation, including weighted
 probabilities. Integer draws support even_only, multiple_of and suppress_filter.
 Requests with failure conditions remain unsupported.
-The worker does not yet expose replay on the wire. The standalone verifier
+The standalone verifier
 compared draws in 232 scalar generation runs and replayed 116 final
 failures, including changed predicates and incompatible bounds. It skipped
 174 other runs. It does not check the shrink schedule or choice metadata.
@@ -64,3 +64,15 @@ The callback sees the mapped integer while the choice records its source.
 Run the filter_budget.py and affine_filter.py campaigns from properties.
 The verifier retained 232 generation runs and 116 final replays with 174
 skips. All three manual examples passed and their mutations failed.
+
+## Changing an integer formula during replay
+
+The worker now replays signed 64-bit integers and affine maps when both
+mapped endpoints fit. Passing ah_replay calls now return the consumed
+recording in result.blob. Rejected and invalid cases leave it empty.
+The verifier retained 232 generation runs, 116 replays and 174 skips.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

@@ -26,3 +26,14 @@ with affine_filter.py and filter_budget.py from properties. Failures with
 a shrink search remain outside this generation check. The analyzer and
 assertion suite passed. The manual examples passed and both edits exposed
 a length of one.
+
+## Changing an integer formula during replay
+
+The worker reports a nonreproducing replay when the scalar filter
+rejects the mapped value. A completed, passing callback still returns
+its event and the recording of the choices it consumed.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

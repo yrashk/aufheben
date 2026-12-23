@@ -624,3 +624,14 @@ python mixed_campaign.py --seed 1452087 --cases 128 --unbounded --repeated --sea
 python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
 python mixed_campaign.py --integer-tapes --cases 128 --seed 1451803 --worker "$w"
 ```
+
+## Changing an integer formula during replay
+
+The worker reports a nonreproducing replay when the scalar filter
+rejects the mapped value. A completed, passing callback still returns
+its event and the recording of the choices it consumed.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

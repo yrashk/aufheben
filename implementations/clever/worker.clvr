@@ -964,7 +964,7 @@ fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     val v = event.value
     var verdict = "pass"
     if ((flag(p,"even_only") && v%2 != 0) || v%divisor != 0) {
-        verdict = "reject"
+        return null
     } else if (v >= start && v <= end) {
         verdict = "fail"
     }

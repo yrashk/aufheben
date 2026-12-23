@@ -230,3 +230,13 @@ checks the callback projection separately from its underlying integer
 and counts valid inputs after applying the filter. The fresh batch
 matched all 54 requests. Both manual exercises passed and their
 documented defects failed. This check covers generation only.
+
+## Changing an integer formula during replay
+
+A filtered scalar replay requires the mapped value and divisor to fit
+the wide integer type. Unfiltered integer replay retains its decimal path.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

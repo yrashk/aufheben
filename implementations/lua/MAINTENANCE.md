@@ -19,8 +19,8 @@ PYTHONPATH=../../properties python compare.py
 
 All three programs pass. The changes produce failures at position one,
 one row and the pair (1, 1). The public runner stops at the first failure.
-It replays uncompressed integer and Boolean choices and drops unused
-suffixes. Callback exceptions propagate. Shrinking, compressed recordings,
+It replays raw and compressed integer and Boolean choices and drops unused
+suffixes. Callback exceptions propagate. Shrinking,
 nested span mutation and narrow tail sampling remain open. The runner tries
 five equal-domain copy mutations after ten passing cases. The span groups
 are limited to single primitive positions. The protocol handles tagged
@@ -47,3 +47,15 @@ comparisons do not check the search that found each failure.
 The copy pass follows the order of [Julia's generation loop](../julia/src/generation.jl).
 The wide-tail calculation uses [SunPro's polynomial](LICENSE.expm1)
 to preserve low bits when rounding large choices.
+
+## Changing an integer formula during replay
+
+The inflater checks the zlib header, stored, fixed and dynamic blocks,
+distances and Adler-32. It reads one stream with at most one MiB of output.
+The verifier retained 232 generation runs, 116 replays and 174 skips.
+Run test.lua to exercise both missing and corrupt checksums.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

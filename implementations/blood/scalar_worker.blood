@@ -68,6 +68,7 @@ fn scalar_run(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { 
     if op == "replay" && w.threshold {
         let event = g.inspect(req.field("blob")?.as_str()?) { x => w.verdict(x) }
         let .Some(e) = event else { return "{\"error\":\"did not reproduce\"}" }
+        if e.verdict == .Reject { return "{\"error\":\"did not reproduce\"}" }
         return "{\"event\":${scalar_event(g,e)},\"blob\":\"${integer_blob(e.choice)}\"}"
     }
     if op != "run" { return BAD.clone() }

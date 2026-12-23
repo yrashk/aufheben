@@ -133,6 +133,24 @@ void main() {
       affine['event']['choice_nodes'].single['value'] != BigInt.from(128) ||
       affine['blob'] != 'AAEAAAAACgIAAACAAA==')
     throw StateError('affine replay');
+  try {
+    run({
+      'op': 'replay',
+      'program': {
+        'kind': 'affine',
+        'lo': -1,
+        'hi': 1,
+        'scale': 0,
+        'offset': 1,
+        'fail_at': 1,
+        'multiple_of': 2,
+      },
+      'blob': 'AAEAAAAACgEAAAAA',
+    });
+    throw StateError('A filtered value cannot reproduce a failure');
+  } on FormatException {
+    // The choice fits the domain, but the mapped value fails the filter.
+  }
   final (zero, _) = replayInteger(
     'AAIAAAAACgEAAAAABQAAAAA=',
     BigInt.zero,
