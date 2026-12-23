@@ -1,0 +1,138 @@
+namespace hegel
+
+@derive(Eq, Copy)
+pub enum SeriesKind { Dependent, Filter, Flatmap, Flags, List }
+
+@derive(Copy)
+pub struct Series {
+    kind: SeriesKind
+    low: i64 = 0
+    high: i64 = 1
+    minimum: u64 = 0
+    maximum: u64 = 0
+    divisor: i64 = 1
+}
+
+@derive(Copy)
+pub struct Choice {
+    value: i64
+    low: i64 = 0
+    high: i64 = 1
+    flag: bool = false
+    forced: bool = false
+    probability: f64 = 0.5
+}
+
+pub struct SeriesEvent {
+    draws: Vec<i64>
+    choices: Vec<Choice>
+    interrupted: bool = false
+}
+
+pub struct SeriesReport {
+    status: Status
+    trace: Vec<SeriesEvent>
+}
+
+fn Series.variable(g: Series) -> bool {
+    (g.kind == .List || g.kind == .Flags) && g.minimum != g.maximum
+}
+
+// The continuation marker is a separate choice. Its low-byte threshold
+// differs from the Bernoulli sampler used for the flag elements themselves.
+fn Series.more(g: Series, mut rng: Stream, i: u64, copied: u64) -> Choice {
+    let mean = std.num.max(g.minimum,5).to_f64().min((g.maximum-g.minimum).to_f64()/2.0)
+    let p = 1.0 - 1.0/(2.0+mean)
+    let forced = i < g.minimum || i == g.maximum
+    let more = if copied > 0 { i < copied }
+        else if forced { i < g.maximum }
+        else { !rng.minimal && (rng.word() & 255) >= std.num.clamp(256.0*(1.0-p),1.0,255.0).to_u64() }
+    Choice { flag: true, forced, probability: p, value: if more { 1 } else { 0 } }
+}
+
+fn Series.event(g: Series, mut rng: Stream, prefix: Vec<i64>) -> SeriesEvent {
+    let count: u64 = match g.kind {
+        .Filter => 3, .Dependent => 3, .Flatmap => 1, .List => g.maximum, .Flags => g.maximum
+    }
+    let draws = Vec.new<i64>()
+    let choices = Vec.new<Choice>()
+    let i: u64 = 0
+    loop {
+        if g.variable() {
+            let marker = g.more(mut rng,i,prefix.len())
+            choices.push(marker)
+            if marker.value == 0 { break }
+        }
+        if i == count { break }
+        let flag = g.kind == .Flags || (g.kind == .Flatmap && i > 0)
+        let low = g.low
+        let high = g.high
+        if flag {
+            low = 0
+            high = 1
+        } else if g.kind == .Dependent && i == 2 {
+            low = std.num.min(draws[0],draws[1])
+            high = std.num.max(draws[0],draws[1])
+        }
+        let x = if i < prefix.len() {
+            if prefix[i] >= low && prefix[i] <= high { prefix[i] }
+            else { std.num.clamp(0i64,low,high) }
+        } else if flag {
+            if rng.boolean(0.5) { 1i64 } else { 0i64 }
+        } else { rng.integer(low,high) }
+        choices.push(Choice { value: x, low, high, flag })
+        if g.kind == .Filter {
+            if x%g.divisor != 0 { return SeriesEvent { draws: [x], choices } }
+            if i == 2 { return SeriesEvent { draws: [], choices, interrupted: true } }
+        } else {
+            draws.push(x)
+            if g.kind == .Flatmap && i == 0 { count = x.to_u64()+1 }
+        }
+        i = i+1
+    }
+    SeriesEvent { draws, choices }
+}
+
+/// Generate a complete history. For a filter, attempts remain on the tape
+/// even when the callback receives no value. For a variable-length list,
+/// copy only element spans and reconstruct continuation choices on replay.
+pub fn Series.generate(g: Series, settings: Settings) -> Option<SeriesReport> {
+    if settings.budget < 1 || g.minimum > g.maximum || g.maximum > 1024 || g.low > g.high { return .None }
+    if g.kind == .Filter && g.divisor < 1 { return .None }
+    if g.kind == .Flatmap && (g.low < 0 || g.high > 1024) { return .None }
+    let root = Stream.new(settings.seed)
+    let history = Mutations { source: [], seen: [] }
+    let trace = Vec.new<SeriesEvent>()
+    let valid: u64 = 0
+    let bad: u64 = 0
+    let status = Status.Pass
+    while valid < settings.budget {
+        let prefix = history.prefix(mut root,g.kind,g.low,g.high)
+        let stream = root.child(valid+bad == 0 && settings.budget > 1)
+        let event = g.event(mut stream,prefix)
+        let tape = event.draws.clone()
+        if g.kind == .Filter {
+            tape = []
+            for node in event.choices { tape.push(node.value) }
+        }
+        history.record(tape,prefix.is_empty() && valid >= 9 && !event.interrupted,if g.kind == .Flatmap { 1 } else { 0 })
+        let exhausted = event.choices.is_empty()
+        let interrupted = event.interrupted
+        trace.push(event)
+        if interrupted {
+            bad = bad+1
+            if !settings.suppress_filter && valid < 10 && bad >= 50 {
+                status = .FilterTooMuch
+                break
+            }
+            if bad > 458+100*valid {
+                if valid == 0 { status = .Unsatisfiable }
+                break
+            }
+        } else {
+            valid = valid+1
+            if exhausted { break }
+        }
+    }
+    .Some(SeriesReport { status, trace })
+}

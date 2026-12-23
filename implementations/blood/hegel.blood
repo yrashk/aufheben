@@ -256,16 +256,16 @@ fn Mutations.record(mut m: Mutations, xs: Vec<i64>, fresh: bool, first: u64) {
     }
 }
 
-fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: str, lo: i64, hi: i64) -> Vec<i64> {
-    let first: u64 = if kind == "flatmap" { 1 } else { 0 }
+fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: SeriesKind, lo: i64, hi: i64) -> Vec<i64> {
+    let first: u64 = if kind == .Flatmap { 1 } else { 0 }
     while m.remaining > 0 {
         m.remaining = m.remaining - 1
         let n = m.source.len() - first
-        let _ = r.index(if kind == "filter" { 3 } else { 2 })
+        let _ = r.index(if kind == .Filter { 3 } else { 2 })
         let i = first + r.index(n)
         let k = first + r.index(n-1)
         let j = if k < i { k } else { k+1 }
-        if kind == "dependent" && (i == 2 || j == 2) {
+        if kind == .Dependent && (i == 2 || j == 2) {
             if lo != std.num.min(m.source[0],m.source[1]) || hi != std.num.max(m.source[0],m.source[1]) { continue }
         }
         let source = if (r.word() >> 63) == 1 { std.num.min(i,j) } else { std.num.max(i,j) }

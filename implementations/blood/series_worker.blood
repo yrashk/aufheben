@@ -1,0 +1,78 @@
+namespace hegel
+
+fn series_event(kind: SeriesKind, event: SeriesEvent, palette: Vec<str>) -> str {
+    let out = "{\"phase\":\"generate\",\"verdict\":"
+    out.push(if event.interrupted { "\"interrupted\"" } else { "\"pass\"" })
+    out.push(",\"draws\":[")
+    let nested = kind == .List || kind == .Flags || kind == .Flatmap
+    if nested { out.push("[") }
+    let i: u64 = 0
+    for x in event.draws {
+        if i > 0 && !(kind == .Flatmap && i == 1) { out.push(",") }
+        if kind == .Flatmap && i == 0 {
+            out.push("$x,[")
+        } else if kind == .Flags || kind == .Flatmap {
+            out.push(if x == 1 { "true" } else { "false" })
+        } else if !palette.is_empty() {
+            out.push(palette[x.to_u64()])
+        } else { out.push(int_wire(x)) }
+        i = i+1
+    }
+    if kind == .Flatmap { out.push("]") }
+    if nested { out.push("]") }
+    out.push("],\"choice_nodes\":[")
+    let first = true
+    for node in event.choices {
+        if !first { out.push(",") }
+        first = false
+        if node.flag {
+            out.push(flag_node(node.value == 1,node.probability,node.forced))
+        } else { out.push(int_node(node.value,node.low,node.high)) }
+    }
+    out.push("]}")
+    out
+}
+
+fn series_run(p: std.json.Cursor, kind: str, settings: Settings) -> str fails { std.json.Bad } {
+    let e = if kind == "sequence" { p.field("element")? } else { p }
+    let name = e.field("kind")?.as_str()?
+    let palette = Vec.new<str>()
+    if name == "sample" {
+        let values = e.field("values")?
+        while values.next_elem()? is .Some(item) {
+            let text = std.text.from_utf8_slice(item.raw()?) ?? ""
+            if text.is_empty() { return BAD.clone() }
+            palette.push(text)
+        }
+        if palette.is_empty() || palette.len() > 1024 { return BAD.clone() }
+    }
+    let mode = if name == "dependent" { SeriesKind.Dependent }
+        else if name == "filter" { SeriesKind.Filter }
+        else if name == "flatmap" { SeriesKind.Flatmap }
+        else if name == "boolean" { SeriesKind.Flags }
+        else if name == "list" || name == "integer" || name == "sample" { SeriesKind.List }
+        else { return BAD.clone() }
+    let g = Series {
+        kind: mode, divisor: p.i64_or("divisor",1)?,
+        low: if mode == .Flags || name == "sample" { 0 } else { integer(e.field("lo")?)? },
+        high: if mode == .Flags { 1 } else if name == "sample" { palette.len().to_i64()-1 }
+              else { integer(e.field("hi")?)? },
+        minimum: p.u64_or("minimum",0)?, maximum: p.u64_or("maximum",0)?,
+    }
+    let .Some(report) = g.generate(settings) else { return BAD.clone() }
+    let out = "{\"trace\":["
+    let first = true
+    for event in report.trace {
+        if !first { out.push(",") }
+        first = false
+        out.push(series_event(mode,event,palette))
+    }
+    let status = match report.status {
+        .Pass => "{\"status\":\"pass\"}",
+        .Unsatisfiable => "{\"status\":\"unsatisfiable\"}",
+        .FilterTooMuch => "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}",
+        .Fail => return BAD.clone()
+    }
+    out.push("],\"result\":$status}")
+    out
+}
