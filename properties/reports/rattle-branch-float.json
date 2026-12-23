@@ -1,0 +1,91 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a80675dc9d319d906142655fd24aa524b9d5389b",
+  "sources": {
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 256
+    },
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 578
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 385
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 577
+    },
+    "float-open-both.json": {
+      "count": 64,
+      "sha256": "ab9fd919fe74a596421ad0390642831229f18e94c5f0a01a79a54023a1fb1ee3",
+      "start": 192
+    },
+    "float-open-closed.json": {
+      "count": 64,
+      "sha256": "9a5f445f4ec35dfda4c33e088aabaf9592621bc4f68b55135be55670a9933260",
+      "start": 0
+    },
+    "float-open-lower.json": {
+      "count": 64,
+      "sha256": "b1170ce0be347b59e9cd8d3846c871fd4335aacd9d151befb0fe763126ecd682",
+      "start": 64
+    },
+    "float-open-upper.json": {
+      "count": 64,
+      "sha256": "8724428101fa843a1c1fcb893a4da79de16921087218e277ba3472fd44f9427e",
+      "start": 128
+    }
+  },
+  "workers": {
+    "rattle": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    }
+  }
+}

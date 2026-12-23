@@ -12,6 +12,10 @@ on:
       - properties/conformance.py
       - properties/*decoder*.py
       - properties/reports/*decoder.json
+      - properties/reports/float-open-*.json
+      - properties/reports/branch-*.json
+      - properties/report_matrix.py
+      - properties/recheck.py
       - properties/requirements.txt
       - .github/workflows/rattle.yml
   pull_request:
@@ -25,6 +29,10 @@ on:
       - properties/conformance.py
       - properties/*decoder*.py
       - properties/reports/*decoder.json
+      - properties/reports/float-open-*.json
+      - properties/reports/branch-*.json
+      - properties/report_matrix.py
+      - properties/recheck.py
       - properties/requirements.txt
       - .github/workflows/rattle.yml
   workflow_dispatch:
@@ -57,3 +65,11 @@ jobs:
           worker=implementations/rattle/bazel-bin/worker/worker
           python properties/decoder_campaign.py --offline properties/reports/v1-decoder.json --worker "$worker"
           python properties/integer_decoder.py --offline properties/reports/integer-decoder.json --worker "$worker"
+
+      - name: Compare open float bounds and exact branch blobs
+        run: |
+          python properties/report_matrix.py \
+            properties/reports/float-open-{closed,lower,upper,both}.json \
+            properties/reports/{branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json \
+            --worker rattle implementations/rattle/bazel-bin/worker/worker --out "$RUNNER_TEMP/extra.json"
+          jq -e '.workers.rattle | length == 8 and all(.[]; .matched > 0 and .differences == 0 and .errors == 0)' "$RUNNER_TEMP/extra.json"

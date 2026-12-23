@@ -54,8 +54,8 @@ give the seeds and family counts. These finite comparisons leave other
 seeds, program shapes and larger inputs open.
 
 The [signed sampler](#checked-signed-sampling) and [V1 decoder](#v1-boolean-replay)
-extensions plus [tail-swap eligibility](#list-tail-proposals) bring the total
-to 67 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
+extensions, [tail-swap eligibility](#list-tail-proposals) and the
+[open endpoint step](#exclusive-floating-bounds) bring the total to 68 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
 These include interval membership and projection, multiply-high sampling,
 local shrink ordering, scalar ranks, ordered floating keys, replay policy
 and per-byte arithmetic. The native build checked the linked worker verdict.
@@ -611,3 +611,41 @@ position leaves room for two complete blocks. The first moved flag
 is outside the forced prefix and the new length is legal and strictly
 smaller. Comparing candidate contents and scheduling the passes remain
 empirical. The native build checked 17 library and 27 worker tests.
+
+## Exact branch failure blobs
+
+At aac7124, 111 of 192 histories in
+[branch-blocks](../../properties/reports/branch-blocks.json) differed
+only in the encoded failure blob. All 111 pairs inflated to identical
+bytes. The [shortest failing tape](witnesses/branch-block-before.json)
+has 135 bytes before compression and two 57-byte integers.
+
+When a longer match starts one byte later, the encoder now retains
+that match and its distance. Restarting the search at a threshold of
+two could change its search budget and select a different distance.
+The native regression checks the entire framed output, including the
+compression marker. The native suite passed 17 library and 28 worker
+tests. This is empirical evidence. The short encoder handles inputs
+of 9 through 300 bytes and falls back to plain records outside that
+range. Exact compression for arbitrary tapes remains open.
+
+The [native recheck](../../properties/reports/rattle-branch-blocks.json)
+matched 418 histories across four branch reports, including the 192 above.
+
+## Exclusive floating bounds
+
+The worker converts exclusive endpoints to inclusive neighbors at the
+requested width before deriving the smallest permitted magnitude, replay
+bounds and choice metadata. Both signed zeros advance to the smallest
+positive subnormal. Negating the value before and after the step gives
+the upper endpoint. This differs from the generator's ordering of the
+two binary64 zeros.
+
+AnTT checks the three integer cases of `open_lower_bits` and proves
+absence of overflow for all inputs. The worker supplies the sign mask
+and handles infinity. Bit conversions, IEEE interpretation, parsing
+and generator integration remain empirical. Native generation matched
+256 published histories at seed 1469123 and 512 fresh histories at
+11301123 (128 per variant with `properties/float_open.py`). The native
+suite passed 17 library and 29 worker tests including rejection of
+excluded endpoints and acceptance of their nearest legal neighbors.
