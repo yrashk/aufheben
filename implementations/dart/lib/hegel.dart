@@ -382,6 +382,17 @@ TestCase? checkBooleans(
   int cases = 100,
 }) => checkProduct(shape, property, seed: seed, cases: cases);
 
+/// Use the previous two BigInt fields as inclusive bounds, in either order.
+class BetweenPrevious {
+  const BetweenPrevious();
+
+  (BigInt, BigInt) bounds(List<Object> values, int index) {
+    final a = values[index - 2] as BigInt;
+    final b = values[index - 1] as BigInt;
+    return a <= b ? (a, b) : (b, a);
+  }
+}
+
 /// Combine probabilities and inclusive (lo, hi) integer bounds in nested lists.
 TestCase? checkProduct(
   List<Object> shape,
@@ -400,7 +411,18 @@ TestCase? checkProduct(
       spans.add(('raw', start, 1));
       return 'b';
     }
-    if (part is (int, int) || part is (BigInt, BigInt)) {
+    if (part is BetweenPrevious &&
+        (start < 2 ||
+            fields
+                .skip(start - 2)
+                .any((x) => x is! (BigInt, BigInt) && x is! BetweenPrevious))) {
+      throw ArgumentError(
+        'BetweenPrevious requires two preceding BigInt fields',
+      );
+    }
+    if (part is (int, int) ||
+        part is (BigInt, BigInt) ||
+        part is BetweenPrevious) {
       fields.add(part);
       spans.add(('integer', start, 1));
       spans.add(('rawInteger', start, 1));
@@ -438,7 +460,14 @@ TestCase? checkProduct(
       if (b >= a) b++;
       final (left, width) = group[min(a, b)];
       final (right, _) = group[max(a, b)];
-      if (fields[left] != fields[right]) continue;
+      // Compare the original domains before copying. The recipient's
+      // bounds can change again as we consume the proposed tape.
+      Object domain(int i) {
+        final field = fields[i];
+        return field is BetweenPrevious ? field.bounds(source, i) : field;
+      }
+
+      if (domain(left) != domain(right)) continue;
       final donor = parent.word() < 0 ? left : right;
       final candidate = List.of(source);
       candidate.setRange(
@@ -455,7 +484,10 @@ TestCase? checkProduct(
     // Even a complete proposal reserves its own child stream.
     final tc = TestCase._(i == 0 && cases > 1 ? null : parent.spawn());
     final values = <Object>[];
-    for (final p in fields) {
+    for (final field in fields) {
+      final p = field is BetweenPrevious
+          ? field.bounds(values, values.length)
+          : field;
       if (p is (int, int)) {
         final copy = proposal?[values.length];
         values.add(

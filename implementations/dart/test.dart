@@ -2,6 +2,33 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  final hour = (BigInt.zero, BigInt.from(23));
+  var collapsed = false, reversed = false;
+  final missed = checkProduct(
+    [hour, hour, const BetweenPrevious()],
+    (values, tc) {
+      final [a, b, x] = values.cast<BigInt>();
+      final (lo, hi) = a <= b ? (a, b) : (b, a);
+      collapsed |= a == b;
+      reversed |= a > b;
+      final bounds = tc.choices.last['constraints'];
+      return lo <= x &&
+          x <= hi &&
+          bounds['min_value'] == lo &&
+          bounds['max_value'] == hi;
+    },
+    seed: 42,
+    cases: 32,
+  );
+  if (!collapsed || !reversed || missed != null)
+    throw StateError('dependent bounds');
+  try {
+    checkProduct([hour, const BetweenPrevious()], (_, _) => true, seed: 1);
+    throw StateError('missing endpoint accepted');
+  } on ArgumentError {
+    // Invalid shapes fail before calling the property.
+  }
+
   final request = {
     'op': 'replay',
     'blob': 'AAEAAAACAAAAAAAAAAA=',

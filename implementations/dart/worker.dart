@@ -101,7 +101,8 @@ Map replay(Map p, String blob) {
 
 Map run(Map r) {
   final p = r['program'] as Map;
-  final draw = compile(p);
+  final dependent = p['kind'] == 'dependent';
+  final draw = compile(dependent ? {...p, 'kind': 'integer'} : p);
   if (r['op'] == 'replay' && p['kind'] == 'float') return replay(p, r['blob']);
   if (r.containsKey('op')) {
     throw UnsupportedError('generation only');
@@ -114,7 +115,7 @@ Map run(Map r) {
   bool record(Object value, TestCase tc) {
     if (value is double) value = floatValue(value);
     trace.add({
-      'draws': [value],
+      'draws': dependent ? value : [value],
       'verdict': 'pass',
       'phase': 'generate',
       'choice_nodes': tc.choices,
@@ -122,7 +123,15 @@ Map run(Map r) {
     return true;
   }
 
-  if (p['kind'] == 'tuple' && r['budget'] > 10) {
+  if (dependent) {
+    final range = (big(p['lo']), big(p['hi']));
+    checkProduct(
+      [range, range, const BetweenPrevious()],
+      record,
+      seed: signedSeed,
+      cases: r['budget'],
+    );
+  } else if (p['kind'] == 'tuple' && r['budget'] > 10) {
     Object shape(Map spec) => switch (spec['kind']) {
       'tuple' => (spec['parts'] as List).cast<Map>().map(shape).toList(),
       'boolean' => .5,

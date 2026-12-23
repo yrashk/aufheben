@@ -24,3 +24,10 @@ width before deciding whether subnormals fit. A raw binary64 draw stays
 on the tape even when the property sees a rounded binary32 value. The
 worker preserves signed zeros and NaN payloads as bit patterns. The worker accepts
 raw or zlib-compressed single-float tapes. Shrinking remains open.
+
+## Dependent integers
+
+The product runner compares the original constraints before copying
+a field. As it consumes a proposed tape, it recomputes the bounds of
+`BetweenPrevious()` from the two values actually used. Copying one
+endpoint over the other can reduce the interval to a single value.

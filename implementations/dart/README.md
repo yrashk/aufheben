@@ -194,6 +194,40 @@ Try adding `low: 1, excludeLow: true` at width 32. The next allowed
 number is now above the recorded choice, so replay throws an
 `ArgumentError`. This check happens before rounding.
 
+## Pick a meeting time between two hours
+
+Imagine two people each suggest an hour. Pick a time between their
+suggestions, including either endpoint. They might suggest the same hour
+or give their answers in reverse order.
+
+Run [between.dart](between.dart) with `dart between.dart`.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final hour = (BigInt.zero, BigInt.from(23));
+  final failure = checkProduct(
+    [hour, hour, const BetweenPrevious()],
+    (values, tc) {
+      final [a, b, meeting] = values.cast<BigInt>();
+      return a <= meeting && meeting <= b || b <= meeting && meeting <= a;
+    },
+    seed: 42,
+    cases: 32,
+  );
+  print(failure?.choices ?? 'Passed');
+}
+```
+
+You should see `Passed`. Replace every `<=` with `<`. The very first case
+chooses midnight twice. The third choice has bounds `0..0`, so the only
+legal meeting time is midnight too.
+
+`BetweenPrevious()` uses the preceding two `BigInt` choices, even when
+they came from a nested list. Use `BigInt` for both endpoints so hours
+and much larger values follow the same rules.
+
 ## Verify the package
 
 ```sh
