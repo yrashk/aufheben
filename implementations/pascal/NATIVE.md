@@ -16,7 +16,7 @@ encodes large integers with decimal strings under the integer tag.
 
 General shrinking, failure replay, standalone corpus verification,
 wider integers and collection generation remain open. Structural copy
-proposals cover dependent triples and fixed Boolean products. Public
+proposals cover dependent triples and fixed mixed products. Public
 properties can still draw multiple values with dynamic bounds.
 
 Weighted Boolean choices compare the entire unsigned word to the
@@ -24,10 +24,12 @@ truncated product of the binary64 probability and 2⁶⁴. The native tests
 check a transition between two adjacent probabilities and verify that
 drawing at both forced endpoints leaves the next draw unchanged.
 
-The worker traverses Boolean products left to right in one case. It
+The worker traverses mixed Boolean and integer products left to right in one case. It
 rebuilds tuple nesting in the draw and flattens choice nodes without
 omitting forced values. The [product scheduler](products.pas)
-groups spans by shape before comparing the leading probabilities of a
+groups spans by shape before comparing the leading constraints of a
 selected pair. It checks raw proposals against previously consumed tapes,
-then starts a child stream and restores forced choices. Five proposals
+then starts a child stream and restores forced choices. An out-of-range
+integer takes the first alternative to the shrink target, moving up
+when possible and down otherwise. Singleton ranges stay fixed. Five proposals
 may follow each fresh callback starting with the tenth.

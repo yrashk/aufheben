@@ -98,7 +98,7 @@ JSON
 The callback receives `[false, [true, false, true]]`. Its four choice nodes
 appear in draw order. The worker matched 192 supplemental histories
 across plain, forced, fair and weighted insertions. Tuple generation
-supports Boolean leaves and nesting depth up to 32.
+supports Boolean and bounded integer leaves and nesting depth up to 32.
 
 ### Copying repeated tuples
 
@@ -111,4 +111,14 @@ callback receives `[[true, false], [true, true]]`.
 
 The worker matched 192 copy histories and 96 repeated-block histories,
 plus 72 fresh block histories at seed 1466002. These include budgets
-through 32. The copy scheduler is specific to fixed Boolean products.
+through 32. The copy scheduler supports fixed tuples.
+
+### Mixed integer and Boolean tuples
+
+Use `?` for a Boolean and `#` for a bounded integer. The native test
+uses `[[?,[#,?]],[?,[#,?]]]` with fair flags and intervals 33…36 and
+−68…−65. At seed 1467011 the tenth callback yields
+`[[false,[35,true]],[true,[-67,false]]]`. Copying the left block into
+the right produces `[[false,[35,true]],[false,[-66,true]]]`. The
+copied 35 falls outside the destination interval, so it becomes −66,
+one step from the closest endpoint to zero.

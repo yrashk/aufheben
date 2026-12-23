@@ -16,8 +16,8 @@ package body Hegel.Products is
    package Groups is new Ada.Containers.Vectors (Positive, Group);
 
    --  Group by shape in order of first occurrence. Do not include
-   --  probabilities in the label: constraints are tested after selection.
-   function Compile (Layout : String; Size : Natural) return Groups.Vector is
+   --  constraints in the label: constraints are tested after selection.
+   function Compile (Layout : String; Fields : Sites) return Groups.Vector is
       Labels, Active : Groups.Vector;
       At_Char : Positive := Layout'First;
       At_Slot : Positive := 1;
@@ -40,9 +40,17 @@ package body Hegel.Products is
          Stop, Level, Count : Natural := 0;
       begin
          if Depth > 32 then raise Constraint_Error; end if;
-         if Layout (At_Char) = '?' then
-            Add ("boolean", (At_Slot, 1));
-            Add ("raw.bool", (At_Slot, 1));
+         if Layout (At_Char) in '?' | '#' then
+            if Fields (At_Slot).Is_Flag /= (Layout (At_Char) = '?') then
+               raise Constraint_Error;
+            end if;
+            if Fields (At_Slot).Is_Flag then
+               Add ("boolean", (At_Slot, 1));
+               Add ("raw.bool", (At_Slot, 1));
+            else
+               Add ("integer", (At_Slot, 1));
+               Add ("raw.int", (At_Slot, 1));
+            end if;
             At_Slot := At_Slot + 1;
             At_Char := At_Char + 1;
             return;
@@ -52,7 +60,7 @@ package body Hegel.Products is
             case Layout (I) is
                when '[' => Level := Level+1;
                when ']' => Level := Level-1;
-               when '?' => Count := Count+1;
+               when '?' | '#' => Count := Count+1;
                when others => null;
             end case;
             Stop := I;
@@ -71,21 +79,21 @@ package body Hegel.Products is
       end Read_Part;
    begin
       Read_Part (0);
-      if At_Char /= Layout'Last+1 or At_Slot /= Size+1 then raise Constraint_Error; end if;
+      if At_Char /= Layout'Last+1 or At_Slot /= Fields'Length+1 then raise Constraint_Error; end if;
       for G of Labels loop
          if G.Slots.Last_Index >= 2 then Active.Append (G); end if;
       end loop;
       return Active;
    end Compile;
 
-   procedure Generate
-     (R : in out Runner; Layout : String; P : Probabilities; Budget : Positive;
-      Visit : not null access procedure (Values : Flags))
+   procedure Generate_Product
+     (R : in out Runner; Layout : String; Spec : Sites; Budget : Positive;
+      Visit : not null access procedure (Values : Choices))
    is
-      subtype Tape is Flags (1 .. P'Length);
+      subtype Tape is Choices (1 .. Spec'Length);
       package History is new Ada.Containers.Vectors (Positive, Tape);
-      Weights : constant Probabilities (1 .. P'Length) := P;
-      Active : constant Groups.Vector := Compile (Layout, P'Length);
+      Fields : constant Sites (1 .. Spec'Length) := Spec;
+      Active : constant Groups.Vector := Compile (Layout, Fields);
       Seen : History.Vector;
       Source : Tape;
       TC : Test_Case;
@@ -108,7 +116,7 @@ package body Hegel.Products is
          if J >= I then J := J+1; end if;
          Left := G.Slots (Positive'Min (I, J));
          Right := G.Slots (Positive'Max (I, J));
-         if Left.Width = 0 or else Weights (Left.First) /= Weights (Right.First) then
+         if Left.Width = 0 or else Fields (Left.First) /= Fields (Right.First) then
             return;
          end if;
          if Word (R.S) >= 2**63 then
@@ -121,13 +129,25 @@ package body Hegel.Products is
          Trial (Dest.First .. Dest.First+Dest.Width-1) :=
            Source (From.First .. From.First+From.Width-1);
          --  Suppression is on the proposed tape. Only the subsequent
-         --  callback restores forced sites inside a copied tuple.
+         --  callback restores destination constraints inside a copied tuple.
          if Seen.Contains (Trial) then return; end if;
          TC := Next_Case (R);
          for K in Trial'Range loop
-            if Weights (K) = 0.0 then Trial (K) := False;
-            elsif Weights (K) = 1.0 then Trial (K) := True;
-            end if;
+            declare
+               F : Site renames Fields (K);
+            begin
+               if F.Is_Flag then
+                  if F.P = 0.0 then Trial (K) := 0;
+                  elsif F.P = 1.0 then Trial (K) := 1;
+                  end if;
+               elsif Trial (K) not in F.Lo .. F.Hi then
+                  --  First non-simple choice around the clamped shrink target.
+                  Trial (K) := Number'Max (F.Lo, Number'Min (0, F.Hi));
+                  if Trial (K) < F.Hi then Trial (K) := Trial (K)+1;
+                  elsif Trial (K) > F.Lo then Trial (K) := Trial (K)-1;
+                  end if;
+               end if;
+            end;
          end loop;
          Emit (Trial);
       end Propose;
@@ -135,10 +155,14 @@ package body Hegel.Products is
       while Seen.Last_Index < Budget loop
          TC := Next_Case (R);
          for I in Source'Range loop
-            Source (I) := Draw_Boolean (TC, Weights (I));
+            if Fields (I).Is_Flag then
+               Source (I) := Boolean'Pos (Draw_Boolean (TC, Fields (I).P));
+            else
+               Source (I) := Draw_Integer (TC, Fields (I).Lo, Fields (I).Hi);
+            end if;
          end loop;
          Emit (Source);
-         exit when P'Length = 0;
+         exit when Spec'Length = 0;
          if Seen.Last_Index >= 10 and not Active.Is_Empty then
             for I in 1 .. 5 loop
                exit when Seen.Last_Index >= Budget;
@@ -146,5 +170,21 @@ package body Hegel.Products is
             end loop;
          end if;
       end loop;
+   end Generate_Product;
+
+   procedure Generate
+     (R : in out Runner; Layout : String; P : Probabilities; Budget : Positive;
+      Visit : not null access procedure (Values : Flags))
+   is
+      Spec : Sites (P'Range);
+      procedure Project (Values : Choices) is
+         T : Flags (Values'Range);
+      begin
+         for I in T'Range loop T (I) := Values (I) = 1; end loop;
+         Visit (T);
+      end Project;
+   begin
+      for I in P'Range loop Spec (I) := (True, P (I)); end loop;
+      Generate_Product (R, Layout, Spec, Budget, Project'Access);
    end Generate;
 end Hegel.Products;
