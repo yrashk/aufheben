@@ -50,6 +50,9 @@ rejects a missing field. General address shrinking remains unverified.
 four state words from its parent and inherits its distribution parameters.
 The callback sees public draws in call order, while replay stores each
 child's choices at its creation point. [Scalar descent](Hegel/Scalar.fs) tries
-deletions at each level and reports interrupted attempts. These algorithms
-follow the pinned engine and Aufheben's V port. The short block writer
+deletions at each level and reports interrupted attempts. [Pair reduction](Hegel/ChildShrink.fs)
+coordinates changes within one child and reuses scalar passes across
+siblings. Its cache keys include both values so a change in one sibling
+can alter how the other shrinks. These algorithms follow the pinned engine
+and Aufheben's V and Go ports. The short block writer
 now follows the bounded hash search and lazy matches of miniz_oxide.

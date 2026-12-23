@@ -60,7 +60,7 @@ module internal Scalar =
     let rank (x:bigint) = 2I * abs x - (if x>0I then 1I else 0I)
     let unrank (x:bigint) = if x.IsEven then -(x/2I) else (x+1I)/2I
 
-    let reduce lo hi initial evaluate depth cut =
+    let reduceFrom level lo hi initial evaluate depth cut =
         let reflected = hi < 0I
         let origin = min hi (max 0I lo)
         let restore x = if reflected then origin-x else origin+x
@@ -141,5 +141,7 @@ module internal Scalar =
                     descend (level+1)
                     delete level
                     cut (level+1)
-        descend 0
+        descend level
         restore best
+
+    let reduce = reduceFrom 0

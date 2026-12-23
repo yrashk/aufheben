@@ -259,10 +259,15 @@ if x >= 17 then failwith "counterexample"
 ```
 
 The child can also create children. Generation and replay support
-interleaved integer and Boolean draws. Shrinking covers a single integer
-at the end of a chain. Paired and mixed child shrinking remain open.
+interleaved integer and Boolean draws. Shrinking covers one or two integers at the
+end of a chain, plus two immediate siblings with one integer each in either
+draw order. Within a single child, pairs need identical bounds or two
+ranges starting at zero. Mixed types and larger child trees remain open.
 The native suite checks that the minimum is 17 across eight seeds and
 that the same tape stops failing when the threshold changes to 18.
+The pair tests also count accepted and interrupted trials, replay each
+failure and check that raising the sum threshold repairs it. All 204
+fresh varied-budget runs below matched across the 17 pair families.
 
 After building, run from `properties/` with the pinned Python oracle.
 
@@ -273,6 +278,11 @@ for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,wind
   families+=(--family "$f")
 done
 python differential.py "${families[@]}" --vary-budget --seed 1452614 --cases 12 --out /tmp/fsharp-streams.json --worker dotnet "$worker"
+pairs=()
+for f in clone-{siblings,sibling-window,pair,pair-nested,pair-positive,pair-negative,pair-window,pair-above,pair-below,pair-wide,pair-limits,sibling-bounds,pair-primitive,sibling-offsets,pair-limit-window,sibling-seams,pair-transfer}; do
+  pairs+=(--family "$f")
+done
+python differential.py "${pairs[@]}" --vary-budget --seed 1452642 --cases 12 --out /tmp/fsharp-pairs264.json --worker dotnet "$worker"
 python clone_prefix.py --worker fsharp "dotnet $worker" --out /tmp/fsharp-prefix.json
 python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json --worker fsharp "dotnet $worker" --out /tmp/fsharp-stream-check.json
 ```

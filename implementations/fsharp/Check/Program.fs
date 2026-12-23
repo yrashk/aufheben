@@ -307,6 +307,45 @@ let tests () =
         with DidNotReproduceException _ -> ()
         try Hegel.run(replay, fun tc -> tc.Clone().Draw Gen.bool |> ignore) |> ignore; failwith "Wrong node"
         with DidNotReproduceException _ -> ()
+    // Check draw order separately from the creation order of the clone tape.
+    let paired shape threshold (tc:TestCase) =
+        let child = tc.Clone()
+        let left,right =
+            match shape with
+            | "siblings" -> tc.Clone(),child
+            | "nested" -> let inner = child.Clone() in inner,inner
+            | _ -> child,child
+        let hi,high =
+            match shape with
+            | "nested" -> 100,9
+            | "fixed" -> 0,1
+            | _ -> 100,100
+        let a = left.Draw(Gen.int.Min(0).Max(hi),"a")
+        let b = right.Draw(Gen.int.Min(0).Max(high),"b")
+        if a+b >= threshold then raise Counterexample
+    for shape,a,b,count,accepted,interrupted in [
+        "pair",0,17,82,4,46
+        "siblings",17,0,129,9,82
+        "nested",8,9,167,4,108
+        "fixed",0,0,20,0,12
+    ] do
+        let seed,budget = if shape="fixed" then 0UL,1L else 42UL,32L
+        let settings = Settings(Seed=Nullable seed, TestCases=budget)
+        let history = ResizeArray<Outcome*bool option>()
+        let report = Engine.run settings (paired shape (a+b)) (fun o _ ok -> history.Add((o,ok)))
+        let failure = Array.exactlyOne report.Failures
+        require (unbox<int> failure.Draws["a"]=a && unbox<int> failure.Draws["b"]=b)
+        require (history.Count=count)
+        require ((history |> Seq.filter (fun (_,ok) -> ok=Some true) |> Seq.length)=accepted)
+        require ((history |> Seq.filter (fun (o,_) -> o.Verdict="interrupted") |> Seq.length)=interrupted)
+        if shape="fixed" then
+            // F214. The second coordinate still has a positive neighbour.
+            let probe,ok = history[18]
+            require (ok=Some false && (probe.Case.Draws |> Array.map (snd >> unbox<int>))=[|0;1|])
+        let replay = Settings(ReproduceFailure=[|failure.ReproduceBlob|])
+        require ((Hegel.run(replay, paired shape (a+b))).Status=Failed)
+        try Hegel.run(replay, paired shape (a+b+1)) |> ignore; failwith "Expected repaired pair"
+        with DidNotReproduceException _ -> ()
     let x = 1I <<< 480
     require (Blob.encode [|Clone [|Number x; Number (x+1I)|]|] = "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa")
     let tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ=="

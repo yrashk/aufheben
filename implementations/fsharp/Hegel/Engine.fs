@@ -446,6 +446,14 @@ module internal Engine =
                         evaluate (wrap depth [|Number n|]) (eligible && not coarse) false
                     let cut level = evaluate (wrap level [||]) false true |> ignore
                     wrap depth [|Number (Scalar.reduce lo hi x attempt depth cut)|]
+                | [|{Value=Number x;Constraint=Bounds(lo,hi)};
+                     {Value=Number y;Constraint=Bounds(low,high)}|] when depth>0 && lo=low && (lo=0I || hi=high) ->
+                    confirm 5
+                    ChildShrink.pair depth wrap lo hi high x y evaluate
+                | [|{Constraint=Child([|{Value=Number x;Constraint=Bounds(lo,hi)}|],_)};
+                     {Constraint=Child([|{Value=Number y;Constraint=Bounds(low,high)}|],_)}|] when depth=0 ->
+                    confirm 5
+                    ChildShrink.siblings (lo,hi) (low,high) x y evaluate
                 | _ when isList || pair ->
                     confirm 5
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
