@@ -3254,3 +3254,50 @@ python recheck.py reports/{pair-cache,pair-limit,fixed-pair-wide}.json --replay-
 All 33 failing programs reproduced and all 33 raised thresholds passed
 with the exact event and consumed choices on every path. The other 82
 programs produced no tape.
+
+### List bounds around powers of two
+
+The [36 saved programs](reports/list-minima-seams.json) cover every upper
+bound immediately below, at and above 8, 16 and 32. They also cover all
+12 budgets in the differential generator. The sum threshold exceeds
+the largest single element and can still be reached at the minimum
+length. This exercises transfers and bisection over a wider range than
+the earlier campaigns with upper bounds from one through five.
+
+The [semantic test](test_list_minima.py) regenerates the programs,
+checks the observed minimum independently, and compares successive
+accepted lists by length first, then lexicographically. For a threshold
+of 17, a bound of 8 and three required elements, the least failing list
+is `[1, 8, 8]`. A move from `[2, 7, 8]` to that list improves the first
+element while preserving the sum. In 10,045 reference callbacks, 217
+proposals were accepted. In 123 cases, the accepted list had
+the same length and sum as the preceding accepted list.
+
+From `properties/` use the [worker arrays](#checking-the-saved-list-regressions)
+with the current Go worker and the same Mix environment used to build
+both Elixir workers. The first command generates new cases and shrinks
+each category of difference with Hegel. The second compares the saved
+cases with all 30 paths.
+
+```bash
+python list_minima.py --seams --seed 1451932 --cases 36 --worker /tmp/go191 --out /tmp/seams193.json
+python recheck.py reports/list-minima-seams.json --replay --check-fixed "${cmds[@]}"
+python -m unittest test_list_minima
+```
+
+The separate higher-threshold and optional-element campaigns used
+fresh seeds on the nine paths updated for F163, Go and Racket.
+
+```bash
+python list_minima.py --multiple --seed 1451930 --cases 48 --worker /tmp/go191 --out /tmp/f193.json
+python list_minima.py --extra --seed 1451931 --cases 40 --worker /tmp/go191 --out /tmp/e193.json
+selected=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    elixir|elixir-adapted|clojure|clojure-adapted|haskell|lean|sbcl|nassersala|semantical)
+      selected+=(--worker "${cmds[2*i+1]}") ;;
+  esac
+done
+python recheck.py /tmp/{f193,e193}.json --replay --check-fixed "${selected[@]}" --worker "racket $b/racket/worker.rkt" --worker /tmp/go191
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed "${selected[@]}"
+```

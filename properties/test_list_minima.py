@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 import oracle
-from differential import compare, h, ref
+from differential import BUDGETS, compare, h, ref
 from list_minima import draw_case
 
 
@@ -15,7 +15,8 @@ class ListMinima(unittest.TestCase):
         cases = []
         multiple = batch["family"] == "sum-minima-multiple"
         extra = batch["family"] == "sum-minima-extra"
-        h.run(lambda tc: cases.append(draw_case(tc, seed, multiple=multiple, extra=extra)), seed=seed,
+        seams = batch["family"] == "sum-minima-seams"
+        h.run(lambda tc: cases.append(draw_case(tc, seed, multiple=multiple, extra=extra, seams=seams)), seed=seed,
               test_cases=report["cases"], database=None, phases=[h.Phase.generate],
               print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
         self.assertEqual(cases, batch["inputs"])
@@ -181,6 +182,43 @@ class ListMinima(unittest.TestCase):
                                      len(run["trace"])-1)
         self.assertEqual(sizes, {2, 3, 4, 5})
         self.assertEqual(failed, 34)
+
+    def test_transfers_around_powers_of_two(self):
+        batch, cases = self.regenerate("list-minima-seams.json")
+        self.assertEqual(batch["failures"], 0)
+        self.assertEqual({c["program"]["hi"] for c in cases},
+                         {power + offset for power in (8, 16, 32) for offset in (-1, 0, 1)})
+        self.assertEqual({c["budget"] for c in cases}, set(BUDGETS))
+        calls = failures = accepted = equal_sums = 0
+        for case in cases:
+            p = case["program"]
+            run = oracle.record(p, case["seed"], case["budget"])
+            calls += len(run["trace"])
+            result = run["result"]
+            target, upper = p["fail_at"], p["hi"]
+            self.assertLess(upper, target)
+            self.assertLessEqual(target, upper * p["minimum"])
+            if result["status"] == "pass":
+                self.assertEqual(len(run["trace"]), case["budget"])
+                continue
+            failures += 1
+            # The least list packs capacity into its rightmost positions.
+            full, first = divmod(target - 1, upper)
+            least = [0] * (p["minimum"] - 1 - full) + [first + 1] + [upper] * full
+            self.assertEqual(result["draws"], [least])
+            previous = None
+            for event in run["trace"]:
+                if not event.get("accepted"):
+                    continue
+                accepted += 1
+                xs, = event["draws"]
+                self.assertGreaterEqual(sum(xs), target)
+                if previous is not None:
+                    self.assertLess((len(xs), xs), (len(previous), previous))
+                    if len(xs) == len(previous) and sum(xs) == sum(previous):
+                        equal_sums += 1
+                previous = xs
+        self.assertEqual((calls, failures, accepted, equal_sums), (10045, 32, 217, 123))
 
     def test_failure_requires_optional_elements(self):
         batch, cases = self.regenerate("list-minima-extra.json")
