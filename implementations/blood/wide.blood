@@ -209,7 +209,8 @@ pub fn WideIntegers.tuples(g: WideIntegers, settings: Settings, count: u64) -> O
 
 fn WideIntegers.generate_fields(g: WideIntegers, settings: Settings, count: u64) -> Option<Vec<Vec<std.bigint.BigInt>>> {
     if settings.budget == 0 || g.high.sub(g.low).is_neg() { return .None }
-    if g.low.bit_len() > 1088 || g.high.bit_len() > 1088 { return .None }
+    // Pure generation stores exact BigInts, never serialized failure records.
+    // Only the latter need the bounded tape codec in wide_replay.blood.
     let pools = wide_pools()
     let root = Stream.new(settings.seed)
     let history = Mutations { seen: [], source: [] }

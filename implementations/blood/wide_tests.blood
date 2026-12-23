@@ -43,8 +43,32 @@ test "wide ranges keep exact endpoints through 1024-bit pivots" {
     assert trace[10][0] == pivot && trace[10][1] == lo && trace[10][2] == lo
     let invalid = WideIntegers { low: hi, high: lo }
     assert invalid.generate(Settings { seed: 1 }).is_none()
-    let huge = WideIntegers { low: whole(0), high: whole(1).shl(1088) }
-    assert huge.generate(Settings { seed: 1 }).is_none()
+}
+
+test "translating beyond the replay limit preserves scalar and dependent offsets" {
+    let near = whole(1).shl(129)
+    let far = whole(1).shl(4096)
+    let width = whole(1).shl(128).add(whole(1))
+    let settings = Settings { seed: 90819, budget: 12 }
+    for dependent in [false,true] {
+        let a = WideIntegers { low: near.clone(), high: near.add(width), dependent }
+        let b = WideIntegers { low: far.clone(), high: far.add(width), dependent }
+        let .Some(left) = a.generate(settings) else {
+            assert false
+            return
+        }
+        let .Some(right) = b.generate(settings) else {
+            assert false
+            return
+        }
+        assert left.len() == settings.budget && right.len() == settings.budget
+        for i in 0..settings.budget {
+            assert left[i].len() == right[i].len()
+            for j in 0..left[i].len() {
+                assert left[i][j].sub(near) == right[i][j].sub(far)
+            }
+        }
+    }
 }
 
 test "the 128-bit fallback always selects an in-range offset" (seed: u64, mut random: std.Tape) {

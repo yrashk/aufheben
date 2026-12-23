@@ -148,9 +148,10 @@ This returns a final failing draw of three. Raising the threshold to four invali
 
 ## Generate, shrink and replay wide integers
 
-`WideIntegers.generate` accepts Blood `BigInt` endpoints with magnitudes
-up to 1,088 bits. The [native tests](wide_tests.blood) include the full
-unsigned 64-bit domain and a two-unit window around 2¹⁰²⁴. With
+`WideIntegers.generate` accepts arbitrary-precision Blood `BigInt` endpoints.
+The [native tests](wide_tests.blood) include the full unsigned 64-bit
+domain and a two-unit window around 2¹⁰²⁴. They also compare offsets
+when the same interval moves from 2¹²⁹ to 2⁴⁰⁹⁶, beyond the tape limit. With
 `dependent: true` each callback returns two endpoints and a third integer
 between them. The derived interval can use a different sampling method
 from its parents.
@@ -162,6 +163,7 @@ For example, the upper unsigned 64-bit endpoint is
 `["integer", "18446744073709551615"]`.
 
 For a single wide integer, use `WideIntegers.check(settings, predicate)`.
+The failure reducer and replay codec support magnitudes up to 1,088 bits.
 The predicate receives the original `BigInt` on every call, including
 confirmation and shrinking. The reducer works with distances relative to
 the bound nearest zero. An interval near 2⁵¹¹ can therefore shrink exactly
