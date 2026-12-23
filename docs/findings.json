@@ -2569,6 +2569,20 @@
       "title": "Crossing the signed 128-bit maximum changes the C sampler",
       "case": "Seed 3904735234891811106, budget one, bounds 2¹²⁷ − 1 through 2¹²⁷.",
       "body": "The [reduced two-value interval](properties/reports/c-wide-1480559.json) needs an endpoint beyond the earlier worker’s signed 128-bit domain. All 36 signed-cardinality requests returned unsupported. With 192-bit compiler support the C worker now matches [all 454 historical executions](properties/reports/c-cardinality-recheck.json). The [new law](properties/reports/cardinality-history.json) also crosses both limits within a single dependent callback. Lua still returns errors. The C fallback build remains limited to 128 bits."
+    },
+    {
+      "id": "F298",
+      "category": "Integers",
+      "title": "Small shrink distances can have large origins",
+      "case": "Seed zero, budget four. Draw between 2¹⁹⁰ + 1 and 2¹⁹⁰ + 25. Reject odd distances and fail from distance two.",
+      "body": "The [earlier C worker](properties/reports/distant-history-before.json) replayed all 128 recordings but rejected all 64 searches. Storing the full origin separately lets the [new worker](properties/reports/distant-history.json) shrink to distance two and save 2¹⁹⁰ + 3. Reflecting the interval saves its negative."
+    },
+    {
+      "id": "F299",
+      "category": "Integers",
+      "title": "C still rejects the first intervals beyond 192 bits",
+      "case": "Seed 8652082552265660323, budget one. Draw from 2¹⁹¹ + 1 through 2¹⁹¹ + 3 and fail at 2¹⁹¹ + 2.",
+      "body": "**Open.** The [varied-budget campaign](properties/reports/c-distance-1481599.json) preserves two reductions. The second uses seed 5960738862816152546, extends the interval by one and filters for even values. The worker cannot represent either interval. These are input errors before shrinking begins."
     }
   ]
 }

@@ -5258,3 +5258,33 @@ python differential.py --vary-budget --cases 80 --seed 1481201 \
   --family integer-i128-seam --family signed-cardinality \
   --out /tmp/cardinality.json --worker ../implementations/c/build/worker
 ```
+
+### Large origins with small shrink distances
+
+The [second anchored layout](properties/README.md#shrinking-from-a-large-origin)
+moves the search to 17-byte and 24-byte integers. C (GCC 14.2.0) now
+matches 384/384 executions across two seeds, as do Racket, Java and both
+native Python paths. Lua returned errors on all 384. The original
+seed 1476001 C anchored run matched 288/288 before and after this change.
+The matrix now has 327 C matches and 693 errors out of 1,020. Six new
+matches come from i128-failure, two from wide-offset-failure and three
+from wide-residue. The worker now ranks distances for one-sided intervals
+with span through UINT64_MAX within the compiler's supported domain.
+
+The [fresh campaign](properties/reports/c-distance-1481599.json) matched
+36/36, 17/36 and 29/36 respectively. Both minimized errors remain in F299.
+The [recheck](properties/reports/c-distance-recheck.json) includes those
+inputs, both reductions and two earlier campaigns. Of 368 executions
+(366 distinct requests), 228 matched and 140 exceeded signed 192-bit
+bounds. Keep these overlapping reports outside the ranking.
+
+Run from properties with hegeltest 0.6.1 and libhegel 0.53.8. The first
+command reports the outstanding unsupported cases.
+
+```sh
+python differential.py --vary-budget --cases 36 --seed 1481599 --family i128-failure \
+  --family wide-offset-failure --family wide-residue --out /tmp/distance.json \
+  --worker ../implementations/c/build/worker
+python report_matrix.py reports/wide-offset-before.json reports/wide-residue-local.json \
+  reports/c-distance-1481599.json --worker c ../implementations/c/build/worker --out /tmp/recheck.json
+```

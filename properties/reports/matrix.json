@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "11355cb4d4b7991b3fd5e2f79474b9a7a93f7808",
+  "c": "b48c2a4108bc154fec72a4b3d7b218c4d783618f",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -23124,12 +23124,8 @@
    },
    "i128-failure": {
     "differences": 0,
-    "error": {
-     "index": 660,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "int32-window": {
     "differences": 0,
@@ -23695,8 +23691,8 @@
      "index": 877,
      "message": "unsupported"
     },
-    "errors": 5,
-    "matched": 1
+    "errors": 3,
+    "matched": 3
    },
    "wide-residue": {
     "differences": 0,
@@ -23704,8 +23700,8 @@
      "index": 895,
      "message": "unsupported"
     },
-    "errors": 5,
-    "matched": 1
+    "errors": 2,
+    "matched": 4
    },
    "window": {
     "differences": 0,

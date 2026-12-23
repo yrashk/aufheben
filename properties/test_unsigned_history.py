@@ -143,3 +143,57 @@ class WordHistories(unittest.TestCase):
         batch, = control['batches']
         self.assertEqual((batch['cases'], batch['failures']), (8, 4))
         self.assertEqual(batch['findings'][0]['difference']['field'], '.choice_nodes[0].was_forced')
+
+    def test_distant_origins(self):
+        import distant_history
+        inputs = set()
+        for seed, suffixes in [(1481301, ['-before', '']), (1481437, ['-fresh'])]:
+            rows, cases, digest = distant_history.campaign(seed)
+            self.assertEqual(len(rows), 16)
+            inputs.update(json.dumps(req, sort_keys=True) for h in cases for _, req, _ in h)
+            names = {f'{sign}_{bits}{suffix}' for bits in (128, 190) for sign in ('lower', 'upper')
+                     for suffix in ('', '_replay', '_repair')}
+            for suffix in suffixes:
+                data = report('distant-history'+suffix)
+                self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, rows, digest))
+                self.assertEqual(set(data['workers']), {'c', 'lua', 'python', 'python-frontend', 'java', 'racket'})
+                for worker, groups in data['workers'].items():
+                    self.assertEqual(set(groups), names)
+                    for step, group in groups.items():
+                        replay = step.endswith(('replay', 'repair'))
+                        blocked = worker == 'lua' or (worker == 'c' and suffix == '-before' and not replay)
+                        error = 'replay:error' if replay else 'worker'
+                        self.assertEqual(group['counts'], {error if blocked else 'exact': 16})
+        self.assertEqual(len(inputs), 372)
+        control = report('distant-history-control')
+        self.assertEqual(control['sha256'], report('distant-history')['sha256'])
+        groups = control['workers']['c-narrow-origin']
+        self.assertEqual(set(groups), names)
+        for step, group in groups.items():
+            fault = 'shrink:.verdict' if step.startswith('lower') else 'shrink:.choice_nodes'
+            self.assertEqual(group['counts'], {'exact' if step.endswith(('replay', 'repair')) else fault: 16})
+
+    def test_distant_rechecks(self):
+        from recheck import cases
+        data = report('c-distance-recheck')
+        seen = set()
+        self.assertEqual(sum(s['count'] for s in data['sources'].values()), 368)
+        for file, source in data['sources'].items():
+            raw = (DIRECTORY/file).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), source['sha256'])
+            errors = 0
+            for _, req in cases(json.loads(raw), None):
+                p = req['program']
+                errors += p['lo'] < -2**191 or p['hi'] >= 2**191
+                seen.add(json.dumps(req, sort_keys=True))
+            group = data['workers']['c'][file]
+            self.assertEqual((group['matched'], group['errors'], group['differences']),
+                             (source['count']-errors, errors, 0))
+            self.assertEqual(group['error']['message'], 'unsupported')
+        self.assertEqual(len(seen), 366)
+        batches = report('c-distance-1481599')['batches']
+        self.assertEqual([b['failures'] for b in batches], [0, 19, 7])
+        for b in batches[1:]:
+            witness, = b['findings']
+            self.assertEqual(witness['reduced']['program']['lo'], 2**191+1)
+            self.assertEqual(witness['difference'], dict(category='worker', error='unsupported'))

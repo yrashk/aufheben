@@ -1,0 +1,53 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b48c2a4108bc154fec72a4b3d7b218c4d783618f",
+  "sources": {
+    "c-distance-1481599.json": {
+      "count": 110,
+      "sha256": "1d4d1e7adbbd3cd0d2c381d21d06b2f233a65a43f339b9e41ea0602f50405b9c",
+      "start": 258
+    },
+    "wide-offset-before.json": {
+      "count": 129,
+      "sha256": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+      "start": 0
+    },
+    "wide-residue-local.json": {
+      "count": 129,
+      "sha256": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6",
+      "start": 129
+    }
+  },
+  "workers": {
+    "c": {
+      "c-distance-1481599.json": {
+        "differences": 0,
+        "error": {
+          "index": 294,
+          "message": "unsupported"
+        },
+        "errors": 28,
+        "matched": 82
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 63,
+        "matched": 66
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "error": {
+          "index": 132,
+          "message": "unsupported"
+        },
+        "errors": 49,
+        "matched": 80
+      }
+    }
+  }
+}

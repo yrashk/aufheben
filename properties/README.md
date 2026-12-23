@@ -8137,3 +8137,42 @@ cc -I. -O2 -ffp-contract=off -std=c11 worker.c build/low-byte.c -ljson-c -lm -lz
 cd ../../properties
 python cardinality_history.py --worker c-low-byte ../implementations/c/build/low-byte --out /tmp/control.json
 ```
+
+## Shrinking from a large origin
+
+[distant-history](distant_history.py) supplies a second layout to the
+[anchored search law](anchored_history.py). The pinned [integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L164-L228)
+probe distances from a clamped origin. Each generated program must reach
+both an adopted change and a rejected shrink candidate. Compare all
+normalized callbacks across the two widths for each sign, including five
+confirmations, cache behavior and the final verdict. Independently check
+that the V1 recording holds the unprojected choice. The earlier 18
+anchored subsets keep their own seeds and scores.
+
+| Subsets of distant-history | Required observation |
+|---|---|
+| lower_128, lower_190 | Measure from a positive lower bound and reduce to the first failing multiple. |
+| upper_128, upper_190 | Reflect the interval and measure from its negative upper bound. |
+| Append _replay to any of the four IDs | Reproduce the failure at the recorded minimum. |
+| Append _repair to any of the four IDs | Raise the threshold by one and pass on the same recording. |
+
+Use the six worker arguments from cardinality-history, or run one path
+as below. Omit --subset for all twelve steps. Seeds 1481301 and 1481437
+cover 372 distinct requests across 384 executions per path. See F298
+and F299, the [before](reports/distant-history-before.json),
+[after](reports/distant-history.json) and [fresh](reports/distant-history-fresh.json)
+reports and the [narrow origin control](reports/distant-history-control.json).
+In the control all 32 lower searches diverge at a shrink verdict and all
+32 upper searches at a choice node. The 128 replay requests still match.
+
+```sh
+python distant_history.py --seed 1481437 --subset upper_190_repair \
+  --worker c ../implementations/c/build/worker --out /tmp/upper.json
+cd ../implementations/c
+mkdir -p build/mutant
+cp hegel.c build/mutant/
+sed 's/wide origin;/distance origin;/' scalar.inc >build/mutant/scalar.inc
+cc -I. -O2 -ffp-contract=off -std=c11 worker.c build/mutant/hegel.c -ljson-c -lm -lz -o build/narrow-origin
+cd ../../properties
+python distant_history.py --worker c-narrow-origin ../implementations/c/build/narrow-origin --out /tmp/narrow.json
+```

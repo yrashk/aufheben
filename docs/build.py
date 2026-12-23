@@ -1421,6 +1421,26 @@ def list_schedule_law(data):
     <details><summary>Read the executable law</summary>{code}</details></details>'''
 
 
+def distant_history_law(data):
+    steps = [f'{side}_{bits}{suffix}' for side in ('lower', 'upper')
+             for bits in (128, 190) for suffix in ('', '_replay', '_repair')]
+    matched, rows, code = history_results(data, 'distant-history', 16, steps)
+    headers = ''.join(f'<th>{esc(step.replace("_", " "))}</th>' for step in steps)
+    return f'''<details class="prose" id="distant-history">
+    <summary>Can a 24-byte choice shrink to distance two? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Move the origin from 2¹²⁸ + 1 to 2¹⁹⁰ + 1. Reflect the interval and repeat.
+    The <a href="#anchored-history">distance search</a> must keep every filtered attempt
+    in order. The recording must contain the original integer. Raising the threshold
+    changes the verdict on the same bytes.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches in 32 executions. The two seeds cover 372 distinct
+    requests per path outside the ranking. Lua returned errors throughout.
+    <a href="{BLOB}/properties/reports/distant-history-control.json">Truncating the origin</a>
+    changed every search but left 128 replays intact on the first seed.</p>
+    <p>{history_links('distant-history', 'All six paths')}</p>
+    <details><summary>Read the placement and recording checks</summary>{code}</details></details>'''
+
+
 def anchored_history_law(data):
     directory = ROOT / 'properties/reports'
     steps = [side + shift + suffix for side in ('lower', 'upper')
@@ -3320,6 +3340,7 @@ def guide(items, branches, source, data):
     {list_filter_laws(data)}
     {list_schedule_law(data)}
     {anchored_history_law(data)}
+    {distant_history_law(data)}
     {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.
