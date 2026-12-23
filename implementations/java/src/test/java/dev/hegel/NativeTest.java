@@ -131,6 +131,22 @@ class NativeTest {
         },new Settings().seed(42).testCases(128));
     }
 
+    @Test void changedWideIntegerPredicate() {
+        var p = JsonParser.parseString("""
+            {"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],
+             "fail_at":1,"fail_through":1}
+            """).getAsJsonObject();
+        var blob = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
+        var response = Check.replayProgram(p,blob);
+        assertEquals(blob,response.get("blob").getAsString());
+        var event = response.getAsJsonObject("event");
+        assertEquals("pass",event.get("verdict").getAsString());
+        assertEquals(p.get("hi"),event.getAsJsonArray("draws").get(0));
+        assertThrows(IllegalArgumentException.class,()->Check.replayProgram(p,"AA=="));
+        p.addProperty("multiple_of",3);
+        assertThrows(DidNotReproduceException.class,()->Check.replayProgram(p,blob));
+    }
+
     @Test void listPriorityAndPassingReplay() {
         var gen = lists(integers().min(0).max(3)).minSize(3).maxSize(5);
         var calls = new java.util.ArrayList<java.util.List<Integer>>();

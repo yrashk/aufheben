@@ -189,3 +189,14 @@ test("list probes after deletion and passing replay", () => {
   expect(dispatch({ op: "replay", program: { ...program, fail_at: 10n }, blob }))
     .toMatchObject({ event: { verdict: "pass", draws: [[3n, 3n, 3n]] } });
 });
+
+test("wide integer replay distinguishes pass from an invalid tape or rejected draw", () => {
+  const program = { kind: "integer" as const, lo: 0n, hi: 1n << 127n, fail_at: 1n, fail_through: 1n };
+  const blob = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
+  expect(dispatch({ op: "replay", program, blob })).toMatchObject({
+    event: { phase: "final", verdict: "pass", draws: [program.hi] },
+    blob,
+  });
+  expect(() => dispatch({ op: "replay", program, blob: "AA==" })).toThrow();
+  expect(() => dispatch({ op: "replay", program: { ...program, multiple_of: 3n }, blob })).toThrow();
+});

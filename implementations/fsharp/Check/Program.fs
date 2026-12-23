@@ -220,7 +220,8 @@ let run (request:JsonNode) (budget:int) replay =
         // A passing replay is observable even though the public API reports
         // a vanished failure. Decoder errors must still propagate.
         try execute() |> ignore
-        with DidNotReproduceException _ when kind="list" && passed -> ()
+        with DidNotReproduceException _ when (kind="list" || kind="integer") &&
+                                             not (isNull p["fail_at"]) && passed -> ()
         JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
     else
         let outcome = execute()
@@ -262,6 +263,16 @@ let verify path =
 // Adapted from Hegel.FSharp.Tests/GenTests.fs at d5c3c738.
 let tests () =
     let require condition = if not condition then failwith "Assertion failed"
+    let tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ=="
+    let request = JsonNode.Parse("""{"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}""")
+    let response = run request 1 (Some tape)
+    require (string response["blob"] = tape && string response["event"].["verdict"] = "pass")
+    let invalidInteger blob =
+        try run request 1 (Some blob) |> ignore; failwith "Invalid replay accepted"
+        with DidNotReproduceException _ -> ()
+    invalidInteger "AA=="
+    request["program"].["multiple_of"] <- JsonValue.Create(3)
+    invalidInteger tape
     require (Blob.encode [|Number ((1I <<< 511)+2I)|] = "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==")
     for n in 0..128 do
         for period in [1;3;7;19;37;71] do

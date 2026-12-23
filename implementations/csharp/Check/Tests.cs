@@ -30,6 +30,16 @@ internal static class Tests
 
     public static int Run()
     {
+        const string tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
+        var request = System.Text.Json.Nodes.JsonNode.Parse("""
+            {"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}
+            """)!;
+        var pass = Program.Run(request, 1, tape);
+        Require((string?)pass["blob"] == tape && (string?)pass["event"]!["verdict"] == "pass");
+        Throws<DidNotReproduceException>(() => Program.Run(request, 1, "AA=="));
+        request["program"]!["multiple_of"] = 3;
+        Throws<DidNotReproduceException>(() => Program.Run(request, 1, tape));
+
         var wide = (BigInteger.One << 511) + 2;
         Require(Blob.Encode([wide]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==");
         for (int n=0; n<=128; n++)

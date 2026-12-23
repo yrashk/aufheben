@@ -149,7 +149,7 @@ internal static class Program
         }
     }
 
-    static J Run(J request, int budget, string? blob = null)
+    internal static J Run(J request, int budget, string? blob = null)
     {
         var p = request["program"]!;
         string kind = (string)p["kind"]!;
@@ -204,7 +204,8 @@ internal static class Program
             // The public API signals a vanished failure after observing the callback.
             // A decoder error has no completed callback and must still propagate.
             try { engine.Run(); }
-            catch (DidNotReproduceException) when (kind == "list" && trace.Count == 1 &&
+            catch (DidNotReproduceException) when ((kind is "list" or "integer") && p["fail_at"] != null &&
+                trace.Count == 1 &&
                 Equals(trace[0]["verdict"], "pass")) { }
             return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
         }

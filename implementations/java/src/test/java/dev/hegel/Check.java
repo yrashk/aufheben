@@ -307,15 +307,12 @@ public final class Check {
                 output.add("event",JSON.toJsonTree(Map.of("draws",List.of(list || scalar ? encoded(draw) : portableDraw(draw,tc)),
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
-                if (scalar) {
-                    predicate(p,tc,(BigInteger)draw,failure);
-                    return;
-                }
-                if (list) {
-                    BigInteger total = ((List<?>)draw).stream().map(BigInteger.class::cast)
-                        .reduce(BigInteger.ZERO,BigInteger::add);
-                    predicate(p,tc,total,failure);
-                    if (p.has("fail_at")) output.getAsJsonObject("event").addProperty("verdict","pass");
+                if (scalar || list) {
+                    BigInteger value = scalar ? (BigInteger)draw : ((List<?>)draw).stream()
+                        .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
+                    predicate(p,tc,value,failure);
+                    if (p.has("fail_at") && (list || p.get("kind").getAsString().equals("integer")))
+                        output.getAsJsonObject("event").addProperty("verdict","pass");
                     return;
                 }
                 throw failure;
@@ -323,7 +320,7 @@ public final class Check {
             if (report.status()!=RunStatus.FAILED || !output.has("blob"))
                 throw new IllegalArgumentException("Program replay failed");
         } catch (DidNotReproduceException e) {
-            // Only a completed list callback can establish a repaired predicate.
+            // Only a completed callback can establish a repaired predicate.
             if (!output.has("event") || !output.getAsJsonObject("event").get("verdict").getAsString().equals("pass"))
                 throw e;
             new Tape(blob).finish();
