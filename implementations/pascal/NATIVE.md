@@ -1,7 +1,7 @@
 # Free Pascal implementation notes
 
 **From scratch.** There is no upstream Pascal binding involved. The
-generator, case scheduler, bounded integer sampler, three-draw mutation
+[generator](hegel.pas), case scheduler, bounded integer sampler, three-draw mutation
 logic and comparison worker are written in Object Pascal. The sampler
 follows the algorithms in Aufheben's Go implementation and the pinned
 Hegel behavior. [Hegel's MIT notice](LICENSE.hegel) is retained. The

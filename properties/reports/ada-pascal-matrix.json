@@ -1,0 +1,73 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "2c324a71820fa88ef4bd9b60c434457fc2157677",
+  "sources": {
+    "ada-fresh.json": {
+      "count": 204,
+      "sha256": "7247613d53e922b1354e0242543fb730c520da0a7dc13651b7e6121d2f8570bf",
+      "start": 0
+    },
+    "pascal-before.json": {
+      "count": 205,
+      "sha256": "c158422380eacb195756a024383001261de4eecedfd59301da4bd2632878b197",
+      "start": 408
+    },
+    "pascal-fresh.json": {
+      "count": 204,
+      "sha256": "320a0f4b3fddf4521b1d77dc44f6f09472071068e017a7049cb11738bbe72dfa",
+      "start": 204
+    },
+    "pascal-tail-before.json": {
+      "count": 205,
+      "sha256": "f9aab6a013b854f0b74e693b19b96bdd18e7cd623bc6d5465b1b946284dd206d",
+      "start": 613
+    }
+  },
+  "workers": {
+    "ada": {
+      "ada-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "pascal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 205
+      },
+      "pascal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "pascal-tail-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 205
+      }
+    },
+    "pascal": {
+      "ada-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "pascal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 205
+      },
+      "pascal-fresh.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "pascal-tail-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 205
+      }
+    }
+  }
+}

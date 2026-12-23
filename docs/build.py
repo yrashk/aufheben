@@ -599,6 +599,12 @@ def interval_law(ranked):
             'Different interval replay campaigns')
     require(data['workers'].keys() == workers_33(ranked) and compat['workers'].keys() == {'rattle-compat'},
             'Wrong interval replay cohort')
+    native = json.loads((directory / 'rattle-interval.json').read_text())
+    require(native['workers'].keys() == {'rattle'} and
+            native['inputs'].keys() == native['workers']['rattle'].keys() and
+            all(data['inputs'].get(k) == v for k,v in native['inputs'].items()) and
+            all(data[k] == native[k] for k in ('seed', 'cases', 'hegeltest', 'libhegel')),
+            'Different native Rattle inputs')
     workers = data['workers'] | compat['workers']
     families = set(FAMILIES)
     require(data['inputs'].keys() == families and all(w.keys() == families for w in workers.values()),
@@ -614,7 +620,8 @@ def interval_law(ranked):
         exercised += len(active)
         size = len(active)*len(variants)
         scores = {}
-        for name, group in workers.items():
+        paths = workers | native['workers'] if family in native['inputs'] else workers
+        for name, group in paths.items():
             subset = group[family]
             require(subset.keys() == variants, 'Missing interval boundary')
             for row in subset.values():
@@ -625,10 +632,12 @@ def interval_law(ranked):
                         ('first' not in row or row['first']['index'] in active), 'Missing interval witness')
             scores[name] = sum(row['matched'] for row in subset.values())
         other = scores.pop('rattle-compat')
+        rattle = scores.pop('rattle', None)
+        checked = 'Untested' if rattle is None else f'{rattle} / {size}'
         complete = sum(n == size for n in scores.values())
         rows.append(f'<tr><th scope="row"><a href="#{family}">{family}</a></th>'
                     f'<td>{len(active)} / {len(cases)}</td><td>{size}</td>'
-                    f'<td>{complete} / {len(scores)}</td><td>{other} / {size}</td></tr>')
+                    f'<td>{complete} / {len(scores)}</td><td>{checked}</td><td>{other} / {size}</td></tr>')
     source = (ROOT / 'properties/interval_replay.py').read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, 'interval_replay.py')
@@ -641,9 +650,9 @@ def interval_law(ranked):
     <p>{exercised} of {generated} generated programs produced a failure tape.
     Each tape supplies five probes. These checks are separate from the rankings.
     The Rattle compatibility build uses Rust and skips contract checking.
-    Native Rattle has no result for this law.</p>
+    The <a href="{BLOB}/properties/reports/rattle-interval.json">native Rattle run</a> covers four subsets.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Subset</th><th>Tapes / inputs</th>
-    <th>Probes per path</th><th>Native paths passing all</th><th>Rattle compatibility matches</th>
+    <th>Probes per path</th><th>Original 33 paths passing all</th><th>Native Rattle</th><th>Rattle compatibility matches</th>
     </tr></thead><tbody>{''.join(rows)}</tbody></table></div>
     <p><a href="{BLOB}/properties/reports/interval-replay.json">Native results</a> ·
     <a href="{BLOB}/properties/reports/interval-compat.json">Compatibility results</a></p>

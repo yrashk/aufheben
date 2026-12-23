@@ -56,11 +56,14 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 | Ada | GNAT 14.2 | [Property callbacks](ada/README.md) and dependent integer draws |
 | Dart | Dart VM 3.14.5 | [Boolean and integer draws](dart/README.md) |
 | Fortran | GNU Fortran 14.2 | [Property callbacks](fortran/README.md) and bounded generation |
+| Free Pascal | FPC 3.2.2 | [Object Pascal callbacks](pascal/README.md) and dependent draws |
+| Smalltalk | Pharo 13.1 | [Generator and property blocks](smalltalk/README.md) and verifier |
 | Lira | Fiat 399b140, x86-64 Linux | [Boolean properties](lira/README.md) with native math devices |
 | Logtalk | Logtalk 3.104.0 on SWI | [Property objects](logtalk/README.md) on the shared SWI engine |
 | SWI-Prolog | SWI-Prolog 9.2.9 | [Predicate runner](prolog/README.md) and shared verifier |
 | Blood | [Blood 0.0.19](https://github.com/anomalyco/blood), Clang 21 | [Native subset](blood/README.md) and portable worker |
 | Clever | [Clever 0.4.0](https://cleverlang.org/) on Linux x86-64 | [Native subset](clever/README.md) and portable worker |
+| COBOL | GnuCOBOL 3.2.0 | [Property copybooks](cobol/README.md) and bounded generation |
 | Common Lisp (SBCL) | SBCL 2.5.2 | [Native subset](sbcl/README.md), portable worker and verifier |
 | Julia | Project.toml, Test, Julia 1.11.9 | [Native subset](julia/README.md), portable worker, raw replay and verifier |
 | Nim | Nimble, Nim 2.2.4 | [Native subset](nim/README.md), typed generators, portable worker, raw replay and verifier |
