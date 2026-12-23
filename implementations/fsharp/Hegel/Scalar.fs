@@ -60,7 +60,7 @@ module internal Scalar =
     let rank (x:bigint) = 2I * abs x - (if x>0I then 1I else 0I)
     let unrank (x:bigint) = if x.IsEven then -(x/2I) else (x+1I)/2I
 
-    let reduce lo hi initial evaluate =
+    let reduce lo hi initial evaluate depth cut =
         let reflected = hi < 0I
         let origin = min hi (max 0I lo)
         let restore x = if reflected then origin-x else origin+x
@@ -116,8 +116,11 @@ module internal Scalar =
             let improved,idle = List.partition productive passes
             if not (List.isEmpty improved) then schedule (improved @ idle)
         // Bind deletion and individual minimization bisect independently.
-        schedule [
+        let delete level =
+            if level>0 then for _ in 1..9 do cut level
+        let passes = [
             (fun () -> replace false 0I |> ignore)
+            if depth>0 then (fun () -> delete depth)
             (fun () -> if best < 0I then replace false (-best) |> ignore)
             (fun () -> untilStable magnitude)
             (fun () -> untilStable bisect)
@@ -127,4 +130,16 @@ module internal Scalar =
             shorten
             mutate
         ]
+        let rec descend level =
+            if level=depth then schedule passes
+            else
+                delete level
+                cut (level+1)
+                let before = best
+                untilStable (fun () -> descend (level+1))
+                if best<>before then
+                    descend (level+1)
+                    delete level
+                    cut (level+1)
+        descend 0
         restore best

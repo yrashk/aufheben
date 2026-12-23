@@ -129,6 +129,15 @@ type internal Stream(a:uint64,b:uint64,c:uint64,d:uint64) =
         let sum = Array.sum fs
         floatWeights <- Array.map (fun x -> x/sum) fs
 
+    member private _.Inherit(integer,real) =
+        weights <- integer
+        floatWeights <- real
+
+    member r.Child() =
+        let child = Stream(r.Word(),r.Word(),r.Word(),r.Word())
+        child.Inherit(weights,floatWeights)
+        child
+
     member r.Spawn() =
         let child = Stream(r.Word(),r.Word(),r.Word(),r.Word())
         child.Init()

@@ -247,3 +247,32 @@ word, 0xD800. A property drawing only the integer can replay the zero.
 Drawing the text rejects the surrogate. Truncating the last word makes
 even the integer replay invalid because every record must be complete.
 The [native tests](Check/Program.fs) also cover 0x110000 and 0xFFFFFFFF.
+
+## Child streams
+
+Inside a property callback, create a child with its own draw cursor.
+
+```fsharp
+let child = tc.Clone()
+let x = child.Draw(Gen.int.Min(0).Max(100))
+if x >= 17 then failwith "counterexample"
+```
+
+The child can also create children. Generation and replay support
+interleaved integer and Boolean draws. Shrinking covers a single integer
+at the end of a chain. Paired and mixed child shrinking remain open.
+The native suite checks that the minimum is 17 across eight seeds and
+that the same tape stops failing when the threshold changes to 18.
+
+After building, run from `properties/` with the pinned Python oracle.
+
+```bash
+worker=../implementations/fsharp/Check/bin/Release/net8.0/Check.dll
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --seed 1452614 --cases 12 --out /tmp/fsharp-streams.json --worker dotnet "$worker"
+python clone_prefix.py --worker fsharp "dotnet $worker" --out /tmp/fsharp-prefix.json
+python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json --worker fsharp "dotnet $worker" --out /tmp/fsharp-stream-check.json
+```

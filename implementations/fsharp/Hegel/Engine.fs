@@ -15,40 +15,43 @@ type internal Constraint =
     | FloatBounds of float * float * bool * bool * float
     | BinarySize of int * int
     | TextSize of int * int * int[][]
-type internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
+    | Child of Node[] * obj[][]
+and internal Node = { Value:Value; Constraint:Constraint; Forced:bool }
 
 module internal Blob =
     let private raw (values:Value[]) =
         use stream = new MemoryStream()
         use w = new BinaryWriter(stream)
         w.Write(0uy)
-        w.Write(values.Length)
-        for v in values do
-            match v with
-            | NonScalarText -> invalidArg "values" "Cannot generate non-scalar text"
-            | Clone _ -> invalidArg "values" "Cannot generate clone choices"
-            | Bit b -> w.Write(1uy); w.Write(b)
-            | FloatBits bits -> w.Write(2uy); w.Write(bits)
-            | Bytes xs ->
-                w.Write(3uy)
-                w.Write(xs.Length)
-                w.Write(xs)
-            | Text s ->
-                let scalars = s.EnumerateRunes() |> Seq.toArray
-                w.Write(4uy)
-                w.Write(scalars.Length)
-                for cp in scalars do w.Write(cp.Value)
-            | Number n ->
-                let data = n.ToByteArray()
-                w.Write(0uy)
-                w.Write(10uy)
-                w.Write(data.Length)
-                w.Write(data)
+        let rec write (values:Value[]) =
+            w.Write(values.Length)
+            for v in values do
+                match v with
+                | NonScalarText -> invalidArg "values" "Cannot generate non-scalar text"
+                | Clone child -> w.Write(5uy); write child
+                | Bit b -> w.Write(1uy); w.Write(b)
+                | FloatBits bits -> w.Write(2uy); w.Write(bits)
+                | Bytes xs ->
+                    w.Write(3uy)
+                    w.Write(xs.Length)
+                    w.Write(xs)
+                | Text s ->
+                    let scalars = s.EnumerateRunes() |> Seq.toArray
+                    w.Write(4uy)
+                    w.Write(scalars.Length)
+                    for cp in scalars do w.Write(cp.Value)
+                | Number n ->
+                    let data = n.ToByteArray()
+                    w.Write(0uy)
+                    w.Write(10uy)
+                    w.Write(data.Length)
+                    w.Write(data)
+        write values
         stream.ToArray()
 
     let encode values =
         let data = raw values
-        match (if data.Length <= 148 then ShortDeflate.pack data else None) with
+        match (if data.Length <= 301 then ShortDeflate.pack data else None) with
         | Some result -> Convert.ToBase64String(result)
         | None when data.Length-1 > (64 <<< 20) -> Convert.ToBase64String(data)
         | None ->
@@ -132,9 +135,13 @@ module internal Blob =
         with
         | :? FormatException | :? InvalidDataException | :? EndOfStreamException -> invalid()
 
-type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
+type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option,
+                        ?shared:ResizeArray<string*obj>, ?level:int) =
+    let depth = defaultArg level 0
+    let children = Dictionary<int,TestCase>()
+    let childSpans = ResizeArray<obj[]>()
     let nodes = ResizeArray<Node>()
-    let draws = ResizeArray<string*obj>()
+    let draws = defaultArg shared (ResizeArray<string*obj>())
     let spans = Dictionary<string,ResizeArray<int*int>>()
     let strict = tape.IsSome && rng.IsNone
     let mutable closed = false
@@ -158,19 +165,55 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
                 g
         let slot,start = group.Count,nodes.Count
         group.Add(start,start)
+        let tag =
+            match label with
+            | "integer" -> "12151622342271564127"
+            | "int" -> "4292566895643532246"
+            | "boolean" -> "11831254163728645249"
+            | "bool" -> "14264759746430117512"
+            | _ -> ""
+        let track = depth>0 && tag<>""
+        let idx = childSpans.Count
+        if track then childSpans.Add [|box tag; box start; box start; box false|]
         try body()
-        finally group[slot] <- start,nodes.Count
+        finally
+            group[slot] <- start,nodes.Count
+            if track then childSpans[idx][2] <- box nodes.Count
+
+    /// Keep each child's cursor independent, while draws follow callback order.
+    member _.Clone() =
+        check()
+        if depth>=100 then invalidOp "Clone depth exceeded"
+        let prefix =
+            match tape |> Option.bind (Array.tryItem nodes.Count) with
+            | Some (Clone xs) -> Some xs
+            | _ when strict -> raise (DidNotReproduceException "Expected child stream")
+            | _ -> None
+        let child = TestCase(Option.map (fun (r:Hegel.FSharp.Stream) -> r.Child()) rng,prefix,draws,depth+1)
+        children[nodes.Count] <- child
+        nodes.Add { Value=Clone [||]; Constraint=Child([||],[||]); Forced=false }
+        child
+
+    member internal _.ChildSpans = childSpans.ToArray()
+    member internal _.Nodes : Node[] =
+        nodes |> Seq.mapi (fun i n ->
+            match children.TryGetValue i with
+            | false,_ -> n
+            | true,child ->
+                let contents = child.Nodes
+                {n with Value=Clone(Array.map _.Value contents); Constraint=Child(contents,child.ChildSpans)})
+        |> Seq.toArray
 
     // Sample lazily. Every yielded proposal consumes a child stream before
     // the next proposal is chosen, and can add another tape to seen.
-    member internal _.Proposals(stream:Hegel.FSharp.Stream, seen:HashSet<string>) = seq {
+    member internal tc.Proposals(stream:Hegel.FSharp.Stream, seen:HashSet<string>) = seq {
         let groups =
             spans.Values
             |> Seq.map (Seq.distinct >> Seq.sort >> Seq.toArray)
             |> Seq.filter (fun g -> g.Length > 1)
             |> Seq.toArray
         if groups.Length>0 then
-            let xs = nodes |> Seq.map _.Value |> Seq.toArray
+            let xs = tc.Nodes |> Array.map _.Value
             for _ in 1..5 do
                 let group = groups[stream.Index groups.Length]
                 let i = stream.Index group.Length
@@ -189,10 +232,10 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option) =
     member val internal Counted : (int*bool) option = None with get,set
     member val internal ListMinimum = 0 with get,set
     member val internal ListLimit = 0 with get,set
-    member internal _.Nodes = nodes.ToArray()
     member internal _.Draws = draws.ToArray()
     member internal _.Close(replay) =
         closed <- true
+        for child in children.Values do child.Close(true)
         if not replay && strict && tape |> Option.exists (fun xs -> nodes.Count <> xs.Length) then
             raise (DidNotReproduceException "Unused choices")
     member _.Reject() = check(); raise Rejected
@@ -317,6 +360,7 @@ type SetGen<'T when 'T:comparison> = CollectionGen<'T,Set<'T>>
 type MapGen<'K,'V when 'K:comparison> = CollectionGen<'K*'V,Map<'K,'V>>
 
 type Settings() =
+    member val Shrink = true with get,set
     member val Seed = Nullable<uint64>() with get,set
     member val TestCases = 100L with get,set
     member val SuppressFilter = false with get,set
@@ -358,8 +402,8 @@ module internal Engine =
         let reduce outcome =
             let nodes = outcome.Case.Nodes
             let tape = nodes |> Array.map _.Value
-            let confirm () =
-                for _ in 1..5 do
+            let confirm count =
+                for _ in 1..count do
                     let check = invoke false false None (Some tape)
                     observe check "unreported" None
                     if check.Failure.IsNone then raise (DidNotReproduceException "Unstable property")
@@ -378,26 +422,38 @@ module internal Engine =
                 (nodes |> Array.indexed |> Array.forall (fun (i,node) ->
                     if i%2=0 then node.Value=Bit (i<tape.Length-1)
                     else match node.Constraint with Bounds(lo,_) -> lo=0I | _ -> false))
+            let rec descend depth (level:Node[]) =
+                match level with
+                | [|{Constraint=Child(child,_)}|] -> descend (depth+1) child
+                | _ -> depth,level
+            let depth,leaf = descend 0 nodes
+            let rec wrap count xs = if count=0 then xs else wrap (count-1) [|Clone xs|]
             let reduced =
-                match nodes with
+                match leaf with
+                | _ when not settings.Shrink ->
+                    if Array.exists (function Clone _ -> true | _ -> false) tape then confirm 4
+                    tape
                 | _ when outcome.Case.Counted.IsSome ->
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
                     if xs.Length=tape.Length && xs.Length>0 && xs[0]=bigint (xs.Length-1) then
-                        confirm()
+                        confirm 5
                         Counted.reduce stream outcome.Case.Counted.Value (Array.map int xs) evaluate
                     else tape
                 | [|{Value=Number x; Constraint=Bounds(lo,hi)}|] ->
-                    confirm()
+                    confirm 5
                     let attempt n eligible =
-                        let coarse = lo=0I && x<=10I && n=0I
-                        evaluate [|Number n|] (eligible && not coarse) false
-                    [|Number (Scalar.reduce lo hi x attempt)|]
+                        let coarse = depth=0 && lo=0I && x<=10I && n=0I
+                        evaluate (wrap depth [|Number n|]) (eligible && not coarse) false
+                    let cut level = evaluate (wrap level [||]) false true |> ignore
+                    wrap depth [|Number (Scalar.reduce lo hi x attempt depth cut)|]
                 | _ when isList || pair ->
-                    confirm()
+                    confirm 5
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)
                     let high = match nodes[1].Constraint with Bounds(_,hi) -> hi | _ -> invalidOp "List bounds"
                     Lists.reduce xs outcome.Case.ListMinimum limit high stream evaluate
-                | _ -> tape
+                | _ ->
+                    if Array.exists (function Clone _ -> true | _ -> false) tape then confirm 4
+                    tape
             replay (Blob.encode reduced)
         let finish valid =
             if valid=0 then {Status=Error; Failures=[||]; Error=Some "unsatisfiable"}

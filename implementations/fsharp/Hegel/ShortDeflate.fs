@@ -5,8 +5,8 @@ open System.IO
 
 // Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 module internal ShortDeflate =
-    let private lengths = [|3;4;5;6;7;8;9;10;11;13;15;17;19;23;27;31;35;43;51;59;67;83;99;115;131|]
-    let private distances = [|1;2;3;4;5;7;9;13;17;25;33;49;65;97;129|]
+    let private lengths = [|3;4;5;6;7;8;9;10;11;13;15;17;19;23;27;31;35;43;51;59;67;83;99;115;131;163;195;227;258|]
+    let private distances = [|1;2;3;4;5;7;9;13;17;25;33;49;65;97;129;193;257|]
     let private order = [|16;17;18;0;8;7;9;6;10;5;11;4;12;3;13;2;14;1;15|]
     let private slot table x = Array.findIndexBack (fun v -> v <= x) table
 
@@ -57,19 +57,40 @@ module internal ShortDeflate =
 
     let private tokens (data:byte[]) =
         // Byte zero is the envelope tag. The first body byte is the empty chain.
-        let longest i =
-            let mutable length, distance = 2,0
-            for j in i-1 .. -1 .. 2 do
-                let mutable k = 0
-                while i+k<data.Length && data[i+k]=data[j+k] do k <- k+1
-                if k>length then
-                    length <- k
-                    distance <- i-j
-            length,distance
+        let prior = Array.zeroCreate<int> data.Length
+        let heads = Collections.Generic.Dictionary<int,int>()
+        for i in 2 .. data.Length-3 do
+            let key = ((int data[i] <<< 10) ^^^ (int data[i+1] <<< 5) ^^^ int data[i+2]) &&& 32767
+            prior[i] <- snd (heads.TryGetValue key)
+            heads[key] <- i
+        // A suffix match spends the whole probe even for a short match.
+        let longest i initial =
+            let limit = min 258 (data.Length-i)
+            let rec probe groups k j n d =
+                if groups=0 || n>=limit || prior[j]=0 then n,d
+                else
+                    let next = prior[j]
+                    if data[i+n-1]=data[next+n-1] && data[i+n]=data[next+n] then
+                        let mutable len = 0
+                        while len<limit && data[i+len]=data[next+len] do len <- len+1
+                        if len>n then probe (groups-1) 3 next len (i-next)
+                        else probe (groups-1) 3 next n d
+                    elif k=1 then probe (groups-1) 3 next n d
+                    else probe groups (k-1) next n d
+            probe (if initial<32 then 43 else 11) 3 i initial 0
         let mutable i = 1
         [| while i<data.Length do
-               let n,d = longest i
-               if d=0 || fst (longest (i+1))>n then
+               let mutable n,d = longest i 2
+               let mutable lazyMatch = true
+               while lazyMatch && d>0 && n<128 do
+                   let longer,offset = longest (i+1) n
+                   if offset=0 then lazyMatch <- false
+                   else
+                       yield int data[i],0,0
+                       i <- i+1
+                       n <- longer
+                       d <- offset
+               if d=0 then
                    yield int data[i],0,0
                    i <- i+1
                else
@@ -122,7 +143,7 @@ module internal ShortDeflate =
                 emit literals[v] lit[v]
                 if d>0 then
                     let i,j = v-257,slot distances d
-                    emit (n-lengths[i]) (max 0 (i/4-1))
+                    emit (n-lengths[i]) (if i=28 then 0 else max 0 (i/4-1))
                     emit offsets[j] dist[j]
                     emit (d-distances[j]) (max 0 (j/2-1))
             if used>0 then output.WriteByte(byte bits)

@@ -24,10 +24,11 @@ let private floatWire (x:float) =
         let token = if value.IndexOfAny([|'.';'E';'e'|])<0 then value+".0" else value
         box (JsonNode.Parse token)
 
-let private node (choice:Node) =
+let rec private node (choice:Node) =
     let make t value constraints =
         dict ["type",box t; "value",value; "was_forced",box choice.Forced; "constraints",constraints]
     match choice.Value,choice.Constraint with
+    | Clone _,Child(children,spans) -> make "clone" (box (Array.map node children)) (box {| spans=spans |})
     | Bit b,Probability p ->
         let value = if p=0. then "0.0" elif p=1. then "1.0" else JsonSerializer.Serialize p
         make "boolean" (box b) (box {|p=JsonNode.Parse value|})
@@ -145,13 +146,29 @@ let run (request:JsonNode) (budget:int) replay =
     let num (key:string) = number p[key]
     let mixedReplay = List.contains kind ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float"] && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
-    if standalone && (kind="list" || kind="counted") && isNull p["fail_at"] then
+    if standalone && (kind="list" || kind="counted" || kind="streams") && isNull p["fail_at"] then
         invalidArg "program" "Replay requires a predicate"
     let seed = if standalone then 0UL else uint64 (number request["seed"])
     let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
-                            SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
+                            Shrink=(kind<>"streams" || flag "shrink"), SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
     let body : TestCase -> unit =
         match kind with
+        | "streams" ->
+            fun tc ->
+                let sources = ResizeArray<TestCase>([tc])
+                let mutable total = 0I
+                for item in p["steps"].AsArray() do
+                    let a = item.AsArray()
+                    let source = sources[a[1].GetValue<int>()]
+                    match string a[0] with
+                    | "clone" -> sources.Add(source.Clone())
+                    | "boolean" -> if source.Draw Gen.bool then total <- total+1I
+                    | "int" ->
+                        let lo,hi = if a.Count=4 then number a[2],number a[3] else num "lo",num "hi"
+                        total <- total + source.Draw(IntegerGenerator<bigint>(id,id,lo,hi))
+                    | _ -> invalidArg "steps" "Unknown operation"
+                if not (isNull p["fail_at"]) && total>=num "fail_at" &&
+                   (isNull p["fail_through"] || total<=num "fail_through") then raise Counterexample
         | "weighted" | "boolean" ->
             let g = if kind="boolean" then Gen.bool else Gen.weightedBool (p["p"].GetValue<float>())
             fun tc -> tc.Draw g |> ignore
@@ -209,6 +226,7 @@ let run (request:JsonNode) (budget:int) replay =
         match o.Failure with Some Counterexample | None -> () | Some e -> raise e
         passed <- o.Verdict="pass"
         if standalone then encoded <- o.Case.Nodes |> Array.map _.Value |> Blob.encode
+        if kind="streams" then countedDraws <- draws o.Case.Draws
         if kind="counted" then
             countedDraws <- o.Case.Nodes |> Array.map (fun n ->
                 match n.Value with Number x -> wire x | _ -> invalidOp "Non-integer count tape")
@@ -226,14 +244,14 @@ let run (request:JsonNode) (budget:int) replay =
         | Passed -> box {|status="pass"|}
         | Failed ->
             let f = report.Failures[0]
-            box {| status="fail"; blob=f.ReproduceBlob; draws=(if kind="counted" then countedDraws else draws (Map.toArray f.Draws)) |}
+            box {| status="fail"; blob=f.ReproduceBlob; draws=(if kind="counted" || kind="streams" then countedDraws else draws (Map.toArray f.Draws)) |}
         | Error when report.Error=Some "filter_too_much" -> box {|status="health_check"; check="filter_too_much"|}
         | _ -> box {|status="unsatisfiable"|}
     if standalone then
         // A passing replay is observable even though the public API reports
         // a vanished failure. Decoder errors must still propagate.
         try execute() |> ignore
-        with DidNotReproduceException _ when (kind="list" || kind="integer" || kind="affine" || kind="counted") &&
+        with DidNotReproduceException _ when (kind="list" || kind="integer" || kind="affine" || kind="counted" || kind="streams") &&
                                              not (isNull p["fail_at"]) && passed -> ()
         JsonNode.Parse(JsonSerializer.Serialize(dict ["event",trace[0]; "blob",box encoded]))
     else
@@ -276,6 +294,21 @@ let verify path =
 // Adapted from Hegel.FSharp.Tests/GenTests.fs at d5c3c738.
 let tests () =
     let require condition = if not condition then failwith "Assertion failed"
+    let childLimit limit (tc:TestCase) =
+        let child = tc.Clone().Clone()
+        if child.Draw(IntegerGenerator<bigint>(id,id,0I,100I)) >= limit then raise Counterexample
+    for seed in 0UL..7UL do
+        let settings = Settings(Seed=Nullable seed, TestCases=80L)
+        let failure = (Hegel.run(settings, childLimit 17I)).Failures |> Array.exactlyOne
+        require (unbox<bigint> failure.Draws["draw_1"] = 17I)
+        let replay = Settings(ReproduceFailure=[|failure.ReproduceBlob|])
+        require ((Hegel.run(replay, childLimit 17I)).Status=Failed)
+        try Hegel.run(replay, childLimit 18I) |> ignore; failwith "Expected repaired case"
+        with DidNotReproduceException _ -> ()
+        try Hegel.run(replay, fun tc -> tc.Clone().Draw Gen.bool |> ignore) |> ignore; failwith "Wrong node"
+        with DidNotReproduceException _ -> ()
+    let x = 1I <<< 480
+    require (Blob.encode [|Clone [|Number x; Number (x+1I)|]|] = "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa")
     let tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ=="
     let request = JsonNode.Parse("""{"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}""")
     let response = run request 1 (Some tape)
@@ -512,7 +545,7 @@ let main args =
                 let replay =
                     match Option.ofObj req["op"] |> Option.map string with
                     | None | Some "run" -> None
-                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float";"list";"integer";"affine";"counted"] -> Some (req["blob"].GetValue<string>())
+                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float";"list";"integer";"affine";"counted";"streams"] -> Some (req["blob"].GetValue<string>())
                     | _ -> invalidArg "op" "Unsupported operation"
                 Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})

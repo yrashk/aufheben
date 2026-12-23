@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](Hegel/ShortDeflate.fs) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 300 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -43,3 +43,13 @@ The [address replay check](../../properties/address_replay.py) replays
 an unconditional IP address or UUID failure through the same generator
 as the original draw. It checks the consumed tape in both formats and
 rejects a missing field. General address shrinking remains unverified.
+
+## Independent child streams
+
+[`TestCase.Clone()`](Hegel/Engine.fs) is a local extension. Each clone takes
+four state words from its parent and inherits its distribution parameters.
+The callback sees public draws in call order, while replay stores each
+child's choices at its creation point. [Scalar descent](Hegel/Scalar.fs) tries
+deletions at each level and reports interrupted attempts. These algorithms
+follow the pinned engine and Aufheben's V port. The short block writer
+now follows the bounded hash search and lazy matches of miniz_oxide.
