@@ -501,3 +501,23 @@ zero makes the test pass again.
 
 Add `"fail_through": 1` inside `program`. The last probe, `[1, 2]`,
 now passes. The smallest failure stays the same under both rules.
+
+## Can seven shrink to one?
+
+Send the request below to the worker. Look for the first failure
+and the two attempts marked `"accepted": true`.
+
+```json
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"sized":false,"fail_at":1,"shrink":true}}
+```
+
+| Readings | Tape | What changed |
+| --- | --- | --- |
+| 7, 3, 3 | `[3, 7, 3, 3]` | First signal |
+| 7 | `[1, 7]` | Dropped the last two readings |
+| 1 | `[1, 1]` | Lowered the remaining reading |
+
+Why does `[7]` appear twice in the trace? Removing the count leaves
+seven in the count position. Each attempt now asks for seven readings
+and has none left. Both are interrupted. A single reading of seven
+needs **two** choices, `[1, 7]`.

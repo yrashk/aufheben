@@ -119,8 +119,8 @@ String _reducePacket({
   final n = initial.first;
   if (size > 0) {
     final retained = initial.sublist(1, size + 1);
-    if (byTotal && (size != 1 || retained.first != 1)) {
-      throw UnsupportedError('Only a leading unit can currently survive');
+    if (byTotal && (size != 1 || retained.first < 1)) {
+      throw UnsupportedError('The first reading must be positive');
     }
     final base = byTotal ? 1 : 0;
     final suffix = List.filled(size, base);
@@ -153,6 +153,14 @@ String _reducePacket({
     if (n > size) attempt([size, ...retained], accepted: true);
     for (var i = 0; i < size; i++) {
       attempt([size, ...(List.of(retained)..[i] = 0)]);
+    }
+    if (byTotal && retained.first > 1) {
+      if (retained.first != n) {
+        for (var i = 0; i < 2; i++) {
+          emit([retained.first], 'shrink');
+        }
+      }
+      attempt([1, 1], accepted: true);
     }
     if (size == 2) {
       void shorter(int x) {
@@ -309,7 +317,7 @@ String _reducePacket({
 }
 
 /// Confirm the first qualifying total. Set [shrink] to explore shorter
-/// packets when zero also fails or a leading one preserves the failure.
+/// packets when zero also fails or a positive first reading preserves the failure.
 /// The first entry in the observed tape is the count, excluded from the sum.
 String checkReadingTotal({
   required int maximum,

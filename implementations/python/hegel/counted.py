@@ -9,7 +9,7 @@ def shrink_counted(p, trace, rng):
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
     size = next((k for k in range(1, min(n, 10)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
-    unit = (not empty and p["kind"] == "counted-sum" and initial[1:2] == [1]
+    unit = (not empty and p["kind"] == "counted-sum" and initial[1] > 0
             and verdict(p, [1, 1]) == "fail")
     if unit:
         size = 1
@@ -118,6 +118,18 @@ def one_element(initial, hi, diverges, minimum=0):
     if first:
         yield [1, 0], 0, False
 
+    yield from finish_single(initial, hi, diverges, minimum)
+
+
+def finish_single(initial, hi, diverges, minimum):
+    n, first = initial[:2]
+    if minimum == 1 and first > 1:
+        # Removing the count leaves a short tape. A previously completed
+        # packet with that count lets the cache predict the overrun.
+        if first != n:
+            for _ in range(2):
+                yield [first], 0, False
+        yield [1, 1], 0, True
     yield from sweep(initial, 1, hi, hi, diverges, {(1, first)}, minimum)
 
 

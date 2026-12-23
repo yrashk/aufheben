@@ -175,7 +175,7 @@ module Portable
     return encode({event: trace.fetch(0), blob: Hegel::Blob.encode(engine.final.tc.values)}) if replay
     if by_total && p[:shrink] && p[:fail_at] == 1
       first = trace.find { |e| e[:phase] == "generate" && e[:verdict] == "fail" }
-      if first && (first[:draws][1] != 1 || p.fetch(:multiple_of, 1) != 1 || p[:even_only])
+      if first && (first[:draws][1] < 1 || p.fetch(:multiple_of, 1) != 1 || p[:even_only])
         raise NotImplementedError, "unsupported sum prefix"
       end
     end

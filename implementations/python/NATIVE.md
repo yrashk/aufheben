@@ -95,6 +95,7 @@ four times before reporting the final case when shrinking is off.
 With `shrink: true` and `fail_at: 0`, the counted reducer can reach an
 empty packet. Complete probes use the sum, interrupted probes retain
 their partial tape. A positive threshold of one
-also works when the first failing packet starts with a reading of one.
-This subset uses maxima through ten without filtering. Other positive
-minima and reductions that must change the first reading remain open.
+also works when the first failing packet starts with a positive reading.
+This subset uses maxima through ten without filtering. After retaining
+one reading, the reducer can lower it to one. A first reading of zero
+and thresholds above one remain open.

@@ -140,6 +140,12 @@ count_positive :: proc(s: ^Count_Search,initial: []int) {
     if size==1 {
         s.known[count_key(original)]=true
         if original[1]!=0 {count_probe(s,[]int{1,0})}
+        if s.best[1]>1 {
+            if original[1]!=n {
+                for _ in 0..<2 {count_probe(s,[]int{original[1]})}
+            }
+            count_probe(s,[]int{1,1},0,true)
+        }
     } else if size==2 {
         a,b := original[1],original[2]
         seen: map[int]bool

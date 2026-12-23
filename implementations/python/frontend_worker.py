@@ -98,7 +98,7 @@ def generate(p, seed, budget):
     if p["kind"] == "counted-sum" and p["shrink"] and p["fail_at"] == 1:
         for e in run["trace"]:
             if e["phase"] == "generate" and e["verdict"] == "fail" and (
-                    e["draws"][1] != 1 or p.get("multiple_of", 1) != 1 or p.get("even_only")):
+                    e["draws"][1] < 1 or p.get("multiple_of", 1) != 1 or p.get("even_only")):
                 raise ValueError("unsupported sum prefix")
     return dict(trace=run["trace"], result=run["result"])
 

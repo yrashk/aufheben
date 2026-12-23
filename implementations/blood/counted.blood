@@ -190,7 +190,7 @@ fn CountSearch.reduce(mut d: CountSearch, pred: i64 -> Verdict) -> bool {
         }
         return true
     }
-    if hi > 10 || (d.by_total && (initial[1] != 1 || pred(1) != .Fail)) { return false }
+    if hi > 10 || (d.by_total && (initial[1] < 1 || pred(1) != .Fail)) { return false }
     let k: i64 = 1
     while k < n {
         let prefix = count_prefix(initial,k.to_u64()+1)
@@ -208,6 +208,12 @@ fn CountSearch.reduce(mut d: CountSearch, pred: i64 -> Verdict) -> bool {
     if k == 1 {
         let _ = d.mark([1,a])
         if a != 0 { let _ = d.probe([1,0],0,false,pred) }
+        if d.by_total && a > 1 {
+            if a != n {
+                for i in 0..2 { let _ = d.probe([a],0,false,pred) }
+            }
+            let _ = d.probe([1,1],0,true,pred)
+        }
     } else if k == 2 {
         let b = initial[2]
         if a != 0 { let _ = d.probe([2,0,b],0,false,pred) }

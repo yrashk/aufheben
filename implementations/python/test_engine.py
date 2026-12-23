@@ -41,6 +41,18 @@ class Conformance(unittest.TestCase):
             self.assertEqual([e["draws"] for e in trace if e.get("accepted")], [[1, 1]])
             self.assertEqual(trace[-2]["verdict"], last)
 
+    def test_deleted_count_and_lowered_reading(self):
+        p = dict(kind="counted-sum", lo=0, hi=10, sized=False, fail_at=1, shrink=True)
+        trace, result = run_program(p, 275, 1)
+        self.assertEqual(result["draws"], [1, 1])
+        self.assertEqual([e["draws"] for e in trace if e.get("accepted")], [[1, 7], [1, 1]])
+        probes = [e for e in trace if e["phase"] == "shrink"]
+        self.assertEqual(len(probes), 64)
+        self.assertEqual([(e["draws"], e["verdict"]) for e in probes[3:5]],
+                         [([7], "interrupted")]*2)
+        trace, _ = run_program(dict(p, hi=2), 12, 1)
+        self.assertFalse(any(e["verdict"] == "interrupted" for e in trace))
+
     def test_code_length_limit(self):
         # Removing choices from seed 713414 still forces an eight-bit code
         # in the seven-bit DEFLATE header alphabet.

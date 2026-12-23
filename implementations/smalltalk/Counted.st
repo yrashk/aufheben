@@ -87,7 +87,7 @@ limit: count
 !
 minimumTape
     ((shape at: 'kind') = 'counted-sum' and: [minimum > 0]) ifTrue: [
-        (minimum = 1 and: [initial second = 1]) ifFalse: [self error: 'Unsupported sum prefix'].
+        (minimum = 1 and: [initial second > 0]) ifFalse: [self error: 'Unsupported sum prefix'].
         ^ #(1 1) copy].
     ^ self zeros: minimum
 !
@@ -154,6 +154,10 @@ nonempty
     minimum = 1 ifTrue: [
         initial first > 1 ifTrue: [self probe: {1. a} extra: 0 accepted: true].
         a > 0 ifTrue: [self probe: #(1 0) extra: 0 accepted: false].
+        (a > 1 and: [self minimumTape second = 1]) ifTrue: [
+            a = initial first ifFalse: [
+                2 timesRepeat: [self probe: {a} extra: 0 accepted: false]].
+            self probe: #(1 1) extra: 0 accepted: true].
         known := Set with: {1. a}.
         ^ self sweep].
     known := Set with: initial.

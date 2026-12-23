@@ -68,7 +68,13 @@ export function shrinkCounted(
   }
   let best = [m, ...initial.slice(1, m + 1)];
   // Retain a unit reading if replacing it with zero loses the failure.
-  const base = m === 1 && best[1] === 1 && !probe([1, 0]) ? 1 : 0;
+  const base = m === 1 && best[1] > 0 && !probe([1, 0]) ? 1 : 0;
+  if (base && best[1] > 1) {
+    if (best[1] !== n) {
+      for (let i = 0; i < 2; i++) probe([best[1]]);
+    }
+    probe([1, 1], 0, true);
+  }
   const minimum = zeros(m).with(1, base);
   const changed = best.some((x, i) => x !== minimum[i]);
   const bound = limit(m);

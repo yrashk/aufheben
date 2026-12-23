@@ -56,7 +56,10 @@ module Hegel
       case k
       when 1
         first = @initial[1]
-        probe([1,0]) unless first.zero?
+        if first.positive? && !probe([1,0]).error && first > 1
+          2.times { probe([first]) } unless first == @n
+          probe([1,1], 0, true)
+        end
         sweep(1, { [1,first] => true })
       when 2 then two(prior)
       else many(k, prior)

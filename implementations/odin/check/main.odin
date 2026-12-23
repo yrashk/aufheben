@@ -196,7 +196,7 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
     context.allocator = d.allocator
     if phase=="generate" && verdict==.Failed && d.p["kind"].(string)=="counted-sum" &&
        d.p["shrink"].(bool) && num(d.p["fail_at"])==1 {
-        d.unsupported_total = len(nodes)<2 || nodes[1].value.x!=1 ||
+        d.unsupported_total = len(nodes)<2 || nodes[1].value.x<1 ||
             num(d.p["multiple_of"])>1 || (d.p["even_only"].(bool) or_else false)
     }
     if d.replay && verdict==.Passed {

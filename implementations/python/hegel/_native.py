@@ -728,16 +728,18 @@ class Run:
                     if prefix[0] == 1 and not extra and (adopt or prefix[1] == 0):
                         if adopt and not matched and node_values(trial.nodes) == prefix:
                             return try_longer(hi, second)
-                        if (prefix == [1, 0] and not matched and tape[1] == 1
+                        if (prefix == [1, 0] and not matched and tape[1] > 0
                                 and node_values(trial.nodes) == prefix):
                             minimum = 1
                             break
                         if not matched or node_values(trial.nodes) != prefix:
                             return None
                 if minimum:
-                    from .counted import sweep
-                    for prefix, extra, adopt in sweep(tape, 1, hi, hi, diverges, {(1, 1)}, minimum):
-                        trial, _, _ = attempt(prefix, "shrink", extra, adopt)
+                    from .counted import finish_single
+                    for prefix, extra, adopt in finish_single(tape, hi, diverges, minimum):
+                        trial, _, matched = attempt(prefix, "shrink", extra, adopt)
+                        if adopt and not matched:
+                            return None
                         if len(trial.nodes) >= 2:
                             second[prefix[0]] = trial.nodes[1]["constraints"]
                 final, outcome, _ = attempt([1, minimum], "final")

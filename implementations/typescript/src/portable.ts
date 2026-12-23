@@ -359,7 +359,7 @@ export function run({ seed, budget = 32, program }: Request) {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       if (phase === "generate" && program.kind === "counted-sum" && program.shrink &&
           program.fail_at === 1n && out.verdict === "fail" &&
-          (draws[1] !== 1n || (program.multiple_of ?? 1n) !== 1n))
+          (draws[1] === 0n || (program.multiple_of ?? 1n) !== 1n))
         throw Error("unsupported sum prefix");
       trace.push({
         phase,

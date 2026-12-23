@@ -586,7 +586,7 @@ function shrink_counted!(p,trace,rng)
     # Only a generated failure requires a reducer. A filter can remove
     # the lower endpoint or the entire failure window.
     empty = verdict(p,[0]) == "fail"
-    unit = !empty && p["kind"] == "counted-sum" && initial[2] == 1 && verdict(p,[1,1]) == "fail"
+    unit = !empty && p["kind"] == "counted-sum" && initial[2] > 0 && verdict(p,[1,1]) == "fail"
     single = unit || (!empty && verdict(p,[1,0]) == "fail")
     pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
     blank(k) = [k; zeros(Int,k)]
@@ -762,6 +762,14 @@ function shrink_counted!(p,trace,rng)
         probe([0])
         n > 1 && probe([1,x],true)
         x != 0 && probe([1,0])
+        if unit && x > 1
+            if x != n
+                for _ in 1:2
+                    probe([x])
+                end
+            end
+            probe([1,1],true)
+        end
         sweep(1,Set([(1,x)]))
         best = [1,Int(unit)]
         push!(trace,event!(Case(nothing,Any[best...]),p,"final"))
