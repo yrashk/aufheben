@@ -280,6 +280,34 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(table.count('<td>864 / 864</td>'), 18)
         self.assertIn('36 boundary checks', table)
 
+    def test_expanded_float_comparisons(self):
+        from build import expanded_float_summary, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'float-expanded-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 3465)
+        self.assertEqual(len(workers), 23)
+        self.assertTrue(all(w['matched'] == len(inputs) for w in workers.values()))
+        ranked = json.loads((directory / 'matrix.json').read_text())
+        families = {r['family'] for r in ranked['inputs'] if r['family'].startswith('float')}
+        self.assertEqual(len(families), 9)
+        for key in workers:
+            for family in families:
+                self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
+        summary = expanded_float_summary(directory)
+        self.assertIn('864 replay probes', summary)
+        self.assertIn('36 changed-bound checks', summary)
+
+    def test_float_endpoint_sweep(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'float-endpoint-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        previous = json.loads((directory / 'float-expanded-matrix.json').read_text())
+        self.assertEqual(workers.keys(), previous['workers'].keys() | {'sbcl'})
+        self.assertEqual(len(inputs), 674)
+        self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
+
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
         directory = DOCS.parent / 'properties/reports'

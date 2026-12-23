@@ -1383,6 +1383,39 @@
         "java-floats-before.json": "384 historical Java programs and five reductions"
       },
       "float_replay": true
+    },
+    {
+      "id": "F184",
+      "category": "Replay",
+      "title": "A lower bound of positive zero excludes negative zero",
+      "case": "The two zeros compare equal in many languages. Hegel lets a bound distinguish them, even on replay.",
+      "body": "**Try the same failure twice.** This tape contains one negative zero. The first request reproduces a failure. Adding a lower bound of positive zero excludes that exact choice.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"float\",\"width\":32},\"blob\":\"AAEAAAACAAAAAAAAAIA=\"}\n{\"op\":\"replay\",\"program\":{\"kind\":\"float\",\"width\":32,\"lo\":0.0},\"blob\":\"AAEAAAACAAAAAAAAAIA=\"}\n```\n\n**What to look for.** The first public draw has bits `8000000000000000`. Rounding it to positive zero would make both requests appear valid. The [boundary probes](properties/float_bounds.py) also reverse the signs and use an upper bound. A rejected request establishes that the worker refused the tape. It does not establish the reason for rejection.\n\n**Comparison.** Both Clojure frontends, both OCaml frontends, both Swift frontends and Zig join the 16 paths from F183. The generation table combines the earlier histories with four fresh campaigns. The separate replay checks here apply to the seven additions. Frontends sharing an engine exercise different entry points but are not independent algorithms. These checks do not measure general float shrinking.",
+      "matrix": "float-expanded-matrix.json",
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs"
+      },
+      "expanded_float_replay": true
+    },
+    {
+      "id": "F185",
+      "category": "Replay",
+      "title": "A tiny decimal bound moved by one binary64 step",
+      "case": "SBCL 2.5.2 read 4.4e-323 as eight units of the smallest positive double. The nearest representable value is nine units.",
+      "body": "**Reduced input.** The discrepancy appears in the first callback. The seed is encoded as a decimal string because it exceeds the signed 64-bit range.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64,\"lo\":5e-324,\"hi\":4.4e-323},\"seed\":[\"integer\",\"15605416940912657661\"],\"budget\":1}\n```\n\n| Observation | Reference | Initial SBCL decimal reader |\n| --- | --- | --- |\n| Upper bound | `4.4e-323` | `4e-323` |\n| Binary64 bits | `0000000000000009` | `0000000000000008` |\n\n**Where it happened.** The worker had already changed the domain by the time the generator received it. The [SBCL JSON reader](implementations/sbcl/json.lisp) now rounds the exact decimal ratio directly to a multiple of 2⁻¹⁰⁷⁴ and preserves the sign. The [original campaign](properties/reports/sbcl-decimal-before.json) recorded eight discrepancies in 288 programs after an earlier signed-zero fix. Both reduced examples and all 288 programs now match in SBCL.\n\n**How to isolate it.** Set the two bounds to the same number. Every legal draw must then have those exact bits. The [endpoint sweep](properties/float_endpoints.py) checks the first 128 nonzero magnitudes and 64 values around the smallest normal number, each with both signs. The table also includes the earlier generated inputs and reductions.",
+      "matrix": "float-endpoint-matrix.json",
+      "campaigns": {
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions"
+      }
     }
   ]
 }

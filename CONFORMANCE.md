@@ -3342,3 +3342,29 @@ repeating the [mixed campaign](properties/README.md#floating-point-generation-an
 with `--seed 1452071 --cases 128` yielded 133 matches per path including
 five fixed probes, with 17 raw and 116 compressed tapes. These worker
 counts measure the shared engine. The builder has its own native tests.
+
+### Seven additional float paths
+
+At ff5550d, both Clojure frontends, both OCaml frontends, both Swift
+frontends and Zig gained nine sampled families apiece. They matched 852
+of 1,008 comparisons each. Across all 30 paths that brings the ranked
+sample to 26,430 matches, 3,810 errors or unsupported cases and no
+returned trace differences. Eight paths matched all 168 families,
+15 matched 142 and seven matched 133. The outstanding families in
+that snapshot are the nine float families on seven paths and 26 clone
+families on 22 paths.
+
+Each of the seven additions passed 864 independent replay probes and
+36 boundary pairs, for 6,048 replays and 252 boundary pairs. Each
+also verified all 739 frozen runs, 25,261 callbacks and 198 replays
+without skips. The Clojure checks ran on OpenJDK 21.0.13. Both
+frontends share the raw choice sampler and each passed 28 native tests
+with 473 assertions. See the [campaign commands](properties/README.md#extending-the-floating-point-comparison-to-23-paths).
+
+The [expanded float comparison](properties/reports/float-expanded-matrix.json)
+matched 3,465 histories on each of 23 frontend paths, or 79,695 comparisons.
+The 69 mixed programs at seed 1452085 passed on both Clojure, OCaml and
+Swift paths. Zig rejected a two-field float and Boolean tuple. At a9ec221
+it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/README.md#mixed-primitive-tuples).
+The [decimal endpoint check](properties/README.md#binary64-endpoint-sweep)
+also includes SBCL and the two reductions from its decimal parser bug.

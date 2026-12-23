@@ -1,0 +1,307 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "4a624289b99113e248eb6dc5f5c50d8d6fd7d3be",
+  "sources": {
+    "float-endpoints.json": {
+      "count": 384,
+      "sha256": "d05827f938f42f8fe81c9bdb7c235436153c453211b4954526373e2ce4d7d281",
+      "start": 0
+    },
+    "sbcl-decimal-before.json": {
+      "count": 290,
+      "sha256": "22ef8c3562b7d8904b3ee9539ab4ef1fcdfe3809b966d8510e2ff1b9147d0496",
+      "start": 384
+    }
+  },
+  "workers": {
+    "clojure": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "clojure-adapted": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "cpp": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "cpp-adapted": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "csharp": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "fsharp": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "go": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "java": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "julia": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "nassersala": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "nim": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "ocaml": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "ocaml-adapted": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "python": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "python-frontend": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "racket": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "ruby": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "rust": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "rust-adapted": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "sbcl": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "semantical": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "typescript": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    },
+    "zig": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      }
+    }
+  }
+}

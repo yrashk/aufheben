@@ -3966,3 +3966,62 @@ python address_replay.py reports/rust-floats.json --jobs 4 --out /tmp/float-repl
 python float_bounds.py --out /tmp/float-bounds.json "${floatargs[@]}"
 python -m unittest test_float_choices test_float_bounds
 ```
+
+### Extending the floating-point comparison to 23 paths
+
+At ff5550d, Clojure, OCaml and Swift each contributed two frontend
+paths, and Zig contributed one. The Swift inputs were generated against
+the shared engine. Both frontends subsequently ran the same histories.
+The four campaigns added 1,296 histories to the 2,169 above. All ten
+source files feed the [expanded comparison](reports/float-expanded-matrix.json).
+The [replays](reports/float-expanded-replay.json) and
+[boundary checks](reports/float-expanded-bounds.json) cover the seven
+additions. F183 retains its original 16 paths.
+
+Continue in the same Bash shell with the arrays above and the same
+oracle versions. Build the shared Swift executable in `implementations/swift`
+as well as each frontend. Set `swift_worker` to that executable.
+
+```bash
+added=()
+for i in "${!ids[@]}"; do
+  case "${ids[i]}" in
+    zig|clojure|clojure-adapted|ocaml|ocaml-adapted|nassersala|semantical)
+      added+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
+  esac
+done
+for spec in "clojure 48 1452081 ../implementations/clojure/worker.sh" \
+            "swift 32 1452082 $swift_worker" \
+            "zig 32 1452083 ../implementations/zig/zig-out/bin/worker" \
+            "ocaml 32 1452084 ../implementations/ocaml/_build/default/check.exe"; do
+  read -r port count seed command <<< "$spec"
+  python differential.py "${fams[@]}" --cases "$count" --seed "$seed" --vary-budget \
+    --out "/tmp/$port-floats.json" --worker "$command"
+done
+fresh=(reports/{clojure,zig,swift,ocaml}-floats.json)
+python report_matrix.py "${floatcases[@]}" "${fresh[@]}" --out /tmp/expanded.json "${floatargs[@]}" "${added[@]}"
+python address_replay.py reports/rust-floats.json --jobs 3 --out /tmp/replay.json "${added[@]}"
+python float_bounds.py --out /tmp/bounds.json "${added[@]}"
+python matrix.py --out /tmp/added.json "${added[@]}"
+```
+
+### Binary64 endpoint sweep
+
+[Singleton domains](reports/float-endpoints.json) exercise both signs
+of 192 magnitudes. The same result must appear in the encoded bounds,
+the raw choice and the public draw. The [SBCL input report](reports/sbcl-decimal-before.json)
+adds 288 generated programs and two reductions. All 24 paths at 4a62428
+matched all 674 inputs, for [16,176 comparisons](reports/float-endpoint-matrix.json).
+These programs test the decimal strings emitted by Python's JSON writer.
+Other decimal representations and host-language parsers can behave differently.
+
+Use the float arrays above with hegeltest 0.6.1, libhegel 0.53.8 and SBCL 2.5.2.
+
+```bash
+python float_endpoints.py /tmp/float-endpoints.json
+cmp /tmp/float-endpoints.json reports/float-endpoints.json
+python report_matrix.py reports/{float-endpoints,sbcl-decimal-before}.json \
+  --out /tmp/endpoint-matrix.json "${floatargs[@]}" "${added[@]}" \
+  --worker sbcl ../implementations/sbcl/worker.sh
+python -m unittest test_float_endpoints
+```

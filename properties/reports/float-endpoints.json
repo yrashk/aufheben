@@ -1,0 +1,4614 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5e-324,
+          "hi": 5e-324
+        },
+        "seed": 1452097,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5e-324,
+          "hi": -5e-324
+        },
+        "seed": 1452098,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1e-323,
+          "hi": 1e-323
+        },
+        "seed": 1452099,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1e-323,
+          "hi": -1e-323
+        },
+        "seed": 1452100,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.5e-323,
+          "hi": 1.5e-323
+        },
+        "seed": 1452101,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.5e-323,
+          "hi": -1.5e-323
+        },
+        "seed": 1452102,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2e-323,
+          "hi": 2e-323
+        },
+        "seed": 1452103,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2e-323,
+          "hi": -2e-323
+        },
+        "seed": 1452104,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.5e-323,
+          "hi": 2.5e-323
+        },
+        "seed": 1452105,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.5e-323,
+          "hi": -2.5e-323
+        },
+        "seed": 1452106,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3e-323,
+          "hi": 3e-323
+        },
+        "seed": 1452107,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3e-323,
+          "hi": -3e-323
+        },
+        "seed": 1452108,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.5e-323,
+          "hi": 3.5e-323
+        },
+        "seed": 1452109,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.5e-323,
+          "hi": -3.5e-323
+        },
+        "seed": 1452110,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4e-323,
+          "hi": 4e-323
+        },
+        "seed": 1452111,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4e-323,
+          "hi": -4e-323
+        },
+        "seed": 1452112,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.4e-323,
+          "hi": 4.4e-323
+        },
+        "seed": 1452113,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.4e-323,
+          "hi": -4.4e-323
+        },
+        "seed": 1452114,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5e-323,
+          "hi": 5e-323
+        },
+        "seed": 1452115,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5e-323,
+          "hi": -5e-323
+        },
+        "seed": 1452116,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.4e-323,
+          "hi": 5.4e-323
+        },
+        "seed": 1452117,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.4e-323,
+          "hi": -5.4e-323
+        },
+        "seed": 1452118,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6e-323,
+          "hi": 6e-323
+        },
+        "seed": 1452119,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6e-323,
+          "hi": -6e-323
+        },
+        "seed": 1452120,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.4e-323,
+          "hi": 6.4e-323
+        },
+        "seed": 1452121,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.4e-323,
+          "hi": -6.4e-323
+        },
+        "seed": 1452122,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 7e-323,
+          "hi": 7e-323
+        },
+        "seed": 1452123,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -7e-323,
+          "hi": -7e-323
+        },
+        "seed": 1452124,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 7.4e-323,
+          "hi": 7.4e-323
+        },
+        "seed": 1452125,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -7.4e-323,
+          "hi": -7.4e-323
+        },
+        "seed": 1452126,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 8e-323,
+          "hi": 8e-323
+        },
+        "seed": 1452127,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -8e-323,
+          "hi": -8e-323
+        },
+        "seed": 1452128,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 8.4e-323,
+          "hi": 8.4e-323
+        },
+        "seed": 1452129,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -8.4e-323,
+          "hi": -8.4e-323
+        },
+        "seed": 1452130,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 9e-323,
+          "hi": 9e-323
+        },
+        "seed": 1452131,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -9e-323,
+          "hi": -9e-323
+        },
+        "seed": 1452132,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 9.4e-323,
+          "hi": 9.4e-323
+        },
+        "seed": 1452133,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -9.4e-323,
+          "hi": -9.4e-323
+        },
+        "seed": 1452134,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1e-322,
+          "hi": 1e-322
+        },
+        "seed": 1452135,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1e-322,
+          "hi": -1e-322
+        },
+        "seed": 1452136,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.04e-322,
+          "hi": 1.04e-322
+        },
+        "seed": 1452137,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.04e-322,
+          "hi": -1.04e-322
+        },
+        "seed": 1452138,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.1e-322,
+          "hi": 1.1e-322
+        },
+        "seed": 1452139,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.1e-322,
+          "hi": -1.1e-322
+        },
+        "seed": 1452140,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.14e-322,
+          "hi": 1.14e-322
+        },
+        "seed": 1452141,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.14e-322,
+          "hi": -1.14e-322
+        },
+        "seed": 1452142,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.2e-322,
+          "hi": 1.2e-322
+        },
+        "seed": 1452143,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.2e-322,
+          "hi": -1.2e-322
+        },
+        "seed": 1452144,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.24e-322,
+          "hi": 1.24e-322
+        },
+        "seed": 1452145,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.24e-322,
+          "hi": -1.24e-322
+        },
+        "seed": 1452146,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.3e-322,
+          "hi": 1.3e-322
+        },
+        "seed": 1452147,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.3e-322,
+          "hi": -1.3e-322
+        },
+        "seed": 1452148,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.33e-322,
+          "hi": 1.33e-322
+        },
+        "seed": 1452149,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.33e-322,
+          "hi": -1.33e-322
+        },
+        "seed": 1452150,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.4e-322,
+          "hi": 1.4e-322
+        },
+        "seed": 1452151,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.4e-322,
+          "hi": -1.4e-322
+        },
+        "seed": 1452152,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.43e-322,
+          "hi": 1.43e-322
+        },
+        "seed": 1452153,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.43e-322,
+          "hi": -1.43e-322
+        },
+        "seed": 1452154,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.5e-322,
+          "hi": 1.5e-322
+        },
+        "seed": 1452155,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.5e-322,
+          "hi": -1.5e-322
+        },
+        "seed": 1452156,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.53e-322,
+          "hi": 1.53e-322
+        },
+        "seed": 1452157,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.53e-322,
+          "hi": -1.53e-322
+        },
+        "seed": 1452158,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.6e-322,
+          "hi": 1.6e-322
+        },
+        "seed": 1452159,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.6e-322,
+          "hi": -1.6e-322
+        },
+        "seed": 1452160,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.63e-322,
+          "hi": 1.63e-322
+        },
+        "seed": 1452161,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.63e-322,
+          "hi": -1.63e-322
+        },
+        "seed": 1452162,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.7e-322,
+          "hi": 1.7e-322
+        },
+        "seed": 1452163,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.7e-322,
+          "hi": -1.7e-322
+        },
+        "seed": 1452164,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.73e-322,
+          "hi": 1.73e-322
+        },
+        "seed": 1452165,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.73e-322,
+          "hi": -1.73e-322
+        },
+        "seed": 1452166,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.8e-322,
+          "hi": 1.8e-322
+        },
+        "seed": 1452167,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.8e-322,
+          "hi": -1.8e-322
+        },
+        "seed": 1452168,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.83e-322,
+          "hi": 1.83e-322
+        },
+        "seed": 1452169,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.83e-322,
+          "hi": -1.83e-322
+        },
+        "seed": 1452170,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.9e-322,
+          "hi": 1.9e-322
+        },
+        "seed": 1452171,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.9e-322,
+          "hi": -1.9e-322
+        },
+        "seed": 1452172,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 1.93e-322,
+          "hi": 1.93e-322
+        },
+        "seed": 1452173,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -1.93e-322,
+          "hi": -1.93e-322
+        },
+        "seed": 1452174,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2e-322,
+          "hi": 2e-322
+        },
+        "seed": 1452175,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2e-322,
+          "hi": -2e-322
+        },
+        "seed": 1452176,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.03e-322,
+          "hi": 2.03e-322
+        },
+        "seed": 1452177,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.03e-322,
+          "hi": -2.03e-322
+        },
+        "seed": 1452178,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.08e-322,
+          "hi": 2.08e-322
+        },
+        "seed": 1452179,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.08e-322,
+          "hi": -2.08e-322
+        },
+        "seed": 1452180,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.1e-322,
+          "hi": 2.1e-322
+        },
+        "seed": 1452181,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.1e-322,
+          "hi": -2.1e-322
+        },
+        "seed": 1452182,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.17e-322,
+          "hi": 2.17e-322
+        },
+        "seed": 1452183,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.17e-322,
+          "hi": -2.17e-322
+        },
+        "seed": 1452184,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2e-322,
+          "hi": 2.2e-322
+        },
+        "seed": 1452185,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2e-322,
+          "hi": -2.2e-322
+        },
+        "seed": 1452186,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.27e-322,
+          "hi": 2.27e-322
+        },
+        "seed": 1452187,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.27e-322,
+          "hi": -2.27e-322
+        },
+        "seed": 1452188,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.3e-322,
+          "hi": 2.3e-322
+        },
+        "seed": 1452189,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.3e-322,
+          "hi": -2.3e-322
+        },
+        "seed": 1452190,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.37e-322,
+          "hi": 2.37e-322
+        },
+        "seed": 1452191,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.37e-322,
+          "hi": -2.37e-322
+        },
+        "seed": 1452192,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.4e-322,
+          "hi": 2.4e-322
+        },
+        "seed": 1452193,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.4e-322,
+          "hi": -2.4e-322
+        },
+        "seed": 1452194,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.47e-322,
+          "hi": 2.47e-322
+        },
+        "seed": 1452195,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.47e-322,
+          "hi": -2.47e-322
+        },
+        "seed": 1452196,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.5e-322,
+          "hi": 2.5e-322
+        },
+        "seed": 1452197,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.5e-322,
+          "hi": -2.5e-322
+        },
+        "seed": 1452198,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.57e-322,
+          "hi": 2.57e-322
+        },
+        "seed": 1452199,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.57e-322,
+          "hi": -2.57e-322
+        },
+        "seed": 1452200,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.6e-322,
+          "hi": 2.6e-322
+        },
+        "seed": 1452201,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.6e-322,
+          "hi": -2.6e-322
+        },
+        "seed": 1452202,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.67e-322,
+          "hi": 2.67e-322
+        },
+        "seed": 1452203,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.67e-322,
+          "hi": -2.67e-322
+        },
+        "seed": 1452204,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.7e-322,
+          "hi": 2.7e-322
+        },
+        "seed": 1452205,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.7e-322,
+          "hi": -2.7e-322
+        },
+        "seed": 1452206,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.77e-322,
+          "hi": 2.77e-322
+        },
+        "seed": 1452207,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.77e-322,
+          "hi": -2.77e-322
+        },
+        "seed": 1452208,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.8e-322,
+          "hi": 2.8e-322
+        },
+        "seed": 1452209,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.8e-322,
+          "hi": -2.8e-322
+        },
+        "seed": 1452210,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.87e-322,
+          "hi": 2.87e-322
+        },
+        "seed": 1452211,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.87e-322,
+          "hi": -2.87e-322
+        },
+        "seed": 1452212,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.9e-322,
+          "hi": 2.9e-322
+        },
+        "seed": 1452213,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.9e-322,
+          "hi": -2.9e-322
+        },
+        "seed": 1452214,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.96e-322,
+          "hi": 2.96e-322
+        },
+        "seed": 1452215,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.96e-322,
+          "hi": -2.96e-322
+        },
+        "seed": 1452216,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3e-322,
+          "hi": 3e-322
+        },
+        "seed": 1452217,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3e-322,
+          "hi": -3e-322
+        },
+        "seed": 1452218,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.06e-322,
+          "hi": 3.06e-322
+        },
+        "seed": 1452219,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.06e-322,
+          "hi": -3.06e-322
+        },
+        "seed": 1452220,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.1e-322,
+          "hi": 3.1e-322
+        },
+        "seed": 1452221,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.1e-322,
+          "hi": -3.1e-322
+        },
+        "seed": 1452222,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.16e-322,
+          "hi": 3.16e-322
+        },
+        "seed": 1452223,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.16e-322,
+          "hi": -3.16e-322
+        },
+        "seed": 1452224,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.2e-322,
+          "hi": 3.2e-322
+        },
+        "seed": 1452225,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.2e-322,
+          "hi": -3.2e-322
+        },
+        "seed": 1452226,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.26e-322,
+          "hi": 3.26e-322
+        },
+        "seed": 1452227,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.26e-322,
+          "hi": -3.26e-322
+        },
+        "seed": 1452228,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.3e-322,
+          "hi": 3.3e-322
+        },
+        "seed": 1452229,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.3e-322,
+          "hi": -3.3e-322
+        },
+        "seed": 1452230,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.36e-322,
+          "hi": 3.36e-322
+        },
+        "seed": 1452231,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.36e-322,
+          "hi": -3.36e-322
+        },
+        "seed": 1452232,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.4e-322,
+          "hi": 3.4e-322
+        },
+        "seed": 1452233,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.4e-322,
+          "hi": -3.4e-322
+        },
+        "seed": 1452234,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.46e-322,
+          "hi": 3.46e-322
+        },
+        "seed": 1452235,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.46e-322,
+          "hi": -3.46e-322
+        },
+        "seed": 1452236,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.5e-322,
+          "hi": 3.5e-322
+        },
+        "seed": 1452237,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.5e-322,
+          "hi": -3.5e-322
+        },
+        "seed": 1452238,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.56e-322,
+          "hi": 3.56e-322
+        },
+        "seed": 1452239,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.56e-322,
+          "hi": -3.56e-322
+        },
+        "seed": 1452240,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.6e-322,
+          "hi": 3.6e-322
+        },
+        "seed": 1452241,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.6e-322,
+          "hi": -3.6e-322
+        },
+        "seed": 1452242,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.66e-322,
+          "hi": 3.66e-322
+        },
+        "seed": 1452243,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.66e-322,
+          "hi": -3.66e-322
+        },
+        "seed": 1452244,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.7e-322,
+          "hi": 3.7e-322
+        },
+        "seed": 1452245,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.7e-322,
+          "hi": -3.7e-322
+        },
+        "seed": 1452246,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.75e-322,
+          "hi": 3.75e-322
+        },
+        "seed": 1452247,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.75e-322,
+          "hi": -3.75e-322
+        },
+        "seed": 1452248,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.8e-322,
+          "hi": 3.8e-322
+        },
+        "seed": 1452249,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.8e-322,
+          "hi": -3.8e-322
+        },
+        "seed": 1452250,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.85e-322,
+          "hi": 3.85e-322
+        },
+        "seed": 1452251,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.85e-322,
+          "hi": -3.85e-322
+        },
+        "seed": 1452252,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.9e-322,
+          "hi": 3.9e-322
+        },
+        "seed": 1452253,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.9e-322,
+          "hi": -3.9e-322
+        },
+        "seed": 1452254,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 3.95e-322,
+          "hi": 3.95e-322
+        },
+        "seed": 1452255,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -3.95e-322,
+          "hi": -3.95e-322
+        },
+        "seed": 1452256,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4e-322,
+          "hi": 4e-322
+        },
+        "seed": 1452257,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4e-322,
+          "hi": -4e-322
+        },
+        "seed": 1452258,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.05e-322,
+          "hi": 4.05e-322
+        },
+        "seed": 1452259,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.05e-322,
+          "hi": -4.05e-322
+        },
+        "seed": 1452260,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.1e-322,
+          "hi": 4.1e-322
+        },
+        "seed": 1452261,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.1e-322,
+          "hi": -4.1e-322
+        },
+        "seed": 1452262,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.15e-322,
+          "hi": 4.15e-322
+        },
+        "seed": 1452263,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.15e-322,
+          "hi": -4.15e-322
+        },
+        "seed": 1452264,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.2e-322,
+          "hi": 4.2e-322
+        },
+        "seed": 1452265,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.2e-322,
+          "hi": -4.2e-322
+        },
+        "seed": 1452266,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.25e-322,
+          "hi": 4.25e-322
+        },
+        "seed": 1452267,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.25e-322,
+          "hi": -4.25e-322
+        },
+        "seed": 1452268,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.3e-322,
+          "hi": 4.3e-322
+        },
+        "seed": 1452269,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.3e-322,
+          "hi": -4.3e-322
+        },
+        "seed": 1452270,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.35e-322,
+          "hi": 4.35e-322
+        },
+        "seed": 1452271,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.35e-322,
+          "hi": -4.35e-322
+        },
+        "seed": 1452272,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.4e-322,
+          "hi": 4.4e-322
+        },
+        "seed": 1452273,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.4e-322,
+          "hi": -4.4e-322
+        },
+        "seed": 1452274,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.45e-322,
+          "hi": 4.45e-322
+        },
+        "seed": 1452275,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.45e-322,
+          "hi": -4.45e-322
+        },
+        "seed": 1452276,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.5e-322,
+          "hi": 4.5e-322
+        },
+        "seed": 1452277,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.5e-322,
+          "hi": -4.5e-322
+        },
+        "seed": 1452278,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.55e-322,
+          "hi": 4.55e-322
+        },
+        "seed": 1452279,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.55e-322,
+          "hi": -4.55e-322
+        },
+        "seed": 1452280,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.6e-322,
+          "hi": 4.6e-322
+        },
+        "seed": 1452281,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.6e-322,
+          "hi": -4.6e-322
+        },
+        "seed": 1452282,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.64e-322,
+          "hi": 4.64e-322
+        },
+        "seed": 1452283,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.64e-322,
+          "hi": -4.64e-322
+        },
+        "seed": 1452284,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.7e-322,
+          "hi": 4.7e-322
+        },
+        "seed": 1452285,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.7e-322,
+          "hi": -4.7e-322
+        },
+        "seed": 1452286,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.74e-322,
+          "hi": 4.74e-322
+        },
+        "seed": 1452287,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.74e-322,
+          "hi": -4.74e-322
+        },
+        "seed": 1452288,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.8e-322,
+          "hi": 4.8e-322
+        },
+        "seed": 1452289,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.8e-322,
+          "hi": -4.8e-322
+        },
+        "seed": 1452290,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.84e-322,
+          "hi": 4.84e-322
+        },
+        "seed": 1452291,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.84e-322,
+          "hi": -4.84e-322
+        },
+        "seed": 1452292,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.9e-322,
+          "hi": 4.9e-322
+        },
+        "seed": 1452293,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.9e-322,
+          "hi": -4.9e-322
+        },
+        "seed": 1452294,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 4.94e-322,
+          "hi": 4.94e-322
+        },
+        "seed": 1452295,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -4.94e-322,
+          "hi": -4.94e-322
+        },
+        "seed": 1452296,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5e-322,
+          "hi": 5e-322
+        },
+        "seed": 1452297,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5e-322,
+          "hi": -5e-322
+        },
+        "seed": 1452298,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.04e-322,
+          "hi": 5.04e-322
+        },
+        "seed": 1452299,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.04e-322,
+          "hi": -5.04e-322
+        },
+        "seed": 1452300,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.1e-322,
+          "hi": 5.1e-322
+        },
+        "seed": 1452301,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.1e-322,
+          "hi": -5.1e-322
+        },
+        "seed": 1452302,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.14e-322,
+          "hi": 5.14e-322
+        },
+        "seed": 1452303,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.14e-322,
+          "hi": -5.14e-322
+        },
+        "seed": 1452304,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.2e-322,
+          "hi": 5.2e-322
+        },
+        "seed": 1452305,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.2e-322,
+          "hi": -5.2e-322
+        },
+        "seed": 1452306,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.24e-322,
+          "hi": 5.24e-322
+        },
+        "seed": 1452307,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.24e-322,
+          "hi": -5.24e-322
+        },
+        "seed": 1452308,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.3e-322,
+          "hi": 5.3e-322
+        },
+        "seed": 1452309,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.3e-322,
+          "hi": -5.3e-322
+        },
+        "seed": 1452310,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.34e-322,
+          "hi": 5.34e-322
+        },
+        "seed": 1452311,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.34e-322,
+          "hi": -5.34e-322
+        },
+        "seed": 1452312,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.4e-322,
+          "hi": 5.4e-322
+        },
+        "seed": 1452313,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.4e-322,
+          "hi": -5.4e-322
+        },
+        "seed": 1452314,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.43e-322,
+          "hi": 5.43e-322
+        },
+        "seed": 1452315,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.43e-322,
+          "hi": -5.43e-322
+        },
+        "seed": 1452316,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.5e-322,
+          "hi": 5.5e-322
+        },
+        "seed": 1452317,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.5e-322,
+          "hi": -5.5e-322
+        },
+        "seed": 1452318,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.53e-322,
+          "hi": 5.53e-322
+        },
+        "seed": 1452319,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.53e-322,
+          "hi": -5.53e-322
+        },
+        "seed": 1452320,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.6e-322,
+          "hi": 5.6e-322
+        },
+        "seed": 1452321,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.6e-322,
+          "hi": -5.6e-322
+        },
+        "seed": 1452322,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.63e-322,
+          "hi": 5.63e-322
+        },
+        "seed": 1452323,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.63e-322,
+          "hi": -5.63e-322
+        },
+        "seed": 1452324,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.7e-322,
+          "hi": 5.7e-322
+        },
+        "seed": 1452325,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.7e-322,
+          "hi": -5.7e-322
+        },
+        "seed": 1452326,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.73e-322,
+          "hi": 5.73e-322
+        },
+        "seed": 1452327,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.73e-322,
+          "hi": -5.73e-322
+        },
+        "seed": 1452328,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.8e-322,
+          "hi": 5.8e-322
+        },
+        "seed": 1452329,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.8e-322,
+          "hi": -5.8e-322
+        },
+        "seed": 1452330,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.83e-322,
+          "hi": 5.83e-322
+        },
+        "seed": 1452331,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.83e-322,
+          "hi": -5.83e-322
+        },
+        "seed": 1452332,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.9e-322,
+          "hi": 5.9e-322
+        },
+        "seed": 1452333,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.9e-322,
+          "hi": -5.9e-322
+        },
+        "seed": 1452334,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 5.93e-322,
+          "hi": 5.93e-322
+        },
+        "seed": 1452335,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -5.93e-322,
+          "hi": -5.93e-322
+        },
+        "seed": 1452336,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6e-322,
+          "hi": 6e-322
+        },
+        "seed": 1452337,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6e-322,
+          "hi": -6e-322
+        },
+        "seed": 1452338,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.03e-322,
+          "hi": 6.03e-322
+        },
+        "seed": 1452339,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.03e-322,
+          "hi": -6.03e-322
+        },
+        "seed": 1452340,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.1e-322,
+          "hi": 6.1e-322
+        },
+        "seed": 1452341,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.1e-322,
+          "hi": -6.1e-322
+        },
+        "seed": 1452342,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.13e-322,
+          "hi": 6.13e-322
+        },
+        "seed": 1452343,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.13e-322,
+          "hi": -6.13e-322
+        },
+        "seed": 1452344,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.2e-322,
+          "hi": 6.2e-322
+        },
+        "seed": 1452345,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.2e-322,
+          "hi": -6.2e-322
+        },
+        "seed": 1452346,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.23e-322,
+          "hi": 6.23e-322
+        },
+        "seed": 1452347,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.23e-322,
+          "hi": -6.23e-322
+        },
+        "seed": 1452348,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.27e-322,
+          "hi": 6.27e-322
+        },
+        "seed": 1452349,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.27e-322,
+          "hi": -6.27e-322
+        },
+        "seed": 1452350,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 6.3e-322,
+          "hi": 6.3e-322
+        },
+        "seed": 1452351,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -6.3e-322,
+          "hi": -6.3e-322
+        },
+        "seed": 1452352,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071856e-308,
+          "hi": 2.2250738585071856e-308
+        },
+        "seed": 9007199256193023,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071856e-308,
+          "hi": -2.2250738585071856e-308
+        },
+        "seed": 9007199256193024,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507186e-308,
+          "hi": 2.225073858507186e-308
+        },
+        "seed": 9007199256193025,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507186e-308,
+          "hi": -2.225073858507186e-308
+        },
+        "seed": 9007199256193026,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071866e-308,
+          "hi": 2.2250738585071866e-308
+        },
+        "seed": 9007199256193027,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071866e-308,
+          "hi": -2.2250738585071866e-308
+        },
+        "seed": 9007199256193028,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507187e-308,
+          "hi": 2.225073858507187e-308
+        },
+        "seed": 9007199256193029,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507187e-308,
+          "hi": -2.225073858507187e-308
+        },
+        "seed": 9007199256193030,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071875e-308,
+          "hi": 2.2250738585071875e-308
+        },
+        "seed": 9007199256193031,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071875e-308,
+          "hi": -2.2250738585071875e-308
+        },
+        "seed": 9007199256193032,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507188e-308,
+          "hi": 2.225073858507188e-308
+        },
+        "seed": 9007199256193033,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507188e-308,
+          "hi": -2.225073858507188e-308
+        },
+        "seed": 9007199256193034,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071885e-308,
+          "hi": 2.2250738585071885e-308
+        },
+        "seed": 9007199256193035,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071885e-308,
+          "hi": -2.2250738585071885e-308
+        },
+        "seed": 9007199256193036,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507189e-308,
+          "hi": 2.225073858507189e-308
+        },
+        "seed": 9007199256193037,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507189e-308,
+          "hi": -2.225073858507189e-308
+        },
+        "seed": 9007199256193038,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071895e-308,
+          "hi": 2.2250738585071895e-308
+        },
+        "seed": 9007199256193039,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071895e-308,
+          "hi": -2.2250738585071895e-308
+        },
+        "seed": 9007199256193040,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.22507385850719e-308,
+          "hi": 2.22507385850719e-308
+        },
+        "seed": 9007199256193041,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.22507385850719e-308,
+          "hi": -2.22507385850719e-308
+        },
+        "seed": 9007199256193042,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071905e-308,
+          "hi": 2.2250738585071905e-308
+        },
+        "seed": 9007199256193043,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071905e-308,
+          "hi": -2.2250738585071905e-308
+        },
+        "seed": 9007199256193044,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507191e-308,
+          "hi": 2.225073858507191e-308
+        },
+        "seed": 9007199256193045,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507191e-308,
+          "hi": -2.225073858507191e-308
+        },
+        "seed": 9007199256193046,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071915e-308,
+          "hi": 2.2250738585071915e-308
+        },
+        "seed": 9007199256193047,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071915e-308,
+          "hi": -2.2250738585071915e-308
+        },
+        "seed": 9007199256193048,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507192e-308,
+          "hi": 2.225073858507192e-308
+        },
+        "seed": 9007199256193049,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507192e-308,
+          "hi": -2.225073858507192e-308
+        },
+        "seed": 9007199256193050,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071925e-308,
+          "hi": 2.2250738585071925e-308
+        },
+        "seed": 9007199256193051,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071925e-308,
+          "hi": -2.2250738585071925e-308
+        },
+        "seed": 9007199256193052,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507193e-308,
+          "hi": 2.225073858507193e-308
+        },
+        "seed": 9007199256193053,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507193e-308,
+          "hi": -2.225073858507193e-308
+        },
+        "seed": 9007199256193054,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071935e-308,
+          "hi": 2.2250738585071935e-308
+        },
+        "seed": 9007199256193055,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071935e-308,
+          "hi": -2.2250738585071935e-308
+        },
+        "seed": 9007199256193056,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507194e-308,
+          "hi": 2.225073858507194e-308
+        },
+        "seed": 9007199256193057,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507194e-308,
+          "hi": -2.225073858507194e-308
+        },
+        "seed": 9007199256193058,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071945e-308,
+          "hi": 2.2250738585071945e-308
+        },
+        "seed": 9007199256193059,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071945e-308,
+          "hi": -2.2250738585071945e-308
+        },
+        "seed": 9007199256193060,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507195e-308,
+          "hi": 2.225073858507195e-308
+        },
+        "seed": 9007199256193061,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507195e-308,
+          "hi": -2.225073858507195e-308
+        },
+        "seed": 9007199256193062,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071955e-308,
+          "hi": 2.2250738585071955e-308
+        },
+        "seed": 9007199256193063,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071955e-308,
+          "hi": -2.2250738585071955e-308
+        },
+        "seed": 9007199256193064,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507196e-308,
+          "hi": 2.225073858507196e-308
+        },
+        "seed": 9007199256193065,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507196e-308,
+          "hi": -2.225073858507196e-308
+        },
+        "seed": 9007199256193066,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071964e-308,
+          "hi": 2.2250738585071964e-308
+        },
+        "seed": 9007199256193067,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071964e-308,
+          "hi": -2.2250738585071964e-308
+        },
+        "seed": 9007199256193068,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507197e-308,
+          "hi": 2.225073858507197e-308
+        },
+        "seed": 9007199256193069,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507197e-308,
+          "hi": -2.225073858507197e-308
+        },
+        "seed": 9007199256193070,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071974e-308,
+          "hi": 2.2250738585071974e-308
+        },
+        "seed": 9007199256193071,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071974e-308,
+          "hi": -2.2250738585071974e-308
+        },
+        "seed": 9007199256193072,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507198e-308,
+          "hi": 2.225073858507198e-308
+        },
+        "seed": 9007199256193073,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507198e-308,
+          "hi": -2.225073858507198e-308
+        },
+        "seed": 9007199256193074,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071984e-308,
+          "hi": 2.2250738585071984e-308
+        },
+        "seed": 9007199256193075,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071984e-308,
+          "hi": -2.2250738585071984e-308
+        },
+        "seed": 9007199256193076,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507199e-308,
+          "hi": 2.225073858507199e-308
+        },
+        "seed": 9007199256193077,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507199e-308,
+          "hi": -2.225073858507199e-308
+        },
+        "seed": 9007199256193078,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585071994e-308,
+          "hi": 2.2250738585071994e-308
+        },
+        "seed": 9007199256193079,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585071994e-308,
+          "hi": -2.2250738585071994e-308
+        },
+        "seed": 9007199256193080,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072e-308,
+          "hi": 2.2250738585072e-308
+        },
+        "seed": 9007199256193081,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072e-308,
+          "hi": -2.2250738585072e-308
+        },
+        "seed": 9007199256193082,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072004e-308,
+          "hi": 2.2250738585072004e-308
+        },
+        "seed": 9007199256193083,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072004e-308,
+          "hi": -2.2250738585072004e-308
+        },
+        "seed": 9007199256193084,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507201e-308,
+          "hi": 2.225073858507201e-308
+        },
+        "seed": 9007199256193085,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507201e-308,
+          "hi": -2.225073858507201e-308
+        },
+        "seed": 9007199256193086,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072014e-308,
+          "hi": 2.2250738585072014e-308
+        },
+        "seed": 9007199256193087,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072014e-308,
+          "hi": -2.2250738585072014e-308
+        },
+        "seed": 9007199256193088,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507202e-308,
+          "hi": 2.225073858507202e-308
+        },
+        "seed": 9007199256193089,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507202e-308,
+          "hi": -2.225073858507202e-308
+        },
+        "seed": 9007199256193090,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072024e-308,
+          "hi": 2.2250738585072024e-308
+        },
+        "seed": 9007199256193091,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072024e-308,
+          "hi": -2.2250738585072024e-308
+        },
+        "seed": 9007199256193092,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507203e-308,
+          "hi": 2.225073858507203e-308
+        },
+        "seed": 9007199256193093,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507203e-308,
+          "hi": -2.225073858507203e-308
+        },
+        "seed": 9007199256193094,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072034e-308,
+          "hi": 2.2250738585072034e-308
+        },
+        "seed": 9007199256193095,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072034e-308,
+          "hi": -2.2250738585072034e-308
+        },
+        "seed": 9007199256193096,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507204e-308,
+          "hi": 2.225073858507204e-308
+        },
+        "seed": 9007199256193097,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507204e-308,
+          "hi": -2.225073858507204e-308
+        },
+        "seed": 9007199256193098,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072043e-308,
+          "hi": 2.2250738585072043e-308
+        },
+        "seed": 9007199256193099,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072043e-308,
+          "hi": -2.2250738585072043e-308
+        },
+        "seed": 9007199256193100,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507205e-308,
+          "hi": 2.225073858507205e-308
+        },
+        "seed": 9007199256193101,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507205e-308,
+          "hi": -2.225073858507205e-308
+        },
+        "seed": 9007199256193102,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072053e-308,
+          "hi": 2.2250738585072053e-308
+        },
+        "seed": 9007199256193103,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072053e-308,
+          "hi": -2.2250738585072053e-308
+        },
+        "seed": 9007199256193104,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507206e-308,
+          "hi": 2.225073858507206e-308
+        },
+        "seed": 9007199256193105,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507206e-308,
+          "hi": -2.225073858507206e-308
+        },
+        "seed": 9007199256193106,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072063e-308,
+          "hi": 2.2250738585072063e-308
+        },
+        "seed": 9007199256193107,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072063e-308,
+          "hi": -2.2250738585072063e-308
+        },
+        "seed": 9007199256193108,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507207e-308,
+          "hi": 2.225073858507207e-308
+        },
+        "seed": 9007199256193109,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507207e-308,
+          "hi": -2.225073858507207e-308
+        },
+        "seed": 9007199256193110,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072073e-308,
+          "hi": 2.2250738585072073e-308
+        },
+        "seed": 9007199256193111,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072073e-308,
+          "hi": -2.2250738585072073e-308
+        },
+        "seed": 9007199256193112,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507208e-308,
+          "hi": 2.225073858507208e-308
+        },
+        "seed": 9007199256193113,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507208e-308,
+          "hi": -2.225073858507208e-308
+        },
+        "seed": 9007199256193114,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072083e-308,
+          "hi": 2.2250738585072083e-308
+        },
+        "seed": 9007199256193115,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072083e-308,
+          "hi": -2.2250738585072083e-308
+        },
+        "seed": 9007199256193116,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507209e-308,
+          "hi": 2.225073858507209e-308
+        },
+        "seed": 9007199256193117,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507209e-308,
+          "hi": -2.225073858507209e-308
+        },
+        "seed": 9007199256193118,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072093e-308,
+          "hi": 2.2250738585072093e-308
+        },
+        "seed": 9007199256193119,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072093e-308,
+          "hi": -2.2250738585072093e-308
+        },
+        "seed": 9007199256193120,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.22507385850721e-308,
+          "hi": 2.22507385850721e-308
+        },
+        "seed": 9007199256193121,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.22507385850721e-308,
+          "hi": -2.22507385850721e-308
+        },
+        "seed": 9007199256193122,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072103e-308,
+          "hi": 2.2250738585072103e-308
+        },
+        "seed": 9007199256193123,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072103e-308,
+          "hi": -2.2250738585072103e-308
+        },
+        "seed": 9007199256193124,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507211e-308,
+          "hi": 2.225073858507211e-308
+        },
+        "seed": 9007199256193125,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507211e-308,
+          "hi": -2.225073858507211e-308
+        },
+        "seed": 9007199256193126,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072113e-308,
+          "hi": 2.2250738585072113e-308
+        },
+        "seed": 9007199256193127,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072113e-308,
+          "hi": -2.2250738585072113e-308
+        },
+        "seed": 9007199256193128,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507212e-308,
+          "hi": 2.225073858507212e-308
+        },
+        "seed": 9007199256193129,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507212e-308,
+          "hi": -2.225073858507212e-308
+        },
+        "seed": 9007199256193130,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072123e-308,
+          "hi": 2.2250738585072123e-308
+        },
+        "seed": 9007199256193131,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072123e-308,
+          "hi": -2.2250738585072123e-308
+        },
+        "seed": 9007199256193132,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072127e-308,
+          "hi": 2.2250738585072127e-308
+        },
+        "seed": 9007199256193133,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072127e-308,
+          "hi": -2.2250738585072127e-308
+        },
+        "seed": 9007199256193134,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507213e-308,
+          "hi": 2.225073858507213e-308
+        },
+        "seed": 9007199256193135,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507213e-308,
+          "hi": -2.225073858507213e-308
+        },
+        "seed": 9007199256193136,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072137e-308,
+          "hi": 2.2250738585072137e-308
+        },
+        "seed": 9007199256193137,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072137e-308,
+          "hi": -2.2250738585072137e-308
+        },
+        "seed": 9007199256193138,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507214e-308,
+          "hi": 2.225073858507214e-308
+        },
+        "seed": 9007199256193139,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507214e-308,
+          "hi": -2.225073858507214e-308
+        },
+        "seed": 9007199256193140,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072147e-308,
+          "hi": 2.2250738585072147e-308
+        },
+        "seed": 9007199256193141,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072147e-308,
+          "hi": -2.2250738585072147e-308
+        },
+        "seed": 9007199256193142,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507215e-308,
+          "hi": 2.225073858507215e-308
+        },
+        "seed": 9007199256193143,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507215e-308,
+          "hi": -2.225073858507215e-308
+        },
+        "seed": 9007199256193144,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072157e-308,
+          "hi": 2.2250738585072157e-308
+        },
+        "seed": 9007199256193145,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072157e-308,
+          "hi": -2.2250738585072157e-308
+        },
+        "seed": 9007199256193146,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.225073858507216e-308,
+          "hi": 2.225073858507216e-308
+        },
+        "seed": 9007199256193147,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.225073858507216e-308,
+          "hi": -2.225073858507216e-308
+        },
+        "seed": 9007199256193148,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": 2.2250738585072167e-308,
+          "hi": 2.2250738585072167e-308
+        },
+        "seed": 9007199256193149,
+        "budget": 1
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64,
+          "lo": -2.2250738585072167e-308,
+          "hi": -2.2250738585072167e-308
+        },
+        "seed": 9007199256193150,
+        "budget": 1
+      }
+    }
+  ]
+}

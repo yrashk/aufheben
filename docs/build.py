@@ -732,6 +732,32 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
             'failure tape.</p>')
 
 
+def expanded_float_summary(directory):
+    def read(name):
+        return json.loads((directory / name).read_text())
+
+    generation = read('float-expanded-matrix.json')
+    previous = read('float-joint-matrix.json')
+    replay = read('float-expanded-replay.json')
+    bounds = read('float-expanded-bounds.json')
+    old = previous['workers'].keys()
+    added = generation['workers'].keys() - old
+    require(old < generation['workers'].keys() and added == replay['workers'].keys() == bounds['workers'].keys(),
+            'Incomplete expansion of float coverage')
+    require(all(report[key] == generation[key] for report in (replay, bounds)
+                for key in ('revision', 'hegeltest', 'libhegel')), 'Different expanded float revision or oracle')
+    source = generation['sources']['rust-floats.json']
+    require(replay['sources'] == {'rust-floats.json': source} and source['start'] == 0 and
+            all(row == {'matched': source['count']} for row in replay['workers'].values()),
+            'Incomplete expanded float replay')
+    require(bounds['examples'] == read('float-bounds-replay.json')['examples'] and
+            all(row == {} for row in bounds['workers'].values()), 'Different float boundary probes')
+    return (f'<p>Each of the {len(added)} additional paths passed '
+            f'<a href="{BLOB}/properties/reports/float-expanded-replay.json">{source["count"]} replay probes</a> '
+            f'and <a href="{BLOB}/properties/reports/float-expanded-bounds.json">'
+            f'{len(bounds["examples"])} changed-bound checks</a>.</p>')
+
+
 def address_replay_table(directory, data):
     return replay_table(directory, data, 'addresses', ('lean-addresses.json', 'ipv4-prefixes.json'))
 
@@ -942,6 +968,9 @@ def findings():
         if e.get('strict_replay'):
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra
+        if e.get('expanded_float_replay'):
+            require(e['matrix'] == 'float-expanded-matrix.json', 'Wrong expanded float report')
+            extra = expanded_float_summary(ROOT / 'properties/reports') + extra
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
         if e.get('float_replay'):

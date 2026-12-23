@@ -19952,8 +19952,8 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "clojure": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "clojure-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "clojure": "ff5550d24cac80b85308723358f5decc559093f5",
+  "clojure-adapted": "ff5550d24cac80b85308723358f5decc559093f5",
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "cpp-adapted": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "csharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
@@ -19964,16 +19964,16 @@
   "haskell": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "java": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "lean": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "nassersala": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "ocaml": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "ocaml-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "nassersala": "ff5550d24cac80b85308723358f5decc559093f5",
+  "ocaml": "ff5550d24cac80b85308723358f5decc559093f5",
+  "ocaml-adapted": "ff5550d24cac80b85308723358f5decc559093f5",
   "odin": "68b535c04e4885abdbef24228d13b6f345be39c6",
   "rust": "b66a736a36294f97b38509d1a2e1f2c9b4c2b88f",
   "rust-adapted": "b66a736a36294f97b38509d1a2e1f2c9b4c2b88f",
   "sbcl": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "semantical": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "semantical": "ff5550d24cac80b85308723358f5decc559093f5",
   "typescript": "afd7135670cb810057cb73e408cec610f891df43",
-  "zig": "68b535c04e4885abdbef24228d13b6f345be39c6"
+  "zig": "ff5550d24cac80b85308723358f5decc559093f5"
  },
  "seed": 8019339572,
  "workers": {
@@ -20474,84 +20474,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -21456,84 +21420,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "clojure.lang.ExceptionInfo: unsupported program {:kind \"float\"}"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -33762,84 +33690,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -35586,84 +35478,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -36568,84 +36424,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "Invalid_argument(\"unsupported generator\")"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -45616,84 +45436,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -47544,84 +47328,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
