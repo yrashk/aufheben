@@ -16,7 +16,7 @@ report_limit:
     rem r5, r6
     set r4, 1
     jne r5, 0, report_ready
-    ld r5, [s0 + 2296]
+    ld r5, [s0 + 2352]
     set r4, 0
     jlt r3, r5, report_ready
     ld r5, [s0 + 2240]
@@ -44,7 +44,7 @@ repeat_count:
     call report_count
     sub s3, 1
     jne s3, 0, repeat_count
-    ld r0, [s0 + 2296]
+    ld r0, [s0 + 2352]
     jne r0, 0, single_start
     jeq s2, 0, begin_sweeps
     jle s2, 10, reduce_small
@@ -190,12 +190,12 @@ encode_choice:
     jne r0, 0, encode_choice
     sub r1, s0
     sub r1, 2264
-    st [s0 + 2304], r1
+    st [s0 + 2360], r1
     set r0, 3
     c.leave
 
 endpoint_count:
-    st [s4 + 0], r0
+    call clear_readings
     ld r1, [s0 + 2208]
     ld r2, [s0 + 2216]
     jeq r2, 0, endpoint_limit
@@ -206,10 +206,6 @@ endpoint_limit:
     push s4
     set s4, 1
     ld s3, [s0 + 128]
-    set r0, 0
-    ld r1, [s0 + 656]
-    st [r1 + 8], r0
-    st [r1 + 16], r0
 endpoint_draw:
     ld s2, [s0 + 64]
     shl s2, 16

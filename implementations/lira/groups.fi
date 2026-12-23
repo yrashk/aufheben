@@ -1,0 +1,414 @@
+; Counted reduction for 3..10 retained readings. The unused product
+; weights hold cache end (176), search length (192),
+; group value (200), multiplicity (208), restart (216),
+; requested fresh length (224), and best (320).
+; The proposal buffer is s4. The best tape is kept across rejected probes.
+clear_readings:
+    st [s4 + 0], r0
+    mov r1, s4
+    set r2, 10
+    set r3, 0
+clear_loop:
+    add r1, 8
+    st [r1 + 0], r3
+    sub r2, 1
+    jne r2, 0, clear_loop
+    return
+
+; Draw r0 readings from the current child using the bound in slot 64.
+fresh_readings:
+    st [s0 + 224], r0
+    push s4
+    set s4, 1
+    set s3, 0
+fresh_loop:
+    ld s2, [s0 + 64]
+    call draw_integer
+    add s3, 1
+    mov r1, s3
+    shl r1, 3
+    ld r2, [s0 + 656]
+    add r1, r2
+    st [r1 + 0], r0
+    ld r0, [s0 + 224]
+    jlt s3, r0, fresh_loop
+    pop s4
+    return
+
+; Pack up to eleven choices, each 0..10, low nibble first. A trailing
+; 15 distinguishes lengths. An incomplete tape compares just its prefix.
+; r1 = consumed length, r0 returns 1 on insertion. Preserve r1 and r2.
+remember_tape:
+    mov r3, r1
+    shl r3, 3
+    add r3, s4
+    set r4, 15
+pack_tape:
+    sub r3, 8
+    ld r5, [r3 + 0]
+    shl r4, 4
+    or r4, r5
+    jne r3, s4, pack_tape
+    set r3, -1
+    ld r5, [s4 + 0]
+    jgt r1, r5, full_key
+    mov r5, r1
+    shl r5, 2
+    set r3, 1
+    shlv r3, r5
+    sub r3, 1
+full_key:
+    mov r0, s0
+    add r0, 2368
+    ld r6, [s0 + 176]
+scan_keys:
+    jeq r0, r6, insert_key
+    ld r5, [r0 + 0]
+    xor r5, r4
+    and r5, r3
+    jeq r5, 0, known_key
+    add r0, 8
+    jmp scan_keys
+known_key:
+    set r0, 0
+    return
+insert_key:
+    ; At most 38 initial and coarse probes, 32 individual/group probes,
+    ; 26 shorter probes, 46 redistribution/bump probes and 60 slot probes.
+    st [r0 + 0], r4
+    add r0, 8
+    st [s0 + 176], r0
+    set r0, 1
+    return
+
+try_zeros:
+    jle r0, 0, group_probe_done
+    call clear_readings
+try_tape:
+    set r2, 2
+try_phase:
+    ld r1, [s4 + 0]
+    add r1, 1
+try_prefix:
+    call remember_tape
+    jeq r0, 0, group_probe_done
+    mov r0, s4
+    call report_count
+group_probe_done:
+    return
+
+; Coarse probes always report, even if the fresh draws repeat.
+coarse_emit:
+    ld r1, [s4 + 0]
+    add r1, 1
+    call remember_tape
+    mov r0, s4
+    set r2, 2
+    call report_count
+    return
+
+initial_prefix:
+    mov r2, r0
+    st [s4 + 0], r0
+    mov r0, s1
+    add r0, 8
+    mov r1, s4
+    add r1, 8
+    call copy_words
+    return
+
+groups_start:
+    mov r0, s0
+    add r0, 2368
+    st [s0 + 176], r0
+    ld r0, [s1 + 0]
+    call initial_prefix
+    ld r1, [s1 + 0]
+    add r1, 1
+    call remember_tape
+    set r0, 1
+coarse_count:
+    st [s0 + 192], r0
+    call initial_prefix
+    call coarse_emit
+    set r0, 3
+    st [s0 + 96], r0
+coarse_child:
+    call spawn
+    ld r0, [s0 + 192]
+    ld r1, [s0 + 2208]
+    ld r2, [s0 + 2216]
+    jeq r2, 0, coarse_bound
+    div r1, r0
+coarse_bound:
+    shl r1, 16
+    st [s0 + 64], r1
+    call fresh_readings
+    call coarse_emit
+    ld r0, [s0 + 96]
+    sub r0, 1
+    st [s0 + 96], r0
+    jne r0, 0, coarse_child
+    ld r0, [s0 + 192]
+    add r0, 1
+    ld r1, [s0 + 128]
+    jlt r0, r1, coarse_count
+    call initial_prefix
+    call save_best
+    set r2, 3
+    call try_phase
+    set s3, 1
+individual:
+    call load_best
+    mov r0, s3
+    shl r0, 3
+    add r0, s4
+    ld r1, [r0 + 0]
+    ld r2, [s0 + 144]
+    or r2, r1
+    st [s0 + 144], r2
+    set r1, 0
+    st [r0 + 0], r1
+    call try_tape
+    add s3, 1
+    ld r1, [s0 + 128]
+    jle s3, r1, individual
+    jmp group_pass
+
+save_best:
+    mov r0, s4
+    mov r1, s0
+    add r1, 320
+    jmp move_best
+load_best:
+    mov r0, s0
+    add r0, 320
+    mov r1, s4
+move_best:
+    ld r2, [s0 + 128]
+    add r2, 1
+    call copy_words
+    return
+
+; Group equal choices in first occurrence order. The count participates
+; in the group but stays fixed when just the readings can be lowered.
+group_pass:
+    set s3, 0
+    st [s0 + 216], s3
+group_slot:
+    mov r0, s3
+    shl r0, 3
+    add r0, s0
+    ld r0, [r0 + 320]
+    jeq r0, 0, group_next_slot
+    st [s0 + 200], r0
+    mov r1, s0
+    ld r2, [s0 + 128]
+    set r3, 0
+group_tally:
+    add r1, 8
+    ld r4, [r1 + 320]
+    jne r4, r0, group_tallied
+    add r3, 1
+group_tallied:
+    sub r2, 1
+    jne r2, 0, group_tally
+    jeq r3, 0, group_next_slot
+    st [s0 + 208], r3
+    jne s3, 0, group_lower
+    shr r0, 1
+    call group_short
+    ld r0, [s0 + 128]
+    sub r0, 2
+    call group_short
+    ld r0, [s0 + 128]
+    sub r0, 1
+    call group_short
+group_lower:
+    ld r0, [s0 + 208]
+    jlt r0, 2, group_next_slot
+    st [s0 + 216], r0
+    call load_best
+    set r0, 0
+    ld r1, [s0 + 128]
+    call group_replace
+    call save_best
+    set r2, 3
+    call try_phase
+group_next_slot:
+    add s3, 1
+    ld r0, [s0 + 128]
+    jle s3, r0, group_slot
+    ld r0, [s0 + 216]
+    jne r0, 0, group_pass
+    call load_best
+    set s3, 1
+group_zero:
+    mov r0, s3
+    shl r0, 3
+    add r0, s4
+    set r1, 0
+    st [r0 + 0], r1
+    set r2, 3
+    call try_phase
+    add s3, 1
+    ld r0, [s0 + 128]
+    jle s3, r0, group_zero
+    jmp group_prefixes
+
+group_short:
+    push r0
+    call load_best
+    pop r0
+    st [s4 + 0], r0
+    mov r1, r0
+    call group_replace
+    call try_tape
+    return
+group_replace:
+    ld r2, [s0 + 200]
+    mov r3, s4
+replace_loop:
+    add r3, 8
+    ld r4, [r3 + 0]
+    jne r4, r2, replace_next
+    st [r3 + 0], r0
+replace_next:
+    sub r1, 1
+    jne r1, 0, replace_loop
+    return
+
+group_prefixes:
+    ld s3, [s0 + 128]
+    sub s3, 8
+    jge s3, 1, prefix_loop
+    set s3, 1
+prefix_loop:
+    ld r0, [s0 + 128]
+    sub r0, 1
+    call clear_readings
+    mov r1, s3
+    add r1, 1
+    set r2, 2
+    call try_prefix
+    add s3, 1
+    ld r0, [s0 + 128]
+    jlt s3, r0, prefix_loop
+
+    ; Clear the top bit, try integer quotients, then remove spans.
+    set r0, 1
+    call try_zeros
+    ld r0, [s0 + 128]
+    set r1, 1
+top_bit:
+    shl r1, 1
+    jle r1, r0, top_bit
+    shr r1, 1
+    sub r0, r1
+    call try_zeros
+    set r1, 2
+    call quotient_probe
+    set r1, 3
+    call quotient_probe
+    set r1, 5
+    call quotient_probe
+    set r1, 7
+    call quotient_probe
+    set r1, 10
+    call quotient_probe
+    ld r0, [s0 + 128]
+    sub r0, 2
+    call try_zeros
+    ld r0, [s0 + 128]
+    sub r0, 1
+    call try_zeros
+
+    ; Slot zero deletes spans. Later slots receive the removed count.
+    set s3, 0
+span_slot:
+    ld r0, [s0 + 128]
+    shr r0, 1
+span_loop:
+    st [s0 + 192], r0
+    call clear_readings
+    jeq s3, 0, span_probe
+    jgt s3, r0, span_next
+    ld r1, [s0 + 128]
+    sub r1, r0
+    ld r2, [s0 + 136]
+    jgt r1, r2, span_next
+    call set_slot
+span_probe:
+    call try_tape
+span_next:
+    ld r0, [s0 + 192]
+    ld r1, [s0 + 128]
+    mov r2, r1
+    sub r2, r0
+    shr r2, 1
+    jgt r2, 0, span_step
+    set r2, 1
+span_step:
+    add r0, r2
+    jlt r0, r1, span_loop
+    add s3, 1
+    jge s3, 8, bump_start
+    jlt s3, r1, span_slot
+bump_start:
+    set s3, 1
+bump_loop:
+    set r1, 2
+    call bump
+    set r1, 4
+    call bump
+    set r1, 3
+    call bump
+    set r1, 7
+    call bump
+    set r1, 8
+    call bump
+    ld r1, [s0 + 136]
+    call bump
+    add s3, 1
+    jge s3, 4, positive_ready
+    ld r0, [s0 + 128]
+    jlt s3, r0, bump_loop
+    jmp positive_ready
+
+quotient_probe:
+    ld r0, [s0 + 128]
+    div r0, r1
+    jmp try_zeros
+bump:
+    ld r0, [s0 + 136]
+    jgt r1, r0, group_probe_done
+    push r1
+    ld r0, [s0 + 128]
+    sub r0, 1
+    call clear_readings
+    pop r1
+    call set_slot
+    jmp try_tape
+set_slot:
+    mov r2, s3
+    shl r2, 3
+    add r2, s4
+    st [r2 + 0], r1
+    return
+
+; A cached slot skips even the child reservation for endpoint probes.
+groups_element:
+    mov r0, r1
+    call clear_readings
+    ld s3, [s0 + 152]
+    add s3, 1
+    ld r1, [s0 + 112]
+    call set_slot
+    mov r1, r0
+    add r1, 1
+    call remember_tape
+    jeq r0, 0, group_probe_done
+    ld r0, [s0 + 120]
+    jeq r0, 0, partial_report
+    call spawn
+    jmp partial_report

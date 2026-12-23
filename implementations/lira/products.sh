@@ -67,3 +67,16 @@ for divisor in 1 2; do
     printf '%s\n' "$row" | grep -Fq "\"draws\":[1,3],\"phase\":\"shrink\",\"verdict\":\"$verdict\""
     printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[2,0,0],"blob":"AXicY2YAAi5GIMEEoaA8BgACLAAn"}'
 done
+
+# Equal readings can fall together while the matching count stays fixed.
+row=$(printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted","lo":0,"hi":10,"multiple_of":3,"fail_at":1,"fail_through":3}}' | build/worker)
+accepted=$(printf '%s\n' "$row" | grep -o '"draws":\[[0-9,]*\],"phase":"shrink","verdict":"fail","accepted":true')
+test "$accepted" = '"draws":[3,7,0,0],"phase":"shrink","verdict":"fail","accepted":true
+"draws":[3,0,0,0],"phase":"shrink","verdict":"fail","accepted":true'
+
+# Fill every nibble slot and replay the compressed minimum with a stricter rule.
+row=$(printf '%s\n' '{"seed":16,"budget":1,"program":{"kind":"counted","lo":0,"hi":10,"fail_at":10}}' | build/worker)
+blob=AXicpcUxEQAADMJAuhb/foFDAhnyhPvLCkYEGegAjw==
+printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[10,0,0,0,0,0,0,0,0,0,0],"blob":"'"$blob"'"}'
+printf '{"op":"replay","program":{"kind":"counted","lo":0,"hi":10,"fail_at":11},"blob":"%s"}\n' "$blob" |
+    build/worker | grep -Fq '"verdict":"pass"'

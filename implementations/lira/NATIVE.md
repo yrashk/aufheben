@@ -85,7 +85,7 @@ The count determines the verdict and occupies one of 1,025 integer slots.
 A zero-based maximum through 2³¹ − 1 permits up to 1,024 actual readings.
 C translates the JSON fields and prints the constraints returned by
 Lira. Run `make FIAT=/path/to/fiatasm test-replay` to exercise the
-decoder directly. Shrinking to three or more readings remains open.
+decoder directly.
 
 [`counted.fi`](counted.fi) generates zero-based counts up to 65 with
 budgets of 1–100 passes. Lira chooses the element bounds, copies spans,
@@ -100,14 +100,18 @@ readings. Lira writes the final integers into the V1 envelope.
 The device base64-encodes those bytes. [`replay.fi`](replay.fi) checks
 divisibility on the recorded count before reading its suffix.
 
-[`single.fi`](single.fi) handles a failure interval starting at one,
-without filtering, for maxima from one through ten. The runner caches
-complete one-reading probes and retries interrupted attempts. Both
-reducers use the same V1 writer in [reduce.fi](reduce.fi).
+For positive failure thresholds, [`single.fi`](single.fi) rounds up to
+the first count admitted by the divisor. It keeps a separate bit mask
+for each position when one or two readings survive. For three through
+ten, [`groups.fi`](groups.fi) shortens the tape, lowers equal readings
+together and probes shorter prefixes before returning to the same
+neighbor sweep. The largest supported `hi` for these thresholds is 10,
+so each choice fits in four bits. A terminating nibble of 15 distinguishes
+a completed tape from one with additional trailing zeros. Interrupted
+probes check the consumed prefix against earlier tapes.
 
-The same [reducer](single.fi) now also keeps two readings. It checks
-the divisor before the failure interval and retries shortened prefixes
-with fresh values. Each position caches complete probes separately.
-[The writer](pack.fi) compresses the final pair. The device encodes
-the resulting envelope as base64. Positive minima through two use
-maxima through ten.
+The C driver reserves space for 256 packed keys and an 88-byte envelope.
+Lira handles all cache decisions, candidate selection and random repairs
+when a change of count changes the reading bound. [`pack.fi`](pack.fi)
+chooses the final representation before the device base64-encodes it.
+Run `make test-products` for the simultaneous reduction and replay cases.

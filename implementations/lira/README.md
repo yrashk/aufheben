@@ -346,3 +346,20 @@ failure rule could run.
 Change `fail_through` to 2 and remove the pipeline after `build/worker`.
 The first pair now fails. The final tape `[2, 0, 0]` contains a count of
 two followed by two readings of zero.
+
+## Can two readings shrink together?
+
+A meter transmits readings in groups of three. Only a batch of exactly
+three triggers the alarm. At seed 275 the meter sends `[3, 7, 3, 3]`.
+The first 3 is the count. The other two are readings. Which of those
+threes can the reducer change without losing the alarm?
+
+```sh
+printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted","lo":0,"hi":10,"multiple_of":3,"fail_at":1,"fail_through":3}}' |
+  build/worker | grep -o '"draws":\[[0-9,]*\],"phase":"shrink","verdict":"fail","accepted":true'
+```
+
+Read the two accepted tapes in order. First, `[3, 7, 0, 0]` lowers the
+equal readings together while preserving the count. Then `[3, 0, 0, 0]`
+removes the last nonzero reading. The alarm still fires. This tells us
+that the batch size alone is enough to reproduce the failure.

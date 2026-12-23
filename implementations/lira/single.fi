@@ -1,4 +1,4 @@
-; Counted reduction with one or two surviving readings.
+; Counted reduction with up to ten surviving readings.
 ; s1 is the initial tape, s4 the proposal buffer. Unused tuple slots:
 ; 72 sweeps, 80 retries, 88 count, 96 repairs, 104 singleton cache,
 ; 112 element, 120 reserve child, 128 retained count, 136 reading bound,
@@ -10,11 +10,13 @@ single_start:
     set r1, 1
     set r2, 2
     call report_count
-    ld r0, [s0 + 2296]
+    ld r0, [s0 + 2352]
     ld r1, [s0 + 2200]
-    jeq r1, 1, positive_limit
-    mov r0, r1
-positive_limit:
+    ; Round the failure threshold up to an admissible count.
+    sub r0, 1
+    div r0, r1
+    add r0, 1
+    mul r0, r1
     st [s0 + 128], r0
     ld r1, [s0 + 2208]
     ld r2, [s0 + 2216]
@@ -22,6 +24,7 @@ positive_limit:
     div r1, r0
 positive_bound:
     st [s0 + 136], r1
+    jgt r0, 2, groups_start
     ld r1, [s1 + 8]
     set r2, 1
     shlv r2, r1
@@ -149,7 +152,7 @@ positive_retry:
 positive_neighbor:
     st [s0 + 88], r0
     ld r1, [s0 + 2208]
-    jgt r0, r1, positive_values
+    jgt r0, r1, positive_next
     jeq r0, r1, positive_divergence
     ld r2, [s0 + 128]
     add r2, 1
@@ -159,10 +162,7 @@ positive_neighbor:
     ld r2, [s0 + 144]
     jeq r2, 0, positive_divergence
 positive_partial:
-    st [s4 + 0], r0
-    set r1, 0
-    st [s4 + 8], r1
-    st [s4 + 16], r1
+    call clear_readings
     call partial_report
 positive_divergence:
     ; Repair only if the actual bound changed after division.
@@ -181,26 +181,22 @@ single_repair:
     call spawn
     ld r0, [s0 + 88]
     st [s4 + 0], r0
-    push s4
-    set s4, 1
-    ld s2, [s0 + 64]
-    call draw_integer
-    ld r1, [s0 + 656]
-    st [r1 + 8], r0
     ld r0, [s0 + 128]
-    jeq r0, 1, repair_done
-    ld s2, [s0 + 64]
-    call draw_integer
-    ld r1, [s0 + 656]
-    st [r1 + 16], r0
-repair_done:
-    pop s4
+    call fresh_readings
     call partial_report
     ld r0, [s0 + 96]
     sub r0, 1
     st [s0 + 96], r0
     jne r0, 0, single_repair
 positive_next:
+    ld r0, [s0 + 128]
+    jlt r0, 3, positive_longer
+    add r0, r0
+    ld r1, [s0 + 88]
+    sub r0, r1
+    jle r0, 0, positive_longer
+    call try_zeros
+positive_longer:
     ld r0, [s0 + 88]
     add r0, 1
     ld r1, [s0 + 128]
@@ -217,12 +213,9 @@ positive_values:
     st [s0 + 72], r0
     jne r0, 0, positive_sweep
     ld r0, [s0 + 128]
-    st [s4 + 0], r0
+    call clear_readings
     mov r1, r0
     add r1, 1
-    set r0, 0
-    st [s4 + 8], r0
-    st [s4 + 16], r0
     mov r0, s4
     set r2, 4
     call report_count
@@ -255,6 +248,8 @@ slot_next:
 
 positive_element:
     st [s0 + 112], r0
+    ld r1, [s0 + 128]
+    jgt r1, 2, groups_element
     set r1, 1
     shlv r1, r0
     ld r4, [s0 + 152]
