@@ -3,6 +3,7 @@ package hegel
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/binary"
 	"errors"
 	"math"
 	"math/big"
@@ -81,11 +82,11 @@ func TestMixedPublicRoundTrip(t *testing.T) {
 
 func TestMixedMalformed(t *testing.T) {
 	for _, item := range [][]byte{
-		{0, 10, 2, 0, 0, 0, 1},        // truncated integer
-		{2, 1},                        // truncated float
-		{3, 2, 0, 0, 0, 0},            // short bytes
-		{4, 1, 0, 0, 0, 0, 216, 0, 0}, // surrogate
-		{4, 255, 255, 255, 255},       // impossible length
+		{0, 10, 2, 0, 0, 0, 1},     // truncated integer
+		{2, 1},                     // truncated float
+		{3, 2, 0, 0, 0, 0},         // short bytes
+		{4, 1, 0, 0, 0, 0, 216, 0}, // truncated text
+		{4, 255, 255, 255, 255},    // impossible length
 	} {
 		if _, err := choices(base64.StdEncoding.EncodeToString(append([]byte{0, 1, 0, 0, 0}, item...))); err == nil {
 			t.Fatalf("accepted %x", item)
@@ -108,6 +109,28 @@ func TestBigIntegerProperty(t *testing.T) {
 		}, WithSeed(37), WithTestCases(100))
 		if err != nil || count != 100 {
 			t.Fatalf("width %d, calls %d: %v", width, count, err)
+		}
+	}
+}
+
+func TestUnusedTextWords(t *testing.T) {
+	for _, word := range []uint32{0xd800, 0xdfff, 0x110000, 0xffffffff} {
+		data := binary.LittleEndian.AppendUint32([]byte{0, 2, 0, 0, 0, 1, 1, 4, 1, 0, 0, 0}, word)
+		tape := base64.StdEncoding.EncodeToString(data)
+		err := replay(func(tc TestCase) {
+			Draw(tc, Booleans())
+			tc.Fail()
+		}, tape)
+		if !errors.Is(err, errPropTestFailed) {
+			t.Fatalf("unused word %x: %v", word, err)
+		}
+		err = replay(func(tc TestCase) {
+			Draw(tc, Booleans())
+			Draw(tc, Text().MinSize(1).MaxSize(1))
+			tc.Fail()
+		}, tape)
+		if !errors.Is(err, errDidNotReproduce) {
+			t.Fatalf("consumed word %x: %v", word, err)
 		}
 	}
 }

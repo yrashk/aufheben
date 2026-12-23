@@ -87,6 +87,12 @@ func appendRecords(b []byte, tape []any) ([]byte, error) {
 			}
 			b = binary.LittleEndian.AppendUint32(append(b, 3), uint32(len(data)))
 			b = append(b, data...)
+		case rawText:
+			if len(x)%4 != 0 {
+				return nil, errInvalidArg
+			}
+			b = binary.LittleEndian.AppendUint32(append(b, 4), uint32(len(x)/4))
+			b = append(b, x...)
 		case string:
 			if !utf8.ValidString(x) {
 				return nil, errInvalidArg
@@ -150,6 +156,10 @@ func choices(encoded string) ([]any, error) {
 }
 
 type cloneRecord struct{ children []any }
+
+// V1 permits arbitrary u32 words in an unused text choice. Keep any
+// non-scalar record distinct from both a drawable string and binary data.
+type rawText []byte
 
 func readRecords(b []byte, depth int) ([]any, []byte, error) {
 	if depth > 100 || len(b) < 4 {
@@ -230,15 +240,21 @@ func readRecords(b []byte, depth int) ([]any, []byte, error) {
 					return nil, nil, errInvalidArg
 				}
 				var text bytes.Buffer
+				valid := true
 				for i := range n {
 					c := rune(binary.LittleEndian.Uint32(b[4*i:]))
 					if !utf8.ValidRune(c) {
-						return nil, nil, errInvalidArg
+						valid = false
+						break
 					}
 					text.WriteRune(c)
 				}
-				tape = append(tape, text.String())
 				n *= 4
+				if valid {
+					tape = append(tape, text.String())
+				} else {
+					tape = append(tape, rawText(b[:n]))
+				}
 			}
 			b = b[n:]
 		default:
