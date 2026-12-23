@@ -212,7 +212,45 @@ private def collectionChecks : IO Unit := do
   ensure ((← replay (Internal.encode #[.integer 2,.integer 2]) positions).status == .overrun)
     "stale population index accepted"
 
+private def binaryTrees : IO Unit := do
+  let shape : Property Unit := do
+    let (count,height) ← draw (Gen.binaryTree 5 7 (pure (1,0) : Gen (Nat × Nat))
+      (fun (n,d) (m,e) => (n+m, 1 + max d e)))
+    assertThat (1 <= count && count <= 7 && height <= 5) "tree limits"
+  check! "binary trees" shape {seed := some 1451980, maxExamples := 128}
+
+  -- F166. The first leaf is discarded and the next pair sums to three.
+  let sum (depth leaves : Nat) (lo hi : Int) : Property Unit := do
+    let leaf := Gen.withSpan "integer" (Gen.int lo hi)
+    let x ← forAll (Gen.binaryTree depth leaves leaf (· + ·))
+    assertThat (x != 3) "tree"
+  let observed := fun (_ : Event) => pure ()
+  let completed ← replayObserved "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+    (sum 2 11 (-3) 3) {} observed
+  ensure (completed.result.status == .failed && completed.nodes.size == 11)
+    "lost a complete retry"
+
+  -- F168. The target and all attempts share one outer span.
+  let rows ← IO.mkRef #[]
+  let report ← checkObserved "tree spans" (sum 1 127 1 1)
+    {seed := some 3812040369152456223, maxExamples := 12} (fun e => rows.modify (·.push e))
+  let events ← rows.get
+  ensure (report.isSuccess && events.size == 12 && events[11]!.result.annotations == #["value = 1"])
+    "root span changed callback twelve"
+
+  -- F169. A third stop is forced, so it can be synthesized on short tapes.
+  let xs : Internal.Tape := #[.boolean false,.integer 1,.boolean true,
+    .boolean false,.integer 2,.boolean true,.boolean false,.integer 3]
+  for suffix in [#[], #[.boolean true], #[.integer 2]] do
+    let e ← replayObserved (Internal.encode (xs ++ suffix)) (sum 0 1 1 3) {} observed
+    ensure (e.result.status == .failed && e.nodes.map Internal.Node.value == xs.push (.boolean false))
+      "forced stop not reconstructed"
+  for n in [2,5] do
+    let result ← replay (Internal.encode (xs.extract 0 n)) (sum 0 1 1 3)
+    ensure (result.status == .overrun) "accepted missing ordinary stop"
+
 def main : IO UInt32 := do
+  binaryTrees
   collectionChecks
   Tests.Replay.run
   probes

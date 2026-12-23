@@ -38,8 +38,8 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The checker reads JSON lines without file arguments. Frozen verification
-matched 637 runs, 22,058 callbacks and 198 actual failure replays, skipping
-102 unsupported runs. The six Lean reports matched 2,560 generated cases,
+matched 643 runs, 22,250 callbacks and 198 actual failure replays, skipping
+96 unsupported runs. The six Lean reports matched 2,560 generated cases,
 one reduction, 464 independent replays and 464 changed thresholds. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
@@ -101,13 +101,13 @@ with the controls disabled.
 The target is the portable 0.53.8 behavior. The original frontend pins
 0.43.1. Supported paths include arbitrary-precision bounded integers,
 probability-weighted Booleans, affine maps, dependent integer draws,
-nested tuples and lists, branches, unique collections, positional sampling,
+nested tuples and lists, bounded binary trees, branches, unique collections, positional sampling,
 filters, dependent Boolean lists, counted sequences,
 assumptions, scalar reduction, counted integer reduction and list sum
 reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
-General multi-choice shrinking, recursive trees, float and text choices, databases,
+General multi-choice shrinking, arbitrary recursive branching, float and text choices, databases,
 multiple failures and target search remain open. Variable-size collections
 and the settings and reporting surfaces are partial. Some settings are
 rejected and some fields are metadata only. Derandomization without a
@@ -206,3 +206,23 @@ python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extr
 On Lean 4.37.1, the seven replay checks passed and the worker matched
 all 229 histories (208 generated programs, one reduction and 20 saved
 witnesses), 88 independent replays and 88 raised thresholds.
+
+## Binary trees
+
+`Gen.binaryTree depth leaves leaf branch` draws leaves from `leaf` and
+combines child results with `branch` from left to right. The portable
+worker accepts depth 0 through 1,024 and leaf limits 1 through 2^64 − 1.
+The native tests check depth and leaf count over 128 draws and exercise
+replay regressions F166, F168 and F169.
+
+From `properties/`, after building the checker, reproduce the 128 fresh
+generation comparisons, 128 historical and 128 fresh replay checks, and
+11 marker probes that passed on Lean 4.37.1.
+
+```sh
+w=../implementations/lean/.lake/build/bin/checker
+python differential.py --family tree --family tree-limits --family tree-budgets --family tree-capacity --seed 1451980 --cases 32 --vary-budget --out /tmp/lean198fresh.json --worker "$w"
+python tree_replay.py reports/haskell-trees.json --worker "$w"
+python tree_replay.py /tmp/lean198fresh.json --worker "$w"
+python tree_markers.py --worker lean "$w" --out /tmp/lean198markers.json
+```

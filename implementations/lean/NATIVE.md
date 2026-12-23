@@ -50,3 +50,11 @@ order. Moving value between positions and lowering both positions run
 independently, following the [native Python scheduler](../python/hegel/shrink.py).
 Fixed pairs skip both span and block deletion because they have no
 continuation flags.
+
+## Binary trees
+
+[Tree.lean](Hegel/Tree.lean) is a local extension exported by
+[Hegel.lean](Hegel.lean). It samples the leaf target with a wide integer
+product, retains partial subtree spans on budget overflow and records
+forced stops at the depth and retry limits. The [worker](Main.lean)
+uses the same generator as the [native tests](Tests.lean).

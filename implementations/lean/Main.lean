@@ -147,6 +147,14 @@ private def recipe (p : Json) : Nat → Option (String × Gen Json)
     | _ => return wrap kind (← scalar p)
 
 private def generator (p : Json) : Option (Gen Json) := do
+  if text p "kind" == "tree" then
+    let lo ← number (getVal p "lo")
+    let hi ← number (getVal p "hi")
+    let depth ← (getVal p "depth").getNat?.toOption
+    let leaves ← (getVal p "leaves").getNat?.toOption
+    guard (lo <= hi && leaves > 0 && leaves < 2^64 && depth <= 1024)
+    let leaf := Gen.withSpan "integer" (wire <$> Gen.int lo hi)
+    return Gen.binaryTree depth leaves leaf fun a b => .arr #[a,b]
   if text p "kind" == "dependent" then
     let lo ← number (getVal p "lo")
     let hi ← number (getVal p "hi")
