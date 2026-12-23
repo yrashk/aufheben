@@ -5,6 +5,7 @@ package hegel
 Reducer :: struct {
     engine: ^Engine,
     pair: ^Pair_Search,
+    branch: ^Branch_Search,
     list: ^List_Search,
     index: int,
     origin: i128,
@@ -23,6 +24,12 @@ restore :: proc(s: ^Reducer,n: u128,negative: bool) -> i128 {
 attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
     neg := negative && n!=0
     if n > (neg ? s.left : s.right) {return false}
+    if s.branch!=nil {
+        x:=neg ? -i128(n) : i128(n)
+        if !branch_put(s.branch,s.index,x,mode) {return false}
+        s.best,s.negative=n,neg
+        return true
+    }
     if s.list!=nil {
         if !list_put(s.list,s.index,i128(n),mode) {return false}
         s.best=u128(s.list.best[s.index])
@@ -54,6 +61,11 @@ attempt :: proc(s: ^Reducer,n: u128,negative:=false,mode:=Mode.Reduce) -> bool {
 
 magnitude :: proc(s: ^Reducer,n: u128) -> bool {
     if !attempt(s,n) && (n==0 || !attempt(s,n,true)) {return false}
+    if s.branch!=nil && s.branch.together {
+        branch_offset(s.branch)
+        x:=s.branch.best[s.index]
+        s.best,s.negative=u128(abs(x)),x<0
+    }
     if s.list!=nil {
         list_offset(s.list)
         s.best=u128(s.list.best[s.index])
@@ -146,10 +158,12 @@ neighbor :: proc(s: ^Reducer,base: u128,neg: bool,delta: int) {
     }
 }
 
-Pass :: enum {Zero, Sign, Magnitude, Bind, Individual, Shorten, Mutate}
+Pass :: enum {Zero, Sign, Magnitude, Bind, Individual, Shorten, Mutate, Delete_Leaf}
 run_pass :: proc(s: ^Reducer,p: Pass) {
     old,neg := s.best,s.negative
     switch p {
+    case .Delete_Leaf:
+        for _ in 0..<9 {branch_cut(s.branch,s.branch.depth,s.index,s.branch.best[0])}
     case .Zero: attempt(s,0)
     case .Sign: if neg {attempt(s,old)}
     case .Magnitude: minimize(s)
@@ -199,29 +213,33 @@ reduce_integer :: proc(e: ^Engine,node: Node) -> Value {
     }
     s.seen[x] = true
     passes := [7]Pass{.Zero,.Sign,.Magnitude,.Bind,.Individual,.Shorten,.Mutate}
+    prioritize(&s,&passes)
+    if s.wide_origin!="" {return wide_candidate(s.wide_origin,s.best,s.reflected)}
+    best := restore(&s,s.best,s.negative)
+    return {x=best,high=s.unsigned && best<0}
+}
+
+prioritize :: proc(s:^Reducer,passes:^[$N]Pass) {
     for {
-        previous := passes
-        idle: [7]Pass
+        previous := passes^
+        idle: [N]Pass
         n,m := 0,0
         for p in previous {
             initial,negative := s.best,s.negative
             for {
                 old,neg := s.best,s.negative
-                run_pass(&s,p)
+                run_pass(s,p)
                 if p==.Mutate || old==s.best && neg==s.negative {break}
             }
             if initial==s.best && negative==s.negative {
                 idle[m]=p
                 m+=1
             } else {
-                passes[n]=p
+                passes^[n]=p
                 n+=1
             }
         }
         if n==0 {break}
-        copy(passes[n:],idle[:m])
+        copy(passes^[n:],idle[:m])
     }
-    if s.wide_origin!="" {return wide_candidate(s.wide_origin,s.best,s.reflected)}
-    best := restore(&s,s.best,s.negative)
-    return {x=best,high=s.unsigned && best<0}
 }

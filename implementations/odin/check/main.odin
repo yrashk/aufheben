@@ -332,6 +332,7 @@ run :: proc(req: j.Object,budget:=32) -> string {
     p := req["program"].(j.Object) or_else j.Object{}
     op := req["op"].(string) or_else "run"
     replay := op=="replay"
+    if (p["kind"].(string) or_else "")=="streams" && (replay || op=="run") {return branch_run(req,p,replay,budget)}
     if !supported(p,replay) || (!replay && op!="run") {
         return `{"error":"unsupported program"}`
     }
