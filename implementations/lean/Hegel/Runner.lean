@@ -1,3 +1,4 @@
+import Hegel.CloneShrink
 import Hegel.ListShrink
 import Hegel.Counted
 import Hegel.Gen
@@ -140,10 +141,17 @@ private def finish (name : String) (prop : Property Unit) (opts : Settings)
   let mut tape := initial.nodes.map Node.value
   let origin := initial.result.origin
   let flaky : Report := {name, outcome := .nondeterministic, message := "Flaky"}
-  for _ in [:5] do
+  let branching := initial.nodes.any fun n => n matches .clone ..
+  let confirmations := if branching && !opts.phases.contains .shrink then 4 else 5
+  for _ in [:confirmations] do
     let e ← execute prop opts "unreported" observe none (some tape)
     if e.result.replayReason origin |>.isSome then return flaky
-  if opts.phases.contains .shrink && initial.counted.isSome then
+  if opts.phases.contains .shrink && branching then
+    tape ← CloneShrink.reduce initial.nodes fun ys eligible => do
+      let e ← execute prop opts "shrink" observe none (some ys)
+        (if eligible then some origin else none)
+      return (e.result.replayReason origin).isNone
+  else if opts.phases.contains .shrink && initial.counted.isSome then
     let (hi,sized) := initial.counted.get!
     let xs := tape.filterMap fun
       | .integer x => some x.toNat

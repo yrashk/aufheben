@@ -66,7 +66,25 @@ private def floatDraw (x : UInt64) : Json :=
 
 private def binaryJson (xs : ByteArray) : Json := .arr #[.str "bytes", .str (base64 xs)]
 
-private def nodeJson : Node → Json
+private def childSpans (nodes : Array Node) (missing : Option String) : Json := Id.run do
+  let mut spans := #[]
+  for i in [:nodes.size + 1] do
+    let kind := match nodes[i]? with
+      | some (.integer ..) => "integer"
+      | some (.boolean ..) => "boolean"
+      | some _ => ""
+      | none => missing.getD ""
+    if kind.isEmpty then continue
+    let labels := if kind == "integer" then ["12151622342271564127","4292566895643532246"]
+                  else ["11831254163728645249","14264759746430117512"]
+    for label in labels do
+      spans := spans.push (.arr #[.str label,toJson i,toJson (min nodes.size (i+1)),.bool false])
+  return .arr spans
+
+private partial def nodeJson : Node → Json
+  | .clone children _ missing => Json.mkObj [
+      ("type",.str "clone"),("value",.arr (children.map nodeJson)),("was_forced",.bool false),
+      ("constraints",Json.mkObj [("spans",childSpans children missing)])]
   | .floating x lo hi minimum => Json.mkObj [
       ("type",.str "float"),("value",if (Float.ofBits x).isNaN then .arr #[.str "float",wire x.toNat] else floatJson (Float.ofBits x)),("was_forced",.bool false),
       ("constraints",Json.mkObj [("min_value",floatJson lo),("max_value",floatJson hi),
@@ -251,11 +269,36 @@ private def generator (p : Json) : Option (Gen Json) := do
     return (← recipe (p.setObjVal! "fail_at" .null) 33).2
   return (← recipe p 33).2
 
+private def streams (p : Json) (draws : IO.Ref Json) : Option (Gen Json) := do
+  let .arr steps := getVal p "steps" | none
+  let plan ← steps.mapM fun step => do
+    let .arr args := step | none
+    let source ← ((← args[1]?).getNat?).toOption
+    match args[0]? with
+    | some (.str "clone") => return StreamStep.clone source
+    | some (.str "boolean") => return StreamStep.boolean source
+    | some (.str "int") =>
+      let lo ← number (args[2]?.getD (getVal p "lo"))
+      let hi ← number (args[3]?.getD (getVal p "hi"))
+      guard (lo <= hi)
+      return StreamStep.int source lo hi
+    | _ => none
+  let record := fun (x : StreamDraw) => draws.modify fun values =>
+    let val := match x with
+      | .inl n => wire n
+      | .inr b => Json.bool b
+    match values with
+    | .arr xs => Json.arr (xs.push val)
+    | _ => Json.arr #[val]
+  return (fun xs => wire (xs.foldl (fun n x => n + Sum.elim id (fun b => if b then 1 else 0) x) 0))
+    <$> Gen.streams plan 100 record
+
 private def body (p : Json) (g : Gen Json) (reproducing : Bool)
     (draws : IO.Ref Json) : Property Unit := do
   draws.set (.arr #[])
   let value ← draw g
-  draws.set (if ["counted", "dependent"].contains (text p "kind") then value else .arr #[value])
+  if text p "kind" != "streams" then
+    draws.set (if ["counted", "dependent"].contains (text p "kind") then value else .arr #[value])
   let mut subject := value
   if text p "kind" == "counted" then
     subject := (value.getArrVal? 0).toOption.getD Json.null
@@ -278,20 +321,22 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let p := getVal req "program"
   let op := text req "op"
   -- Replay needs the list generator and a fresh evaluation of the sum.
-  if op == "replay" && ["list", "integer", "affine", "counted"].contains (text p "kind") &&
+  if op == "replay" && ["list", "integer", "affine", "counted", "streams"].contains (text p "kind") &&
       getVal p "fail_at" == .null then
     return err "missing failure threshold"
   let sumReplay := op == "replay" && text p "kind" == "list" && getVal p "fail_at" != .null
   if sumReplay && (number (getVal p "fail_at")).isNone then return err "invalid threshold"
   let recipeInput := if sumReplay then p.setObjVal! "fail_at" .null else p
-  let some g := generator recipeInput | return err "unsupported"
+  let draws ← IO.mkRef Json.null
+  let branching := text p "kind" == "streams"
+  let some g := (if branching then streams p draws else generator recipeInput) | return err "unsupported"
   unless ["","run","replay"].contains op do return err "unsupported operation"
   let seed := ((number (getVal req "seed")).getD 0).toNat
   let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget
   let settings : Settings := {
+    phases := if branching && !flag p "shrink" then #[.generate] else ({} : Settings).phases
     seed := some seed.toUInt64, maxExamples := budget.toUInt64
     suppressHealthCheck := if flag p "suppress_filter" then #[.filterTooMuch] else #[] }
-  let draws ← IO.mkRef Json.null
   let events ← IO.mkRef #[]
   let observe := fun (e : Event) => do
     let mut values ← draws.get
@@ -356,9 +401,11 @@ private partial def emit (j : Json) (floating := false) : String :=
 private def render (j : Json) : String := emit j
 
 -- Compare decimal representations by the exact binary64 values they round to.
-private def normalize (e : Json) : Json := Id.run do
-  let .arr nodes := getVal e "choice_nodes" | return e
-  let out := nodes.map fun node => Id.run do
+private partial def normalizeNodes (nodes : Array Json) : Array Json :=
+  nodes.map fun node => Id.run do
+    if text node "type" == "clone" then
+      if let .arr children := getVal node "value" then
+        return node.setObjVal! "value" (.arr (normalizeNodes children))
     let c := getVal node "constraints"
     if text node "type" == "float" then
       let bits := fun (v : Json) => match v with
@@ -369,7 +416,10 @@ private def normalize (e : Json) : Json := Id.run do
       return (node.setObjVal! "constraints" c).setObjVal! "value" (bits (getVal node "value"))
     let some p := probability (getVal c "p") | return node
     return node.setObjVal! "constraints" (c.setObjVal! "p" (toJson p.toBits.toNat))
-  return e.setObjVal! "choice_nodes" (.arr out)
+
+private def normalize (e : Json) : Json := Id.run do
+  let .arr nodes := getVal e "choice_nodes" | return e
+  return e.setObjVal! "choice_nodes" (.arr (normalizeNodes nodes))
 
 private def verify (paths : List String) : IO Unit := do
   let mut runs := 0
@@ -382,7 +432,7 @@ private def verify (paths : List String) : IO Unit := do
     let budget := ((getVal (getVal doc "settings") "test_cases").getNat?).toOption.getD 32
     for row in rows, i in [:rows.size] do
       let p := getVal row "program"
-      if (generator p).isNone then
+      if text p "kind" != "streams" && (generator p).isNone then
         skipped := skipped+1
         continue
       let actual ← IO.ofExcept (Json.parse (render (← run row budget)))

@@ -14,6 +14,7 @@ inductive Value where
   deriving BEq, Hashable, Repr, Inhabited
 
 inductive Node where
+  | clone (children : Array Node) (encoded : Array UInt8) (missing : Option String)
   | floating (bits : UInt64) (lo hi minimum : Float)
   | bytes (x : Array UInt8) (lo hi : Nat)
   | text (x : String) (lo hi : Nat) (intervals : Array (Nat × Nat))
@@ -23,6 +24,7 @@ inductive Node where
   deriving Repr, Inhabited
 
 def Node.value : Node → Value
+  | .clone _ encoded _ => .clone encoded
   | .floating x .. => .floating x
   | .bytes x .. => .bytes x
   | .text x .. => .text x
@@ -76,7 +78,7 @@ private def put32 (data : ByteArray) (x : Nat) : ByteArray := Id.run do
   for k in [:4] do out := out.push (x >>> (8*k)).toUInt8
   return out
 
-def encode (values : Tape) : String := Id.run do
+def encodeRecords (values : Tape) : ByteArray := Id.run do
   let mut raw := put32 .empty values.size
   for v in values do
     match v with
@@ -95,6 +97,10 @@ def encode (values : Tape) : String := Id.run do
       for _ in [:size] do
         raw := raw.push (n%256).toNat.toUInt8
         n := n / 256
+  return raw
+
+def encode (values : Tape) : String := Id.run do
+  let raw := encodeRecords values
   let compressed := match ShortDeflate.compress raw with
     | some block => block
     | none => zlib raw false raw.size.toUSize
@@ -181,6 +187,11 @@ private def records (raw : ByteArray) (start : Nat) : Nat → Option (Tape × Na
       values := values.push (.integer (if neg then x - 256^len else x))
       i := i+len
     return (values,i)
+
+def decodeRecords (raw : Array UInt8) : Option Tape := do
+  let (xs,stop) ← records (ByteArray.mk raw) 0 101
+  guard (stop == raw.size)
+  return xs
 
 def decode (blob : String) : Option Tape := do
   let raw ← unpack (← unbase64 blob)

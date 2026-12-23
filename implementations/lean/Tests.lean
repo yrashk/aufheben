@@ -1,3 +1,4 @@
+import Hegel.Clones
 import Hegel.Floats
 import Tests.Replay
 import Tests.Registered
@@ -215,9 +216,12 @@ private def collectionChecks : IO Unit := do
     let xs ← draw (Gen.uniqueArray (Gen.int 0 2) 1 2)
     assertThat (xs == #[1]) "unexpected distinct integers"
   let attempts := Array.flatten (Array.replicate 5 #[Internal.Value.boolean true,.integer 1])
-  let ok ← replay (Internal.encode (attempts.push (.boolean false))) forced
-  let bad ← replay (Internal.encode (attempts.push (.boolean true))) forced
-  ensure (ok.status == .passed && bad.status == .overrun) "forced stop mismatch"
+  -- Four duplicate retries force the stop. Earlier stops still need a flag.
+  for suffix in [#[], #[.boolean false], #[.boolean true], #[.integer 1]] do
+    let ok ← replay (Internal.encode (attempts ++ suffix)) forced
+    ensure (ok.status == .passed) "forced stop mismatch"
+  let short ← replay (Internal.encode (attempts.extract 0 8)) forced
+  ensure (short.status == .overrun) "missing ordinary stop"
 
   let filtered : Property Unit := do
     let x ← draw (Gen.filter (fun n => n%2 == 1) (Gen.int 0 6))
@@ -313,7 +317,25 @@ private def floatReplay : IO Unit := do
       assertThat (y == bits) "changed payload")
     ensure (result.status == .passed) "changed sign or NaN payload"
 
+private def streamThresholds : Property Unit := do
+  let seed ← draw Gen.uint64
+  let limit ← draw (Gen.int 1 8)
+  let plan := #[StreamStep.clone 0, .clone 1, .int 2 0 10, .int 2 0 10]
+  let witness (bound : Int) : Property Unit := do
+    let #[.inl x, .inl y] ← draw (Gen.streams plan) | Hegel.Property.failure "bad stream"
+    assertThat (x+y < bound) "sum"
+  let r ← io (check "child sum" (witness limit) {seed := some seed, maxExamples := 64})
+  let some bug := r.failures[0]? | Hegel.Property.failure "no child counterexample"
+  let again ← io (replay bug.blob (witness limit))
+  let fixed ← io (replay bug.blob (witness (limit+1)))
+  assertThat (again.status == .failed && fixed.status == .passed) "wrong child minimum"
+  let shorter ← io (replay bug.blob (do
+    let _ ← draw (Gen.streams (plan.extract 0 3))
+    pure ()))
+  assertThat (shorter.status == .passed) "replay must allow an unused child suffix"
+
 def main : IO UInt32 := do
+  check! "child sums" streamThresholds {seed := some 1452731, maxExamples := 32}
   floatReplay
   check! "float widths" floatLaws {seed := some 1452097, maxExamples := 128}
   check! "byte and text fields" sizedLaws {seed := some 1452056, maxExamples := 128}
