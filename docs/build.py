@@ -13,10 +13,11 @@ from pathlib import Path
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
-from pygments.lexers import PythonLexer, get_lexer_by_name
+from pygments.lexers import PythonLexer
 from pygments.util import ClassNotFound
 from markdown_it import MarkdownIt
 
+from guide_lexers import guide_lexer
 from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports, require
 
 SITE = DOCS / '_site'
@@ -106,10 +107,12 @@ def name(p):
 
 
 def colored(code, lang, attrs):
-    try:
-        lexer = get_lexer_by_name(lang)
-    except ClassNotFound:
+    if not lang:
         return esc(code)
+    try:
+        lexer = guide_lexer(lang)
+    except ClassNotFound as error:
+        raise ValueError(f"Unknown code fence {lang!r}. Add a lexer or use text.") from error
     return highlight(code,lexer,FORMATTER)
 
 def profile_url(p):
@@ -702,6 +705,14 @@ def supplemental_table(key, filename, data, campaigns=None):
     return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
+def original_workers(ranked):
+    """Keep the original 30-path campaigns independent of later registrations."""
+    source = ROOT / 'properties/reports/list-minima-matrix.json'
+    keys = json.loads(source.read_text())['workers'].keys()
+    require(len(keys) == 30 and keys <= ranked['workers'].keys(), 'Missing historical worker')
+    return {key: ranked['workers'][key] for key in keys}
+
+
 def strict_replay_summary(directory, matrix_name, filename, family=None):
     require(re.fullmatch(r'[a-z0-9-]+\.json', filename), 'Invalid replay report name')
     generation = json.loads((directory / matrix_name).read_text())
@@ -710,7 +721,7 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
     require(re.fullmatch('[0-9a-f]{40}', revision) and
             all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')), 'Bad replay metadata')
     ranked = json.loads((directory / 'matrix.json').read_text())
-    workers = ranked['workers']
+    workers = original_workers(ranked)
     if family:
         require(family in {row['family'] for row in ranked['inputs']}, 'Unknown replay family')
         workers = {k: rows for k, rows in workers.items() if rows[family]['matched'] == ranked['count']}
@@ -732,6 +743,76 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
             'failure tape.</p>')
 
 
+def expanded_float_summary(directory, filename='float-expanded-matrix.json'):
+    require(re.fullmatch(r'float-[a-z]+-matrix\.json', filename), 'Invalid float matrix name')
+    group = filename.removesuffix('-matrix.json')
+
+    def read(name):
+        return json.loads((directory / name).read_text())
+
+    generation = read(filename)
+    replay = read(f'{group}-replay.json')
+    bounds = read(f'{group}-bounds.json')
+    added = generation['workers'].keys()
+    if group == 'float-expanded':
+        old = read('float-joint-matrix.json')['workers'].keys()
+        require(old < added, 'Missing historical float paths')
+        added = added - old
+    require(added == replay['workers'].keys() == bounds['workers'].keys(),
+            'Incomplete expansion of float coverage')
+    require(all(report[key] == generation[key] for report in (replay, bounds)
+                for key in ('revision', 'hegeltest', 'libhegel')), 'Different expanded float revision or oracle')
+    source = generation['sources']['rust-floats.json']
+    require(replay['sources'] == {'rust-floats.json': source} and source['start'] == 0 and
+            all(row == {'matched': source['count']} for row in replay['workers'].values()),
+            'Incomplete expanded float replay')
+    require(bounds['examples'] == read('float-bounds-replay.json')['examples'] and
+            all(row == {} for row in bounds['workers'].values()), 'Different float boundary probes')
+    return (f'<p>Each of the {len(added)} additional paths passed '
+            f'<a href="{BLOB}/properties/reports/{group}-replay.json">{source["count"]} replay probes</a> '
+            f'and <a href="{BLOB}/properties/reports/{group}-bounds.json">'
+            f'{len(bounds["examples"])} changed-bound checks</a>.</p>')
+
+
+def scalar_tape_table(directory, data):
+    labels, links = worker_labels(data), profile_links(data)
+    headers, columns = [], []
+    cohort = json.loads((directory / 'clever-original-matrix.json').read_text())['workers'].keys()
+    require(cohort <= labels.keys(), 'Missing scalar replay path')
+    for suffix, title in [('before', 'Before'), ('after', 'After'), ('fresh', 'Fresh seed')]:
+        filename = f'scalar-tapes-{suffix}.json'
+        report = json.loads((directory / filename).read_text())
+        require(report['workers'].keys() == cohort, 'Incomplete scalar replay comparison')
+        if suffix == 'before':
+            baseline = report
+        else:
+            require(all(report[k] == baseline[k] for k in ('hegeltest', 'libhegel', 'cases')),
+                    'Different scalar replay oracle or sample size')
+            repeat = suffix == 'after'
+            require(all((report[k] == baseline[k]) == repeat for k in ('seed', 'sha256')),
+                    'Wrong scalar replay sample')
+        totals = Counter(report['counts'])
+        require(set(totals) == {'failure', 'invalid', 'repaired'} and
+                totals['failure'] == totals['repaired'] and min(totals.values()) > 0,
+                'Missing scalar predicate controls')
+        column = {}
+        for key, row in report['workers'].items():
+            counts = Counter(row['matched'])
+            for variant, diff in row['differences'].items():
+                counts[variant.split('/')[0]] += diff['count']
+            require(counts == totals, f'Incomplete scalar replay counts for {key}')
+            column[key] = sum(row['matched'].values())
+        columns.append((column, sum(totals.values())))
+        headers.append(f'<th scope="col"><a href="{BLOB}/properties/reports/{filename}">{title}</a></th>')
+    rows = []
+    for key in sorted(cohort, key=lambda k: (columns[0][0][k], labels[k], k)):
+        cells = ''.join(f'<td>{column[key]} / {total}</td>' for column, total in columns)
+        rows.append(f'<tr><th scope="row">{worker_link(labels[key], key, links)}</th>{cells}</tr>')
+    return (f'<details><summary>Compare {len(rows)} paths across three replay runs</summary>'
+            '<div class="prose"><table><thead><tr><th scope="col">Native path</th>'
+            f'{"".join(headers)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></details>')
+
+
 def address_replay_table(directory, data):
     return replay_table(directory, data, 'addresses', ('lean-addresses.json', 'ipv4-prefixes.json'))
 
@@ -742,7 +823,7 @@ def replay_table(directory, data, group, inputs):
     _, workers = supplemental_data(generation, directory)
     labels = worker_labels(data)
     links = profile_links(data)
-    measured = json.loads((directory / 'matrix.json').read_text())['workers']
+    measured = original_workers(json.loads((directory / 'matrix.json').read_text()))
     if group == 'float':
         # This historical cohort includes only paths with all float families
         # at the time of the campaign. Additional ports can qualify later.
@@ -841,7 +922,7 @@ def signed_tree_table(directory):
         return json.loads((directory / name).read_text())
 
     generation = read('tree-signed-matrix.json')
-    workers = read('matrix.json')['workers'].keys()
+    workers = original_workers(read('matrix.json')).keys()
     require(generation['workers'].keys() == workers, 'Missing signed tree worker')
     replay = read('tree-signed-replay.json')
     source = generation['sources']['cpp-tree-integers-before.json']
@@ -942,6 +1023,10 @@ def findings():
         if e.get('strict_replay'):
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra
+        if e.get('expanded_float_replay'):
+            extra = expanded_float_summary(ROOT / 'properties/reports', e['matrix']) + extra
+        if e.get('scalar_tapes'):
+            extra += scalar_tape_table(ROOT / 'properties/reports', implementations)
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
         if e.get('float_replay'):

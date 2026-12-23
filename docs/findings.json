@@ -1383,6 +1383,347 @@
         "java-floats-before.json": "384 historical Java programs and five reductions"
       },
       "float_replay": true
+    },
+    {
+      "id": "F184",
+      "category": "Replay",
+      "title": "A lower bound of positive zero excludes negative zero",
+      "case": "The two zeros compare equal in many languages. Hegel lets a bound distinguish them, even on replay.",
+      "body": "**Try the same failure twice.** This tape contains one negative zero. The first request reproduces a failure. Adding a lower bound of positive zero excludes that exact choice.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"float\",\"width\":32},\"blob\":\"AAEAAAACAAAAAAAAAIA=\"}\n{\"op\":\"replay\",\"program\":{\"kind\":\"float\",\"width\":32,\"lo\":0.0},\"blob\":\"AAEAAAACAAAAAAAAAIA=\"}\n```\n\n**What to look for.** The first public draw has bits `8000000000000000`. Rounding it to positive zero would make both requests appear valid. The [boundary probes](properties/float_bounds.py) also reverse the signs and use an upper bound. A rejected request establishes that the worker refused the tape. It does not establish the reason for rejection.\n\n**Comparison.** Both Clojure frontends, both OCaml frontends, both Swift frontends and Zig join the 16 paths from F183. The generation table combines the earlier histories with four fresh campaigns. The separate replay checks here apply to the seven additions. Frontends sharing an engine exercise different entry points but are not independent algorithms. These checks do not measure general float shrinking.",
+      "matrix": "float-expanded-matrix.json",
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs"
+      },
+      "expanded_float_replay": true
+    },
+    {
+      "id": "F185",
+      "category": "Floats",
+      "title": "A tiny decimal bound moved by one binary64 step",
+      "case": "SBCL 2.5.2 read 4.4e-323 as eight units of the smallest positive double. The nearest representable value is nine units.",
+      "body": "**Reduced input.** The discrepancy appears in the first callback. The seed is encoded as a decimal string because it exceeds the signed 64-bit range.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64,\"lo\":5e-324,\"hi\":4.4e-323},\"seed\":[\"integer\",\"15605416940912657661\"],\"budget\":1}\n```\n\n| Observation | Reference | Initial SBCL decimal reader |\n| --- | --- | --- |\n| Upper bound | `4.4e-323` | `4e-323` |\n| Binary64 bits | `0000000000000009` | `0000000000000008` |\n\n**Where it happened.** The worker had already changed the domain by the time the generator received it. The [SBCL JSON reader](implementations/sbcl/json.lisp) now rounds the exact decimal ratio directly to a multiple of 2⁻¹⁰⁷⁴ and preserves the sign. The [original campaign](properties/reports/sbcl-decimal-before.json) recorded eight discrepancies in 288 programs after an earlier signed-zero fix. Both reduced examples and all 288 programs now match in SBCL.\n\n**How to isolate it.** Set the two bounds to the same number. Every legal draw must then have those exact bits. The [endpoint sweep](properties/float_endpoints.py) checks the first 128 nonzero magnitudes and 64 values around the smallest normal number, each with both signs. The table also includes the earlier generated inputs and reductions.",
+      "matrix": "float-endpoint-matrix.json",
+      "campaigns": {
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions"
+      }
+    },
+    {
+      "id": "F186",
+      "category": "Floats",
+      "title": "Negative zero slipped into a strictly positive range",
+      "case": "A range starting at 1 should never produce either zero. A signed-zero special case allowed the SBCL sampler to bypass the lower bound.",
+      "body": "**Reduced program.** Inspect callback 28, counting from one.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":32,\"lo\":1,\"hi\":101},\"seed\":1270680123051786844,\"budget\":31}\n```\n\nThe reference recorded `27.125427359723616` before conversion to binary32. The first SBCL sampler recorded `-0.0`. The sign of zero matters when the interval touches zero. It cannot put zero inside this interval.\n\n**Two separate bugs.** The [first run](properties/reports/sbcl-zero-before.json) had 45 discrepancies across 288 programs. Checking both endpoints for zero left eight disagreements in the same programs, traced to the decimal conversion in F185. The [corrected run](properties/reports/sbcl-floats.json) matched all 288. The table deliberately repeats earlier inputs to include every reduction.\n\n**Scope.** Odin, SBCL, Erlang and both Elixir paths ran these histories. On the BEAM, non-finite bit patterns require a tagged representation. The worker opts in to that representation. The ordinary public defaults still produce finite floats. Standalone replay uses unconditional failures without general float shrinking.",
+      "matrix": "float-five-matrix.json",
+      "expanded_float_replay": true,
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs",
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions",
+        "sbcl-zero-before.json": "SBCL first run and nine reductions",
+        "odin-floats.json": "Fresh Odin programs",
+        "erlang-floats.json": "Fresh Erlang programs",
+        "elixir-floats.json": "Fresh Elixir programs"
+      }
+    },
+    {
+      "id": "F187",
+      "category": "Floats",
+      "title": "A NaN can replay with the wrong sign and payload",
+      "case": "A Lean conversion preserved the fact that a value was NaN but replaced its exact bits. Even 864 successful standalone probes missed this.",
+      "body": "**Reduced input.** Generate 31 unbounded binary64 draws and inspect draw 22.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64},\"seed\":[\"integer\",\"12671394942374985337\"],\"budget\":31}\n```\n\n| Implementation | Widened draw bits |\n| --- | --- |\n| Rust reference | `fff8fb17b83583a0` |\n| First Lean worker | `7ff8000000000000` |\n| Corrected Lean worker | `fff8fb17b83583a0` |\n\n**Why the discrepancy matters.** Both values are NaNs. They differ in sign and in the extra bits that distinguish NaNs, called the payload. A check such as `isNaN` misses both changes. The Lean worker now keeps the raw 64-bit word across conversions that can canonicalize NaNs.\n\n**How it surfaced.** Four of 288 [generated histories](properties/reports/lean-nan-before.json) exposed the issue. Direct injection also exposed it in eight boundary cases. The [rerun](properties/reports/lean-floats.json) matched all 288. The table adds the Lean inputs, their two reductions and 288 fresh Haskell inputs to F186. These are the last two of the 30 measured paths to cover all nine sampled float families. General float shrinking and other untested behavior remain open.",
+      "matrix": "float-final-matrix.json",
+      "expanded_float_replay": true,
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs",
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions",
+        "sbcl-zero-before.json": "SBCL first run and nine reductions",
+        "odin-floats.json": "Fresh Odin programs",
+        "erlang-floats.json": "Fresh Erlang programs",
+        "elixir-floats.json": "Fresh Elixir programs",
+        "haskell-floats.json": "Fresh Haskell programs",
+        "lean-nan-before.json": "Lean inputs and two NaN reductions"
+      }
+    },
+    {
+      "id": "F188",
+      "category": "Clones",
+      "title": "A constant first draw hid a valid shrink probe on the second",
+      "case": "A cloned stream draws one integer fixed at zero and another from 0 through 32. The second draw must still visit its upper endpoint.",
+      "body": "**Reduced case.** The first two steps create a child and a grandchild. The last two draw integers in that grandchild.\n\n```json\n{\"program\":{\"kind\":\"streams\",\"steps\":[[\"clone\",0],[\"clone\",1],[\"int\",2],[\"int\",2,0,32]],\"lo\":0,\"hi\":0,\"shrink\":true,\"fail_at\":0,\"fail_through\":1},\"seed\":[\"integer\",\"14670109992689813773\"],\"budget\":1}\n```\n\n**Compare callback 30.** The reference tried `[0, 32]`. The earlier Clojure reducer interrupted the draw and reported `[]`. A fixed first coordinate left the search with no positive positions on that coordinate. The second coordinate had its own upper limit. It still had 32 positive positions.\n\n**What changed.** The reducer now uses the second limit when visiting that coordinate. It also preserves repeated interrupted probes during [pair reordering](properties/reports/clojure-pair-before.json). The original search hit a shrinking time limit, so these examples may admit further reduction. The table includes the 312-program Clojure campaign before the endpoint fix, its reduction, and four 312-program reruns or independent campaigns. It measures nested integer leaves, pairs, siblings and interleaved generation. It does not cover arbitrary nested shrinking.\n\n**Separate discrepancy in this sample.** Both Rust paths matched 1,560 of 1,561 histories. In the Swift campaign, seed `1363374988791112094` with budget 31 yielded `-10` on callback 14 where the reference returned `-20`. This generated case interleaves root and child draws. Both Rust paths had passed every input in their own 312-program campaign.",
+      "matrix": "clone-expanded-matrix.json",
+      "campaigns": {
+        "clojure-clones-before.json": "Clojure historical inputs and reduction",
+        "clojure-clones.json": "Clojure clone programs",
+        "ocaml-clones.json": "OCaml clone programs",
+        "swift-clones.json": "Swift clone programs",
+        "rust-clones.json": "Rust clone programs"
+      }
+    },
+    {
+      "id": "F189",
+      "category": "Integers",
+      "title": "Two native math libraries changed large integer draws",
+      "case": "Both Blood and V initially disagreed with Hegel by a few units on large integers. Small integer examples concealed the rounding differences.",
+      "body": "**Try the V reduction.** At callback 21, compare the raw integer choice before any reporting conversion.\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":-576460752303423488,\"hi\":576460752303423487},\"seed\":4354685564938297413,\"budget\":31}\n```\n\n| Reduced case | Rust reference | First native result |\n| --- | ---: | ---: |\n| [V, callback 21](properties/reports/v-wide-before.json) | `16799532604653694` | `16799532604653696` |\n| [Blood, callback 15](properties/reports/blood-copy-before.json) | `-32679106135042648` | `-32679106135042644` |\n\n**Why an integer depends on floating point.** One branch of the integer sampler uses an exponential distribution. A last-bit change in the result of `expm1` can move the final integer by several units. The ports now use the same range reduction on this path. The [Blood campaign](properties/reports/blood-generation.json) also exercises a separate correction to copying repeated choices after ten valid callbacks.\n\n**Comparison.** The table combines the Boolean, weighted Boolean, integer and wide integer inputs from both ports and the two reductions above. Each worker sees the same inputs. The [V campaign](properties/reports/v-generation.json) additionally exercises scalar shrinking. The shared sample does not test all integer sizes.",
+      "matrix": "blood-v-matrix.json",
+      "campaigns": {
+        "blood-v-shared.json": "Shared generation inputs and two integer reductions"
+      }
+    },
+    {
+      "id": "F190",
+      "category": "Replay",
+      "title": "A stale failure can still be a valid tape",
+      "case": "Blood and V decoded a failing draw of 1. After we changed the predicate to fail only on zero, both workers returned an error. The comparison needed proof that the new predicate ran.",
+      "body": "**Replay the same integer twice.** In the first case, the property fails for positive values. In the second, only zero fails.\n\n```json\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":1}}\n{\"op\":\"replay\",\"blob\":\"AAEAAAAACgEAAAAB\",\"program\":{\"kind\":\"integer\",\"lo\":-2,\"hi\":2,\"fail_at\":0,\"fail_through\":0}}\n```\n\n**Expected outcome.** Both runs consume the same choice. The first final event reports a failure and the second reports a pass. A generic error cannot distinguish an unreadable blob from a successful run of the repaired property.\n\n**Results.** In the [64-program sample](properties/reports/blood-v-controls.json), 47 programs failed and 17 produced no failure to replay. Both workers matched all 47 original failures. Both initially returned an error for every repaired predicate. They now expose the final event to the comparison while the public failure-reproduction APIs still reject stale failures. The [strict replay report](properties/reports/blood-v-replay.json) records all 47 repaired results on each path. The checks compare the public draw, raw choices and decoded tape bytes."
+    },
+    {
+      "id": "F191",
+      "category": "Clones",
+      "title": "Repeated integer draws changed which group Rust copied",
+      "case": "Create a child stream. Draw two integers and two Booleans on the parent, then one integer on the child. On callback 18 both native Rust paths returned two ones where Hegel returned two zeros.",
+      "body": "**Reduced program.** Each integer is either zero or one.\n\n```json\n{\"program\":{\"kind\":\"streams\",\"lo\":0,\"hi\":1,\"steps\":[[\"clone\",0],[\"int\",0],[\"int\",0],[\"boolean\",0],[\"boolean\",0],[\"int\",1]]},\"seed\":1363374988791113145,\"budget\":31}\n```\n\n**Compare callback 18.** Hegel drew `[0, 0, true, false, 0]`. Both workers drew `[1, 1, true, false, 0]`. The workers recorded the primitive integer draw but skipped the surrounding generator. That changed the relative number of integer and Boolean groups eligible for copying.\n\n**Recheck.** Restoring the surrounding generator in both paths fixed the [original cross-check](properties/reports/clone-expanded-matrix.json) from F188. Both paths matched [all 1,561 histories](properties/reports/clone-rust-recheck-matrix.json). The table below checks the twelve inputs used to reproduce the discrepancy, the reduced program above and 128 fresh inputs. Some inputs also appear in the original cross-check.",
+      "matrix": "rust-interleaved-matrix.json",
+      "campaigns": {
+        "rust-clone-before.json": "Original search and reduced example",
+        "rust-clone-fresh.json": "Fresh interleaved programs"
+      }
+    },
+    {
+      "id": "F192",
+      "category": "Clones",
+      "title": "An empty child can still report two spans",
+      "case": "The shrinker removes the only integer from a child stream. Java and Hegel both interrupted the draw, but Java lost the record of what the callback tried to draw.",
+      "body": "**Reproduce the seventh callback.**\n\n```json\n{\"program\":{\"kind\":\"streams\",\"steps\":[[\"clone\",0],[\"int\",1]],\"lo\":0,\"hi\":1,\"fail_at\":0,\"shrink\":true},\"seed\":5718060553727958524,\"budget\":1}\n```\n\n**Inspect the empty child.** Both histories contain `draws: []` and an empty child choice list. The generator and its integer primitive both opened at position zero and ended there. Hegel retained both spans. Java reconstructed spans from completed choices, so it emitted none.\n\n**Correction.** The worker now reads generator spans from the callback, including interrupted draws. The [initial nine batches](properties/reports/java-streams-before.json) showed 73 differences across four families. The table compares all 216 inputs before and after the fix using the corrected workers, plus four reductions. TypeScript also matched [312 programs across all 26 clone families](properties/reports/typescript-clones-matrix.json) alongside Racket. Java still lacks pair and sibling shrinking.",
+      "matrix": "java-streams-matrix.json",
+      "campaigns": {
+        "java-streams.json": "Nine families after the fix",
+        "java-streams-before.json": "First run and four reductions"
+      }
+    },
+    {
+      "id": "F193",
+      "category": "Replay",
+      "title": "A one-byte saving changed the failure blob",
+      "case": "Blood and Hegel both minimized the failure to 2⁶². They chose different envelopes for the same integer tape.",
+      "body": "**Reduced program.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":4611686018427387904,\"hi\":4611686018427387905,\"fail_at\":4611686018427387904,\"fail_through\":4611686018427387904},\"seed\":15848095250000822245,\"budget\":2}\n```\n\n**Compare the complete blobs.** The initial Blood encoder returned `AAEAAAAACggAAAAAAAAAAAAAQA==` (19 bytes). The reference returned `AXicY2QAAi4OBjhwAAABRgBU` (18 bytes). Remove the leading tag and inflate the second payload with zlib. The resulting bytes are identical.\n\n**Correction.** Blood now uses the shorter compressed envelope. The [original search](properties/reports/blood-scalar-before.json) first found the negative case and reduced it to the positive case above. Seven programs across three families differed in the original run. Both Blood and Racket reproduced the three reductions and passed their changed predicates. In the full rerun below, 498 of the 672 programs produced failure tapes. Blood passed all 498 original and repaired predicates. Compression of arbitrary multi-choice tapes remains open.",
+      "matrix": "blood-scalar-matrix.json",
+      "campaigns": {
+        "blood-scalar.json": "Scalar and affine programs across 21 families"
+      }
+    },
+    {
+      "id": "F194",
+      "category": "Integers",
+      "title": "Two adjacent seeds can become one JSON number",
+      "case": "Seeds 9007199254740992 and 9007199254740993 lead to different Boolean streams. Converting both to binary64 before seeding makes them indistinguishable.",
+      "body": "**Try these two requests.** Each uses the same Boolean generator and a budget of 32.\n\n```json\n{\"program\":{\"kind\":\"boolean\"},\"seed\":9007199254740992,\"budget\":32}\n{\"program\":{\"kind\":\"boolean\"},\"seed\":9007199254740993,\"budget\":32}\n```\n\n**Read the first eight draws.** Writing false as 0 and true as 1 gives `00111011` for the first seed and `01101110` for the second. The first difference occurs on draw two. This is a control for a potential transport error. The pinned reference distinguishes these inputs.\n\n**Why check both kinds of number?** The portable protocol sends these seeds as bare decimal integers. It sends a seed of 2⁶³ as a tagged decimal string instead. The worker has to preserve both representations. Clever's JSON library normally converts numbers to double precision. Its worker preserves the decimal spelling before decoding the document.\n\n**Scope.** Each worker receives ten seeds. For each seed the comparison checks the Boolean history and five integer ranges around zero, ±2⁵³ and the signed 64-bit limits. The table counts complete histories including draw values, exact choice nodes and final status.",
+      "matrix": "seed-boundaries-matrix.json",
+      "campaigns": {
+        "seed-boundaries.json": "Ten seeds and six programs per seed"
+      }
+    },
+    {
+      "id": "F195",
+      "category": "Booleans",
+      "title": "A forced Boolean lost its probability type",
+      "case": "Clever and Hegel both drew false with probability zero. The first worker printed the probability as 0. The reference emitted 0.0.",
+      "body": "**One callback is enough.**\n\n```json\n{\"program\":{\"kind\":\"weighted\",\"p\":0.0},\"seed\":[\"integer\",\"16390740445786663427\"],\"budget\":1}\n```\n\n**What differed?** The only discrepancy in this reduction is the representation of `choice_nodes[0].constraints.p`. JSON defines one number type, but the portable comparator distinguishes an integer token from a floating-point token. Both draws and the forced flag already agreed. This is a worker serialization issue.\n\n**Correction.** Emit `0.0` and `1.0` explicitly for the two endpoints. The first 336 inputs yielded 11 differences and three reductions. A second run exposed a separate integer issue in F196. The table rechecks both campaigns and all four reductions alongside 672 fresh programs and the Blood and V comparison inputs.",
+      "matrix": "clever-generation-matrix.json",
+      "campaigns": {
+        "clever-probability-before.json": "Probability search and three reductions",
+        "clever-int63-before.json": "Integer search and reduction",
+        "clever-generation.json": "Fresh Clever campaign",
+        "blood-v-shared.json": "Shared integer and Boolean regressions"
+      }
+    },
+    {
+      "id": "F196",
+      "category": "Integers",
+      "title": "A rounded logarithm changed a large negative draw",
+      "case": "One sample in a narrow interval near −2⁶² exposed a difference of 63,488 in the first draw. All 32 other native paths agreed with the oracle.",
+      "body": "**Reduced input.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":-4611686018428828416,\"hi\":-4035225266125404928},\"seed\":[\"integer\",\"13156751560551314559\"],\"budget\":1}\n```\n\n**Compare the first integer.** Hegel returned `-4476545115284280320`. Clever returned `-4476545115284343808`. The seed and bounds were read exactly. The discrepancy arose when computing the probability interval used to draw an integer.\n\n**Cause and fix.** Clever 0.4.0 computes its base-two logarithm from a rounded natural logarithm. A small error at the endpoints was amplified when converting back to an integer. The sampler now extracts the binary exponent directly and takes the logarithm of the normalized fraction. The table preserves the original comparison, including both the first failing input and its reduction. See F195 for the rerun after this fix. The measurements do not establish exact rounding for every input.",
+      "matrix": "clever-original-matrix.json",
+      "campaigns": {
+        "clever-int63-before.json": "448 programs and one reduced integer discrepancy"
+      }
+    },
+    {
+      "id": "F197",
+      "category": "Replay",
+      "title": "A 128-bit record can still encode a small integer",
+      "case": "The tape below encodes zero in a 16-byte signed field. Blood and V rejected it even though zero fits their integer range.",
+      "body": "**Reproduce** by sending this line to a worker.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"integer\",\"lo\":0,\"hi\":0,\"fail_at\":0},\"blob\":\"AAEAAAAABAAAAAAAAAAAAAAAAAAAAAA=\"}\n```\n\nReference replay fails at zero. The canonical tape from generation for that choice is `AAEAAAAACgEAAAAA`. V reported “invalid integer” and Blood reported “did not reproduce”. Both now check the extended bytes before narrowing. Simply keeping the low 64 bits would also accept ±2⁶⁴ as zero.\n\nBlood, V, Clever and Racket also matched [498 saved failures and 498 changed predicates each](properties/reports/new-ports-scalar-replay.json). The 174 nonfailures supplied no failure blob. The table below covers a separate [binary and Unicode campaign](properties/reports/blood-sized.json) and four historical input sets. Three paths also matched [880 independent sized replays each](properties/reports/blood-sized-replay.json).",
+      "matrix": "blood-sized-matrix.json"
+    },
+    {
+      "id": "F198",
+      "category": "Replay",
+      "title": "Unused text can contain a surrogate",
+      "case": "A program reads zero, then stops. A second record holds the word 0xD800. Should that change the integer result?",
+      "body": "```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"integer\",\"lo\":0,\"hi\":0,\"fail_at\":0},\"blob\":\"AAIAAAAACgEAAAAABAEAAAAA2AAA\"}\n```\n\nThe pinned Rust core reproduces the same failing zero as [F197](#F197). It checks that the second record contains four bytes, but no text draw interprets those bytes. Truncating the record by one byte must fail. This says nothing about accepting a surrogate as a character.\n\nIn the [initial 33-path comparison](properties/reports/scalar-tapes-before.json), Blood, Clever and V passed all 1,296 probes. Another 29 paths rejected the unused surrogate and the word 0x110000, matching 1,264. Odin also rejected unused binary and valid text records, matching 1,232. The [probe generator](properties/scalar_replay.py) checks raw and compressed inputs. The [comparison](properties/scalar_matrix.py) repeats valid tapes with a predicate that now passes. Reference replay exposes the verdict and failing draws but no new blob or choice nodes. For the worker protocol, the expected event and consumed tape come from the original generated failure.\n\n**After the fixes**, all 33 paths matched the original 1,296 probes and 1,232 probes at seed 1452311. Each column links to the report with the sample digest, tested revision and separate totals for failing, repaired and invalid inputs.",
+      "scalar_tapes": true
+    },
+    {
+      "id": "F199",
+      "category": "Encoding",
+      "title": "Equal lengths keep the raw integer tape",
+      "case": "An integer can compress to exactly its original size. The pinned Rust writer chooses the raw envelope on a tie.",
+      "body": "**Try this singleton.** The generator can only draw one value, isolating the tape writer from random sampling and shrinking.\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":1099511629322,\"hi\":1099511629322,\"fail_at\":1099511629322},\"seed\":1,\"budget\":1}\n```\n\nThe choice takes six signed bytes. Its ten-byte header brings the payload to 16 bytes. The zlib stream is also 16 bytes. Rust returns `AAEAAAAACgYAAAAKBgAAAAE=`, with a zero envelope flag. Choosing compression on equality would reproduce the value but change the failure blob.\n\nThe [154 singleton cases](properties/reports/short-tapes.json) span all eight signed widths. Raw won 103 times and tied 32 times. Compression won 19 times. All 33 paths matched the exact blob in every case. The [writer test](properties/test_short_tapes.py) reconstructs the bytes independently and checks the choice against the pinned reference.",
+      "matrix": "short-tapes-matrix.json"
+    },
+    {
+      "id": "F200",
+      "category": "Shrinking",
+      "title": "The failing value is 17 but the tape stores 8",
+      "case": "The program draws x, maps it to 2x + 1 and fails at 17. Saving the reported value instead of the original choice would replay 35.",
+      "body": "```json\n{\"program\":{\"kind\":\"affine\",\"lo\":0,\"hi\":20,\"scale\":2,\"offset\":1,\"fail_at\":17},\"seed\":42,\"budget\":128}\n```\n\nRust and [Clever](implementations/clever/README.md) both report **1, 11, 33** during generation. They confirm 33 five times, try 15 shrink candidates and accept 17. A later attempt at 19 also fails but cannot improve 17. The final blob `AAEAAAAACgEAAAAI` records the choice 8. Raising the threshold to 18 makes that same choice pass.\n\nClever previously supported independent replay but declined failure generation. Its native reducer now records all 24 callbacks in this example. The table compares [1,008 fresh histories](properties/reports/clever-scalar.json) across 21 scalar families. A [separate check](properties/reports/clever-scalar-replay.json) replayed 747 failures and then changed each predicate in Clever, Blood, V and Racket. The other 261 histories had no failure tape.",
+      "matrix": "clever-scalar-matrix.json"
+    },
+    {
+      "id": "F201",
+      "category": "Integers",
+      "title": "V counted a signed boundary twice",
+      "case": "With just four integers in range, the pinned reference draws 2147483648 and fails. V drew 2147483647 and passed.",
+      "body": "**One draw is enough.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":2147483646,\"hi\":2147483649,\"fail_at\":2147483648,\"fail_through\":2147483648},\"seed\":2391376802752943262,\"budget\":1}\n```\n\n| Candidate | Reference pool | Old V pool |\n| --- | ---: | ---: |\n| 2147483646 | 1 | 1 |\n| 2147483647 | 1 | 2 |\n| 2147483648 | 1 | 1 |\n| 2147483649 | 1 | 1 |\n\nThe maximum signed 32-bit value is also one less than a power of two. V appended it from both lists when building the narrow-range candidate pool. This changed the pool selection probability from 4% to 5% and also changed which integer a random index selected.\n\nV differed twice in the [original 33-path run](properties/reports/clever-scalar-before-matrix.json). Hegel reduced both discrepancies to a single draw. In the negative case the reference chose −2147483647 and V chose −2147483648, reversing which implementation failed. [Both minimized requests](properties/reports/v-landmarks-before.json) retain the original generation mismatch category.\n\n[V now inserts each candidate once](implementations/v/hegel/stream.v). The table includes the original boundary families, both reductions, 384 new cases and 84 direct checks around the pool switch at a span of 256. The [original campaign rerun](#F200) also covers all 21 scalar families.",
+      "matrix": "v-landmarks-matrix.json",
+      "campaigns": {
+        "v-landmarks-before.json": "96 original boundary programs and two minimized failures",
+        "v-landmarks-fresh.json": "384 new byte and signed boundary programs",
+        "landmark-pools.json": "84 endpoint and interior placements near signed limits"
+      }
+    },
+    {
+      "id": "F202",
+      "category": "Generation",
+      "title": "Thirteen valid draws can take eighteen callbacks",
+      "case": "With seed 42 the first two attempts to draw an odd integer both exhaust their three retries. Neither callback counts toward the budget.",
+      "body": "**Reproduce** with an integer filter that discards multiples of two.\n\n```json\n{\"program\":{\"kind\":\"filter\",\"lo\":0,\"hi\":1,\"divisor\":2},\"seed\":42,\"budget\":13}\n```\n\nThe first callback records three zeros, reports no draw and ends with `interrupted`. The pinned reference needs **18 callbacks** for 13 successes. Reducing the upper bound to zero makes success impossible. The filter health check fires at 50 interrupted callbacks. With `suppress_filter` enabled, exhaustion occurs after 459 callbacks instead.\n\nAll 33 paths matched the [86 cases](properties/reports/series-boundaries.json), including changes in behavior around ten valid callbacks. The [negative controls](properties/test_series_boundaries.py) hide a discarded retry, change the position of an equal item or append a stop marker after a dictionary fills its last position. Each edit leaves the callback value unchanged and still fails the trace comparison.",
+      "matrix": "series-boundaries-matrix.json"
+    },
+    {
+      "id": "F203",
+      "category": "Collections",
+      "title": "A subsequence can select the same value twice",
+      "case": "The two copies of a occupy distinct positions. Removing one leaves the other available.",
+      "body": "Try a population with repeated values.\n\n```json\n{\"program\":{\"kind\":\"subsequence\",\"values\":[\"a\",\"a\",\"b\"],\"minimum\":1,\"maximum\":3},\"seed\":42,\"budget\":13}\n```\n\nThe first callback returns `[\"a\"]`. The second returns `[\"a\",\"a\",\"b\"]`. Its three index choices are all zero.\n\n| Remaining positions before the draw | Index | Value |\n| --- | ---: | --- |\n| 0, 1, 2 | 0 | a |\n| 1, 2 | 0 | a |\n| 2 | 0 | b |\n\nThe reference removes a position after each choice. Deduplicating by value would lose the second **a** and change the next index bound. At capacity the reference stops without drawing another continuation flag.\n\nAll 33 paths matched the 1,472 histories below. These campaigns also cover derived bounds, retries and collection sizes. Each row compares the same inputs across implementations.",
+      "matrix": "series-generation-matrix.json",
+      "campaigns": {
+        "blood-series.json": "448 dependent, filter and collection histories",
+        "blood-positions.json": "320 position and dictionary histories",
+        "clever-series.json": "416 dependent, filter and collection histories",
+        "clever-positions.json": "288 position, palette and dictionary histories"
+      }
+    },
+    {
+      "id": "F204",
+      "category": "Replay",
+      "title": "Changing the count can invalidate the next choice",
+      "case": "An element of 8 fits when the count is one. With two elements the upper bound falls to 4.",
+      "body": "Replay this program with seed 42.\n\n```json\n{\"kind\":\"counted\",\"lo\":0,\"hi\":8,\"sized\":true,\"fail_at\":1}\n```\n\n| Recorded integers | Element limit | Reference outcome |\n| --- | ---: | --- |\n| `[1,8,0]` | 8 | Reproduces with `[1,8]`. The last zero is unused. |\n| `[2,8,0]` | 4 | Cannot reproduce. The first element exceeds the new limit. |\n\nFor a positive count the sized generator divides the upper bound by that count and rounds down. A reader must recompute this bound before accepting the next element. Both tapes have enough bytes.\n\nAll 33 paths agreed on [493 replay checks per path](properties/reports/series-counted-replay.json) from [32 fresh failures](properties/reports/series-counted.json) and three historical controls. These include truncated tapes, wrong choice types, changed thresholds and removed predicates.\n\nA separate comparison covered Blood, Clever, V and Racket. Each reproduced [401 historical failures](properties/reports/new-ports-sequence-replay.json) and passed 401 changed predicates. The [focused list run](properties/reports/new-ports-list-replay.json) also checks forced stops and unused choices. These replay checks do not measure how the implementations shrink new failures."
+    },
+    {
+      "id": "F205",
+      "category": "Unicode",
+      "title": "Repeating an emoji does not give it extra weight",
+      "case": "The alphabets 🙂é🙂 and é🙂 produce identical histories. Splitting é into two Unicode scalars changes both the choices and their bounds.",
+      "body": "Run the same program with three spellings of the alphabet.\n\n```json\n{\"program\":{\"kind\":\"text\",\"alphabet\":\"🙂é🙂\",\"minimum\":1,\"maximum\":3},\"seed\":42,\"budget\":8}\n```\n\n| Alphabet | First draw | Second draw | Third draw |\n| --- | --- | --- | --- |\n| `🙂é🙂` | é | ééé | 🙂🙂 |\n| `é🙂` | é | ééé | 🙂🙂 |\n| `e\\u0301🙂` | e | Three combining accents | Three combining accents |\n\nThe reference treats the alphabet as a set of Unicode scalar values. It merges duplicates and sorts the allowed ranges. It does **not** compose an **e** and its combining accent into **é**. The accent can be drawn on its own. A single emoji counts as one scalar even though its UTF-8 representation takes four bytes.\n\nThe table below covers seven alphabets, each in three forms at three seed and budget pairs. They include the surrogate gap and sets with 255, 256 and 257 distinct entries. The [oracle check](properties/alphabet_equivalence.py) compares entire histories before running the native workers. [Negative controls](properties/test_sized.py) reject draws from the other spelling of é.\n\nIn a separate [480-program run](properties/reports/clever-sized-matrix.json), all 33 paths also [replayed the failures](properties/reports/clever-sized-replay.json) with both raw and compressed tapes. Removing the only choice prevented replay for 470 inputs. The remaining ten used empty alphabets and recorded no choice to remove.",
+      "matrix": "alphabet-equivalence-matrix.json",
+      "campaigns": {
+        "alphabet-equivalence.json": "63 text histories with reordered and repeated characters"
+      }
+    },
+    {
+      "id": "F206",
+      "category": "Integers",
+      "title": "Two consecutive integers use different wire types",
+      "case": "Draw twice across the signed 64-bit limit. The smaller parent is a JSON number. Its successor is a tagged decimal. Both become bounds for the next draw.",
+      "body": "Run this dependent program with the smallest interval that crosses the boundary.\n\n```json\n{\"program\":{\"kind\":\"dependent\",\"lo\":9223372036854775807,\"hi\":[\"integer\",\"9223372036854775808\"]},\"seed\":1,\"budget\":5}\n```\n\nLet **L** be 9223372036854775807 and **H** be 9223372036854775808. The reference starts with these callbacks.\n\n| Callback | First parent | Second parent | Third interval | Draw |\n| --- | --- | --- | --- | --- |\n| 1 | L | L | [L, L] | L |\n| 2 | L | H | [L, H] | H |\n| 3 | H | L | [L, H] | L |\n\nOn the third callback the parent order reverses. The third choice still has a numeric lower bound and a tagged upper bound. Converting both parents to binary64 would collapse the interval.\n\nThe previous [Clever campaign](properties/reports/clever-unsigned-before.json) had 77 unsupported programs in 96 attempts. Hegel reduced one to a single possible value, **H**, at budget one. Blood, Clever and V can now draw all three values in the example. The results below cover 2,070 histories per path, including seven reductions.\n\nThe [oracle](properties/oracle.py) now checks the original node against the encoding of the independent callback value. Re-encoding the node first could silently repair a missing tag. [Negative controls](properties/test_unsigned_seams.py) remove tags, substitute Booleans for integers and reverse the derived bounds.",
+      "matrix": "unsigned-seams-matrix.json",
+      "campaigns": {
+        "v-unsigned.json": "V unsigned and dependent inputs",
+        "blood-unsigned.json": "Blood unsigned and dependent inputs",
+        "clever-unsigned.json": "Clever unsigned and signed regression inputs",
+        "clever-unsigned-before.json": "Previous Clever inputs and four reductions",
+        "unsigned-seams.json": "Boundary placements and representation changes",
+        "dependent-unsigned.json": "Original dependent intervals",
+        "dependent-unsigned-holdout.json": "Independent dependent intervals",
+        "go-dependent-unsigned-before.json": "Go history and reduction",
+        "julia-dependent-unsigned-before.json": "Julia history and reduction",
+        "nim-dependent-unsigned-before.json": "Nim history and reduction",
+        "unsigned64.json": "Unsigned scalar history"
+      }
+    },
+    {
+      "id": "F207",
+      "category": "Integers",
+      "title": "Moving a four-value interval by one changes the sampler",
+      "case": "Keep the seed, budget and number of choices fixed. When the upper bound first reaches 2¹²⁷, the second draw changes from offset one to offset zero.",
+      "body": "Let **P** be 2¹²⁷. Draw one integer per callback with seed 42 and budget eight. Subtract the lower bound from each draw so that all three rows use the same scale.\n\n| Inclusive interval | Offsets in callback order |\n| --- | --- |\n| [P − 4, P − 1] | 0, 1, 2, 2, 1, 2, 3, 1 |\n| [P − 3, P] | 0, 0, 2, 0, 2, 0, 2, 3 |\n| [P − 2, P + 1] | 0, 0, 2, 0, 2, 0, 2, 3 |\n\nThe first interval fits in a signed 128-bit integer. Its endpoints round to the same binary64 value, so the distribution cannot resolve the four choices through floating-point arithmetic alone. For ordinary random draws the reference falls back to integer multiplication. The next interval crosses the signed limit and uses a different algorithm that samples a magnitude and fills its low bits.\n\n[The direct check](properties/test_wide_intervals.py) also changes a recorded bound without changing the public draw. A comparison that rounded both endpoints to binary64 would miss the edit.\n\nThe table covers 126 placements at powers of two with exponents 127, 128 and 1,024. Each positive interval is paired with its signed reflection using **−x − 1**. All 33 paths matched these generation histories. Failure shrinking is a separate test.\n\nIn the [earlier Clever run](properties/reports/clever-bigint-before.json), 106 of 144 inputs reached unsupported domains. All 33 paths matched the [1,653-case rerun and expansion](properties/reports/native-bigint-matrix.json), which includes those inputs, five reductions and 1,504 new programs. A separate [historical comparison](properties/reports/native-bigint-history-matrix.json) covers Blood, Clever, Racket and V.",
+      "matrix": "wide-intervals-matrix.json",
+      "campaigns": {
+        "wide-intervals.json": "Seven spans, three endpoint positions and both signs at each power"
+      }
+    },
+    {
+      "id": "F208",
+      "category": "Replay",
+      "title": "One extra byte changes the failure envelope",
+      "case": "Fail on the only possible draw, 2⁹⁴⁴. The integer and its serialized choices agree, but 27 workers used different compressed bytes.",
+      "body": "Use seed zero, budget one and the singleton interval **[2⁹⁴⁴, 2⁹⁴⁴]**. The signed integer occupies 119 bytes. The count, tags and width occupy ten more. This is the first payload size past the old 128-byte cutoff.\n\n| Writer | Envelope in base64 |\n| --- | --- |\n| Rust reference | `AXicxcAxAQAAAAFBvyqsPi0cGkcvFD8IAIQ=` |\n| Earlier Racket worker | `AXicY2QAAq5yhoECjAA/CACE` |\n\nBoth expand to the same 129 bytes. The alternative is even shorter, but a user saving the failure would receive a different string. [The regression test](properties/test_long_tapes.py) checks both equality after decoding and inequality before it.\n\nIn the [30-path comparison before the fix](properties/reports/long-tapes-before-matrix.json), 27 paths matched 36 of 97 cases. Both Rust paths matched all 97. Zig matched 88 and rejected nine values outside its signed range. Zig now uses a wider signed type. The other affected writers extend their single-block encoders with the length code starting at 131 and the distance code starting at 129.\n\nThe rerun covers payloads up to 147 bytes. Longer tapes and unusual Huffman tables can still select another writer.",
+      "matrix": "long-tapes-matrix.json",
+      "campaigns": {
+        "long-tapes-before.json": "Original 96 cases and the reduced example",
+        "long-tapes.json": "128 new programs with both signs and varied byte patterns"
+      }
+    },
+    {
+      "id": "F209",
+      "category": "Replay",
+      "title": "A wide failure can replay correctly and still fail byte comparison",
+      "case": "Fail on 2²⁹⁶. The initial V and Blood checks recovered the right value but their compressed envelopes differed from Rust.",
+      "body": "A 38-byte signed integer with mostly zero bytes compresses well. Several valid DEFLATE streams can describe the same choices. In an intermediate V build with wide shrinking and the previous system compressor, 55 of 160 histories differed in the final blob. An early Blood run found six discrepancies in eight width probes.\n\nThe revised workers check shrink candidates as offsets and call the property on the original integers. Separate native encoders reproduce the reference block decisions. Fresh runs use independent seeds for V, Clever and Blood. The table counts saved inputs including reductions, so repeated programs can occur.\n\n[Strict replay](properties/reports/native-wide-strict.json) also checks the returned envelope, the final event and the outcome after changing the threshold. Wide endpoints do not imply arbitrary shrink distances. These three workers limit the interval span to **2⁶³ − 6**.",
+      "matrix": "native-wide-shrink-matrix.json",
+      "campaigns": {
+        "signed-wide.json": "Signed 128-bit boundaries",
+        "wide-offset-before.json": "Historical offsets",
+        "wide-residue-local.json": "Historical residue filters",
+        "ocaml-block-before.json": "Historical block patterns",
+        "blood-shrink-before.json": "Initial Blood width checks and reduction",
+        "v-shrink-before.json": "Initial V histories and four reductions",
+        "blood-shrink.json": "Fresh Blood programs",
+        "clever-shrink.json": "Fresh Clever programs",
+        "v-shrink.json": "Fresh V programs"
+      }
     }
   ]
 }

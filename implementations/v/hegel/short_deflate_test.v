@@ -1,0 +1,37 @@
+module hegel
+
+import compress.zlib
+import math.big
+
+fn test_short_deflate_round_trip() ! {
+	for size in 0 .. 148 {
+		for period in [1, 2, 3, 4, 7, 13, 16, 32, 49, 64, 128, 129, 143] {
+			data := []u8{len: size, init: u8((index % period) * 131 + 254)}
+			block := short_deflate(data) or { return error('unexpected fallback') }
+			assert zlib.decompress(block)! == data
+		}
+	}
+	if _ := short_deflate([]u8{len: 148}) {
+		assert false
+	}
+}
+
+fn test_v1_wide_integer_envelopes() ! {
+	// Exact hegeltest 0.6.1 envelopes for 27, 48 and 75-byte payloads.
+	// At 48 bytes the encoder changes from fixed to dynamic codes.
+	for i, width in [128, 296, 511] {
+		x := big.one_int.left_shift(u32(width)) + big.integer_from_int([416, 0, 2][i])
+		g := WideIntegers{ low: x, high: x }
+		expected := ['AXicY2QAAi5BILGAkQEFMAIADSgAvw==', 'AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz',
+			'AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=='][i]
+		assert g.blob(x)! == expected
+		assert g.inspect(expected)! == x
+	}
+}
+
+fn test_v1_list_envelope() ! {
+	more := Choice{ flag: true, value: 1 }
+	value := Choice{ value: 2 }
+	nodes := [more, value, more, value, Choice{ flag: true }]
+	assert encode(nodes)! == 'AXicY2VgYGBkZOBiBNJMCAYDAAH9ACU='
+}

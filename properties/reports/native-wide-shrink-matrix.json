@@ -1,0 +1,242 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "338c687dbb7805a5df9a7139cb98d6f0193f365b",
+  "sources": {
+    "blood-shrink-before.json": {
+      "count": 9,
+      "sha256": "d87bb0d2c0a7ac794ea50685c180f80af05f0c27ebfe0c94f03dca7b5a9b170b",
+      "start": 383
+    },
+    "blood-shrink.json": {
+      "count": 240,
+      "sha256": "f9be6e1043ba1fb220bd36586cbb5835f1648ed6ac5cf30b13de96d0e2589c50",
+      "start": 556
+    },
+    "clever-shrink.json": {
+      "count": 320,
+      "sha256": "914bff5ad67761514da0218159255a72273133c74f4dc5450d5e137cd056b696",
+      "start": 796
+    },
+    "ocaml-block-before.json": {
+      "count": 13,
+      "sha256": "598fc2220caa6f1222e3658b65afbbe0d3428b77a4dc9e9ac5c08602a5ea8663",
+      "start": 370
+    },
+    "signed-wide.json": {
+      "count": 112,
+      "sha256": "6353f6725d4febfb852222560f96aa72e8fa7ed65d93934cef8c9bb33c94df19",
+      "start": 0
+    },
+    "v-shrink-before.json": {
+      "count": 164,
+      "sha256": "13f724a051f3425ed964549d95d4aca5c13437f340f92ef47cd0ccbf23941195",
+      "start": 392
+    },
+    "v-shrink.json": {
+      "count": 320,
+      "sha256": "5d1e3d0743b53ff0fd1a457c18ef3dc9373b8d3d6302e1855480c4af2ed9a91c",
+      "start": 1116
+    },
+    "wide-offset-before.json": {
+      "count": 129,
+      "sha256": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+      "start": 112
+    },
+    "wide-residue-local.json": {
+      "count": 129,
+      "sha256": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6",
+      "start": 241
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "blood-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "clever-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      },
+      "v-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 164
+      },
+      "v-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "clever": {
+      "blood-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "blood-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "clever-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      },
+      "v-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 164
+      },
+      "v-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "racket": {
+      "blood-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "blood-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "clever-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      },
+      "v-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 164
+      },
+      "v-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    },
+    "v": {
+      "blood-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 9
+      },
+      "blood-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 240
+      },
+      "clever-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "ocaml-block-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "signed-wide.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 112
+      },
+      "v-shrink-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 164
+      },
+      "v-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 320
+      },
+      "wide-offset-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "wide-residue-local.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      }
+    }
+  }
+}

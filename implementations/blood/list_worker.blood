@@ -1,0 +1,72 @@
+namespace hegel
+
+// A sum or a changed threshold can exceed i64 even when every element fits.
+struct IntegerPredicate {
+    counted: bool
+    first: std.bigint.BigInt
+    last: Option<std.bigint.BigInt>
+    even: bool
+    multiple: i64
+}
+
+fn IntegerPredicate.verdict(p: IntegerPredicate, draws: Vec<i64>) -> Verdict {
+    let value = std.bigint.BigInt.zero()
+    for x in draws {
+        value = value.add(std.bigint.BigInt.from_i64(x))
+        if p.counted { break }
+    }
+    p.test_value(value)
+}
+
+fn IntegerPredicate.test_value(p: IntegerPredicate, value: std.bigint.BigInt) -> Verdict {
+    if p.even && value.to_u64_wrapping()%2 != 0 { return .Reject }
+    if p.multiple > 1 {
+        let .Ok(rem) = try value.rem(std.bigint.BigInt.from_i64(p.multiple)) else { return .Reject }
+        if !rem.is_zero() { return .Reject }
+    }
+    if value.sub(p.first).is_neg() { return .Pass }
+    if p.last is .Some(high) && value.sub(high).is_pos() { return .Pass }
+    .Fail
+}
+
+fn integer_predicate(p: std.json.Cursor, counted: bool) -> Option<IntegerPredicate> fails { std.json.Bad } {
+    let .Some(first) = read_wide(p.field("fail_at")?)? else { return .None }
+    let last: Option<std.bigint.BigInt> = .None
+    if p.get_field("fail_through")? is .Some(bound) {
+        last = read_wide(bound)?
+        if last.is_none() { return .None }
+    }
+    let multiple = p.i64_or("multiple_of",1)?
+    if multiple < 1 { return .None }
+    .Some(IntegerPredicate { counted, first, last, even: p.bool_or("even_only",false)?, multiple })
+}
+
+fn replay_sequence(p: std.json.Cursor, counted: bool, blob: str) -> str fails { std.json.Bad } {
+    let low = integer(p.field("lo")?)?
+    let high = integer(p.field("hi")?)?
+    let .Some(test_case) = integer_predicate(p,counted)? else { return BAD.clone() }
+    let result = if counted {
+        let g = Counted { low, high, sized: p.bool_or("sized",false)? }
+        g.inspect(blob) { xs => test_case.verdict(xs) }
+    } else {
+        let g = Series { kind: .List, low, high,
+                         minimum: p.field("minimum")?.as_u64()?, maximum: p.field("maximum")?.as_u64()? }
+        g.inspect_list(blob) { xs => test_case.verdict(xs) }
+    }
+    let .Some(r) = result else { return BAD.clone() }
+    if r.verdict == .Reject { return BAD.clone() }
+    let verdict = if r.verdict == .Fail { "fail" } else { "pass" }
+    let out = "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":["
+    if !counted { out.push("[") }
+    let comma = false
+    for x in r.event.draws {
+        if comma { out.push(",") }
+        comma = true
+        out.push(int_wire(x))
+    }
+    if !counted { out.push("]") }
+    out.push("],\"choice_nodes\":")
+    append_choices(mut out,r.event.choices)
+    out.push("},\"blob\":\"${series_blob(r.event.choices)}\"}")
+    out
+}

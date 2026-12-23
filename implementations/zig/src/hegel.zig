@@ -1,9 +1,11 @@
+pub const floats = @import("floats.zig");
 pub const sized = @import("sized.zig");
 pub const wide = @import("wide.zig");
 pub const composite = @import("composite.zig");
 test {
     _ = composite;
     _ = sized;
+    _ = floats;
     _ = wide;
 }
 // Scalar property runner. All mutable state belongs to a single check.

@@ -140,7 +140,7 @@ including ranges that exclude zero. The two maxima can differ when
 both lower bounds are zero. Two siblings can use independent signed
 bounds. Longer child sequences, worker attribution, general child span
 labeling and nondeterministic replay remain open. The short DEFLATE encoder follows
-miniz_oxide 0.8.9 for single blocks through 128 bytes. Exceptional length
+miniz_oxide 0.8.9 for single blocks through 147 bytes. Exceptional length
 tables and longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).
 
 ## Shrinking with required list elements
@@ -176,3 +176,12 @@ paths=(--worker "python -S ../implementations/python/worker.py" --worker "python
 python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/sf187.json /tmp/after190.json --replay --check-fixed "${paths[@]}"
 python recheck.py reports/{list-minima-extra,list-extra-boundary}.json --replay --check-fixed "${paths[@]}"
 ```
+
+### Non-scalar text in replay suffixes
+
+A V1 text field contains a count followed by that many little-endian
+32-bit words. The decoder preserves a complete field with a surrogate
+or an out-of-range value as opaque data. A callback can stop before
+that field, but cannot consume it as Unicode text. A missing word still
+invalidates the whole tape. At seed 1452225 the scalar replay matrix
+matched all 1,296 probes, including 484 changed predicates.

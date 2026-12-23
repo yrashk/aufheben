@@ -40,9 +40,10 @@ python differential.py --family bigint --cases 600 --vary-budget --out /tmp/fres
 python differential.py --family integer --cases 12 --vary-budget --seed 4628297716282153373 --control --out /tmp/control.json --worker node "$worker"
 ```
 
-All 136 tests pass, including the pinned upstream tests for text, binary
+All 141 tests pass, including the pinned upstream tests for text, binary
 and floats. The native verifier requires every frozen program to be
-supported. It matched 739 runs, 25,261 calls and 198 failure replays.
+supported. Including the 24 child-stream examples from `properties/fixtures`,
+it matched 763 runs, 26,554 calls and 220 failure replays.
 The control command deliberately alters forced flags.
 
 The worker supports integer and affine thresholds, failure windows,
@@ -175,3 +176,47 @@ and a predicate on the count alone. Generation supports maxima from
 zero through 65. Shrinking a positive minimum requires a maximum at
 most ten. See the [native tests](tests/counted.test.ts) for replay
 and the repeated-element regression at seed 16.
+
+## Child streams
+
+```ts
+hegel.test(tc => {
+  const child = tc.clone().clone();
+  const x = child.draw(gs.integers({ minValue: 0, maxValue: 100 }));
+  if (x >= 17) throw Error("failed at " + x);
+}, { seed: 1n, testCases: 50 });
+```
+
+The example shrinks to 17. A child has a separate replay cursor.
+Two siblings may draw in either order. The recorded tree preserves
+their creation order. The worker supports interleaved integer and
+Boolean draws with shrinking disabled. Shrinking covers one integer
+or an integer pair inside a chain and two root children with one
+integer apiece. Pair bounds must match or both lower bounds must be
+zero. Arbitrary nested shrinking and asynchronous schedules remain open.
+
+From `properties/`, run the following in Bash with hegeltest 0.6.1 and
+libhegel 0.53.8. The 26 families matched all 312 generated programs,
+including 237 failures. All 237 replayed independently, then passed
+with the changed predicate. The other 75 supplied no failure tape.
+Another 1,637 replay edits checked missing choices, type changes,
+widened and excluded bounds, and 80 reordered draws.
+
+```bash
+worker=../implementations/typescript/dist/worker.js
+families=()
+for family in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
+  families+=(--family "$family")
+done
+python differential.py "${families[@]}" --vary-budget --cases 12 --seed 1452119 \
+  --out /tmp/typescript-clones.json --worker node "$worker"
+python recheck.py /tmp/typescript-clones.json --replay-only --check-fixed --worker "node $worker"
+python clone_replay.py /tmp/typescript-clones.json --worker "node $worker"
+```
+
+## Unused text on replay
+
+An unused V1 string may contain any 32-bit words. The decoder checks
+the declared length and keeps a record with non-scalar words as raw
+data. Drawing that record as text still fails. The [native regression](tests/sized-native.test.ts)
+checks both surrogate endpoints, U+110000, 0xffffffff and truncation.

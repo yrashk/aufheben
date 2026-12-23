@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 46 native tests passed. The verifier matched 707 runs, 24,237 callbacks and 198 independent replays, skipping 32 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 51 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -133,8 +133,8 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 146 bytes. It keeps the raw body if compression saves no space,
-the code lengths exceed DEFLATE limits or the body exceeds 146 bytes.
+48 through 147 bytes. It keeps the raw body if compression saves no space,
+the code lengths exceed DEFLATE limits or the body exceeds 147 bytes.
 These fallbacks can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
@@ -286,7 +286,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i1088 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1088, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i1096 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -337,12 +337,12 @@ python differential.py --family tree --family tree-limits --family tree-budgets 
 ## Scalar integers beyond i128
 
 Use `hegel.wide.check` with `hegel.wide.Settings` for signed integers up to
-1,088 bits. The callback receives the context and an `i1088` value. The worker
+1,096 bits. The callback receives the context and an `i1096` value. The worker
 uses this path for scalar integers whose constraints or thresholds exceed
 i128. Nested recipes still use i128.
 
 ```zig
-const edge = @as(i1088, 1) << 127;
+const edge = @as(i1096, 1) << 127;
 const settings = hegel.wide.Settings{ .lo = edge - 3, .hi = edge + 257, .seed = 42 };
 const result = try hegel.wide.check(allocator, settings);
 ```
@@ -369,10 +369,10 @@ python differential.py --family integer-i128-seam --family i128-failure \
   --cases 128 --vary-budget --out /tmp/zigwide199b.json --worker "$w"
 ```
 
-The 1,088-bit path covers both signs of 2^1024, including intervals that
+The 1,096-bit path covers both signs of 2^1024, including intervals that
 cross zero. The sampler caps the CDF argument at the largest finite f64.
 It retains exact endpoints and samples the magnitude with integer
-arithmetic. Native tests compare the compressed bytes at 2^1024, −2^1024−1
+arithmetic. Native tests compare the compressed bytes at 2^1024, −2^1024−1, 2^1087
 and a 118-byte integer with a repeating seven-byte sequence.
 
 The following varied-budget campaign matched all 192 programs, 128
@@ -451,3 +451,62 @@ Run from `properties/` with the same worker.
 python address_replay.py reports/clojure-sized.json \
   --worker zig ../implementations/zig/zig-out/bin/worker --out /tmp/zig-sized-replay.json
 ```
+
+## Floating-point choices
+
+`hegel.floats.Generator` yields pairs of the raw binary64 choice and the
+value seen by the property. For example, the first random choice at seed
+9 exceeds the finite binary32 range. Its projection uses the mantissa
+and the requested interval. Replay reads the raw bits and applies that
+projection again.
+
+```zig
+const domain = try hegel.floats.Domain.init(32, -std.math.inf(f64), std.math.inf(f64));
+var g = try hegel.floats.Generator.init(9, 1, domain);
+const x = g.next().?;
+var buf: [40]u8 = undefined;
+const replayed = try domain.replay(x.encode(&buf));
+try std.testing.expectEqual(x, replayed);
+```
+
+All 288 fresh programs, 36 bounds checks, 864 standalone replay cases and
+2,169 saved generation comparisons matched on x86_64 Linux. Reproduce
+from `properties/` in the oracle environment.
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --seed 1452083 --cases 32 --vary-budget \
+  --family float32 --family float64 --family float-adjacent --family float-bounds \
+  --family float-extremes --family float-fraction --family float-normal-seam \
+  --family float-subnormal --family float-zero --out /tmp/zig208.json --worker "$w"
+python float_bounds.py --worker zig "$w" --out /tmp/zigbounds208.json
+python address_replay.py reports/rust-floats.json --worker zig "$w" --out /tmp/zigreplay208.json
+python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before}.json \
+  --worker zig "$w" --out /tmp/zigg208.json
+```
+
+## Mixed primitive tuples
+
+The worker uses one random stream for all fields. Each replay consumes a
+typed prefix, preserves raw float bits and normalizes nonzero Boolean bytes
+to one. Before this change even a float followed by a Boolean was rejected
+as unsupported. Try width 32 and seed 25 with a one-call budget. The
+same regression is part of every unbounded campaign below.
+
+With Zig 0.14.1, hegeltest 0.6.1 and libhegel 0.53.8, these campaigns
+passed 69, 129 and 133 programs, including fixed probes. They check
+generation, reverse replay, every tuple prefix and incompatible layouts.
+The integer-only controls passed 64 saved and 128 generated programs.
+
+```bash
+cd ../../properties
+w=../implementations/zig/zig-out/bin/worker
+python mixed_campaign.py --seed 1452085 --cases 64 --unbounded --repeated --seams --worker "$w"
+python mixed_campaign.py --seed 1452086 --cases 128 --repeated --seams --worker "$w"
+python mixed_campaign.py --seed 1452087 --cases 128 --unbounded --repeated --seams --worker "$w"
+python -S mixed_campaign.py --offline reports/prefix-integers.json --worker "$w"
+python mixed_campaign.py --integer-tapes --cases 128 --seed 1451803 --worker "$w"
+```
+
+The mixed path expects one typed choice per primitive field. It excludes
+empty text alphabets, nested mixed structures and general float shrinking.

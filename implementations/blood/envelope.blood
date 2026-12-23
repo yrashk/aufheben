@@ -1,0 +1,32 @@
+namespace hegel
+
+// The first byte distinguishes uncompressed (0) and zlib (1) v1 tapes.
+fn envelope(raw: [u8]) -> str {
+    let data = Vec.new<u8>()
+    if raw.len > 11 {
+        let packed = std.compress.deflate.deflate_zlib_level(raw,6)
+        if packed.len() < raw.len {
+            data.push(1)
+            for b in packed { data.push(b) }
+            return std.enc.base64_str(data,.Standard)
+        }
+    }
+    data.push(0)
+    for b in raw { data.push(b) }
+    std.enc.base64_str(data,.Standard)
+}
+
+fn payload(blob: str) -> Option<Vec<u8>> {
+    if blob.len() > 87384 || blob.len()%4 != 0 { return .None }
+    let bytes = std.enc.base64_decode_vec(blob,.Standard) ?? []
+    if bytes.len() < 2 || std.enc.base64_str(bytes,.Standard) != blob { return .None }
+    let raw = bytes.view_range(1,bytes.len())
+    let plain = Vec.new<u8>()
+    if bytes[0] == 0 {
+        for b in raw { plain.push(b) }
+    } else if bytes[0] == 1 {
+        plain = std.compress.deflate.inflate_zlib(raw,std.compress.deflate.Options { max_out: 65536 }) ?? []
+    } else { return .None }
+    if plain.len() < 4 || plain.len() > 65536 { return .None }
+    .Some(plain)
+}

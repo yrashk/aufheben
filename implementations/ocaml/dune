@@ -1,6 +1,6 @@
 (library
  (name hegel)
- (modules hegel stream short_deflate tape shrink counted addresses sized string_pool)
+ (modules hegel stream floats short_deflate tape shrink clone_shrink counted addresses sized string_pool)
  (libraries ipaddr zarith base64 zip))
 (executable
  (name check)

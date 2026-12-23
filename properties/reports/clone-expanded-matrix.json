@@ -1,0 +1,306 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1c680257b4a791360a04822b2ff12b54a8432bde",
+  "sources": {
+    "clojure-clones-before.json": {
+      "count": 313,
+      "sha256": "e9e04fc404ae8dc7593c21a73f57dfb015c84cd28af052b4087431454769c4df",
+      "start": 1248
+    },
+    "clojure-clones.json": {
+      "count": 312,
+      "sha256": "e74dc021ff240d0daa764c000277c76f4a046338ade6ef4c698f388252a3bff2",
+      "start": 0
+    },
+    "ocaml-clones.json": {
+      "count": 312,
+      "sha256": "ae1af77050ae5eaacf8396355eb8ceaea2e793c9c642f6f9fc7c66d45a91db39",
+      "start": 312
+    },
+    "rust-clones.json": {
+      "count": 312,
+      "sha256": "019eaae582b6fcde175b98e3094b03cdc8ad532596cd4dbb0d8c7c9c38004a72",
+      "start": 624
+    },
+    "swift-clones.json": {
+      "count": 312,
+      "sha256": "56041a26ad3b9fbc734570c8ac1e01f09bcc3af6b7f8328251f9b580e1200205",
+      "start": 936
+    }
+  },
+  "workers": {
+    "clojure": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    },
+    "clojure-adapted": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    },
+    "nassersala": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    },
+    "ocaml": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    },
+    "ocaml-adapted": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    },
+    "rust": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "difference": {
+          "call": 13,
+          "candidate": -10,
+          "candidate_draws": [
+            -10,
+            -10,
+            false,
+            true,
+            false,
+            true,
+            -1,
+            -11
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 1214,
+          "rust": -20,
+          "rust_draws": [
+            -20,
+            -20,
+            false,
+            true,
+            false,
+            true,
+            -1,
+            -11
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 311
+      }
+    },
+    "rust-adapted": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "difference": {
+          "call": 13,
+          "candidate": -10,
+          "candidate_draws": [
+            -10,
+            -10,
+            false,
+            true,
+            false,
+            true,
+            -1,
+            -11
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 1214,
+          "rust": -20,
+          "rust_draws": [
+            -20,
+            -20,
+            false,
+            true,
+            false,
+            true,
+            -1,
+            -11
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 311
+      }
+    },
+    "semantical": {
+      "clojure-clones-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 313
+      },
+      "clojure-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "ocaml-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "rust-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      },
+      "swift-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 312
+      }
+    }
+  }
+}

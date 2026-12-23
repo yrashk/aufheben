@@ -1,3 +1,4 @@
+import Hegel.Floats
 import Tests.Replay
 import Tests.Registered
 
@@ -45,6 +46,19 @@ private def wide : Property Unit := do
   assertThat (Internal.decode (Internal.encode values) == some values) "tape round trip"
 
 private def probes : IO Unit := do
+  ensure (Internal.encode #[.integer ((2 : Int)^1087)] == "AXiczcAxAQAADMKw7p1qXlyDDHLUmxkiUycBFQ==") "147-byte dynamic encoding"
+  -- A true flag followed by one surrogate endpoint or an oversized word.
+  for blob in ["AAIAAAABAQQBAAAAANgAAA==", "AAIAAAABAQQBAAAA/98AAA==",
+               "AAIAAAABAQQBAAAAAAARAA==", "AAIAAAABAQQBAAAA/////w=="] do
+    let before ← replay blob (do
+      let b ← draw Gen.bool
+      assertThat (!b) "flag")
+    ensure (before.status == .failed) "unused text prevented replay"
+    let consumed ← replay blob (do
+      let _ ← draw Gen.bool
+      let _ ← draw (Gen.text 1 1 none))
+    ensure (consumed.status == .overrun) "drew non-scalar text"
+  ensure (Internal.decode "AAIAAAABAQQBAAAAANgA" == none) "accepted truncated text"
   let blob := "AXicfcahAQAABATAe5H99xU17QaJjhd1sAkyAFI="
   let listSum (threshold : Int) : Property Unit := do
     let xs ← draw (Gen.array (Gen.int 0 2) 5 7)
@@ -265,7 +279,35 @@ private def sizedLaws : Property Unit := do
   assertThat (2 <= s.length && s.length <= 6 && s.toList.all (· == '🙂')) "scalar length"
   assertThat ([65,0xd7ff,0xe000].contains c.toNat) "scalar filter"
 
+private def floatLaws : Property Unit := do
+  let x ← draw (Gen.float {min := -1, max := 1, excludeMin := true, excludeMax := true, allowInfinity := false, allowNaN := false})
+  let y ← draw (Gen.floatWidth 0.5 1.5 32)
+  assertThat (-1 < x && x < 1) "exclusive binary64 interval"
+  assertThat (0.5 <= y && y <= 1.5 && y.toFloat32.toFloat == y) "binary32 projection"
+
+private def floatReplay : IO Unit := do
+  let prop := fun (fixed : Bool) => (do
+    let x ← draw (Gen.floatWidth (width := 32))
+    assertThat (fixed || x.toBits != 0x47ed891d20000000) "overflow mapped" : Property Unit)
+  let r ← check "float replay" (prop false) {seed := some 9, maxExamples := 1}
+  let some f := r.failures[0]? | throw (IO.userError "missing float failure")
+  ensure (f.blob == "AAEAAAACNQXqTEdiT84=") "lost raw binary64 choice"
+  ensure ((← replay f.blob (prop false)).status == .failed) "no float reproduction"
+  ensure ((← replay f.blob (prop true)).status == .passed) "stale float predicate"
+  let bounded : Property Unit := do
+    let _ ← draw (Gen.floatWidth (lo := 0) (width := 32))
+    Hegel.Property.failure "counterexample"
+  ensure ((← replay f.blob bounded).status == .overrun) "accepted out-of-range raw choice"
+  for bits in [0x8000000000000000,0x7ff0000000000123,0xfff8000000000123] do
+    let blob := Internal.encode #[.floating bits]
+    let result ← replay blob (do
+      let y ← draw (Gen.floatBits)
+      assertThat (y == bits) "changed payload")
+    ensure (result.status == .passed) "changed sign or NaN payload"
+
 def main : IO UInt32 := do
+  floatReplay
+  check! "float widths" floatLaws {seed := some 1452097, maxExamples := 128}
   check! "byte and text fields" sizedLaws {seed := some 1452056, maxExamples := 128}
   check! "address fields" addressLaws {seed := some 1452041, maxExamples := 128}
   binaryTrees

@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/Hegel/ShortDeflate.hs) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -117,3 +117,14 @@ uses the portable JSON representation.
 The [replay test](test/Spec.hs) combines raw bytes with a supplementary
 scalar, checks the exact nodes and changes the predicate to confirm the
 failure disappears.
+
+## Floating-point generators
+
+[FloatProperties.hs](test/FloatProperties.hs) contains the two unchanged
+float and double test groups from Zizek's
+[StandardGenerators.hs](https://github.com/MercuryTechnologies/zizek/blob/603eec1c70f4f6e1e445cdf0847c6723fd63997e/tests/unit/StandardGenerators.hs#L67-L123).
+The module name and imports were narrowed to these tests. The source
+remains under the [MPL-2.0](LICENSE). The builder implementation in
+[Gen.hs](src/Hegel/Gen.hs) uses the local
+[IEEE sampler](src/Hegel/Floats.hs). Both widths record a binary64 choice
+before converting to the public return type.

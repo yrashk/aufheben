@@ -3,6 +3,7 @@ module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
     binaryTree, grouped, dependentInteger, counted, list, uniqueList, set, sampledFrom, oneOf, constant,
+    FloatBuilder, float, double, exclusiveMin, exclusiveMax, disallowNan, disallowInfinity, floating,
     binary, text, characters, ipv4, ipv4Network, ipv6, ipAddress, IPAddress(..), uuid,
     suchThat, permutation, subsequence, dictionary ) where
 
@@ -17,6 +18,8 @@ import Data.Maybe
 import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
 import Data.Word
+import GHC.Float (double2Float,float2Double)
+import Hegel.Floats (floating)
 import Hegel.Internal
 import Hegel.Sized (binary, text, characters)
 import Hegel.Networks qualified as Networks
@@ -28,6 +31,33 @@ import Prelude qualified as P
 class Build b a | b -> a where build :: b -> Gen a
 class HasMin b a | b -> a where min :: a -> b -> b
 class HasMax b a | b -> a where max :: a -> b -> b
+
+data FloatBuilder a = FloatBounds (Maybe a) (Maybe a) Bool Bool Bool Bool
+
+float :: FloatBuilder Float
+float = FloatBounds Nothing Nothing False False True True
+
+double :: FloatBuilder Double
+double = FloatBounds Nothing Nothing False False True True
+
+instance HasMin (FloatBuilder a) a where
+  min x (FloatBounds _ h _ ex nan inf) = FloatBounds (Just x) h False ex nan inf
+instance HasMax (FloatBuilder a) a where
+  max y (FloatBounds l _ ex _ nan inf) = FloatBounds l (Just y) ex False nan inf
+
+exclusiveMin, exclusiveMax :: a -> FloatBuilder a -> FloatBuilder a
+exclusiveMin x (FloatBounds _ h _ ex nan inf) = FloatBounds (Just x) h True ex nan inf
+exclusiveMax y (FloatBounds l _ ex _ nan inf) = FloatBounds l (Just y) ex True nan inf
+
+disallowNan, disallowInfinity :: FloatBuilder a -> FloatBuilder a
+disallowNan (FloatBounds l h a b _ inf) = FloatBounds l h a b False inf
+disallowInfinity (FloatBounds l h a b nan _) = FloatBounds l h a b nan False
+
+instance Build (FloatBuilder Float) Float where
+  build (FloatBounds l h a b nan inf) =
+    double2Float <$> floating 32 (fmap float2Double l) (fmap float2Double h) a b nan inf
+instance Build (FloatBuilder Double) Double where
+  build (FloatBounds l h a b nan inf) = floating 64 l h a b nan inf
 
 data IntegralBuilder a = Bounds (Maybe a) (Maybe a)
 integral :: IntegralBuilder a

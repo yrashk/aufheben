@@ -203,3 +203,11 @@ and a count-only verdict. Shrinking supports maxima through ten for a
 positive minimum and through 65 when zero fails. The [native checks](Check/Tests.cs)
 replay the reduced failure and check that removing the failure condition
 causes the public runner to report a stale tape.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text
+word, 0xD800. A property drawing only the integer can replay the zero.
+Drawing the text rejects the surrogate. Truncating the last word makes
+even the integer replay invalid because every record must be complete.
+The [native tests](Check/Tests.cs) also cover 0x110000 and 0xFFFFFFFF.

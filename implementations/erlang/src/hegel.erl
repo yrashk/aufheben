@@ -157,7 +157,7 @@ choice(TC,{K,L,H}) when K == integer; K == dependent; K == raw_integer ->
     choose(TC,K,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
            fun(X) -> is_integer(X) andalso X >= L andalso X =< H end);
-choice(TC,{Kind,C,Sample,Valid}) when Kind == bytes; Kind == string ->
+choice(TC,{Kind,C,Sample,Valid}) when Kind == bytes; Kind == string; Kind == float ->
     choose(TC,Kind,C,false,Sample,Valid);
 choice(TC,{K,P}) when K == boolean; K == raw_boolean ->
     Forced = P == 0 orelse P == 1,
@@ -210,7 +210,7 @@ record_choice(TC,Kind,C,Forced,X,Next) ->
 repair(K,#{min_value := L,max_value := H},_,Draw) when K == integer; K == raw_integer ->
     X = Draw(simple),
     if X < H -> X+1; X > L -> X-1; true -> X end;
-repair(K,_,_,Draw) when K == dependent; K == bytes; K == string -> Draw(simple);
+repair(K,_,_,Draw) when K == dependent; K == bytes; K == string; K == float -> Draw(simple);
 repair(_,_,true,Draw) -> Draw(simple);
 repair(_,_,false,_) -> true.
 

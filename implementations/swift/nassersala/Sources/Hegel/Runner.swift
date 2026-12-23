@@ -101,8 +101,11 @@ public func forAll<A>(
 }
 
 public struct TestCase {
-    let source: Draws
+    package let source: Draws
     package init(_ source: Draws) { self.source = source }
+
+    /// Split an independent stream within this test case.
+    public func clone() throws -> TestCase { TestCase(try source.clone()) }
 
     public func draw<A>(_ gen: Gen<A>) throws -> A { try gen.run(self) }
 

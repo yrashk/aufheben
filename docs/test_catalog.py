@@ -43,6 +43,16 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Bridge metadata'):
             ports(data)
 
+    def test_historical_workers_survive_catalog_growth(self):
+        from build import original_workers
+        ranked = json.loads((DOCS.parent / 'properties/reports/matrix.json').read_text())
+        before = original_workers(ranked)
+        ranked['workers']['future'] = {}
+        self.assertEqual(original_workers(ranked), before)
+        del ranked['workers']['racket']
+        with self.assertRaisesRegex(ValueError, 'Missing historical worker'):
+            original_workers(ranked)
+
     def test_changed_input_invalidates_upstream_comparison(self):
         from build import matrix_data, upstream_sample
         data = ports(json.loads((DOCS/'ports.json').read_text()))
@@ -81,7 +91,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(inputs[26]['seed'], 1451880)
         with self.assertRaisesRegex(ValueError, 'Oracle version mismatch'):
             supplemental_data(dict(report, libhegel='other'), directory)
-        self.assertEqual(set(workers), set(json.loads((directory / 'matrix.json').read_text())['workers']))
+        self.assertEqual(len(workers), 30)
+        self.assertLessEqual(workers.keys(), json.loads((directory / 'matrix.json').read_text())['workers'].keys())
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
         self.assertTrue(all(x['program']['fail_at'] > x['program']['hi'] for x in inputs[75:]))
         for field, value in [('sha256', 'stale'), ('count', 27), ('start', 1)]:
@@ -257,7 +268,8 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 1192)
         self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1185)
         ranked = json.loads((directory / 'matrix.json').read_text())
-        self.assertEqual(workers.keys(), ranked['workers'].keys())
+        from build import original_workers
+        self.assertEqual(workers.keys(), original_workers(ranked).keys())
         prefixes = json.loads((directory / 'ipv4-prefixes.json').read_text())
         self.assertEqual([x['case']['program']['prefix'] for x in prefixes['examples']], list(range(33)))
         for key, row in workers.items():
@@ -279,6 +291,291 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(table.count('<td>0 / 864</td>'), 14)
         self.assertEqual(table.count('<td>864 / 864</td>'), 18)
         self.assertIn('36 boundary checks', table)
+
+    def test_expanded_float_comparisons(self):
+        from build import expanded_float_summary, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'float-expanded-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 3465)
+        self.assertEqual(len(workers), 23)
+        self.assertTrue(all(w['matched'] == len(inputs) for w in workers.values()))
+        ranked = json.loads((directory / 'matrix.json').read_text())
+        families = {r['family'] for r in ranked['inputs'] if r['family'].startswith('float')}
+        self.assertEqual(len(families), 9)
+        for key in workers:
+            for family in families:
+                self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
+        summary = expanded_float_summary(directory)
+        self.assertIn('864 replay probes', summary)
+        self.assertIn('36 changed-bound checks', summary)
+
+    def test_float_endpoint_sweep(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'float-endpoint-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        previous = json.loads((directory / 'float-expanded-matrix.json').read_text())
+        self.assertEqual(workers.keys(), previous['workers'].keys() | {'sbcl'})
+        self.assertEqual(len(inputs), 674)
+        self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
+
+    def test_additional_float_paths(self):
+        from build import expanded_float_summary, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        cohorts = [('float-five-matrix.json', 5300, {'odin', 'erlang', 'elixir', 'elixir-adapted', 'sbcl'}),
+                   ('float-final-matrix.json', 5878, {'haskell', 'lean'})]
+        for filename, size, expected in cohorts:
+            report = json.loads((directory / filename).read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), expected)
+            self.assertTrue(all(row['matched'] == size for row in workers.values()))
+            summary = expanded_float_summary(directory, filename)
+            self.assertIn('864 replay probes', summary)
+            self.assertIn('36 changed-bound checks', summary)
+
+    def test_clone_and_new_port_campaigns(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        for name, size, paths in [
+                ('clone-expanded', 1561, {'clojure', 'clojure-adapted', 'ocaml', 'ocaml-adapted',
+                                          'rust', 'rust-adapted', 'nassersala', 'semantical'}),
+                ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
+                ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
+                ('java-streams', 436, {'java', 'typescript', 'racket'}),
+                ('typescript-clones', 312, {'typescript', 'racket'}),
+                ('blood-sized', 1842, {'blood', 'v', 'racket'}),
+                ('blood-scalar', 672, {'blood', 'racket'}),
+                ('v-sized', 1762, {'v', 'racket'}),
+                ('blood-v', 258, {'blood', 'v', 'racket', 'rust'})]:
+            report = json.loads((directory / f'{name}-matrix.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), paths)
+            for key, row in workers.items():
+                mismatch = name == 'clone-expanded' and key in ('rust', 'rust-adapted')
+                self.assertEqual(row['matched'], size - int(mismatch))
+                if mismatch:
+                    self.assertEqual(row['difference']['index'], 1214)
+                    self.assertEqual(inputs[1214]['seed'], 1363374988791112094)
+                    self.assertEqual(row['difference']['candidate'], -10)
+                    self.assertEqual(row['difference']['rust'], -20)
+
+    def test_clever_campaigns(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        cohort = set(json.loads((directory / 'clever-original-matrix.json').read_text())['workers'])
+        self.assertEqual(len(cohort), 33)
+        self.assertIn('clever', cohort)
+        for name, size, paths in [
+                ('seed-boundaries', 60, cohort),
+                ('short-tapes', 154, cohort),
+                ('long-tapes', 225, cohort),
+                ('native-wide-shrink', 1436, {'blood', 'clever', 'v', 'racket'}),
+                ('series-boundaries', 86, cohort),
+                ('series-generation', 1472, cohort),
+                ('alphabet-equivalence', 63, cohort),
+                ('unsigned-seams', 2070, cohort),
+                ('wide-intervals', 126, cohort),
+                ('native-bigint', 1653, cohort),
+                ('native-bigint-history', 2724, {'blood', 'clever', 'v', 'racket'}),
+                ('clever-sized', 480, cohort),
+                ('clever-sized-history', 2082, {'clever', 'racket'}),
+                ('clever-scalar-before', 1008, cohort),
+                ('v-landmarks', 566, cohort),
+                ('clever-scalar', 1008, cohort),
+                ('clever-original', 449, cohort),
+                ('clever-generation', 1718, {'clever', 'v', 'blood', 'racket'})]:
+            report = json.loads((directory / f'{name}-matrix.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), paths)
+            for key, row in workers.items():
+                if name == 'clever-scalar-before' and key == 'v':
+                    self.assertEqual(row['matched'], 1006)
+                    self.assertEqual(row['differences'], 2)
+                    self.assertEqual(row['difference']['index'], 773)
+                    self.assertEqual(row['difference']['rust'], 2**31)
+                    self.assertEqual(row['difference']['candidate'], 2**31 - 1)
+                elif name == 'clever-original' and key == 'clever':
+                    self.assertEqual(row['differences'], 2)
+                    self.assertEqual(row['difference']['index'], 192)
+                    self.assertEqual(inputs[192]['seed'], 13156751560551314559)
+                    self.assertEqual(row['difference']['rust'], -4476545115284280320)
+                    self.assertEqual(row['difference']['candidate'], -4476545115284343808)
+                else:
+                    self.assertEqual(row['matched'], size, (name, key))
+
+    def test_clever_property_is_the_checked_law(self):
+        package = DOCS.parent / 'implementations/clever'
+        snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
+        laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
+                'listReplay', 'countedReplay', 'unicodeChoices']
+        for law, snippet in zip(laws, snippets, strict=True):
+            code = snippet.split('```', 1)[0]
+            self.assertIn('law ' + law, code)
+            self.assertIn(code, (package / 'worker.clvr').read_text())
+
+    def test_probability_endpoints_keep_their_numeric_type(self):
+        path = DOCS.parent / 'properties/reports/clever-probability-before.json'
+        batches = json.loads(path.read_text())['batches']
+        self.assertEqual(sum(b['failures'] for b in batches), 11)
+        findings = [f for b in batches for f in b['findings']]
+        self.assertEqual(len(findings), 3)
+        for finding in findings:
+            diff = finding['difference']
+            self.assertEqual(diff['field'], '.choice_nodes[0].constraints.p')
+            self.assertIs(type(diff['rust']), float)
+            self.assertIs(type(diff['candidate']), int)
+            self.assertEqual(diff['rust'], diff['candidate'])
+            self.assertEqual(diff['rust_draws'], diff['candidate_draws'])
+
+    def test_blood_property_examples_match_runnable_source(self):
+        package = DOCS.parent / 'implementations/blood'
+        guide = (package / 'README.md').read_text().split('## Build the worker')[0]
+        snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
+        self.assertEqual(len(snippets), 3)
+        self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
+
+    def test_sized_replay_matches_generation(self):
+        directory = DOCS.parent / 'properties/reports'
+        generation = json.loads((directory / 'clever-sized-matrix.json').read_text())
+        replay = json.loads((directory / 'clever-sized-replay.json').read_text())
+        for key in ('revision', 'hegeltest', 'libhegel', 'sources'):
+            self.assertEqual(generation[key], replay[key])
+        self.assertEqual(replay['workers'], dict.fromkeys(generation['workers'], {'matched': 480}))
+
+    def test_new_port_replays(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        for prefix, paths, count in [('v', ('v', 'racket'), 560),
+                                     ('blood', ('blood', 'v', 'racket'), 880)]:
+            replay = json.loads((directory / f'{prefix}-sized-replay.json').read_text())
+            generation = json.loads((directory / f'{prefix}-sized-matrix.json').read_text())
+            for key in ('libhegel', 'hegeltest'):
+                self.assertEqual(replay[key], generation[key])
+            start = 0
+            sources = {}
+            for port in (*paths[:-1], 'clojure'):
+                name = f'{port}-sized.json'
+                raw = (directory / name).read_bytes()
+                size = sum(len(b['inputs']) for b in json.loads(raw)['batches'])
+                sources[name] = dict(start=start, count=size, sha256=sha256(raw).hexdigest())
+                start += size
+            self.assertEqual(replay['sources'], sources)
+            self.assertEqual(start, count)
+            self.assertEqual(replay['workers'], {name: {'matched': count} for name in paths})
+        for report, name, replays, skipped in [
+                ('new-ports-scalar-replay.json', 'blood-scalar.json', 498, 174),
+                ('clever-scalar-replay.json', 'clever-scalar.json', 747, 261)]:
+            scalar = json.loads((directory / report).read_text())
+            raw = (directory / name).read_bytes()
+            self.assertEqual(scalar['sources'], {name: sha256(raw).hexdigest()})
+            campaign = json.loads(raw)
+            for key in ('libhegel', 'hegeltest'):
+                self.assertEqual(scalar[key], campaign[key])
+            self.assertEqual(sum(len(b['inputs']) for b in campaign['batches']), replays + skipped)
+            self.assertEqual(scalar['workers'], {
+                path: dict(replays=replays, changed=replays, skipped=skipped)
+                for path in ('blood', 'v', 'clever', 'racket')})
+
+    def test_clever_wide_regressions(self):
+        directory = DOCS.parent / 'properties/reports'
+        for name, failures, reductions in [('unsigned', 77, 4), ('bigint', 106, 5)]:
+            data = json.loads((directory / f'clever-{name}-before.json').read_text())
+            self.assertEqual(sum(b['failures'] for b in data['batches']), failures)
+            witnesses = [f for b in data['batches'] for f in b['findings']]
+            self.assertEqual(len(witnesses), reductions)
+            for witness in witnesses:
+                self.assertEqual(witness['difference']['category'], 'worker')
+                self.assertIn('unsupported', witness['difference']['error'])
+
+    def test_long_tape_regression_and_strict_replay(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        before = read('long-tapes-before-matrix')
+        inputs, workers = supplemental_data(before, directory)
+        self.assertEqual(len(inputs), 97)
+        self.assertEqual(len(workers), 30)
+        for key, row in workers.items():
+            if key in ('rust', 'rust-adapted'):
+                self.assertEqual(row['matched'], 97)
+            elif key == 'zig':
+                self.assertEqual(row['errors'], 9)
+            else:
+                self.assertEqual(row['differences'], 61)
+                self.assertEqual(row['difference']['category'], 'result.blob')
+        report = read('native-wide-strict')
+        self.assertIs(report['exact_blob'], True)
+        sources = {}
+        for matrix in ('native-wide-shrink-matrix', 'long-tapes-matrix'):
+            evidence = read(matrix)
+            for field in ('revision', 'hegeltest', 'libhegel'):
+                self.assertEqual(report[field], evidence[field])
+            sources.update({k: v['sha256'] for k, v in evidence['sources'].items()})
+        self.assertEqual(report['sources'], sources)
+        self.assertEqual(report['workers'], {
+            name: dict(replays=1553, changed=1553, skipped=108)
+            for name in ('blood', 'clever', 'v', 'racket')})
+
+    def test_v_wide_replay(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'v-wide-replay.json').read_text())
+        total = 0
+        self.assertEqual(set(report['sources']), {'signed-wide.json', 'wide-offset-before.json',
+                                                 'wide-residue-local.json', 'ocaml-block-before.json'})
+        for name, digest in report['sources'].items():
+            raw = (directory / name).read_bytes()
+            self.assertEqual(sha256(raw).hexdigest(), digest)
+            data = json.loads(raw)
+            for field in ('hegeltest', 'libhegel'):
+                self.assertEqual(data[field], report[field])
+            total += sum(len(b['inputs']) + len(b['findings']) for b in data['batches'])
+        self.assertEqual(total, 383)
+        self.assertEqual(report['workers'], {
+            path: dict(replays=323, changed=323, skipped=60) for path in ('v', 'racket')})
+
+    def test_sequence_replay_inputs(self):
+        from hashlib import sha256
+        directory = DOCS.parent / 'properties/reports'
+        paths = {'blood', 'clever', 'v', 'racket'}
+        lists = json.loads((directory / 'new-ports-list-replay.json').read_text())
+        self.assertEqual(lists['errors'], {})
+        self.assertEqual(set(lists['passing_callbacks']), paths)
+        self.assertEqual((lists['failures'], lists['nonfailures'], len(lists['focused'])), (55, 59, 7))
+        self.assertEqual(set(lists['inputs']), lists['sha256'].keys())
+        replay = json.loads((directory / 'new-ports-sequence-replay.json').read_text())
+        self.assertEqual(len(replay['sources']), 9)
+        self.assertEqual(replay['workers'], {
+            key: dict(changed=401, replays=401, skipped=244) for key in paths})
+        for report, sources in ((replay, replay['sources']), (lists, lists['sha256'])):
+            total = 0
+            for name, digest in sources.items():
+                raw = (directory / name).read_bytes()
+                self.assertEqual(sha256(raw).hexdigest(), digest)
+                data = json.loads(raw)
+                for key in ('hegeltest', 'libhegel'):
+                    self.assertEqual(report[key], data[key])
+                total += len(data.get('examples', [])) + sum(
+                    len(b['inputs']) + len(b['findings']) for b in data.get('batches', []))
+            self.assertEqual(total, 645 if report is replay else 114)
+
+    def test_scalar_replay_table(self):
+        from build import scalar_tape_table
+        directory = DOCS.parent / 'properties/reports'
+        data = ports(json.loads((DOCS / 'ports.json').read_text()))
+        table = scalar_tape_table(directory, data)
+        self.assertEqual(table.count('<td>1232 / 1296</td>'), 1)
+        self.assertEqual(table.count('<td>1264 / 1296</td>'), 29)
+        self.assertEqual(table.count('<td>1296 / 1296</td>'), 3 + 33)
+        self.assertEqual(table.count('<td>1232 / 1232</td>'), 33)
+        self.assertIn('implementation-clever.html', table)
 
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
@@ -354,7 +651,8 @@ class CatalogTest(unittest.TestCase):
         report = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
         inputs, workers = supplemental_data(report, directory)
         ranked = json.loads((directory / 'matrix.json').read_text())
-        self.assertEqual(set(workers), set(ranked['workers']))
+        from build import original_workers
+        self.assertEqual(workers.keys(), original_workers(ranked).keys())
         self.assertEqual(len(inputs), 114)
         for worker, row in workers.items():
             with self.subTest(worker=worker):
@@ -479,6 +777,14 @@ class CatalogTest(unittest.TestCase):
             build.guide(self.items, catalog(self.items, self.source, []), self.source, data)
             build.baselines(data)
             build.findings()
+
+        for filename, body in pages.items():
+            if filename.startswith('implementation-'):
+                for language, code in re.findall(r'<pre><code class="language-([^"]+)">(.*?)</code>',
+                                                 body, re.S):
+                    if language not in ('text', 'sh', 'bash'):
+                        self.assertIn('<span class=', code, (filename, language))
+                        self.assertNotIn('class="err"', code, (filename, language))
 
         for key in ('language', 'group', 'matches'):
             self.assertEqual(pages['index.html'].count(f'data-sort="{key}"'), 1)

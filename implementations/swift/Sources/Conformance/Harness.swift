@@ -11,7 +11,10 @@ private enum JSON: Decodable, Equatable {
         let box = try decoder.singleValueContainer()
         if box.decodeNil() { self = .null }
         else if let b = try? box.decode(Bool.self) { self = .bool(b) }
-        else if let i = try? box.decode(Int64.self) { self = .int(i) }
+        else if let i = try? box.decode(Int64.self) {
+            if i == 0, let f = try? box.decode(Double.self), f.sign == .minus { self = .float(f) }
+            else { self = .int(i) }
+        }
         else if let f = try? box.decode(Double.self) { self = .float(f) }
         else if let s = try? box.decode(String.self) { self = .string(s) }
         else if let a = try? box.decode([JSON].self) { self = .array(a) }
@@ -72,8 +75,32 @@ private enum JSON: Decodable, Equatable {
         .array([.string("bytes"),.string(Data(value).base64EncodedString())])
     }
 
+    static func floating(_ x: Double) -> JSON {
+        if !x.isFinite || (x == 0 && x.sign == .minus) {
+            return .array([.string("float"),.wire(Int128(x.bitPattern))])
+        }
+        return .float(x)
+    }
+
+    // The portable observer uses the pinned frontend's generator and primitive labels.
+    private static func childLabels(_ span: ChildSpan) -> [JSON] {
+        let labels = span.kind == .integer ? ["12151622342271564127","4292566895643532246"]
+            : ["11831254163728645249","14264759746430117512"]
+        return labels.map { .array([.string($0), .int(Int64(span.range.lowerBound)),
+                                    .int(Int64(span.range.upperBound)), .bool(false)]) }
+    }
+
     static func choice(_ node: Node) -> JSON {
         switch node {
+        case .clone(let children, let spans):
+            .object(["type": .string("clone"), "value": .array(children.map(choice)), "was_forced": .bool(false),
+                     "constraints": .object(["spans": .array(spans.flatMap(childLabels))])])
+        case .floating(let bits,let r,let minimum):
+            .object(["type":.string("float"),"value":.floating(Double(bitPattern:bits)),"was_forced":.bool(false),
+                     "constraints":.object(["min_value":.floating(r.lowerBound),"max_value":.floating(r.upperBound),
+                                            "allow_nan":.bool(r.lowerBound == -.infinity && r.upperBound == .infinity),
+                                            "allow_infinity":.bool(r.lowerBound == -.infinity || r.upperBound == .infinity),
+                                            "smallest_nonzero_magnitude":.float(minimum)])])
         case .bytes(let data,let r):
             .object(["type":.string("bytes"),"value":.bytes(data),"was_forced":.bool(false),
                      "constraints":.object(["min_size":.int(Int64(r.lowerBound)),"max_size":.int(Int64(r.upperBound))])])
@@ -112,6 +139,8 @@ public indirect enum IntegerTree: Sendable {
 }
 
 public struct Harness {
+    let clone: (Draws) throws -> Draws
+    let floating: (Draws, Int, ClosedRange<Double>) throws -> Double
     let bytes: (Draws, ClosedRange<Int>) throws -> [UInt8]
     let text: (Draws, ClosedRange<Int>, ScalarDomain) throws -> String
     let address: (Draws, IPRange) throws -> IPAddress
@@ -123,6 +152,8 @@ public struct Harness {
     let bounds: ClosedRange<Int128>
 
     public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
+                clone: @escaping (Draws) throws -> Draws = { try $0.clone() },
+                floating: @escaping (Draws, Int, ClosedRange<Double>) throws -> Double = { try $0.floatingPoint(width:$1,in:$2) },
                 bytes: @escaping (Draws, ClosedRange<Int>) throws -> [UInt8] = { try $0.bytes($1) },
                 text: @escaping (Draws, ClosedRange<Int>, ScalarDomain) throws -> String = { try $0.text($1,from:$2) },
                 address: @escaping (Draws, IPRange) throws -> IPAddress = { try $0.ipAddress($1) },
@@ -133,6 +164,8 @@ public struct Harness {
                 tree: @escaping (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree = { tc,d,n,r in
                     try tc.binaryTree(depth:d,leaves:n,leaf:{ .leaf(try tc.integer(r)) },branch:IntegerTree.pair)
                 }) {
+        self.clone = clone
+        self.floating = floating
         self.bytes = bytes
         self.text = text
         self.address = address
@@ -146,9 +179,16 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
+        case "streams":
+            guard p["steps"].list != nil else { throw Problem.malformed }
         case "binary","text":
             guard let a = p["minimum"].number, let b = p["maximum"].number,
                   0 <= a, a <= b, b <= 1<<22 else { throw Problem.unsupported }
+        case "float":
+            guard let width = p["width"].number, width == 32 || width == 64,
+                  (p["lo"] == .null || p["lo"].double != nil), (p["hi"] == .null || p["hi"].double != nil),
+                  (p["lo"].double ?? -Double.infinity) <= (p["hi"].double ?? Double.infinity)
+            else { throw Problem.malformed }
         case "characters":
             guard let a = p["min_codepoint"].number, let b = p["max_codepoint"].number,
                   0 <= a, a <= b, b <= 0x10ffff, p["codec"].text != nil else { throw Problem.malformed }
@@ -238,6 +278,10 @@ public struct Harness {
             if p["kind"].text == "binary" { return .bytes(try bytes(tc,size)) }
             let domain = p["alphabet"].text.map { ScalarDomain(alphabet:$0) } ?? .unicode
             return .string(try text(tc,size,domain))
+        case "float":
+            let bounds = (p["lo"].double ?? -Double.infinity)...(p["hi"].double ?? Double.infinity)
+            let value = try floating(tc,Int(p["width"].number!),bounds)
+            return .array([.string("f64"),.string(String(format:"%016llx",value.bitPattern))])
         case "characters":
             let domain = try ScalarDomain(codec:p["codec"].text!,
                 range:UInt32(p["min_codepoint"].number!)...UInt32(p["max_codepoint"].number!),
@@ -335,7 +379,7 @@ public struct Harness {
         try validate(p)
         // Structural, sized, address and UUID tape probes fail unconditionally.
         // A removed predicate cannot reproduce an earlier counterexample.
-        if replay, p["fail_at"] == .null, !["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"].contains(p["kind"].text ?? "") {
+        if replay, p["fail_at"] == .null, !["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"].contains(p["kind"].text ?? "") {
             throw EngineError.invalidTape
         }
         if p["kind"].text == "list", p["fail_at"] != .null {
@@ -348,6 +392,7 @@ public struct Harness {
               let count = Int(exactly: request["budget"].number ?? Int128(budget)),
               !replay || request["blob"].text != nil else { throw Problem.malformed }
         let opts = Options(seed: seed,budget: count,suppressFilter: p["suppress_filter"] == .bool(true),
+                           shrink: p["kind"].text != "streams" || p["shrink"] == .bool(true),
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
         var replayBlob: String?
@@ -369,6 +414,35 @@ public struct Harness {
         do {
             let failure = try check(opts,observe: observe) { tc in
                 draws = .array([])
+                if p["kind"].text == "streams" {
+                    var streams = [tc], values = [JSON](), sum = WideInteger(0)
+                    defer { draws = .array(values) }
+                    for step in p["steps"].list! {
+                        guard let xs = step.list, xs.count >= 2, let index = xs[1].number,
+                              let i = Int(exactly: index), streams.indices.contains(i) else { throw Problem.malformed }
+                        let owner = streams[i]
+                        switch xs[0].text {
+                        case "clone": streams.append(try clone(owner))
+                        case "boolean":
+                            let flag = try boolean(owner,0.5)
+                            values.append(.bool(flag))
+                            if flag { sum = sum + WideInteger(1) }
+                        case "int":
+                            guard xs.count == 2 || xs.count == 4,
+                                  let lo = (xs.count == 4 ? xs[2] : p["lo"]).wide,
+                                  let hi = (xs.count == 4 ? xs[3] : p["hi"]).wide,
+                                  lo <= hi else { throw Problem.malformed }
+                            let x = try wide(owner,lo...hi)
+                            values.append(.wire(x))
+                            sum = sum + x
+                        default: throw Problem.malformed
+                        }
+                    }
+                    if let first = p["fail_at"].wide, first <= sum && sum <= (p["fail_through"].wide ?? sum) {
+                        throw Problem.counterexample
+                    }
+                    return
+                }
                 let value = try draw(p,tc)
                 draws = p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
                 if p["kind"].text == "list", let threshold = p["fail_at"].number {

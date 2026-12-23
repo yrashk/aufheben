@@ -73,7 +73,12 @@ strong{font:500 19px/1.25 var(--mono);letter-spacing:-.6px;overflow-wrap:anywher
 .codehead{background:#303630;color:#eee9df;padding:11px 16px;gap:8px;flex-wrap:wrap}
 pre{overflow:auto;background:#1c211f;color:#f8f5e9;margin:0;padding:20px;font:14px/1.65 var(--mono)}
 code{font-family:var(--mono)}.intro code{font-size:.76em}
-.k,.kn,.ow,.kc{color:#ffa980}.s,.s1,.s2,.sa,.se{color:#cce296}.mi,.mf,.mh{color:#f6c87a}.nb,.nf{color:#9edade}.c1{color:#b0bab0;font-style:italic}
+pre :is(.k,.kn,.kd,.kp,.kr,.kc,.ow,.cp,.nd){color:#ffa980}
+pre :is(.s,.s1,.s2,.sa,.se,.sb,.sc,.ss,.si,.cpf){color:#cce296}
+pre :is(.m,.mi,.mf,.mh,.mb,.mo,.il){color:#f6c87a}
+pre :is(.nb,.nf,.fm,.nt,.bp){color:#9edade}
+pre :is(.kt,.nc,.nn,.ne){color:#d8baf4}
+pre :is(.c,.c1,.cm,.cs){color:#b0bab0;font-style:italic}
 .helpers summary{position:relative;padding:14px 0 0;font-size:15px}.helpers summary:after{top:6px}.helpers[open] summary{margin-bottom:12px}
 @media(max-width:800px){
 header{flex-wrap:wrap;padding:15px 0;gap:16px}nav{order:3;width:100%;justify-content:space-between;font-size:13px;gap:4px}
@@ -184,7 +189,6 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .worker summary{position:relative;padding:8px 30px 8px 0;font-weight:600}
 .worker summary:after{top:6px;font-size:19px}
 .worker details a{display:inline-block;max-width:100%;margin:0 12px 6px 0;font:13px var(--mono)}
-.reading pre .s1,.reading pre .s2{color:#cce296}
 .matrix th a:hover,.rollup th a:hover{text-decoration:underline}
 @media(max-width:760px){
 .reading{display:block;padding-top:12px}

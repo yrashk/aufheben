@@ -37,17 +37,18 @@
                           (< (log u) (+ (* 0.5d0 x x) (* d (+ (- 1d0 v) (log v))))))
                   (return (* d v)))))))
 
-(defstruct source rng weights)
+(defstruct source rng weights float-weights)
 
 (defun child (parent)
   (let* ((rng (coerce (loop repeat 4 collect (word parent)) 'vector))
          (w (loop for shape in '(0.08d0 0.8d0 0.12d0 2.2d0)
                   collect (sample-gamma rng shape)))
-         (total (reduce #'+ w)))
-    ;; Account for the other Dirichlet draws even for scalar-only cases.
-    (dotimes (i 17)
-      (sample-gamma rng (cond ((= i 16) 4d0) ((<= 9 i 13) 0.125d0) (t 0.25d0))))
-    (make-source :rng rng :weights (mapcar (lambda (x) (/ x total)) w))))
+         (fw (loop for i below 17 collect
+                   (sample-gamma rng (cond ((= i 16) 4d0) ((<= 9 i 13) 0.125d0) (t 0.25d0))))))
+    (flet ((normalize (xs)
+             (let ((total (reduce #'+ xs)))
+               (mapcar (lambda (x) (/ x total)) xs))))
+      (make-source :rng rng :weights (normalize w) :float-weights (normalize fw)))))
 
 (defun uniform-index (rng n &optional (bits 32))
   (flet ((product ()

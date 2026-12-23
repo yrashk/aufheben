@@ -1,0 +1,227 @@
+namespace hegel
+
+pub struct WideIntegers {
+    low: std.bigint.BigInt
+    high: std.bigint.BigInt
+    dependent: bool = false
+}
+
+fn whole(x: i64) -> std.bigint.BigInt { std.bigint.BigInt.from_i64(x) }
+
+fn lesser(x: std.bigint.BigInt, y: std.bigint.BigInt) -> std.bigint.BigInt {
+    if x.sub(y).is_neg() { x.clone() } else { y.clone() }
+}
+
+fn greater(x: std.bigint.BigInt, y: std.bigint.BigInt) -> std.bigint.BigInt {
+    if x.sub(y).is_pos() { x.clone() } else { y.clone() }
+}
+
+fn clip(x: std.bigint.BigInt, low: std.bigint.BigInt, high: std.bigint.BigInt) -> std.bigint.BigInt {
+    lesser(greater(x,low),high)
+}
+
+fn inside(x: std.bigint.BigInt, low: std.bigint.BigInt, high: std.bigint.BigInt) -> bool {
+    !x.sub(low).is_neg() && !high.sub(x).is_neg()
+}
+
+// Sharing the original pools also preserves overlap between a special
+// integer and a nearby landmark at a narrow interval boundary.
+struct WidePools {
+    special: Vec<std.bigint.BigInt>
+    diffuse: Vec<std.bigint.BigInt>
+}
+
+fn wide_pools() -> WidePools {
+    let low: i64 = -9223372036854775807-1
+    let high: i64 = 9223372036854775807
+    let small = Vec.new<i64>()
+    let broad = Vec.new<i64>()
+    specials(mut small,low,high)
+    landmarks(mut broad,low,high)
+    let special = Vec.new<std.bigint.BigInt>()
+    let diffuse = Vec.new<std.bigint.BigInt>()
+    for x in small { special.push(whole(x)) }
+    for x in broad { diffuse.push(whole(x)) }
+    let one = whole(1)
+    let primorial = std.bigint.BigInt.from_u64(3258915847719004473).mul(whole(10))
+    let above = [one.shl(63),one.shl(64),one.shl(65),std.bigint.BigInt.from_u64(10000000000000000000),primorial]
+    for x in above {
+        for d in [-1i64,0,1] {
+            let y = x.add(whole(d))
+            if !diffuse.contains(y) { diffuse.push(y.clone()) }
+            if !diffuse.contains(y.neg()) { diffuse.push(y.neg()) }
+        }
+    }
+    special.sort()
+    diffuse.sort()
+    WidePools { special, diffuse }
+}
+
+// Convert an integral double without going through an i64 cast.
+fn from_rounded(x: f64) -> std.bigint.BigInt {
+    if x == 0.0 { return whole(0) }
+    let bits = x.abs().to_bits()
+    let exponent = (bits >> 52)-1023
+    let mantissa = std.bigint.BigInt.from_u64((bits & 0xfffffffffffff) | 0x10000000000000)
+    let value = if exponent >= 52 { mantissa.shl(exponent-52) } else { mantissa.shr(52-exponent) }
+    if x < 0.0 { value.neg() } else { value }
+}
+
+fn Stream.wide_product(mut s: Stream, n: std.bigint.BigInt) -> std.bigint.BigInt {
+    let low = std.bigint.BigInt.from_u64(s.word())
+    let high = std.bigint.BigInt.from_u64(s.word())
+    high.shl(64).add(low).mul(n)
+}
+
+fn Stream.uniform_wide(mut s: Stream, n: std.bigint.BigInt) -> std.bigint.BigInt {
+    let product = s.wide_product(n)
+    let limit = whole(1).shl(128)
+    let fraction = product.bit_and(limit.sub(whole(1)))
+    if fraction.sub(limit.sub(n)).is_pos() {
+        product = product.add(s.wide_product(n).shr(128))
+    }
+    product.shr(128)
+}
+
+fn subset(mut pool: Vec<std.bigint.BigInt>, source: Vec<std.bigint.BigInt>, lo: std.bigint.BigInt, hi: std.bigint.BigInt) {
+    // Each source is already sorted and unique. Only narrow windows can
+    // overlap values already drawn from the other pool or the endpoints.
+    let deduplicate = !pool.is_empty()
+    for x in source {
+        if x.sub(hi).is_pos() { break }
+        if !x.sub(lo).is_neg() && (!deduplicate || !pool.contains(x)) { pool.push(x.clone()) }
+    }
+}
+
+// Once either bound leaves i128, sample a magnitude width and then
+// fill the available low bits one byte at a time.
+fn Stream.large(mut s: Stream, pools: WidePools, lo: std.bigint.BigInt, hi: std.bigint.BigInt, u: f64) -> std.bigint.BigInt {
+    let span = hi.sub(lo)
+    let one = whole(1)
+    if u < s.edge {
+        let count: u64 = if span == one { 2 } else if span == whole(2) { 3 } else { 4 }
+        let edges = [lo.clone(),hi.clone(),lo.add(one),hi.sub(one)]
+        return edges[s.index(count)].clone()
+    }
+    let pool = Vec.new<std.bigint.BigInt>()
+    if u < s.edge+s.special { subset(mut pool,pools.special,lo,hi) }
+    if pool.is_empty() && u < s.edge+s.special+s.diffuse {
+        let width = std.num.min(128,span.bit_len())
+        for i in 0..2*width {
+            let x = if i < width { one.shl(width-i).neg() } else { one.shl(i-width+1) }
+            if inside(x,lo,hi) { pool.push(x) }
+        }
+    }
+    if !pool.is_empty() { return pool[s.index(pool.len())].clone() }
+    let center = clip(whole(0),lo,hi)
+    let below = center.sub(lo)
+    let above = hi.sub(center)
+    let reach = greater(below,above)
+    let lower = cdf(-0.5)
+    let upper = cdf(reach.to_f64().min(std.f64.MAX)+0.5)
+    let x = inverse(lower+s.unit()*(upper-lower))
+    let size = if x.is_finite() { lesser(reach,from_rounded((x+0.5).floor())) } else { reach.clone() }
+    let width = size.bit_len()
+    let magnitude = whole(0)
+    if width > 0 {
+        let floor = one.shl(width-1)
+        let room = lesser(floor.sub(one),reach.sub(floor))
+        let bits = room.bit_len()
+        let mask = one.shl(bits).sub(one)
+        loop {
+            let candidate = whole(0)
+            let i: u64 = 0
+            while i < bits {
+                let byte = (s.word() >> 32) & 255
+                candidate = candidate.add(std.bigint.BigInt.from_u64(byte).shl(i))
+                i = i+8
+            }
+            candidate = candidate.bit_and(mask)
+            if !candidate.sub(room).is_pos() {
+                magnitude = floor.add(candidate)
+                break
+            }
+        }
+    }
+    if !magnitude.sub(below).is_pos() && (magnitude.sub(above).is_pos() || (s.word() >> 63) == 1) {
+        return center.sub(magnitude)
+    }
+    center.add(magnitude)
+}
+
+fn Stream.wide_draw(mut s: Stream, pools: WidePools, lo: std.bigint.BigInt, hi: std.bigint.BigInt) -> std.bigint.BigInt {
+    if lo == hi { return lo.clone() }
+    if s.minimal { return clip(whole(0),lo,hi) }
+    if (try lo.to_i64_checked()) is .Ok(a) && (try hi.to_i64_checked()) is .Ok(b) {
+        return whole(s.integer(a,b))
+    }
+    let u = s.unit()
+    let one = whole(1)
+    let edge = one.shl(127)
+    if lo.add(edge).is_neg() || !hi.sub(edge).is_neg() { return s.large(pools,lo,hi,u) }
+    let span = hi.sub(lo)
+    let pool = Vec.new<std.bigint.BigInt>()
+    if span.bit_len() <= 8 {
+        pool.push(lo.clone())
+        pool.push(hi.clone())
+        subset(mut pool,pools.special,lo,hi)
+        subset(mut pool,pools.diffuse,lo,hi)
+        if u < (pool.len().to_f64()*0.01).min(0.5) {
+            pool.sort()
+            return pool[s.index(pool.len())].clone()
+        }
+    } else {
+        if u < s.edge {
+            let limits = [lo.clone(),hi.clone(),lo.add(one),hi.sub(one)]
+            return limits[s.index(4)].clone()
+        }
+        if u < s.edge+s.special { subset(mut pool,pools.special,lo,hi) }
+        if pool.is_empty() && u < s.edge+s.special+s.diffuse { subset(mut pool,pools.diffuse,lo,hi) }
+        if !pool.is_empty() { return pool[s.index(pool.len())].clone() }
+    }
+    let low = cdf(lo.to_f64()-0.5)
+    let high = cdf(hi.to_f64()+0.5)
+    if high-low < 1.0e-13 { return lo.add(s.uniform_wide(span.add(one))) }
+    let x = inverse(low+s.unit()*(high-low)).round()
+    if !x.is_finite() { return if x < 0.0 { lo.clone() } else { hi.clone() } }
+    clip(from_rounded(x),lo,hi)
+}
+
+// Intern exact values for the shared mutation scheduler. The two endpoints
+// have IDs 0 and 1, so only that pair makes the third domain identical to
+// the first two. Interior values never compare equal to an endpoint.
+fn wide_id(mut table: Vec<std.bigint.BigInt>, value: std.bigint.BigInt) -> i64 {
+    if (try table.index_of(value)) is .Ok(i) { return i.to_i64() }
+    table.push(value.clone())
+    table.len().to_i64()-1
+}
+
+pub fn WideIntegers.generate(g: WideIntegers, settings: Settings) -> Option<Vec<Vec<std.bigint.BigInt>>> {
+    if settings.budget == 0 || g.high.sub(g.low).is_neg() { return .None }
+    if g.low.bit_len() > 1088 || g.high.bit_len() > 1088 { return .None }
+    let pools = wide_pools()
+    let root = Stream.new(settings.seed)
+    let history = Mutations { seen: [], source: [] }
+    let table: Vec<std.bigint.BigInt> = [g.low.clone(),g.high.clone()]
+    let trace = Vec.new<Vec<std.bigint.BigInt>>()
+    for i in 0..settings.budget {
+        let prefix = history.prefix(mut root,.Dependent,0,if g.low == g.high { 0 } else { 1 })
+        let stream = root.child(i == 0 && settings.budget > 1)
+        let draws = Vec.new<std.bigint.BigInt>()
+        let tape = Vec.new<i64>()
+        let count: u64 = if g.dependent { 3 } else { 1 }
+        for j in 0..count {
+            let low = if j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
+            let high = if j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
+            let x = if prefix.is_empty() { stream.wide_draw(pools,low,high) } else {
+                let copied = table[prefix[j].to_u64()].clone()
+                if inside(copied,low,high) { copied } else { clip(whole(0),low,high) }
+            }
+            if g.dependent { tape.push(wide_id(mut table,x)) }
+            draws.push(x)
+        }
+        if g.dependent { history.record(tape,i >= 9 && prefix.is_empty(),0) }
+        trace.push(draws)
+    }
+    .Some(trace)
+}

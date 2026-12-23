@@ -1,0 +1,23 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e902034142f9fda7444ff19317921a3518be6114",
+  "sources": {
+    "ocaml-block-before.json": "598fc2220caa6f1222e3658b65afbbe0d3428b77a4dc9e9ac5c08602a5ea8663",
+    "signed-wide.json": "6353f6725d4febfb852222560f96aa72e8fa7ed65d93934cef8c9bb33c94df19",
+    "wide-offset-before.json": "fe855815586108672c8d39f073d69b66ff72cf5b5648ac14cf74c306f234877b",
+    "wide-residue-local.json": "59b7c6cf9f431419788973423acfd1ca3f9ed7bf53f2cb9137e8f54903ac81e6"
+  },
+  "workers": {
+    "racket": {
+      "changed": 323,
+      "replays": 323,
+      "skipped": 60
+    },
+    "v": {
+      "changed": 323,
+      "replays": 323,
+      "skipped": 60
+    }
+  }
+}

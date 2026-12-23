@@ -16,6 +16,7 @@ Root :: [4]u64
 Stream :: struct {
     root: Root,
     weights: [4]f64,
+    float_weights: [17]f64,
 }
 
 seeded :: proc(seed: u64) -> (r: Root) {
@@ -67,9 +68,12 @@ child :: proc(parent: ^Root) -> (s: Stream) {
         total += s.weights[i]
     }
     for &w in s.weights { w /= total }
-    for i in 0..<17 {
-        gamma(&s.root, i == 16 ? 4.0 : (i >= 9 && i <= 13 ? 0.125 : 0.25))
+    total = 0
+    for &w,i in s.float_weights {
+        w = gamma(&s.root, i == 16 ? 4.0 : (i >= 9 && i <= 13 ? 0.125 : 0.25))
+        total += w
     }
+    for &w in s.float_weights { w /= total }
     return
 }
 
@@ -132,6 +136,14 @@ pick_index :: proc(r: ^Root,count: int) -> int {
         x += (n*(word(r) >> 32)) >> 32
     }
     return int(x >> 32)
+}
+
+// Inclusive u64 draw with a second word only for a possible carry.
+uniform64 :: proc(r:^Root,lo,hi:u64) -> u64 {
+    n:=hi-lo+1
+    v:=u128(word(r))*u128(n)
+    if u64(v)>0-n {v+=(u128(word(r))*u128(n))>>64}
+    return lo+u64(v>>64)
 }
 
 // High and low halves of a 128 by 128 bit product.

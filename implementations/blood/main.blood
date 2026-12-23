@@ -1,0 +1,100 @@
+namespace hegel
+
+const BAD: str = "{\"error\":\"unsupported or invalid request\"}"
+
+fn parse_seed(c: std.json.Cursor) -> u64 fails { std.json.Bad } {
+    if c.index(0)?.as_str()? != "integer" { return c.as_u64()? }
+    std.num.parse_u64(c.index(1)?.as_str()?) ?? c.as_u64()?
+}
+
+fn int_wire(x: i64) -> str {
+    if x == -9223372036854775807-1 { return "[\"integer\",\"-9223372036854775808\"]" }
+    std.json.encode(x)
+}
+
+fn integer(c: std.json.Cursor) -> i64 fails { std.json.Bad } {
+    if (try c.as_i64()) is .Ok(x) { return x }
+    if c.index(0)?.as_str()? == "integer" && c.index(1)?.as_str()? == "-9223372036854775808" {
+        return -9223372036854775807-1
+    }
+    c.as_i64()?
+}
+
+fn int_node(x: i64, lo: i64, hi: i64) -> str {
+    "{\"type\":\"integer\",\"value\":${int_wire(x)},\"was_forced\":false,\"constraints\":{\"min_value\":${int_wire(lo)},\"max_value\":${int_wire(hi)},\"shrink_towards\":0,\"weights\":null}}"
+}
+
+fn flag_node(x: bool, p: f64, forced: bool) -> str {
+    "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":${std.json.encode(p)}}}"
+}
+
+fn fits(p: std.json.Cursor) -> bool fails { std.json.Bad } {
+    if (try integer(p.field("lo")?)) is .Err(_) { return false }
+    if (try integer(p.field("hi")?)) is .Err(_) { return false }
+    true
+}
+
+fn handle(line: str) -> str fails { std.json.Bad } {
+    let req = std.json.Cursor.new(line)
+    let p = req.field("program")?
+    let kind = p.field("kind")?.as_str()?
+    let op = req.str_or("op","run")?
+    if (kind == "integer" || kind == "dependent") && !fits(p)? {
+        if kind == "integer" && (op == "replay" || (op == "run" && p.get_field("fail_at")?.is_some())) {
+            return wide_property(req,p,op)?
+        }
+        if op != "run" { return BAD.clone() }
+        return wide_run(req,p,kind == "dependent")?
+    }
+    if kind == "binary" || kind == "text" || kind == "characters" { return sized_run(req,p,kind,op)? }
+    if kind == "integer" || kind == "affine" { return scalar_run(req,p,op)? }
+    if op == "replay" && (kind == "list" || kind == "counted") {
+        return replay_sequence(p,kind == "counted",req.field("blob")?.as_str()?)?
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    if kind != "boolean" && kind != "weighted" {
+        let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+        return series_run(p,kind,settings)?
+    }
+    let root = Stream.new(seed)
+    let probability = p.f64_or("p",0.5)?
+    if probability < 0.0 || probability > 1.0 { return BAD.clone() }
+    let out = "{\"trace\":["
+    for i in 0..budget {
+        if i > 0 { out.push(",") }
+        let stream = root.child(i == 0 && budget > 1)
+        let b = stream.boolean(probability)
+        let node = flag_node(b,probability,probability == 0.0 || probability == 1.0)
+        out.push("{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$b],\"choice_nodes\":[$node]}")
+    }
+    out.push("],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Fs, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() > 0 && args[0] == "--verify" {
+        verify()
+        return
+    }
+    let chunk = std.bytes.Bytes.new()
+    let line = std.bytes.Bytes.new()
+    while std.sys.Stdio.read_in(mut chunk)? > 0 {
+        for b in chunk.view_of() {
+            if b == 10 {
+                let input = line.to_str() ?? ""
+                let response = handle(input) ?? BAD.clone()
+                std.sys.Stdio.write_out(response)?
+                std.sys.Stdio.write_out("\n")?
+                line.clear()
+            } else {
+                line.push_byte(b)
+            }
+        }
+        chunk.clear()
+    }
+}

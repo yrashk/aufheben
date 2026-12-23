@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 58 tests passed, including selected upstream tests and native
-regressions. The verifier compared 707 runs with 24,237 callbacks and
-replayed 198 blobs. It skipped 32 unsupported runs. Without path
+All 63 tests passed, including selected upstream tests and native
+regressions. The verifier compared 739 runs with 25,261 callbacks and
+replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -229,7 +229,7 @@ python recheck.py /tmp/odin-offsets.json /tmp/odin-blocks.json --worker "$w" --r
 
 ## Scope
 
-The public API includes typed integers through i128 and u128, booleans,
+The public API includes typed integers through i128 and u128, booleans, floats,
 mapping, filtering, sampling, composite generators, assertions and
 reproduction. The worker supports wide scalar integers and assumes
 affine arithmetic fits i128. It
@@ -237,10 +237,10 @@ supports mixed primitive tuples for generation and explicit replay.
 See the [copy mutation checks](../../properties/README.md#mapped-tuple-mutation).
 The `counted_integers` helper returns the count followed by its values.
 Count-based reduction covers empty minima through upper bound 32 and
-positive minima through ten. Dynamic DEFLATE blocks for 48–128 byte
+positive minima through ten. Dynamic DEFLATE blocks for 48–147 byte
 tapes follow [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
-General multi-choice shrinking, other fixed-length sums, floats,
-text and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.
+General multi-choice shrinking, other fixed-length sums, float shrinking,
+mixed text tapes and arbitrary-width reduction remain open. Single integer shrinking groups failures by source location.
 Derandomization uses seed zero. Only generation, optional shrinking,
 filter health checks and explicit replay have engine support. Database
 storage, profiles, statistics, verbosity, unbounded settings, targeting,
@@ -328,3 +328,47 @@ Run from `properties/` with the same worker.
 python address_replay.py reports/clojure-sized.json \
   --worker odin ../implementations/odin/build/check --out /tmp/odin-sized-replay.json
 ```
+
+### Floating-point choices
+
+Use `hegel.draw(tc, hegel.floats(f32, -1, 1))` for inclusive bounds or
+`hegel.draw(tc, hegel.floats(f64))` for the full binary64 domain.
+Binary32 bounds must be exactly representable. The native sampler saves
+the original binary64 choice before projection. For example, at seed 9
+with a one-call budget the unbounded binary32 draw is positive even
+though its choice is negative. Replay of `AAEAAAACNQXqTEdiT84=` therefore
+fails when the lower bound becomes zero. The native test checks this
+case and changes the failure predicate separately.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run
+
+```bash
+w=../implementations/odin/build/check
+fams=()
+for k in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  fams+=(--family "$k")
+done
+python differential.py "${fams[@]}" --cases 32 --seed 1452094 --vary-budget --out /tmp/odin209.json --worker "$w"
+python float_bounds.py --out /tmp/odinb209.json --worker odin "$w"
+python address_replay.py reports/rust-floats.json --out /tmp/odinr209.json --worker odin "$w"
+```
+
+All 288 fresh histories matched. All 36 boundary choices reproduced and
+were rejected after a bound changed. The worker also matched 864
+standalone replay probes in both raw and compressed envelopes.
+
+The ten saved campaigns also matched all 3,465 histories, including
+reduced examples. Repeat with the same environment and worker.
+
+```bash
+python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before,clojure-floats,ocaml-floats,swift-floats,zig-floats}.json \
+  --out /tmp/oding209.json --worker odin "$w"
+```
+
+### Unused sized records
+
+Scalar replay checks the full declared length of byte and text records.
+It preserves unused words without converting them to characters. A sized
+record cannot satisfy a numeric draw. The [scalar tape comparison](../../properties/README.md#scalar-tape-compatibility)
+matched 1,296 probes after this change, including the unused byte and text
+suffixes that previously caused 64 differences.

@@ -1,0 +1,383 @@
+# Hegel in Clever
+
+## Write a property
+
+The second draw uses the first as its lower bound. Clever’s law runner
+chooses the seeds. The local Hegel sampler generates both integers.
+
+```clever
+fun bounded(seed: U64): Bool {
+    var root = stream(seed)
+    var s = root.child(false)
+    val x = s.integer(-32,32)
+    val y = s.integer(x,32)
+    x >= -32 && x <= y && y <= 32
+}
+law orderedDraws(seed: U64): bounded(seed)
+```
+
+This example is part of [worker.clvr](worker.clvr). In
+`implementations/clever`, run the following commands with
+[Clever 0.4.0](https://github.com/cleverlang/cleverlang/releases/tag/v0.4.0).
+
+```sh
+clever check worker.clvr
+clever test worker.clvr --law orderedDraws --n 12 --seed 42
+```
+
+The law runner exercised 248 inputs including its own boundary cases.
+This is a randomized test. It does not establish a formal proof.
+
+## Find and shrink a failure
+
+Use `Integers(lo,hi,scale,offset)` to draw an integer and test
+`scale*x + offset`. The callback returns `true` for a failure, `false` for
+a pass or `null` to reject a draw. Here the predicate fails at 17.
+The smallest failing raw choice is 8. Raising the threshold to 18
+repairs the counterexample.
+
+```clever
+fun shrinkExample(): Bool {
+    val g = Integers(0,20,2,1)
+    val r = g.check(42,128,false) { y -> y >= 17 } ?: return false
+    val x = r.failure ?: return false
+    x == 8 && g.replay(rawBlob(x)) { y -> y >= 17 } && !g.replay(rawBlob(x)) { y -> y >= 18 }
+}
+law affineShrink(): shrinkExample()
+```
+
+The arguments to `check` are the seed, valid-case budget and whether to
+suppress the filter health check. An unsupported configuration or a
+non-reproducible failure returns `null`. A report retains all callbacks
+in `trace`. Its optional `failure` is the minimized raw choice. Use
+`canonicalBlob` to serialize the choice for another run.
+
+```sh
+clever test worker.clvr --law affineShrink --n 12 --seed 42
+clever test worker.clvr --law shortCompression --n 12 --seed 42
+```
+
+## Replay an affine failure
+
+The tape records the choice 8. The map `2*x + 1` turns that into
+17 for the callback. Raising the threshold to 18 makes the old
+counterexample pass.
+
+```clever
+fun repaired(): Bool {
+    val g = Integers(0,20,2,1)
+    val blob = rawBlob(8)
+    g.replay(blob) { y -> y >= 17 } && !g.replay(blob) { y -> y >= 18 }
+}
+law affineReplay(): repaired()
+```
+
+Run both replay laws from the package directory.
+
+```sh
+clever test worker.clvr --law affineReplay --n 12 --seed 42
+clever test worker.clvr --law signedTape --n 12 --seed 42
+```
+
+The affine example passed. The signed tape law checked 248 inputs.
+`Integers.replay` returns true only if the recorded choice is valid
+and still fails. Use `Integers.inspect` to get the choice and the
+mapped value independently of the predicate.
+
+## Check dependent bounds
+
+The first two choices are independent integers in the original domain.
+The third must stay between them, even if the runner copies a previous
+choice and the interval collapses. The small domain and 24 callbacks
+exercise the copy attempts that start after ten valid cases.
+
+```clever
+fun betweenParents(seed: U64): Bool {
+    val g = Series(Shape.Dependent,-3,3,0,0,1)
+    val run = g.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val xs = run.rows[i].words.share()
+        if (xs.len != 3) { return false }
+        if (xs[2] < xs[0] && xs[2] < xs[1]) { return false }
+        if (xs[2] > xs[0] && xs[2] > xs[1]) { return false }
+    }
+    run.rows.len == 24
+}
+law dependentBounds(seed: U64): betweenParents(seed)
+```
+
+Run `./worker --self-test` after building. It checks this property,
+subsequence positions and filter exhaustion over 64 seeds. The
+filter control rejects all three attempts in a callback. It expects
+the health check at 50 interrupted callbacks or exhaustion after 459
+if the check is suppressed.
+
+For unsigned bounds use `unsignedSeries(lo, hi, true)` with two `U64`
+endpoints. Calling `natural(row.words[2])` returns the third value as a
+`U64`. Passing `false` to the constructor requests a single integer per
+callback. For a direct draw from a `Case`, use `s.unsignedInteger(lo,hi)`.
+The native self-test checks both sides of 2⁶³, a 255-wide interval at
+the top of the unsigned range, a constant and the full unsigned range
+over 64 seeds with 24 callbacks per interval. The independent
+`unsignedOrder` law checks that the internal word representation
+preserves order and round trips exactly.
+
+Use `Shape.Numbers` or `Shape.Flags` for lists, `Shape.FlatMap` for an
+integer followed by that many Booleans, and `Shape.Filter` for a
+bounded integer excluding multiples of the divisor. The raw choices
+remain in `Row.words` even when a filter only returns its last draw.
+For permutations, subsequences and dictionaries, `Series.positions`
+converts each choice among the remaining positions into an index in
+the original population. Equal values can occupy different positions.
+
+## Build and run
+
+The tested Linux x86-64 distribution was
+`clever-0.4.0-linux-x86_64.tar.gz`, SHA-256
+`3ebc234161a11873835ed7b9d195b41e2bb0abd4b8aeeb9ca5459b75be1a6bcb`.
+
+```sh
+clever c worker.clvr --exe --link -lm -o worker
+./worker --self-test
+printf '%s\n' '{"program":{"kind":"integer","lo":-5,"hi":6},"budget":3,"seed":1}' | ./worker
+cd ../..
+implementations/clever/worker fixtures/*.json fixtures/oracle/*.json
+```
+
+The sample returns the three draws 0, 1 and 4. The worker takes one
+JSON request per line. File arguments instead select the standalone
+verifier, which compares supported histories to the frozen corpus.
+
+Run the verifier from the repository root. Clever confines file reads
+to the current directory tree. The worker requests a 256 MiB heap
+limit for the largest frozen input. It matched 577 histories and 19,509
+callbacks, skipping 162 unsupported histories. It also independently
+replayed 198 saved failures, comparing the last event and consumed
+choices. These include 64 list failures. Generating and shrinking those
+list failures is still unsupported. The native self-test checks ordering, signed tape round trips
+and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
+
+## Limits
+
+The worker generates Booleans, weighted Booleans, bounded integers
+and affine maps with signed 64-bit outputs. Plain integer generation
+accepts decimal bounds up to 1,024 characters each, including the
+minus sign. A residual offset that fails 1,024 consecutive rejection
+attempts returns an error. Dependent triples require both bounds to
+fit either a signed or an unsigned 64-bit domain. Outside signed 64-bit
+bounds, filtering requires a failure threshold. The divisor must fit
+an unsigned 64-bit integer.
+The worker supports parity and divisibility rejection and the
+corresponding filter health check. It accepts unsigned 64-bit seeds
+and test budgets from 1 through 10,000.
+Replay accepts raw and zlib envelopes for integers, affine draws,
+integer lists, counted sequences, bytes and Unicode strings. The scalar writer tries zlib for
+payloads of 16–147 bytes and keeps the shorter representation. Failure shrinking currently requires a domain
+width of at most 2⁶³ − 6, leaving room for neighbor probes.
+List generation supports up to 1,024 elements and signed 64-bit
+integer bounds. The worker accepts string populations. Collection
+failure shrinking, shrinking text and bytes,
+and state machines remain open.
+
+Gamma sampling
+bounds the rejection loop at 1,024 attempts and returns zero if all
+attempts fail. This limit was never observed in the sampled campaigns.
+
+## Differential checks
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run
+these Bash commands. The [fresh report](../../properties/reports/clever-generation.json)
+covers 672 programs across 14 families.
+
+```bash
+families=()
+for f in boolean integer wide sparse exhausted integer-{edges,int63,landmarks,tails} \
+         weighted probability-{edges,neighbors,mantissa,half}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452213 --cases 48 --vary-budget \
+  --out /tmp/clever-generation.json --worker ../implementations/clever/worker
+```
+
+The first run serialized probabilities zero and one as integer
+tokens. They now use `0.0` and `1.0`. Another discrepancy involved
+large integer draws. With seed `13156751560551314559`, budget 1 and
+bounds −4611686018428828416 through −4035225266125404928, the first draw
+was −4476545115284343808. The reference returned −4476545115284280320.
+Extracting the integral exponent before calling `log2` on the normalized
+fraction fixed the rounding of both endpoints.
+
+### Unsigned bounds and dependent triples
+
+The first campaign below matched 448 varied-budget programs. A fresh
+seed then matched another 1,024 programs over the four unsigned and
+large-span families. The 268 native `unsignedOrder` checks use
+`clever test worker.clvr --law unsignedOrder --n 12 --seed 42` in
+the implementation directory. To reproduce the differential checks,
+run from `properties/`.
+
+```bash
+w=../implementations/clever/worker
+wide=(--family unsigned64 --family dependent-pool --family dependent-span --family dependent-unsigned)
+python differential.py "${wide[@]}" --family dependent-edges --family dependent-compact \
+  --family dependent --cases 64 --seed 1452457 --vary-budget \
+  --out /tmp/clever-wide.json --worker "$w"
+python differential.py "${wide[@]}" --cases 256 --seed 1452461 --vary-budget \
+  --out /tmp/clever-wide-holdout.json --worker "$w"
+python report_matrix.py reports/{cpp-dependent,dependent-compact-before,dependent-edges,dependent-unsigned-holdout,dependent-unsigned,go-dependent-unsigned-before,java-dependent,julia-dependent-unsigned-before,nim-dependent-unsigned-before,unsigned64}.json \
+  --worker clever "$w" --out /tmp/clever-dependent-history.json
+```
+
+The last comparison matched 1,702 saved programs and reductions.
+In a former counterexample, both endpoints were exactly 2⁶³. The
+worker rejected the request at seed `13306735003900153069`. With
+budget one it now draws that exact value and uses the decimal
+integer tag in the callback, choice and both bounds.
+
+### Wide integer generation
+
+`Case.machineInteger` accepts signed 128-bit endpoints. For larger
+values, `parseWhole` reads decimal bytes, `wide(lo,hi)` prepares a
+domain, and `Case.whole` draws from it. The self-test checks a
+double-width product, decimal round trips, addition and subtraction
+across powers of two, and bounds on generated values over 64 seeds.
+
+Before this change, bounds below −2⁶³ and above 2⁶⁴ − 1 were
+unsupported. At seed 1452470, the worker rejected 23 of 24 signed tail programs,
+11 of 24 intervals crossing the signed 64-bit boundary, and all 72
+programs in the three families exercising wider integers. It matched
+all 24 intervals crossing the positive boundary. All 144 inputs now
+match. A fresh campaign matched another 576 varied-budget programs
+across the same six families. The historical comparison matched
+2,724 inputs and reduced witnesses.
+
+```bash
+w=../implementations/clever/worker
+families=(--family bigint --family integer-i128-seam --family signed-cardinality
+          --family signed-wide-tail --family integer-seam --family integer-upper-seam)
+python differential.py "${families[@]}" --cases 96 --seed 1452473 --vary-budget \
+  --out /tmp/clever-bigint.json --worker "$w"
+python report_matrix.py reports/{bigint-before,bigint,cpp-bigint,go-bigint,java-bigint,julia-bigint,lean-seam,nim-bigint,signed-cardinality-before,signed-cardinality-extra,upper-seam}.json \
+  --worker clever "$w" --out /tmp/clever-bigint-history.json
+```
+
+### Shrink and replay a wide integer
+
+`Wide.check(seed,budget,suppress,predicate)` shrinks a failure in a
+strictly positive or strictly negative interval. To recover the final
+integer, add `origin` to the signed offset in `report.failure`. Use
+`Whole.blob()` to save it, `Wide.inspect(blob)` to decode and validate
+it, and `Wide.replay(blob,predicate)` to check the failure again.
+The native `wideFailureReplay` law shrinks to 2²⁹⁶ + 7, checks the
+negative counterpart and changes the predicate to exclude the minimum.
+
+The five families below matched 320 fresh programs at varied budgets.
+All 383 historical inputs matched generation. Of those, 323 had a
+failure tape. Replay matched the final event and exact envelope on
+all 323, and all 323 changed predicates stopped failing. The remaining
+60 had no tape. These checks use hegeltest 0.6.1 with libhegel 0.53.8.
+
+```bash
+w=../implementations/clever/worker
+python differential.py --family i128-failure --family wide-residue \
+  --family wide-offset-failure --family replay-block-width \
+  --family replay-block-pattern --seed 1452503 --cases 64 --vary-budget \
+  --out /tmp/clever-failures.json --worker "$w"
+history=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before}.json)
+python report_matrix.py "${history[@]}" --worker clever "$w" --out /tmp/clever-wide-history.json
+python recheck.py "${history[@]}" --replay-only --check-fixed --exact-blob --worker "$w"
+```
+
+## Replay an integer list
+
+The saved choices encode a variable list containing 1 and 3. Its sum
+fails a threshold of four. Changing the threshold to five makes
+the original example pass.
+
+```clever
+fun listPredicates(): Bool {
+    val g = Series(Shape.Numbers,0,9,1,3,1)
+    val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
+    val row = g.inspectList(blob) ?: return false
+    if (g.listBlob(row) != blob) { return false }
+    val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
+    fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
+}
+law listReplay(): listPredicates()
+```
+
+For a counted sequence, the first draw is the count. It selects the
+number of elements that follow. Here a count of two gives each
+element an upper bound of 8 / 2. Lowering the original bound to
+seven makes the first element, four, invalid.
+
+```clever
+fun countedBounds(): Bool {
+    val blob = "AAMAAAAACgEAAAACAAoBAAAABAAKAQAAAAE="
+    val g = Series(Shape.SizedCounted,0,8,0,0,1)
+    val narrowed = g.copy(hi = 7)
+    val fails = g.replayList(blob) { xs -> xs.len == 3 && xs[0] == 2 && xs[1] == 4 }
+    fails && narrowed.inspectList(blob) == null
+}
+law countedReplay(): countedBounds()
+```
+
+Both kinds accept at most 1,024 elements. Use `inspectList` to read a
+compatible tape and `replayList` to require a failing predicate.
+The worker returns the final event and a raw envelope containing
+only the consumed choices. Tests compare decoded payloads. Counted
+generation and collection shrinking remain open.
+
+## Replay controls
+
+Run from `properties/` after building the worker.
+
+```sh
+worker=../implementations/clever/worker
+python scalar_replay.py --seed 1452225 --cases 16 --worker "$worker"
+python recheck.py reports/blood-scalar.json --replay-only --check-fixed --worker "$worker"
+```
+
+The first command checked 812 envelope variants including legacy
+widths, extra choices, truncated inputs and clone nesting through the
+100-level limit. The second independently replayed 498 failure tapes
+and checked each one again with a changed predicate. The other 174
+programs supplied no failure tape. Both runs had zero differences.
+
+
+## Unicode and binary data
+
+The alphabet below has two distinct scalar values. The emoji takes four
+UTF-8 bytes but counts as one element. Each of the five generated strings
+must survive replay with the original sequence of scalar values.
+
+```clever
+fun unicodeRoundTrip(seed: U64): Bool {
+    val g = sized(false,1,6,1,0,1114111,"🙂é🙂","") ?: return false
+    val rows = g.generate(seed,5)
+    for (i in 0u64 until rows.len) {
+        val xs = rows[i].share()
+        val blob = g.blob(xs) ?: return false
+        val back = g.inspect(blob) ?: return false
+        if (xs != back || back.len < 1 || back.len > 6) { return false }
+        for (j in 0u64 until back.len) {
+            if (back[j] != 233 && back[j] != 128578) { return false }
+        }
+    }
+    true
+}
+law unicodeChoices(seed: U64): unicodeRoundTrip(seed)
+```
+
+```sh
+clever test worker.clvr --law unicodeChoices --n 12 --seed 42
+clever test worker.clvr --law sizedControls --n 12 --seed 42
+```
+
+For binary values use `sized(true,1,8,0,0,0,"","")` to draw one through
+eight octets. For unrestricted text use `sized(false,1,8,0,1114111,1114111,"","")`.
+The arguments after the sizes specify the inclusive range, codec ceiling,
+additional characters and exclusions. A reversed range uses only the
+explicit inclusions. The sampler supports up to 1,024 elements and 2,048
+combined inclusion and exclusion entries. Replay requires exactly one
+choice except for an empty text alphabet, which consumes no choices.

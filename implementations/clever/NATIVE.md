@@ -1,0 +1,114 @@
+# Clever implementation notes
+
+**From scratch.** The local [worker and sampler](worker.clvr) use
+[CleverLang 0.4.0](https://github.com/cleverlang/cleverlang/releases/tag/v0.4.0).
+There is no upstream Clever Hegel binding. Clever compiles its own
+standard library and the implementation to a native executable via C.
+The system math library supplies the square root. The executable
+requires neither libhegel nor a second implementation.
+
+**Origin.** The sampler follows Aufheben's [Blood stream](../blood/hegel.blood)
+and [V stream](../v/hegel/stream.v), including the Hegel integer
+distribution. See [LICENSE.hegel](LICENSE.hegel) and
+[LICENSE.expm1](LICENSE.expm1) for the SunPro positive-tail reduction.
+Clever uses explicit wrapping arithmetic for the random stream and
+checked arithmetic in the rest of the sampler. Its typed `law` tests
+the stream independently of the JSON worker.
+
+**Protocol.** Clever’s dynamic JSON parser converts numeric tokens
+to binary64. The worker quotes number tokens before parsing and reads
+integer bounds and seeds directly from the decimal digits. In the
+outgoing trace, the minimum signed integer and values at or above
+2⁶³ use decimal tags such as `["integer","18446744073709551615"]`.
+This applies to both values and bounds.
+
+**Unsigned draws.** Signed and unsigned samplers use the same
+`I128` arithmetic for endpoints, spans and landmark sets. This
+keeps 2⁶³ ± 1, 10¹⁹ ± 1 and 2⁶⁴ − 1 in range while constructing
+the pool. Each unsigned value has its high bit toggled before
+storage in a signed row. This preserves ordering, so the existing
+scheduler can compare donor domains and derive a new interval
+without rounding either parent. A copied choice outside an
+unsigned interval falls back to the lower endpoint.
+
+**Wide integer generation.** The sampler shares the signed 128-bit
+distribution and landmark pools with the narrower paths. For nearly
+coincident cumulative probabilities, it multiplies a 128-bit random
+integer by the inclusive interval size and uses both halves of
+the 256-bit product to round the offset. The conversion to binary64
+retains a sticky bit for rounding. Values outside the signed 128-bit
+range use a local sign and little-endian magnitude implementation.
+This path follows the [Python sampler](../python/hegel/randomness.py)
+for the endpoint pool, magnitude width and byte-wise rejection loop.
+The worker serializes the full decimal value in the choice and bounds.
+
+**Scalar replay.** The local decoder accepts a signed integer encoded
+as a variable-length integer in two's complement or a legacy
+fixed-width signed or unsigned choice. For domains extending outside
+`I64`, `Wide.inspect` decodes into a signed byte vector, including
+negative powers of two, before comparing the bounds. The worker checks
+declared trailing choices and unused child tapes through depth 100.
+The decoder bounds both compressed and plain payloads at 32 KiB.
+It validates the zlib header, stored and Huffman-coded DEFLATE blocks,
+and the Adler-32 trailer. The scalar Base64 codec avoids the 48-lane
+vector operations in Clever 0.4.0’s standard encoder, which GCC 14.2
+rejects. By default recheck compares the consumed tape after
+decompression. Add `--exact-blob` to compare envelope bytes as well.
+
+**Failure generation.** The reducer ports the [Blood scalar algorithm](../blood/shrink.blood)
+to Clever. A nullable Boolean callback distinguishes rejection from pass
+and failure. It confirms the initial failure five times, then searches
+distances from the closest in-range point to zero. Repeated candidates
+reuse the verdict stored in the trace. The next sweep moves successful
+passes to the front in stable order. The worker records the original
+choice alongside each mapped callback value. Widened arithmetic checks
+both endpoints before running a mapped property.
+
+For one-sided intervals outside signed 64-bit bounds, `Wide.check`
+samples the original domain and translates only the reducer's inputs.
+The nearest endpoint becomes +1 or −1, preserving the sign and all
+distances from that endpoint. Adding back the origin before each
+predicate evaluation preserves parity and residues. The reducer needs
+room for adjacent probes, so the span cannot exceed 2⁶³ − 6.
+
+**Output tapes.** The short DEFLATE encoder follows the
+[Python implementation](../python/hegel/short_deflate.py) of
+miniz_oxide ([license](LICENSE.miniz)). It searches the entire payload
+with one byte of lookahead. For 16–47 bytes it uses fixed Huffman
+codes, and for 48–147 bytes it builds dynamic tables. Outside that
+range or when a code length alphabet needs more than seven bits, it
+emits the raw payload. It also keeps raw bytes on ties. These fallbacks
+can produce a different envelope for the same decoded choices.
+
+**Series generation.** The copy scheduler follows the independent
+[V series implementation](../v/hegel/series.v) and the earlier
+[Blood worker](../blood/hegel.blood). Clever stores typed rows of
+primitive choices. The history set compares full byte keys with eight
+bytes per choice, preserving adjacent 64-bit integers. The scheduler
+consumes the random label and both indices even for incompatible
+domains. It spends at most five proposals per donor. If a copied parent
+changes a dependent interval, the third value must still fit or fall
+back to the closest admissible integer to zero.
+
+Variable lists reconstruct continuation nodes from the element count.
+Forced markers do not consume entropy. Positional sampling removes
+indices, then sorts the selected indices for subsequences. Dictionaries
+stop when the population is exhausted without adding a stop marker.
+
+**List and counted replay.** The typed reader follows the
+[V replay rules](../v/hegel/list_replay.v). Variable integer lists
+validate the forced and optional continuation markers. A counted
+suffix uses a count choice instead of markers. The sum of up to
+1,024 signed 64-bit elements fits in an `I128`. Decimal thresholds
+outside the reachable range retain their sign and order relative
+to every possible sum. The decoder validates unused declared records
+before the writer emits the consumed prefix.
+
+**Text and binary choices.** Clever follows the sampling order in
+[Aufheben's V implementation](../v/hegel/sized.v). The ordered
+`GLOBAL_CONSTANTS_STRINGS` pool comes from Hegel via
+[V's constants](../v/hegel/constants.v) under [MIT](LICENSE.hegel).
+Clever sorts the endpoints of inclusion and exclusion ranges and merges
+adjacent spans. It counts Unicode scalar values, omits surrogates and
+encodes each scalar as a little-endian 32-bit integer on the tape.
+Binary choices carry raw octets. The two tags cannot be interchanged.

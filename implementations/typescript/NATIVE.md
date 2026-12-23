@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/short-deflate.ts) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -48,3 +48,14 @@ an unconditional failure after one IP address or UUID draw. The worker
 returns the consumed choices, including bits overwritten by UUID
 versioning. It rejects a missing final field. This check does not
 exercise address shrinking.
+
+## Cloned streams
+
+The local `TestCase.clone()` extension reserves a choice slot on the
+parent and draws from an independent child. The child inherits the
+parent's integer and float distributions. The observer uses the pinned
+Python generator and primitive labels for integer and Boolean spans.
+[The reducer](src/clones.ts) follows the same passes as the project's
+native Ruby implementation. It keeps bounds, rank calculations and
+candidate values in TypeScript `bigint`. The [native tests](tests/clones.test.ts)
+exercise both child creation order and the callback's draw order.

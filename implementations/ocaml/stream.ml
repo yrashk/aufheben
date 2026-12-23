@@ -1,5 +1,5 @@
 (* SplitMix64 initializes xoshiro256++. Children take four consecutive words. *)
-type t = { state : int64 array; weights : float array }
+type t = { state : int64 array; weights : float array; float_weights : float array }
 
 let create seed =
   let next = ref seed in
@@ -11,7 +11,7 @@ let create seed =
     let z = step z 27 0x94d049bb133111ebL in
     logxor z (shift_right_logical z 31)
   in
-  { state = Array.init 4 mix; weights = [||] }
+  { state = Array.init 4 mix; weights = [||]; float_weights = [||] }
 
 let word r =
   let open Int64 in
@@ -48,15 +48,19 @@ let rec gamma r shape =
       then d *. v else sample ()
     in sample ()
 
+(* Child cases inherit both mixtures. Only a fresh root case draws weights. *)
+let child parent = {parent with state = Array.init 4 (fun _ -> word parent)}
+
 let spawn parent =
-  let r = { state = Array.init 4 (fun _ -> word parent); weights = [||] } in
+  let r = { state = Array.init 4 (fun _ -> word parent); weights = [||]; float_weights = [||] } in
   let draws = Array.map (gamma r) [|0.08; 0.8; 0.12; 2.2|] in
   let total = Array.fold_left (+.) 0. draws in
   (* Float mixture initialization advances the stream for all programs. *)
-  for i = 0 to 16 do
-    ignore (gamma r (if i = 16 then 4. else if i >= 9 && i <= 13 then 0.125 else 0.25))
-  done;
-  { r with weights = Array.map (fun x -> x /. total) draws }
+  let mixture = Array.init 17 (fun i ->
+    gamma r (if i = 16 then 4. else if i >= 9 && i <= 13 then 0.125 else 0.25)) in
+  let sum = Array.fold_left (+.) 0. mixture in
+  { r with weights = Array.map (fun x -> x /. total) draws;
+           float_weights = Array.map (fun x -> x /. sum) mixture }
 
 let boolean r p =
   let threshold = Z.of_float (p *. 0x1p64) in

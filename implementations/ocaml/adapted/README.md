@@ -18,15 +18,15 @@ dune runtest --force
 _build/default/adapted/check.exe ../../fixtures
 ```
 
-The tests run six upstream primitive examples and the shared native
+The tests run eleven upstream primitive examples and the shared native
 regressions through both frontends. The adaptation also runs six upstream
 combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 707 runs, 24,237 callbacks and 198 failure
-replays. It skipped 32 runs.
+The frozen verifier matched 739 runs, 25,261 callbacks and 198 failure
+replays with no skipped runs.
 
 ## Scope
 
-The subset includes integers, booleans, bounded lists, sampling, constants,
+The subset includes integers, booleans, floats, bounded lists, sampling, constants,
 `map`, `flat_map` and `one_of`. Unprintable generators require `draw_silent`
 or `with_printer`. Printer tests cover direct rendering only. The runner
 ignores source locations and draw labels. Explicit spans guide mutation. PPX support, observation reporting,
@@ -66,3 +66,10 @@ are local extensions with adapted printers.
 The local [byte and text generators](../README.md#byte-strings-and-scalar-text)
 retain printable generator records. The character printer labels a scalar
 by its code point. Byte and text bounds have separate units.
+
+## Floating point
+
+`Generators.floats` wraps the shared OCaml sampler in a printable leaf.
+The [shared verification commands](../README.md#floating-point) exercise
+the adapted draw and standalone failure replay. Binary64 is the default.
+The optional binary32 projection is a local extension.

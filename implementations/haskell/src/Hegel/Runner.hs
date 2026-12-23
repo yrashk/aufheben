@@ -12,6 +12,7 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Typeable
 import Hegel.Internal
+import GHC.Float (castDoubleToWord64)
 import Hegel.Counted qualified as Counted
 import Hegel.Internal.Replay
 import Hegel.ListShrink qualified as ListShrink
@@ -125,11 +126,13 @@ checkWith observe opts body = report $ \counts -> do
                   pure (row.verdict == Fail && row.origin == r.origin)
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
-      constraints (IntNode l h _) = Left (l,h,Nothing)
-      constraints (BytesNode l h _) = Left (toInteger l,toInteger h,Just [])
-      constraints (StringNode l h rs _) = Left (toInteger l,toInteger h,Just rs)
-      constraints (BoolNode p _) = Right p
-      constraints (ContinuationNode p _ _) = Right p
+      -- Compare float bounds bitwise so that opposite zero signs cannot alias.
+      constraints (FloatNode l h tiny nan inf _) = Left (castDoubleToWord64 l,castDoubleToWord64 h,tiny,nan,inf)
+      constraints (IntNode l h _) = Right (Left (l,h,Nothing))
+      constraints (BytesNode l h _) = Right (Left (toInteger l,toInteger h,Just []))
+      constraints (StringNode l h rs _) = Right (Left (toInteger l,toInteger h,Just rs))
+      constraints (BoolNode p _) = Right (Right p)
+      constraints (ContinuationNode p _ _) = Right (Right p)
       propose root _ Nothing = (Nothing,root,Nothing)
       propose root seen (Just (xs,gs,n))
         | n <= (0 :: Int) = (Nothing,root,Nothing)

@@ -3,6 +3,25 @@
 ;; Protocol JSON. Use ordinary string keys on input so user data is never interned.
 (defun field (table name &optional default) (gethash name table default))
 
+(defun read-json-number (text start end)
+  ;; SBCL 2.5.2's reader can round subnormals twice. For example, 4.4e-323
+  ;; reads as eight units instead of nine. Round the decimal ratio directly
+  ;; to a multiple of 2^-1074 and apply the sign even if it rounds to zero.
+  (let ((x (read-from-string text t nil :start start :end end)))
+    (if (and (typep x 'double-float) (<= (abs x) least-positive-normalized-double-float))
+        (let* ((negative (char= #\- (char text start)))
+               (a (if negative (1+ start) start))
+               (e (or (position #\e text :start a :end end :test #'char-equal) end))
+               (mantissa (subseq text a e))
+               (point (position #\. mantissa))
+               (digits (parse-integer (remove #\. mantissa)))
+               (power (- (if (< e end) (parse-integer text :start (1+ e) :end end) 0)
+                         (if point (- e a point 1) 0)))
+               (units (if (or (zerop digits) (< (+ power (length mantissa)) -324))
+                          0 (round (* digits (pow2 1074) (expt 10 power))))))
+          (bits-double (if negative (+ (pow2 63) units) units)))
+        x)))
+
 (defun parse-json (text)
   (let ((i 0) (*read-default-float-format* 'double-float)
         (*read-eval* nil) (*read-base* 10) (*readtable* (copy-readtable nil)))
@@ -45,7 +64,7 @@
                  (when (member (peek) '(#\- #\+)) (incf i))
                  (digits)))
              ;; Only a validated numeric token reaches the Lisp reader.
-             (read-from-string text t nil :start start :end i)))
+             (read-json-number text start i)))
          (literal (s v) (loop for c across s do (assert (eql c (advance)))) v)
          (value ()
            (spacep)
@@ -88,8 +107,11 @@
                ((eql :null) (write-string "null" out))
                (integer (if (>= (abs x) (pow2 63)) (format out "[\"integer\",\"~d\"]" x)
                             (format out "~d" x)))
-               (float (let ((*read-default-float-format* 'double-float))
-                        (write-string (substitute #\e #\d (string-downcase (write-to-string x))) out)))
+               (double-float
+                (if (or (not (finite-double-p x)) (eql x -0d0))
+                    (emit (vector "float" (double-bits x)))
+                    (let ((*read-default-float-format* 'double-float))
+                      (write-string (substitute #\e #\d (string-downcase (write-to-string x))) out))))
                (string (quoted x))
                ((vector (unsigned-byte 8)) (emit (vector "bytes" (base64 x))))
                (vector (write-char #\[ out)

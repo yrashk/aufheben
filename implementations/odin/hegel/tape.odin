@@ -13,9 +13,11 @@ foreign zlib {
 Value :: struct {
     x: i128,
     flag: bool,
+    floating: bool, // x holds the unsigned raw binary64 bits.
     // Only true for the positive half of u128 beyond max(i128).
     high: bool,
     wide: string,
+    sized_record: string, // Uninterpreted bytes or u32 text, including tag and length.
     clone_record: string, // Validated child tape, including its count.
 }
 
@@ -34,7 +36,9 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     append(&raw,0)
     put32(&raw,len(xs))
     for v in xs {
-        if len(v.clone_record)>0 {
+        if len(v.sized_record)>0 {
+            append(&raw,..transmute([]byte)v.sized_record)
+        } else if len(v.clone_record)>0 {
             append(&raw,5)
             append(&raw,..transmute([]byte)v.clone_record)
         } else if v.wide!="" {
@@ -42,6 +46,9 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
             append(&raw,0,10)
             put32(&raw,len(data))
             append(&raw,..data)
+        } else if v.floating {
+            append(&raw,2)
+            for i in 0..<8 {append(&raw,byte(v.x >> uint(8*i)))}
         } else if v.flag {
             append(&raw,1,byte(v.x))
         } else {
@@ -111,6 +118,21 @@ records :: proc(input: []byte,depth: int) -> ([]Value,[]byte,bool) {
             if !ok {return nil,nil,false}
             v.clone_record = string(raw[1:len(raw)-len(rest)])
             raw = rest
+            continue
+        }
+        if len(raw)>=5 && (raw[0]==3 || raw[0]==4) {
+            width := raw[0]==3 ? 1 : 4
+            n := get32(raw[1:])
+            if n>(len(raw)-5)/width {return nil,nil,false}
+            end := 5+n*width
+            v.sized_record = string(raw[:end])
+            raw = raw[end:]
+            continue
+        }
+        if len(raw)>=9 && raw[0]==2 {
+            v.floating=true
+            for i in 0..<8 {v.x |= i128(raw[i+1]) << uint(8*i)}
+            raw=raw[9:]
             continue
         }
         if len(raw)<2 || raw[0]>1 {return nil,nil,false}

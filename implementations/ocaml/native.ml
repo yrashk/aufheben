@@ -1,4 +1,4 @@
-(* Six primitive tests from hegeldev/hegel d5c3c738, frontends/ocaml/test/
+(* Eleven primitive tests from hegeldev/hegel d5c3c738, frontends/ocaml/test/
    generators/test_generators_primitives.ml. See LICENSE.hegel. *)
 module Test_helpers = struct
   let expect_usage_error gen expected =
@@ -716,3 +716,184 @@ let () =
     ignore (draw tc (binary ()));
     ignore (draw tc (text ~alphabet:"Z" ()));
     failwith "accepted alphabet")
+
+(** Test: floats raises when allow_nan=true with min_value set. *)
+let test_floats_nan_with_min () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_nan:true ~min_value:0.0 ())
+    "Cannot have allow_nan=true with min_value or max_value"
+;;
+
+(** Test: floats raises when allow_nan=true with max_value set. *)
+let test_floats_nan_with_max () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_nan:true ~max_value:1.0 ())
+    "Cannot have allow_nan=true with min_value or max_value"
+;;
+
+(** Test: floats raises when min_value > max_value. *)
+let test_floats_min_greater_than_max () =
+  Test_helpers.expect_usage_error
+    (floats ~min_value:10.0 ~max_value:5.0 ())
+    "must be <= max_value"
+;;
+
+(** Test: floats raises when allow_infinity=true with both bounds set. *)
+let test_floats_infinity_with_both_bounds () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_infinity:true ~min_value:0.0 ~max_value:1.0 ())
+    "Cannot have allow_infinity=true with both min_value and max_value"
+;;
+(** Test: default floats() E2E — NaN and infinity are allowed by default. *)
+let test_floats_default_e2e () =
+  let saw_nan = ref false in
+  let saw_infinite = ref false in
+  Hegel.run_hegel_test
+    ~settings:(Hegel.Settings.create ~test_cases:1000 ~seed:0 ())
+    (fun tc ->
+       let v = Hegel.draw tc (floats ()) in
+       if Float.is_nan v then saw_nan := true;
+       if Float.abs v = Float.infinity then saw_infinite := true);
+  assert !saw_nan;
+  assert !saw_infinite
+
+let () =
+  test_floats_nan_with_min ();
+  test_floats_nan_with_max ();
+  test_floats_min_greater_than_max ();
+  test_floats_infinity_with_both_bounds ();
+  test_floats_default_e2e ();
+  run_hegel_test ~settings:(Settings.create ~seed:1452084 ~test_cases:256 ()) (fun tc ->
+    List.iter (fun width ->
+      let x = draw tc (floats ~min_value:(-1.) ~max_value:1. ~exclude_min:true
+                        ~exclude_max:true ~width ()) in
+      assert (-1.<x && x<1.);
+      if width=32 then assert (x=Int32.float_of_bits (Int32.bits_of_float x))
+    ) [32;64])
+
+let () =
+  (* An overflowing binary32 draw projects to a finite value of the opposite
+     sign. Bounds must be checked against the original choice on replay. *)
+  let exception Projected of float in
+  let blob = "AAEAAAACNQXqTEdiT84=" in
+  let reproduce f = run_hegel_test ~failure_blobs:[blob] f in
+  (match reproduce (fun tc ->
+     let x = draw tc (floats ~width:32 ()) in
+     assert (failure_blob tc=blob);
+     (match choices tc with
+      | [Float (_,_,_,_,_,raw)] -> assert (Int64.bits_of_float raw=0xce4f62474cea0535L)
+      | _ -> failwith "missing raw choice");
+     raise (Projected x)) with
+   | exception Projected x -> assert (Int64.bits_of_float x=0x47ed891d20000000L)
+   | () -> failwith "lost float failure");
+  let invalid f = match reproduce f with
+    | exception Did_not_reproduce -> ()
+    | () -> failwith "accepted stale float tape" in
+  invalid (fun tc -> ignore (draw tc (floats ~width:32 ())));
+  invalid (fun tc ->
+    ignore (draw tc (floats ~width:32 ~min_value:0. ()));
+    failwith "accepted excluded float")
+
+let () =
+  (* An idle child still reserves a position and consumes four random words.
+     Reordering independent draws must preserve both tapes and all results. *)
+  let settings = Settings.create ~seed:1452102 ~test_cases:64 () in
+  let leaked = ref None in
+  let gen = integers ~min_value:0 ~max_value:99 () in
+  let read tc reversed =
+    let left = clone tc in
+    let right = clone tc in
+    ignore (clone left);
+    let x,y = if reversed then (
+        let y = draw right gen in
+        draw left gen,y)
+      else (
+        let x = draw left gen in
+        x,draw right gen) in
+    let flag = draw left (booleans ()) in
+    leaked := Some left;
+    assert (spans left = ["integer",1,2; "int",1,2; "boolean",2,3; "bool",2,3]);
+    (x,y,flag) in
+  let exception Found in
+  run_hegel_test ~settings (fun tc ->
+    let original = read tc false in
+    let blob = failure_blob tc in
+    match run_hegel_test ~failure_blobs:[blob] (fun replay ->
+        assert (read replay true = original);
+        assert (failure_blob replay = blob);
+        raise Found) with
+    | exception Found -> ()
+    | () -> failwith "lost rescheduled clone");
+  match draw (Option.get !leaked) gen with
+  | exception Invalid_argument _ -> ()
+  | _ -> failwith "escaped child"
+
+let () =
+  let settings = Settings.create ~seed:14 ~test_cases:32 () in
+  let exception Sum of int * int * string in
+  let exercise siblings expected calls improvements interruptions =
+    let attempts = ref 0 and accepted = ref 0 and short = ref 0 in
+    let gen = integers ~min_value:0 ~max_value:99 () in
+    let body threshold tc =
+      incr attempts;
+      try
+        let first = clone tc in
+        let second = clone (if siblings then tc else first) in
+        let x = draw second gen in
+        let y = draw (if siblings then first else second) gen in
+        if x+y >= threshold then (
+          if eligible tc then incr accepted;
+          raise (Sum (x,y,failure_blob tc)))
+      with Did_not_reproduce -> incr short; raise Did_not_reproduce in
+    let x,y,blob = match run_hegel_test ~settings (body 80) with
+      | exception Sum (x,y,blob) -> x,y,blob
+      | () -> failwith "missed clone failure" in
+    assert ((x,y,blob)=expected);
+    assert ((!attempts,!accepted,!short)=(calls,improvements,interruptions));
+    let replay f = run_hegel_test ~failure_blobs:[blob] f in
+    (match replay (body 80) with
+     | exception Sum (a,b,again) -> assert ((a,b,again)=expected)
+     | () -> failwith "lost sum failure");
+    let reject f = match replay f with
+      | exception Did_not_reproduce -> ()
+      | () -> failwith "accepted changed property" in
+    reject (body 81);
+    reject (fun tc -> ignore (draw tc gen); failwith "clone as integer");
+    reject (fun tc -> ignore (draw (clone tc) (booleans ())); failwith "child as flag") in
+  exercise false (0,80,"AXicY2RgYGBlBBFMQIKBC8SEUgEAAmkAdQ==") 147 2 108;
+  exercise true (31,49,"AXicY2JgYGBlBBIMXCDSEIktDwAEzAB1") 131 7 71
+
+let () =
+  (* A failure that silently stops reading a child is not stable, even
+     though the parent consumes its whole tape in both invocations. *)
+  let exception Changed in
+  let settings = Settings.create ~seed:7 ~test_cases:1 () in
+  match run_hegel_test ~settings (fun tc ->
+    let child = clone tc in
+    if phase tc = Generate then ignore (draw child (booleans ()));
+    raise Changed) with
+  | exception Unstable_failure -> ()
+  | () -> failwith "missed unstable child"
+
+(* One zero, then one text word. All four bytes are required, even
+   when replay consumes just the zero. *)
+let () =
+  let exception Prefix of string in
+  let replay blob consume =
+    run_hegel_test ~failure_blobs:[blob] (fun tc ->
+      assert (draw tc (integers ~min_value:0 ~max_value:0 ()) = 0);
+      if consume then ignore (draw tc (text ~min_size:1 ~max_size:1 ()));
+      raise (Prefix (failure_blob tc)))
+  in
+  let invalid blob consume =
+    match replay blob consume with
+    | exception Did_not_reproduce -> ()
+    | _ -> failwith "invalid text replay"
+  in
+  List.iter (fun blob ->
+    (match replay blob false with
+     | exception Prefix short -> assert (short = "AAEAAAAACgEAAAAA")
+     | _ -> failwith "lost scalar prefix");
+    invalid blob true)
+    ["AAIAAAAAAAAEAQAAAADYAAA="; "AAIAAAAAAAAEAQAAAAAAEQA="; "AAIAAAAAAAAEAQAAAP////8="];
+  invalid "AAIAAAAAAAAEAQAAAP///w==" false

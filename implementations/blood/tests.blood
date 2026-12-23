@@ -1,0 +1,101 @@
+namespace hegel
+
+test "same seed and draws reproduce across fresh streams" (seed: u64, mut random: std.Tape) {
+    let radius = random.pick(8192).to_i64()+1
+    let left = Stream.new(seed)
+    let right = Stream.new(seed)
+    for i in 0..4 {
+        let a = left.child(i==0)
+        let b = right.child(i==0)
+        let x = a.integer(-radius,radius)
+        assert x >= -radius && x <= radius
+        assert x == b.integer(-radius,radius)
+        assert a.boolean(0.51) == b.boolean(0.51)
+        let y = a.integer(x,radius)
+        assert y >= x && y <= radius
+        assert y == b.integer(x,radius)
+    }
+}
+
+test "scalar tapes preserve signed bytes and reject a stale predicate" (seed: u64, mut random: std.Tape) {
+    let x = random.pick(65536).to_i64() - 32768
+    let encoded = integer_blob(x)
+    let actual = reproduce(encoded,-32768,32767) { v => v == x }
+    assert actual == Option.Some(x)
+    let changed = reproduce(encoded,-32768,32767) { v => v != x }
+    assert changed.is_none()
+}
+
+test "reference blob and incompatible bounds" {
+    let blob = "AAEAAAAACgEAAAAD"
+    let actual = reproduce(blob,1,4) { x => x >= 3 }
+    assert actual == Option.Some(3)
+    assert integer_blob(3) == blob
+    let changed = reproduce(blob,1,2) { x => x >= 3 }
+    assert changed.is_none()
+    let empty = reproduce("AAAAAAA=",1,4) { x => x >= 3 }
+    assert empty.is_none()
+}
+
+test "signed endpoints and sign bytes" {
+    for x in [-9223372036854775807i64-1,-129,-128,-1,0,127,128,255,9223372036854775807] {
+        let actual = reproduce(integer_blob(x),x,x) { y => y == x }
+        assert actual == Option.Some(x)
+    }
+}
+
+test "worker reports repaired predicate as pass, preserving the failure tape" {
+    let response = handle("{\"op\":\"replay\",\"program\":{\"kind\":\"integer\",\"lo\":1,\"hi\":4,\"fail_at\":4},\"blob\":\"AAEAAAAACgEAAAAD\"}")?
+    let replay = std.json.Cursor.new(response)
+    assert replay.field("blob")?.as_str()? == "AAEAAAAACgEAAAAD"
+    assert replay.field("event")?.field("verdict")?.as_str()? == "pass"
+    assert replay.field("event")?.field("draws")?.index(0)?.as_i64()? == 3
+}
+
+fn even_threshold(x: i64) -> Verdict {
+    if x%2 != 0 { return .Reject }
+    if x >= 17 { return .Fail }
+    .Pass
+}
+
+test "shrink an even failure and reject a repaired property" {
+    let g = Integers { low: 0, high: 255 }
+    let result = g.check(Settings { seed: 42, budget: 128 },even_threshold)
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    let last = r.trace[r.trace.len()-1]
+    assert last.phase == .Final && last.draw == 18
+    assert g.replay(r.blob,even_threshold).is_some()
+    let repaired = g.replay(r.blob) { x => Verdict.Pass }
+    assert repaired.is_none()
+}
+
+test "affine tapes store the raw minimum and replay the mapped value" (seed: u64, mut random: std.Tape) {
+    let base = random.pick(256).to_i64()+1
+    let g = Integers { low: base, high: base+60, scale: -2, offset: 1 }
+    let result = g.check(Settings { seed, budget: 1 }) { x => Verdict.Fail }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    assert r.blob == integer_blob(base)
+    let replay = g.replay(r.blob) { x => if x == 1-2*base { Verdict.Fail } else { Verdict.Pass } }
+    let .Some(e) = replay else { assert false
+        return }
+    assert e.choice == base && e.draw == 1-2*base
+    assert e.verdict == .Fail && e.phase == .Final
+}
+
+test "invalid projections return no report" {
+    let g = Integers { low: 0, high: 9223372036854775807, scale: 2 }
+    let result = g.check(Settings { seed: 123 }) { x => Verdict.Pass }
+    assert result.is_none()
+}
+
+test "scalar tapes compress when the signed payload has enough repeated bytes" {
+    let x: i64 = 1 << 62
+    let blob = "AXicY2QAAi4OBjhwAAABRgBU"
+    assert integer_blob(x) == blob
+    let decoded = reproduce(blob,x,x) { y => y == x }
+    assert decoded == Option.Some(x)
+}

@@ -80,7 +80,7 @@ without general reduction. Composites and flat maps are
 available for basic draws. General shrinking of compound values remains open.
 Only seed, test_cases, print_blob and filter suppression are implemented
 among upstream settings. Other options are ignored. No database, native
-pool, targets, state machines, floats, multiple failure grouping
+pool, targets, state machines, general float shrinking, multiple failure grouping
 or complete report formatting yet.
 
 ### Dependent integer draws
@@ -286,3 +286,34 @@ share this engine. [Reproduction commands](../erlang/README.md#byte-strings-and-
 cover generation and standalone failure replay for both workers.
 Each matched all 320 replay probes, including compressed and raw
 tapes. General byte and string shrinking remains open.
+
+### Floating choices
+
+`Hegel.Generators.float()` generates finite binary64 values. Options
+`:min_value`, `:max_value`, `:exclude_min` and `:exclude_max` control
+the endpoints. For example, `float(min_value: 0.0, exclude_min: true)`
+excludes both signs of zero. The native extension
+`float(width: 32, ieee: true)` uses the portable binary32 distribution
+and permits non-finite results. BEAM cannot represent these as floats,
+so they are returned as `{:ieee, bits}`. The tape keeps the original
+binary64 choice before rounding or overflow remapping.
+
+Both frontends share the sampler. Run `mix test` in each project for
+the typed API and changed-bound controls. In the main project run
+`./worker.sh ../../fixtures` and `./adapted/worker.sh ../../../fixtures`.
+The independent differential campaign used seed 1452092 and 32 fresh
+varied-budget cases per float family. All 288 matched. General float
+shrinking remains open.
+
+On OTP 28.5.0.9 and Elixir 1.19.7 each worker matched 739 frozen runs,
+25,261 callbacks and 198 failure replays with zero skips. Each also
+passed 864 standalone replay probes and 36 paired boundary checks.
+
+### Unused text on replay
+
+V1 text declares a count of 32-bit words. Replay accepts a complete
+unused text field containing a surrogate or a value above U+10FFFF.
+A text draw cannot consume that field. Truncated words invalidate the
+tape even when unused. The worker passed 812 scalar replay checks with
+`python scalar_replay.py --cases 16 --seed 1452225` and its `--worker`
+path from `properties/`.

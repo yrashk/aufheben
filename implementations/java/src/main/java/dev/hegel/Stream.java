@@ -61,6 +61,13 @@ final class Stream {
         }
     }
 
+    Stream branch() {
+        var child = new Stream(this);
+        System.arraycopy(weights,0,child.weights,0,weights.length);
+        System.arraycopy(floatWeights,0,child.floatWeights,0,floatWeights.length);
+        return child;
+    }
+
     Stream spawn() {
         Stream child = new Stream(this);
         // Every fresh case first consumes the integer and float parameters.

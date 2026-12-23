@@ -3,7 +3,9 @@ import Hegel
 import Conformance
 import Aufheben
 
-try Harness(bytes: { source,size in
+try Harness(clone: { try TestCase($0).clone().source }, floating: { source,width,bounds in
+    try TestCase(source).draw(Gen<Double>.floatingPoint(width:width,in:bounds))
+},bytes: { source,size in
     try TestCase(source).draw(Gen<[UInt8]>.bytes(in:size))
 },text: { source,size,domain in
     try TestCase(source).draw(Gen<String>.text(in:size,from:domain))

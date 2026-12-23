@@ -1,5 +1,6 @@
 (ns aufheben.runner
-  (:require [clojure.core :as c]
+  (:require [aufheben.clones :as clones]
+            [clojure.core :as c]
             [aufheben.stream :as stream]
             [aufheben.tape :as tape]
             [aufheben.counted :as counted]
@@ -23,27 +24,35 @@
           verdict (cond (:hegel-clj.core/reject (ex-data error)) :reject
                         (:hegel-clj.generator/invalid (ex-data error)) :interrupted
                         error :fail :else :pass)
-          nodes @(:nodes tc) draws @(:draws tc)]
+          nodes (clones/snapshot @(:nodes tc)) draws @(:draws tc)]
     (when observe
       (observe (cond-> {:phase (name phase) :draws draws :verdict (name verdict)
                         :choice_nodes (when-not (= phase :unreported) nodes)}
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
     {:counted @(:counted tc) :spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
-(defn- finish [run root initial]
-  (c/let [values (mapv :value (:nodes initial))
+;; Numeric equality merges signed zeros and rejects NaNs even on exact replay.
+(defn- tape-key [xs]
+  (mapv #(if (double? %) [:float (Double/doubleToRawLongBits %)] %) xs))
+
+(defn- finish [run root initial shrink?]
+  (c/let [values (clones/values (:nodes initial))
           {:keys [type constraints value]} (first (:nodes initial))
           [low high] (:vector-size initial)
           elements (take-nth 2 (rest (:nodes initial)))
           limits (:constraints (first elements))
           confirm (fn [phase xs]
                     (c/let [r (run phase nil xs false)]
-                      (when-not (and (= :fail (:verdict r)) (= xs (mapv :value (:nodes r))))
+                      (when-not (and (= :fail (:verdict r)) (= (tape-key xs) (tape-key (clones/values (:nodes r)))))
                         (throw (ex-info (str "unstable failure " xs " " (:nodes r) " " (:exception r)) {})))
                       r))]
-    (dotimes [_ 5] (confirm :unreported values))
+    (dotimes [_ (if shrink? 5 4)] (confirm :unreported values))
     (confirm :final
       (cond
+        (not shrink?) values
+        (= "clone" type)
+        (clones/reduce-tree (:nodes initial)
+                            (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
         (and (:counted initial) (= (count values) (inc value)))
         (counted/minimize root (:counted initial) values
                           (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
@@ -68,7 +77,7 @@
 (defn- failure [r]
   {:passed? false :status :failed :health-check-failed? false
    :failures [(assoc (select-keys r [:draws :exception])
-                     :reproduce-blob (tape/encode (map :value (:nodes r))) :caveat nil)]})
+                     :reproduce-blob (tape/encode (clones/values (:nodes r))) :caveat nil)]})
 
 (defn- problem [message health]
   {:passed? false :status :error :error message :health-check-failed? health :failures []})
@@ -78,10 +87,10 @@
     (when-let [[xs bounds spans n] @pending]
       (vswap! pending (fn [_] (when (> n 1) [xs bounds spans (dec n)])))
       (c/let [candidate (stream/copy-span root xs bounds spans)]
-        (if (or (nil? candidate) (contains? @seen candidate)) (recur) candidate)))))
+        (if (or (nil? candidate) (contains? @seen (tape-key candidate))) (recur) candidate)))))
 
-(defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe]
-                 :or {test-cases 100}} body]
+(defn test-fn! [{:keys [test-cases seed reproduce-failure suppress-health-checks observe shrink?]
+                 :or {test-cases 100 shrink? true}} body]
   (when-not (pos-int? test-cases) (throw (IllegalArgumentException. "invalid budget")))
   (c/let [run (partial invoke body observe)
           root (stream/root (or seed (.nextLong (java.util.concurrent.ThreadLocalRandom/current))))
@@ -96,8 +105,8 @@
           (c/let [prefix (mutation root pending seen)
                   rng (when (or (= 1 test-cases) (pos? (+ valid rejected))) (stream/spawn root))
                   r (run :generate rng prefix false)
-                  xs (mapv :value (:nodes r))]
-            (vswap! seen conj xs)
+                  xs (clones/values (:nodes r))]
+            (vswap! seen conj (tape-key xs))
             (case (:verdict r)
               :pass (do
                       (when (and (nil? prefix) (>= valid 9))
@@ -110,4 +119,4 @@
                         (> (inc rejected) (+ 458 (* 100 valid)))
                         (if (zero? valid) (problem "Unsatisfiable" false) pass)
                         :else (recur valid (inc rejected)))
-              :fail (failure (finish run root r)))))))))
+              :fail (failure (finish run root r shrink?)))))))))

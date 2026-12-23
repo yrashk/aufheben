@@ -15,6 +15,7 @@ import Data.Text.Encoding qualified as TE
 import Data.Bits
 import Data.Word
 import Numeric (showHex)
+import GHC.Float (castDoubleToWord64,castWord64ToDouble)
 import Data.Function
 import Data.IORef
 import Data.List.NonEmpty qualified as NE
@@ -48,7 +49,18 @@ wire x | abs x >= 9223372036854775808 = J.toJSON ["integer", T.pack (show x)]
 bytesValue :: BS.ByteString -> J.Value
 bytesValue b = J.toJSON ["bytes", TE.decodeUtf8 (Base64.encode b)]
 
+floatWire :: Double -> J.Value
+floatWire x
+  | isNaN x || isInfinite x || isNegativeZero x =
+      J.toJSON [J.String "float",wire (toInteger (castDoubleToWord64 x))]
+  | otherwise = J.toJSON x
+
 node :: R.Node -> J.Value
+node (R.FloatNode lo hi tiny nan inf bits) = J.object
+  ["type" .= J.String "float","value" .= floatWire (castWord64ToDouble bits),
+   "was_forced" .= False,"constraints" .= J.object
+   ["min_value" .= floatWire lo,"max_value" .= floatWire hi,
+    "smallest_nonzero_magnitude" .= tiny,"allow_nan" .= nan,"allow_infinity" .= inf]]
 node (R.BytesNode lo hi x) = J.object ["type" .= J.String "bytes","value" .= bytesValue x,
     "was_forced" .= False,"constraints" .= J.object ["min_size" .= lo, "max_size" .= hi]]
 node (R.StringNode lo hi rs x) = J.object ["type" .= J.String "string","value" .= x,
@@ -111,6 +123,7 @@ supported p = case kind p of
   "ipv4" -> not (KM.member "base" p) || (num p "base" >= 0 && num p "base" < bit 32)
   "ipv6" -> True
   "uuid" -> True
+  "float" -> get p "width" (0::Int) `elem` [32,64]
   "binary" -> validSize p
   "text" -> validSize p
   "characters" -> get p "codec" (""::T.Text) `elem` ["ascii","latin-1","iso-8859-1","utf-8"]
@@ -132,6 +145,12 @@ hex128 x = T.justifyRight 32 '0' (T.pack (showHex x ""))
 
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
+  "float" ->
+    let bound k = case KM.lookup k p of
+          Just (J.String "-0.0") -> Just (-0.0)
+          _ -> get p k Nothing
+        draw x = json ["f64",T.justifyRight 16 '0' (T.pack (showHex (castDoubleToWord64 x) ""))]
+    in draw <$> G.floating (get p "width" 64) (bound "lo") (bound "hi") False False True True
   "binary" -> json . bytesValue <$> G.binary lo hi
   "text" -> json <$> G.text (get p "alphabet" Nothing) lo hi
   "characters" ->
@@ -271,7 +290,7 @@ verify :: FilePath -> IO ()
 verify dir = do
   paths <- files dir
   rows <- fmap concat $ forM paths $ \path -> do
-    doc <- J.eitherDecodeFileStrict path >>= either fail pure
+    doc <- B.readFile path >>= either fail pure . decodeInput
     let budget = get (get doc "settings" KM.empty) "test_cases" (32::Int)
     forM (get doc "runs" ([]::[J.Object])) $ \row -> do
       let p = get row "program" KM.empty
@@ -298,10 +317,28 @@ verify dir = do
 encode :: J.Value -> J.Encoding
 encode (J.Object o) = E.pairs (foldMap field (KM.toList o))
   where
-    field ("p", J.Number n) = E.pair "p" (E.double (realToFrac n))
+    field (k, J.Number n)
+      | k == "p" || KM.lookup "type" o == Just (J.String "float") ||
+        KM.member "smallest_nonzero_magnitude" o = E.pair k (E.double (realToFrac n))
     field (k,v) = E.pair k (encode v)
 encode (J.Array xs) = E.list encode (toList xs)
 encode v = J.toEncoding v
+
+-- Aeson Scientific has no negative zero. Protect the token before decimal
+-- parsing, leaving string literals, including escaped quotes, untouched.
+decodeInput :: J.FromJSON a => B.ByteString -> Either String a
+decodeInput bytes = J.eitherDecode (if "-0.0" `BS.isInfixOf` B.toStrict bytes
+                                   then B.pack (protect (B.unpack bytes)) else bytes)
+  where
+    protect [] = []
+    protect ('"':cs) = '"' : quoted cs
+    protect ('-':cs) = let (n,rest) = span (`elem` ("0123456789.eE+-"::String)) cs
+                       in (if n == "0.0" then "\"-0.0\"" else '-':n) ++ protect rest
+    protect (c:cs) = c:protect cs
+    quoted [] = []
+    quoted ('\\':c:cs) = '\\':c:quoted cs
+    quoted ('"':cs) = '"':protect cs
+    quoted (c:cs) = c:quoted cs
 
 main :: IO ()
 main = getArgs >>= \case
@@ -312,7 +349,7 @@ main = getArgs >>= \case
     loop = isEOF >>= flip unless (do
       line <- getLine
       let process = do
-            req <- either fail pure (J.eitherDecode (B.pack line))
+            req <- either fail pure (decodeInput (B.pack line))
             result <- run req
             evaluate (B.toStrict (E.encodingToLazyByteString (encode result)))
       out <- process `catch` \(e::SomeException) -> pure (B.toStrict (J.encode (J.object ["error" .= displayException e])))

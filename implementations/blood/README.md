@@ -1,0 +1,342 @@
+# Blood
+
+## Write a property
+
+This test checks that the square of every even integer in the sample
+is divisible by four. Put it in a `.blood` file in the `hegel` package.
+The [runnable example](example.blood) is already in this directory.
+
+```blood
+namespace hegel
+
+test "the square of an even integer is divisible by four" {
+    let integers = Integers { low: -255, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }) { x =>
+        if x%2 != 0 { Verdict.Reject }
+        else if (x*x)%4 == 0 { Verdict.Pass }
+        else { Verdict.Fail }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Pass
+}
+```
+
+Run both square examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
+from the repository root.
+
+```sh
+cd implementations/blood
+blood test -k square
+```
+
+`Reject` skips odd inputs. Each `Pass` counts toward the budget of
+128 accepted inputs. A `Fail` starts shrinking. Seed 42 makes the run
+repeatable. The test checks the report explicitly so a missing report
+or an exhausted filter cannot silently pass.
+
+## Shrink and replay a counterexample
+
+Change the divisor to eight and use nonnegative inputs. The smallest
+counterexample is 2 because its square is 4. This second test passes
+only if the runner finds 2, reproduces the failure from the saved
+blob and stops reproducing it when the divisor returns to four.
+
+```blood
+fn divisible_by_eight(x: i64) -> Verdict {
+    if x%2 != 0 { return .Reject }
+    if (x*x)%8 == 0 { return .Pass }
+    .Fail
+}
+
+test "shrink and replay a square counterexample" {
+    let integers = Integers { low: 0, high: 255 }
+    let result = integers.check(Settings { seed: 42, budget: 128 }, divisible_by_eight)
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    let last = report.trace[report.trace.len()-1]
+    assert last.phase == .Final && last.draw == 2
+    assert integers.replay(report.blob, divisible_by_eight).is_some()
+    let repaired = integers.replay(report.blob) { x =>
+        if (x*x)%4 == 0 { Verdict.Pass } else { Verdict.Fail }
+    }
+    assert repaired.is_none()
+}
+```
+
+## Generate bytes and Unicode text
+
+`Sized.prepare` builds a reusable alphabet and edge cases. Text lengths count
+Unicode scalars. For example, a rocket occupies one position in this draw.
+
+```blood
+test "text length counts Unicode scalars" {
+    let spec = Sized { minimum: 1, maximum: 8, low: 1, high: 0, include: "β🚀" }
+    let .Some(g) = spec.prepare() else {
+        assert false
+        return
+    }
+    let root = Stream.new(42)
+    let stream = root.child(false)
+    let value = g.draw(mut stream)
+    let text = as_text(value)
+    assert std.text.char_count(text) == value.len()
+}
+```
+
+The empty range `low: 1, high: 0` restricts the alphabet to the included
+characters. Omitting both bounds allows every Unicode scalar except explicit
+exclusions. Set `bytes_only: true` to draw bytes instead. Both modes return
+a vector of unsigned 32-bit values. Use `g.blob(value)` and `g.replay(blob)`
+to round-trip a single choice. The current size limit is 1,024 bytes or
+scalars. Shrinking sized choices remains open.
+
+## Build the worker
+
+Build with [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19). The Linux x86-64 release used here has SHA-256 `1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8`. Blood reports compiler `5e13f0cd`. Tests ran on x86-64 Linux with Clang 21.0.0.
+
+```sh
+blood check
+blood test
+blood build --dev -o worker
+printf '%s\n' '{"program":{"kind":"integer","lo":-5,"hi":6},"budget":2,"seed":1}' | ./worker
+```
+
+The first call in this example draws zero, and the second draws one. The stream API also works without the worker.
+
+```blood
+let root = hegel.Stream.new(1)
+let s = root.child(false)
+let x = s.integer(-5,6)
+let y = s.integer(x,6)
+assert x <= y
+```
+
+Blood's built-in property runner supplies seeds and test domains through `std.Tape`. The Hegel sampler maintains its own state.
+
+For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
+
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the ten seeded properties on Blood’s test VM.
+
+To replay a saved scalar failure, send the following line to the worker.
+
+```json
+{"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
+```
+
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, recursive generators, nested lists and arbitrary map values, cloned streams and database support remain open.
+
+## Generate, shrink and replay wide integers
+
+`WideIntegers.generate` accepts Blood `BigInt` endpoints with magnitudes
+up to 1,088 bits. The [native tests](wide_tests.blood) include the full
+unsigned 64-bit domain and a two-unit window around 2¹⁰²⁴. With
+`dependent: true` each callback returns two endpoints and a third integer
+between them. The derived interval can use a different sampling method
+from its parents.
+
+The worker selects this path for `integer` and `dependent` programs
+whose bounds exceed the signed 64-bit range. The protocol
+preserves integers with magnitude at least 2⁶³ as tagged decimal strings.
+For example, the upper unsigned 64-bit endpoint is
+`["integer", "18446744073709551615"]`.
+
+For a single wide integer, use `WideIntegers.check(settings, predicate)`.
+The predicate receives the original `BigInt` on every call, including
+confirmation and shrinking. The reducer works with distances relative to
+the bound nearest zero. An interval near 2⁵¹¹ can therefore shrink exactly
+when its width fits. As with signed integers, a failing interval wider
+than 2⁶³ − 6 returns `.None`. Dependent triples support generation only.
+
+`WideIntegers.inspect` returns a final event even when a changed predicate
+passes. `WideIntegers.replay` requires the failure to reproduce. Both check
+the structure of any unused suffix, and `WideIntegers.blob` re-encodes
+only the consumed integer. See the [native tests](wide_replay_tests.blood)
+for a filtered 511-bit threshold and signed byte boundaries.
+
+## Generate dependent values and sequences
+
+Use `Series.generate` to inspect all generated draws and choices. For example,
+`Series { kind: .Dependent, low: -5, high: 5 }` generates two endpoints and
+a third value between them. The [native tests](series_tests.blood) check that
+the third choice still respects both endpoints after a previous draw is copied.
+
+- `.Filter` retries a value divisible by `divisor` up to twice. An interrupted
+  callback has no draws and retains all three choices.
+- `.Flatmap` draws a nonnegative length followed by that many Boolean flags.
+- `.Flags` and `.List` use `minimum` and `maximum` lengths up to 1,024.
+  Variable-length traces record each continuation decision separately,
+  including forced decisions. Boolean values use 0 and 1 in the native
+  vector. The worker turns them into JSON Booleans. It also maps sampled
+  indices to the corresponding palette entries.
+- `.Permutation` and `.Subsequence` sample from `population` positions
+  without replacement. For example, both copies of `"a"` survive a
+  permutation of `["a", "a", "b"]`. The tape records each choice in the
+  remaining pool. Native draws return original indices, sorted into input
+  order for subsequences.
+- `.Dict` alternates distinct key positions and Boolean values. The worker
+  expects unique string keys. It stops requesting choices when the pool
+  runs out, even if the generator normally adds a continuation marker.
+
+Population sizes are limited to 1,024. For subsequences and dictionaries
+set `minimum` and `maximum` within the population size.
+
+## Replay integer lists and counted choices
+
+Use `series_blob(event.choices)` to save a generated history entry as a
+v1 choice tape. `Series.inspect_list(blob, predicate)` invokes a verdict
+callback with the list elements. `Series.replay_list` returns a result
+only when the failure still reproduces. For variable lengths the tape
+must include every continuation marker, including the final stop. A fixed
+length consumes exactly that many integers with no markers. The worker
+uses Blood's `BigInt` for sums and thresholds so a sum can exceed the
+signed 64-bit range of an individual element.
+
+`Counted.inspect` and `Counted.replay` read a count followed by that many
+integer choices. Their callback receives the count followed by the values.
+With `sized: true` and a positive count, elements range from zero through
+`high / count`. Both APIs validate all declared tape records and return the
+consumed prefix. The count is limited to 1,024.
+
+See the [native replay tests](list_replay_tests.blood) for generated list
+round trips, repaired predicates, and rejected tapes. Counted generation,
+list shrinking and replay for other series kinds remain open.
+
+## Differential checks
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run the following Bash commands.
+
+```bash
+families=()
+for k in boolean integer weighted wide dependent flatmap filter sparse exhausted discard integer-edges integer-int63 integer-landmarks integer-tails probability-edges probability-neighbors probability-mantissa probability-half dependent-edges dependent-compact filter-boundaries; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452111 --vary-budget \
+  --out /tmp/blood211.json --worker ../implementations/blood/worker
+```
+
+All 672 varied-budget histories matched. Earlier programs revealed missed copies of repeated choices after ten valid examples, and a rounding discrepancy in the integer distribution's tails. The worker now keeps a history of typed draw positions and performs the same range reduction as the other engines. These are finite comparisons.
+
+The first four-family run had 25 discrepancies in 64 programs. Rechecking those inputs, four reductions and the 672 fresh programs produced zero differences. For example, the reduced dependent case uses seed `15755400384261495949`, bounds 0 through 1 and an 11-call budget. It exercises the first callback where a copied choice can affect the stream.
+
+The following run verified 47 original failures and 47 changed predicates, with 17 nonfailures skipped.
+
+```sh
+python recheck.py reports/v-generation.json --family threshold --family even \
+  --replay-only --check-fixed --worker ../implementations/blood/worker
+```
+
+The scalar campaign below matched all 672 generated histories, 498 independent replays and 498 changed predicates. A shifted window at seed `15848095250000803173` exposed a tape mismatch. For a final choice of −2⁶² the raw payload is 18 bytes. The encoder now emits the smaller 17-byte zlib payload, matching the reference.
+
+```bash
+families=()
+for k in threshold even mapped mapped-even unsigned-threshold window sparse-threshold divisible divisible-window negative-window offset-threshold crossing-window shifted-window shifted-divisible mapped-window descending-map integer-byte-window integer-tag-window int32-window signed-endpoints bounded-integral; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452121 --vary-budget \
+  --out /tmp/blood212z.json --worker ../implementations/blood/worker
+python recheck.py /tmp/blood212z.json --replay --check-fixed --worker ../implementations/blood/worker
+```
+
+The binary and Unicode campaign matched 320 generated histories and 320
+independent replays. The replay check exercises raw and compressed envelopes
+and rejects truncated tapes when the program requires a choice. A separate
+comparison matched 1,522 historical inputs.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family binary --family byte-lengths --family byte-plateau \
+  --family text --family alphabet --family alphabet-order --family unicode \
+  --family unicode-seams --family string-boundaries --family character-filters \
+  --cases 32 --seed 1452131 --vary-budget --out /tmp/blood213.json --worker "$w"
+python address_replay.py /tmp/blood213.json --out /tmp/blood213replay.json --worker blood "$w"
+python report_matrix.py reports/{nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/blood213hist.json --worker blood "$w"
+```
+
+A fresh comparison matched all 448 series histories across 14 families.
+
+```bash
+families=()
+for k in dependent dependent-compact dependent-edges flatmap filter filter-boundaries discard flags list list-boundaries list-saturation list-precision palette fixed-vector-copies; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452141 --vary-budget \
+  --out /tmp/blood214.json --worker ../implementations/blood/worker
+```
+
+The positional generators matched 320 further varied-budget programs,
+including repeated input values and dictionaries at full capacity.
+Rechecking the 448 earlier series inputs also produced zero differences.
+
+```bash
+python differential.py --family permutation --family subsequence \
+  --family repeated-populations --family dict --family dict-capacity \
+  --cases 64 --seed 1452151 --vary-budget --out /tmp/blood215.json \
+  --worker ../implementations/blood/worker
+python recheck.py /tmp/blood214.json --worker ../implementations/blood/worker
+```
+
+The list replay suite passed 117 checks. The fixed-pair suite checked
+42 reproductions and 42 negative controls. Two saved counted campaigns
+passed 1,799 and 975 checks. A fresh counted run passed 493 checks across
+32 examples, including malformed tapes and predicates that no longer fail.
+An overlapping strict recheck matched 401 failures and 401 repaired
+predicates, skipping 244 programs with no failure tape.
+
+```bash
+w=../implementations/blood/worker
+python list_replay.py --worker "$w" --ids blood --record /tmp/blood216list.json
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"
+python counted_replay.py /tmp/blood216counted.json --cases 32 --seed 1452161 --shrink --worker "$w"
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,typescript-counted}.json \
+  --replay-only --check-fixed --worker "$w"
+```
+
+Two fresh campaigns matched 576 generated histories. They exercise
+dependent bounds that cross the small-pool cutoff, intervals up to the
+full unsigned 64-bit range and the sampler change at signed 128-bit limits.
+An additional 1,522 historical inputs and six reductions also matched.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family dependent-pool --family dependent-span \
+  --family dependent-unsigned --family unsigned64 --cases 64 --seed 1452452 \
+  --vary-budget --out /tmp/blood2452.json --worker "$w"
+python differential.py --family signed-wide-tail --family integer-seam \
+  --family integer-upper-seam --family integer-i128-seam --family bigint \
+  --cases 64 --seed 1452462 --vary-budget --out /tmp/blood2462.json --worker "$w"
+python recheck.py /tmp/blood2452.json /tmp/blood2462.json --worker "$w"
+python recheck.py reports/{bigint-before,bigint,dependent-unsigned-holdout,dependent-unsigned,cpp-bigint,clever-unsigned-before,julia-dependent-unsigned-before}.json \
+  --worker "$w"
+```
+
+The wide failure campaign matched 240 histories. The first encoder chose
+a different valid zlib block in six of eight early `replay-block-width`
+cases. Hegel reduced one to a singleton at 2²⁹⁶, seed
+`1606053297879278095`, budget one. The integer takes 38 signed bytes.
+Together with the ten-byte record header this reaches the 48-byte switch
+to dynamic Huffman coding. The revised encoder matches both the decoded
+value and the exact envelope. Combining four historical reports with the
+fresh campaign matched 620 generated inputs, three reductions, 546
+independent replays and 546 changed predicates.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family i128-failure --family wide-residue \
+  --family wide-offset-failure --family replay-block-width --family replay-block-pattern \
+  --cases 48 --seed 1452502 --vary-budget --out /tmp/blood2502.json --worker "$w"
+python recheck.py reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before}.json \
+  /tmp/blood2502.json --replay --check-fixed --exact-blob --worker "$w"
+```
+
+## Frozen corpus
+
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 577 of 739 histories, comprising 19,509 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 162 histories for generation. The skipped histories do not count as generation matches.

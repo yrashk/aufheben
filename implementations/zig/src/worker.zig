@@ -22,7 +22,7 @@ fn parseInteger(comptime T: type, v: J) !T {
     if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
     const text = try str(v.array.items[1]);
     const n = std.fmt.parseInt(T, text, 10) catch return error.Unsupported;
-    var buf: [330]u8 = undefined;
+    var buf: [331]u8 = undefined;
     if (@abs(n) < 1 << 63 or !eq(text, decimal(n, &buf))) return error.InvalidInteger;
     return n;
 }
@@ -102,9 +102,9 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
 }
 // Avoid one full-width division per digit on every observation. Divide
 // high-to-low 64-bit words by 10^19 and write the remainders backwards.
-fn decimal(n: i1088, buf: *[330]u8) []const u8 {
+fn decimal(n: i1096, buf: *[331]u8) []const u8 {
     if (std.math.cast(i128, n)) |small| return std.fmt.bufPrint(buf, "{d}", .{small}) catch unreachable;
-    var limbs: [17]u64 = undefined;
+    var limbs: [(@bitSizeOf(@TypeOf(n)) + 63) / 64]u64 = undefined;
     var magnitude = @abs(n);
     var left: usize = 0;
     while (magnitude != 0) : (left += 1) {
@@ -137,14 +137,14 @@ fn decimal(n: i1088, buf: *[330]u8) []const u8 {
 }
 
 const Num = struct {
-    n: i1088,
+    n: i1096,
     pub fn jsonStringify(self: Num, js: anytype) !void {
         if (@abs(self.n) < 1 << 63) return js.write(@as(i64, @intCast(self.n)));
-        var b: [330]u8 = undefined;
+        var b: [331]u8 = undefined;
         try js.write(.{ "integer", decimal(self.n, &b) });
     }
 };
-fn num(x: i1088) Num {
+fn num(x: i1096) Num {
     return .{ .n = x };
 }
 const Trace = struct {
@@ -381,6 +381,52 @@ fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     return trace.out.items;
 }
 
+const FloatWire = struct {
+    x: f64,
+    pub fn jsonStringify(self: FloatWire, js: anytype) !void {
+        const raw: u64 = @bitCast(self.x);
+        if (std.math.isFinite(self.x) and raw != 1 << 63) return js.write(self.x);
+        try js.write(.{ "float", num(raw) });
+    }
+};
+fn floatRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const p = get(req, "program");
+    const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
+    const replay = eq(op, "replay");
+    if (!replay and !eq(op, "run")) return error.Unsupported;
+    const width = std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth;
+    const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
+    const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
+    const d = try h.floats.Domain.init(width, lo, hi);
+    const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget > 100000) return error.InvalidBudget;
+    var g = try h.floats.Generator.init(seed, budget, d);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    const constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() };
+    const phase: []const u8 = if (replay) "final" else "generate";
+    const verdict: []const u8 = if (replay) "fail" else "pass";
+    try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
+    var first = true;
+    while (true) {
+        const draw = if (replay) try d.replay(try str(get(req, "blob"))) else g.next() orelse break;
+        if (!first) try w.writeByte(',');
+        first = false;
+        var buf: [16]u8 = undefined;
+        const hex = try std.fmt.bufPrint(&buf, "{x:0>16}", .{@as(u64, @bitCast(draw.value))});
+        const node = .{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = constraints };
+        try std.json.stringify(.{ .phase = phase, .verdict = verdict, .draws = .{.{ "f64", hex }}, .choice_nodes = .{node} }, .{}, w);
+        if (replay) {
+            var encoded: [40]u8 = undefined;
+            try w.print(",\"blob\":\"{s}\"}}", .{draw.encode(&encoded)});
+            return out.items;
+        }
+    }
+    try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
+}
+
 fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const p = get(req, "program");
     const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
@@ -439,11 +485,13 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
     const kind = try str(get(raw, "kind"));
+    if (eq(kind, "tuple") and get(raw, "parts") == .array and primitiveTuple(get(raw, "parts").array.items, get(req, "op") != .null)) return tupleRun(a, req, get(raw, "parts").array.items, default_budget);
+    if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
     if (eq(kind, "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
             const value = get(raw, key);
-            if (value == .array and std.math.cast(i128, try parseInteger(i1088, value)) == null)
+            if (value == .array and std.math.cast(i128, try parseInteger(i1096, value)) == null)
                 return executeWide(a, req, default_budget);
         }
     }
@@ -582,12 +630,12 @@ const WideTrace = struct {
     out: std.ArrayList(u8),
     settings: h.wide.Settings,
     count: usize = 0,
-    multiple: i1088,
+    multiple: i1096,
     even: bool,
-    threshold: ?i1088,
-    upper: ?i1088,
+    threshold: ?i1096,
+    upper: ?i1096,
 
-    fn property(ctx: ?*anyopaque, x: i1088) h.Verdict {
+    fn property(ctx: ?*anyopaque, x: i1096) h.Verdict {
         const t: *WideTrace = @ptrCast(@alignCast(ctx.?));
         if ((t.even and @rem(x, 2) != 0) or (t.multiple != 1 and @rem(x, t.multiple) != 0)) return .reject;
         if (t.threshold) |lo| if (x >= lo and x <= (t.upper orelse x)) return .fail;
@@ -607,16 +655,16 @@ const WideTrace = struct {
         try w.writeAll("]}");
     }
 };
-fn optionalWide(v: J) !?i1088 {
-    return if (v == .null) null else try parseInteger(i1088, v);
+fn optionalWide(v: J) !?i1096 {
+    return if (v == .null) null else try parseInteger(i1096, v);
 }
 fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const v = get(req, "program");
     var trace = WideTrace{
         .out = std.ArrayList(u8).init(a),
         .settings = .{
-            .lo = try parseInteger(i1088, get(v, "lo")),
-            .hi = try parseInteger(i1088, get(v, "hi")),
+            .lo = try parseInteger(i1096, get(v, "lo")),
+            .hi = try parseInteger(i1096, get(v, "hi")),
             .property = WideTrace.property,
             .observe = WideTrace.observe,
             .suppress_filter = flag(get(v, "suppress_filter")),
@@ -653,4 +701,90 @@ fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     }
     try w.writeAll("}}");
     return trace.out.items;
+}
+
+fn primitiveTuple(parts: []const J, replay: bool) bool {
+    var mixed = replay;
+    for (parts) |part| {
+        const tag = str(get(part, "kind")) catch return false;
+        if (eq(tag, "float") or eq(tag, "text") or eq(tag, "binary")) mixed = true else if (!eq(tag, "integer") and !eq(tag, "boolean")) return false;
+    }
+    return mixed;
+}
+
+fn tupleRun(a: Allocator, req: J, parts: []const J, default_budget: usize) ![]const u8 {
+    const Stream = @import("stream.zig");
+    const op = if (get(req, "op") == .null) "run" else try str(get(req, "op"));
+    const replay = eq(op, "replay");
+    if (!replay and !eq(op, "run")) return error.Unsupported;
+    const seed = if (replay) 0 else std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (replay) 1 else if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget == 0 or budget > 100000 or parts.len > tape.capacity) return error.InvalidBudget;
+    const fields = if (replay) try tape.Fields.readPrefix(a, try str(get(req, "blob")), parts.len) else null;
+    var root = Stream.root(seed);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    try w.writeAll(if (replay) "{\"event\":" else "{\"trace\":[");
+    for (0..budget) |i| {
+        if (i != 0) try w.writeByte(',');
+        try w.writeAll(if (replay) "{\"phase\":\"final\",\"verdict\":\"fail\",\"draws\":[[" else "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[[");
+        var nodes = std.ArrayList(u8).init(a);
+        const nw = nodes.writer();
+        const minimal = i == 0 and budget > 1;
+        var child = if (minimal) undefined else root.child();
+        const rng: ?*Stream = if (minimal) null else &child;
+        for (parts, 0..) |p, j| {
+            if (j != 0) {
+                try w.writeByte(',');
+                try nw.writeByte(',');
+            }
+            const record = if (fields) |f| f.items[j] else null;
+            const tag = try str(get(p, "kind"));
+            if (eq(tag, "integer")) {
+                const low = try parseInteger(i1096, get(p, "lo"));
+                const high = try parseInteger(i1096, get(p, "hi"));
+                if (low > high) return error.InvalidBounds;
+                const x = if (record) |b| try tape.decodeWide(b) else if (rng) |r| r.wideInteger(low, high) else std.math.clamp(@as(i1096, 0), low, high);
+                if (x < low or x > high) return error.InvalidReplay;
+                try std.json.stringify(num(x), .{}, w);
+                try std.json.stringify(.{ .type = "integer", .value = num(x), .was_forced = false, .constraints = .{ .min_value = num(low), .max_value = num(high), .weights = null, .shrink_towards = 0 } }, .{}, nw);
+            } else if (eq(tag, "boolean")) {
+                const x = if (record) |b| blk: {
+                    const t = try tape.read(b);
+                    if (t.items[0] != .boolean) return error.InvalidReplay;
+                    break :blk t.items[0].boolean;
+                } else if (rng) |r| r.boolean(0.5) else false;
+                try std.json.stringify(x, .{}, w);
+                try std.json.stringify(.{ .type = "boolean", .value = x, .was_forced = false, .constraints = .{ .p = @as(f64, 0.5) } }, .{}, nw);
+            } else if (eq(tag, "float")) {
+                const lo = if (get(p, "lo") == .null) -std.math.inf(f64) else try number(get(p, "lo"));
+                const hi = if (get(p, "hi") == .null) std.math.inf(f64) else try number(get(p, "hi"));
+                const d = try h.floats.Domain.init(std.math.cast(usize, try int(get(p, "width"))) orelse return error.InvalidWidth, lo, hi);
+                const draw = if (record) |b| try d.replay(b) else d.draw(rng);
+                try w.print("[\"f64\",\"{x:0>16}\"]", .{@as(u64, @bitCast(draw.value))});
+                try std.json.stringify(.{ .type = "float", .value = FloatWire{ .x = draw.raw }, .was_forced = false, .constraints = .{ .min_value = FloatWire{ .x = lo }, .max_value = FloatWire{ .x = hi }, .smallest_nonzero_magnitude = d.minimum, .allow_nan = d.allowNan(), .allow_infinity = d.allowInfinity() } }, .{}, nw);
+            } else {
+                const k: h.sized.Kind = if (eq(tag, "binary")) .binary else .{ .text = if (get(p, "alphabet") == .null) null else try str(get(p, "alphabet")) };
+                const low = std.math.cast(usize, try int(get(p, "minimum"))) orelse return error.InvalidBounds;
+                const high = std.math.cast(usize, try int(get(p, "maximum"))) orelse return error.InvalidBounds;
+                const g = try h.sized.Generator.init(a, seed, budget, k, low, high);
+                if (!g.binary and g.ranges().len == 0) return error.Unsupported;
+                const x = if (record) |b| (try g.replay(b)).value else try g.draw(rng);
+                if (g.binary) {
+                    const enc = std.base64.standard.Encoder;
+                    const draw = .{ "bytes", enc.encode(try a.alloc(u8, enc.calcSize(x.len)), x) };
+                    try std.json.stringify(draw, .{}, w);
+                    try std.json.stringify(.{ .type = "bytes", .value = draw, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high } }, .{}, nw);
+                } else {
+                    try std.json.stringify(x, .{}, w);
+                    try std.json.stringify(.{ .type = "string", .value = x, .was_forced = false, .constraints = .{ .min_size = low, .max_size = high, .intervals = g.ranges() } }, .{}, nw);
+                }
+            }
+        }
+        try w.writeAll("]],\"choice_nodes\":[");
+        try w.writeAll(nodes.items);
+        try w.writeAll("]}");
+    }
+    if (fields) |f| try w.print(",\"blob\":\"{s}\"}}", .{f.prefix}) else try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
 }

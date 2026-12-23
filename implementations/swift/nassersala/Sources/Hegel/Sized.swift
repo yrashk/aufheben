@@ -14,3 +14,9 @@ extension Gen where Value == String {
         Gen { tc in try tc.source.text(size,from:domain) }
     }
 }
+
+extension Gen where Value == Double {
+    public static func floatingPoint(width: Int = 64, in bounds: ClosedRange<Double> = -Double.infinity...Double.infinity) -> Gen {
+        Gen { tc in try tc.source.floatingPoint(width:width,in:bounds) }
+    }
+}

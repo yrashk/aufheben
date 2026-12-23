@@ -2,6 +2,7 @@ import Foundation
 import CZlib
 
 public enum Value: Hashable, Sendable {
+    case floating(UInt64)
     case bytes([UInt8])
     case string([UInt32])
     case integer(Int128)
@@ -31,6 +32,9 @@ enum Tape {
             put(values.count)
             for v in values {
                 switch v {
+                case .floating(let bits):
+                    raw.append(2)
+                    for i in 0..<8 { raw.append(UInt8(truncatingIfNeeded:bits >> (8*i))) }
                 case .bytes(let bytes):
                     raw.append(3)
                     put(bytes.count)
@@ -106,6 +110,12 @@ enum Tape {
             for _ in 0..<count {
                 let kind = try byte()
                 if kind == 5 { values.append(.clone(try records(depth+1))); continue }
+                if kind == 2 {
+                    var bits: UInt64 = 0
+                    for i in 0..<8 { bits |= UInt64(try byte()) << (8*i) }
+                    values.append(.floating(bits))
+                    continue
+                }
                 if kind == 3 {
                     let n = try length()
                     guard n <= raw.count-pos else { throw EngineError.invalidTape }
@@ -118,11 +128,8 @@ enum Tape {
                     guard n <= (raw.count-pos)/4 else { throw EngineError.invalidTape }
                     var xs = [UInt32]()
                     xs.reserveCapacity(n)
-                    for _ in 0..<n {
-                        let x = UInt32(try length())
-                        guard Unicode.Scalar(x) != nil else { throw EngineError.invalidTape }
-                        xs.append(x)
-                    }
+                    // Text records contain u32 words. Only a draw checks the scalar domain.
+                    for _ in 0..<n { xs.append(UInt32(try length())) }
                     values.append(.string(xs))
                     continue
                 }

@@ -1,0 +1,108 @@
+namespace hegel
+
+pub struct ListReplay {
+    event: SeriesEvent
+    verdict: Verdict
+}
+
+pub fn series_blob(choices: Vec<Choice>) -> str {
+    let raw = std.bytes.Bytes.new()
+    raw.push_u32_le(choices.len().to_u32())
+    for node in choices {
+        if node.flag {
+            raw.push_byte(1)
+            raw.push_byte(if node.value == 0 { 0 } else { 1 })
+        } else { append_integer(mut raw,node.value) }
+    }
+    envelope(raw.view_of())
+}
+
+// Validate every record up front, even when the predicate needs only a
+// prefix. Decode values on demand so unused wide integers are permitted.
+struct ListTape {
+    raw: Vec<u8>
+    offsets: Vec<u64>
+}
+
+fn list_tape(blob: str) -> Option<ListTape> {
+    let .Some(raw) = payload(blob) else { return .None }
+    let count = read_count(raw,0)
+    if count > (raw.len()-4)/2 { return .None }
+    let offsets: Vec<u64> = [4]
+    for i in 0..count {
+        let .Some(end) = skip_record(raw,offsets[i],0) else { return .None }
+        offsets.push(end)
+    }
+    .Some(ListTape { raw, offsets })
+}
+
+fn ListTape.integer(t: ListTape, i: u64, low: i64, high: i64) -> Option<Choice> {
+    if i+1 >= t.offsets.len() || t.raw[t.offsets[i]] != 0 { return .None }
+    let .Some(x) = integer_at(t.raw,t.offsets[i],t.offsets[i+1]) else { return .None }
+    if x < low || x > high { return .None }
+    .Some(Choice { value: x, low, high })
+}
+
+fn ListTape.marker(t: ListTape, i: u64) -> Option<bool> {
+    if i+1 >= t.offsets.len() || t.raw[t.offsets[i]] != 1 { return .None }
+    .Some(t.raw[t.offsets[i]+1] != 0)
+}
+
+pub fn Series.inspect_list(g: Series, blob: str, pred: Vec<i64> -> Verdict) -> Option<ListReplay> {
+    if g.kind != .List || g.minimum > g.maximum || g.maximum > 1024 || g.low > g.high { return .None }
+    let .Some(tape) = list_tape(blob) else { return .None }
+    let draws = Vec.new<i64>()
+    let choices = Vec.new<Choice>()
+    let p = g.continuation_probability()
+    for i in 0..g.maximum+1 {
+        if g.variable() {
+            let .Some(more) = tape.marker(choices.len()) else { return .None }
+            let forced = i < g.minimum || i == g.maximum
+            if forced && more != (i < g.maximum) { return .None }
+            choices.push(Choice { flag: true, value: if more { 1 } else { 0 }, probability: p, forced })
+            if !more { break }
+        } else if i == g.maximum { break }
+        let .Some(node) = tape.integer(choices.len(),g.low,g.high) else { return .None }
+        choices.push(node)
+        draws.push(node.value)
+    }
+    let verdict = pred(draws)
+    .Some(ListReplay { event: SeriesEvent { draws, choices }, verdict })
+}
+
+pub fn Series.replay_list(g: Series, blob: str, pred: Vec<i64> -> Verdict) -> Option<ListReplay> {
+    let .Some(r) = g.inspect_list(blob,pred) else { return .None }
+    if r.verdict != .Fail { return .None }
+    .Some(r)
+}
+
+@derive(Copy)
+pub struct Counted {
+    low: i64
+    high: i64
+    sized: bool = false
+}
+
+pub fn Counted.inspect(g: Counted, blob: str, pred: Vec<i64> -> Verdict) -> Option<ListReplay> {
+    if g.low < 0 || g.high < g.low { return .None }
+    let .Some(tape) = list_tape(blob) else { return .None }
+    let .Some(count) = tape.integer(0,g.low,g.high) else { return .None }
+    if count.value > 1024 { return .None }
+    let low = if g.sized { 0i64 } else { g.low }
+    let high = if g.sized && count.value > 0 { g.high/count.value } else { g.high }
+    let choices: Vec<Choice> = [count]
+    let draws: Vec<i64> = [count.value]
+    for i in 0..count.value.to_u64() {
+        let .Some(node) = tape.integer(i+1,low,high) else { return .None }
+        choices.push(node)
+        draws.push(node.value)
+    }
+    let verdict = pred(draws)
+    .Some(ListReplay { event: SeriesEvent { draws, choices }, verdict })
+}
+
+pub fn Counted.replay(g: Counted, blob: str, pred: Vec<i64> -> Verdict) -> Option<ListReplay> {
+    let .Some(r) = g.inspect(blob,pred) else { return .None }
+    if r.verdict != .Fail { return .None }
+    .Some(r)
+}

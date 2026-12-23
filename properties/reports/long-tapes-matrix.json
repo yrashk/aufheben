@@ -1,0 +1,415 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "338c687dbb7805a5df9a7139cb98d6f0193f365b",
+  "sources": {
+    "long-tapes-before.json": {
+      "count": 97,
+      "sha256": "471fd2c7ef3bf972fb52d7644ce2234cf2f6a9eea555bbd4b3103f4da6d04591",
+      "start": 0
+    },
+    "long-tapes.json": {
+      "count": 128,
+      "sha256": "f90539888adcfbbf9b89ee5c2358365f8c52389975f0516ffa203f68235c2d80",
+      "start": 97
+    }
+  },
+  "workers": {
+    "blood": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clever": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clojure": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "clojure-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "cpp-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "csharp": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "elixir-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "erlang": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "fsharp": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "go": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "haskell": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "java": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "julia": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "lean": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nassersala": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "nim": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ocaml-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "odin": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "python-frontend": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "racket": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "rust-adapted": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "sbcl": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "semantical": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "typescript": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "v": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    },
+    "zig": {
+      "long-tapes-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "long-tapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}

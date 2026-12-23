@@ -41,7 +41,7 @@ The [historical audit](../../properties/reports/nim-audit.json) passed 3,224 inp
 ## Public replay
 
 `check` records the first failing draw in `PropertyFailure.blob`.
-`reproduce` checks that the current generator consumes the entire tape
+`reproduce` checks that each consumed choice matches the tape
 and the predicate still returns false. It raises `PropertyFailure` on
 success and `ValueError` for mismatches. Generator and predicate exceptions
 can also propagate.
@@ -189,7 +189,7 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 128 bytes use a native single-block encoder
+Short replay bodies up to 147 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
@@ -242,3 +242,11 @@ python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
 
 All 289 cases matched for generation and replay with the original,
 raw and compressed tapes. Removing the final field prevented replay.
+
+### Text after the last draw
+
+A V1 tape can end with unused text containing a surrogate or a value
+above U+10FFFF. The decoder preserves these 32-bit words as an opaque
+field. Consuming the field as a string fails. A truncated field makes
+the whole tape invalid, even when unused. The native tests cover both
+cases and verify a lossless round trip of the unused bytes.

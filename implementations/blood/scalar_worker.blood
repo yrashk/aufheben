@@ -1,0 +1,78 @@
+namespace hegel
+
+fn scalar_event(g: Integers, e: Event) -> str {
+    let phase = match e.phase {
+        .Generate => "generate", .Unreported => "unreported", .Shrink => "shrink", .Final => "final"
+    }
+    let verdict = match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
+    let nodes = if e.phase == .Unreported { "null" } else { "[${int_node(e.choice,g.low,g.high)}]" }
+    let accepted = if e.phase == .Shrink { ",\"accepted\":${e.accepted}" } else { "" }
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[${int_wire(e.draw)}],\"choice_nodes\":$nodes$accepted}"
+}
+
+fn scalar_response(g: Integers, r: Report) -> str {
+    let out = "{\"trace\":["
+    let first = true
+    for e in r.trace {
+        if !first { out.push(",") }
+        first = false
+        out.push(scalar_event(g,e))
+    }
+    out.push("],\"result\":")
+    match r.status {
+        .Pass => out.push("{\"status\":\"pass\"}"),
+        .Unsatisfiable => out.push("{\"status\":\"unsatisfiable\"}"),
+        .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
+        .Fail => {
+            let last = r.trace[r.trace.len()-1]
+            out.push("{\"status\":\"fail\",\"draws\":[${int_wire(last.draw)}],\"blob\":\"${r.blob}\"}")
+        }
+    }
+    out.push("}")
+    out
+}
+
+@derive(Copy)
+struct Window {
+    threshold: bool
+    low: i64
+    high: i64
+    even: bool
+    divisor: i64
+}
+
+fn Window.verdict(w: Window, x: i64) -> Verdict {
+    if (w.even && x%2 != 0) || x%w.divisor != 0 { return .Reject }
+    if w.threshold && x >= w.low && x <= w.high { return .Fail }
+    .Pass
+}
+
+fn scalar_run(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let g = Integers {
+        low: integer(p.field("lo")?)?, high: integer(p.field("hi")?)?,
+        scale: p.i64_or("scale",1)?, offset: p.i64_or("offset",0)?,
+    }
+    let start = p.get_field("fail_at")?
+    let end = p.get_field("fail_through")?
+    let w = Window {
+        threshold: start.is_some(),
+        low: if start is .Some(v) { integer(v)? } else { 0 },
+        high: if end is .Some(v) { integer(v)? } else { 9223372036854775807 },
+        even: p.bool_or("even_only",false)?, divisor: p.i64_or("multiple_of",1)?,
+    }
+    if w.divisor < 1 { return BAD.clone() }
+    if op == "replay" && w.threshold {
+        let event = g.inspect(req.field("blob")?.as_str()?) { x => w.verdict(x) }
+        let .Some(e) = event else { return "{\"error\":\"did not reproduce\"}" }
+        return "{\"event\":${scalar_event(g,e)},\"blob\":\"${integer_blob(e.choice)}\"}"
+    }
+    if op != "run" { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+    let result = g.check(settings) { x => w.verdict(x) }
+    let .Some(r) = result else { return BAD.clone() }
+    scalar_response(g,r)
+}

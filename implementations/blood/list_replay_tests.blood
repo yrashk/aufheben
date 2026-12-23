@@ -1,0 +1,89 @@
+namespace hegel
+
+fn sum_at_least_nine(xs: Vec<i64>) -> Verdict {
+    let n: i64 = 0
+    for x in xs { n = n+x }
+    if n >= 9 { .Fail } else { .Pass }
+}
+
+test "generated lists preserve choices and forced markers during replay" (seed: u64, mut random: std.Tape) {
+    let minimum = random.pick(5)
+    let maximum = minimum + random.pick(5)
+    let g = Series { kind: .List, low: -10, high: 10, minimum, maximum }
+    let .Some(r) = g.generate(Settings { seed, budget: 12 }) else { assert false
+        return }
+    for event in r.trace {
+        let blob = series_blob(event.choices)
+        let .Some(replay) = g.inspect_list(blob,sum_at_least_nine) else { assert false
+            return }
+        assert replay.verdict == sum_at_least_nine(event.draws)
+        assert replay.event.draws == event.draws
+        assert replay.event.choices.len() == event.choices.len()
+        for i in 0..event.choices.len() {
+            let actual = replay.event.choices[i]
+            let expected = event.choices[i]
+            assert actual.value == expected.value && actual.flag == expected.flag
+            assert actual.forced == expected.forced && actual.probability == expected.probability
+        }
+    }
+}
+
+test "a list must stop at maximum and inspect can report a repaired predicate" {
+    let g = Series { kind: .List, low: 0, high: 9, minimum: 0, maximum: 1 }
+    let more = Choice { flag: true, value: 1 }
+    let stop = Choice { flag: true, value: 0 }
+    let n = Choice { value: 9 }
+    let blob = series_blob([more,n,stop,n])
+    let .Some(replay) = g.replay_list(blob,sum_at_least_nine) else { assert false
+        return }
+    assert replay.event.choices.len() == 3 && replay.event.choices[2].forced
+    let changed = g.replay_list(blob) { xs => Verdict.Pass }
+    assert changed.is_none()
+    let inspected = g.inspect_list(blob) { xs => Verdict.Pass }
+    let .Some(fixed) = inspected else { assert false
+        return }
+    assert fixed.verdict == .Pass && fixed.event.draws == replay.event.draws
+    for bad in [series_blob([more,n]),series_blob([more,n,more]),series_blob([n,n,stop])] {
+        assert g.inspect_list(bad,sum_at_least_nine).is_none()
+    }
+    let required = Series { kind: .List, minimum: 1, maximum: 3 }
+    assert required.inspect_list(series_blob([stop]),sum_at_least_nine).is_none()
+}
+
+test "counted suffix bounds depend on the count and consume only the required prefix" {
+    let g = Counted { low: 0, high: 8, sized: true }
+    let two = Choice { value: 2 }
+    let four = Choice { value: 4 }
+    let blob = series_blob([two,four,four])
+    let .Some(r) = g.replay(blob,sum_at_least_nine) else { assert false
+        return }
+    assert r.event.choices[0].high == 8 && r.event.choices[1].high == 4
+    let shorter = series_blob([Choice { value: 1 },four,four])
+    let .Some(fixed) = g.inspect(shorter,sum_at_least_nine) else { assert false
+        return }
+    assert fixed.verdict == .Pass && fixed.event.choices.len() == 2
+    assert fixed.event.choices[1].high == 8
+    assert g.replay(shorter,sum_at_least_nine).is_none()
+    for bad in [series_blob([two,four]),series_blob([two,four,Choice { value: 5 }]),
+                series_blob([two,four,Choice { value: 0, flag: true }])] {
+        assert g.inspect(bad,sum_at_least_nine).is_none()
+    }
+}
+
+test "sum thresholds can exceed signed machine bounds" {
+    for x in [9223372036854775807i64,-9223372036854775807i64-1] {
+        let node = Choice { value: x }
+        let blob = series_blob([node,node])
+        let exact = if x < 0 { "-18446744073709551616" } else { "18446744073709551614" }
+        let higher = if x < 0 { "-18446744073709551615" } else { "18446744073709551615" }
+        let value = int_wire(x)
+        for threshold in [exact.clone(),higher] {
+            let request = "{\"op\":\"replay\",\"program\":{\"kind\":\"list\",\"minimum\":2,\"maximum\":2,\"lo\":$value,\"hi\":$value,\"fail_at\":[\"integer\",\"$threshold\"]},\"blob\":\"$blob\"}"
+            let response = handle(request)?
+            let replay = std.json.Cursor.new(response)
+            let expected = if threshold == exact { "fail" } else { "pass" }
+            assert replay.field("event")?.field("verdict")?.as_str()? == expected
+            assert replay.field("blob")?.as_str()? == blob
+        }
+    }
+}

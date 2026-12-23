@@ -1,6 +1,5 @@
-module Hegel.Stream (Root, Stream, Random, word, unit, runDraw, index, pick, root, copyPair, child, uniform64, coin, continuation, integer, width) where
+module Hegel.Stream (Root, Stream, Random, word, unit, runDraw, index, pick, root, copyPair, child, uniform64, between, floatWeights, coin, continuation, integer, width) where
 
-import Control.Monad (replicateM_)
 import Control.Monad.State.Strict (State, runState, state)
 import Data.Bits
 import Data.List (nub, sort, foldl')
@@ -10,7 +9,7 @@ import Prelude hiding (foldl')
 foreign import ccall unsafe "math.h log2" log2 :: Double -> Double
 
 data Root = Root !Word64 !Word64 !Word64 !Word64
-data Stream = Stream !Root !Double !Double !Double
+data Stream = Stream !Root !Double !Double !Double [Double]
 type Random = State Root
 
 root :: Word64 -> Root
@@ -47,33 +46,35 @@ gamma k = do
 
 -- Allocate every mixture before the first draw, including the float mixture.
 child :: Root -> (Stream, Root)
-child parent = (Stream s (a/total) (b/total) (c/total), next)
+child parent = (Stream s (a/total) (b/total) (c/total) fs, next)
   where
     (start,next) = runState (Root <$> word <*> word <*> word <*> word) parent
-    ((a,b,c,total),s) = runState weights start
+    ((a,b,c,total,fs),s) = runState weights start
     weights = do
       x <- gamma 0.08
       y <- gamma 0.8
       z <- gamma 0.12
       w <- gamma 2.2
-      replicateM_ 9 (gamma 0.25)
-      replicateM_ 5 (gamma 0.125)
-      replicateM_ 2 (gamma 0.25)
-      _ <- gamma 4
-      pure (x,y,z,x+y+z+w)
+      xs <- mapM gamma (replicate 9 0.25 ++ replicate 5 0.125 ++ [0.25,0.25,4])
+      pure (x,y,z,x+y+z+w,map (/sum xs) xs)
 
--- The tree target uses one word, with a second only on a possible carry.
+floatWeights :: Stream -> [Double]
+floatWeights (Stream _ _ _ _ fs) = fs
+
+-- The tree target and floating-point bands use one word and a possible carry.
 uniform64 :: Int -> Stream -> (Integer,Stream)
-uniform64 n (Stream s a b c) = (shiftR y 64,Stream t a b c)
-  where
-    draw = ((*toInteger n) . toInteger) <$> word
-    (x,u) = runState draw s
-    (y,t) | mod x (bit 64) > bit 64 - toInteger n =
-              runState (((+x) . flip shiftR 64) <$> draw) u
-          | otherwise = (x,u)
+uniform64 n = runDraw (between 0 (toInteger n - 1))
+
+between :: Integer -> Integer -> Random Integer
+between lo hi = do
+  let n = hi-lo+1
+      draw = ((n*) . toInteger) <$> word
+  x <- draw
+  y <- if mod x (bit 64) > bit 64 - n then (+x) . flip shiftR 64 <$> draw else pure x
+  pure (lo + shiftR y 64)
 
 coin :: Double -> Stream -> (Bool,Stream)
-coin p (Stream s a b c) = (toInteger x < truncate (p*18446744073709551616), Stream t a b c)
+coin p (Stream s a b c fs) = (toInteger x < truncate (p*18446744073709551616), Stream t a b c fs)
   where (x,t) = runState word s
 
 special, diffuse :: [Integer]
@@ -85,7 +86,7 @@ diffuse = sort $ nub [s*(x+d) | x <- landmarks, d <- [-1..1], s <- [-1,1]]
           [product [1..n] | n <- [9..20]] ++ [510510,6469693230,304250263527210,32589158477190044730]
 
 runDraw :: Random a -> Stream -> (a,Stream)
-runDraw action (Stream s a b c) = (x,Stream t a b c)
+runDraw action (Stream s a b c fs) = (x,Stream t a b c fs)
   where (x,t) = runState action s
 
 pick :: [a] -> Random a
@@ -101,7 +102,7 @@ index count = do
 
 -- Collection markers consume the low byte, unlike ordinary Boolean draws.
 continuation :: Double -> Stream -> (Bool,Stream)
-continuation p (Stream s a b c) = (x .&. 255 >= cutoff, Stream t a b c)
+continuation p (Stream s a b c fs) = (x .&. 255 >= cutoff, Stream t a b c fs)
   where (x,t) = runState word s
         cutoff = max 1 (min 255 (truncate (256*(1-p))))
 
@@ -184,7 +185,7 @@ large lo hi = do
 
 integer :: Integer -> Integer -> Stream -> (Integer,Stream)
 integer lo hi stream | lo == hi = (lo,stream)
-integer lo hi (Stream s a b c) = (value,Stream t a b c)
+integer lo hi (Stream s a b c fs) = (value,Stream t a b c fs)
   where
     (value,t) = runState draw s
     within x = lo <= x && x <= hi

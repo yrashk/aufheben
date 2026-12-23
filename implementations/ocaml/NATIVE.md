@@ -5,7 +5,7 @@
 
 Local OCaml modules provide the public subset, stream, reducer and tape. Zarith provides arbitrary-precision arithmetic. Camlzip handles decompression and fallback compression.
 
-**Source evidence.** The signature targets the original primitive API. Selected primitive examples in `check.ml` use a local exception helper. See the [Hegel license](LICENSE.hegel).
+**Source evidence.** The signature targets the original primitive API. Selected primitive examples in `native.ml` use a local exception helper. See the [Hegel license](LICENSE.hegel).
 
 **Native entry point.** [`hegel.ml`](hegel.ml) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f1e51b9f15b0b1a730b75421c155003b923fd226).
 
@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](short_deflate.ml) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -112,3 +112,35 @@ combining marks, immutable observations and empty alphabets.
 Standalone replay decodes bytes directly and text as little-endian
 Unicode scalar values. The engine checks lengths and alphabet membership
 before exposing a recorded value to the property.
+
+## Floating point
+
+The [OCaml sampler](floats.ml) implements the same 17 mixture components
+as the [Python](../python/hegel/floats.py) and [Rust](../rust/src/floats.rs)
+ports. Both OCaml frontends use the weights initialized on stream creation.
+The adaptation exposes the sampler through a printable generator. The
+[codec](tape.ml) reads and writes tag 2 as eight little-endian bytes,
+preserving NaN payloads and signed zero before width conversion.
+
+The [shared suite](native.ml) adds five float examples from the pinned
+OCaml primitive tests under [MIT](LICENSE.hegel), using local assertion
+helpers. Separate tests cover excluded endpoints, overflow projection,
+a changed predicate and a bound that rejects the recorded choice.
+
+## Child streams
+
+`Hegel.clone` is a local extension inherited by the adaptation.
+The [stream](stream.ml) takes four consecutive words from its parent
+and inherits the parent's sampling weights. The [runner](hegel.ml)
+retains live children in creation order and closes all of them when
+the callback returns. Recursive choice encoding uses the existing
+[OCaml tape codec](tape.ml). Only the [worker](check.ml) translates
+the native span names to the pinned generator and primitive IDs.
+
+The [clone reducer](clone_shrink.ml) follows the passes exercised by
+the [Nim implementation](../nim/src/hegel/clone_shrink.nim), using
+Zarith for signed distances and the local [integer search](shrink.ml).
+It caches completed probes and replays incomplete deletions to preserve
+interrupted events. The [native suite](native.ml) exercises both
+frontends, checking sibling order, stale predicates, child lifetimes,
+unstable consumption, exact attempt counts and independent blob replay.

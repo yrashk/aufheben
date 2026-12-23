@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/hegel_short_deflate.erl) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -111,3 +111,8 @@ choice nodes to replay inputs. Both kinds produce binaries in the public
 API. Tag 3 stores raw bytes and tag 4 stores little-endian UTF-32 scalar
 values. Even a byte sequence containing valid UTF-8 cannot satisfy a
 text draw on replay.
+
+The upstream `float/0` and `float/2` constructors now draw through
+[hegel_floats](src/hegel_floats.erl). The native `float/3` extension
+exposes the portable widths and unbounded replay. Non-finite choices
+retain their binary64 bits in tagged tuples.

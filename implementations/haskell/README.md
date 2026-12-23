@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 707 runs,
-24,237 callbacks and 198 replays. It skipped 32 other runs. The 45
-Hspec examples include all three unchanged BasicProperties tests and
-42 local tests. These cover nested threshold checks, typed bounds,
+failure replays and skipped runs. The verifier matched 739 runs,
+25,261 callbacks and 198 replays without skips. The 63 Hspec
+examples include all three unchanged BasicProperties tests, 12
+[Zizek floating-point examples](test/FloatProperties.hs) and 48 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -203,12 +203,12 @@ the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
 affine maps, dependent integer draws, rejection, nested lists, tuples,
 sampling, branches, ordered distinct lists, sets, filters, dependent lists,
-permutations, subsequences, dictionaries, counted sequences, IP addresses
-and UUIDs. List sum failure blobs can
+permutations, subsequences, dictionaries, counted sequences, IP addresses,
+UUIDs, floating-point numbers, bytes and text. List sum failure blobs can
 be replayed and checked against changed predicates. The worker runs sum searches
 for fixed pairs and variable lists of integers from zero through a common upper bound.
-General shrinking across multiple draws, floats,
-text, general recursive and stateful generators, targets, databases, concurrent
+General shrinking of multiple draws, floats and text remains open.
+General recursive and stateful generators, targets, databases, concurrent
 properties, multiple failures and rich reporting remain open. Origins
 currently group by exception type. Replay runs once. The configured
 generation phases support Generate alone and Generate with Shrink.
@@ -413,3 +413,53 @@ Run from `properties/` with the same worker.
 python address_replay.py reports/clojure-sized.json \
   --worker haskell "$w" --out /tmp/haskell-sized-replay.json
 ```
+
+### Floating-point builders and replay
+
+```haskell
+unitInterval :: G.Gen Float
+unitInterval = G.float & G.exclusiveMin 0 & G.exclusiveMax 1 & G.build
+
+finiteValues :: G.Gen Double
+finiteValues = G.double & G.disallowNan & G.disallowInfinity & G.build
+```
+
+Setting either endpoint excludes NaNs. Setting both excludes infinities.
+The last setter for each endpoint determines whether it is inclusive.
+The sampler keeps a binary64 choice on the tape even for `G.float`. At
+seed 9 with a one-call budget, an unconstrained float uses a negative
+binary64 choice outside the finite Float range. Its mantissa selects
+a finite positive value before rounding. The native tests replay
+`AAEAAAACNQXqTEdiT84=` and reject the same tape with a changed predicate.
+
+The worker uses `G.floating` to observe the widened public projection and
+keep exceptional binary64 payloads intact. The typed Float builder can
+only expose the payload bits that fit in a Float. Both use the same
+sampler and tape representation. General float shrinking remains open.
+
+Run from `properties/` with the worker built above.
+
+```bash
+fams=()
+for name in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  fams+=(--family "$name")
+done
+python differential.py "${fams[@]}" --cases 32 --seed 1452096 --vary-budget \
+  --out /tmp/haskell-floats.json --worker "$w"
+python float_bounds.py --out /tmp/haskell-bounds.json --worker haskell "$w"
+python address_replay.py reports/rust-floats.json --out /tmp/haskell-replay.json --worker haskell "$w"
+python mixed_campaign.py --seed 1452085 --cases 64 --unbounded --repeated --seams --worker "$w"
+```
+
+GHC 9.12.2 with hegeltest 0.6.1 and libhegel 0.53.8 matched 288 varied-budget
+programs across nine families, 36 changed-bound pairs and 864 standalone
+failure probes. The mixed campaign passed 69 programs including five fixed
+probes. Nine tapes used raw bytes and 60 were compressed.
+
+## Unused text on replay
+
+V1 text consists of length-prefixed 32-bit words. The decoder requires
+every declared word even when an earlier draw fails. A non-scalar
+record stays opaque until consumed, at which point a text draw reports
+replay overrun. The [tests](test/Spec.hs) exercise surrogate endpoints,
+0x110000, 0xffffffff and a missing byte.

@@ -45,6 +45,9 @@ public final class Check {
 
     private static boolean supported(JsonObject p) {
         return switch (p.get("kind").getAsString()) {
+            case "streams" -> !p.has("shrink") || !p.get("shrink").getAsBoolean() ||
+                p.getAsJsonArray("steps").asList().stream()
+                    .filter(x -> !x.getAsJsonArray().get(0).getAsString().equals("clone")).count()==1;
             case "text" -> p.has("minimum") && p.has("maximum") && p.size()==(p.has("alphabet") ? 4 : 3);
             case "characters" -> p.size()==6 && p.has("codec") && p.has("min_codepoint") &&
                 p.has("max_codepoint") && p.has("include_characters") && p.has("exclude_characters");
@@ -267,10 +270,51 @@ public final class Check {
         };
     }
 
+    private static BigInteger streams(TestCase root, JsonObject p) {
+        if (!p.has("shrink") || !p.get("shrink").getAsBoolean()) root.disableBranchShrinking();
+        var cases = new ArrayList<TestCase>();
+        cases.add(root);
+        var sum = BigInteger.ZERO;
+        for (var element : p.getAsJsonArray("steps")) {
+            var step = element.getAsJsonArray();
+            var tc = cases.get(step.get(1).getAsInt());
+            switch (step.get(0).getAsString()) {
+                case "clone" -> cases.add(tc.branch());
+                case "boolean" -> {
+                    if (tc.draw(Generators.booleans())) sum = sum.add(BigInteger.ONE);
+                }
+                case "int" -> sum = sum.add(tc.draw(step.size()==2 ? integers(p) :
+                    Generators.bigIntegers().min(number(step.get(2))).max(number(step.get(3)))));
+                default -> throw new IllegalArgumentException("Invalid stream step");
+            }
+        }
+        return sum;
+    }
+
+    // The portable observation API uses the reference generator and primitive
+    // label IDs. Java's local span labels are specific to the Java frontend.
+    private static List<List<Object>> childSpans(TestCase tc) {
+        var spans = new ArrayList<List<Object>>();
+        for (var span : tc.spans) {
+            boolean integer = span.label()==Label.of("hegel.integers");
+            if (!integer && span.label()!=Label.of("hegel.booleans")) continue;
+            // Even an interrupted draw opens both reference spans, with
+            // start == end when the child tape has already run out.
+            spans.add(List.of(integer ? "12151622342271564127" : "11831254163728645249",
+                span.start(),span.end(),span.discarded()));
+            spans.add(List.of(integer ? "4292566895643532246" : "14264759746430117512",
+                span.start(),span.end(),span.discarded()));
+        }
+        return spans;
+    }
+
     private static JsonArray choiceNodes(TestCase tc) {
         var nodes = new JsonArray();
         for (var node : tc.choices) {
             switch (node) {
+                case TestCase.Branch n -> nodes.add(JSON.toJsonTree(Map.of(
+                    "type","clone","constraints",Map.of("spans",childSpans(n.child())),
+                    "value",choiceNodes(n.child()),"was_forced",false)));
                 case TestCase.TextChoice n -> nodes.add(JSON.toJsonTree(Map.of(
                     "type", "string", "constraints", Map.of("min_size",n.min(),"max_size",n.max(),
                         "intervals",n.intervals()), "value",n.value(), "was_forced",false)));
@@ -305,23 +349,24 @@ public final class Check {
         boolean counted = p.get("kind").getAsString().equals("counted");
         if (counted && (!supported(p) || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
-        if (!counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))
+        boolean branches = p.get("kind").getAsString().equals("streams");
+        if (!branches && !counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
-        var generator = counted ? null : compile(p);
+        var generator = branches || counted ? null : compile(p);
         var output = new JsonObject();
         var failure = new AssertionError("program replay");
         try {
             var report = Hegel.run(tc -> {
-                var draw = counted ? drawCounted(tc,p) : tc.draw(generator);
-                var draws = counted ? tc.draws.values().stream().map(Check::encoded).toList()
+                var draw = branches ? streams(tc,p) : counted ? drawCounted(tc,p) : tc.draw(generator);
+                var draws = branches || counted ? tc.draws.values().stream().map(Check::encoded).toList()
                     : List.of(list || scalar ? encoded(draw) :
                         Set.of("ipv6", "uuid").contains(p.get("kind").getAsString())
                             ? specialValue(draw) : portableDraw(draw,tc));
                 output.add("event",JSON.toJsonTree(Map.of("draws",draws,
                     "choice_nodes",choiceNodes(tc),"verdict","fail","phase","final")));
                 output.addProperty("blob",Tape.encode(tc.choices));
-                if (scalar || list || counted) {
-                    BigInteger value = scalar || counted ? (BigInteger)draw : ((List<?>)draw).stream()
+                if (branches || scalar || list || counted) {
+                    BigInteger value = branches || scalar || counted ? (BigInteger)draw : ((List<?>)draw).stream()
                         .map(BigInteger.class::cast).reduce(BigInteger.ZERO,BigInteger::add);
                     predicate(p,tc,value,failure);
                     if (p.has("fail_at"))
@@ -344,13 +389,18 @@ public final class Check {
     private static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
         boolean counted = p.get("kind").getAsString().equals("counted");
-        Generator<?> gen = counted ? null : compile(p);
+        boolean branches = p.get("kind").getAsString().equals("streams");
+        Generator<?> gen = branches || counted ? null : compile(p);
         var trace = new JsonArray();
         var failure = new AssertionError("counterexample");
         var settings = new Settings().seed(seed).testCases(budget);
         if (p.has("suppress_filter") && p.get("suppress_filter").getAsBoolean())
             settings = settings.suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
         var report = Hegel.run(tc -> {
+            if (branches) {
+                predicate(p,tc,streams(tc,p),failure);
+                return;
+            }
             if (counted) {
                 predicate(p,tc,drawCounted(tc,p),failure);
                 return;

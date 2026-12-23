@@ -49,6 +49,14 @@
 
 (load (merge-pathnames "deflate.lisp" *load-truename*))
 
+(defun double-bits (x) (u64 (sb-kernel:double-float-bits x)))
+(defun bits-double (n)
+  (sb-kernel:make-double-float (ash (if (logbitp 63 n) (- n (pow2 64)) n) -32)
+                               (ldb (byte 32 0) n)))
+
+;; Preserve unused non-scalar text separately from strings and octets.
+(defstruct raw-text data)
+
 (defun encode-tape (values)
   (let ((data (make-array 32 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
     (flet ((emit (x &optional (n 1))
@@ -59,10 +67,15 @@
           (integer
            (let ((size (1+ (floor (integer-length x) 8))))
              (emit 0) (emit 10) (emit size 4) (emit x size)))
+          (double-float (emit 2) (emit (double-bits x) 8))
           (boolean (emit 1) (emit (if x 1 0)))
           ((vector (unsigned-byte 8))
            (emit 3) (emit (length x) 4)
            (loop for b across x do (emit b)))
+          (raw-text
+           (let ((words (raw-text-data x)))
+             (emit 4) (emit (/ (length words) 4) 4)
+             (loop for b across words do (emit b))))
           (string
            (emit 4) (emit (length x) 4)
            (loop for c across x for n = (char-code c) do
@@ -91,12 +104,14 @@
                       (subseq data i (incf i n))))
                  (4 (let ((n (take 4)))
                       (when (> (* 4 n) (- (length data) i)) (error "Truncated string"))
-                      (let ((out (make-string n)))
+                      (let ((out (make-string n)) (start i))
                         (dotimes (j n out)
                           (let ((x (take 4)))
                             (when (or (> x #x10ffff) (<= #xd800 x #xdfff))
-                              (error "Invalid scalar"))
+                              (setf i (+ start (* n 4)))
+                              (return (make-raw-text :data (subseq data start i))))
                             (setf (char out j) (code-char x)))))))
+                 (2 (bits-double (take 8)))
                  (1 (not (zerop (take))))
                  (0 (let* ((tag (take)) (n (cond ((< tag 10) (pow2 (mod tag 5)))
                                                  ((= tag 10) (take 4)) (t (error "Invalid tag"))))

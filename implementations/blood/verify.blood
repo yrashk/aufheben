@@ -1,0 +1,130 @@
+namespace hegel
+
+// Compare one complete JSON value, preserving integer tokens without f64
+// conversion and ignoring only object field order and decimal formatting.
+fn same(left: std.json.Cursor, right: std.json.Cursor) -> bool fails { std.json.Bad } {
+    let kind = left.kind()?
+    if kind != right.kind()? { return false }
+    let a = left
+    let b = right
+    match kind {
+        .Null => true,
+        .Bool => a.as_bool()? == b.as_bool()?,
+        .Str => a.as_str()? == b.as_str()?,
+        .Number => {
+            if (try a.as_i64()) is .Ok(x) {
+                if (try b.as_i64()) is .Ok(y) { return x == y }
+            }
+            a.as_f64()? == b.as_f64()?
+        },
+        .Array => {
+            while a.next_elem()? is .Some(x) {
+                let .Some(y) = b.next_elem()? else { return false }
+                if !same(x,y)? { return false }
+            }
+            b.next_elem()?.is_none()
+        },
+        .Object => {
+            let n: u64 = 0
+            while a.next_field()? is .Some(f) {
+                let key = f.key_str()?
+                let .Some(y) = right.get_field(key)? else { return false }
+                if !same(f.value,y)? { return false }
+                n = n + 1
+            }
+            while b.next_field()? is .Some(g) {
+                if n == 0 { return false }
+                n = n-1
+            }
+            n == 0
+        }
+    }
+}
+
+struct Counts {
+    runs: u64 = 0
+    calls: u64 = 0
+    replays: u64 = 0
+    skipped: u64 = 0
+}
+
+fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, std.Malformed } {
+    let p = run.field("program")?
+    let kind = p.field("kind")?.as_str()?
+    if kind == "sequence" {
+        let item = p.field("element")?.field("kind")?.as_str()?
+        if item != "integer" && item != "boolean" && item != "sample" {
+            total.skipped = total.skipped+1
+            return
+        }
+    } else if kind == "list" || kind == "counted" {
+        if !fits(p)? {
+            total.skipped = total.skipped+1
+            return
+        }
+    } else if kind == "dependent" {
+        if p.get_field("fail_at")?.is_some() {
+            total.skipped = total.skipped+1
+            return
+        }
+    } else if kind != "integer" && kind != "permutation" && kind != "subsequence" && kind != "dict"
+              && kind != "boolean" && kind != "weighted" && kind != "text" && kind != "binary" && kind != "characters" {
+        if !(kind == "affine" || kind == "filter" || kind == "flatmap") || !fits(p)? {
+            total.skipped = total.skipped+1
+            return
+        }
+    }
+    let trace = run.field("trace")?
+    let result = run.field("result")?
+    if result.str_or("status","")? == "fail" {
+        let program = std.text.from_utf8_slice(p.raw()?)?
+        let blob = result.field("blob")?.as_str()?
+        let req = "{\"op\":\"replay\",\"program\":$program,\"blob\":\"$blob\"}"
+        let response = handle(req)?
+        let replay = std.json.Cursor.new(response)
+        let actual_blob = replay.field("blob")?.as_str()?
+        if kind == "list" || kind == "counted" {
+            let .Some(expected) = payload(blob) else { assert false
+                return }
+            assert payload(actual_blob) == Option.Some(expected)
+        } else { assert actual_blob == blob }
+        let n: u64 = 0
+        let scan = trace
+        while scan.next_elem()? is .Some(event) { n = n+1 }
+        assert same(trace.index(n-1)?,replay.field("event")?)?
+        total.replays = total.replays+1
+    }
+    // A replayed failing list does not establish generation or shrinking.
+    if kind == "counted" || (kind == "list" && p.get_field("fail_at")?.is_some()) {
+        total.skipped = total.skipped+1
+        return
+    }
+    let response = handle(std.text.from_utf8_slice(run.raw()?)?)?
+    let actual = std.json.Cursor.new(response)
+    assert same(result,actual.field("result")?)?
+    assert same(trace,actual.field("trace")?)?
+    let scan = trace
+    while scan.next_elem()? is .Some(event) { total.calls = total.calls + 1 }
+    total.runs = total.runs + 1
+}
+
+fn check_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.json.Bad, std.sys.IoError, std.Malformed } {
+    let total = Counts {}
+    let dirs: Vec<str> = ["../../fixtures","../../fixtures/oracle"]
+    for dir in dirs {
+        for entry in std.sys.Fs.list(dir)? {
+            if !entry.name.ends_with(".json") { continue }
+            let data = std.sys.Fs.read_text("$dir/${entry.name}")?
+            let doc = std.json.Cursor.new(data)
+            assert doc.field("settings")?.field("test_cases")?.as_u64()? == 32
+            let runs = doc.field("runs")?
+            while runs.next_elem()? is .Some(run) { total.check(run)? }
+        }
+    }
+    std.sys.Stdio.write_out("${total.runs} histories, ${total.calls} callbacks, ${total.replays} standalone replays, ${total.skipped} skipped histories\n")?
+}
+
+fn verify() needs { std.sys.Fs, std.sys.Stdio } {
+    let ok: Option<()> = try check_all()
+    assert ok.is_some()
+}

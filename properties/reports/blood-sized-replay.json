@@ -1,0 +1,33 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c4744bd63164b46f0e200e85b6555e20dfd3235c",
+  "sources": {
+    "blood-sized.json": {
+      "count": 320,
+      "sha256": "143a1ac52ed3a568bd33f9b65eac1b9a2034604069a04ac2b1548adc5a295a07",
+      "start": 0
+    },
+    "clojure-sized.json": {
+      "count": 320,
+      "sha256": "2aac4574da7093a105ee3f9dd742483ebeaaf8d14a1922d98caded90238fc67a",
+      "start": 560
+    },
+    "v-sized.json": {
+      "count": 240,
+      "sha256": "5593a7743e5aee99655431547b0eddd1bea63c46c51ea6a3e737f55f4fceeebc",
+      "start": 320
+    }
+  },
+  "workers": {
+    "blood": {
+      "matched": 880
+    },
+    "racket": {
+      "matched": 880
+    },
+    "v": {
+      "matched": 880
+    }
+  }
+}

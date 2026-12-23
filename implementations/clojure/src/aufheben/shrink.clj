@@ -61,7 +61,7 @@
 
 (defn- rank [x] (- (* 2 (abs x)) (if (pos? x) 1 0)))
 
-(defn integer [lo hi initial evaluate]
+(defn integer [lo hi initial evaluate & [deletion]]
   ;; Work in distances from the simplest allowed value. Negative-only
   ;; intervals use reflected distances. Cache failed as well as passing probes.
   (let [lo (bigint lo) hi (bigint hi) origin (max lo (min hi 0N))
@@ -101,7 +101,7 @@
                 (if (= step mutate) (step) (stabilize #(deref best) step))
                 (not= old @best)))]
       ;; Successful passes move to the front of the next sweep.
-      (loop [passes [#(smaller 0N) #(when (neg? @best) (smaller (- @best)))
+      (loop [passes [#(smaller 0N) (or deletion (constantly nil)) #(when (neg? @best) (smaller (- @best)))
                      #(minimize (fn [] @best) magnitude smaller)
                      binary
                      #(let [old @best]
@@ -426,3 +426,107 @@
             (if (or shorter improved)
               (recur (concat shorter improved idle))
               (tape @best))))))))
+
+;; A nested pair has an independent span tree. Its deletions and probes
+;; run through the whole parent callback, including interrupted prefixes.
+(defn child-pair [nodes initial probe]
+  (let [[a b] (mapv :constraints nodes)
+        lower (bigint (:min_value a)) upper (bigint (:max_value a))
+        origin (max lower (min 0N upper))
+        reflect (if (neg? upper) - identity)
+        restore #(+ origin (reflect %))
+        lo (if (neg? upper) 0N (- lower origin))
+        hi (if (neg? upper) (- upper lower) (- upper origin))
+        second-hi (if (zero? origin) (bigint (:max_value b)) hi)
+        limits [hi second-hi]
+        best (volatile! (mapv #(reflect (- (bigint %) origin)) initial))
+        seen (volatile! {@best true})
+        changed (volatile! #{}) checkpoint (volatile! @best)
+        paired (min (- lo) hi)
+        position #(if (<= (abs %) paired) (rank %) (+ (abs %) paired))
+        at (fn [j] (cond (> j (* 2 paired)) (if (or (zero? lo) (> hi (- lo))) (- j paired) (- paired j))
+                         (odd? j) (inc (quot j 2))
+                         :else (- (quot j 2))))]
+    (letfn [(attempt [xs & [mode]]
+              (let [better (neg? (compare (mapv rank xs) (mapv rank @best)))]
+                (when (and (or better mode) (<= lo (xs 0) hi) (<= lo (xs 1) second-hi))
+                  (when (or (= mode :continuation) (not (contains? @seen xs)))
+                    (vswap! seen assoc xs (probe (mapv restore xs) better mode)))
+                  (when (and better (@seen xs))
+                    (vreset! best xs)
+                    (doseq [i [0 1] :when (not= (xs i) (@checkpoint i))]
+                      (vswap! changed conj i))
+                    true))))
+            (put [i x & [mode]] (or (= x (@best i)) (attempt (assoc @best i x) mode)))
+            (neighbor [i delta x]
+              (let [j (+ (position x) delta)]
+                (when (<= 0 j (- (limits i) lo)) (put i (at j) :probe))))
+            (offset []
+              (when (and (= 2 (count @changed)) (not-any? zero? @best))
+                (let [base @best limit (apply min (map abs base))]
+                  (doseq [factor (if (neg? lo) [1 -1] [1])]
+                    (search (fn [k] (and (<= k limit)
+                                         (attempt (mapv #(* factor (- % (* k (compare % 0)))) base)))))))
+                (vreset! changed #{})
+                (vreset! checkpoint @best)))
+            (groups []
+              (let [[x y] @best]
+                (when (and (= x y) (not (zero? x)))
+                  (attempt [0N 0N])
+                  (let [n (@best 0) d (compare n 0)]
+                    (search #(let [v (* d (quot (abs n) (pow2 %)))] (attempt [v v])))
+                    (doseq [step [2 1] :when (not (zero? (@best 0)))]
+                      (search #(let [v (- (@best 0) (* d % step))] (attempt [v v]))))))))
+            (zeros [] (doseq [i [0 1]] (put i 0N)))
+            (reorder []
+              (let [[x y] @best]
+                (when (< (rank y) (rank x))
+                  (if (<= x second-hi) (attempt [y x])
+                    (some (fn [_] (attempt [y (min 1N second-hi)] :continuation)) [1 2])))))
+            (deletions []
+              (let [[x y] @best cut #(probe (mapv (fn [v] (restore (if (> v hi) (min 1N hi) v))) %) false :deletion)]
+                (cut []) (cut [y]) (cut [x])
+                (dotimes [_ 7] (cut []))
+                (cut [y])))
+            (signs [] (doseq [i [0 1]] (put i 0N) (when (neg? (@best i)) (put i (- (@best i))))))
+            (binary []
+              (doseq [i [0 1]]
+                (minimize #(@best i)
+                          #(when (or (put i %) (and (pos? %) (put i (- %)))) (offset) true)
+                          #(put i (if (neg? (@best i)) (- %) %)))))
+            (halve []
+              (when-not (neg? upper)
+                (doseq [i [0 1]] (bisect 0N (@best i) #(not (put i %))))))
+            (transfer []
+              (let [[x y] @best total (+ x y)]
+                (when-not (or (zero? x) (attempt [0N total]))
+                  (bisect 0N (abs x) #(let [v (* % (compare x 0))] (not (attempt [v (- total v)])))))))
+            (together []
+              (let [[x y] @best d (if (neg? x) 1 -1)]
+                (search #(and (<= % (abs x)) (attempt [(+ x (* % d)) (+ y (* % d))])))))
+            (bump []
+              (let [[x y] @best j (position x) end (- second-hi lo)]
+                (when (pos? j)
+                  (when (neg? x) (attempt [(- x) (- y)]))
+                  (doseq [v (distinct [0N (at (dec j))])]
+                    (attempt [v y]) (attempt [v 0N])
+                    (when-not (some #(let [k (+ (position y) %)] (and (<= k end) (attempt [v (at k)]))) [1 2 4])
+                      (doseq [k [1 2 4 8 16 32 64 128] :while (<= k end)]
+                        (attempt [v (at (dec k))]) (attempt [v (at k)]))
+                      (attempt [v (at end)]))))))
+            (shorten []
+              (doseq [i [0 1]]
+                (neighbor i 1 (@best i))
+                (put i (at (- (limits i) lo)) :probe)))
+            (mutate []
+              (let [base @best]
+                (doseq [i [0 1] k (range 1 6)]
+                  (neighbor i k (base i)) (neighbor i (- k) (base i)))))
+            (repeat-step [step] #(stabilize (fn [] @best) step))]
+      (loop [passes [(repeat-step groups) (repeat-step zeros) reorder deletions
+                     #(do (attempt [0N 0N]) (stabilize (fn [] @best) zeros))
+                     signs (repeat-step binary) (repeat-step halve) offset (repeat-step transfer)
+                     together bump shorten mutate]]
+        (let [results (group-by (fn [step] (let [old @best] (step) (not= old @best))) passes)]
+          (when (seq (results true)) (recur (concat (results true) (results false))))))
+      (mapv restore @best))))

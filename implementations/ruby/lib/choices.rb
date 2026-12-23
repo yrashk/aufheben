@@ -32,6 +32,7 @@ module Hegel
           n.times { |i| data << ((x >> (8 * i)) & 255) }
         when CloneRecord then append_records(data << 5, x.children)
         when Float then data << [2, x].pack("CE")
+        when RawText then data << [4, x.data.bytesize / 4].pack("CV") << x.data
         when String
           if x.encoding == Encoding::BINARY
             data << [3, x.bytesize].pack("CV") << x
@@ -71,6 +72,9 @@ module Hegel
     end
 
     CloneRecord = Struct.new(:children)
+    # A complete V1 field may be unused even if it contains non-scalars.
+    # Keep it distinct from Strings so neither text nor bytes can consume it.
+    RawText = Struct.new(:data)
 
     def records(raw, pos, depth)
       raise ArgumentError if depth > 100 || pos+4 > raw.bytesize
@@ -97,8 +101,12 @@ module Hegel
           raise ArgumentError if pos + size > raw.bytesize
           value = raw.byteslice(pos, size)
           if tag == 4
-            value = value.unpack("V*").pack("U*")
-            raise ArgumentError unless value.valid_encoding?
+            points = value.unpack("V*")
+            value = if points.any? { |c| c > 0x10ffff || c.between?(0xd800, 0xdfff) }
+              RawText.new(value)
+            else
+              points.pack("U*")
+            end
           end
           values << value
           pos += size

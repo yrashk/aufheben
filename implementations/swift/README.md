@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 23 | 707 | 24,237 | 198 | 32 |
-| Nassersala | 5 original + 10 local | 707 | 24,237 | 198 | 32 |
-| Semantical | 6 original + 11 local | 707 | 24,237 | 198 | 32 |
+| Shared engine | 26 | 739 | 25,261 | 198 | 0 |
+| Nassersala | 5 original + 12 local | 739 | 25,261 | 198 | 0 |
+| Semantical | 6 original + 13 local | 739 | 25,261 | 198 | 0 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -189,10 +189,10 @@ python mixed_campaign.py --integer-tapes --cases 128 --seed 1451774 --worker "$w
 
 The target is the pinned 0.53.8 observable behavior. Generation includes
 copy attempts across repeated primitive and composite spans. Search reduces
-single integers, counted integer sequences and the integer arrays
+single integers, child stream integers, counted integer sequences and the integer arrays
 described above. It identifies failures by error type. General
 multi-choice shrinking, general recursive and
-stateful generation, floats, general text shrinking, arbitrary dictionary generators,
+stateful generation, general floating-point shrinking, general text shrinking, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
 seed zero. The codec caps decoded data at 16 MiB and 2²⁰ choices.
@@ -213,7 +213,7 @@ worker passes its own public integer generator. The reducer targets
 count-based predicates on a single sequence, with positive minima through
 ten and empty minima tested through upper bound 32. It does not infer
 counted structure from an arbitrary loop. The short-tape encoder follows
-[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 128 bytes. Longer
+[miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 147 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
 
 ### Collection campaign results
@@ -310,7 +310,7 @@ width distribution uses a floating-point CDF. Reduction translates
 one-sided intervals to signed distances before calling the Int128
 reducer. The worker restricts failure programs beyond Int128 to spans
 below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
-wide collection elements and exact compression for bodies over 128
+wide collection elements and exact compression for bodies over 147
 bytes remain open.
 
 From `properties/`, with Swift 6.4.2 and the pinned oracle environment
@@ -430,3 +430,103 @@ the paths above.
 ```bash
 python address_replay.py reports/clojure-sized.json --worker nassersala "$n" --worker semantical "$s" --out /tmp/swift-sized-replay.json
 ```
+
+## Binary32 and binary64
+
+Both packages expose `Gen<Double>.floatingPoint(width: 32, in: -1...1)`.
+The default width is 64. Binary32 bounds must be exactly representable as
+`Float`. The generator returns a `Double` so the caller can inspect the
+projected value's bits and retain NaN payloads. For example, replaying
+`AAEAAAACNQXqTEdiT84=` with unbounded width 32 gives bits
+`0x47ed891d20000000`. The tape holds the original negative binary64
+choice. Changing the lower bound to positive zero rejects this tape,
+even though the projected value is positive.
+
+Run the comparison from `properties/` with the three checkers built above.
+
+```bash
+base=../implementations/swift
+paths=(--worker nassersala "$base/nassersala/.build/debug/Check"
+       --worker semantical "$base/semantical/.build/debug/Check")
+families=()
+for f in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452082 --vary-budget --out /tmp/swift208.json --worker "$base/.build/debug/Check"
+python report_matrix.py /tmp/swift208.json --out /tmp/sw208both.json "${paths[@]}"
+python float_bounds.py "${paths[@]}" --out /tmp/sw208bounds.json
+python address_replay.py reports/rust-floats.json --jobs 2 --out /tmp/sw208replay.json "${paths[@]}"
+```
+
+The shared checker and each frontend matched 288 varied-budget programs,
+864 standalone replays and 36 edge cases including changed bounds. The
+corpus covers both signed zeros, infinities, quiet and signaling NaNs,
+subnormals and adjacent bounds. These checks exercise generation and
+replay. General floating-point reduction remains open.
+
+## Child streams
+
+Use `try tc.clone()` in either package. A child takes four words from its
+parent and inherits its sampling weights. Further draws from that child
+advance its own stream. A child can itself create another child, up to
+100 levels. Use each stream within the callback that created it.
+
+With Nassersala, a failing property can save a nested counterexample.
+
+```swift
+let gen = Gen<Int64> { tc in
+    let child = try tc.clone()
+    return try child.draw(.int(in: 0...127))
+}
+try forAll(gen, testCases: 64, seed: 52) { x in
+    if x >= 13 { throw Witness.threshold }
+}
+```
+
+Here `Witness` is an error type with a `threshold` case. Semantical
+can consume the same tape, `AAEAAAAFAQAAAAAKAQAAAA0=`.
+
+```swift
+try property(settings: Settings(), reproducing: ["AAEAAAAFAQAAAAAKAQAAAA0="]) { tc in
+    let child = try tc.clone()
+    if try child.draw(.integers(in: 0...127)) >= 13 { throw Witness.threshold }
+}
+```
+
+Both examples intentionally fail with 13. Drawing the integer directly
+from the parent rejects the nested tape. The reducer covers one child
+chain ending in one or two bounded integers and two siblings with one
+integer each. Different pair bounds must both start at zero. The
+search uses exact wide offsets and limits distances to `Int128.max / 8`.
+More general stream trees can generate and replay without minimization.
+
+Run from `properties/` with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+base=../implementations/swift
+paths=(--worker "$base/.build/debug/Check" --worker "$base/nassersala/.build/debug/Check" --worker "$base/semantical/.build/debug/Check")
+families=()
+for name in $(python -c 'import json; print(*[k for k in json.load(open("reports/matrix.json"))["workers"]["nassersala"] if k.startswith("clone-")])'); do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 12 --vary-budget --seed 1452106 --out /tmp/swift210.json --worker "$base/.build/debug/Check"
+python recheck.py /tmp/swift210.json --replay --check-fixed "${paths[@]}"
+python recheck.py /tmp/swift210.json --replay-only --check-fixed "${paths[@]}"
+python clone_replay.py /tmp/swift210.json "${paths[@]}"
+python recheck.py reports/*clone*before.json --reduced-only --replay --check-fixed "${paths[@]}"
+```
+
+Each of the three checkers passed 224 strict failure replays and 224
+changed predicates. The remaining 88 inputs produced no failure tape.
+Each also passed 1,569 replay edits including 76 draw reschedulings,
+129 widened intervals and 129 bounds excluding the saved value. The
+nine historical reductions matched, including seven replayable failures
+with changed-predicate controls.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text
+word, 0xD800. A property drawing only the integer can replay the zero.
+Drawing the text rejects the surrogate. Truncating the last word makes
+even the integer replay invalid because every record must be complete.
+The [native tests](Tests/EngineTests/Engine.swift) also cover 0x110000 and 0xFFFFFFFF.

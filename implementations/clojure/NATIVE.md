@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/aufheben/short_deflate.clj) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -96,3 +96,12 @@ The worker alone renders network bytes and UUIDs in the comparison format.
 string into one choice. The ordered constants follow Hegel under the
 [MIT license](LICENSE.hegel). Both frontends use the same JVM stream and
 tape codec. The codec counts Unicode scalars and writes them as UTF-32LE.
+
+The [floating-point sampler](src/aufheben/floats.clj) and raw choice codec
+are shared with the adaptation. Both run on the JVM. The typed public
+generators and the worker's widened projection are tested separately.
+
+Both public APIs expose `clone!` as an Aufheben extension. Child state,
+nested tape serialization, integer and pair reduction live in the
+shared Clojure namespaces. The observation labels describe the pinned
+oracle's primitive draws.

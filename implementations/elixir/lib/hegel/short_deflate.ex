@@ -27,12 +27,13 @@ defmodule Hegel.ShortDeflate do
     67,
     83,
     99,
-    115
+    115,
+    131
   ]
-  @distances [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97]
+  @distances [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129]
   @order [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 
-  def pack(data) when byte_size(data) > 128, do: :zlib.compress(data)
+  def pack(data) when byte_size(data) > 147, do: :zlib.compress(data)
 
   def pack(data) do
     items = tokens(data, 0)

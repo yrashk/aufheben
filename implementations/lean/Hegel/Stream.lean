@@ -48,22 +48,26 @@ structure Stream where
   a : Float
   b : Float
   c : Float
+  floatWeights : Array Float
   deriving Inhabited
 
-private def weights : Random (Float × Float × Float) := do
+private def weights : Random (Float × Float × Float × Array Float) := do
   let a ← gamma 0.08
   let b ← gamma 0.8
   let c ← gamma 0.12
   let d ← gamma 2.2
   let total := a+b+c+d
+  let mut ws := #[]
   for i in [:17] do
-    let _ ← gamma (if i == 16 then 4 else if i >= 9 && i <= 13 then 0.125 else 0.25)
-  return (a/total,b/total,c/total)
+    let w ← gamma (if i == 16 then 4 else if i >= 9 && i <= 13 then 0.125 else 0.25)
+    ws := ws.push w
+  let sum := ws.foldl (· + ·) 0
+  return (a/total,b/total,c/total,ws.map (· / sum))
 
 def child : Random Stream := do
   let seed := Root.mk (← word) (← word) (← word) (← word)
-  let ((a,b,c),root) := weights.run seed
-  return ⟨root,a,b,c⟩
+  let ((a,b,c,ws),root) := weights.run seed
+  return ⟨root,a,b,c,ws⟩
 
 def index (n : Nat) : Random Nat := do
   let x := n * ((← word) >>> 32).toNat

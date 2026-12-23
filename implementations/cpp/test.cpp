@@ -295,6 +295,27 @@ int main() {
         });
     }
 
+    // A declared text suffix can contain non-scalar words if unused.
+    for (uint32_t word : {0xd800u, 0xdfffu, 0x110000u, 0xffffffffu}) {
+        hegel::detail::Bytes bytes{0, 2,0,0,0, 1,1, 4,1,0,0,0};
+        for (int i=0; i<4; ++i) bytes.push_back(uint8_t(word >> (8*i)));
+        auto encoded = hegel::detail::base64(bytes);
+        expect<Failure>([&] {
+            hegel::test([](hegel::TestCase& tc) {
+                assert(tc.draw(gs::booleans()));
+                throw Failure{};
+            }, {}, {encoded});
+        });
+        expect<std::invalid_argument>([&] {
+            hegel::test([](hegel::TestCase& tc) {
+                tc.draw(gs::booleans());
+                tc.draw(gs::text({.min_size=1,.max_size=1}));
+            }, {}, {encoded});
+        });
+        bytes.pop_back();
+        expect<std::invalid_argument>([&] { hegel::detail::decode(hegel::detail::base64(bytes)); });
+    }
+
     // Unicode sizes count scalar values even for multi-byte UTF-8.
     expect<std::invalid_argument>([] { gs::text({.min_size=1,.alphabet=""}); });
     expect<std::invalid_argument>([] { gs::text({.alphabet="\xed\xa0\x80"}); });

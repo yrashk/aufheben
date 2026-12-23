@@ -25,6 +25,7 @@ module internal Blob =
         w.Write(values.Length)
         for v in values do
             match v with
+            | NonScalarText -> invalidArg "values" "Cannot generate non-scalar text"
             | Clone _ -> invalidArg "values" "Cannot generate clone choices"
             | Bit b -> w.Write(1uy); w.Write(b)
             | FloatBits bits -> w.Write(2uy); w.Write(bits)
@@ -47,7 +48,7 @@ module internal Blob =
 
     let encode values =
         let data = raw values
-        match (if data.Length <= 129 then ShortDeflate.pack data else None) with
+        match (if data.Length <= 148 then ShortDeflate.pack data else None) with
         | Some result -> Convert.ToBase64String(result)
         | None when data.Length-1 > (64 <<< 20) -> Convert.ToBase64String(data)
         | None ->
@@ -114,11 +115,14 @@ module internal Blob =
                         if tag=3uy then Bytes (r.ReadBytes n)
                         else
                             let sb = System.Text.StringBuilder()
+                            // An unused record needs all its words, but only a draw
+                            // needs them to form a valid string.
+                            let mutable valid = true
                             for _ in 1..n do
                                 let cp = r.ReadInt32()
-                                if not (System.Text.Rune.IsValid cp) then invalid()
-                                sb.Append(Char.ConvertFromUtf32 cp) |> ignore
-                            Text (sb.ToString())
+                                if not (System.Text.Rune.IsValid cp) then valid <- false
+                                if valid then sb.Append(Char.ConvertFromUtf32 cp) |> ignore
+                            if valid then Text (sb.ToString()) else NonScalarText
                     | 0uy,sub when sub <= 10uy ->
                         let n = if sub = 10uy then r.ReadInt32() else 1 <<< (int sub % 5)
                         if n < 0 || int64 n > stream.Length-stream.Position then invalid()

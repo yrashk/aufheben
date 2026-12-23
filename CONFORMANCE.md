@@ -3343,6 +3343,240 @@ with `--seed 1452071 --cases 128` yielded 133 matches per path including
 five fixed probes, with 17 raw and 116 compressed tapes. These worker
 counts measure the shared engine. The builder has its own native tests.
 
+### Seven additional float paths
+
+At ff5550d, both Clojure frontends, both OCaml frontends, both Swift
+frontends and Zig gained nine sampled families apiece. They matched 852
+of 1,008 comparisons each. Across all 30 paths that brings the ranked
+sample to 26,430 matches, 3,810 errors or unsupported cases and no
+returned trace differences. Eight paths matched all 168 families,
+15 matched 142 and seven matched 133. The outstanding families in
+that snapshot are the nine float families on seven paths and 26 clone
+families on 22 paths.
+
+Each of the seven additions passed 864 independent replay probes and
+36 boundary pairs, for 6,048 replays and 252 boundary pairs. Each
+also verified all 739 frozen runs, 25,261 callbacks and 198 replays
+without skips. The Clojure checks ran on OpenJDK 21.0.13. Both
+frontends share the raw choice sampler and each passed 28 native tests
+with 473 assertions. See the [campaign commands](properties/README.md#extending-the-floating-point-comparison-to-23-paths).
+
+The [expanded float comparison](properties/reports/float-expanded-matrix.json)
+matched 3,465 histories on each of 23 frontend paths, or 79,695 comparisons.
+The 69 mixed programs at seed 1452085 passed on both Clojure, OCaml and
+Swift paths. Zig rejected a two-field float and Boolean tuple. At a9ec221
+it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/README.md#mixed-primitive-tuples).
+The [decimal endpoint check](properties/README.md#binary64-endpoint-sweep)
+also includes SBCL and the two reductions from its decimal parser bug.
+
+### Nine float families on all 30 measured paths
+
+At cda19da, Odin, Erlang, SBCL and both Elixir workers each matched
+[5,300 histories](properties/reports/float-five-matrix.json). At b9273d0,
+Lean and Haskell each matched [5,878 histories](properties/reports/float-final-matrix.json).
+Each of these seven paths also passed 864 independent replay probes,
+36 changed-bound pairs and the 739 frozen histories with 198 failure
+replays. The [campaign commands](properties/README.md#completing-the-nine-sampled-float-families)
+identify the input sets. F186 and F187 describe signed-zero and NaN
+regressions, including the reduced cases.
+
+All 30 paths now match the nine sampled float families. The ranked
+sample has 26,808 matches and 3,432 errors or unsupported cases, with
+no returned trace differences. Eight paths matched 168 families and
+22 matched 142. The remaining 26 families in this snapshot exercise
+cloned streams. This is a finite sample. General float shrinking,
+the full public APIs and unmeasured behaviors remain open.
+
+### Cloned streams, Blood and V
+
+At 1c68025 both Clojure, OCaml, Rust and Swift paths matched the 26
+sampled clone families. In the [separate cross-check](properties/README.md#nested-integer-streams-on-eight-more-frontend-paths),
+six paths matched all 1,561 histories. Both Rust paths differed on the
+same interleaved program, input 1,214 counting from zero. All eight
+matched 13 historical reductions, including 11 failure replays and
+their changed predicates.
+
+After 6739c38 restored the generator span around repeated integer
+draws, both Rust paths matched [all 1,561 histories](properties/reports/clone-rust-recheck-matrix.json)
+and [141 focused cases](properties/reports/rust-interleaved-matrix.json),
+including a reduction and 128 fresh interleaved programs.
+
+At 77dcc4a, [Blood and V](properties/README.md#blood-and-v) joined the
+ranked sample as independent native implementations. The frozen
+verifiers and the ranked sample have different inputs and denominators.
+
+| Path | Matched families of 168 | Ranked inputs of 1,008 | Frozen histories of 739 | Frozen skips | Failure replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blood 0.0.19 | 21 | 134 | 330 | 409 | 126 |
+| V 0.5.3 | 54 | 332 | 544 | 195 | 134 |
+
+Blood supports signed 64-bit and Boolean draws with scalar tape replay.
+General failure generation and shrinking remain open. V includes scalar
+shrinking, affine mapping and a subset of collections. Neither has
+arbitrary-size integers, floats or cloned streams. The 32-path sample
+records 28,522 matches, 3,734 errors or unsupported requests and zero
+differences among returned traces. Sixteen paths match all 168 sampled
+families. The supplemental Rust discrepancy illustrates why that finite
+result cannot establish full compatibility.
+
+### Scalar shrinking, sized draws and child streams at 03c8e9f
+
+| Native path | Complete sampled families of 168 | Matched inputs of 1,008 | Frozen histories | Frozen skips | Independent frozen replays |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Blood 0.0.19 | 42 | 260 | 464 | 275 | 134 |
+| V 0.5.3 | 64 | 392 | 572 | 167 | 134 |
+| Java 21 | 151 | 906 | 739 | 0 | 198 |
+| TypeScript on Node 24.22.3 | 168 | 1,008 | 763 | 0 | 220 |
+
+TypeScript includes 24 extra child-stream fixtures. The other three
+paths ran the base 739 histories. In the ranked sample 17 paths now
+match every input, twelve match 142 families, and the other three
+appear above. Across all 32 paths, 28,918 inputs matched and 3,338
+were unsupported or errored. No returned trace differed in this
+sample. The [separate campaigns](properties/README.md#scalar-sized-and-child-stream-cross-checks)
+exercise different seeds, historical reductions and changed predicates.
+
+Blood still lacks multi-choice shrinking. V lacks sized shrinking.
+Java covers nested integer leaves but still lacks pair and sibling
+reduction. TypeScript supports specific tree shapes and synchronous
+schedules. No claim about general concurrent scheduling follows from
+these tests.
+
+### Clever at 9460344
+
+[Clever 0.4.0](implementations/clever/README.md) adds an independent
+native path. Its law runner checked 248 inputs. The verifier matched
+259 of 739 frozen histories (8,632 callbacks) and skipped 480. It
+matched 84 of 1,008 ranked inputs, covering all six inputs in each
+of 14 families. It returned errors for the other 924. Failure
+generation, replay and shrinking remain open.
+
+All 33 paths matched all 60 [seed transport checks](properties/reports/seed-boundaries-matrix.json).
+Two fresh campaigns exposed a probability type mismatch and a
+logarithm rounding difference that changed a large integer draw.
+The [historical comparison](properties/reports/clever-original-matrix.json)
+retains the latter and its reduction. See [reproduction commands](properties/README.md#seed-transport-and-clever)
+for the corrected comparisons and the 672 fresh inputs.
+
+### Sized generation and scalar tape compatibility
+
+Blood 0.0.19 added ten binary, Unicode and character families. At 1818e4b
+it matched 320 of the 1,008 shared generation histories across 52 complete
+families. V matched 392 across 64 families. Clever's new scalar replay
+support does not increase its 14 generation families. The [separate replay
+comparison](properties/README.md#scalar-tape-compatibility) includes both
+raw and compressed choices, changed predicates, malformed lengths, legacy
+integer widths and unused text. At c4744bd, 30 of 33 paths rejected
+complete unused non-scalar text that the pinned reference accepts.
+Structural acceptance of a suffix never implies that the worker can
+generate or consume it as a Unicode string.
+
+At b8646ce all 33 paths matched the [same 1,296 probes](properties/reports/scalar-tapes-after.json)
+and [1,232 more at seed 1452311](properties/reports/scalar-tapes-fresh.json).
+The second run checked 466 reproductions, 466 repaired predicates and 300
+invalid requests per path. The worker event and consumed payload are compared
+against the generated failure because direct reference replay omits the
+choice nodes and blob. These probes cover scalar integer and affine replay.
+They do not establish compatibility for other choice types or shrink traces.
+
+### Clever scalar generation and V landmark sampling
+
+Clever 0.4.0 at 0d98b2f matched 35 of 168 complete sampled families
+(210 histories), up from 14. It matched 393 frozen runs, 13,540 callbacks
+and 134 independent failure replays, skipping 346 unsupported histories.
+The native check exercised 4,096 seeds. Its reducer supports one signed
+integer or affine draw with a span up to 2⁶³ − 6 and signed 64-bit outputs.
+The [21-family campaign](properties/README.md#clever-shrinking-and-short-integer-tapes)
+at seed 1452321 found two generation differences in V 0.5.3. At cbd79be
+V deduplicates the combined narrow-range pool. Both one-draw witnesses
+and the fresh controls are in the [landmark comparison](properties/README.md#signed-32-bit-landmarks).
+All 33 paths matched 154 exact short failure tapes, including 32 cases
+where raw and compressed payloads tied in length.
+
+At cbd79be the 33 paths each matched 1,008 scalar histories and 566
+supplemental boundary checks. The latter include 96 repeated histories.
+The generation ranking is based on the separate six-per-family sample.
+
+### Multi-draw generation
+
+At 26d2e98 the six-per-family comparison measured Clever 0.4.0 at 54 of
+168 complete families (332 histories), Blood 0.0.19 at 64 (392), and
+V 0.5.3 at 64 (392). Each supported four of six histories in each of
+the dependent-pool and dependent-span families. Partial results do
+not count as complete. Clever verified 544 frozen histories, 18,627
+callbacks and 134 independent failure replays, skipping 195 histories.
+Blood verified 572 histories, 19,462 callbacks and 134 replays, skipping
+167. All 33 paths matched the [86 scheduler and exhaustion checks](properties/README.md#series-generation).
+
+### Position selection and sequence replay
+
+The [generation comparison](properties/reports/series-generation-matrix.json)
+at 26d2e98 matched 1,472 histories on each of 33 paths across 19 families.
+The [counted replay comparison](properties/reports/series-counted-replay.json)
+at 05c497e matched 493 checks per path, including three historical
+regressions. Both used hegeltest 0.6.1 and libhegel 0.53.8.
+
+Blood 0.0.19, Clever 0.4.0, V 0.5.3 and Racket each passed 401 historical
+failure replays and 401 changed predicates. The first three native
+verifiers now check 198 tapes each, including 64 list failures whose
+generation remains unsupported. V and Blood checked 572 of 739 frozen
+histories (19,462 callbacks). Clever checked 544 (18,627 callbacks).
+These supplemental runs leave the six-per-family ranking unchanged.
+[Commands and scope](properties/README.md#sequence-comparisons)
+
+### Sized choices in Clever
+
+At c5f3b17 Clever 0.4.0 matched all six samples in 64 of 168 families
+and four each in dependent-pool and dependent-span (392 of 1,008
+histories overall). The standalone verifier matched 572 of 739 frozen
+histories, 19,462 callbacks and 198 replays. It skipped 167 histories
+for generation. The Unicode round-trip law passed 246 inputs and the
+fixed controls rejected incompatible tags, invalid scalar values and
+an out-of-range emoji. Text and byte shrinking remain open.
+
+All 33 paths matched 480 fresh histories across ten families and 63
+alphabet checks. Clever and Racket matched 2,082 historical inputs.
+[Commands, versions and reports](properties/README.md#alphabet-equivalence-and-sized-choices)
+
+### Wide scalar generation and replay
+
+At a7e9ebd, Blood 0.0.19, V 0.5.3 and Clever 0.4.0 each cover
+79 of 168 ranked families, up from 74. Each matched 474 of 1,008
+histories and returned worker errors for the other 534. Each native verifier matched 577 of 739 frozen
+histories (19,509 callbacks), skipped 162 histories for generation
+and reproduced 198 failure tapes independently.
+
+All 33 paths matched [2,070 unsigned and dependent histories](properties/README.md#unsigned-wire-boundaries).
+V and Racket also [replayed 323 historical failures](properties/reports/v-wide-replay.json)
+and checked 323 changed predicates each. They skipped 60 nonfailures.
+That earlier replay comparison allowed different compression bytes.
+See the [V replay instructions](implementations/v/README.md#wide-failure-tapes).
+
+The [wide integer comparison](properties/README.md#wide-integer-generation)
+matched 1,653 histories and 126 targeted interval placements per path
+across all 33 workers at 523d06a. A separate 2,724-case historical
+comparison covered Blood, Clever, Racket and V. Those inputs include
+repeated programs and should not be added to the ranking. These are
+generation checks. In particular, passing large domains does not show
+that shrinking or replay works at those widths.
+
+### Wide failure shrinking and replay bytes
+
+At 338c687, Blood, Clever, V and Racket each matched
+[1,436 generation and shrink histories](properties/reports/native-wide-shrink-matrix.json).
+The first three workers accept magnitudes through 1,088 bits and shrink
+narrow intervals with spans up to 2⁶³ − 6. The new families cover signed
+128-bit failures, wide offsets, residue filters and two block patterns.
+Each worker also matched [1,553 exact replay envelopes and 1,553 changed
+predicates](properties/reports/native-wide-strict.json) across those
+histories and the long tapes below. There were 108 nonfailures to skip.
+
+All 33 paths matched [225 long-tape cases](properties/reports/long-tapes-matrix.json)
+including the 129-byte regression. Zig widened its public scalar from
+`i1088` to `i1096` for signed storage. These comparisons stop at 147
+payload bytes and do not establish arbitrary DEFLATE equivalence.
+[Commands and limits](properties/README.md#wide-failures-and-long-integer-tapes)
+
 ## Experimental Rattle
 
 [Rattle](implementations/rattle/README.md) has a standalone verifier and

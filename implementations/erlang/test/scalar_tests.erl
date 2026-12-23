@@ -476,3 +476,35 @@ sized_replay_test() ->
         Bad = hegel_tape:encode(Xs),
         ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(P,Bad))
     end,[[],[{string,<<"ab">>}],[{bytes,B}],[{bytes,B},{bytes,<<"aaa">>}],[{bytes,B},{string,<<"aab">>}]]).
+
+floating_replay_test() ->
+    hegel:check(fun(TC) ->
+        X = hegel:draw(TC,hegel_gen:float(32,-1,1)),
+        ?assert(is_float(X) andalso X >= -1 andalso X =< 1)
+    end,opts()),
+    ?assertError(badarg,hegel_gen:float(+0.0,-0.0)),
+    Blob = <<"AAEAAAACNQXqTEdiT84=">>,
+    Draw = fun(TC) -> hegel:draw(TC,hegel_gen:float(32,undefined,undefined)) end,
+    ?assertError({found,16#47ed891d20000000},
+                 hegel:reproduce(fun(TC) -> error({found,hegel_floats:bits(Draw(TC))}) end,Blob)),
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Draw,Blob)),
+    lists:foreach(fun(N) ->
+        V = {ieee,N}, B = hegel_tape:encode([V]),
+        ?assertEqual([V],hegel_tape:decode(B)),
+        ?assertError({found,V},hegel:reproduce(fun(TC) -> error({found,Draw(TC)}) end,B))
+    end,[16#7ff0000000000123,16#fff8000000000123]).
+
+unused_text_replay_test() ->
+    Prefix = <<0,2:32/little,1,1,4,1:32/little>>,
+    First = fun(TC) -> hegel:draw(TC,hegel_gen:boolean()) end,
+    Stop = fun(TC) -> error({found,First(TC)}) end,
+    More = fun(TC) -> First(TC), error({unexpected,hegel:draw(TC,hegel_gen:text(1,1))}) end,
+    lists:foreach(fun(C) ->
+        Blob = base64:encode(<<Prefix/binary,C:32/little>>),
+        Values = hegel_tape:decode(Blob),
+        ?assertEqual(Values,hegel_tape:decode(hegel_tape:encode(Values))),
+        ?assertError({found,true},hegel:reproduce(Stop,Blob)),
+        ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(More,Blob))
+    end,[16#d800,16#110000,16#ffffffff]),
+    Short = base64:encode(<<Prefix/binary,0:24>>),
+    ?assertError(function_clause,hegel_tape:decode(Short)).

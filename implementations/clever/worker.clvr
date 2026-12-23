@@ -1,0 +1,2879 @@
+import std.io.*
+import std.math.*
+import std.collections.*
+import std.json.*
+import std.strings.*
+@limits(heap = 256 MiB)
+
+// SplitMix64 seeds, xoshiro256++ state and per-example distribution parameters.
+data Stream(val a: U64, val b: U64, val c: U64, val d: U64)
+data Case(val rng: Stream, val minimal: Bool, val edge: F64, val special: F64, val diffuse: F64)
+
+fun mix(seed: U64, i: U64): U64 {
+    var x = seed +% (i *% 0x9e3779b97f4a7c15u64)
+    x = (x ^ (x >> 30)) *% 0xbf58476d1ce4e5b9u64
+    x = (x ^ (x >> 27)) *% 0x94d049bb133111ebu64
+    x ^ (x >> 31)
+}
+
+fun stream(seed: U64): Stream = Stream(mix(seed,1),mix(seed,2),mix(seed,3),mix(seed,4))
+
+fun Stream.word(&mut this): U64 {
+    val sum = this.a +% this.d
+    val value = ((sum << 23) | (sum >> 41)) +% this.a
+    val c = this.c ^ this.a
+    val d = this.d ^ this.b
+    this = Stream(this.a ^ d, this.b ^ c, c ^ (this.b << 17), (d << 45) | (d >> 19))
+    value
+}
+
+fun Stream.unit(&mut this): F64 = (this.word() >> 11).toF64() / 9007199254740992.0
+
+fun Stream.gamma(&mut this, shape: F64): F64 {
+    val a = if (shape < 1.0) { 1.0 + shape } else { shape }
+    val d = a - 1.0 / 3.0
+    val c = 1.0 / (9.0 * d).sqrt()
+    for (attempt in 0u64 until 1024u64) {
+        val radius = (-2.0 * (1.0 - this.unit()).ln()).sqrt()
+        val x = radius * (6.283185307179586 * this.unit()).cos()
+        val t = 1.0 + c*x
+        if (t > 0.0) {
+            val v = t*t*t
+            val u = this.unit()
+            if (u < 1.0 - 0.0331*x*x*x*x || u.ln() < 0.5*x*x + d*(1.0-v+v.ln())) {
+                if (shape < 1.0) { return d*v*this.unit().pow(1.0 / shape) }
+                return d*v
+            }
+        }
+    }
+    return 0.0
+}
+
+fun Stream.child(&mut this, minimal: Bool): Case {
+    if (minimal) { return Case(Stream(0,0,0,0),true,0.0,0.0,0.0) }
+    var s = Stream(this.word(), this.word(), this.word(), this.word())
+    val edge = s.gamma(0.08)
+    val special = s.gamma(0.8)
+    val diffuse = s.gamma(0.12)
+    val total = edge + special + diffuse + s.gamma(2.2)
+    // Advance all float weights even on integer-only callbacks.
+    for (i in 0u64 until 17u64) {
+        val shape: F64 = if (i == 16) { 4.0 } else if (i >= 9 && i <= 13) { 0.125 } else { 0.25 }
+        val ignored = s.gamma(shape)
+    }
+    Case(s,false,edge/total,special/total,diffuse/total)
+}
+
+fun Case.boolean(&mut this, p: F64): Bool requires p >= 0.0 && p <= 1.0 {
+    if (this.minimal || p == 1.0 || p == 0.0) { return p == 1.0 }
+    this.rng.word() < (p * 18446744073709551616.0).truncU64()
+}
+
+fun Stream.index(&mut this, n: U64): U64 requires n > 0 && n <= 0xffffffffu64 {
+    var x = (this.word() >> 32) * n
+    if ((x & 0xffffffffu64) > 0x100000000u64 - n) {
+        x = x + (((this.word() >> 32) * n) >> 32)
+    }
+    x >> 32
+}
+
+const MAX: I64 = 9223372036854775807i64
+const MIN: I64 = -9223372036854775807i64 - 1i64
+
+fun add(pool: &mut Buf<I128>, x: I128, lo: I128, hi: I128) {
+    if (x < lo || x > hi) { return }
+    for (i in 0u64 until pool.len) {
+        if (pool[i] == x) { return }
+    }
+    pool.push(x)
+}
+
+fun landmark(pool: &mut Buf<I128>, n: I128, lo: I128, hi: I128) {
+    for (i in 0u64 until 3u64) {
+        val x = n - 1 + i.toI128()
+        add(pool,x,lo,hi)
+        add(pool,-x,lo,hi)
+    }
+}
+
+fun specials(pool: &mut Buf<I128>, lo: I128, hi: I128) {
+    for (i in 0u64 until 17u64) { add(pool,i.toI128() - 8,lo,hi) }
+    for (i in 4u64 until 14u64) {
+        val x = 1i128 << i
+        add(pool,x,lo,hi)
+        add(pool,x-1,lo,hi)
+        add(pool,-x,lo,hi)
+        add(pool,1-x,lo,hi)
+    }
+    val limits = [32767i128,2147483647i128,MAX.toI128()]
+    for (i in 0u64 until 3u64) {
+        add(pool,limits[i],lo,hi)
+        add(pool,-limits[i]-1,lo,hi)
+    }
+}
+
+fun landmarks(pool: &mut Buf<I128>, lo: I128, hi: I128) {
+    if (lo > -65535i128 && hi < 65535i128) { return }
+    for (i in 16u64 until 66u64) { landmark(pool,1i128 << i,lo,hi) }
+    var ten = 10000i128
+    for (i in 5u64 until 20u64) {
+        ten = ten * 10
+        landmark(pool,ten,lo,hi)
+    }
+    var f = 40320i128
+    for (i in 9u64 until 21u64) {
+        f = f * i.toI128()
+        landmark(pool,f,lo,hi)
+    }
+    landmark(pool,510510,lo,hi)
+    landmark(pool,6469693230,lo,hi)
+    landmark(pool,304250263527210,lo,hi)
+    landmark(pool,32589158477190044730i128,lo,hi)
+}
+
+const EDGE: F64 = 0.4544300216602538
+const BETA: F64 = 0.09113995667949251
+const ALPHA: F64 = 1.5128493557095921
+const RIGHT: F64 = 0.6996197804195076
+
+fun cdf(x: F64): F64 {
+    if (x.fabs() <= 256.0) { return EDGE + BETA*((x+256.0)/512.0) }
+    // std.math.log2 multiplies an already rounded natural logarithm.
+    // Extract the integral exponent exactly before scaling the logarithm.
+    val value = 1.0 + x.fabs()
+    val bits = value.toBits()
+    val exponent = ((bits >> 52)-1023u64).toF64()
+    val fraction = F64.fromBits((bits & 0x000fffffffffffffu64) | 0x3ff0000000000000u64)
+    val z = (exponent + fraction.log2()) / 13.0
+    val p = 0.5 + (if (x < 0.0) { -0.5f64 } else { 0.5f64 }) * (z/(2.0+z*z).sqrt())
+    if (x < 0.0) { ALPHA*p } else { EDGE + BETA + ALPHA*(p-RIGHT) }
+}
+
+// Positive-tail range reduction from the shared fdlibm translation in Blood.
+// See LICENSE.expm1. Rounding exp(x) before subtracting one can change the draw.
+fun positiveExpm1(v: F64): F64 {
+    val k = (v*1.4426950408889634).round()
+    val hi = v - k*0.6931471803691238
+    val lo = k*1.9082149292705877e-10
+    val x = hi-lo
+    val c = hi-x-lo
+    val h = 0.5*x*x
+    var poly: F64 = -2.0109921818362437e-7
+    poly = 4.008217827329362e-6 + h*poly
+    poly = -7.936507578674879e-5 + h*poly
+    poly = 0.0015873015872548146 + h*poly
+    poly = -0.03333333333333313 + h*poly
+    poly = 1.0 + h*poly
+    val t = 3.0-poly*0.5*x
+    val e = x*(h*((poly-t)/(6.0-x*t))-c)-c-h
+    val scale = 1.0f64.scaleB(k.truncI64())
+    if (k > 56.0) { return (x-e+1.0)*scale-1.0 }
+    if (k < 20.0) { return (x-e+(1.0-1.0/scale))*scale }
+    (x-(e+1.0/scale)+1.0)*scale
+}
+
+fun inverse(u: F64): F64 {
+    if (u > EDGE && u < EDGE+BETA) { return -256.0 + 512.0*((u-EDGE)/BETA) }
+    val p = if (u <= EDGE) { u/ALPHA } else { RIGHT+(u-EDGE-BETA)/ALPHA }
+    val y = 13.0*((2.0*p-1.0)/(2.0*p*(1.0-p)).sqrt())
+    val x = positiveExpm1(y.fabs()*0.6931471805599453)
+    if (y < 0.0) { -x } else { x }
+}
+
+// Multiply two u128s using four double-width partial products. The
+// inclusive integer fallback keeps the high half and occasionally
+// rounds it up using a second sample. The low RNG word comes first.
+data Product(val high: U128, val low: U128)
+
+fun Stream.product(&mut this, n: U128): Product {
+    val a = this.word().toU128()
+    val b = this.word().toU128()
+    val c = n.truncU64().toU128()
+    val d = n >> 64
+    val p = a*c
+    val q = b*c+(p >> 64)
+    val r = a*d+q.truncU64().toU128()
+    Product(b*d+(q >> 64)+(r >> 64),(r << 64) | p.truncU64().toU128())
+}
+
+fun Stream.uniformOffset(&mut this, n: U128): U128 {
+    val p = this.product(n)
+    if (p.low > 0u128 -% n && this.product(n).high >= 0u128 -% p.low) {
+        return p.high+1
+    }
+    p.high
+}
+
+// Clever converts floats to and from integers of at most 64 bits.
+// Preserve a sticky bit below the leading 64 bits so the conversion
+// rounds just once, even at a binary64 halfway point.
+fun magnitudeFloat(m: U128): F64 {
+    if (m >> 64 == 0) { return m.truncU64().toF64() }
+    val shift = bitWidth((m >> 65).truncI64())+1
+    val retained = (m >> shift).truncU64()
+    val sticky = if (retained.toU128() << shift == m) { 0u64 } else { 1u64 }
+    (retained | sticky).toF64().scaleB(shift.truncI64())
+}
+
+fun machineFloat(x: I128): F64 =
+    if (x < 0) { -magnitudeFloat(0u128 -% x.truncU128()) }
+    else { magnitudeFloat(x.truncU128()) }
+
+fun roundedInteger(x: F64): I128 {
+    val abs = x.fabs()
+    val top = 1u128 << 127
+    if (abs >= 1.0f64.scaleB(127)) {
+        return if (x < 0.0) { top.truncI128() } else { (top-1).truncI128() }
+    }
+    val bits = abs.toBits()
+    val mantissa = (bits & 0x000fffffffffffffu64) | 0x0010000000000000u64
+    val n = if (abs < 18446744073709551616.0) { abs.truncU64().toI128() }
+            else { mantissa.toI128() << ((bits >> 52)-1075) }
+    if (x < 0.0) { -n } else { n }
+}
+
+fun clamp(x: I64, lo: I64, hi: I64): I64 =
+    if (x < lo) { lo } else if (x > hi) { hi } else { x }
+
+fun Case.integer(&mut this, lo: I64, hi: I64): I64 requires lo <= hi {
+    return this.machineInteger(lo.toI128(),hi.toI128()).truncI64()
+}
+
+fun Case.unsignedInteger(&mut this, lo: U64, hi: U64): U64 requires lo <= hi {
+    return this.machineInteger(lo.toI128(),hi.toI128()).truncU64()
+}
+
+fun Case.machineInteger(&mut this, lo: I128, hi: I128): I128 requires lo <= hi {
+    if (lo == hi) { return lo }
+    if (this.minimal) { return if (lo > 0) { lo } else if (hi < 0) { hi } else { 0i128 } }
+    val u = this.rng.unit()
+    var pool = Buf<I128>()
+    val span = hi.truncU128() -% lo.truncU128()
+    if (span < 256) {
+        add(pool,lo,lo,hi)
+        add(pool,hi,lo,hi)
+        specials(pool,lo,hi)
+        landmarks(pool,lo,hi)
+        if (u < 0.5 && u < pool.len.toF64()*0.01) {
+            pool.sort()
+            return pool[this.rng.index(pool.len)]
+        }
+    } else {
+        if (u < this.edge) {
+            val limits = [lo,hi,lo+1,hi-1]
+            return limits[this.rng.index(4)]
+        }
+        if (u < this.edge+this.special) { specials(pool,lo,hi) }
+        if (pool.len == 0 && u < this.edge+this.special+this.diffuse) { landmarks(pool,lo,hi) }
+        if (pool.len > 0) {
+            pool.sort()
+            return pool[this.rng.index(pool.len)]
+        }
+    }
+    val low = cdf(machineFloat(lo)-0.5)
+    val high = cdf(machineFloat(hi)+0.5)
+    if (high-low < 1.0e-13) {
+        val offset = this.rng.uniformOffset(span+1)
+        return (lo.truncU128() +% offset).truncI128()
+    }
+    val result = roundedInteger(inverse(low+this.rng.unit()*(high-low)).round())
+    if (result < lo) { lo } else if (result > hi) { hi } else { result }
+}
+
+fun bounded(seed: U64): Bool {
+    var root = stream(seed)
+    var s = root.child(false)
+    val x = s.integer(-32,32)
+    val y = s.integer(x,32)
+    x >= -32 && x <= y && y <= 32
+}
+law orderedDraws(seed: U64): bounded(seed)
+
+// std.json stores numbers as F64. Preserve decimal input tokens as strings
+// before parsing, including bare unsigned seeds and signed 64-bit bounds.
+fun protect(b: &Bytes): Bytes {
+    var out = Bytes()
+    var quoted = false
+    var escape = false
+    var number = false
+    for (i in 0u64 until b.len) {
+        val c = b[i]
+        if (quoted) {
+            if (!escape && c == 34u8) { quoted = false }
+            escape = !escape && c == 92u8
+        } else {
+            val digit = c >= 48u8 && c <= 57u8
+            if (number && !(digit || c == 46u8 || c == 45u8 || c == 43u8 || c == 69u8 || c == 101u8)) {
+                out.push(34u8)
+                number = false
+            }
+            if (!number && (digit || c == 45u8)) {
+                out.push(34u8)
+                number = true
+            }
+            if (c == 34u8) { quoted = true }
+        }
+        out.push(c)
+    }
+    out
+}
+
+fun token(doc: &JsonValue, key: &String): String? {
+    val n = doc.get(key) ?: return null
+    if (n.kind() == JsonKind.Arr) {
+        val tag = n.at(0) ?: return null
+        if ((tag.asStr() ?: "") != "integer") { return null }
+        val item = n.at(1) ?: return null
+        return item.asStr()
+    }
+    n.asStr()
+}
+
+fun signed(text: &String): I64? {
+    val parsed = parseI64(text,10u32)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun unsigned(text: &String): U64? {
+    val parsed = parseU64(text,10u32)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun prob(text: &String): F64? {
+    val parsed = parseF64(text)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun flag(p: &JsonValue, key: &String): Bool {
+    val field = p.get(key) ?: return false
+    field.asBool() ?: false
+}
+
+fun wire(x: I64): String =
+    if (x == MIN) { "[\"integer\",\"-9223372036854775808\"]" } else { "$x" }
+
+fun intNode(x: I64, lo: I64, hi: I64): String = integerNode(wire(x),wire(lo),wire(hi))
+
+fun integerNode(x: &String, lo: &String, hi: &String): String =
+    "{\"type\":\"integer\",\"value\":$x,\"was_forced\":false,\"constraints\":{\"min_value\":$lo,\"max_value\":$hi,\"shrink_towards\":0,\"weights\":null}}"
+
+fun boolNode(x: Bool, p: F64): String {
+    val forced = p == 0.0 || p == 1.0
+    val probability = if (p == 0.0) { "0.0" } else if (p == 1.0) { "1.0" } else { p.toStr() }
+    "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":$probability}}"
+}
+
+fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
+    val p = req.get("program") ?: return null
+    val kind = token(p,"kind") ?: return null
+    if ((token(req,"op") ?: "run") == "replay") {
+        val blob = token(req,"blob") ?: return null
+        return replayEvent(p,blob)
+    }
+    if ((token(req,"op") ?: "run") != "run") { return null }
+    val seed = unsigned(token(req,"seed") ?: "") ?: return null
+    val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
+    if (budget == 0 || budget > 10000) { return null }
+    if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
+    val coin = kind == "boolean" || kind == "weighted"
+    if (!coin && kind != "integer" && kind != "affine") { return seriesResponse(p,kind,seed,budget) }
+    if (kind == "integer" && (signed(token(p,"hi") ?: "") == null ||
+                              signed(token(p,"lo") ?: "") == null)) {
+        if (p.get("offset") != null || p.get("scale") != null) { return null }
+        if (p.get("fail_at") != null) { return wideResponse(p,seed,budget) }
+        if (p.get("multiple_of") != null || flag(p,"even_only")) { return null }
+        if (unsigned(token(p,"lo") ?: "") == null || unsigned(token(p,"hi") ?: "") == null) {
+            return wideResponse(p,seed,budget)
+        }
+        return seriesResponse(p,kind,seed,budget)
+    }
+    if (coin) {
+        if (p.get("fail_at") != null) { return null }
+        val probability = prob(token(p,"p") ?: "0.5") ?: return null
+        if (!(probability >= 0.0 && probability <= 1.0)) { return null }
+        var root = stream(seed)
+        var out = Bytes()
+        out.append(b"{\"trace\":[")
+        for (i in 0u64 until budget) {
+            if (i != 0) { out.push(44u8) }
+            var s = root.child(i == 0 && budget > 1)
+            val b = s.boolean(probability)
+            val nodes = boolNode(b,probability)
+            val event = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$b],\"choice_nodes\":[$nodes]}"
+            out.append(event.utf8)
+        }
+        out.append(b"],\"result\":{\"status\":\"pass\"}}")
+        return out
+    }
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val scale = signed(token(p,"scale") ?: "1") ?: return null
+    val offset = signed(token(p,"offset") ?: "0") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    val even = flag(p,"even_only")
+    val suppress = flag(p,"suppress_filter")
+    if (divisor < 1) { return null }
+    val canFail = p.get("fail_at") != null
+    val start = signed(token(p,"fail_at") ?: "0") ?: return null
+    val end = signed(token(p,"fail_through") ?: "9223372036854775807") ?: return null
+    val g = Integers(lo,hi,scale,offset)
+    val report = g.check(seed,budget,suppress) { v ->
+        if ((even && v%2 != 0) || v%divisor != 0) { null }
+        else { canFail && v >= start && v <= end }
+    } ?: return null
+    scalarResponse(g,report)
+}
+
+fun answer(line: &Bytes): Bytes? {
+    val doc = parseJsonBytes(protect(line))
+    when (doc) { is Ok -> generate(doc.value,"32"); is Err -> null }
+}
+
+
+// Compare complete generated events, ignoring object key order. Both sides
+// have passed through protect, so integer tokens stay exact at every depth.
+fun same(a: &JsonValue, b: &JsonValue, depth: U64): Bool decreases (depth) {
+    if (depth == 0 || a.kind() != b.kind() || a.size() != b.size()) { return false }
+    if (a.kind() == JsonKind.Arr) {
+        for (i in 0u64 until a.size()) {
+            val left = a.at(i) ?: return false
+            val right = b.at(i) ?: return false
+            if (!same(left,right,depth-1)) { return false }
+        }
+        return true
+    }
+    if (a.kind() == JsonKind.Obj) {
+        for (i in 0u64 until a.size()) {
+            val key = a.keyAt(i) ?: return false
+            val left = a.get(key) ?: return false
+            val right = b.get(key) ?: return false
+            if (!same(left,right,depth-1)) { return false }
+        }
+        return true
+    }
+    a.stringify() == b.stringify()
+}
+
+fun parse(line: &Bytes): JsonValue? {
+    val parsed = parseJsonBytes(protect(line))
+    when (parsed) { is Ok -> parsed.value.valueOf(parsed.value.node()); is Err -> null }
+}
+
+data Totals(val runs: U64, val calls: U64, val skips: U64, val replays: U64)
+fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
+    var runs = 0u64
+    var calls = 0u64
+    var skips = 0u64
+    var replays = 0u64
+    for (arg in 0u64 until paths.len) {
+        val path = paths[arg].share()
+        val source = fs.readFile(path) ?: return null
+        val doc = parse(source) ?: return null
+        val entries = doc.get("runs") ?: return null
+        val settings = doc.get("settings") ?: return null
+        val budget = token(settings,"test_cases") ?: return null
+        for (i in 0u64 until entries.size()) {
+            val run = entries.at(i) ?: return null
+            val program = run.get("program") ?: return null
+            val expected = run.get("result") ?: return null
+            val kind = token(program,"kind") ?: return null
+            val scalar = kind == "integer" || kind == "affine"
+            val sequence = kind == "list" || kind == "counted"
+            if ((scalar || sequence) && (token(expected,"status") ?: "") == "fail" &&
+                signed(token(program,"lo") ?: "") != null && signed(token(program,"hi") ?: "") != null) {
+                val blob = token(expected,"blob") ?: return null
+                val replay = replayEvent(program,blob) ?: return null
+                val checked = parse(replay) ?: return null
+                val event = checked.get("event") ?: return null
+                val trace = run.get("trace") ?: return null
+                if (trace.size() == 0) { return null }
+                val last = trace.at(trace.size()-1) ?: return null
+                if (!same(last,event,32)) { return null }
+                val outputBlob = token(checked,"blob") ?: return null
+                val original = decodeTape(blob) ?: return null
+                val consumed = decodeTape(outputBlob) ?: return null
+                if (original != consumed) { return null }
+                replays = replays+1
+            }
+            val response = generate(run,budget)
+            if (response == null) {
+                skips = skips+1
+            } else {
+                val actual = parse(response) ?: return null
+                val trace = run.get("trace") ?: return null
+                val result = run.get("result") ?: return null
+                val events = actual.get("trace") ?: return null
+                val outcome = actual.get("result") ?: return null
+                if (!same(trace,events,32) || !same(result,outcome,32)) {
+                    return null
+                }
+                runs = runs+1
+                calls = calls+trace.size()
+            }
+        }
+    }
+    Totals(runs,calls,skips,replays)
+}
+
+fun main(io: Io): U8 {
+    if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
+        if (!shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
+        for (i in 0u64 until 4096u64) {
+            val seed = mix(42,i)
+            if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
+                io.out.println("Property failed at seed $seed")
+                return 1
+            }
+        }
+        for (i in 0u64 until 64u64) {
+            val seed = mix(47,i)
+            if (!betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+                io.out.println("Series or Unicode property failed at seed $seed")
+                return 1
+            }
+        }
+        if (!listPredicates() || !countedBounds() || !sizeControls()) {
+            io.out.println("List, counted or sized replay control failed")
+            return 1
+        }
+        io.out.println("64 seeds passed wide arithmetic, signed and unsigned dependent bounds, filter controls, positional sampling and Unicode replay")
+        io.out.println("4096 seeds passed ordering, shrinking and tape round trips")
+        return 0
+    }
+    if (io.args.len() > 0) {
+        var paths = Buf<Bytes>()
+        for (i in 0u64 until io.args.len()) { paths.push(io.args.bytes(i)) }
+        val totals = verify(paths,io.fs) ?: return 1
+        io.out.println("${totals.runs} histories, ${totals.calls} callbacks, ${totals.replays} replays, ${totals.skips} skipped")
+        return 0
+    }
+    var line = Bytes()
+    var left = 0xffffffffffffffffu64
+    while (left > 0) decreases (left) {
+        left = left-1
+        val c = io.inp.readByte()
+        if (c == 256 || c == 10) {
+            if (line.len > 0) {
+                val reply = answer(line) ?: b"{\"error\":\"unsupported or invalid request\"}"
+                io.out.println(reply)
+                line.clear()
+            }
+            if (c == 256) { return 0 }
+        } else { line.push(c.truncU8()) }
+    }
+    0u8
+}
+// RFC 1950 and 1951. Limit expanded tapes to 4 KiB, including unused
+// suffixes, and check backreferences before copying overlapping bytes.
+// Enough for 1,024 i64 choices, length markers, and a bounded suffix.
+const TAPE_LIMIT: U64 = 32768
+data BitCursor(val pos: U64)
+
+fun BitCursor.take(&mut this, src: &Bytes, n: U64): U64? {
+    if (n > 16 || this.pos+n > src.len*8) { return null }
+    var value = 0u64
+    for (j in 0u64 until n) {
+        val i = this.pos+j
+        val bit = (src[i/8].toU64() >> (i%8)) & 1u64
+        value = value | (bit << j)
+    }
+    this = BitCursor(this.pos+n)
+    value
+}
+
+// Decode canonical Huffman codes in order of bit length. For such small
+// payloads scanning the alphabet avoids a full secondary lookup table.
+fun BitCursor.symbol(&mut this, src: &Bytes, widths: &Bytes): U64? {
+    var code = 0u64
+    var first = 0u64
+    for (width in 1u64 until 16u64) {
+        val next = this.take(src,1) ?: return null
+        code = code*2 + next
+        first = first*2
+        for (i in 0u64 until widths.len) {
+            if (widths[i].toU64() == width) {
+                if (code == first) { return i }
+                first = first+1
+            }
+        }
+    }
+    null
+}
+
+fun validTree(widths: &Bytes, requireFull: Bool): Bool {
+    var left = 1u64
+    var longest = 0u64
+    for (width in 1u64 until 16u64) {
+        left = left*2
+        for (i in 0u64 until widths.len) {
+            if (widths[i].toU64() == width) {
+                if (left == 0) { return false }
+                left = left-1
+                longest = width
+            }
+        }
+    }
+    left == 0 || (!requireFull && longest <= 1)
+}
+
+fun BitCursor.trees(&mut this, src: &Bytes, literals: &mut Buf<U8>, distances: &mut Buf<U8>): Bool {
+    val a = this.take(src,5) ?: return false
+    val b = this.take(src,5) ?: return false
+    val c = this.take(src,4) ?: return false
+    if (a > 29 || b > 29) { return false }
+    val order = [16u64,17u64,18u64,0u64,8u64,7u64,9u64,6u64,10u64,5u64,
+                 11u64,4u64,12u64,3u64,13u64,2u64,14u64,1u64,15u64]
+    var alphabet = Bytes.zeros(19)
+    for (i in 0u64 until c+4) {
+        val width = this.take(src,3) ?: return false
+        alphabet[order[i]] = width.truncU8()
+    }
+    if (!validTree(alphabet,true)) { return false }
+    val total = a+b+258
+    var widths = Bytes()
+    while (widths.len < total) decreases (total-widths.len) {
+        val symbol = this.symbol(src,alphabet) ?: return false
+        if (symbol < 16) {
+            widths.push(symbol.truncU8())
+        } else {
+            if (symbol == 16 && widths.len == 0) { return false }
+            val size = if (symbol == 16) { 2u64 } else if (symbol == 17) { 3u64 } else { 7u64 }
+            val extra = this.take(src,size) ?: return false
+            val n = extra + (if (symbol == 18) { 11u64 } else { 3u64 })
+            if (widths.len + n > total) { return false }
+            val value = if (symbol == 16) { widths[widths.len-1] } else { 0u8 }
+            for (j in 0u64 until n) { widths.push(value) }
+        }
+    }
+    literals.append(widths.sub(0,a+257))
+    distances.append(widths.sub(a+257,b+1))
+    literals[256] != 0u8 && validTree(literals,false) && validTree(distances,false)
+}
+
+fun BitCursor.block(&mut this, src: &Bytes, out: &mut Buf<U8>, kind: U64): Bool {
+    if (kind == 0) {
+        this = BitCursor(((this.pos+7)/8)*8)
+        val size = this.take(src,16) ?: return false
+        val inverseSize = this.take(src,16) ?: return false
+        if (size+inverseSize != 65535 || out.len+size > TAPE_LIMIT) { return false }
+        for (i in 0u64 until size) {
+            val byte = this.take(src,8) ?: return false
+            out.push(byte.truncU8())
+        }
+        return true
+    }
+    var literals = Bytes()
+    var distances = Bytes()
+    if (kind == 1) {
+        for (i in 0u64 until 288u64) {
+            literals.push(if (i < 144 || i >= 280) { 8u8 } else if (i < 256) { 9u8 } else { 7u8 })
+        }
+        for (i in 0u64 until 32u64) { distances.push(5u8) }
+    } else if (kind != 2 || !this.trees(src,literals,distances)) { return false }
+    for (item in 0u64 until TAPE_LIMIT+1) {
+        val sym = this.symbol(src,literals) ?: return false
+        if (sym == 256) { return true }
+        if (out.len >= TAPE_LIMIT || sym > 285) { return false }
+        if (sym < 256) {
+            out.push(sym.truncU8())
+        } else {
+            var n = sym-254
+            if (sym == 285) {
+                n = 258
+            } else if (sym >= 265) {
+                val bits = (sym-261)/4
+                val extra = this.take(src,bits) ?: return false
+                n = ((4u64+(sym-265)%4) << bits) + 3 + extra
+            }
+            val d = this.symbol(src,distances) ?: return false
+            if (d > 29) { return false }
+            var distance = d+1
+            if (d >= 4) {
+                val bits = d/2-1
+                val extra = this.take(src,bits) ?: return false
+                distance = ((2u64+d%2) << bits)+1+extra
+            }
+            if (distance > out.len || out.len+n > TAPE_LIMIT) { return false }
+            for (i in 0u64 until n) {
+                val byte = out[out.len-distance]
+                out.push(byte)
+            }
+        }
+    }
+    false
+}
+
+fun inflate(src: &Bytes): Bytes? {
+    if (src.len < 8 || src.len > TAPE_LIMIT || (src[0] & 15u8) != 8u8 ||
+        src[0] >= 128u8 || (src[1] & 32u8) != 0u8 ||
+        (src[0].toU64()*256 + src[1].toU64())%31 != 0) { return null }
+    var bits = BitCursor(16)
+    var out = Bytes()
+    for (i in 0u64 until src.len*8) {
+        val last = bits.take(src,1) ?: return null
+        val kind = bits.take(src,2) ?: return null
+        if (!bits.block(src,out,kind)) { return null }
+        if (last == 1) {
+            if ((bits.pos+7)/8 + 4 != src.len) { return null }
+            var a = 1u64
+            var b = 0u64
+            for (j in 0u64 until out.len) {
+                a = (a + out[j].toU64())%65521
+                b = (b + a)%65521
+            }
+            val expected = src.getBe32(src.len-4) ?: return null
+            if (expected.toU64() != (b << 16)+a) { return null }
+            return out
+        }
+    }
+    null
+}
+
+fun integerEnvelope(x: I64): Bytes {
+    var out = Bytes.zeros(11)
+    out[1] = 1u8
+    out[6] = 10u8
+    var width = 8u64
+    for (i in 1u64 until 8u64) {
+        val bound = (1u64 << (i*8-1)).truncI64()
+        if (x >= -bound && x < bound) {
+            width = i
+            break
+        }
+    }
+    out[7] = width.truncU8()
+    for (i in 0u64 until width) {
+        out.push((x.truncU64() >> (8*i)).truncU8())
+    }
+    out
+}
+
+// All cursor movement is bounded by the decoded tape.
+data Tape(val at: U64)
+
+fun Tape.size(&mut this, src: &Bytes): U64? {
+    val n = src.getLe32(this.at) ?: return null
+    this = Tape(this.at+4)
+    n.toU64()
+}
+
+fun Tape.integerSize(&mut this, src: &Bytes): U64? {
+    if (this.at >= src.len) { return null }
+    val tag = src[this.at].toU64()
+    this = Tape(this.at+1)
+    if (tag == 10) { return this.size(src) }
+    if (tag > 10) { return null }
+    1u64 << (tag%5)
+}
+
+// Unused declared choices are still structurally checked. Undeclared
+// bytes after the last choice are ignored by the reference decoder.
+fun Tape.skip(&mut this, src: &Bytes, count: U64, depth: U64): Bool decreases (depth) {
+    if (count > src.len) { return false }
+    for (i in 0u64 until count) {
+        if (this.at >= src.len) { return false }
+        val tag = src[this.at]
+        this = Tape(this.at+1)
+        var n = 0u64
+        if (tag == 0u8) {
+            n = this.integerSize(src) ?: return false
+        } else if (tag == 1u8) {
+            n = 1
+        } else if (tag == 2u8) {
+            n = 8
+        } else if (tag == 3u8 || tag == 4u8) {
+            val length = this.size(src) ?: return false
+            n = if (tag == 3u8) { length } else { length*4 }
+        } else if (tag == 5u8 && depth > 0) {
+            val children = this.size(src) ?: return false
+            if (!this.skip(src,children,depth-1)) { return false }
+        } else { return false }
+        if (this.at+n > src.len) { return false }
+        this = Tape(this.at+n)
+    }
+    true
+}
+
+fun Tape.integer(&mut this, src: &Bytes): I64? {
+    if (this.at+2 > src.len || src[this.at] != 0u8) { return null }
+    val tag = src[this.at+1]
+    val signedTag = tag < 5u8 || tag == 10u8
+    this = Tape(this.at+1)
+    val n = this.integerSize(src) ?: return null
+    val start = this.at
+    if (start+n > src.len) { return null }
+    val negative = signedTag && n > 0 && src[start+n-1] >= 128u8
+    var value = if (negative) { 0xffffffffffffffffu64 } else { 0u64 }
+    for (i in 0u64 until n) {
+        val byte = src[start+n-i-1]
+        if (i+8 < n && byte != value.truncU8()) { return null }
+        value = (value << 8) | byte.toU64()
+    }
+    if ((value.truncI64() < 0) != negative) { return null }
+    this = Tape(start+n)
+    value.truncI64()
+}
+
+fun decodeTape(blob: &String): Bytes? {
+    if (blob.utf8.len > ((TAPE_LIMIT+3)/3)*4) { return null }
+    val envelope = tapeDecode(blob.utf8) ?: return null
+    if (envelope.len < 2 || envelope.len > TAPE_LIMIT+1 || tapeEncode(envelope) != blob) { return null }
+    if (envelope[0] == 0u8) {
+        var plain = Bytes()
+        plain.append(envelope.sub(1,envelope.len-1))
+        return plain
+    }
+    if (envelope[0] == 1u8) { return inflate(envelope.sub(1,envelope.len-1)) }
+    null
+}
+
+fun decodeInteger(blob: &String): I64? {
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    val count = tape.size(src) ?: return null
+    if (count == 0) { return null }
+    val x = tape.integer(src) ?: return null
+    if (!tape.skip(src,count-1,100)) { return null }
+    x
+}
+
+data Integers(val lo: I64, val hi: I64, val scale: I64, val offset: I64)
+data Draw(val choice: I64, val value: I64)
+
+fun Integers.inspect(&this, blob: &String): Draw? {
+    val x = decodeInteger(blob) ?: return null
+    if (x < this.lo || x > this.hi) { return null }
+    val y = x.toI128()*this.scale.toI128()+this.offset.toI128()
+    if (y < MIN.toI128() || y > MAX.toI128()) { return null }
+    Draw(x,y.truncI64())
+}
+
+fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
+    val draw = this.inspect(blob) ?: return false
+    fails(draw.value)
+}
+
+fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
+    val kind = token(p,"kind") ?: return null
+    if (sizedKind(kind)) { return sizedReplay(p,kind,blob) }
+    if (kind == "list" || kind == "counted") { return replaySequence(p,kind,blob) }
+    if (kind == "integer" && (signed(token(p,"lo") ?: "") == null ||
+                              signed(token(p,"hi") ?: "") == null)) { return wideReplay(p,blob) }
+    if (kind != "integer" && kind != "affine") { return null }
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val scale = signed(token(p,"scale") ?: "1") ?: return null
+    val offset = signed(token(p,"offset") ?: "0") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    val start = signed(token(p,"fail_at") ?: "") ?: return null
+    val end = signed(token(p,"fail_through") ?: "9223372036854775807") ?: return null
+    if (divisor < 1) { return null }
+    val g = Integers(lo,hi,scale,offset)
+    val event = g.inspect(blob) ?: return null
+    val v = event.value
+    var verdict = "pass"
+    if ((flag(p,"even_only") && v%2 != 0) || v%divisor != 0) {
+        verdict = "reject"
+    } else if (v >= start && v <= end) {
+        verdict = "fail"
+    }
+    val node = intNode(event.choice,lo,hi)
+    val canonical = canonicalBlob(event.choice)
+    val response = "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[${wire(v)}],\"choice_nodes\":[$node]},\"blob\":\"$canonical\"}"
+    var bytes = Bytes()
+    bytes.append(response.utf8)
+    bytes
+}
+
+fun roundTrip(x: I64): Bool {
+    val actual = decodeInteger(rawBlob(x)) ?: return false
+    actual == x
+}
+law signedTape(x: I64): roundTrip(x)
+
+fun repaired(): Bool {
+    val g = Integers(0,20,2,1)
+    val blob = rawBlob(8)
+    g.replay(blob) { y -> y >= 17 } && !g.replay(blob) { y -> y >= 18 }
+}
+law affineReplay(): repaired()
+
+// The 0.4.0 std encoder uses 48-lane vectors, which GCC 14 rejects.
+// Scalar tapes are short, so use a portable byte-at-a-time codec.
+fun tapeEncode(src: &Bytes): String {
+    val alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    var out = Bytes()
+    var bits = 0u64
+    var n = 0u64
+    for (i in 0u64 until src.len) {
+        bits = (bits << 8) | src[i].toU64()
+        n = n+8
+        while (n >= 6) decreases (n) {
+            n = n-6
+            out.push(alphabet[(bits >> n) & 63u64])
+        }
+    }
+    if (n > 0) {
+        out.push(alphabet[(bits << (6-n)) & 63u64])
+        if (n == 2) { out.push(61u8) }
+        out.push(61u8)
+    }
+    String.fromUtf8(out) ?: ""
+}
+
+fun tapeDecode(src: &Bytes): Bytes? {
+    if (src.len%4 != 0) { return null }
+    var out = Bytes()
+    var bits = 0u64
+    var n = 0u64
+    for (i in 0u64 until src.len) {
+        val c = src[i].toU64()
+        var code = 0u64
+        if (c >= 65 && c <= 90) { code = c-65 }
+        else if (c >= 97 && c <= 122) { code = c-71 }
+        else if (c >= 48 && c <= 57) { code = c+4 }
+        else if (c == 43) { code = 62 }
+        else if (c == 47) { code = 63 }
+        else if (c == 61) { break }
+        else { return null }
+        bits = (bits << 6) | code
+        n = n+6
+        if (n >= 8) {
+            n = n-8
+            out.push((bits >> n).truncU8())
+        }
+    }
+    // The caller re-encodes to check padding, unused bits and exhaustion.
+    out
+}
+
+// Scalar properties return true for a failure, false for a pass and null
+// for a rejected draw. The reducer works in distances from the closest
+// point to zero. Mapping to the public value happens only at the callback.
+data Trial(val choice: I64, val value: I64, val phase: U8, val failed: Bool?, val accepted: Bool)
+data Report(val trace: Buf<Trial>, val failure: I64?, val health: Bool, val exhausted: Bool)
+data Reducer(val g: Integers, val origin: I64, val sign: I64, val low: I64, val high: I64,
+             val coarse: Bool, val best: I64, val seen: Buf<I64>, val trace: Buf<Trial>)
+
+fun Integers.trial(&this, x: I64, phase: U8, lower: Bool, pred: (I64) -> Bool?): Trial {
+    val y = (x.toI128()*this.scale.toI128()+this.offset.toI128()).truncI64()
+    val failed = pred(y)
+    Trial(x,y,phase,failed,lower && failed == true)
+}
+
+fun distance(x: I64): I64 = if (x < 0) { -x } else { x }
+fun rank(x: I64): U64 = distance(x).truncU64()*2 - if (x > 0) { 1u64 } else { 0u64 }
+
+fun Reducer.probe(&mut this, x: I64, lower: Bool, pred: (I64) -> Bool?): Bool {
+    // The seen choices align with the tail of the trace, starting at
+    // the last confirmation. Repeated probes must not invoke pred again.
+    for (i in 0u64 until this.seen.len) {
+        if (this.seen[i] == x) {
+            return this.trace[this.trace.len-this.seen.len+i].failed == true
+        }
+    }
+    val eligible = lower && !(this.coarse && x == 0)
+    val trial = this.g.trial(this.origin+this.sign*x,2,eligible,pred)
+    this.seen.push(x)
+    this.trace.push(trial)
+    trial.failed == true
+}
+
+fun Reducer.attempt(&mut this, x: I64, inspect: Bool, pred: (I64) -> Bool?): Bool {
+    if (x == this.best) { return true }
+    if (x < this.low || x > this.high) { return false }
+    val lower = rank(x) < rank(this.best)
+    if (!lower && !inspect) { return false }
+    if (this.probe(x,lower,pred) && lower) {
+        this = this.copy(best = x)
+        return true
+    }
+    false
+}
+
+fun Reducer.magnitude(&mut this, x: I64, pred: (I64) -> Bool?): Bool {
+    this.attempt(x,false,pred) || (x > 0 && this.attempt(-x,false,pred))
+}
+
+fun Reducer.neighbor(&mut this, x: I64, delta: I64, pred: (I64) -> Bool?) {
+    val paired = if (this.high < -this.low) { this.high } else { -this.low }
+    val pos = if (distance(x) <= paired) { rank(x).truncI64() } else { distance(x)+paired }
+    val j = pos+delta
+    if (j < 0 || j > this.high-this.low) { return }
+    val y = if (j > 2*paired) {
+        if (this.high > -this.low) { j-paired } else { paired-j }
+    } else if (j%2 == 1) { j/2+1 } else { -(j/2) }
+    this.attempt(y,true,pred)
+}
+
+fun Reducer.binary(&mut this, pred: (I64) -> Bool?) {
+    if (this.sign < 0) { return }
+    var left = 0i64
+    var right = this.best
+    while (right-left > 1) decreases ((right-left).truncU64()) {
+        val mid = left+(right-left)/2
+        if (this.attempt(mid,false,pred)) { right = mid } else { left = mid }
+    }
+}
+
+fun bitWidth(x: I64): U64 {
+    var n = x.truncU64()
+    var w = 0u64
+    while (n > 0) decreases (n) {
+        n = n >> 1
+        w = w+1
+    }
+    w
+}
+
+// Remove high bits, shift, or subtract a multiple of two or one.
+fun Reducer.step(&mut this, mode: U8, x: I64, k: I64, pred: (I64) -> Bool?): Bool {
+    val bits = k.truncU64()
+    if (mode == 0) {
+        val width = bitWidth(x)
+        if (bits >= width) { return false }
+        val mask = ((1u64 << (width-bits))-1).truncI64()
+        return this.magnitude(x & mask,pred)
+    }
+    if (mode == 1) {
+        val y = if (bits >= 63) { 0i64 } else { (x.truncU64() >> bits).truncI64() }
+        return k < 128 && this.magnitude(y,pred)
+    }
+    if (mode == 2) { return k <= x/2 && this.magnitude(x-2*k,pred) }
+    k <= x && this.magnitude(x-k,pred)
+}
+
+fun Reducer.search(&mut this, mode: U8, pred: (I64) -> Bool?) {
+    val x = distance(this.best)
+    var k = 1i64
+    for (i in 0u64 until 68u64) {
+        if (!this.step(mode,x,k,pred)) { break }
+        if (k > MAX/2) { return }
+        k = if (k < 5) { k+1 } else { 2*k }
+    }
+    if (k <= 5) { return }
+    var a = k/2
+    while (k-a > 1) decreases ((k-a).truncU64()) {
+        val mid = a+(k-a)/2
+        if (this.step(mode,x,mid,pred)) { a = mid } else { k = mid }
+    }
+}
+
+fun stripFactors(x: I64, d: I64): I64 {
+    var n = x
+    while (n > 0 && n%d == 0) decreases (n.truncU64()) { n = n/d }
+    n
+}
+
+fun Reducer.simplify(&mut this, pred: (I64) -> Bool?) {
+    this.magnitude(0,pred)
+    this.magnitude(1,pred)
+    this.search(0,pred)
+    val x = distance(this.best)
+    val width = bitWidth(x)
+    if (width > 8) {
+        this.magnitude((x.truncU64() >> (width-8)).truncI64(),pred)
+        this.magnitude(x & 255,pred)
+    }
+    while (this.best != 0) decreases (rank(this.best)) {
+        val before = distance(this.best)
+        this.search(1,pred)
+        for (i in 0u64 until 4u64) {
+            val d = if (i == 3) { 10i64 } else { 3+2*i.truncI64() }
+            val m = distance(this.best)
+            if (m >= d) { this.magnitude(m/d,pred) }
+        }
+        var n = distance(this.best)
+        for (i in 2u64 until 1001u64) {
+            val d = i.truncI64()
+            if (d*d > n) { break }
+            val q = stripFactors(n,d)
+            if (d > 7 && q < n) {
+                val m = distance(this.best)
+                this.magnitude(m/d,pred)
+            }
+            n = q
+        }
+        if (n > 7) {
+            val m = distance(this.best)
+            this.magnitude(m/n,pred)
+        }
+        for (i in 0u64 until 2u64) {
+            val m = distance(this.best)
+            if (m == 0) { break }
+            val base = if (i == 0) { 10i64 } else { 2i64 }
+            val power = m/stripFactors(m,base)
+            if (power > 1 && power < m) { this.magnitude(power,pred) }
+        }
+        this.search(2,pred)
+        this.search(3,pred)
+        if (before == distance(this.best)) { break }
+    }
+    val size = bitWidth(distance(this.best))
+    if (size > 8) {
+        var stride = 1u64
+        var k = 2u64
+        while (k < size) decreases (128u64-k) {
+            val y = this.best/(1u64 << (size-k)).truncI64()
+            if (this.attempt(y,false,pred)) { break }
+            if (k >= 8 && (k & (k-1)) == 0) { stride = k/2 }
+            k = k+stride
+        }
+    }
+}
+
+fun Reducer.runPass(&mut this, pass: U64, pred: (I64) -> Bool?) {
+    val x = this.best
+    if (pass == 0) { this.attempt(0,false,pred) }
+    else if (pass == 1) {
+        if (x < 0) { this.attempt(-x,false,pred) }
+    } else if (pass == 2) { this.simplify(pred) }
+    else if (pass == 3 || pass == 4) {
+        this.binary(pred)
+        if (pass == 4 && x != 0 && x == this.best) {
+            val y = if (x > 0) { x-1 } else { x+1 }
+            this.probe(y,false,pred)
+        }
+    } else if (pass == 5) {
+        this.neighbor(x,1,pred)
+        val bound = if (this.high > -this.low) { this.high } else { this.low }
+        this.attempt(bound,true,pred)
+    } else {
+        for (i in 1u64 until 6u64) {
+            this.neighbor(x,i.truncI64(),pred)
+            this.neighbor(x,-i.truncI64(),pred)
+        }
+    }
+}
+
+// A sweep promotes all passes that made progress, keeping ties stable.
+fun Reducer.minimize(&mut this, pred: (I64) -> Bool?): I64 {
+    val initial = this.best
+    this.seen.push(initial)
+    var order = Buf<U64>()
+    for (i in 0u64 until 7u64) { order.push(i) }
+    while (true) decreases (rank(this.best)) {
+        var improved = Buf<U64>()
+        var idle = Buf<U64>()
+        for (i in 0u64 until order.len) {
+            val pass = order[i]
+            val start = this.best
+            while (true) decreases (rank(this.best)) {
+                val before = this.best
+                this.runPass(pass,pred)
+                if (this.best == before || pass == 6) { break }
+            }
+            if (start != this.best) { improved.push(pass) } else { idle.push(pass) }
+        }
+        if (improved.len == 0) { break }
+        for (i in 0u64 until idle.len) { improved.push(idle[i]) }
+        order = improved
+    }
+    this.origin+this.sign*this.best
+}
+
+fun Integers.fits(&this, x: I64): Bool {
+    val y = x.toI128()*this.scale.toI128()+this.offset.toI128()
+    y >= MIN.toI128() && y <= MAX.toI128()
+}
+
+fun Integers.check(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64) -> Bool?): Report? {
+    val low = this.lo
+    val high = this.hi
+    this.checkUsing(seed,budget,suppress,{ s -> s.integer(low,high) },pred)
+}
+
+fun Integers.checkUsing(&this, seed: U64, budget: U64, suppress: Bool,
+                        draw: (&mut Case) -> I64?, pred: (I64) -> Bool?): Report? {
+    val lo = this.lo
+    val hi = this.hi
+    if (lo > hi || budget == 0 || budget > 10000 || !this.fits(lo) || !this.fits(hi)) { return null }
+    var trace = Buf<Trial>()
+    var root = stream(seed)
+    var valid = 0u64
+    var invalid = 0u64
+    while (valid < budget && invalid <= 458 + 100*valid) decreases (budget*101+459-valid-invalid) {
+        var s = root.child(valid+invalid == 0 && budget > 1)
+        val x = draw(s) ?: return null
+        val t = this.trial(x,0,false,pred)
+        trace.push(t)
+        if (t.failed == true) {
+            // Leave room for five adjacent ranks in either direction.
+            if (hi.toI128()-lo.toI128() > MAX.toI128()-5) { return null }
+            for (i in 0u64 until 5u64) {
+                val confirm = this.trial(x,1,false,pred)
+                if (confirm.failed != true) { return null }
+                trace.push(confirm)
+            }
+            val origin = clamp(0,lo,hi)
+            val sign = if (hi < 0) { -1i64 } else { 1i64 }
+            val low = if (hi < 0) { 0i64 } else { lo-origin }
+            val high = if (hi < 0) { hi-lo } else { hi-origin }
+            var reducer = Reducer(this,origin,sign,low,high,lo == 0 && x <= 10,
+                                  sign*(x-origin),Buf<I64>(),trace)
+            val best = reducer.minimize(pred)
+            val last = this.trial(best,3,false,pred)
+            if (last.failed != true) { return null }
+            reducer.trace.push(last)
+            val answer = Report(reducer.trace.share(),best,false,false)
+            return answer
+        }
+        if (t.failed == false) { valid = valid+1 }
+        else {
+            invalid = invalid+1
+            if (!suppress && invalid >= 50 && valid < 10) {
+                val answer = Report(trace,null,true,false)
+                return answer
+            }
+        }
+    }
+    Report(trace,null,false,valid == 0)
+}
+
+fun scalarResponse(g: &Integers, r: &Report): Bytes {
+    reportResponse(r,wire(g.lo),wire(g.hi),{ x -> wire(x) },{ x -> canonicalBlob(x) })
+}
+
+fun reportResponse(r: &Report, lo: &String, hi: &String, value: (I64) -> String,
+                   encode: (I64) -> String): Bytes {
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until r.trace.len) {
+        if (i != 0) { out.push(44u8) }
+        val e = r.trace[i]
+        val phase = if (e.phase == 0) { "generate" } else if (e.phase == 1) { "unreported" }
+                    else if (e.phase == 2) { "shrink" } else { "final" }
+        val verdict = if (e.failed == null) { "reject" } else if (e.failed == true) { "fail" } else { "pass" }
+        val nodes = if (e.phase == 1) { "null" } else { "[${integerNode(value(e.choice),lo,hi)}]" }
+        val accepted = if (e.phase == 2) { ",\"accepted\":${e.accepted}" } else { "" }
+        val event = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[${value(e.value)}],\"choice_nodes\":$nodes$accepted}"
+        out.append(event.utf8)
+    }
+    var result = "{\"status\":\"pass\"}"
+    val x = r.failure
+    if (x != null) {
+        val last = r.trace[r.trace.len-1]
+        result = "{\"status\":\"fail\",\"draws\":[${value(last.value)}],\"blob\":\"${encode(x)}\"}"
+    } else if (r.health) { result = "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}" }
+    else if (r.exhausted) { result = "{\"status\":\"unsatisfiable\"}" }
+    val end = "],\"result\":$result}"
+    out.append(end.utf8)
+    out
+}
+
+fun shrinkExample(): Bool {
+    val g = Integers(0,20,2,1)
+    val r = g.check(42,128,false) { y -> y >= 17 } ?: return false
+    val x = r.failure ?: return false
+    x == 8 && g.replay(rawBlob(x)) { y -> y >= 17 } && !g.replay(rawBlob(x)) { y -> y >= 18 }
+}
+law affineShrink(): shrinkExample()
+
+fun rawBlob(x: I64): String = tapeEncode(integerEnvelope(x))
+
+// Search the entire short window,
+// preferring the nearest match and allowing a longer match one byte later.
+data TinyMatch(val length: U64, val distance: U64)
+
+fun tinyMatch(src: &Bytes, pos: U64): TinyMatch {
+    var best = TinyMatch(0,0)
+    // As in zlib, position zero is the empty chain marker.
+    for (d in 1u64 until pos) {
+        var n = 0u64
+        for (j in pos until src.len) {
+            if (src[j] != src[j-d]) { break }
+            n = n+1
+        }
+        if (n >= 3 && n > best.length) { best = TinyMatch(n,d) }
+    }
+    best
+}
+
+// DEFLATE stores Huffman codes most significant bit first. The block
+// header and extra bits of lengths and distances use the opposite order.
+data TinyWriter(val used: U64)
+
+fun TinyWriter.put(&mut this, out: &mut Buf<U8>, code: U64, n: U64, huffman: Bool): Unit {
+    for (j in 0u64 until n) {
+        val i = if (huffman) { n-j-1 } else { j }
+        val bit = (code >> i) & 1u64
+        val shift = (this.used+j)%8
+        if (shift == 0) { out.push(0u8) }
+        val byte = out[out.len-1] | (bit << shift).truncU8()
+        out[out.len-1] = byte
+    }
+    this = TinyWriter(this.used+n)
+}
+
+fun canonicalBlob(x: I64): String {
+    val envelope = integerEnvelope(x)
+    tinyEnvelope(envelope,envelope.sub(1,envelope.len-1))
+}
+
+// Single-block DEFLATE for payloads up to 147 bytes, following the
+// Python port of miniz_oxide 0.8.9. See LICENSE.miniz and RFC 1951.
+data Symbol(val code: U64, val value: U64, val bits: U64, val distance: Bool)
+
+fun shortSymbols(src: &Bytes): Buf<Symbol> {
+    var items = Buf<Symbol>()
+    var pos = 0u64
+    while (pos < src.len) decreases (src.len-pos) {
+        val m = tinyMatch(src,pos)
+        if (m.length == 0 || tinyMatch(src,pos+1).length > m.length) {
+            items.push(Symbol(src[pos].toU64(),0,0,false))
+            pos = pos+1
+        } else {
+            val n = m.length-3
+            val a = if (n < 8) { 0u64 } else { bitWidth(n.truncI64())-3 }
+            items.push(Symbol(257+4*a+(n >> a),n,a,false))
+            val d = m.distance-1
+            val b = if (d < 4) { 0u64 } else { bitWidth(d.truncI64())-2 }
+            items.push(Symbol(2*b+(d >> b),d,b,true))
+            pos = pos+m.length
+        }
+    }
+    items.push(Symbol(256,0,0,false))
+    items
+}
+
+// In a tie, leaves precede internal nodes and lower symbols come first.
+fun lightest(weights: &Buf<U64>): U64 {
+    var first = weights.len
+    for (i in 0u64 until weights.len) {
+        if (weights[i] > 0 && (first == weights.len || weights[i] < weights[first])) { first = i }
+    }
+    first
+}
+
+fun shortWidths(items: &Buf<Symbol>, distance: Bool, minimum: U64): Bytes {
+    var count = minimum
+    for (i in 0u64 until items.len) {
+        if (items[i].distance == distance && items[i].code >= count) { count = items[i].code+1 }
+    }
+    var weights = Buf<U64>()
+    var parents = Buf<U64>()
+    for (i in 0u64 until count) { weights.push(0); parents.push(0) }
+    var used = 0u64
+    var widths = Bytes.zeros(count)
+    for (i in 0u64 until items.len) {
+        if (items[i].distance == distance) {
+            val index = items[i].code
+            val n = weights[index]
+            if (n == 0) { used = used+1 }
+            weights[index] = n+1
+        }
+    }
+    if (used == 1) { widths[lightest(weights)] = 1u8 }
+    while (used > 1) decreases (used) {
+        val a = lightest(weights)
+        val w = weights[a]
+        weights[a] = 0
+        val b = lightest(weights)
+        val combined = w+weights[b]
+        weights[b] = 0
+        parents[a] = weights.len
+        parents[b] = weights.len
+        weights.push(combined)
+        parents.push(0)
+        used = used-1
+    }
+    for (i in 0u64 until count) {
+        var node = i
+        for (j in 0u64 until parents.len) {
+            node = parents[node]
+            if (node == 0) { break }
+            val width = widths[i]
+            widths[i] = width+1u8
+        }
+    }
+    widths
+}
+
+fun shortCodes(widths: &Bytes): Buf<U64> {
+    var codes = Buf<U64>()
+    for (i in 0u64 until widths.len) { codes.push(0) }
+    var code = 0u64
+    for (width in 1u64 until 16u64) {
+        code = code << 1
+        for (i in 0u64 until widths.len) {
+            if (widths[i].toU64() == width) {
+                codes[i] = code
+                code = code+1
+            }
+        }
+    }
+    codes
+}
+
+fun shortRuns(widths: &Bytes): Buf<Symbol> {
+    var packed = Buf<Symbol>()
+    var i = 0u64
+    while (i < widths.len) decreases (widths.len-i) {
+        val w = widths[i]
+        var end = i+1
+        while (end < widths.len && widths[end] == w) decreases (widths.len-end) { end = end+1 }
+        var n = end-i
+        if (w != 0u8) { packed.push(Symbol(w.toU64(),0,0,false)); n = n-1 }
+        while (n >= 3) decreases (n) {
+            val limit = if (w == 0u8) { 138u64 } else { 6u64 }
+            val k = if (n < limit) { n } else { limit }
+            if (w != 0u8) { packed.push(Symbol(16,k-3,2,false)) }
+            else if (k <= 10) { packed.push(Symbol(17,k-3,3,false)) }
+            else { packed.push(Symbol(18,k-11,7,false)) }
+            n = n-k
+        }
+        for (j in 0u64 until n) { packed.push(Symbol(w.toU64(),0,0,false)) }
+        i = end
+    }
+    packed
+}
+
+fun TinyWriter.emit(&mut this, out: &mut Buf<U8>, widths: &Bytes, codes: &Buf<U64>, item: Symbol): Unit {
+    this.put(out,codes[item.code],widths[item.code].toU64(),true)
+    this.put(out,item.value,item.bits,false)
+}
+
+fun TinyWriter.header(&mut this, out: &mut Buf<U8>, literals: &Bytes, distances: &Bytes): Bool {
+    var combined = Bytes()
+    combined.append(literals)
+    combined.append(distances)
+    val packed = shortRuns(combined)
+    val widths = shortWidths(packed,false,19)
+    val codes = shortCodes(widths)
+    val order = [16u64,17u64,18u64,0u64,8u64,7u64,9u64,6u64,10u64,5u64,
+                 11u64,4u64,12u64,3u64,13u64,2u64,14u64,1u64,15u64]
+    var count = 4u64
+    for (i in 0u64 until 19u64) {
+        val w = widths[order[i]]
+        if (w > 7u8) { return false }
+        if (w > 0u8 && i >= count) { count = i+1 }
+    }
+    this.put(out,5,3,false)
+    this.put(out,literals.len-257,5,false)
+    this.put(out,distances.len-1,5,false)
+    this.put(out,count-4,4,false)
+    for (i in 0u64 until count) { this.put(out,widths[order[i]].toU64(),3,false) }
+    for (i in 0u64 until packed.len) { this.emit(out,widths,codes,packed[i]) }
+    true
+}
+
+fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
+    if (src.len < 16 || src.len > 147) { return tapeEncode(envelope) }
+    var out = Bytes()
+    out.append(b"\x01\x78\x9c")
+    var bits = TinyWriter(0)
+    val items = shortSymbols(src)
+    var lit = Bytes()
+    var dist = Bytes()
+    if (src.len < 48) {
+        bits.put(out,3,3,false)
+        for (i in 0u64 until 288u64) {
+            lit.push(if (i < 144 || i >= 280) { 8u8 } else if (i < 256) { 9u8 } else { 7u8 })
+        }
+        for (i in 0u64 until 32u64) { dist.push(5u8) }
+    } else {
+        lit = shortWidths(items,false,257)
+        dist = shortWidths(items,true,1)
+        if (!bits.header(out,lit,dist)) { return tapeEncode(envelope) }
+    }
+    val literals = shortCodes(lit)
+    val distances = shortCodes(dist)
+    for (i in 0u64 until items.len) {
+        if (items[i].distance) { bits.emit(out,dist,distances,items[i]) }
+        else { bits.emit(out,lit,literals,items[i]) }
+    }
+    if (out.len+4 >= envelope.len) { return tapeEncode(envelope) }
+    var a = 1u64
+    var b = 0u64
+    for (i in 0u64 until src.len) {
+        a = (a+src[i].toU64())%65521
+        b = (b+a)%65521
+    }
+    out.push((b >> 8).truncU8())
+    out.push(b.truncU8())
+    out.push((a >> 8).truncU8())
+    out.push(a.truncU8())
+    tapeEncode(out)
+}
+law shortCompression(): canonicalBlob(4611686018427387904) == "AXicY2QAAi4OBjhwAAABRgBU"
+
+// With budget one the first choice is random. Choose a threshold at
+// half that draw so the run always fails and has a known minimum.
+fun thresholdMinimum(seed: U64): Bool {
+    var root = stream(seed)
+    var s = root.child(false)
+    val threshold = s.integer(0,255)/2
+    val g = Integers(0,255,1,0)
+    val r = g.check(seed,1,false) { x -> x >= threshold } ?: return false
+    val x = r.failure ?: return false
+    x == threshold && r.trace[r.trace.len-1].value == threshold
+}
+law smallestThreshold(seed: U64): thresholdMinimum(seed)
+
+// Homogeneous lists and multi-draw generators retain primitive choices,
+// even when the callback sees just one filtered value or no value at all.
+enum Shape { Dependent, UnsignedDependent, UnsignedInteger, Filter, FlatMap, Numbers, Flags, Palette, Permutation, Subsequence, Dictionary, Counted, SizedCounted }
+data Series(val shape: Shape, val lo: I64, val hi: I64, val minimum: U64, val maximum: U64, val divisor: I64)
+data Row(val words: Buf<I64>, val interrupted: Bool)
+data History(val rows: Buf<Row>, val health: Bool, val exhausted: Bool)
+data Domain(val lo: I64, val hi: I64)
+
+// Flipping the sign bit maps unsigned order onto signed order. The
+// scheduler can compare and copy words without losing their high bits.
+fun ordinal(x: U64): I64 = (x ^ 0x8000000000000000u64).truncI64()
+fun natural(x: I64): U64 = x.truncU64() ^ 0x8000000000000000u64
+
+fun unsignedSeries(lo: U64, hi: U64, dependent: Bool): Series {
+    val shape = if (dependent) { Shape.UnsignedDependent } else { Shape.UnsignedInteger }
+    Series(shape,ordinal(lo),ordinal(hi),0,if (dependent) { 3u64 } else { 1u64 },1)
+}
+
+fun Series.unsignedWords(&this): Bool =
+    this.shape == Shape.UnsignedInteger || this.shape == Shape.UnsignedDependent
+
+fun Series.dependent(&this): Bool =
+    this.shape == Shape.Dependent || this.shape == Shape.UnsignedDependent
+
+fun Series.wordToken(&this, x: I64): String {
+    if (!this.unsignedWords()) { return wire(x) }
+    val u = natural(x)
+    if (u > MAX.truncU64()) { "[\"integer\",\"$u\"]" } else { "$u" }
+}
+
+fun Series.positional(&this): Bool =
+    this.shape == Shape.Permutation || this.shape == Shape.Subsequence || this.shape == Shape.Dictionary
+
+fun Series.stride(&this): U64 = if (this.shape == Shape.Dictionary) { 2u64 } else { 1u64 }
+
+fun Series.variable(&this): Bool =
+    (this.shape == Shape.Numbers || this.shape == Shape.Flags || this.shape == Shape.Palette ||
+     this.shape == Shape.Subsequence || this.shape == Shape.Dictionary) && this.minimum != this.maximum
+
+fun Series.booleanAt(&this, i: U64): Bool =
+    this.shape == Shape.Flags || (this.shape == Shape.FlatMap && i > 0) ||
+    (this.shape == Shape.Dictionary && i%2 == 1)
+
+fun Series.domain(&this, words: &Buf<I64>, i: U64): Domain {
+    if (this.booleanAt(i)) { return Domain(0,1) }
+    if (this.shape == Shape.SizedCounted && i > 0) { return Domain(0,this.hi / words[0]) }
+    if (this.positional()) { return Domain(0,this.hi-(i/this.stride()).truncI64()) }
+    if (this.dependent() && i == 2) {
+        val a = words[0]
+        val b = words[1]
+        return if (a < b) { Domain(a,b) } else { Domain(b,a) }
+    }
+    Domain(this.lo,this.hi)
+}
+
+fun Series.probability(&this): F64 {
+    val half = (this.maximum-this.minimum).toF64()/2.0
+    val target = if (this.minimum < 5) { 5.0 } else { this.minimum.toF64() }
+    val mean = if (half < target) { half } else { target }
+    1.0 - 1.0/(2.0+mean)
+}
+
+fun Series.draw(&this, s: &mut Case, prefix: &Buf<I64>): Row {
+    var words = Buf<I64>()
+    val stride = this.stride()
+    var count = this.maximum*stride
+    if (this.dependent() || this.shape == Shape.Filter) { count = 3 }
+    if (this.shape == Shape.FlatMap) { count = 1 }
+    val variable = this.variable()
+    val cutoff = (256.0*(1.0-this.probability())).truncU64()
+    var i = 0u64
+    while (i < count) decreases (2048u64-i) {
+        if (variable && i%stride == 0 && i/stride >= this.minimum) {
+            if (prefix.len > 0) {
+                if (i >= prefix.len) { break }
+            } else if (s.minimal || (s.rng.word() & 255u64) < cutoff) { break }
+        }
+        val bounds = this.domain(words,i)
+        var x = if (this.unsignedWords()) { bounds.lo } else { clamp(0,bounds.lo,bounds.hi) }
+        if (i < prefix.len) {
+            // A copied parent can invalidate the old dependent choice.
+            if (prefix[i] >= bounds.lo && prefix[i] <= bounds.hi) { x = prefix[i] }
+        } else if (this.booleanAt(i)) {
+            if (s.boolean(0.5)) { x = 1 }
+        } else if (this.unsignedWords()) {
+            x = ordinal(s.unsignedInteger(natural(bounds.lo),natural(bounds.hi)))
+        } else {
+            x = s.integer(bounds.lo,bounds.hi)
+        }
+        words.push(x)
+        if (this.shape == Shape.FlatMap && i == 0) { count = 1+x.truncU64() }
+        if (this.shape == Shape.Filter && x%this.divisor != 0) { return Row(words,false) }
+        i = i+1
+    }
+    Row(words,this.shape == Shape.Filter)
+}
+
+// The list length is implicit in this exact key. Forced and optional
+// continuation bits are determined by the length and generator.
+fun rowKey(words: &Buf<I64>): Bytes {
+    var key = Bytes()
+    for (i in 0u64 until words.len) {
+        val x = words[i].truncU64()
+        for (j in 0u64 until 8u64) { key.push((x >> (j*8)).truncU8()) }
+    }
+    key
+}
+
+data Copies(val source: Buf<I64>, val left: U64)
+
+fun Copies.next(&mut this, root: &mut Stream, g: &Series, seen: &HashSet<Bytes>): Buf<I64> {
+    val stride = g.stride()
+    val skip = if (g.shape == Shape.FlatMap) { 1u64 } else { 0u64 }
+    while (this.left > 0) decreases (this.left) {
+        this = this.copy(left = this.left-1)
+        // Generator and primitive spans have distinct labels. A filter
+        // adds a third label for its retries.
+        val labels = if (g.shape == Shape.Filter || stride == 2) { 3u64 }
+                     else if (g.positional()) { 1u64 } else { 2u64 }
+        val label = root.index(labels)
+        val first = if (stride == 2 && label != 0) { 1u64 } else { skip }
+        val n = (this.source.len-skip)/stride
+        val i = first+stride*root.index(n)
+        val k = first+stride*root.index(n-1)
+        val j = if (k < i) { k } else { k+stride }
+        val a = g.domain(this.source,i)
+        val b = g.domain(this.source,j)
+        if (a.lo == b.lo && a.hi == b.hi) {
+            val earlier = (root.word() >> 63) != 0
+            val donor = if (earlier == (i < j)) { i } else { j }
+            var candidate = this.source.share()
+            candidate[i] = this.source[donor]
+            candidate[j] = this.source[donor]
+            if (!seen.contains(rowKey(candidate))) { return candidate }
+        }
+    }
+    Buf<I64>()
+}
+
+fun Series.generate(&this, seed: U64, budget: U64, suppress: Bool): History? {
+    if (this.counted()) { return null }
+    if ((!this.positional() && this.lo > this.hi) || this.minimum > this.maximum || this.maximum > 1024 ||
+        this.divisor <= 0 || budget == 0 || budget > 10000) { return null }
+    if (this.positional() && (this.hi < -1 || this.hi >= 1024 ||
+        this.maximum > (this.hi+1).truncU64())) { return null }
+    if (this.shape == Shape.FlatMap && (this.lo < 0 || this.hi > 1024)) { return null }
+    var root = stream(seed)
+    var copies = Copies(Buf<I64>(),0)
+    var seen = hashSetOf<Bytes>()
+    var rows = Buf<Row>()
+    var valid = 0u64
+    var bad = 0u64
+    while (valid < budget && bad <= 458+100*valid) decreases (budget*101+459-valid-bad) {
+        val prefix = copies.next(root,this,seen)
+        var s = root.child(rows.len == 0 && budget > 1)
+        val row = this.draw(s,prefix)
+        val empty = row.words.len == 0 && !this.variable()
+        if (row.interrupted) { bad = bad+1 } else { valid = valid+1 }
+        val needed = if (this.shape == Shape.FlatMap) { 3u64 } else { 2*this.stride() }
+        if (row.words.len >= needed) {
+            seen.add(rowKey(row.words))
+            if (!row.interrupted && valid >= 10 && prefix.len == 0) {
+                copies = copies.copy(source = row.words.share(), left = 5)
+            }
+        }
+        rows.push(row)
+        if (empty) { break }
+        if (!suppress && bad >= 50 && valid < 10) {
+            val stopped = History(rows,true,false)
+            return stopped
+        }
+    }
+    History(rows,false,valid == 0)
+}
+
+// Without replacement means removing a position, not a distinct value.
+// Subsequence draws are restored to input order only after sampling.
+fun Series.positions(&this, row: &Row): Buf<U64> {
+    var available = Buf<U64>()
+    for (i in 0u64 until (this.hi+1).truncU64()) { available.push(i) }
+    var result = Buf<U64>()
+    for (i in 0u64 until row.words.len) {
+        if (i%this.stride() == 0) {
+            val index = row.words[i].truncU64()
+            result.push(available[index])
+            available.removeAt(index)
+        }
+    }
+    if (this.shape == Shape.Subsequence) { result.sort() }
+    result
+}
+
+fun Series.writeEvent(&this, row: &Row, population: &Buf<String>, out: &mut Buf<U8>) {
+    val verdict = if (row.interrupted) { "interrupted" } else { "pass" }
+    this.writeCallback(row,population,"generate",verdict,out)
+}
+
+fun Series.writeCallback(&this, row: &Row, population: &Buf<String>, phase: &String,
+                         verdict: &String, out: &mut Buf<U8>) {
+    val start = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":["
+    out.append(start.utf8)
+    val n = row.words.len
+    val flat = this.shape == Shape.FlatMap
+    val list = this.shape == Shape.Numbers || this.shape == Shape.Flags || this.shape == Shape.Palette
+    if (flat) {
+        val head = "[${row.words[0]},["
+        out.append(head.utf8)
+    } else if (list) { out.push(91u8) }
+    if (this.positional()) {
+        val dict = this.shape == Shape.Dictionary
+        out.push(if (dict) { 123u8 } else { 91u8 })
+        val indices = this.positions(row)
+        for (i in 0u64 until indices.len) {
+            if (i > 0) { out.push(44u8) }
+            out.append(population[indices[i]].utf8)
+            if (dict) {
+                if (row.words[2*i+1] != 0) { out.append(b":true") } else { out.append(b":false") }
+            }
+        }
+        out.push(if (dict) { 125u8 } else { 93u8 })
+    } else if (!row.interrupted) {
+        val begin = if (flat) { 1u64 } else if (this.shape == Shape.Filter) { n-1 } else { 0u64 }
+        for (i in begin until n) {
+            if (i != begin) { out.push(44u8) }
+            if (this.booleanAt(i)) {
+                if (row.words[i] == 0) { out.append(b"false") } else { out.append(b"true") }
+            } else if (this.shape == Shape.Palette) {
+                out.append(population[row.words[i].truncU64()].utf8)
+            } else { out.append(this.wordToken(row.words[i]).utf8) }
+        }
+    }
+    if (flat) { out.append(b"]]") } else if (list) { out.push(93u8) }
+    out.append(b"],\"choice_nodes\":[")
+    for (i in 0u64 until n+1) {
+        val stride = this.stride()
+        val full = this.positional() && i/stride == (this.hi+1).truncU64()
+        if (this.variable() && i%stride == 0 && !full) {
+            if (i > 0) { out.push(44u8) }
+            val forced = i/stride < this.minimum || i/stride == this.maximum
+            val p = this.probability().toStr()
+            val node = "{\"type\":\"boolean\",\"value\":${i < n},\"was_forced\":$forced,\"constraints\":{\"p\":$p}}"
+            out.append(node.utf8)
+        }
+        if (i == n) { break }
+        if (this.variable() || i > 0) { out.push(44u8) }
+        if (this.booleanAt(i)) {
+            out.append(boolNode(row.words[i] != 0,0.5).utf8)
+        } else {
+            val bounds = this.domain(row.words,i)
+            out.append(integerNode(this.wordToken(row.words[i]),this.wordToken(bounds.lo),
+                                   this.wordToken(bounds.hi)).utf8)
+        }
+    }
+    out.append(b"]}")
+}
+
+fun seriesProgram(p: &JsonValue, kind: &String, population: &mut Buf<String>): Series? {
+    val minimum = unsigned(token(p,"minimum") ?: "0") ?: return null
+    val maximum = unsigned(token(p,"maximum") ?: "0") ?: return null
+    val divisor = signed(token(p,"divisor") ?: "1") ?: return null
+    if (kind == "integer" || kind == "dependent") {
+        val hi = token(p,"hi") ?: return null
+        if (signed(hi) == null) {
+            val upper = unsigned(hi) ?: return null
+            val lower = unsigned(token(p,"lo") ?: "") ?: return null
+            return unsignedSeries(lower,upper,kind == "dependent")
+        }
+    }
+    var shape = Shape.Numbers
+    var element = p.valueOf(p.node())
+    if (kind == "sequence") {
+        element = p.get("element") ?: return null
+        val tag = token(element,"kind") ?: return null
+        if (tag == "boolean") { shape = Shape.Flags }
+        else if (tag == "sample") { shape = Shape.Palette }
+        else if (tag != "integer") { return null }
+    } else if (kind == "dependent") { shape = Shape.Dependent }
+    else if (kind == "filter") { shape = Shape.Filter }
+    else if (kind == "flatmap") { shape = Shape.FlatMap }
+    else if (kind == "permutation") { shape = Shape.Permutation }
+    else if (kind == "subsequence") { shape = Shape.Subsequence }
+    else if (kind == "dict") { shape = Shape.Dictionary }
+    else if (kind != "list") { return null }
+    if (shape == Shape.Palette || shape == Shape.Permutation ||
+        shape == Shape.Subsequence || shape == Shape.Dictionary) {
+        val values = element.get("values") ?: return null
+        val n = values.size()
+        if (n > 1024 || (shape == Shape.Palette && n == 0)) { return null }
+        for (i in 0u64 until n) {
+            val item = values.at(i) ?: return null
+            if (item.kind() != JsonKind.Str) { return null }
+            population.push(item.stringify())
+        }
+        if (shape == Shape.Permutation) { return Series(shape,0,n.truncI64()-1,n,n,1) }
+        return Series(shape,0,n.truncI64()-1,minimum,maximum,1)
+    }
+    if (shape == Shape.Flags) { return Series(shape,0,1,minimum,maximum,1) }
+    val lo = signed(token(element,"lo") ?: "") ?: return null
+    val hi = signed(token(element,"hi") ?: "") ?: return null
+    Series(shape,lo,hi,minimum,maximum,divisor)
+}
+
+fun seriesResponse(p: &JsonValue, kind: &String, seed: U64, budget: U64): Bytes? {
+    if (p.get("fail_at") != null) { return null }
+    var population = Buf<String>()
+    val g = seriesProgram(p,kind,population) ?: return null
+    val run = g.generate(seed,budget,flag(p,"suppress_filter")) ?: return null
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until run.rows.len) {
+        if (i > 0) { out.push(44u8) }
+        g.writeEvent(run.rows[i],population,out)
+    }
+    if (run.health) { out.append(b"],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}") }
+    else if (run.exhausted) { out.append(b"],\"result\":{\"status\":\"unsatisfiable\"}}") }
+    else { out.append(b"],\"result\":{\"status\":\"pass\"}}") }
+    out
+}
+
+// Check the derived bounds independently of the mutation scheduler.
+fun betweenParents(seed: U64): Bool {
+    val g = Series(Shape.Dependent,-3,3,0,0,1)
+    val run = g.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val xs = run.rows[i].words.share()
+        if (xs.len != 3) { return false }
+        if (xs[2] < xs[0] && xs[2] < xs[1]) { return false }
+        if (xs[2] > xs[0] && xs[2] > xs[1]) { return false }
+    }
+    run.rows.len == 24
+}
+law dependentBounds(seed: U64): betweenParents(seed)
+
+// Compare raw unsigned values, independently of the order used by Copies.
+fun unsignedBounds(seed: U64): Bool {
+    val seam = 1u64 << 63
+    val top = 0xffffffffffffffffu64
+    val lower = [0u64,seam-128,top-255,top]
+    val upper = [top,seam+128,top,top]
+    for (j in 0u64 until 4u64) {
+        val lo = lower[j]
+        val hi = upper[j]
+        val g = unsignedSeries(lo,hi,true)
+        val run = g.generate(seed,24,false) ?: return false
+        if (run.rows.len != 24) { return false }
+        for (i in 0u64 until run.rows.len) {
+            val words = run.rows[i].words.share()
+            if (words.len != 3) { return false }
+            val a = natural(words[0])
+            val b = natural(words[1])
+            val c = natural(words[2])
+            if (i == 0 && (a != lo || b != lo || c != lo)) { return false }
+            if (a < lo || a > hi || b < lo || b > hi) { return false }
+            if ((c < a && c < b) || (c > a && c > b)) { return false }
+        }
+    }
+    true
+}
+law unsignedOrder(x: U64, y: U64): natural(ordinal(x)) == x && (ordinal(x) < ordinal(y)) == (x < y)
+
+fun seriesControls(seed: U64): Bool {
+    val g = Series(Shape.Filter,0,0,0,0,2)
+    val stopped = g.generate(seed,1,false) ?: return false
+    if (!stopped.health || stopped.rows.len != 50) { return false }
+    val exhausted = g.generate(seed,1,true) ?: return false
+    if (!exhausted.exhausted || exhausted.rows.len != 459) { return false }
+    for (i in 0u64 until exhausted.rows.len) {
+        if (!exhausted.rows[i].interrupted || exhausted.rows[i].words.len != 3) { return false }
+    }
+    val sub = Series(Shape.Subsequence,0,6,2,7,1)
+    val run = sub.generate(seed,24,false) ?: return false
+    for (i in 0u64 until run.rows.len) {
+        val indices = sub.positions(run.rows[i])
+        if (indices.len < 2 || indices.len > 7) { return false }
+        for (j in 1u64 until indices.len) {
+            if (indices[j] <= indices[j-1] || indices[j] >= 7) { return false }
+        }
+    }
+    run.rows.len == 24
+}
+
+// Integer lists use continuation markers only for variable lengths.
+// Counted callbacks draw the count itself before any elements.
+fun Series.counted(&this): Bool = this.shape == Shape.Counted || this.shape == Shape.SizedCounted
+
+fun Series.inspectList(&this, blob: &String): Row? {
+    if (this.lo > this.hi) { return null }
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    var left = tape.size(src) ?: return null
+    var xs = Buf<I64>()
+    if (this.counted()) {
+        if (this.lo < 0 || left == 0) { return null }
+        val count = tape.integer(src) ?: return null
+        if (count < this.lo || count > this.hi || count > 1024) { return null }
+        xs.push(count)
+        left = left-1
+        for (i in 0u64 until count.truncU64()) {
+            if (left == 0) { return null }
+            val bounds = this.domain(xs,i+1)
+            val x = tape.integer(src) ?: return null
+            if (x < bounds.lo || x > bounds.hi) { return null }
+            xs.push(x)
+            left = left-1
+        }
+    } else {
+        if (this.shape != Shape.Numbers || this.minimum > this.maximum || this.maximum > 1024) { return null }
+        for (i in 0u64 until this.maximum+1) {
+            if (this.variable()) {
+                if (left == 0 || tape.at+2 > src.len || src[tape.at] != 1u8) { return null }
+                val more = src[tape.at+1] != 0u8
+                tape = Tape(tape.at+2)
+                left = left-1
+                if ((i < this.minimum && !more) || (i == this.maximum && more)) { return null }
+                if (!more) { break }
+            } else if (i == this.maximum) { break }
+            if (left == 0) { return null }
+            val x = tape.integer(src) ?: return null
+            if (x < this.lo || x > this.hi) { return null }
+            xs.push(x)
+            left = left-1
+        }
+    }
+    if (!tape.skip(src,left,100)) { return null }
+    Row(xs,false)
+}
+
+fun Series.replayList(&this, blob: &String, fails: (&Buf<I64>) -> Bool): Bool {
+    val row = this.inspectList(blob) ?: return false
+    fails(row.words)
+}
+
+fun Series.listBlob(&this, row: &Row): String {
+    val n = row.words.len
+    val count = if (this.variable()) { 2*n+1 } else { n }
+    var out = Bytes.zeros(5)
+    for (i in 0u64 until 4u64) { out[i+1] = (count >> (8*i)).truncU8() }
+    for (i in 0u64 until n) {
+        if (this.variable()) { out.append(b"\x01\x01") }
+        val choice = integerEnvelope(row.words[i])
+        out.append(choice.sub(5,choice.len-5))
+    }
+    if (this.variable()) { out.append(b"\x01\x00") }
+    tapeEncode(out)
+}
+
+// The sum of 1,024 signed 64-bit choices fits in I128. Saturating
+// thresholds outside that interval preserves the comparison.
+fun listThreshold(text: &String): I128? = thresholdBytes(text.utf8)
+
+fun thresholdBytes(text: &Bytes): I128? {
+    val negative = text.len > 0 && text[0] == 45u8
+    val start = if (negative) { 1u64 } else { 0u64 }
+    if (start == text.len) { return null }
+    val limit = MAX.toI128()*2048
+    var x = 0i128
+    for (i in start until text.len) {
+        val c = text[i]
+        if (c < 48u8 || c > 57u8) { return null }
+        if (x < limit) { x = x*10+(c-48u8).toI128() }
+    }
+    if (negative) { -x } else { x }
+}
+
+fun replaySequence(p: &JsonValue, kind: &String, blob: &String): Bytes? {
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val start = listThreshold(token(p,"fail_at") ?: "") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    if (divisor < 1) { return null }
+    val counted = kind == "counted"
+    var shape = Shape.Numbers
+    var minimum = 0u64
+    var maximum = 0u64
+    if (counted) {
+        shape = if (flag(p,"sized")) { Shape.SizedCounted } else { Shape.Counted }
+    } else {
+        minimum = unsigned(token(p,"minimum") ?: "") ?: return null
+        maximum = unsigned(token(p,"maximum") ?: "") ?: return null
+    }
+    val g = Series(shape,lo,hi,minimum,maximum,1)
+    val row = g.inspectList(blob) ?: return null
+    var value = 0i128
+    if (counted) { value = row.words[0].toI128() }
+    else {
+        for (i in 0u64 until row.words.len) { value = value+row.words[i].toI128() }
+    }
+    if ((flag(p,"even_only") && value%2 != 0) || value%divisor.toI128() != 0) { return null }
+    var failed = value >= start
+    if (p.get("fail_through") != null) {
+        val end = listThreshold(token(p,"fail_through") ?: "") ?: return null
+        failed = failed && value <= end
+    }
+    val verdict = if (failed) { "fail" } else { "pass" }
+    var out = Bytes()
+    out.append(b"{\"event\":")
+    g.writeCallback(row,Buf<String>(),"final",verdict,out)
+    val tape = g.listBlob(row)
+    val tail = ",\"blob\":\"$tape\"}"
+    out.append(tail.utf8)
+    out
+}
+
+fun listPredicates(): Bool {
+    val g = Series(Shape.Numbers,0,9,1,3,1)
+    val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
+    val row = g.inspectList(blob) ?: return false
+    if (g.listBlob(row) != blob) { return false }
+    val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
+    fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
+}
+law listReplay(): listPredicates()
+
+fun countedBounds(): Bool {
+    val blob = "AAMAAAAACgEAAAACAAoBAAAABAAKAQAAAAE="
+    val g = Series(Shape.SizedCounted,0,8,0,0,1)
+    val narrowed = g.copy(hi = 7)
+    val fails = g.replayList(blob) { xs -> xs.len == 3 && xs[0] == 2 && xs[1] == 4 }
+    fails && narrowed.inspectList(blob) == null
+}
+law countedReplay(): countedBounds()
+
+// Sized choices use Unicode scalar offsets even when their UTF-8 widths differ.
+data Span(val lo: U64, val hi: U64)
+data Sized(val binary: Bool, val minimum: U64, val maximum: U64, val spans: Buf<Span>,
+           val size: U64, val start: U64, val stop: U64)
+
+fun smaller(a: U64, b: U64): U64 = if (a < b) { a } else { b }
+
+fun scalars(text: &String): Buf<U64> {
+    var xs = Buf<U64>()
+    var i = 0u64
+    for (k in 0u64 until text.utf8.len) {
+        if (i == text.utf8.len) { break }
+        val c = utf8DecodeAt(text.utf8,i) ?: break
+        xs.push(c.c.toU64())
+        i = i+c.len
+    }
+    xs
+}
+
+fun containsPoint(xs: &Buf<U64>, x: U64): Bool {
+    for (i in 0u64 until xs.len) {
+        if (xs[i] == x) { return true }
+    }
+    false
+}
+
+fun Sized.at(&this, i: U64): U64 {
+    var j = if (i < this.stop-this.start) { i+this.start }
+        else if (i < this.stop) { this.stop-1-i } else { i }
+    for (k in 0u64 until this.spans.len) {
+        val width = this.spans[k].hi+1-this.spans[k].lo
+        if (j < width) { return this.spans[k].lo+j }
+        j = j-width
+    }
+    0u64
+}
+
+fun sized(binary: Bool, minimum: U64, maximum: U64, lo: U64, hi: U64, limit: U64,
+          include: &String, exclude: &String): Sized? {
+    if (minimum > maximum || maximum > 1024 || hi > 1114111 || lo > 1114111 || limit > 1114111) { return null }
+    var spans = Buf<Span>()
+    if (binary) { return Sized(true,minimum,maximum,spans,256,0,0) }
+    val plus = scalars(include)
+    val minus = scalars(exclude)
+    if (plus.len+minus.len > 2048) { return null }
+    var points = Buf<U64>()
+    points.push(lo)
+    points.push(smaller(hi,limit)+1)
+    points.push(55296)
+    points.push(57344)
+    for (i in 0u64 until plus.len) {
+        val x = plus[i]
+        if (x > limit || containsPoint(minus,x)) { return null }
+        points.push(x)
+        points.push(x+1)
+    }
+    for (i in 0u64 until minus.len) {
+        points.push(minus[i])
+        points.push(minus[i]+1)
+    }
+    points.sort()
+    var size = 0u64
+    var start = 0u64
+    var stop = 0u64
+    for (i in 1u64 until points.len) {
+        val x = points[i-1]
+        val end = points[i]
+        val selected = (x >= lo && x <= hi && x <= limit) || containsPoint(plus,x)
+        if (x < end && selected && (x < 55296 || x >= 57344) && !containsPoint(minus,x)) {
+            if (spans.len > 0 && spans[spans.len-1].hi+1 == x) {
+                spans[spans.len-1] = Span(spans[spans.len-1].lo,end-1)
+            } else { spans.push(Span(x,end-1)) }
+            size = size+(end-x)
+            if (x < 48) { start = start+(smaller(end,48)-x) }
+            if (x < 90) { stop = stop+(smaller(end,90)-x) }
+        }
+    }
+    if (size == 0 && minimum > 0) { return null }
+    Sized(false,minimum,maximum,spans,size,start,smaller(size,stop+1))
+}
+
+fun Sized.accepts(&this, xs: &Buf<U64>): Bool {
+    if (xs.len < this.minimum || xs.len > this.maximum) { return false }
+    for (i in 0u64 until xs.len) {
+        var ok = this.binary && xs[i] <= 255
+        for (j in 0u64 until this.spans.len) {
+            if (xs[i] >= this.spans[j].lo && xs[i] <= this.spans[j].hi) { ok = true }
+        }
+        if (!ok) { return false }
+    }
+    true
+}
+
+fun repeated(x: U64, n: U64): Buf<U64> {
+    var xs = Buf<U64>()
+    for (i in 0u64 until n) { xs.push(x) }
+    xs
+}
+
+// GLOBAL_CONSTANTS_STRINGS from Hegel (MIT, LICENSE.hegel). Preserve order.
+fun textEdges(): Buf<String> {
+    var xs = Buf<String>()
+    xs.push("undefined")
+    xs.push("null")
+    xs.push("NULL")
+    xs.push("nil")
+    xs.push("NIL")
+    xs.push("true")
+    xs.push("false")
+    xs.push("True")
+    xs.push("False")
+    xs.push("TRUE")
+    xs.push("FALSE")
+    xs.push("None")
+    xs.push("none")
+    xs.push("if")
+    xs.push("then")
+    xs.push("else")
+    xs.push("__dict__")
+    xs.push("__proto__")
+    xs.push("0")
+    xs.push("1e100")
+    xs.push("0..0")
+    xs.push("0/0")
+    xs.push("1/0")
+    xs.push("+0.0")
+    xs.push("Infinity")
+    xs.push("-Infinity")
+    xs.push("Inf")
+    xs.push("INF")
+    xs.push("NaN")
+    xs.push("999999999999999999999999999999")
+    xs.push(",./;'[]\\-=<>?:\"{}|_+!@#\$%^&*()`~")
+    xs.push("Ω≈ç√∫˜µ≤≥÷åß∂ƒ©˙∆˚¬…æœ∑´®†¥¨ˆøπ“‘¡™£¢∞§¶•ªº–≠¸˛Ç◊ı˜Â¯˘¿ÅÍÎÏ˝ÓÔÒÚÆ☃Œ„´‰ˇÁ¨ˆØ∏”’`⁄€‹›ﬁﬂ‡°·‚—±")
+    xs.push("Ⱥ")
+    xs.push("Ⱦ")
+    xs.push("æœÆŒﬀʤʨß")
+    xs.push("(╯°□°）╯︵ ┻━┻)")
+    xs.push("😍")
+    xs.push("🇺🇸")
+    xs.push("🏻")
+    xs.push("👍🏻")
+    xs.push("الكل في المجمو عة")
+    xs.push("᚛ᚄᚓᚐᚋᚒᚄ ᚑᚄᚂᚑᚏᚅ᚜")
+    xs.push("กา")
+    xs.push("ก ำกำ")
+    xs.push("𝐓𝐡𝐞 𝐪𝐮𝐢𝐜𝐤 𝐛𝐫𝐨𝐰𝐧 𝐟𝐨𝐱 𝐣𝐮𝐦𝐩𝐬 𝐨𝐯𝐞𝐫 𝐭𝐡𝐞 𝐥𝐚𝐳𝐲 𝐝𝐨𝐠")
+    xs.push("𝕿𝖍𝖊 𝖖𝖚𝖎𝖈𝖐 𝖇𝖗𝖔𝖜𝖓 𝖋𝖔𝖝 𝖏𝖚𝖒𝖕𝖘 𝖔𝖛𝖊𝖗 𝖙𝖍𝖊 𝖑𝖆𝖟𝖞 𝖉𝖔𝖌")
+    xs.push("𝑻𝒉𝒆 𝒒𝒖𝒊𝒄𝒌 𝒃𝒓𝒐𝒘𝒏 𝒇𝒐𝒙 𝒋𝒖𝒎𝒑𝒔 𝒐𝒗𝒆𝒓 𝒕𝒉𝒆 𝒍𝒂𝒛𝒚 𝒅𝒐𝒈")
+    xs.push("𝓣𝓱𝓮 𝓺𝓾𝓲𝓬𝓴 𝓫𝓻𝓸𝔀𝓷 𝓯𝓸𝔁 𝓳𝓾𝓶𝓹𝓼 𝓸𝓿𝓮𝓻 𝓽𝓱𝓮 𝓵𝓪𝔃𝔂 𝓭𝓸𝓰")
+    xs.push("𝕋𝕙𝕖 𝕢𝕦𝕚𝕔𝕜 𝕓𝕣𝕠𝕨𝕟 𝕗𝕠𝕩 𝕛𝕦𝕞𝕡𝕤 𝕠𝕧𝕖𝕣 𝕥𝕙𝕖 𝕝𝕒𝕫𝕪 𝕕𝕠𝕘")
+    xs.push("ʇǝɯɐ ʇᴉs ɹolop ɯnsdᴉ ɯǝɹo˥")
+    xs.push("NUL")
+    xs.push("COM1")
+    xs.push("LPT1")
+    xs.push("Scunthorpe")
+    xs.push("Ṱ̺̺̕o͞ ̷i̲̬͇̪͙n̝̗͕v̟̜̘̦͟o̶̙̰̠kè͚̮̺̪̹̱̤ ̖t̝͕̳̣̻̪͞h̼͓̲̦̳̘̲e͇̣̰̦̬͎ ̢̼̻̱̘h͚͎͙̜̣̲ͅi̦̲̣̰̤v̻͍e̺̭̳̪̰-m̢iͅn̖̺̞̲̯̰d̵̼̟͙̩̼̘̳ ̞̥̱̳̭r̛̗̘e͙p͠r̼̞̻̭̗e̺̠̣͟s̘͇̳͍̝͉e͉̥̯̞̲͚̬͜ǹ̬͎͎̟̖͇̤t͍̬̤͓̼̭͘ͅi̪̱n͠g̴͉ ͏͉ͅc̬̟h͡a̫̻̯͘o̫̟̖͍̙̝͉s̗̦̲.̨̹͈̣")
+    xs.push("मनीष منش")
+    xs.push("पन्ह पन्ह त्र र्च कृकृ ड्ड न्हृे إلا بسم الله")
+    xs.push("lorem لا بسم الله ipsum 你好1234你好")
+    var last = Bytes()
+    last.push(97u8)
+    last.push(10u8)
+    last.push(98u8)
+    last.push(13u8)
+    last.push(99u8)
+    last.push(194u8)
+    last.push(133u8)
+    last.push(100u8)
+    last.push(11u8)
+    last.push(101u8)
+    last.push(12u8)
+    last.push(102u8)
+    last.push(226u8)
+    last.push(128u8)
+    last.push(168u8)
+    last.push(103u8)
+    last.push(226u8)
+    last.push(128u8)
+    last.push(169u8)
+    last.push(104u8)
+    last.push(13u8)
+    last.push(10u8)
+    last.push(105u8)
+    xs.push(String.fromUtf8(last) ?: "")
+    xs
+}
+
+fun Sized.pool(&this): Buf<Buf<U64>> {
+    var pool = Buf<Buf<U64>>()
+    val first = if (this.binary) { 0u64 } else { this.at(0) }
+    pool.push(repeated(first,this.minimum))
+    if (this.binary) {
+        if (this.minimum == 0 && this.maximum > 0) { pool.push(repeated(0,1)) }
+        if (this.minimum <= 1 && this.maximum > 0) { pool.push(repeated(255,1)) }
+    } else if (this.size > 0) {
+        for (n in 0u64 until 3u64) {
+            if (this.maximum > 0 && n >= this.minimum && n <= this.maximum) {
+                pool.push(repeated(first,n))
+            }
+        }
+        val constants = textEdges()
+        for (i in 0u64 until constants.len) {
+            val xs = scalars(constants[i])
+            if (this.accepts(xs)) { pool.push(xs) }
+        }
+    }
+    pool
+}
+
+fun Sized.length(&this, rng: &mut Stream): U64 {
+    if (this.minimum == this.maximum) { return this.minimum }
+    val u = rng.unit()
+    if (u == 0.0) { return this.maximum }
+    val target = if (this.minimum > 5) { this.minimum } else { 5u64 }
+    val mean = smaller(2*target,this.maximum-this.minimum).toF64()/2.0
+    val extra = u.ln() / (1.0 - 1.0/(2.0+mean)).ln()
+    smaller(this.maximum,this.minimum+extra.truncU64())
+}
+
+fun Sized.draw(&this, rng: &mut Stream, pool: &Buf<Buf<U64>>): Buf<U64> {
+    if (this.size == 0) { return Buf<U64>() }
+    if (rng.unit() < smaller(50,pool.len).toF64()*0.01) {
+        return pool[rng.index(pool.len)].share()
+    }
+    var xs = Buf<U64>()
+    if (this.binary) {
+        val n = this.length(rng)
+        for (i in 0u64 until n) { xs.push((rng.word() >> 32) & 255u64) }
+    } else {
+        val count = 1+rng.index(smaller(10,this.size))
+        var alphabet = Buf<U64>()
+        for (i in 0u64 until count) {
+            val j = if (this.size <= 256) { rng.index(this.size) }
+                else if (rng.unit() < 0.2) { 256+rng.index(this.size-256) }
+                else { rng.index(256) }
+            alphabet.push(this.at(j))
+        }
+        val n = this.length(rng)
+        for (i in 0u64 until n) { xs.push(alphabet[rng.index(count)]) }
+    }
+    xs
+}
+
+fun Sized.generate(&this, seed: U64, budget: U64): Buf<Buf<U64>> {
+    var rows = Buf<Buf<U64>>()
+    val pool = this.pool()
+    var root = stream(seed)
+    if (budget > 1 || this.size == 0) { rows.push(pool[0].share()) }
+    if (this.size > 0) {
+        for (i in rows.len until budget) {
+            var s = root.child(false)
+            rows.push(this.draw(s.rng,pool))
+        }
+    }
+    rows
+}
+
+fun sizedKind(kind: &String): Bool = kind == "binary" || kind == "text" || kind == "characters"
+
+fun sizedProgram(p: &JsonValue, kind: &String): Sized? {
+    if (kind == "characters") {
+        val codec = token(p,"codec") ?: return null
+        var limit = 1114111u64
+        if (codec == "ascii") { limit = 127 }
+        else if (codec == "latin-1" || codec == "iso-8859-1") { limit = 255 }
+        else if (codec != "utf-8") { return null }
+        val lo = unsigned(token(p,"min_codepoint") ?: "") ?: return null
+        val hi = unsigned(token(p,"max_codepoint") ?: "") ?: return null
+        return sized(false,1,1,lo,hi,limit,token(p,"include_characters") ?: "",token(p,"exclude_characters") ?: "")
+    }
+    val minimum = unsigned(token(p,"minimum") ?: "") ?: return null
+    val maximum = unsigned(token(p,"maximum") ?: "") ?: return null
+    val alphabet = token(p,"alphabet")
+    if (kind == "text" && alphabet != null) {
+        return sized(false,minimum,maximum,1,0,1114111,alphabet,"")
+    }
+    sized(kind == "binary",minimum,maximum,0,1114111,1114111,"","")
+}
+
+fun Sized.wire(&this, xs: &Buf<U64>): String {
+    var out = Bytes()
+    if (this.binary) {
+        for (i in 0u64 until xs.len) { out.push(xs[i].truncU8()) }
+        val encoded = tapeEncode(out)
+        return "[\"bytes\",\"$encoded\"]"
+    }
+    for (i in 0u64 until xs.len) {
+        val ok = utf8Encode(out,xs[i].truncU32())
+    }
+    jsonStr(String.fromUtf8(out) ?: "").stringify()
+}
+
+fun Sized.event(&this, xs: &Buf<U64>, replay: Bool, out: &mut Buf<U8>) {
+    val value = this.wire(xs)
+    val prefix = if (replay) { "{\"phase\":\"final\",\"verdict\":\"fail\"" }
+        else { "{\"phase\":\"generate\",\"verdict\":\"pass\"" }
+    out.append(prefix.utf8)
+    val draws = ",\"draws\":[$value],\"choice_nodes\":["
+    out.append(draws.utf8)
+    if (this.size > 0) {
+        val tag = if (this.binary) { "bytes" } else { "string" }
+        val node = "{\"type\":\"$tag\",\"value\":$value,\"was_forced\":false,\"constraints\":{\"min_size\":${this.minimum},\"max_size\":${this.maximum}"
+        out.append(node.utf8)
+        if (!this.binary) {
+            out.append(b",\"intervals\":[")
+            for (i in 0u64 until this.spans.len) {
+                if (i > 0) { out.push(44u8) }
+                val span = "[${this.spans[i].lo},${this.spans[i].hi}]"
+                out.append(span.utf8)
+            }
+            out.push(93u8)
+        }
+        out.append(b"}}")
+    }
+    out.append(b"]}")
+}
+
+fun sizedResponse(p: &JsonValue, kind: &String, seed: U64, budget: U64): Bytes? {
+    if (p.get("fail_at") != null) { return null }
+    val g = sizedProgram(p,kind) ?: return null
+    val rows = g.generate(seed,budget)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until rows.len) {
+        if (i > 0) { out.push(44u8) }
+        g.event(rows[i],false,out)
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+fun putSize(out: &mut Buf<U8>, x: U64) {
+    for (i in 0u64 until 4u64) { out.push((x >> (8*i)).truncU8()) }
+}
+
+fun Sized.blob(&this, xs: &Buf<U64>): String? {
+    if (!this.accepts(xs)) { return null }
+    var out = Bytes()
+    out.push(0u8)
+    if (this.size == 0) { putSize(out,0) }
+    else {
+        putSize(out,1)
+        out.push(if (this.binary) { 3u8 } else { 4u8 })
+        putSize(out,xs.len)
+        for (i in 0u64 until xs.len) {
+            if (this.binary) { out.push(xs[i].truncU8()) } else { putSize(out,xs[i]) }
+        }
+    }
+    tapeEncode(out)
+}
+
+fun Sized.inspect(&this, blob: &String): Buf<U64>? {
+    val src = decodeTape(blob) ?: return null
+    var t = Tape(0)
+    val count = t.size(src) ?: return null
+    var xs = Buf<U64>()
+    if (this.size == 0 && count == 0 && src.len == 4) { return xs }
+    val tag = if (this.binary) { 3u8 } else { 4u8 }
+    if (this.size == 0 || count != 1 || src.len < 9 || src[4] != tag) { return null }
+    t = Tape(5)
+    val n = t.size(src) ?: return null
+    val width = if (this.binary) { 1u64 } else { 4u64 }
+    if (n < this.minimum || n > this.maximum || src.len != 9+n*width) { return null }
+    for (i in 0u64 until n) {
+        if (this.binary) { xs.push(src[9+i].toU64()) }
+        else { xs.push(t.size(src) ?: return null) }
+    }
+    if (!this.accepts(xs)) { return null }
+    xs
+}
+
+fun sizedReplay(p: &JsonValue, kind: &String, blob: &String): Bytes? {
+    val g = sizedProgram(p,kind) ?: return null
+    val xs = g.inspect(blob) ?: return null
+    val result = g.blob(xs) ?: return null
+    var out = Bytes()
+    out.append(b"{\"event\":")
+    g.event(xs,true,out)
+    val end = ",\"blob\":\"$result\"}"
+    out.append(end.utf8)
+    out
+}
+
+fun unicodeRoundTrip(seed: U64): Bool {
+    val g = sized(false,1,6,1,0,1114111,"🙂é🙂","") ?: return false
+    val rows = g.generate(seed,5)
+    for (i in 0u64 until rows.len) {
+        val xs = rows[i].share()
+        val blob = g.blob(xs) ?: return false
+        val back = g.inspect(blob) ?: return false
+        if (xs != back || back.len < 1 || back.len > 6) { return false }
+        for (j in 0u64 until back.len) {
+            if (back[j] != 233 && back[j] != 128578) { return false }
+        }
+    }
+    true
+}
+law unicodeChoices(seed: U64): unicodeRoundTrip(seed)
+
+fun sizeControls(): Bool {
+    val g = sized(false,1,1,0,1114111,1114111,"","") ?: return false
+    val narrow = sized(false,1,1,0,127,127,"","") ?: return false
+    val bytes = sized(true,1,1,0,0,0,"","") ?: return false
+    val emoji = g.blob(repeated(128578,1)) ?: return false
+    val octet = bytes.blob(repeated(255,1)) ?: return false
+    val xs = bytes.inspect(octet) ?: return false
+    val empty = sized(false,0,4,1,0,1114111,"","") ?: return false
+    val zero = empty.blob(Buf<U64>()) ?: return false
+    xs.len == 1 && xs[0] == 255 && g.inspect(octet) == null && bytes.inspect(emoji) == null &&
+        g.blob(repeated(55296,1)) == null && g.blob(repeated(1114112,1)) == null &&
+        narrow.inspect(emoji) == null && g.inspect(emoji) != null &&
+        empty.inspect(zero) != null && g.inspect(zero) == null
+}
+law sizedControls(): sizeControls()
+
+// Sign and little-endian magnitude. Zero has no digits and no sign.
+// Arithmetic outside i128 is needed only for endpoint offsets, the
+// random magnitude and lossless decimal conversion.
+data Whole(val negative: Bool, val digits: Bytes)
+
+fun canonicalWhole(negative: Bool, digits: Bytes): Whole {
+    var bytes = digits
+    while (bytes.len > 0 && bytes[bytes.len-1] == 0u8) decreases (bytes.len) {
+        val last = bytes.pop()
+    }
+    Whole(negative && bytes.len > 0,bytes)
+}
+
+fun fromMachine(x: I128): Whole {
+    var m = if (x < 0) { 0u128 -% x.truncU128() } else { x.truncU128() }
+    var bytes = Bytes()
+    for (i in 0u64 until 16u64) {
+        if (m == 0) { break }
+        bytes.push(m.truncU8())
+        m = m >> 8
+    }
+    Whole(x < 0,bytes)
+}
+
+fun Whole.machine(&this): I128? {
+    if (this.digits.len > 16) { return null }
+    var m = 0u128
+    for (i in 0u64 until this.digits.len) {
+        m = (m << 8) | this.digits[this.digits.len-1-i].toU128()
+    }
+    val top = 1u128 << 127
+    if (m > top || (m == top && !this.negative)) { return null }
+    if (this.negative) { (0u128 -% m).truncI128() } else { m.truncI128() }
+}
+
+fun parseWhole(src: &Bytes): Whole? {
+    if (src.len == 0 || src.len > 1024) { return null }
+    val negative = src[0] == 45u8
+    val start = if (negative) { 1u64 } else { 0u64 }
+    if (start == src.len) { return null }
+    var bytes = Bytes()
+    for (i in start until src.len) {
+        if (src[i] < 48u8 || src[i] > 57u8) { return null }
+        var carry = src[i].toU64()-48
+        for (j in 0u64 until bytes.len) {
+            val d = bytes[j].toU64()*10 + carry
+            bytes[j] = d.truncU8()
+            carry = d >> 8
+        }
+        if (carry > 0) { bytes.push(carry.truncU8()) }
+    }
+    canonicalWhole(negative,bytes)
+}
+
+fun Whole.toWire(&this): String {
+    val small = this.machine()
+    if (small != null) {
+        val x = small
+        if (x >= MIN.toI128() && x <= MAX.toI128()) { return wire(x.truncI64()) }
+        return "[\"integer\",\"$x\"]"
+    }
+    var bytes = this.digits.share()
+    var reversed = Bytes()
+    var end = bytes.len
+    for (j in 0u64 until bytes.len*3) {
+        if (end == 0) { break }
+        var remainder = 0u64
+        for (i in 0u64 until end) {
+            val index = end-i-1
+            val v = 256*remainder+bytes[index].toU64()
+            bytes[index] = (v/10).truncU8()
+            remainder = v%10
+        }
+        reversed.push((remainder+48).truncU8())
+        if (bytes[end-1] == 0u8) { end = end-1 }
+    }
+    var out = Bytes()
+    if (this.negative) { out.push(45u8) }
+    for (i in 0u64 until reversed.len) { out.push(reversed[reversed.len-i-1]) }
+    val text = String.fromUtf8(out) ?: ""
+    "[\"integer\",\"$text\"]"
+}
+
+fun Whole.cmpAbs(&this, b: &Whole): I64 {
+    val n = this.digits.len
+    if (n < b.digits.len) { return -1 }
+    if (n > b.digits.len) { return 1 }
+    for (i in 0u64 until n) {
+        val d = this.digits[n-1-i].toI64()-b.digits[n-1-i].toI64()
+        if (d != 0) { return d }
+    }
+    0
+}
+
+fun Whole.less(&this, b: &Whole): Bool {
+    if (this.negative != b.negative) { return this.negative }
+    if (this.negative) { this.cmpAbs(b) > 0 } else { this.cmpAbs(b) < 0 }
+}
+
+fun Whole.negated(&this): Whole = Whole(this.digits.len > 0 && !this.negative,this.digits.share())
+
+fun combine(a: &Whole, b: &Whole): Whole {
+    val sameSign = a.negative == b.negative
+    var bytes = Bytes()
+    var carry = 0i64
+    for (i in 0u64 until a.digits.len) {
+        val d = if (i < b.digits.len) { b.digits[i].toI64() } else { 0i64 }
+        val value = a.digits[i].toI64()+carry+if (sameSign) { d } else { -d }
+        bytes.push(value.truncU8())
+        carry = if (value < 0) { -1i64 } else { value/256 }
+    }
+    if (carry > 0) { bytes.push(carry.truncU8()) }
+    canonicalWhole(a.negative,bytes)
+}
+
+fun Whole.plus(&this, b: &Whole): Whole =
+    if (this.cmpAbs(b) >= 0) { combine(this,b) } else { combine(b,this) }
+
+fun Whole.bits(&this): U64 {
+    val n = this.digits.len
+    if (n == 0) { return 0 }
+    (n-1)*8+bitWidth(this.digits[n-1].toI64())
+}
+
+fun powerOfTwo(n: U64): Whole {
+    var bytes = Bytes.zeros(n/8)
+    bytes.push((1u64 << (n%8)).truncU8())
+    Whole(false,bytes)
+}
+
+fun Whole.absoluteFloat(&this): F64 {
+    val n = this.digits.len
+    val start = if (n > 8) { n-8 } else { 0u64 }
+    var value = 0u64
+    for (i in start until n) {
+        value = (value << 8) | this.digits[n-1-(i-start)].toU64()
+    }
+    for (i in 0u64 until start) {
+        if (this.digits[i] != 0u8) { value = value | 1u64; break }
+    }
+    val x = value.toF64().scaleB((8*start).truncI64())
+    val maximum = F64.fromBits(0x7fefffffffffffffu64)
+    if (x > maximum) { maximum } else { x }
+}
+
+fun Whole.duplicate(&this): Whole = Whole(this.negative,this.digits.share())
+
+fun centered(lo: &Whole, hi: &Whole): Whole {
+    val zero = fromMachine(0)
+    if (hi.negative) { return hi.duplicate() }
+    if (zero.less(lo)) { return lo.duplicate() }
+    zero
+}
+
+data Wide(val lo: Whole, val hi: Whole, val center: Whole, val below: Whole, val above: Whole,
+          val edges: Buf<Whole>, val special: Buf<Whole>, val powers: Buf<Whole>)
+
+// The reference changes the distribution as soon as either endpoint
+// leaves i128. Endpoint order matters, and the power pool is sorted.
+fun wide(lo: &Whole, hi: &Whole): Wide {
+    val center = centered(lo,hi)
+    val below = center.plus(lo.negated())
+    val above = hi.plus(center.negated())
+    val span = below.plus(above)
+    var edges = Buf<Whole>()
+    edges.push(lo.duplicate())
+    if (lo.less(hi)) { edges.push(hi.duplicate()) }
+    if (fromMachine(1).less(span)) { edges.push(lo.plus(fromMachine(1))) }
+    if (fromMachine(2).less(span)) { edges.push(hi.plus(fromMachine(-1))) }
+    var unusual = Buf<Whole>()
+    var powers = Buf<Whole>()
+    if (lo.machine() == null || hi.machine() == null) {
+        var small = Buf<I128>()
+        specials(small,MIN.toI128(),MAX.toI128())
+        small.sort()
+        for (i in 0u64 until small.len) {
+            val x = fromMachine(small[i])
+            if (!x.less(lo) && !hi.less(x)) { unusual.push(x) }
+        }
+        val bits = span.bits()
+        val limit = if (bits < 128) { bits } else { 128u64 }
+        for (i in 0u64 until 2*limit) {
+            val x = if (i < limit) { powerOfTwo(limit-i).negated() } else { powerOfTwo(i-limit+1) }
+            if (!x.less(lo) && !hi.less(x)) { powers.push(x) }
+        }
+    }
+    Wide(lo.duplicate(),hi.duplicate(),center,below,above,edges,unusual,powers)
+}
+
+// Each residual byte uses the low byte of a separate next_u32.
+fun Stream.offset(&mut this, room: &Whole): Whole? {
+    val bits = room.bits()
+    val bytes = (bits+7)/8
+    for (attempt in 0u64 until 1024u64) {
+        var digits = Bytes()
+        for (j in 0u64 until bytes) {
+            var byte = (this.word() >> 32).truncU8()
+            if (j+1 == bytes && bits%8 != 0) {
+                byte = byte & ((1u64 << (bits%8))-1).truncU8()
+            }
+            digits.push(byte)
+        }
+        val x = canonicalWhole(false,digits)
+        if (!room.less(x)) { return x }
+    }
+    null
+}
+
+fun Stream.magnitude(&mut this, reach: &Whole): Whole? {
+    val a = cdf(-0.5)
+    val b = cdf(reach.absoluteFloat()+0.5)
+    val x = inverse(a+this.unit()*(b-a)).round().fabs()
+    if (x < 1.0) { return fromMachine(0) }
+    val exponent = x.toBits() >> 52
+    val bits = reach.bits()
+    val width = if (exponent == 2047 || exponent-1022 > bits) { bits } else { exponent-1022 }
+    val base = powerOfTwo(width-1)
+    val remaining = reach.plus(base.negated())
+    val mask = base.plus(fromMachine(-1))
+    val extra = if (remaining.less(mask)) { this.offset(remaining) } else { this.offset(mask) }
+    base.plus(extra ?: return null)
+}
+
+fun Case.whole(&mut this, g: &Wide): Whole? {
+    if (this.minimal || g.edges.len == 1) { return g.center.duplicate() }
+    val a = g.lo.machine()
+    val b = g.hi.machine()
+    if (a != null && b != null) { return fromMachine(this.machineInteger(a,b)) }
+    val u = this.rng.unit()
+    if (u < this.edge) { return g.edges[this.rng.index(g.edges.len)].duplicate() }
+    if (u < this.edge+this.special && g.special.len > 0) {
+        return g.special[this.rng.index(g.special.len)].duplicate()
+    }
+    if (u < this.edge+this.special+this.diffuse && g.powers.len > 0) {
+        return g.powers[this.rng.index(g.powers.len)].duplicate()
+    }
+    val reach = if (g.below.less(g.above)) { g.above.duplicate() } else { g.below.duplicate() }
+    val m = this.rng.magnitude(reach) ?: return null
+    if (!g.below.less(m) && (g.above.less(m) || this.rng.word() >> 63 != 0)) {
+        return g.center.plus(m.negated())
+    }
+    g.center.plus(m)
+}
+
+fun wideResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
+    val lo = parseWhole((token(p,"lo") ?: "").utf8) ?: return null
+    val hi = parseWhole((token(p,"hi") ?: "").utf8) ?: return null
+    if (hi.less(lo)) { return null }
+    val g = wide(lo,hi)
+    if (p.get("fail_at") != null) { return wideFailure(p,g,seed,budget) }
+    val lower = lo.toWire()
+    val upper = hi.toWire()
+    var root = stream(seed)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until budget) {
+        if (i > 0) { out.push(44u8) }
+        var s = root.child(i == 0 && budget > 1)
+        val x = s.whole(g) ?: return null
+        val draw = x.toWire()
+        val node = integerNode(draw,lower,upper)
+        val event = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$draw],\"choice_nodes\":[$node]}"
+        out.append(event.utf8)
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+// A product by 2^128-1 exposes both halves without a second multiplier.
+fun wideControls(seed: U64): Bool {
+    var root = stream(seed)
+    var replay = stream(seed)
+    val a = root.word().toU128()
+    val b = root.word().toU128()
+    val x = (b << 64) | a
+    val p = replay.product(0u128 -% 1u128)
+    if (p.low != 0u128 -% x || p.high != (if (x == 0) { 0u128 } else { x-1 })) { return false }
+    val s = x.truncI128()
+    val n = fromMachine(s)
+    if (n.machine() != s) { return false }
+    val text = "$s"
+    val parsed = parseWhole(text.utf8) ?: return false
+    if (parsed.machine() != s) { return false }
+    val power = powerOfTwo(128+seed%897)
+    val shifted = power.plus(n)
+    if (shifted.plus(power.negated()).machine() != s) { return false }
+    val g = wide(shifted.negated(),shifted)
+    var child = root.child(false)
+    val value = child.whole(g) ?: return false
+    !value.less(g.lo) && !g.hi.less(value)
+}
+law signedWidth(x: I64): fromMachine(x.toI128()).machine() == x.toI128()
+
+// Arbitrary precision choices use a signed little-endian field. Even for
+// negative powers of two, sign extension is determined by abs(x)-1.
+fun Whole.blob(&this): String {
+    val magnitude = if (this.negative) { this.plus(fromMachine(1)) } else { this.duplicate() }
+    val n = magnitude.bits()/8+1
+    var envelope = Bytes.zeros(11)
+    envelope[1] = 1u8
+    envelope[6] = 10u8
+    for (i in 0u64 until 4u64) { envelope[7+i] = (n >> (8*i)).truncU8() }
+    for (i in 0u64 until n) {
+        val b = if (i < magnitude.digits.len) { magnitude.digits[i] } else { 0u8 }
+        envelope.push(if (this.negative) { b ^ 255u8 } else { b })
+    }
+    tinyEnvelope(envelope,envelope.sub(1,envelope.len-1))
+}
+
+fun Wide.inspect(&this, blob: &String): Whole? {
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    val count = tape.size(src) ?: return null
+    if (count == 0 || src.len < 6 || src[4] != 0u8) { return null }
+    tape = Tape(5)
+    val n = tape.integerSize(src) ?: return null
+    val start = tape.at
+    if (start+n > src.len) { return null }
+    tape = Tape(start+n)
+    if (!tape.skip(src,count-1,100)) { return null }
+    val negative = (src[5] < 5u8 || src[5] == 10u8) && n > 0 && src[start+n-1] >= 128u8
+    var bytes = Bytes()
+    var carry = if (negative) { 1u64 } else { 0u64 }
+    for (i in 0u64 until n) {
+        val byte = src[start+i]
+        val value = if (negative) { 255-byte.toU64()+carry } else { byte.toU64() }
+        bytes.push(value.truncU8())
+        carry = value >> 8
+    }
+    val x = canonicalWhole(negative,bytes)
+    if (x.less(this.lo) || this.hi.less(x)) { return null }
+    x
+}
+
+fun Wide.replay(&this, blob: &String, fails: (&Whole) -> Bool): Bool {
+    val x = this.inspect(blob) ?: return false
+    fails(x)
+}
+
+data Window(val start: Whole, val end: Whole, val even: Bool, val divisor: U64)
+
+fun window(p: &JsonValue, hi: &Whole): Window? {
+    val start = parseWhole((token(p,"fail_at") ?: "").utf8) ?: return null
+    val divisor = unsigned(token(p,"multiple_of") ?: "1") ?: return null
+    if (divisor == 0) { return null }
+    var end = hi.duplicate()
+    if (p.get("fail_through") != null) {
+        end = parseWhole((token(p,"fail_through") ?: "").utf8) ?: return null
+    }
+    Window(start,end,flag(p,"even_only"),divisor)
+}
+
+fun Window.test(&this, x: &Whole): Bool? {
+    val n = x.digits.len
+    if (this.even && n > 0 && x.digits[0]%2u8 != 0u8) { return null }
+    if (this.divisor > 1) {
+        var r = 0u128
+        for (i in 0u64 until n) {
+            r = (256*r+x.digits[n-1-i].toU128())%this.divisor.toU128()
+        }
+        if (r != 0) { return null }
+    }
+    !x.less(this.start) && !this.end.less(x)
+}
+
+fun wideReplay(p: &JsonValue, blob: &String): Bytes? {
+    val lo = parseWhole((token(p,"lo") ?: "").utf8) ?: return null
+    val hi = parseWhole((token(p,"hi") ?: "").utf8) ?: return null
+    if (hi.less(lo)) { return null }
+    val pred = window(p,hi) ?: return null
+    val g = wide(lo,hi)
+    val x = g.inspect(blob) ?: return null
+    val failed = pred.test(x) ?: return null
+    val verdict = if (failed) { "fail" } else { "pass" }
+    val value = x.toWire()
+    val node = integerNode(value,lo.toWire(),hi.toWire())
+    val response = "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[$value],\"choice_nodes\":[$node]},\"blob\":\"${x.blob()}\"}"
+    var out = Bytes()
+    out.append(response.utf8)
+    out
+}
+
+// Translate a one-sided interval without changing its direction or
+// distances to the nearest admissible point to zero. Sampling still
+// happens in the original domain. Only the reducer uses local coordinates.
+data WideReport(val origin: Whole, val report: Report)
+
+fun Wide.check(&this, seed: U64, budget: U64, suppress: Bool, pred: (&Whole) -> Bool?): WideReport? {
+    val span = this.hi.plus(this.lo.negated()).machine() ?: return null
+    if (span < 0 || span > MAX.toI128()-5) { return null }
+    if (this.lo.negative != this.hi.negative || this.lo.digits.len == 0) { return null }
+    val negative = this.hi.negative
+    val width = span.truncI64()
+    val base = this.center.plus(fromMachine(if (negative) { 1i128 } else { -1i128 }))
+    val translate = base.negated()
+    val g = if (negative) { Integers(-width-1,-1,1,0) } else { Integers(1,width+1,1,0) }
+    val r = g.checkUsing(seed,budget,suppress,{ s ->
+        val value = s.whole(this)
+        if (value == null) { null } else { value.plus(translate).machine()?.truncI64() }
+    }) { x -> pred(base.plus(fromMachine(x.toI128()))) } ?: return null
+    WideReport(base,r)
+}
+
+fun wideFailure(p: &JsonValue, g: &Wide, seed: U64, budget: U64): Bytes? {
+    val pred = window(p,g.hi) ?: return null
+    val checked = g.check(seed,budget,flag(p,"suppress_filter")) { x -> pred.test(x) } ?: return null
+    val base = checked.origin.duplicate()
+    reportResponse(checked.report,g.lo.toWire(),g.hi.toWire(),
+                   { x -> base.plus(fromMachine(x.toI128())).toWire() },
+                   { x -> base.plus(fromMachine(x.toI128())).blob() })
+}
+
+fun wideCheckControls(): Bool {
+    val edge = powerOfTwo(296)
+    val hi = edge.plus(fromMachine(32))
+    val target = edge.plus(fromMachine(7))
+    val g = wide(edge,hi)
+    val r = g.check(42,128,false) { x -> !x.less(target) } ?: return false
+    val local = r.report.failure ?: return false
+    val value = r.origin.plus(fromMachine(local.toI128()))
+    if (value.toWire() != target.toWire()) { return false }
+    val blob = value.blob()
+    if (!g.replay(blob) { x -> !x.less(target) }) { return false }
+    val negative = value.negated()
+    val inverse = wide(hi.negated(),edge.negated())
+    val restored = inverse.inspect(negative.blob()) ?: return false
+    restored.toWire() == negative.toWire() && !g.replay(blob) { x -> target.less(x) }
+}
+law wideFailureReplay(): wideCheckControls()

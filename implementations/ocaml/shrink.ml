@@ -396,7 +396,7 @@ let list root minimum maximum q grouped hi initial evaluate =
     in read [] ts
   in
   let slots xs = List.map (function Flag true -> Z.one | Flag false -> Z.zero
-    | Number x -> x | Clone _ | Bytes _ | Text _ -> invalid_arg "unexpected nonnumeric list choice") (tape xs) in
+    | Number x -> x | Clone _ | Float _ | Bytes _ | Text _ | Non_scalar_text _ -> invalid_arg "unexpected nonnumeric list choice") (tape xs) in
   (* Match adjacent occurrences by typed value first. A candidate cut
      also requires the forced markers to agree. Deduplicate intervals,
      since different intervals can yield identical interruptions. *)

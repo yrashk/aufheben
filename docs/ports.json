@@ -1,5 +1,13 @@
 [
   {
+    "language": "Blood",
+    "directory": "blood",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel.blood",
+    "baseline": null
+  },
+  {
     "language": "C++",
     "directory": "cpp",
     "project": null,
@@ -24,6 +32,14 @@
     "entry": "Hegel/Property.cs",
     "baseline": "csharp",
     "upstream_bridge": "NativeMethods and LibraryLoader"
+  },
+  {
+    "language": "Clever",
+    "directory": "clever",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "worker.clvr",
+    "baseline": null
   },
   {
     "language": "Clojure",
@@ -257,6 +273,14 @@
     "entry": "src/index.ts",
     "baseline": "typescript",
     "upstream_bridge": "Native library or Wasm"
+  },
+  {
+    "language": "V",
+    "directory": "v",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel/engine.v",
+    "baseline": null
   },
   {
     "language": "Zig",

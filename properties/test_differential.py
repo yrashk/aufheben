@@ -664,6 +664,10 @@ class HarnessTests(unittest.TestCase):
         raw = bytes([0]) + tape_payload(r["result"]["blob"])
         response = dict(event=r["trace"][-1], blob=base64.b64encode(raw).decode())
         self.assertIsNone(replay_difference(r, response))
+        self.assertEqual(replay_difference(r, response, exact_blob=True), dict(
+            category="replay:envelope", rust=r["result"]["blob"], candidate=response["blob"]))
+        canonical = dict(response, blob=r["result"]["blob"])
+        self.assertIsNone(replay_difference(r, canonical, exact_blob=True))
         for change, category in [
             (dict(error="unsupported"), "error"),
             (dict(event=dict(response["event"], verdict="pass")), "event"),

@@ -15,14 +15,17 @@ pub use dashu_int::IBig;
 use generators::Generator;
 pub use hegel_macros::test;
 use std::{
-    cell::RefCell,
     panic::{AssertUnwindSafe, catch_unwind, resume_unwind},
-    rc::Rc,
+    sync::{Arc, Mutex, MutexGuard},
 };
 use stream::Stream;
 
 #[derive(Debug, Clone)]
 pub enum Choice {
+    Clone {
+        value: Vec<Choice>,
+        spans: Vec<(&'static str, usize, usize, bool)>,
+    },
     Float {
         lo: f64,
         hi: f64,
@@ -61,6 +64,7 @@ pub enum Choice {
 impl Choice {
     fn value(&self) -> Value {
         match *self {
+            Self::Clone { ref value, .. } => Value::Clone(value.iter().map(Self::value).collect()),
             Self::Float { value, .. } => Value::Float(value.to_bits()),
             Self::Bytes { ref value, .. } => Value::Bytes(value.clone()),
             Self::Text { ref value, .. } => Value::Text(value.clone()),
@@ -80,6 +84,9 @@ pub enum Phase {
 }
 
 struct State {
+    depth: usize,
+    children: Vec<(usize, Arc<Handle>)>,
+    spans: Vec<(&'static str, usize, usize, bool)>,
     groups: Groups,
     phase: Phase,
     eligible: bool,
@@ -90,6 +97,34 @@ struct State {
     vector: Option<(usize, usize, f64)>,
 }
 impl State {
+    fn snapshot(&self) -> Vec<Choice> {
+        let mut nodes = self.nodes.clone();
+        for (slot, child) in &self.children {
+            let s = child.lock();
+            nodes[*slot] = Choice::Clone {
+                value: s.snapshot(),
+                spans: s.spans.clone(),
+            };
+        }
+        nodes
+    }
+    // The portable observation labels are those of the pinned direct
+    // draw and primitive generator. Interrupted draws close an empty span.
+    fn primitive(&mut self, integer: bool) {
+        if self.depth == 0 {
+            return;
+        }
+        let start = self.nodes.len();
+        let missing = self.phase != Phase::Generate
+            && self.replay.as_ref().is_some_and(|xs| start >= xs.len());
+        let labels = if integer {
+            ["12151622342271564127", "4292566895643532246"]
+        } else {
+            ["11831254163728645249", "14264759746430117512"]
+        };
+        self.spans
+            .extend(labels.map(|label| (label, start, start + usize::from(!missing), false)));
+    }
     fn next(&self) -> Option<Value> {
         if self.phase == Phase::Shrink
             && self
@@ -113,11 +148,51 @@ impl State {
     }
 }
 
-pub struct TestCase(Rc<RefCell<State>>);
+struct Handle(Mutex<State>);
+impl Handle {
+    fn lock(&self) -> MutexGuard<'_, State> {
+        // An interrupted probe unwinds through a locked handle. Its completed
+        // prefix must remain observable by the enclosing callback.
+        self.0.lock().unwrap_or_else(|err| err.into_inner())
+    }
+}
+
+pub struct TestCase(Arc<Handle>);
+
+/// Reserve a nested tape at the current position. Each child has a distinct
+/// stream and lock, so independent handles can be driven by scoped threads.
+impl Clone for TestCase {
+    fn clone(&self) -> Self {
+        let mut parent = self.0.lock();
+        assert!(parent.depth < 100, "clone depth");
+        let tape = match parent.next() {
+            None => None,
+            Some(Value::Clone(xs)) => Some(xs),
+            _ => resume_unwind(Box::new(Interrupted)),
+        };
+        let child = Self::new(parent.rng.as_mut().map(Stream::child), tape);
+        {
+            let mut s = child.0.lock();
+            s.depth = parent.depth + 1;
+            s.phase = parent.phase;
+            s.eligible = parent.eligible;
+        }
+        let index = parent.nodes.len();
+        parent.nodes.push(Choice::Clone {
+            value: vec![],
+            spans: vec![],
+        });
+        parent.children.push((index, Arc::clone(&child.0)));
+        child
+    }
+}
 struct Rejected;
 impl TestCase {
     fn new(rng: Option<Stream>, replay: Option<Vec<Value>>) -> Self {
-        Self(Rc::new(RefCell::new(State {
+        Self(Arc::new(Handle(Mutex::new(State {
+            depth: 0,
+            children: vec![],
+            spans: vec![],
             groups: Groups::default(),
             phase: if replay.is_some() {
                 Phase::Final
@@ -130,7 +205,7 @@ impl TestCase {
             nodes: vec![],
             vector: None,
             counted: None,
-        })))
+        }))))
     }
     pub fn draw<T>(&self, g: impl Generator<T>) -> T {
         g.do_draw(self)
@@ -144,27 +219,19 @@ impl TestCase {
         }
     }
     pub fn phase(&self) -> Phase {
-        self.0.borrow().phase
+        self.0.lock().phase
     }
     pub fn eligible(&self) -> bool {
-        self.0.borrow().eligible
+        self.0.lock().eligible
     }
     pub fn choices(&self) -> Vec<Choice> {
-        self.0.borrow().nodes.clone()
+        self.0.lock().snapshot()
     }
     pub fn failure_blob(&self) -> String {
-        blob::encode(
-            &self
-                .0
-                .borrow()
-                .nodes
-                .iter()
-                .map(Choice::value)
-                .collect::<Vec<_>>(),
-        )
+        blob::encode(&self.choices().iter().map(Choice::value).collect::<Vec<_>>())
     }
     fn more(&self, p: f64, n: usize, min: usize, max: usize) -> bool {
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
         let forced = n < min || n >= max;
         let value = match s.next() {
             Some(Value::Flag(b)) if !forced || b == (n < max) => b,
@@ -181,7 +248,8 @@ impl TestCase {
     }
     fn raw_flag(&self, p: f64) -> bool {
         assert!((0.0..=1.0).contains(&p), "invalid probability");
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
+        s.primitive(false);
         let value = match s.next() {
             Some(Value::Flag(b)) if (p > 0. && p < 1.) || b == (p == 1.) => b,
             Some(_) if s.phase == Phase::Generate => p != 0.,
@@ -201,7 +269,7 @@ impl TestCase {
     }
     /// Decode an arbitrary-width integer from an explicit failure tape.
     pub fn replay_integer(&self, lo: IBig, hi: IBig) -> IBig {
-        let s = self.0.borrow();
+        let s = self.0.lock();
         assert!(
             s.phase == Phase::Final && s.rng.is_none(),
             "requires a replay"
@@ -216,7 +284,8 @@ impl TestCase {
     }
     fn raw_big_integer(&self, lo: IBig, hi: IBig) -> IBig {
         assert!(lo <= hi, "invalid integer interval");
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
+        s.primitive(true);
         let value = match s.next() {
             Some(Value::Number(n)) if lo <= n && n <= hi => n,
             Some(_) if s.phase == Phase::Generate => {
@@ -258,7 +327,8 @@ impl TestCase {
                 && hi - lo <= u64::MAX as i128,
             "invalid integer interval"
         );
-        let mut s = self.0.borrow_mut();
+        let mut s = self.0.lock();
+        s.primitive(true);
         let value = match s.next() {
             Some(Value::Number(n)) if n >= IBig::from(lo) && n <= IBig::from(hi) => {
                 i128::try_from(n).unwrap()
@@ -288,6 +358,7 @@ impl TestCase {
 pub struct Settings {
     cases: u64,
     suppress_filter: bool,
+    shrink_clones: bool,
     seed: Option<u64>,
 }
 impl Default for Settings {
@@ -295,6 +366,7 @@ impl Default for Settings {
         Self {
             cases: 100,
             suppress_filter: false,
+            shrink_clones: true,
             seed: None,
         }
     }
@@ -306,6 +378,11 @@ impl Settings {
     pub fn test_cases(mut self, n: u64) -> Self {
         assert!(n > 0);
         self.cases = n;
+        self
+    }
+    /// Disable child-stream shrinking to capture the first generated failure.
+    pub fn shrink_clones(mut self, enabled: bool) -> Self {
+        self.shrink_clones = enabled;
         self
     }
     pub fn suppress_filter(mut self, suppress: bool) -> Self {
@@ -368,14 +445,20 @@ impl<F: FnMut(TestCase)> Hegel<F> {
             let mutated = prefix.is_some();
             let rng = (valid + rejected > 0 || self.settings.cases == 1).then(|| root.spawn());
             let case = TestCase::new(rng, prefix);
-            case.0.borrow_mut().phase = Phase::Generate;
+            case.0.lock().phase = Phase::Generate;
             let state = case.0.clone();
             let result = catch_unwind(AssertUnwindSafe(|| (self.body)(case)));
-            let counted = state.borrow().counted;
-            let vector = state.borrow().vector;
+            {
+                let mut s = state.lock();
+                if !s.children.is_empty() {
+                    s.nodes = s.snapshot();
+                }
+            }
+            let counted = state.lock().counted;
+            let vector = state.lock().vector;
             let variable = vector.is_some_and(|(a, b, _)| a != b);
             let integers: Vec<_> = state
-                .borrow()
+                .lock()
                 .nodes
                 .iter()
                 .filter_map(|node| match node {
@@ -385,7 +468,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                 .collect();
             let mut bounds = Vec::with_capacity(integers.len());
             let integer_group = {
-                let s = state.borrow();
+                let s = state.lock();
                 let stride = if variable { 2 } else { 1 };
                 s.nodes.len() == integers.len() * stride + usize::from(variable)
                     && s.nodes.iter().enumerate().all(|(i, node)| match node {
@@ -398,12 +481,9 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     })
             };
             let homogeneous = integer_group && bounds.windows(2).all(|pair| pair[0] == pair[1]);
-            copies.record(
-                &mut state.borrow_mut(),
-                !mutated && result.is_ok() && valid >= 9,
-            );
+            copies.record(&mut state.lock(), !mutated && result.is_ok() && valid >= 9);
             match result {
-                Ok(()) if state.borrow().nodes.is_empty() => break,
+                Ok(()) if state.lock().nodes.is_empty() => break,
                 Ok(()) => valid += 1,
                 Err(e) if e.is::<Rejected>() || e.is::<Interrupted>() => {
                     rejected += 1;
@@ -417,10 +497,47 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     }
                 }
                 Err(e) => {
+                    if !state.lock().children.is_empty() {
+                        let nodes = state.lock().nodes.clone();
+                        let original: Vec<_> = nodes.iter().map(Choice::value).collect();
+                        let mut replay = |xs: &[Value], phase, eligible| {
+                            let tc = TestCase::new(None, Some(xs.to_vec()));
+                            tc.0.lock().phase = phase;
+                            tc.0.lock().eligible = eligible;
+                            let handle = tc.0.clone();
+                            let payload =
+                                catch_unwind(AssertUnwindSafe(|| (self.body)(tc))).err()?;
+                            if payload.is::<Interrupted>() || payload.is::<Rejected>() {
+                                return None;
+                            }
+                            let actual = handle.lock().snapshot();
+                            actual
+                                .iter()
+                                .map(Choice::value)
+                                .eq(xs.iter().cloned())
+                                .then_some(payload)
+                        };
+                        let reduce = self.settings.shrink_clones;
+                        for _ in 0..if reduce { 5 } else { 4 } {
+                            replay(&original, Phase::Unreported, false)
+                                .expect("unstable clone failure");
+                        }
+                        let best = if reduce {
+                            shrink::clones::reduce(&nodes, &mut |xs, eligible| {
+                                replay(xs, Phase::Shrink, eligible).is_some()
+                            })
+                            .unwrap_or(original)
+                        } else {
+                            original
+                        };
+                        resume_unwind(
+                            replay(&best, Phase::Final, false).expect("unstable clone failure"),
+                        );
+                    }
                     // Translate wide one-sided intervals without moving them
                     // across zero. Reflection and the coarse pass depend on sign.
                     let mut offset = IBig::ZERO;
-                    let (lo, hi, initial) = match state.borrow().nodes[..] {
+                    let (lo, hi, initial) = match state.lock().nodes[..] {
                         [
                             Choice::BigInteger {
                                 ref lo,
@@ -482,15 +599,15 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                             vec![Value::Number(x + &offset)]
                         };
                         let tc = TestCase::new(None, Some(tape));
-                        tc.0.borrow_mut().phase = phase;
-                        tc.0.borrow_mut().eligible = eligible;
+                        tc.0.lock().phase = phase;
+                        tc.0.lock().eligible = eligible;
                         let state = tc.0.clone();
                         let result = catch_unwind(AssertUnwindSafe(|| (self.body)(tc)));
                         match result {
                             Err(payload)
                                 if !payload.is::<Rejected>()
                                     && !payload.is::<Interrupted>()
-                                    && state.borrow().nodes.len() == xs.len() =>
+                                    && state.lock().nodes.len() == xs.len() =>
                             {
                                 Some(payload)
                             }
@@ -535,7 +652,7 @@ impl<F: FnMut(TestCase)> Hegel<F> {
                     )
                 }
             }
-            if state.borrow().nodes.is_empty() {
+            if state.lock().nodes.is_empty() {
                 break;
             }
         }

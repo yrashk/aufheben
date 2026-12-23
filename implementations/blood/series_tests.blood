@@ -1,0 +1,132 @@
+namespace hegel
+
+test "dependent draws respect sampled endpoints after copying" (seed: u64, mut random: std.Tape) {
+    let radius = random.pick(1024).to_i64()+1
+    let spec = Series { kind: .Dependent, low: -radius, high: radius }
+    let .Some(report) = spec.generate(Settings { seed, budget: 16 }) else {
+        assert false
+        return
+    }
+    assert report.status == .Pass && report.trace.len() == 16
+    for event in report.trace {
+        assert event.draws.len() == 3 && event.choices.len() == 3
+        let low = std.num.min(event.draws[0],event.draws[1])
+        let high = std.num.max(event.draws[0],event.draws[1])
+        assert event.choices[2].low == low && event.choices[2].high == high
+        assert event.draws[2] >= low && event.draws[2] <= high
+    }
+}
+
+test "filter records all attempts and respects suppression" {
+    let g = Series { kind: .Filter, low: 0, high: 0, divisor: 3 }
+    for suppress in [false,true] {
+        let .Some(r) = g.generate(Settings { seed: 42, budget: 2, suppress_filter: suppress }) else {
+            assert false
+            return
+        }
+        if suppress {
+            assert r.status == .Unsatisfiable && r.trace.len() == 459
+        } else {
+            assert r.status == .FilterTooMuch && r.trace.len() == 50
+        }
+        for event in r.trace {
+            assert event.interrupted && event.draws.is_empty()
+            assert event.choices.len() == 3
+        }
+    }
+}
+
+test "list markers are forced only at the bounds" (seed: u64, mut random: std.Tape) {
+    let minimum = random.pick(4)
+    let maximum = minimum + 1 + random.pick(5)
+    let spec = Series { kind: .Flags, minimum, maximum }
+    let .Some(r) = spec.generate(Settings { seed, budget: 16 }) else {
+        assert false
+        return
+    }
+    for event in r.trace {
+        let n = event.draws.len()
+        assert minimum <= n && n <= maximum
+        assert event.choices.len() == 2*n+1
+        for i in 0..n {
+            let marker = event.choices[2*i]
+            let bit = event.choices[2*i+1]
+            assert marker.value == 1 && marker.forced == (i < minimum)
+            assert bit.flag && !bit.forced && bit.value == event.draws[i]
+        }
+        assert event.choices[2*n].value == 0
+        assert event.choices[2*n].forced == (n == maximum)
+    }
+}
+
+test "flatmap length controls the flag count and empty lists exhaust immediately" {
+    let g = Series { kind: .Flatmap, low: 0, high: 6 }
+    let .Some(r) = g.generate(Settings { seed: 42, budget: 32 }) else {
+        assert false
+        return
+    }
+    for e in r.trace {
+        assert e.draws.len() == e.draws[0].to_u64()+1
+        assert !e.choices[0].flag
+        for i in 1..e.draws.len() { assert e.choices[i].flag }
+    }
+    let empty = Series { kind: .List, minimum: 0, maximum: 0 }
+    let .Some(z) = empty.generate(Settings { seed: 42, budget: 32 }) else {
+        assert false
+        return
+    }
+    assert z.trace.len() == 1 && z.trace[0].choices.is_empty()
+    let invalid = Series { kind: .Flatmap, low: -1, high: 1 }
+    assert invalid.generate(Settings { seed: 42 }).is_none()
+}
+
+test "sampling without replacement preserves positions and subsequence order" (seed: u64, mut random: std.Tape) {
+    let population = random.pick(9)
+    for kind in [SeriesKind.Permutation,SeriesKind.Subsequence,SeriesKind.Dict] {
+        let spec = Series { kind, population, maximum: population }
+        let .Some(report) = spec.generate(Settings { seed, budget: 12 }) else {
+            assert false
+            return
+        }
+        let stride: u64 = if kind == .Dict { 2 } else { 1 }
+        for event in report.trace {
+            let seen = Vec.new<i64>()
+            for j in 0..event.draws.len() {
+                let value = event.draws[j]
+                if j%stride == 0 {
+                    assert value >= 0 && value.to_u64() < population
+                    assert !seen.contains(value)
+                    if kind == .Subsequence && j > 0 { assert event.draws[j-1] < value }
+                    seen.push(value)
+                } else {
+                    assert value == 0 || value == 1
+                }
+            }
+            if kind == .Permutation { assert seen.len() == population }
+            if kind != .Permutation && seen.len() == population {
+                // Population exhaustion needs no extra false continuation.
+                assert event.choices.len() == population*(stride+1)
+            }
+        }
+    }
+}
+
+test "equal values at distinct positions survive a permutation" {
+    let response = handle("{\"program\":{\"kind\":\"permutation\",\"values\":[\"a\",\"a\",\"b\"]},\"seed\":1,\"budget\":2}")?
+    let event = std.json.Cursor.new(response).field("trace")?.index(0)?
+    let draw = event.field("draws")?.index(0)?
+    assert draw.index(0)?.as_str()? == "a"
+    assert draw.index(1)?.as_str()? == "a"
+    assert draw.index(2)?.as_str()? == "b"
+    let nodes = event.field("choice_nodes")?
+    for i in 0..3 {
+        assert nodes.index(i)?.field("constraints")?.field("max_value")?.as_u64()? == 2-i
+    }
+}
+
+test "dictionary keys must be unique and lengths must fit the population" {
+    let spec = Series { kind: .Dict, population: 2, minimum: 1, maximum: 3 }
+    assert spec.generate(Settings { seed: 1 }).is_none()
+    let response = handle("{\"program\":{\"kind\":\"dict\",\"values\":[\"a\",\"a\"],\"minimum\":1,\"maximum\":2},\"seed\":1}")?
+    assert response == BAD
+}

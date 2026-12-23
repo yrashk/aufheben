@@ -36,7 +36,9 @@ where
             self.reproduce_failures.len() <= 1,
             "only one replay is supported"
         );
-        let runner = engine::Hegel::new(|tc| (self.test_fn)(TestCase(&tc))).settings(self.settings);
+        let runner =
+            engine::Hegel::new(|tc| (self.test_fn)(TestCase(std::borrow::Cow::Borrowed(&tc))))
+                .settings(self.settings);
         if let Some(blob) = self.reproduce_failures.pop() {
             runner.reproduce_failure(blob).run()
         } else {

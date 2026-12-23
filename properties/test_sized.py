@@ -50,3 +50,38 @@ class SizedTests(unittest.TestCase):
         p = dict(kind="text", alphabet="🚀", minimum=1, maximum=1)
         item = probe(dict(program=p, seed=1))
         self.assertEqual(payload(item["blob"]), bytes.fromhex("01000000 04 01000000 80f60100"))
+
+    def test_alphabet_equivalence(self):
+        import json
+        from pathlib import Path
+        from alphabet_equivalence import examples
+        path = Path(__file__).parent / 'reports/alphabet-equivalence.json'
+        rows = json.loads(path.read_text())['examples']
+        self.assertEqual(len(rows), 63)
+        self.assertEqual(rows, list(examples()))
+
+    def test_combining_marks_are_distinct_choices(self):
+        p = dict(kind='text', minimum=1, maximum=3, alphabet='🙂é🙂')
+        trace = record(p, 42, 8)['trace']
+        self.assertEqual([e['draws'][0] for e in trace],
+                         ['é', 'ééé', '🙂🙂', '🙂', '🙂', '🙂🙂🙂', 'é', '🙂'])
+        decomposed = dict(p, alphabet='e\u0301🙂')
+        other = record(decomposed, 42, 8)['trace']
+        self.assertEqual(other[0]['draws'], ['e'])
+        self.assertEqual(other[1]['draws'], ['\u0301' * 3])
+        with self.assertRaisesRegex(ValueError, 'outside scalar domain'):
+            validate_sized(p, other[0])
+        with self.assertRaisesRegex(ValueError, 'outside scalar domain'):
+            validate_sized(decomposed, trace[0])
+
+    def test_sized_replay_omissions(self):
+        import json
+        from pathlib import Path
+        from oracle import scalar_ranges
+        path = Path(__file__).parent / 'reports/clever-sized.json'
+        programs = [case['program'] for batch in json.loads(path.read_text())['batches']
+                    for case in batch['inputs']]
+        self.assertEqual(len(programs), 480)
+        empty = [p for p in programs if p['kind'] != 'binary' and not scalar_ranges(p)]
+        self.assertEqual(len(empty), 10)
+        self.assertTrue(all(p['kind'] == 'text' and p['minimum'] == 0 for p in empty))

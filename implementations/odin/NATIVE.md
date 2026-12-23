@@ -64,9 +64,9 @@ intervals extending above the signed maximum. The [codec](hegel/tape.odin)
 records minimal signed little-endian bytes for each wide choice.
 The [reducer](hegel/shrink.odin) searches distances from the nearest
 endpoint and reconstructs each trial using the full-precision origin.
-[Regression tests](tests/native_test.odin) pin six failure blobs on
-both sides of the signed boundary and verify changed predicates. Two of
-these exercise repeated sequences at the 48- and 128-byte limits of
+[Regression tests](tests/native_test.odin) pin seven failure blobs on
+both sides of the signed boundary and verify changed predicates. Three of
+these exercise repeated sequences at 48, 128 and 147 bytes in
 [short_deflate.odin](hegel/short_deflate.odin).
 
 ## IP addresses and UUIDs
@@ -87,3 +87,12 @@ the tape tag, length, UTF-32LE scalars and domain before returning
 the draw. An empty alphabet consumes no record. General shrinking
 of byte strings and text remains open.
 The standalone decoder requires the exact record count.
+
+## Floating-point generation
+
+[The sampler](hegel/floats.odin) extends the native generator API with
+`floats(f32)` and `floats(f64)`. It uses the case stream and preserves
+raw choice bits in the engine, including signed zeros and NaN payloads.
+The JSON worker uses the widened projection directly. Converting to a
+typed `f32` can discard NaN payload bits. The [native tests](tests/float_test.odin)
+exercise typed draws and replay separately. General float shrinking remains open.

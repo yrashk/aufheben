@@ -55,6 +55,14 @@ export class Stream {
         return d * v;
     }
   }
+  // Branches inherit the current distributions and consume four words
+  // from their own parent. Only a new case samples fresh distributions.
+  branch() {
+    const child = new Stream(() => this.word());
+    child.weights = this.weights;
+    child.floatWeights = this.floatWeights;
+    return child;
+  }
   spawn() {
     const child = new Stream(() => this.word());
     const weights = [0.08, 0.8, 0.12, 2.2].map((a) => child.gamma(a));

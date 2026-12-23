@@ -54,12 +54,17 @@ final class Tape {
         return Double.longBitsToDouble(data.getLong());
     }
 
-    String text(int min, int max, TextDomain domain) {
+    private int textLength(int min, int max) {
         if (count--<=0 || data.remaining()<5 || data.get()!=4)
             throw new DidNotReproduceException("Expected string");
         int n = data.getInt();
         if (n<min || n>max || n>data.remaining()/4)
             throw new DidNotReproduceException("Invalid string length");
+        return n;
+    }
+
+    String text(int min, int max, TextDomain domain) {
+        int n = textLength(min, max);
         var value = new StringBuilder(n);
         for (int i=0; i<n; i++) {
             int scalar = data.getInt();
@@ -109,6 +114,24 @@ final class Tape {
         return value;
     }
 
+    private Tape(ByteBuffer body, int count) {
+        data = body;
+        this.count = count;
+    }
+
+    // A parent may resume before the child consumes any choices. Reserve
+    // the entire subtree now, and give its reader an independent cursor.
+    Tape branch(int depth) {
+        if (count--<=0 || data.remaining()<5 || data.get()!=5)
+            throw new DidNotReproduceException("Expected clone");
+        int size = data.getInt();
+        var cursor = data.slice().order(ByteOrder.LITTLE_ENDIAN);
+        var scanner = new Tape(cursor,size);
+        scanner.finish(depth+1);
+        data.position(data.position()+cursor.position());
+        return new Tape(cursor.flip(),size);
+    }
+
     void finish() {
         finish(0);
     }
@@ -135,7 +158,12 @@ final class Tape {
             case 1 -> next(0.5);
             case 2 -> floating();
             case 3 -> bytes(0, Integer.MAX_VALUE);
-            case 4 -> text(0, Integer.MAX_VALUE, null);
+            case 4 -> {
+                // A skipped text record contains opaque u32 words. Validate
+                // scalar values only if a draw consumes the string.
+                int words = textLength(0, Integer.MAX_VALUE);
+                data.position(data.position() + 4 * words);
+            }
             case 5 -> {
                 if (depth >= 100 || data.remaining() < 5)
                     throw new DidNotReproduceException("Invalid clone");
@@ -156,9 +184,18 @@ final class Tape {
     static String encode(List<? extends TestCase.Node> choices) {
         var out = new ByteArrayOutputStream();
         out.write(0);
+        writeChoices(out,choices);
+        return compress(out.toByteArray());
+    }
+
+    private static void writeChoices(ByteArrayOutputStream out, List<? extends TestCase.Node> choices) {
         writeInt(out,choices.size());
         for (var node : choices) {
             switch (node) {
+                case TestCase.Branch c -> {
+                    out.write(5);
+                    writeChoices(out,c.child().choices);
+                }
                 case TestCase.FloatChoice c -> {
                     out.write(2);
                     writeInt(out,(int)c.bits());
@@ -189,7 +226,9 @@ final class Tape {
                 }
             }
         }
-        byte[] raw = out.toByteArray();
+    }
+
+    private static String compress(byte[] raw) {
         byte[] block = ShortDeflate.pack(raw);
         if (block != null) return Base64.getEncoder().encodeToString(block);
         Deflater z = new Deflater(6);

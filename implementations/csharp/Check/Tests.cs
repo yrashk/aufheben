@@ -208,6 +208,27 @@ internal static class Tests
         var mixedReplay = settings with { ReproduceFailure = [mixed.ReproduceBlob] };
         Throws<Counterexample>(() => Property.Test(Mixed, mixedReplay));
         Throws<DidNotReproduceException>(() => Property.Test(tc => tc.Draw(Generators.Text()), mixedReplay));
+        void Prefix(TestCase tc)
+        {
+            Require(tc.Draw(Generators.Integers()) == 0);
+            throw new Counterexample();
+        }
+        // Legacy zero followed by U+D800, 0x110000 or 0xffffffff.
+        foreach (string blob in new[] {
+            "AAIAAAAAAAAEAQAAAADYAAA=", "AAIAAAAAAAAEAQAAAAAAEQA=", "AAIAAAAAAAAEAQAAAP////8="
+        })
+        {
+            var options = settings with { ReproduceFailure = [blob] };
+            Throws<Counterexample>(() => Property.Test(Prefix, options));
+            Throws<DidNotReproduceException>(() => Property.Test(tc =>
+            {
+                tc.Draw(Generators.Integers());
+                tc.Draw(Generators.Text());
+                throw new Counterexample();
+            }, options));
+        }
+        Throws<DidNotReproduceException>(() => Property.Test(Prefix,
+            settings with { ReproduceFailure = ["AAIAAAAAAAAEAQAAAP///w=="] }));
         All(Generators.Doubles().MinExclusive(-1).MaxExclusive(3), x => x > -1 && x < 3);
         All(Generators.Floats().Min(1).Max(MathF.BitIncrement(1)), x => x == 1 || x == MathF.BitIncrement(1));
         All(Generators.Floats().AllowNan(false).AllowInfinity(false).AllowSubnormal(false),

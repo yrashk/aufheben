@@ -368,6 +368,17 @@ let tests () =
     try replay failure.ReproduceBlob (fun _ -> raise Counterexample); failwith "Missed early failure"
     with Counterexample -> ()
     invalid failure.ReproduceBlob (fun tc -> tc.Draw Gen.int |> ignore)
+    let prefix (tc:TestCase) =
+        require (tc.Draw Gen.int = 0)
+        raise Counterexample
+    for blob in ["AAIAAAAAAAAEAQAAAADYAAA="; "AAIAAAAAAAAEAQAAAAAAEQA="; "AAIAAAAAAAAEAQAAAP////8="] do
+        try replay blob prefix; failwith "Missed integer before unused text"
+        with Counterexample -> ()
+        invalid blob (fun tc ->
+            tc.Draw Gen.int |> ignore
+            tc.Draw Gen.string |> ignore
+            raise Counterexample)
+    invalid "AAIAAAAAAAAEAQAAAP///w==" prefix
     // Pinned Rust mixed tapes from properties/mixed_replay.py.
     for n,blob in [1,"AAMAAAACAAAAAAAA8D8DAQAAAAAEAQAAAEL2AQA="
                    32,"AXicxcoxDQAwCADBb6mQOiHBvxgmZgIGGLnktxfg0lzlM3s1WZzVEvEfKJw="] do

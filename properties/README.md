@@ -3967,6 +3967,724 @@ python float_bounds.py --out /tmp/float-bounds.json "${floatargs[@]}"
 python -m unittest test_float_choices test_float_bounds
 ```
 
+### Extending the floating-point comparison to 23 paths
+
+At ff5550d, Clojure, OCaml and Swift each contributed two frontend
+paths, and Zig contributed one. The Swift inputs were generated against
+the shared engine. Both frontends subsequently ran the same histories.
+The four campaigns added 1,296 histories to the 2,169 above. All ten
+source files feed the [expanded comparison](reports/float-expanded-matrix.json).
+The [replays](reports/float-expanded-replay.json) and
+[boundary checks](reports/float-expanded-bounds.json) cover the seven
+additions. F183 retains its original 16 paths.
+
+Continue in the same Bash shell with the arrays above and the same
+oracle versions. Build the shared Swift executable in `implementations/swift`
+as well as each frontend. Set `swift_worker` to that executable.
+
+```bash
+added=()
+for i in "${!ids[@]}"; do
+  case "${ids[i]}" in
+    zig|clojure|clojure-adapted|ocaml|ocaml-adapted|nassersala|semantical)
+      added+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
+  esac
+done
+for spec in "clojure 48 1452081 ../implementations/clojure/worker.sh" \
+            "swift 32 1452082 $swift_worker" \
+            "zig 32 1452083 ../implementations/zig/zig-out/bin/worker" \
+            "ocaml 32 1452084 ../implementations/ocaml/_build/default/check.exe"; do
+  read -r port count seed command <<< "$spec"
+  python differential.py "${fams[@]}" --cases "$count" --seed "$seed" --vary-budget \
+    --out "/tmp/$port-floats.json" --worker "$command"
+done
+fresh=(reports/{clojure,zig,swift,ocaml}-floats.json)
+python report_matrix.py "${floatcases[@]}" "${fresh[@]}" --out /tmp/expanded.json "${floatargs[@]}" "${added[@]}"
+python address_replay.py reports/rust-floats.json --jobs 3 --out /tmp/replay.json "${added[@]}"
+python float_bounds.py --out /tmp/bounds.json "${added[@]}"
+python matrix.py --out /tmp/added.json "${added[@]}"
+```
+
+### Binary64 endpoint sweep
+
+[Singleton domains](reports/float-endpoints.json) exercise both signs
+of 192 magnitudes. The same result must appear in the encoded bounds,
+the raw choice and the public draw. The [SBCL input report](reports/sbcl-decimal-before.json)
+adds 288 generated programs and two reductions. All 24 paths at 4a62428
+matched all 674 inputs, for [16,176 comparisons](reports/float-endpoint-matrix.json).
+These programs test the decimal strings emitted by Python's JSON writer.
+Other decimal representations and host-language parsers can behave differently.
+
+Use the float arrays above with hegeltest 0.6.1, libhegel 0.53.8 and SBCL 2.5.2.
+
+```bash
+python float_endpoints.py /tmp/float-endpoints.json
+cmp /tmp/float-endpoints.json reports/float-endpoints.json
+python report_matrix.py reports/{float-endpoints,sbcl-decimal-before}.json \
+  --out /tmp/endpoint-matrix.json "${floatargs[@]}" "${added[@]}" \
+  --worker sbcl ../implementations/sbcl/worker.sh
+python -m unittest test_float_endpoints
+```
+
+### Completing the nine sampled float families
+
+After the [23-path comparison](#extending-the-floating-point-comparison-to-23-paths),
+the [next five paths](reports/float-five-matrix.json) each ran 5,300
+histories. These include the SBCL input sequences before each fix, with
+nine and two reductions respectively. The final SBCL campaign reruns the
+same 288 programs. The [Haskell and Lean comparison](reports/float-final-matrix.json)
+adds 288 new Haskell inputs and 288 Lean inputs with two reductions.
+The [Lean rerun](reports/lean-floats.json) preserves the same seeds and
+budgets. Repeated inputs count as executions, not independent evidence.
+
+Continue with the worker arrays and versions above. The six generated
+campaigns used the following worker IDs and seeds, each with 32 cases
+per family. Each file holds 288 histories.
+
+```bash
+five=()
+last=()
+for i in "${!ids[@]}"; do
+  id=${ids[i]}
+  command=${cmds[2*i+1]}
+  case "$id" in
+    sbcl) seed=1452091 ;;
+    elixir) seed=1452092 ;;
+    erlang) seed=1452093 ;;
+    odin) seed=1452094 ;;
+    haskell) seed=1452096 ;;
+    lean) seed=1452097 ;;
+    elixir-adapted) five+=(--worker "$id" "$command"); continue ;;
+    *) continue ;;
+  esac
+  python differential.py "${fams[@]}" --cases 32 --seed "$seed" --vary-budget \
+    --out "/tmp/$id-floats.json" --worker "$command"
+  case "$id" in
+    lean|haskell) last+=(--worker "$id" "$command") ;;
+    *) five+=(--worker "$id" "$command") ;;
+  esac
+done
+histories=("${floatcases[@]}" "${fresh[@]}" reports/{sbcl-zero-before,sbcl-decimal-before,float-endpoints,odin-floats,elixir-floats,erlang-floats}.json)
+for group in five final; do
+  selected=("${five[@]}")
+  if [[ $group == final ]]; then
+    selected=("${last[@]}")
+    histories+=(reports/{haskell-floats,lean-nan-before}.json)
+  fi
+  python report_matrix.py "${histories[@]}" --out "/tmp/float-$group-matrix.json" "${selected[@]}"
+  python address_replay.py reports/rust-floats.json --jobs 2 --out "/tmp/float-$group-replay.json" "${selected[@]}"
+  python float_bounds.py --out "/tmp/float-$group-bounds.json" "${selected[@]}"
+  python matrix.py --out "/tmp/ranked-$group.json" "${selected[@]}"
+done
+```
+
+### Nested integer streams on eight more frontend paths
+
+The [expanded comparison](reports/clone-expanded-matrix.json) uses all
+26 `clone-*` families, 12 programs per family with varied budgets. The
+[historical run](reports/clojure-clones-before.json) found two differences
+and reduced one of them. Retain that result alongside the
+[earlier pair probes](reports/clojure-pair-before.json). Shrinking hit
+its time limit on some of these cases. The saved reductions reproduce
+the discrepancy without a claim of minimality.
+
+Run from `properties/` with the Bash worker arrays above. The Swift seed
+was first exercised with the shared checker. Both APIs then ran the
+same inputs. Each report contains the program, budget and seed.
+Use hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+clone_families=()
+for name in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
+  clone_families+=(--family "$name")
+done
+clone_args=()
+clone_workers=()
+for i in "${!ids[@]}"; do
+  id=${ids[i]}
+  command=${cmds[2*i+1]}
+  case "$id" in
+    clojure|clojure-adapted|ocaml|ocaml-adapted|rust|rust-adapted|nassersala|semantical)
+      clone_args+=(--worker "$id" "$command")
+      clone_workers+=(--worker "$command") ;;
+    *) continue ;;
+  esac
+  case "$id" in
+    clojure) seed=1452107 ;;
+    ocaml) seed=1452102 ;;
+    rust) seed=1452105 ;;
+    nassersala) seed=1452106; command=../implementations/swift/.build/debug/Check ;;
+    *) continue ;;
+  esac
+  python differential.py "${clone_families[@]}" --cases 12 --vary-budget --seed "$seed" \
+    --out "/tmp/$id-clones.json" --worker "$command"
+done
+python matrix.py --out /tmp/clone-ranked.json "${clone_args[@]}"
+python report_matrix.py reports/{clojure,ocaml,rust,swift}-clones.json reports/clojure-clones-before.json \
+  --out /tmp/clone-expanded.json "${clone_args[@]}"
+python recheck.py reports/clojure-pair-before.json reports/*clone*before*.json --reduced-only \
+  --replay --check-fixed "${clone_workers[@]}"
+```
+
+Before adding the Rust interleaving reduction, this covered 13 reductions per worker. Eleven produced
+failure blobs and passed changed-predicate controls. For each new campaign,
+run `clone_replay.py` with its two worker commands to edit clone creation
+order, primitive tags, bounds and schedules.
+
+After restoring the outer integer generator span in both Rust workers,
+repeat the expanded comparison with only the two Rust commands. The
+[recheck](reports/clone-rust-recheck-matrix.json) preserves the original
+order. For the [smaller comparison](reports/rust-interleaved-matrix.json),
+replace the input files with `reports/rust-clone-{before,fresh}.json`.
+The fresh campaign used `--family clone-streams --cases 128 --vary-budget --seed 1452115`.
+
+### Blood and V
+
+The [Blood sampler](../implementations/blood/README.md) ran
+[672 fresh inputs](reports/blood-generation.json). The
+[V worker](../implementations/v/README.md) ran [256 scalar inputs](reports/v-generation.json)
+and [216 collection and composition inputs](reports/v-collections.json).
+Keep the [earlier Blood](reports/blood-copy-before.json) and
+[earlier V](reports/v-wide-before.json) discrepancies as regression cases.
+
+The [shared comparison](reports/blood-v-matrix.json) uses 32 programs per
+family from each port for Boolean, weighted Boolean, integer and wide
+integer generation. It adds the two large integer reductions from F189,
+for 258 histories on each of Blood, V, Racket and Rust. The
+[replay comparison](reports/blood-v-replay.json) selects threshold and
+even-only programs from the V report. It checks repaired predicates
+separately from the original failing cases. The first workers rejected
+all 47 repaired predicates as stale failures. Returning a final passing
+event now establishes that the tape was actually consumed.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, build the
+workers as described in the guides. Point `rust` at the directory with
+the native Rust executable.
+
+```bash
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+python port_overlap.py /tmp/blood-v-shared.json /tmp/blood-v-controls.json
+cmp /tmp/blood-v-shared.json reports/blood-v-shared.json
+cmp /tmp/blood-v-controls.json reports/blood-v-controls.json
+python report_matrix.py reports/blood-v-shared.json --out /tmp/shared.json \
+  --worker blood "$blood" --worker v "$v" \
+  --worker racket 'racket ../implementations/racket/worker.rkt' --worker rust "$rust/check"
+python recheck.py reports/blood-v-controls.json --replay-only --check-fixed \
+  --worker "$blood" --worker "$v" --record /tmp/controls.json --ids blood v
+python matrix.py --out /tmp/new-ports.json --worker blood "$blood" --worker v "$v"
+python -m unittest test_port_overlap
+```
+
+### Scalar, sized and child stream cross-checks
+
+Run in Bash from this directory with hegeltest 0.6.1 and libhegel
+0.53.8. Build the [Java](../implementations/java/README.md),
+[TypeScript](../implementations/typescript/README.md),
+[Blood](../implementations/blood/README.md) and [V](../implementations/v/README.md)
+workers first. Their guides include the independent campaign commands.
+
+```bash
+java=../implementations/java/worker.sh
+ts='node ../implementations/typescript/dist/worker.js'
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+racket='racket ../implementations/racket/worker.rkt'
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452131 --cases 24 --vary-budget \
+  --out /tmp/java-streams.json --worker "$java"
+python recheck.py /tmp/java-streams.json --replay --check-fixed --worker "$java"
+python clone_replay.py reports/swift-clones.json --worker "$java"
+python report_matrix.py reports/java-streams{,-before}.json --out /tmp/java-streams-matrix.json \
+  --worker java "$java" --worker typescript "$ts" --worker racket "$racket"
+python report_matrix.py reports/typescript-clones.json --out /tmp/typescript-clones-matrix.json \
+  --worker typescript "$ts" --worker racket "$racket"
+python report_matrix.py reports/blood-scalar.json --out /tmp/blood-scalar-matrix.json \
+  --worker blood "$blood" --worker racket "$racket"
+python recheck.py reports/blood-scalar-before.json --reduced-only --replay --check-fixed \
+  --worker "$blood" --worker "$racket"
+python report_matrix.py reports/{v-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/v-sized-matrix.json --worker v "$v" --worker racket "$racket"
+python address_replay.py reports/{v,clojure}-sized.json --out /tmp/v-sized-replay.json \
+  --worker v "$v" --worker racket "$racket"
+```
+
+Java matched 216 fresh inputs, 148 failure replays and 148 changed
+predicates. The Swift campaign supplied 1,569 replay edits, including
+76 reordered schedules. The [three-worker comparison](reports/java-streams-matrix.json)
+also preserves the earlier run with four reductions. It repeats all
+216 inputs. [TypeScript and Racket](reports/typescript-clones-matrix.json)
+also matched 312 programs from seed 1452119. TypeScript passed 237
+replays and changed predicates, plus 1,637 schedule and tape edits.
+
+[Blood and Racket](reports/blood-scalar-matrix.json) matched 672 histories
+from seed 1452121. The earlier encoder produced three
+[reduced compression discrepancies](reports/blood-scalar-before.json).
+Both workers passed all three replays and changed predicates.
+[V and Racket](reports/v-sized-matrix.json) matched 240 new programs
+from seed 1452122 and 1,522 historical ones. The [560 replay checks](reports/v-sized-replay.json)
+include uncompressed, compressed and short tapes.
+
+### Seed transport and Clever
+
+The [seed comparison](reports/seed-boundaries-matrix.json) sends ten seeds
+through six programs apiece. They include neighbors that become identical
+if parsed as binary64. Each Boolean run uses a budget of 32, each integer
+run 13. The integer endpoints exercise both sides of zero, the binary64
+consecutive-integer limit and signed 64-bit limits. See F194 for two short
+draw sequences that distinguish adjacent seeds.
+
+From `properties/`, use hegeltest 0.6.1 and libhegel 0.53.8. Build the
+[Clever worker](../implementations/clever/README.md) and use the Bash
+`args` array of 30 workers from the list-minimum comparison above.
+
+```bash
+w=../implementations/clever/worker
+blood=../implementations/blood/worker
+v=../implementations/v/build/worker
+python seed_boundaries.py /tmp/seed-boundaries.json
+cmp /tmp/seed-boundaries.json reports/seed-boundaries.json
+python -m unittest test_seed_boundaries
+python report_matrix.py reports/seed-boundaries.json --out /tmp/seed-boundaries-matrix.json \
+  "${args[@]}" --worker blood "$blood" --worker v "$v" --worker clever "$w"
+families=()
+for f in boolean integer wide sparse exhausted integer-{edges,int63,landmarks,tails} \
+    weighted probability-{edges,neighbors,mantissa,half}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 24 --seed 1452211 --vary-budget \
+  --out /tmp/clever-probability.json --worker "$w"
+python differential.py "${families[@]}" --cases 32 --seed 1452212 --vary-budget \
+  --out /tmp/clever-int63.json --worker "$w"
+python matrix.py --worker clever "$w" --out /tmp/clever-ranked.json
+```
+
+The [endpoint campaign](reports/clever-probability-before.json) produced
+11 probability representation differences across 336 programs and
+three reductions. After preserving the floating-point type, a
+[second campaign](reports/clever-int63-before.json) yielded one large
+integer difference across 448 programs. The reduction takes one draw.
+At e1a77d0, the [33-path comparison](reports/clever-original-matrix.json)
+includes both the original and reduced cases. The other 32 paths
+matched all 449 inputs. Rebuild the comparison in that revision with
+the same workers and the saved input report.
+
+After fixing the logarithm, 672 [new programs](reports/clever-generation.json)
+matched with seed 1452213. Use the same Bash variables as above.
+
+```bash
+python differential.py "${families[@]}" --cases 48 --seed 1452213 --vary-budget \
+  --out /tmp/clever-generation.json --worker "$w"
+python report_matrix.py reports/{clever-probability-before,clever-int63-before,clever-generation,blood-v-shared}.json \
+  --out /tmp/clever-generation-matrix.json --worker clever "$w" --worker blood "$blood" \
+  --worker v "$v" --worker racket 'racket ../implementations/racket/worker.rkt'
+```
+
+The [recheck](reports/clever-generation-matrix.json) combines both
+historical searches, four reductions, the fresh sample and the earlier
+258 shared inputs. Counts include repeated inputs. No shrinking or
+failure replay is implied by these generation comparisons.
+
+## Scalar tape compatibility
+
+The [initial comparison](reports/scalar-tapes-before.json) at c4744bd records
+all 33 worker paths against hegeltest 0.6.1 and libhegel 0.53.8. The generator
+adds a zero sentinel to 16 Hegel-generated integer and affine programs. Both
+the raw and zlib envelopes are tested. Each worker gets 484 reproducing
+failures, the same 484 choices under a repaired predicate and 328 invalid
+requests. These are replay probes, separate from the generation ranking.
+
+The oracle replay API exposes failing draws but no new blob or choice nodes.
+For a valid variant, we first verify that replay reproduces the generated
+draws. The worker must return the original final callback and **consumed**
+tape payload from generation.
+The reference signals a repaired predicate with DidNotReproduce. For the
+worker protocol we require a passing callback with the original choices and
+payload. Invalid cases require an error, without comparing diagnostic text.
+The report stores the first witness and occurrence count per path, mode and
+variant. The Pages tests regenerate the samples and check their digest.
+
+Run these commands from this directory after building the workers. Repeat
+`--worker ID COMMAND` for additional paths. The older scalar replay totals
+elsewhere in this guide predate the new suffix and overflow checks.
+
+```bash
+b=../implementations
+workers=(--worker blood "$b/blood/worker" --worker v "$b/v/build/worker"
+         --worker racket "racket $b/racket/worker.rkt")
+python scalar_matrix.py --cases 16 --seed 1452225 "${workers[@]}" \
+  --worker clever "$b/clever/worker" --out /tmp/scalar-tapes.json
+python recheck.py reports/blood-scalar.json --replay-only --check-fixed \
+  --worker "$b/blood/worker" --worker "$b/v/build/worker" \
+  --worker "$b/clever/worker" --worker "racket $b/racket/worker.rkt" \
+  --record /tmp/new-ports-scalar-replay.json --ids blood v clever racket
+python report_matrix.py reports/{blood-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/blood-sized-matrix.json "${workers[@]}"
+python address_replay.py reports/{blood,v,clojure}-sized.json \
+  --out /tmp/blood-sized-replay.json "${workers[@]}"
+```
+
+The [Blood guide](../implementations/blood/README.md) gives the generation
+command for 320 fresh binary, text and character cases (seed 1452131,
+32 per family, varied budgets). Blood, V and Racket each matched
+[1,842 histories](reports/blood-sized-matrix.json) including 1,522 historical
+inputs and [880 replay checks](reports/blood-sized-replay.json).
+Blood, V, Clever and Racket each matched [498 actual scalar failures and
+498 repaired predicates](reports/new-ports-scalar-replay.json), skipping
+174 histories without failures.
+
+To repeat the full comparison, start with the same 30-path Bash `args`
+array used for the list-minimum comparison, then add the three newer paths.
+The fresh seed produces fewer probes because some variants target a zero
+choice or require the choice to fit in a particular legacy field width.
+
+```bash
+b=../implementations
+all=("${args[@]}" --worker blood "$b/blood/worker" --worker v "$b/v/build/worker"
+     --worker clever "$b/clever/worker")
+python scalar_matrix.py --seed 1452225 --cases 16 "${all[@]}" --out /tmp/scalar-tapes-after.json
+python scalar_matrix.py --seed 1452311 --cases 16 "${all[@]}" --out /tmp/scalar-tapes-fresh.json
+python -m unittest test_scalar_replay test_scalar_matrix
+```
+
+## Clever shrinking and short integer tapes
+
+Clever 0.4.0 now generates scalar failures. The [Clever guide](../implementations/clever/README.md)
+shows the native callback, threshold law and verifier. For the [fresh scalar
+campaign](reports/clever-scalar.json), run from this directory with the
+same Bash `all` array as the 33-path scalar tape comparison above.
+
+```bash
+families=()
+for k in threshold even mapped mapped-even unsigned-threshold window sparse-threshold \
+    divisible divisible-window negative-window offset-threshold crossing-window \
+    shifted-window shifted-divisible mapped-window descending-map integer-byte-window \
+    integer-tag-window int32-window signed-endpoints bounded-integral; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 48 --seed 1452321 --vary-budget \
+  --out /tmp/clever-scalar.json --worker ../implementations/clever/worker
+python short_tapes.py /tmp/short-tapes.json
+for name in clever-scalar short-tapes; do
+  python report_matrix.py "reports/$name.json" --out "/tmp/$name-matrix.json" "${all[@]}"
+done
+b=../implementations
+python recheck.py reports/clever-scalar.json --replay-only --check-fixed \
+  --worker "$b/clever/worker" --worker "$b/blood/worker" --worker "$b/v/build/worker" \
+  --worker "racket $b/racket/worker.rkt" --record /tmp/clever-scalar-replay.json \
+  --ids clever blood v racket
+python -m unittest test_short_tapes
+```
+
+The [154 singleton programs](reports/short-tapes-matrix.json) isolate exact
+integer serialization. With a single possible choice, no smaller failure can
+explain a different blob. All 33 paths agreed with hegeltest 0.6.1 over
+libhegel 0.53.8 on 103 shorter raw payloads, 32 ties and 19 shorter zlib
+streams. The reference emits raw bytes on ties. This result concerns
+signed 64-bit choices only.
+
+### Signed 32-bit landmarks
+
+The [initial Clever scalar comparison](reports/clever-scalar-before-matrix.json)
+at 0d98b2f identified two V differences. The [before report](reports/v-landmarks-before.json)
+has 96 programs and both reductions. Hegel took 2,524 and 3,025 attempts
+respectively to shrink them while preserving the mismatch category. To
+reproduce, build the V worker at 0d98b2f as `/tmp/v-before` and the corrected
+worker at cbd79be as described in the [V guide](../implementations/v/README.md).
+Run from `properties/` with the same 33-worker `all` array.
+
+```bash
+args235=(--family integer-byte-window --family int32-window --vary-budget)
+python differential.py "${args235[@]}" --cases 48 --seed 1452321 \
+  --worker /tmp/v-before --out /tmp/v-landmarks-before.json
+python differential.py "${args235[@]}" --cases 192 --seed 1452351 \
+  --worker ../implementations/v/build/worker --out /tmp/v-landmarks-fresh.json
+python landmark_pools.py /tmp/landmark-pools.json
+python recheck.py reports/v-landmarks-before.json --replay --check-fixed \
+  --worker ../implementations/v/build/worker --worker ../implementations/clever/worker \
+  --worker 'racket ../implementations/racket/worker.rkt'
+python report_matrix.py reports/{v-landmarks-before,v-landmarks-fresh,landmark-pools}.json \
+  --out /tmp/v-landmarks-matrix.json "${all[@]}"
+python -m unittest test_landmark_pools
+```
+
+V, Clever and Racket each matched the 96 initial histories and two reductions,
+including 73 independent replays and 73 changed predicates. The [pooled
+candidate checks](landmark_pools.py) place each signed landmark on the
+boundary and inside the interval, with spans below, at and above 256.
+The old V executable differed on 17 of the 84 inputs. Its replacement
+matched all 84.
+
+At cbd79be all 33 worker paths matched both the
+[1,008-program rerun](reports/clever-scalar-matrix.json) and the
+[566 boundary checks](reports/v-landmarks-matrix.json). These totals
+overlap by 96 program inputs from the original two failing families.
+The [separate replay report](reports/clever-scalar-replay.json) records
+747 independent failure replays and 747 changed predicates per worker
+in Clever, Blood, V and Racket. Those checks already matched before
+the V generation fix. The other 261 programs had no failure to replay.
+
+## Series generation
+
+The [boundary comparison](reports/series-boundaries-matrix.json) at
+26d2e98 uses 12 programs with seed 42 and budgets 1, 9, 10, 11, 12, 13
+and 24, plus two impossible filters. A budget of one bypasses the
+minimal draw. Larger budgets count valid callbacks. At ten valid
+callbacks the runner can start copying compatible choices.
+The [independent checks](test_series_boundaries.py) test prefix stability,
+derived bounds, retry limits, sampling by position and dictionary
+capacity. Negative controls alter the choice history while preserving
+the values returned to the callback.
+
+From this directory, use hegeltest 0.6.1, libhegel 0.53.8 and the
+33-worker Bash array from the scalar tape comparison.
+
+```bash
+python series_boundaries.py /tmp/series-boundaries.json
+cmp /tmp/series-boundaries.json reports/series-boundaries.json
+python -m unittest test_series_boundaries
+python report_matrix.py reports/series-boundaries.json --out /tmp/series-boundaries-matrix.json "${all[@]}"
+```
+
+## Sequence comparisons
+
+Use the same Bash `all` array as the scalar tape comparison. Each triple
+contains `--worker`, the implementation ID and its command. The four
+source files retain the family order, seeds, budgets and input programs.
+To regenerate them with hegeltest 0.6.1 and libhegel 0.53.8, run from
+`properties/` with the native workers built.
+
+```bash
+sources=(reports/{clever-series,clever-positions,blood-series,blood-positions}.json)
+for src in "${sources[@]}"; do
+    name=${src##*/}
+    read -ra opts < <(python - "$src" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print('--seed', d['seed'], '--cases', d['cases'],
+      *('--family ' + b['family'] for b in d['batches']))
+PY
+    )
+    python differential.py "${opts[@]}" --vary-budget --out "/tmp/$name" \
+        --worker "../implementations/${name%%-*}/worker"
+    cmp "$src" "/tmp/$name"
+done
+python report_matrix.py "${sources[@]}" --out /tmp/series-generation-matrix.json "${all[@]}"
+```
+
+The [matrix](reports/series-generation-matrix.json) covers 416 and 288
+Clever inputs plus 448 and 320 Blood inputs. Every path matched all
+1,472 histories. Repeated values test position selection, including the
+final singleton choice. The seed-42 examples in F203 and F204 run in
+`python -m unittest test_series_boundaries`.
+
+```bash
+paths=()
+cohort=()
+for ((i=0; i<${#all[@]}; i+=3)); do
+    cohort+=("${all[i+1]}")
+    paths+=(--worker "${all[i+2]}")
+done
+python counted_replay.py /tmp/series-counted.json --seed 1452161 --cases 32 --shrink \
+    --worker ../implementations/blood/worker
+cmp reports/series-counted.json /tmp/series-counted.json
+python counted_replay.py reports/series-counted.json "${paths[@]}" \
+    --record /tmp/series-counted-replay.json --ids "${cohort[@]}"
+```
+
+Each path passed [490 checks on 32 failures and three historical controls](reports/series-counted-replay.json).
+The live oracle checks the outcome of each tape edit. The comparator also
+checks the returned event and consumed choices. Full shrink histories are
+outside this replay measurement.
+
+```bash
+b=../implementations
+w=(--worker "$b/clever/worker" --worker "$b/blood/worker"
+   --worker "$b/v/build/worker" --worker "racket $b/racket/worker.rkt")
+names=(clever blood v racket)
+python list_replay.py "${w[@]}" --record /tmp/new-ports-list-replay.json --ids "${names[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,typescript-counted}.json \
+    --replay-only --check-fixed "${w[@]}" --record /tmp/new-ports-sequence-replay.json --ids "${names[@]}"
+```
+
+The [list comparison](reports/new-ports-list-replay.json) has 55 failures,
+55 changed predicates and seven focused checks per worker, skipping 59
+nonfailures. The [nine-source run](reports/new-ports-sequence-replay.json)
+has 401 failures and 401 changed predicates per worker, skipping 244
+nonfailures. The campaigns overlap and their counts should stay separate.
+
+## Alphabet equivalence and sized choices
+
+With hegeltest 0.6.1 and libhegel 0.53.8, [the alphabet check](alphabet_equivalence.py)
+compares each generated history with the same seed and budget under two
+changes to the alphabet. It reverses the string and then duplicates the
+first character of that reversal. The check keeps precomposed and
+decomposed accents separate. All 33 paths matched [63 histories](reports/alphabet-equivalence-matrix.json).
+The [fresh sized comparison](reports/clever-sized-matrix.json) used 48
+programs in each of ten families. Clever and Racket also matched
+[2,082 historical cases](reports/clever-sized-history-matrix.json).
+
+Run these commands in this directory using the Bash `all` array from
+the scalar tape comparison.
+
+```bash
+python alphabet_equivalence.py /tmp/alphabet-equivalence.json
+cmp /tmp/alphabet-equivalence.json reports/alphabet-equivalence.json
+python -m unittest test_sized
+python report_matrix.py reports/alphabet-equivalence.json --out /tmp/alphabet-equivalence-matrix.json "${all[@]}"
+families=(binary byte-lengths byte-plateau text alphabet alphabet-order unicode unicode-seams string-boundaries character-filters)
+opts=()
+for f in "${families[@]}"; do opts+=(--family "$f"); done
+c=../implementations/clever/worker
+python differential.py --vary-budget --seed 1452421 --cases 48 "${opts[@]}" --out /tmp/clever-sized.json --worker "$c"
+cmp /tmp/clever-sized.json reports/clever-sized.json
+python report_matrix.py reports/clever-sized.json --out /tmp/clever-sized-matrix.json "${all[@]}"
+python report_matrix.py reports/{blood-sized,v-sized,nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+    --out /tmp/clever-sized-history-matrix.json --worker clever "$c" --worker racket "racket ../implementations/racket/worker.rkt"
+python matrix.py --worker clever "$c" --out /tmp/clever-ranked.json
+```
+
+For each input, force an immediate failure with shrinking disabled.
+[All 33 paths](reports/clever-sized-replay.json) reproduced the final
+event and decoded choices for the original, raw and compressed tapes.
+Each rejected 470 shortened tapes. The other ten inputs used empty
+alphabets, so there was no choice to remove.
+
+```bash
+python address_replay.py reports/clever-sized.json --out /tmp/clever-sized-replay.json "${all[@]}"
+```
+
+## Unsigned wire boundaries
+
+The [comparison at 9fa7fdd](reports/unsigned-seams-matrix.json) covers
+2,070 histories per path. These include 1,088 fresh inputs, 117 fixed
+boundary probes, 96 inputs from the earlier Clever run plus four
+reductions, and 765 historical examples including three reductions.
+The oracle compares the original node values and constraints against
+the encoded callback integers. Re-encoding both sides would mask a
+missing decimal tag.
+
+From this directory with hegeltest 0.6.1, libhegel 0.53.8 and the
+33-path `all` array above, run the following commands.
+
+```bash
+python unsigned_seams.py /tmp/unsigned-seams.json
+cmp /tmp/unsigned-seams.json reports/unsigned-seams.json
+python -m unittest test_unsigned_seams test_oracle
+common=(--family dependent-pool --family dependent-span --family dependent-unsigned)
+python differential.py --vary-budget --seed 1452451 --cases 96 "${common[@]}" --family unsigned64 \
+    --out /tmp/v-unsigned.json --worker ../implementations/v/build/worker
+python differential.py --vary-budget --seed 1452452 --cases 64 "${common[@]}" --family unsigned64 \
+    --out /tmp/blood-unsigned.json --worker ../implementations/blood/worker
+python differential.py --vary-budget --seed 1452457 --cases 64 --family unsigned64 "${common[@]}" \
+    --family dependent-edges --family dependent-compact --family dependent \
+    --out /tmp/clever-unsigned.json --worker ../implementations/clever/worker
+python report_matrix.py reports/{v-unsigned,blood-unsigned,clever-unsigned,clever-unsigned-before,unsigned-seams,dependent-unsigned,dependent-unsigned-holdout,go-dependent-unsigned-before,julia-dependent-unsigned-before,nim-dependent-unsigned-before,unsigned64}.json \
+    --out /tmp/unsigned-seams-matrix.json "${all[@]}"
+```
+
+To reproduce the four original unsupported requests, use the Clever
+binary built at 318d91f with `--seed 1452453 --cases 24` and the same
+family order as V. These checks exercise generation. They do not
+establish failure reduction or tape compatibility.
+
+## Wide integer generation
+
+All 33 paths matched [126 shifted intervals](reports/wide-intervals-matrix.json).
+For each sign and span the seed stays fixed while the upper endpoint
+of the positive interval moves from one below the pivot to one above it.
+The mirror uses `-x-1` to preserve signed width. The [tests](test_wide_intervals.py)
+also verify the offsets published in F207.
+
+The [historical run](reports/native-bigint-history-matrix.json) covers
+2,724 inputs each in Blood, Clever, V and Racket. Use hegeltest 0.6.1 and
+libhegel 0.53.8 with the same `all` array as the unsigned run.
+
+```bash
+python wide_intervals.py /tmp/wide-intervals.json
+cmp /tmp/wide-intervals.json reports/wide-intervals.json
+python -m unittest test_wide_intervals
+python report_matrix.py reports/wide-intervals.json --out /tmp/wide-intervals-matrix.json "${all[@]}"
+b=../implementations
+python report_matrix.py reports/{bigint-before,bigint,cpp-bigint,go-bigint,java-bigint,julia-bigint,lean-seam,nim-bigint,signed-cardinality-before,signed-cardinality-extra,upper-seam}.json \
+    --out /tmp/native-bigint-history-matrix.json --worker clever "$b/clever/worker" \
+    --worker blood "$b/blood/worker" --worker v "$b/v/build/worker" --worker racket "racket $b/racket/worker.rkt"
+```
+
+The following campaigns vary budgets as well as seeds. To reproduce
+`clever-bigint-before.json`, use the Clever binary from 10a4325 with
+24 cases, seed 1452470, the same five families as V and then
+`--family signed-cardinality`. That run had 106 unsupported inputs out
+of 144. The five reductions keep the unsupported cases in the comparison.
+
+```bash
+families=(--family signed-wide-tail --family integer-seam --family integer-upper-seam --family integer-i128-seam --family bigint)
+python differential.py --seed 1452462 --cases 64 --vary-budget "${families[@]}" \
+    --out /tmp/blood-bigint.json --worker "$b/blood/worker"
+python differential.py --seed 1452463 --cases 96 --vary-budget "${families[@]}" \
+    --out /tmp/v-bigint.json --worker "$b/v/build/worker"
+python differential.py --seed 1452464 --cases 128 --vary-budget --family signed-cardinality \
+    --out /tmp/v-cardinality.json --worker "$b/v/build/worker"
+python differential.py --seed 1452473 --cases 96 --vary-budget --family bigint --family integer-i128-seam \
+    --family signed-cardinality --family signed-wide-tail --family integer-seam --family integer-upper-seam \
+    --out /tmp/clever-bigint.json --worker "$b/clever/worker"
+python report_matrix.py reports/{v-bigint,v-cardinality,blood-bigint,clever-bigint,clever-bigint-before}.json \
+    --out /tmp/native-bigint-matrix.json "${all[@]}"
+```
+
+### Wide failures and long integer tapes
+
+Run from `properties/` with hegeltest 0.6.1 and libhegel 0.53.8.
+`long_tapes.py` uses Hegel to vary sign, period, starting byte, seed
+and serialized length around the previous 128-byte cutoff. A failing
+singleton with budget one isolates serialization from shrink decisions.
+The 147-byte case needs a sign byte above its 1,088-bit magnitude.
+The original seed produced 60 discrepancies in 96 inputs with Racket
+before the encoder change. The saved report includes one reduction.
+Regenerating it with the fixed worker should produce zero differences.
+
+```bash
+r='racket ../implementations/racket/worker.rkt'
+python long_tapes.py --seed 1452520 --worker "$r" --out /tmp/old-widths.json
+python long_tapes.py --seed 1452521 --cases 128 --worker "$r" --out /tmp/new-widths.json
+python -m unittest test_long_tapes
+```
+
+Use the 33 ID and command pairs from the generation matrix with
+`report_matrix.py reports/long-tapes{-before,}.json` (expand the two
+filenames as below). For the four-worker comparison, build each worker
+following its implementation guide. The two before reports for Blood
+and V preserve intermediate compressors, including V's original zlib
+writer paired with its new reducer. They are regression inputs.
+
+```bash
+ids=(blood clever v racket)
+commands=(../implementations/blood/worker ../implementations/clever/worker ../implementations/v/build/worker "$r")
+compare=()
+replay=()
+for i in "${!ids[@]}"; do
+  compare+=(--worker "${ids[i]}" "${commands[i]}")
+  replay+=(--worker "${commands[i]}")
+done
+families=(--family i128-failure --family wide-residue --family wide-offset-failure --family replay-block-width --family replay-block-pattern)
+python differential.py --vary-budget --seed 1452502 --cases 48 "${families[@]}" --worker "${commands[0]}" --out /tmp/blood-shrink.json
+python differential.py --vary-budget --seed 1452503 --cases 64 "${families[@]}" --worker "${commands[1]}" --out /tmp/clever-shrink.json
+python differential.py --vary-budget --seed 1452511 --cases 64 --family i128-failure --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --worker "${commands[2]}" --out /tmp/v-shrink.json
+wide=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before,blood-shrink-before,v-shrink-before,blood-shrink,clever-shrink,v-shrink}.json)
+long=(reports/long-tapes-before.json reports/long-tapes.json)
+python report_matrix.py "${wide[@]}" "${compare[@]}" --out /tmp/native-wide-shrink-matrix.json
+python recheck.py "${wide[@]}" "${long[@]}" --replay-only --check-fixed --exact-blob \
+  "${replay[@]}" --record /tmp/native-wide-strict.json --ids "${ids[@]}"
+```
+
+Default replay checks the event and decoded choices. `--exact-blob`
+also compares the complete encoded string, including compression, on
+both original and changed predicates. A repaired predicate must pass
+on the same draw. A decoder error fails the check.
+
 ## Rattle evidence
 
 See the [experimental port](../implementations/rattle/README.md) for

@@ -1,0 +1,59 @@
+namespace hegel
+
+test "binary and text draws round-trip by scalar count" (seed: u64, mut random: std.Tape) {
+    let maximum = random.pick(64)+2
+    let root = Stream.new(seed)
+    for bytes_only in [true,false] {
+        let spec = Sized { minimum: 2, maximum, bytes_only }
+        let .Some(g) = spec.prepare() else { assert false
+            return }
+        let s = root.child(false)
+        let value = g.draw(mut s)
+        assert value.len() >= 2 && value.len() <= maximum
+        if bytes_only {
+            for cp in value { assert cp <= 255 }
+        } else {
+            assert std.text.char_count(as_text(value)) == value.len()
+            for cp in value { assert cp < 0xd800 || (cp >= 0xe000 && cp <= 0x10ffff) }
+        }
+        let .Some(blob) = g.blob(value) else { assert false
+            return }
+        let .Some(decoded) = g.replay(blob) else { assert false
+            return }
+        assert decoded == value
+        assert g.replay("AAAAAAA=").is_none()
+    }
+}
+
+test "intervals omit surrogates, honor exclusions and coalesce overlapping inclusions" {
+    let spec = Sized { minimum: 1, maximum: 1, low: 0xd7fe, high: 0xe001,
+                       include: "109901", exclude: std.text.from_scalar(0xe000) }
+    let .Some(g) = spec.prepare() else { assert false
+        return }
+    assert g.intervals.len() == 4
+    assert g.intervals[0].low == 48 && g.intervals[0].high == 49
+    assert g.intervals[2].low == 0xd7fe && g.intervals[2].high == 0xd7ff
+    assert g.intervals[3].low == 0xe001 && g.intervals[3].high == 0xe001
+    assert g.blob([0xd800]).is_none()
+    assert g.blob([0xe000]).is_none()
+    let conflict = Sized { minimum: 0, maximum: 2, include: "x", exclude: "x" }
+    assert conflict.prepare().is_none()
+}
+
+test "empty alphabet has no choice and astral Unicode uses one full scalar" {
+    let empty = Sized { minimum: 0, maximum: 1, low: 1, high: 0 }
+    let .Some(z) = empty.prepare() else { assert false
+        return }
+    assert z.blob([]) == Option.Some("AAAAAAA=")
+    let spec = Sized { minimum: 1, maximum: 1, low: 1, high: 0, include: "🚀" }
+    let .Some(g) = spec.prepare() else { assert false
+        return }
+    let root = Stream.new(2)
+    let s = root.child(true)
+    let x = g.draw(mut s)
+    assert x.len() == 1 && as_text(x) == "🚀"
+    let raw: Vec<u8> = [1,0,0,0,4,1,0,0,0,128,246,1,0]
+    assert g.blob(x) == Option.Some(envelope(raw))
+    raw[4] = 3
+    assert g.replay(envelope(raw)).is_none()
+}

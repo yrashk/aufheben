@@ -478,6 +478,8 @@ big_integer_round_trip :: proc(t: ^testing.T) {
         {decimal="-170141183460469231731687303715884105729",blob="AXicY2QAAi5BIPEfFdT/BwCZ3hCM"},
         {decimal="115792089237316195423570985008687907853269984665640564039457584007913129639973",blob="AXicY2QAAi5FIKHKgB8wAgALXQBT"},
         {decimal="-115792089237316195423570985008687907853269984665640564039457584007913129639974",blob="AXicY2QAAi5FIHHrP37wDwAwviDm"},
+        // 2^1087 needs a sign byte and a 147-byte tape.
+        {decimal="1658079259093488585543641880321370579349968074867852233579735924960709341741017881738939463282172923864572541864483323178105313176664420162494573772314529873277070739673631632297712908223227628267436176822048727601659965304215082587079502689477915085543915982949243040172715332527968276743670394950828083309016741815037909270528",blob="AXiczcAxAQAADMKw7p1qXlyDDHLUmxkiUycBFQ=="},
         // A seven-byte repeating pattern at the 48- and 128-byte
         // dynamic DEFLATE boundaries, including the ten-byte record header.
         {decimal="198127740476133094201177930394473666474063771193148360595623784441883702740576311996681827",
@@ -547,4 +549,17 @@ ip_uuid_failure_tape :: proc(t: ^testing.T) {
     fixed := h.run_with_data(&v,property,{reproduce=blob})
     defer h.destroy_run_result(&fixed)
     testing.expect_value(t,fixed.status,h.Run_Status.Passed)
+}
+
+@(test)
+unused_text_after_integer :: proc(t: ^testing.T) {
+    context.allocator = context.temp_allocator
+    blob :: "AAIAAAAACgEAAAAABAEAAAAA2AAA"
+    values,ok := h.decode(blob)
+    testing.expect(t,ok)
+    if !ok {return}
+    testing.expect(t,len(values)==2 && len(values[1].sized_record)==9)
+    testing.expect(t,h.encode(values)==blob)
+    _,short := h.decode("AAIAAAAACgEAAAAABAEAAAAA2AA=")
+    testing.expect(t,!short)
 }

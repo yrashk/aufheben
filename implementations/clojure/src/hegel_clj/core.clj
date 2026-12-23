@@ -1,6 +1,7 @@
 (ns hegel-clj.core
   (:refer-clojure :exclude [let])
-  (:require [clojure.core :as c]
+  (:require [aufheben.clones :as clones]
+            [clojure.core :as c]
             [hegel-clj.generator :as g]
             [aufheben.counted :as counted]
             [aufheben.runner :as runner]))
@@ -50,3 +51,8 @@
   With sized? true each element is bounded by maximum divided by the count."
   ([maximum] (draw-counted! maximum false))
   ([maximum sized?] (counted/draw! *test-case* draw! maximum sized?)))
+
+(defn clone!
+  "Create a child with a private choice stream for the current callback."
+  ([] (clone! *test-case*))
+  ([parent] (ensure-open parent) (clones/child! parent)))

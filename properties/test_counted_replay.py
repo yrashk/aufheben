@@ -244,3 +244,24 @@ class CountedReplay(unittest.TestCase):
         p = dict(kind="counted", lo=0, hi=0)
         oracle_check(p, 0, raw([0]), None)
         oracle_check(dict(p, fail_at=0), 0, raw([0]), [0])
+
+    def test_series_replay_evidence(self):
+        from collections import Counter
+        from hashlib import sha256
+        from counted_replay import generate
+
+        directory = Path(__file__).parent / 'reports'
+        cohort = json.loads((directory / 'series-boundaries-matrix.json').read_text())['workers']
+        report = json.loads((directory / 'series-counted-replay.json').read_text())
+        samples = json.loads((directory / 'series-counted.json').read_text())
+        self.assertEqual(samples, generate(1452161, 32, shrink=True))
+        for key in ('hegeltest', 'libhegel'):
+            self.assertEqual(report[key], samples[key])
+        regression = 'removed-predicate-before.json'
+        self.assertEqual(report['sources'], {
+            name: sha256((directory / name).read_bytes()).hexdigest()
+            for name in (regression, 'series-counted.json')})
+        counts = Counter(label for run in samples['runs'] for label, *_ in variants(run))
+        counts['removed-regression'] = len(json.loads((directory / regression).read_text())['cases'])
+        self.assertEqual(sum(counts.values()), 493)
+        self.assertEqual(report['workers'], dict.fromkeys(cohort, counts))

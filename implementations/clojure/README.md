@@ -49,7 +49,7 @@ booleans, weighted booleans, integer and affine draws, filtering, tuples,
 alternatives, recursive trees, bounded vectors, unique vectors, sets, positional collections
 and dependent draws. Shrinking checks cover counted sequences, scalar choices, fixed pairs
 and variable integer vectors with a sum threshold. Other failures
-receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
+receive confirmation and final replay without general shrinking. Unbounded collections, general float shrinking, state machines, statistics,
 database, targeting, multiple failures, unsupported settings and complete
 exception/report compatibility remain open.
 
@@ -307,3 +307,51 @@ Both paths passed 27 native tests with 464 assertions each and verified
 707 runs, 24,237 calls and 198 replays with 32 skips. The independent
 frontend matched 320 fresh cases at seed 1452051. This covers generation
 and selected tape tests. General string shrinking remains open.
+
+## Floating-point draws and replay
+
+Use `(g/float -1 1)` for a JVM Float or `(g/double {:nan? false :infinity? false})`
+for a finite Double. The generators support inclusive bounds and
+`:exclude-min?` and `:exclude-max?`. Both frontends share the Clojure sampler.
+The worker calls `g/floating` directly to compare a widened result without
+losing binary64 NaN payloads through JVM Float conversion. The tape stores
+the raw choice before width conversion. For example, the seed 9 unbounded
+binary32 failure `AAEAAAACNQXqTEdiT84=` replays with a positive public value
+despite the negative choice. The native test changes the predicate and
+requires replay to fail.
+
+Run `./worker.sh ../../fixtures` and `./adapted/worker.sh ../../fixtures`.
+Each runs 28 tests with 473 assertions and verifies 739 histories, 25,261
+callbacks and 198 failure replays with no skips. The older partial counts
+above describe earlier runs.
+
+## Cloned streams
+
+`(h/clone!)` creates a child during a callback. Pass an existing child
+to `h/clone!` to create a grandchild. Draw with `(h/draw! child nil gen)`.
+Children share the callback lifetime. Each owns a stream seeded with
+four parent words and inherits the parent weights. Its tape slot is
+reserved at creation even if a sibling draws first.
+
+The two workers use the same nested tape and reducer. The reducer handles
+a chain ending in an integer or a bounded pair, and two siblings drawing
+one integer each. Arbitrary interleaving is tested with shrinking disabled.
+A missing choice interrupts a draw and records zero-length spans. The
+regression with first interval [0, 0] and second interval [0, 127] checks
+that the fixed first coordinate still allows probes on the second.
+
+On OpenJDK 21.0.13 both workers passed 30 tests with 482 assertions,
+739 frozen runs, 25,261 callbacks and 198 independent replay checks.
+Seed 1452107 exercised 12 programs in each of the 26 clone families.
+The 220 failing programs yielded 1,533 schedule and domain edits on
+each path, including 79 rescheduled pairs of independent draws.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by a single
+text word, 0xD800. Replaying just the integer succeeds. The returned
+tape includes only the zero. A text draw at the next position rejects
+the surrogate. Removing one byte from the text word invalidates even
+the integer-only replay, since every declared record must be complete.
+Both frontends use the same decoder and test these cases alongside
+words 0x110000 and 0xFFFFFFFF.

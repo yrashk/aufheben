@@ -4,7 +4,7 @@ const codec = std.base64.standard;
 pub const Choice = union(enum) { integer: i128, boolean: bool };
 pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
-const wideBytes = @bitSizeOf(i1088) / 8;
+const wideBytes = @bitSizeOf(i1096) / 8;
 const max_block = wideBytes + 10;
 pub const WideBuffer = [codec.Encoder.calcSize(1 + max_block)]u8;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
@@ -62,13 +62,13 @@ fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     return codec.Encoder.encode(output, data[0..pos]);
 }
 
-pub fn encodeWide(x: i1088, output: *WideBuffer) []const u8 {
+pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
     var data: [max_block + 1]u8 = undefined;
     data[0..7].* = .{ 0, 1, 0, 0, 0, 0, 10 };
-    const bits: u1088 = @bitCast(if (x < 0) ~x else x);
-    const n = (1088 - @clz(bits)) / 8 + 1;
+    const bits: u1096 = @bitCast(if (x < 0) ~x else x);
+    const n = (1096 - @clz(bits)) / 8 + 1;
     std.mem.writeInt(u32, data[7..11], n, .little);
-    std.mem.writeInt(i1088, data[11..], x, .little);
+    std.mem.writeInt(i1096, data[11..], x, .little);
     return finish(&data, 11 + n, output);
 }
 
@@ -84,8 +84,8 @@ pub fn decode(input: []const u8) !i128 {
     return records.items[0].integer;
 }
 
-pub fn decodeWide(input: []const u8) !i1088 {
-    var value: i1088 = undefined;
+pub fn decodeWide(input: []const u8) !i1096 {
+    var value: i1096 = undefined;
     _ = try readImpl(input, &value);
     return value;
 }
@@ -123,10 +123,9 @@ fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!
             3 => _ = try take(data, try length(data)),
             4 => {
                 const n = try length(data);
-                for (0..n) |_| {
-                    const cp = try length(data);
-                    if (cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff)) return error.BadTape;
-                }
+                // Only the typed text draw interprets these words as Unicode.
+                if (n > data.len / 4) return error.BadTape;
+                _ = try take(data, n * 4);
             },
             5 => try validateSuffix(data, try length(data), depth + 1),
             else => return error.BadTape,
@@ -147,6 +146,25 @@ fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     } else if (buf[0] != 0) return error.BadTape;
     if (data.len < 4) return error.BadTape;
     return data;
+}
+
+// A float tape stores the original binary64 bits even for a binary32 draw.
+pub fn readFloat(input: []const u8) !f64 {
+    var buf: [max_raw + 128]u8 = undefined;
+    var raw: [max_raw]u8 = undefined;
+    var data = try envelope(input, &buf, &raw);
+    const count = try length(&data);
+    if (count == 0 or (try take(&data, 1))[0] != 2) return error.BadTape;
+    const bits = std.mem.readInt(u64, (try take(&data, 8))[0..8], .little);
+    try validateSuffix(&data, count - 1, 0);
+    return @bitCast(bits);
+}
+
+pub fn encodeFloat(x: f64, output: *[40]u8) []const u8 {
+    var data: [14]u8 = undefined;
+    data[0..6].* = .{ 0, 1, 0, 0, 0, 2 };
+    std.mem.writeInt(u64, data[6..], @bitCast(x), .little);
+    return finish(&data, data.len, output);
 }
 
 // A sized draw consumes one typed record, unless the alphabet is empty.
@@ -188,7 +206,7 @@ pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: b
     return .{ .value = value, .blob = codec.Encoder.encode(output, consumed) };
 }
 
-fn readImpl(input: []const u8, wide: ?*i1088) !Records {
+fn readImpl(input: []const u8, wide: ?*i1096) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     var raw: [max_raw]u8 = undefined;
     var data = try envelope(input, &buf, &raw);
@@ -214,7 +232,7 @@ fn readImpl(input: []const u8, wide: ?*i1088) !Records {
             if (n > wideBytes) return error.Unsupported;
             var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
             @memcpy(bytes[0..n], data[0..n]);
-            value.* = std.mem.readInt(i1088, &bytes, .little);
+            value.* = std.mem.readInt(i1096, &bytes, .little);
             data = data[n..];
             try validateSuffix(&data, count - 1, 0);
             return records;
@@ -435,5 +453,55 @@ test "scalar prefix validates nested records but ignores undeclared bytes" {
     try std.testing.expectEqual(42, try decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested ++ .{255}))));
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested[0 .. nested.len - 1].*))));
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 255, 1 }))));
-    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
+    try std.testing.expectEqual(42, try decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
+    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0 }))));
+}
+
+// Split a heterogeneous tape into individual typed choices. Keep the original
+// wire bytes for a consumed prefix, normalizing nonzero Boolean encodings.
+pub const Fields = struct {
+    items: [][]const u8,
+    prefix: []const u8,
+
+    pub fn readPrefix(a: std.mem.Allocator, input: []const u8, used: usize) !Fields {
+        var buf: [max_raw + 128]u8 = undefined;
+        var raw: [max_raw]u8 = undefined;
+        const body = try envelope(input, &buf, &raw);
+        var data = body;
+        const count = try length(&data);
+        if (count > capacity or used > count) return error.BadTape;
+        const fields = try a.alloc([]const u8, used);
+        const out = try a.alloc(u8, body.len + 1);
+        out[0] = 0;
+        std.mem.writeInt(u32, out[1..5], @intCast(used), .little);
+        var pos: usize = 5;
+        for (fields) |*field| {
+            const before = data;
+            try validateSuffix(&data, 1, 0);
+            const size = before.len - data.len;
+            @memcpy(out[pos..][0..size], before[0..size]);
+            if (before[0] == 1 and before[1] != 0) out[pos + 1] = 1;
+            const single = try a.alloc(u8, size + 5);
+            single[0..5].* = .{ 0, 1, 0, 0, 0 };
+            @memcpy(single[5..], out[pos..][0..size]);
+            field.* = codec.Encoder.encode(try a.alloc(u8, codec.Encoder.calcSize(single.len)), single);
+            pos += size;
+        }
+        try validateSuffix(&data, count - used, 0);
+        return .{ .items = fields, .prefix = codec.Encoder.encode(try a.alloc(u8, codec.Encoder.calcSize(pos)), out[0..pos]) };
+    }
+};
+
+test "typed prefixes canonicalize Boolean bytes and preserve signed zero" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const bytes = [_]u8{ 0, 2, 0, 0, 0, 1, 255, 2, 0, 0, 0, 0, 0, 0, 0, 128 };
+    var buf: [32]u8 = undefined;
+    const blob = codec.Encoder.encode(&buf, &bytes);
+    const pair = try Fields.readPrefix(a, blob, 2);
+    try std.testing.expectEqual(@as(u64, 1 << 63), @as(u64, @bitCast(try readFloat(pair.items[1]))));
+    const prefix = try Fields.readPrefix(a, blob, 1);
+    try std.testing.expectEqualStrings("AAEAAAABAQ==", prefix.prefix);
+    try std.testing.expectError(error.BadTape, Fields.readPrefix(a, blob, 3));
 }

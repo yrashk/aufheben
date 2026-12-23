@@ -27,7 +27,7 @@ paths are mapped and how to interpret the output.
 
 The [native writer](src/main/java/dev/hegel/ShortDeflate.java) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 128 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
 
@@ -48,3 +48,10 @@ an unconditional failure after one IP address or UUID draw. The worker
 returns the consumed choices, including bits overwritten by UUID
 versioning. It rejects a missing final field. This check does not
 exercise address shrinking.
+
+The local `TestCase.branch()` extension creates a separate choice list
+and a shared draw log. On replay `Tape.branch` scans past the subtree
+and reserves an independent cursor for its child. The JSON worker maps
+integer and Boolean generator spans to the portable labels, including
+zero-width spans from interrupted probes. The nested integer reducer
+uses the same callback evaluator as lists and counted draws.

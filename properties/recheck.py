@@ -30,7 +30,7 @@ def cases(report, families):
             yield "generated", case
 
 
-def replay_difference(expected, response):
+def replay_difference(expected, response, *, exact_blob=False):
     """An independent callback must consume the same choice tape."""
     if "error" in response:
         return dict(category="replay:error", error=response["error"])
@@ -44,6 +44,9 @@ def replay_difference(expected, response):
         return dict(category="replay:invalid-blob")
     if actual != tape_payload(expected["result"]["blob"]):
         return dict(category="replay:tape", candidate=response["blob"])
+    if exact_blob and response["blob"] != expected["result"]["blob"]:
+        return dict(category="replay:envelope", rust=expected["result"]["blob"],
+                    candidate=response["blob"])
 
 
 def changed_predicate(case, result):
@@ -77,6 +80,8 @@ def main():
                         help="also replay every oracle failure and compare the consumed tape")
     parser.add_argument("--check-fixed", action="store_true",
                         help="replay scalar, list, counted and cloned failures with a changed predicate that passes")
+    parser.add_argument("--exact-blob", action="store_true",
+                        help="also require the reference envelope, including compression bytes")
     parser.add_argument("--record", type=Path, help="save a successful full strict replay comparison")
     parser.add_argument("--ids", nargs="+", help="worker identifiers in command order")
     args = parser.parse_args()
@@ -92,6 +97,8 @@ def main():
     elif args.ids:
         parser.error("--ids requires --record")
     args.replay = args.replay or args.replay_only
+    if args.exact_blob and not args.replay:
+        parser.error("--exact-blob requires --replay or --replay-only")
     if args.check_fixed and not args.replay:
         parser.error("--check-fixed requires --replay or --replay-only")
     versions = h.__version__, h._native.version()
@@ -135,7 +142,7 @@ def main():
                     failures += 1
                 if replay:
                     req = dict(op="replay", program=payload["program"], blob=expected["result"]["blob"])
-                    diff = replay_difference(expected, request(worker, req))
+                    diff = replay_difference(expected, request(worker, req), exact_blob=args.exact_blob)
                     if diff:
                         print(json.dumps(dict(worker=command, origin=origin, case=req, difference=diff)),
                               flush=True)
@@ -145,7 +152,7 @@ def main():
                         if args.replay_only or case["program"]["kind"] in ("list", "integer", "affine", "counted"):
                             # A decoder error must not count as successful predicate repair.
                             passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
-                            invalid = replay_difference(passing, response)
+                            invalid = replay_difference(passing, response, exact_blob=args.exact_blob)
                         else:
                             invalid = "error" not in response and response.get("event", {}).get("verdict") != "pass"
                         if invalid:
@@ -170,6 +177,8 @@ def main():
             counts = dict(replays=replays, changed=controls, skipped=len(inputs)-replays)
             report = dict(revision=revision, hegeltest=versions[0], libhegel=versions[1],
                           sources=sources, workers=dict.fromkeys(args.ids, counts))
+            if args.exact_blob:
+                report["exact_blob"] = True
             args.record.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
         print(f"Replay only, {len(inputs)-replays} nonfailures skipped, {len(workers)} workers, "
               f"{failures} differences")

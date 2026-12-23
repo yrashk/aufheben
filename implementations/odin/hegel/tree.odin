@@ -105,17 +105,13 @@ tree_target :: proc(tc: ^Test_Case, limit: int) -> int {
     x := 2
     if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
         v := next_value(tc)
-        if !v.flag && !v.high && v.x>=2 && v.x<=i128(limit) {
+        if !v.flag && !v.floating && !v.high && v.x>=2 && v.x<=i128(limit) {
             x = int(v.x)
         } else if s.stream!=nil {
             x = min(3,limit)
         } else {abort(tc,.Overrun)}
     } else if s.stream!=nil {
-        n := u64(limit-1)
-        product := u128(word(&s.stream.root))*u128(n)
-        x += int(product >> 64)
-        low := u64(product)
-        if low>0-n && low+u64((u128(word(&s.stream.root))*u128(n)) >> 64)<low {x+=1}
+        x = int(uniform64(&s.stream.root,2,u64(limit)))
     }
     append(&s.nodes,Node{value={x=i128(x)},lo=2,hi=i128(limit)})
     return x

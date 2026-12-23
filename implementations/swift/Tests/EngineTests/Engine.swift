@@ -363,3 +363,93 @@ private enum Bug: Error { case threshold }
         try check(options) { tc in _ = try tc.bytes(0...3) }
     }
 }
+
+@Test func unusedTextWords() throws {
+    for word: UInt32 in [0xd800,0x110000,.max] {
+        let tape = Tape.encode([.integer(0),.string([word])])
+        let options = Options(seed:0,reproduce:tape)
+        let failure = try check(options) { tc in
+            _ = try tc.integer(0...1)
+            throw Bug.threshold
+        }
+        #expect(failure?.blob == Tape.encode([.integer(0)]))
+        #expect(throws: EngineError.invalidTape) {
+            try check(options) { tc in
+                _ = try tc.integer(0...1)
+                _ = try tc.text(1...1)
+            }
+        }
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try Tape.decode("AAIAAAAAAAAEAQAAAP///w==")
+    }
+}
+
+@Test func floatingTapes() throws {
+    let blob = "AAEAAAACNQXqTEdiT84="
+    let result = try check(.init(seed:0,reproduce:blob)) { tc in
+        let value = try tc.floatingPoint(width:32)
+        #expect(value.bitPattern == 0x47ed891d20000000)
+        throw Bug.threshold
+    }
+    #expect(result?.blob == blob)
+    let nan: UInt64 = 0xfff0000000000123
+    for bits in [nan, (-0.0).bitPattern, Double.leastNonzeroMagnitude.bitPattern] {
+        let options = Options(seed:0,reproduce:Tape.encode([.floating(bits)]))
+        let replayed = try check(options) { tc in
+            let value = try tc.floatingPoint()
+            #expect(value.bitPattern == bits)
+        }
+        #expect(replayed == nil)
+        #expect(throws: EngineError.invalidTape) {
+            try check(options) { tc in _ = try tc.floatingPoint(width:32,in:0...1) }
+        }
+    }
+    #expect(throws: EngineError.invalidSettings) {
+        try check(.init(seed:0)) { tc in _ = try tc.floatingPoint(width:16) }
+    }
+}
+
+@Test func independentChildOrder() throws {
+    let bounds: ClosedRange<Int128> = 0...255
+    let tape = Tape.encode([.clone([.integer(4),.clone([.integer(7)])]),.clone([.integer(12)])])
+    var events = [Event]()
+    let failure = try check(.init(seed: 0,reproduce: tape),observe: { events.append($0) }) { root in
+        let left = try root.clone(), right = try root.clone()
+        let a = try right.integer(bounds)
+        let b = try left.integer(bounds)
+        let c = try left.clone().integer(bounds)
+        #expect([a,b,c] == [12,4,7])
+        throw Bug.threshold
+    }
+    #expect(failure?.blob == tape)
+    #expect(events.count == 1)
+    #expect(throws: EngineError.invalidTape) {
+        try check(.init(seed: 0,reproduce: tape)) { tc in _ = try tc.clone().boolean() }
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try check(.init(seed: 0,reproduce: tape)) { tc in _ = try tc.integer(bounds) }
+    }
+}
+
+@Test func clonedPairsStopAtThreshold() throws {
+    let thresholds = try check(.init(seed: 1452106,budget: 16)) { outer in
+        let target = try outer.integer(1...63)
+        func property(_ tc: Draws) throws {
+            let stream = try tc.clone().clone()
+            let x = try stream.integer(0...127)
+            let y = try stream.integer(0...63)
+            if x+y >= target { throw Bug.threshold }
+        }
+        let error = try #require(try check(.init(seed: 52,budget: 64),property))
+        #expect(try Tape.decode(error.blob) == [.clone([.clone([.integer(0),.integer(target)])])])
+        let replay = Options(seed: 0,reproduce: error.blob)
+        #expect(try check(replay,property)?.blob == error.blob)
+        let fixed = try check(replay) { tc in
+            let stream = try tc.clone().clone()
+            if try stream.integer(0...127) + stream.integer(0...63) > target { throw Bug.threshold }
+        }
+        #expect(fixed == nil)
+    }
+    #expect(thresholds == nil)
+}

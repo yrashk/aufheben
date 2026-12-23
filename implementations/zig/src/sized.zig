@@ -157,7 +157,7 @@ pub const Generator = struct {
         return g.domain.ranges;
     }
 
-    fn length(g: *Generator, s: *Stream) usize {
+    fn length(g: *const Generator, s: *Stream) usize {
         const delta = g.maximum - g.minimum;
         if (delta == 0) return g.minimum;
         const u = s.unit();
@@ -174,17 +174,22 @@ pub const Generator = struct {
             g.minimal = false;
             return g.pool[0];
         }
-        var s = g.root.child();
+        var stream = g.root.child();
+        return try g.draw(&stream);
+    }
+
+    pub fn draw(g: *const Generator, rng: ?*Stream) ![]const u8 {
+        const s = rng orelse return g.pool[0];
         if (s.unit() < @min(0.5, @as(f64, @floatFromInt(g.pool.len)) * 0.01)) return g.pool[s.index(g.pool.len)];
         if (g.binary) {
-            const bytes = try g.arena.alloc(u8, g.length(&s));
+            const bytes = try g.arena.alloc(u8, g.length(s));
             for (bytes) |*b| b.* = @truncate(s.word() >> 32);
             return bytes;
         }
         var subset: [10]u21 = undefined;
         const count = 1 + s.index(@min(10, g.domain.size));
-        for (subset[0..count]) |*c| c.* = g.domain.sample(&s);
-        const n = g.length(&s);
+        for (subset[0..count]) |*c| c.* = g.domain.sample(s);
+        const n = g.length(s);
         const buf = try g.arena.alloc(u8, n * 4);
         var used: usize = 0;
         for (0..n) |_| used += try std.unicode.utf8Encode(subset[s.index(count)], buf[used..]);

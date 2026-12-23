@@ -7,8 +7,8 @@ impl TestCase {
     /// the upper bound for an element is the maximum divided by the length.
     /// Use one sequence per property. Shrinking assumes a count-only verdict.
     pub fn draw_counted(&self, maximum: usize, sized: bool) -> Vec<i128> {
-        assert!(maximum <= 65 && self.0.borrow().nodes.is_empty());
-        self.0.borrow_mut().counted = Some((maximum, sized));
+        assert!(maximum <= 65 && self.0.lock().nodes.is_empty());
+        self.0.lock().counted = Some((maximum, sized));
         let draw = |hi| self.span("integer", || self.integer(0, hi as i128));
         let count = draw(maximum) as usize;
         let bound = if sized {

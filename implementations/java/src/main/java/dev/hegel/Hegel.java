@@ -68,6 +68,24 @@ public final class Hegel {
                 throw e;
             } catch (RuntimeException | AssertionError failure) {
                 observer.record(tc,"generate",CaseOutcome.INTERESTING,false);
+                if (tc.choices.stream().anyMatch(TestCase.Branch.class::isInstance)) {
+                    var leaf = tc;
+                    int depth = 0;
+                    while (tc.reduceBranches() && leaf.choices.size()==1 &&
+                            leaf.choices.getFirst() instanceof TestCase.Branch branch) {
+                        depth++;
+                        leaf = branch.child();
+                    }
+                    if (depth>0 && leaf.choices.size()==1 && leaf.choices.getFirst() instanceof TestCase.IntegerChoice node)
+                        return new IntegerShrink(body,observer,failure,node,valid,invalid,depth).run();
+                    var trials = new ShrinkTrials(body,observer,failure,valid,invalid) {};
+                    var values = Mutations.values(tc);
+                    for (int i=0;i<4;i++)
+                        if (trials.evaluate(values,"unreported",false).failure()==null) return trials.flaky();
+                    var last = trials.evaluate(values,"final",false);
+                    if (last.failure()==null) return trials.flaky();
+                    return failed(last.tc(),last.failure(),trials.stats(),Tape.encode(last.tc().choices));
+                }
                 if (tc.countMaximum>=0 && tc.choices.size()==1+((TestCase.IntegerChoice)tc.choices.getFirst()).value().intValueExact())
                     return new CountedShrink(tc,root,body,observer,failure,valid,invalid).run();
                 if (tc.choices.size()==1 && tc.choices.getFirst() instanceof TestCase.IntegerChoice node)

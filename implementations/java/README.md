@@ -44,7 +44,7 @@ python recheck.py reports/java-integers*.json reports/java-bigint.json --worker 
 ```
 
 OpenJDK 21.0.13 passed all 739 frozen runs and 25,261 callbacks. The
-verifier fails on any skipped input. All 64 JUnit cases passed, including
+verifier fails on any skipped input. All 71 JUnit cases passed, including
 adapted tests of UUIDs, recursive generators, floating point, binary and
 text bounds, and four original label tests. The native suite generates
 probability pairs with Java itself, replays two Rust Boolean failures,
@@ -258,3 +258,34 @@ This failure reduces to three zeros. Use one sequence and a predicate on
 the count alone. The reducer handles maxima through 65 when zero fails
 and through ten for positive minima. The [native tests](src/test/java/dev/hegel/NativeTest.java)
 check replay of the reduced failure and all 74 callbacks at seed 16.
+
+## Child streams
+
+`tc.branch()` splits off a child with independent random state and
+the parent's sampling parameters. Child draws appear in the shared log
+in callback order. Each child occupies one position on the parent's
+tape, even if another stream draws first.
+
+```java
+Hegel.test(tc -> {
+    var child = tc.branch().branch();
+    var x = child.draw(bigIntegers().min(java.math.BigInteger.ZERO)
+        .max(java.math.BigInteger.valueOf(100)));
+    if (x.intValueExact() >= 17) throw new AssertionError();
+}, new Settings().seed(5).testCases(80));
+```
+
+The [native tests](src/test/java/dev/hegel/BranchTest.java) check that
+this shrinks to 17, fails again on replay, and stops failing at 18.
+Use `tc.disableBranchShrinking()` on the root to run interleaved
+schedules without reduction. Nested shrinking currently requires a
+single integer at the end of a chain. Pairs, siblings and arbitrary
+branching reductions remain open. These examples run sequentially.
+
+## Unused text on replay
+
+A skipped V1 string needs four bytes per declared word. The tape
+scanner checks that length, including inside child records. A text
+draw also checks Unicode scalar validity and alphabet membership.
+The [native regression](src/test/java/dev/hegel/MixedReplayTest.java)
+covers both surrogate endpoints, U+110000, 0xffffffff and truncation.

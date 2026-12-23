@@ -91,7 +91,7 @@ big_integers :: proc(lo,hi: ^big.Int) -> Generator(^big.Int) {
         if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
             v := next_value(tc)
             x = big_number(value_text(v))
-            if v.flag || big_cmp(x,lo)<0 || big_cmp(x,hi)>0 {
+            if v.flag || v.floating || big_cmp(x,lo)<0 || big_cmp(x,hi)>0 {
                 if s.stream==nil {abort(tc,.Overrun)}
                 x = big_center(lo,hi)
             }

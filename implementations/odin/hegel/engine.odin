@@ -12,6 +12,7 @@ Node :: struct {
     bounds: Big_Bounds,
     unsigned,forced: bool,
     p: f64,
+    domain: Float_Domain,
 }
 Observer :: #type proc(data: rawptr, phase: string, nodes: []Node, verdict: Outcome_Kind, accepted: bool)
 engine_version :: proc() -> string {return "aufheben-odin-0.1"}
@@ -20,7 +21,7 @@ next_value :: proc(tc: ^Test_Case) -> Value {
     s := tc._case
     if len(s.nodes)>=len(s.tape) {abort(tc,.Overrun)}
     v := s.tape[len(s.nodes)]
-    if len(v.clone_record)>0 {abort(tc,.Overrun)}
+    if len(v.clone_record)>0 || len(v.sized_record)>0 {abort(tc,.Overrun)}
     return v
 }
 
@@ -38,7 +39,7 @@ integer_field :: proc(tc: ^Test_Case,lo,hi: i128,unsigned := false) -> i128 {
         v := next_value(tc)
         x = v.x
         valid := unsigned ? u128(lo)<=u128(x) && u128(x)<=u128(hi) : lo<=x && x<=hi
-        if !valid || v.wide!="" || v.flag || v.high != (unsigned && x<0) {
+        if !valid || v.wide!="" || v.flag || v.floating || v.high != (unsigned && x<0) {
             if s.stream==nil {abort(tc,.Overrun)}
             // Only generation may repair a mutation that changed the bounds.
             x = unsigned ? lo : clamp(i128(0),lo,hi)
@@ -173,7 +174,7 @@ finish :: proc(e: ^Engine,trial: Trial,root: ^Root) {
                   nodes[0].lo==0 && nodes[1].lo==0 && nodes[0].hi==nodes[1].hi &&
                   !nodes[0].unsigned && !nodes[1].unsigned && nodes[0].hi<=i128(max(i64)) {
             reduce_pair(e,nodes[0].hi,xs)
-        } else if len(nodes)==1 && !nodes[0].value.flag {
+        } else if len(nodes)==1 && !nodes[0].value.flag && !nodes[0].value.floating {
             xs[0] = reduce_integer(e,nodes[0])
         }
     }
@@ -282,6 +283,9 @@ proposal :: proc(c: ^Copies,r: ^Root) -> []Value {
         left,right := group[i],group[j]
         if left.start==left.end || right.start==right.end {continue}
         a,b := c.source[left.start],c.source[right.start]
+        // A mutation must respect domain identity, including the sign of zero.
+        if a.domain.m!=b.domain.m || fp_bits(a.domain.lo)!=fp_bits(b.domain.lo) ||
+           fp_bits(a.domain.hi)!=fp_bits(b.domain.hi) {continue}
         if a.bounds!=b.bounds || a.value.flag!=b.value.flag || a.lo!=b.lo || a.hi!=b.hi || a.p!=b.p || a.unsigned!=b.unsigned {continue}
         xs := make([dynamic]Value,0,len(c.source)*2)
         if right.end<=left.end {

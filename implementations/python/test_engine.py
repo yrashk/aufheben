@@ -1,4 +1,5 @@
 """Run from implementations/python with python -S -m unittest."""
+import base64
 import json
 import unittest
 from pathlib import Path
@@ -237,7 +238,21 @@ class MixedChoices(unittest.TestCase):
         self.assertNotEqual(key([-0.]), key([0.]))
         self.assertNotEqual(key([real(0x7ffdb2498bc19a4f)]), key([float("nan")]))
 
+    def test_unused_non_scalar_text(self):
+        first = dict(kind="boolean")
+        both = dict(kind="tuple", parts=[first, dict(kind="text", minimum=1, maximum=1, alphabet="a")])
+        prefix = bytes([0, 2, 0, 0, 0, 1, 1, 4, 1, 0, 0, 0])
+        for cp in (0xd800, 0x110000, 0xffffffff):
+            tape = base64.b64encode(prefix + cp.to_bytes(4, "little")).decode()
+            values = choices(tape)
+            self.assertEqual(choices(blob(values)), values)
+            self.assertEqual(replay(first, tape)["draws"], [True])
+            with self.assertRaisesRegex(ValueError, "invalid choice"):
+                replay(both, tape)
+        with self.assertRaisesRegex(ValueError, "truncated"):
+            choices(base64.b64encode(prefix + bytes(3)))
+
     def test_bad_primitive_tapes(self):
-        for tape in ("AAEAAAAE/////w==", "AAEAAAAD/////w==", "AAEAAAAEAQAAAADYAAA=", "AAEAAAACAA=="):
+        for tape in ("AAEAAAAE/////w==", "AAEAAAAD/////w==", "AAEAAAACAA=="):
             with self.assertRaises(ValueError):
                 choices(tape)

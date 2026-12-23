@@ -69,6 +69,8 @@ function writechoices(io,xs,depth)
         elseif x isa AbstractVector && first(x) == "bytes"
             bytes = base64decode(last(x))
             write(io,0x03,htol(UInt32(length(bytes))),bytes)
+        elseif x isa RawText
+            write(io,0x04,htol(UInt32(length(x.data) ÷ 4)),x.data)
         elseif x isa AbstractString
             isvalid(x) || throw(ArgumentError("invalid string"))
             write(io,0x04,htol(UInt32(length(x))))
@@ -86,7 +88,7 @@ function blob(xs)
     write(io,0x00)
     writechoices(io,xs,0)
     data = take!(io)
-    if length(data)-1 <= 128
+    if length(data)-1 <= 147
         block = ShortDeflate.compress(@view data[2:end])
         if block !== nothing
             return base64encode(length(block)<length(data)-1 ? vcat(0x01,block) : data)
@@ -112,6 +114,11 @@ function choices(encoded)
     !isempty(data) && first(data) <= 1 || throw(ArgumentError("unknown envelope"))
     io = first(data) == 1 ? IOBuffer(unpack(data)) : seek(IOBuffer(data),1)
     records(io, 0)
+end
+
+# V1 permits non-scalar u32s in unused text. This must not be a String.
+struct RawText
+    data::Vector{UInt8}
 end
 
 struct CloneRecord
@@ -149,13 +156,13 @@ function records(io, depth)
         elseif tag == 4
             n = Int(ltoh(read(io,UInt32)))
             n <= bytesavailable(io) ÷ 4 || throw(ArgumentError("short text"))
-            text = IOBuffer()
-            for _ in 1:n
-                c = ltoh(read(io,UInt32))
-                isvalid(Char,c) || throw(ArgumentError("invalid scalar"))
-                write(text,Char(c))
+            data = read(io,4*n)
+            points = reinterpret(UInt32,data)
+            if all(c -> isvalid(Char,ltoh(c)),points)
+                push!(xs,join(Char(ltoh(c)) for c in points))
+            else
+                push!(xs,RawText(data))
             end
-            push!(xs,String(take!(text)))
         else
             throw(ArgumentError("unknown choice"))
         end

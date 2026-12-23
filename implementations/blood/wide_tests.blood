@@ -1,0 +1,58 @@
+namespace hegel
+
+test "a dependent draw can return to the small pool at the unsigned maximum" {
+    let high = whole(1).shl(64).sub(whole(1))
+    let low = high.sub(whole(256))
+    let spec = WideIntegers { low: low.clone(), high: high.clone(), dependent: true }
+    let .Some(trace) = spec.generate(Settings { seed: 1, budget: 16 }) else {
+        assert false
+        return
+    }
+    assert trace[1][0] == low.add(whole(64))
+    assert trace[1][1] == low.add(whole(243))
+    assert trace[1][2] == low.add(whole(237))
+    for x in trace[10] { assert x == high }
+    for x in trace[11] { assert x == low.add(whole(155)) }
+    assert wide_wire(high) == "[\"integer\",\"18446744073709551615\"]"
+}
+
+test "full unsigned range preserves copied values and signed wire tags" {
+    let spec = WideIntegers { low: whole(0), high: whole(1).shl(64).sub(whole(1)), dependent: true }
+    let .Some(trace) = spec.generate(Settings { seed: 42, budget: 16 }) else {
+        assert false
+        return
+    }
+    for x in trace[10] { assert x == whole(2670913) }
+    for x in trace[11] { assert x == whole(248061540918) }
+    let edge = whole(1).shl(63)
+    assert wide_wire(edge.sub(whole(1))) == "9223372036854775807"
+    assert wide_wire(edge) == "[\"integer\",\"9223372036854775808\"]"
+    assert wide_wire(edge.neg()) == "[\"integer\",\"-9223372036854775808\"]"
+}
+
+test "wide ranges keep exact endpoints through 1024-bit pivots" {
+    let pivot = whole(1).shl(1024)
+    let lo = pivot.sub(whole(1))
+    let hi = pivot.add(whole(1))
+    let spec = WideIntegers { low: lo.clone(), high: hi.clone(), dependent: true }
+    let .Some(trace) = spec.generate(Settings { seed: 9, budget: 16 }) else {
+        assert false
+        return
+    }
+    assert trace[1][0] == hi && trace[1][1] == lo && trace[1][2] == hi
+    assert trace[10][0] == pivot && trace[10][1] == lo && trace[10][2] == lo
+    let invalid = WideIntegers { low: hi, high: lo }
+    assert invalid.generate(Settings { seed: 1 }).is_none()
+    let huge = WideIntegers { low: whole(0), high: whole(1).shl(1088) }
+    assert huge.generate(Settings { seed: 1 }).is_none()
+}
+
+test "the 128-bit fallback always selects an in-range offset" (seed: u64, mut random: std.Tape) {
+    let width = 1 + random.pick(127)
+    let n = whole(1).shl(width).add(whole(1))
+    let stream = Stream.new(seed)
+    for i in 0..6 {
+        let x = stream.uniform_wide(n)
+        assert !x.is_neg() && x.sub(n).is_neg()
+    }
+}

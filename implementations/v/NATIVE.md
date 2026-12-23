@@ -1,0 +1,59 @@
+# V implementation notes
+
+**From scratch.** The entry point is [hegel/engine.v](hegel/engine.v).
+There is no upstream V frontend to patch. The V API exposes generators,
+verdict callbacks, checks and replay. The engine has no Rust dependency.
+The worker and verifier are V programs built with the same compiler.
+
+The integer distribution and shrink passes follow the observable
+behavior of Hegel and algorithms in the independent Aufheben Zig port.
+See [Hegel attribution](LICENSE.hegel) and the [SunPro notice](LICENSE.expm1)
+for the exponential tail calculation in [hegel/stream.v](hegel/stream.v).
+The V standard library supplies math, JSON, base64 and zlib support.
+
+The [sized generator](hegel/sized.v) implements byte sampling, Unicode
+scalar ordering, codec bounds and typed replay. It follows the Zig
+implementation and uses Hegel’s [ordered text constants](hegel/constants.v)
+under the same MIT attribution. [Native tests](hegel/sized_test.v)
+exercise scalar counts, overlapping ranges and malformed tapes.
+
+The [protocol entry point](main.v) projects typed values onto the
+portable wire format. The [verifier](verify.v) reads the corpus only
+when given a directory argument. No fixture is loaded in worker mode.
+
+See [the guide](README.md) for supported generators, compiler revision,
+measured results and remaining gaps.
+
+The [collection replay API](hegel/list_replay.v) reads integer list and
+counted tapes using the [native reader](hegel/tape.v). It checks every
+declared suffix before running the property. The [worker](list_replay.v)
+compares list sums and thresholds with V's standard big integers.
+The [native tests](hegel/list_replay_test.v) replay generated lists and
+check forced markers, changed predicates and count-dependent bounds.
+
+**Unsigned choices.** The V sampler shares a generic integer distribution
+across signed and unsigned domains, following [Go's sampler](../go/stream.go).
+The [unsigned API](hegel/unsigned.v) flips the high bit before passing
+bounds to the signed mutation scheduler. That transformation preserves
+order and equality. Sampling uses the original unsigned coordinates.
+The worker tags values and constraints at and above 2⁶³ as decimal strings.
+
+**Wide scalars.** The [V sampler](hegel/wide.v) follows
+[Blood's wide generator](../blood/wide.blood) with V's standard
+`math.big` arithmetic. Within signed 128-bit bounds the fallback multiplies
+a pair of random words by the interval size. Beyond those bounds the
+sampler chooses a magnitude width, fills its low bytes and rejects
+values above the available range. Only distribution calculations use
+floating point. Recorded draws and constraints stay integral.
+
+**Wide integer replay.** The [V codec](hegel/wide_replay.v) uses the
+existing envelope and nested-record validator. It decodes signed and
+unsigned fixed-width integers and variable-length two's complement
+records. The writer uses the minimum signed byte width.
+
+The [wide reducer](hegel/wide_check.v) translates narrow intervals into
+signed offsets, preserving sign and whether zero is reachable. It translates
+every attempt back before calling the property and recording the trace.
+The [single-block compressor](hegel/short_deflate.v) follows the Go port
+and miniz_oxide 0.8.9 ([license](LICENSE.miniz)) through 147 payload bytes.
+Larger tapes may have different envelope bytes.

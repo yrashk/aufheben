@@ -256,3 +256,12 @@ python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
 
 All 289 cases matched for generation and replay with the original,
 raw and compressed tapes. Removing the final field prevented replay.
+
+## Unused text on replay
+
+V1 text declares a count of 32-bit words. The decoder rejects a
+truncated suffix and retains complete non-scalar records as opaque
+data. The [native regression](mixed_test.go) checks that a failure
+before the text draw reproduces, while consuming the non-scalar
+choice prevents reproduction. It covers both surrogate endpoints,
+0x110000 and 0xffffffff.

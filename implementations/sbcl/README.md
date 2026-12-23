@@ -208,11 +208,11 @@ libhegel 0.53.8.
 
 ## Limits
 
-The worker handles scalar integers, dependent integer intervals, booleans,
+The worker handles scalar integers, binary32 and binary64 floats, dependent integer intervals, booleans,
 weighted booleans, affine transformations, constants, sampling, tuples, branches, filters,
 unique integer collections, positional samples, Boolean dictionaries,
 dependent Boolean lists, bounded vectors, byte strings, Unicode text, character filters and recursive binary trees. Failure reduction covers single integer choices, fixed integer pairs and variable integer vectors with sum predicates. General
-collection shrinking, multiple failures, arbitrary exceptions, floats, state machines, database and target search remain
+collection shrinking, multiple failures, arbitrary exceptions, float shrinking, state machines, database and target search remain
 open. The encoder follows short single-block compression through 128 raw
 bytes. Longer payloads or exceptional code lengths fall back to system
 zlib and may differ in compressed bytes. The binary logarithm primitive
@@ -352,3 +352,61 @@ python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452058 
 python address_replay.py reports/clojure-sized.json --out /tmp/sbcl-sized-replay.json \
   --worker sbcl ../implementations/sbcl/worker.sh
 ```
+
+## Floating-point generation and replay
+
+Use `(floats :width 32 :min -1 :max 1)` for binary32 values between
+inclusive endpoints. The result is a Common Lisp double float widened
+after rounding. `(floats)` draws from the full binary64 domain, including
+infinities and NaNs. Finite bounds must be representable at the chosen
+width.
+
+```lisp
+(let* ((gen (floats :width 32))
+       (property (lambda () (draw gen) (fail)))
+       (failure (check property :seed 9 :test-cases 1)))
+  (assert (string= "AAEAAAACNQXqTEdiT84=" (failure-blob failure)))
+  (replay property (failure-blob failure)))
+```
+
+Here the negative raw value overflows binary32. Its mantissa maps to a
+positive finite result with widened bits `47ed891d20000000`. Changing
+the minimum to zero rejects this tape, even though the public draw is
+positive. Replay checks the original choice. The native tests also
+change the predicate to pass and require rejection of the stale failure.
+Single floats are confirmed and replayed without minimization.
+
+From `properties/` with the pinned oracle environment, run
+
+```bash
+families=()
+for name in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 32 --vary-budget --seed 1452091 \
+  --out /tmp/sbcl-floats.json --worker ../implementations/sbcl/worker.sh
+python address_replay.py reports/rust-floats.json --out /tmp/sbcl-float-replay.json \
+  --worker sbcl ../implementations/sbcl/worker.sh
+python float_bounds.py --out /tmp/sbcl-bounds.json --worker sbcl ../implementations/sbcl/worker.sh
+```
+
+On SBCL 2.5.2 with hegeltest 0.6.1 and libhegel 0.53.8, all 288
+varied-budget histories matched. The worker passed 864 replay probes
+with both envelope forms and 36 paired boundary and exclusion checks.
+The standalone verifier matched 739 histories, 25,261 callbacks and
+198 replays with no skips.
+
+The first sampler accepted signed zero outside one-sided ranges.
+After fixing that, eight generated cases still diverged at tiny
+binary64 endpoints. The reduced case at seed 15605416940912657661
+and budget 1 had bounds `5e-324` and `4.4e-323`. SBCL read the upper
+bound as `4e-323`. Rounding the JSON decimal directly to subnormal
+units fixed the bound and the first draw.
+
+### Text after the last draw
+
+A V1 tape can end with unused text containing a surrogate or a value
+above U+10FFFF. The decoder preserves these 32-bit words as an opaque
+field. Consuming the field as a string fails. A truncated field makes
+the whole tape invalid, even when unused. The native tests cover both
+cases and verify a lossless round trip of the unused bytes.

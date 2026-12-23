@@ -244,11 +244,10 @@ inline Tape decode(const std::string& blob) {
                 auto n = length();
                 if (n > (raw.size()-pos)/4) throw std::invalid_argument("truncated string choice");
                 std::u32string text;
-                for (size_t i = 0; i < n; ++i) {
-                    auto c = length();
-                    if (!scalar(c)) throw std::invalid_argument("invalid text choice");
-                    text += char32_t(c);
-                }
+                // V1 records count u32 words. Alphabet membership and
+                // scalar validity only apply when text is drawn.
+                text.reserve(n);
+                for (size_t i = 0; i < n; ++i) text += char32_t(length());
                 values.emplace_back(std::move(text));
             } else if (type == 3) {
                 --pos; // The second byte belongs to the length.

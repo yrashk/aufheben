@@ -49,7 +49,7 @@ abstract class ShrinkTrials {
     RunStatistics stats() { return new RunStatistics(valid,invalid,interrupted,interesting); }
 
     RunReport flaky() {
-        return new RunReport(RunStatus.ERROR,stats(),"List failure changed during replay",
+        return new RunReport(RunStatus.ERROR,stats(),"Failure changed during replay",
                              RunErrorKind.FLAKY,null,List.of());
     }
 

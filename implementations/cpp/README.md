@@ -454,3 +454,11 @@ workers=(--worker "$cpp/check" --worker "$cpp/adapted-worker")
 python counted_replay.py reports/counted-replay.json "${workers[@]}"
 python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${workers[@]}"
 ```
+
+## Unused text on replay
+
+Both C++ frontends decode V1 text as length-prefixed 32-bit words.
+A complete record can remain unused even when its contents would
+fail a text draw. The [native regression](test.cpp) checks both
+surrogate endpoints, 0x110000 and 0xffffffff. Removing one byte
+invalidates the entire tape.

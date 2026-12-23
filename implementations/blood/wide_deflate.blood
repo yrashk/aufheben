@@ -1,0 +1,243 @@
+namespace hegel
+
+// One RFC 1951 block for a scalar integer record. Match selection, Huffman
+// ties, and the switch at 48 bytes follow the Zig port and miniz_oxide.
+// See LICENSE.miniz. Blood's general-purpose zlib encoder can choose a
+// smaller valid block that differs from the reference failure blob.
+struct BlockBits {
+    bytes: Vec<u8>
+    position: u64 = 0
+}
+
+fn BlockBits.write(mut b: BlockBits, value: u64, count: u64, msb: bool) {
+    for i in 0..count {
+        let shift = if msb { count-i-1 } else { i }
+        let bit = ((value >> shift) & 1).to_u8()
+        if b.position%8 == 0 { b.bytes.push(0) }
+        let byte = b.position/8
+        b.bytes[byte] = b.bytes[byte] | (bit << (b.position%8).to_u8())
+        b.position = b.position+1
+    }
+}
+
+fn BlockBits.literal(mut b: BlockBits, symbol: u64) {
+    if symbol < 144 { b.write(48+symbol,8,true) }
+    else if symbol < 256 { b.write(256+symbol,9,true) }
+    else if symbol < 280 { b.write(symbol-256,7,true) }
+    else { b.write(symbol-88,8,true) }
+}
+
+fn zeros(n: u64) -> Vec<u64> {
+    let out = Vec.new<u64>()
+    for i in 0..n { out.push(0) }
+    out
+}
+
+struct Codebook {
+    widths: Vec<u64>
+    codes: Vec<u64>
+    count: u64
+}
+
+// Active leaves precede internal nodes. Scanning left to right gives the
+// smaller symbol precedence on ties and preserves subsequent merge order.
+fn codebook(frequencies: Vec<u64>, minimum: u64) -> Codebook {
+    let weights = frequencies.clone()
+    let parents = zeros(2*weights.len())
+    loop {
+        let n = weights.len()
+        let first = n
+        let second = n
+        for i in 0..n {
+            if weights[i] == 0 { continue }
+            if first == n || weights[i] < weights[first] {
+                second = first
+                first = i
+            } else if second == n || weights[i] < weights[second] {
+                second = i
+            }
+        }
+        if second == n { break }
+        let weight = weights[first]+weights[second]
+        weights.push(weight)
+        weights[first] = 0
+        weights[second] = 0
+        parents[first] = n
+        parents[second] = n
+    }
+    let widths = zeros(weights.len())
+    let count = minimum
+    let i = weights.len()
+    while i > 0 {
+        i = i-1
+        if parents[i] != 0 { widths[i] = widths[parents[i]]+1 }
+        if i < frequencies.len() && frequencies[i] != 0 {
+            count = std.num.max(count,i+1)
+            widths[i] = std.num.max(1,widths[i])
+        }
+    }
+    let codes = zeros(count)
+    let code: u64 = 0
+    for size in 1..16 {
+        code = code*2
+        for j in 0..count {
+            if widths[j] == size {
+                codes[j] = code
+                code = code+1
+            }
+        }
+    }
+    Codebook { widths, codes, count }
+}
+
+fn Codebook.emit(book: Codebook, mut bits: BlockBits, symbol: u64) {
+    bits.write(book.codes[symbol],book.widths[symbol],true)
+}
+
+@derive(Copy)
+struct WidthRun {
+    symbol: u64
+    extra: u64 = 0
+    bits: u64 = 0
+}
+
+fn BlockBits.header(mut bits: BlockBits, lit: Codebook, dist: Codebook) -> bool {
+    let order: Vec<u64> = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
+    let widths = Vec.new<u64>()
+    for i in 0..lit.count { widths.push(lit.widths[i]) }
+    for i in 0..dist.count { widths.push(dist.widths[i]) }
+    let runs = Vec.new<WidthRun>()
+    let i: u64 = 0
+    while i < widths.len() {
+        let size = widths[i]
+        if size > 15 { return false }
+        let end = i+1
+        while end < widths.len() && widths[end] == size { end = end+1 }
+        if size != 0 {
+            runs.push(WidthRun { symbol: size })
+            i = i+1
+        }
+        while i < end {
+            let left = end-i
+            if left < 3 {
+                runs.push(WidthRun { symbol: size })
+                i = i+1
+            } else if size != 0 {
+                let n = std.num.min(left,6)
+                runs.push(WidthRun { symbol: 16, extra: n-3, bits: 2 })
+                i = i+n
+            } else if left <= 10 {
+                runs.push(WidthRun { symbol: 17, extra: left-3, bits: 3 })
+                i = end
+            } else {
+                let n = std.num.min(left,138)
+                runs.push(WidthRun { symbol: 18, extra: n-11, bits: 7 })
+                i = i+n
+            }
+        }
+    }
+    let frequencies = zeros(19)
+    for run in runs { frequencies[run.symbol] = frequencies[run.symbol]+1 }
+    let table = codebook(frequencies,19)
+    for j in 0..19 { if table.widths[j] > 7 { return false } }
+    let n = order.len()
+    while n > 4 && table.widths[order[n-1]] == 0 { n = n-1 }
+    bits.write(5,3,false)
+    bits.write(lit.count-257,5,false)
+    bits.write(dist.count-1,5,false)
+    bits.write(n-4,4,false)
+    for j in 0..n { bits.write(table.widths[order[j]],3,false) }
+    for run in runs {
+        table.emit(mut bits,run.symbol)
+        bits.write(run.extra,run.bits,false)
+    }
+    true
+}
+
+@derive(Copy)
+struct BlockToken {
+    symbol: u64
+    length: u64 = 0
+    distance: u64 = 0
+}
+
+fn longest_match(raw: [u8], i: u64) -> (u64,u64) {
+    let length: u64 = 2
+    let distance: u64 = 0
+    let j = i
+    while j > 1 {
+        j = j-1
+        let n: u64 = 0
+        while i+n < raw.len && raw[j+n] == raw[i+n] { n = n+1 }
+        if n > length {
+            length = n
+            distance = i-j
+        }
+    }
+    (length,distance)
+}
+
+fn slot(bases: Vec<u64>, n: u64) -> u64 {
+    let i: u64 = 0
+    while i+1 < bases.len() && bases[i+1] <= n { i = i+1 }
+    i
+}
+
+// Ten record bytes plus up to 137 signed bytes. Larger payloads use
+// a different length and distance alphabet.
+fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 147 {
+    let lengths: Vec<u64> = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]
+    let distances: Vec<u64> = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+    let literals = zeros(286)
+    let offsets = zeros(distances.len())
+    let tokens = Vec.new<BlockToken>()
+    let i: u64 = 0
+    while i < raw.len {
+        let m = longest_match(raw,i)
+        if m.1 == 0 || longest_match(raw,i+1).0 > m.0 {
+            tokens.push(BlockToken { symbol: raw[i].to_u64() })
+            i = i+1
+        } else {
+            tokens.push(BlockToken { symbol: 257+slot(lengths,m.0), length: m.0, distance: m.1 })
+            let d = slot(distances,m.1)
+            offsets[d] = offsets[d]+1
+            i = i+m.0
+        }
+    }
+    tokens.push(BlockToken { symbol: 256 })
+    for t in tokens { literals[t.symbol] = literals[t.symbol]+1 }
+    let bits = BlockBits { bytes: [] }
+    let dynamic = raw.len >= 48
+    let lit = codebook(literals,257)
+    let dist = codebook(offsets,1)
+    if dynamic {
+        if !bits.header(lit,dist) { return [] }
+    } else { bits.write(3,3,false) }
+    for t in tokens {
+        if dynamic { lit.emit(mut bits,t.symbol) } else { bits.literal(t.symbol) }
+        if t.distance == 0 { continue }
+        let l = t.symbol-257
+        let d = slot(distances,t.distance)
+        bits.write(t.length-lengths[l],if l < 8 { 0 } else { l/4-1 },false)
+        if dynamic { dist.emit(mut bits,d) } else { bits.write(d,5,true) }
+        bits.write(t.distance-distances[d],if d < 4 { 0 } else { d/2-1 },false)
+    }
+    let packed: Vec<u8> = [120,156]
+    for byte in bits.bytes { packed.push(byte) }
+    packed.push_u32_be(std.compress.deflate.adler32(raw))
+    packed
+}
+
+fn scalar_envelope(raw: [u8]) -> str {
+    if raw.len > 147 { return envelope(raw) }
+    let packed = pack_scalar(raw)
+    let data = Vec.new<u8>()
+    if !packed.is_empty() && packed.len() < raw.len {
+        data.push(1)
+        for b in packed { data.push(b) }
+    } else {
+        data.push(0)
+        for b in raw { data.push(b) }
+    }
+    std.enc.base64_str(data,.Standard)
+}

@@ -44,6 +44,22 @@ def variants(raw, p):
     yield "sign-extension", raw[:6] + (len(raw)-9).to_bytes(4, "little") + raw[10:] + sign, None
     yield "unused", two + b"\1\1", None
     yield "undeclared", raw + b"\xff", None
+    if value == 0:
+        # The callback reads one integer. The decoder must still validate
+        # every declared length. The oracle leaves unused text as raw u32s.
+        yield "unused-float", two + b"\x02" + bytes(8), None
+        yield "unused-bytes", two + b"\x03" + (2).to_bytes(4, "little") + b"ab", None
+        text = two + b"\x04" + (1).to_bytes(4, "little")
+        yield "unused-scalar", text + (0x10ffff).to_bytes(4, "little"), None
+        for label, cp in (("surrogate", 0xd800), ("past-unicode", 0x110000)):
+            yield label, text + cp.to_bytes(4, "little"), None
+        yield "short-text", text + bytes(3), ref.h.InvalidArgument
+        yield "short-bytes", two + b"\x03" + (2).to_bytes(4, "little") + b"a", ref.h.InvalidArgument
+        yield "short-float", two + b"\x02" + bytes(7), ref.h.InvalidArgument
+        # Truncation to the low 64 bits would turn either value into zero.
+        for label, n in (("positive-overflow", 2**64), ("negative-overflow", -2**64)):
+            body = raw[:5] + b"\x04" + n.to_bytes(16, "little", signed=True)
+            yield label, body, ref.h.DidNotReproduce
     yield "empty", bytes(4), ref.h.DidNotReproduce
     yield "boolean", b"\1\0\0\0\1\1", ref.h.DidNotReproduce
     for name, x in (("below", p["lo"]-1), ("above", p["hi"]+1)):
