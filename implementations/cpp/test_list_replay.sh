@@ -43,3 +43,11 @@ printf '{"program":%s,"seed":["integer","15305450054214981733"],"budget":1}\n' "
     "$worker" | grep -Fq '"draws":[[1,1]],"phase":"generate","verdict":"pass"'
 printf '{"program":%s,"op":"replay","blob":"AXicY2IAAi5GBjjFBAABBwAb"}\n' "$window" |
     "$worker" | grep -Fq '"draws":[[0,2]],"phase":"final","verdict":"pass"'
+
+# F165. A list without a failure predicate cannot be replayed as a pass.
+printf '%s\n' '{"op":"replay","program":{"kind":"list","minimum":3,"maximum":5,"lo":0,"hi":3},"blob":"AXicY2dgYGBkZOBiBNLMWBgMAAQZADk="}' |
+    "$worker" | grep -Fq '"error":'
+
+# F220. The first continue is forced, even if the recorded flag says stop.
+printf '%s\n' '{"op":"replay","program":{"kind":"list","minimum":1,"maximum":2,"lo":0,"hi":1,"fail_at":1},"blob":"AAMAAAABAAAKAQAAAAEBAA=="}' |
+    "$worker" | grep -Fq '"blob":"AAMAAAABAQAKAQAAAAEBAA=="'
