@@ -88,5 +88,11 @@ For integer results, exactly one whole-dollar value leaves between 0 and 99 cent
 
 ## Repeat a failure
 
-Run the failing script twice with seed 42, 100 trials and the database disabled. Zero
-should fail both times. Remove the extra dollar and rerun the same script.
+With the extra dollar still in place, put
+`@hegel.reproduce_failure("AAEAAAAACgEAAAAA")` between the `@hegel.test`
+line and `def check_price(tc):`. Run `python3 -S prices.py`. The recording
+selects zero cents directly and the assertion fails again.
+
+Remove the extra dollar and run once more. `DidNotReproduce` means the
+recorded price now passes. Remove the replay decorator to check all 100
+prices again.

@@ -92,6 +92,10 @@ An implementation that always returns 100 passes this test. Draw a starting posi
 
 ## Repeat a failure
 
-Run the same command with seed 42 and 32 cases. Keep the draws in order. For a longer
-test, use `run` to obtain a failure and set `Settings.reproduce` to its blob before
-freeing the original result.
+With the cap removed, replace `{seed = 42, test_cases = 32}` in `finish`
+with `{reproduce = "AAEAAAAACgEAAAAB"}`. Run `odin test moves`. The recording
+selects a step of one, so the player lands on 101. Restore the cap and this
+case passes. Restore the original settings to check other steps too.
+
+For your own property, use `run` and copy the failure blob into
+`Settings.reproduce` before freeing the original result.

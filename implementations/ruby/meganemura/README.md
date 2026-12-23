@@ -77,6 +77,12 @@ A score of zero on every roll is independent of order. Fix the score of two ones
 
 ## Repeat a failure
 
-Keep seed 7 and the 32-roll budget. Run `ruby -Ilib score.rb` again with the broken
-function. Keep both draws in their original order so the same pair fails. Restore
-addition and confirm the exception disappears.
+Look for `Reproduction blob` above the exception in the subtraction version.
+The recording contains the rolls 5 and 1. Subtraction gives 4 in one order
+and −4 in the other.
+
+Replace the options in `Hegel.test` with
+`reproduce_failure: "AAIAAAAACgEAAAAFAAoBAAAAAQ=="` and run
+`ruby -Ilib score.rb`. This checks just that pair. Expect `order matters`.
+Restore addition and Ruby reports `reproduction passed instead of failing`.
+Put the seed and case count back to resume testing other rolls.

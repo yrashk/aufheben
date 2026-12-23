@@ -87,6 +87,13 @@ A function that always returns zero passes the wraparound check. Draw an index f
 
 ## Repeat a failure
 
-Keep seed 42, the 100-case budget and the length draw unchanged. Run `dart wrap.dart`
-again and compare the printed choices. Restore the remainder operation and check that
-the failure disappears.
+You can replay the length draw separately from the check. In `wrap.dart`,
+replace the body of `main` with these three lines in order.
+
+1. `final (raw, _) = replayInteger('AAEAAAAACgEAAAAB', BigInt.one, BigInt.from(20));`
+2. `final length = raw.toInt();`
+3. `print(next(length - 1, length));`
+
+Run `dart wrap.dart`. The recorded length is one. Without wraparound the
+program prints `1`. Restore `% length` and it prints `0`. Restore the original
+`main` to test other lengths.

@@ -64,11 +64,16 @@ function split(amount: bigint) {
   return [half, amount - half];
 }
 
-hegel.test(tc => {
+const property = (tc: hegel.TestCase) => {
   const amount = tc.draw(gs.bigIntegers({ minValue: 1n }));
   const [a, b] = split(amount);
   if (a + b !== amount) throw Error("lost a unit");
-}, { seed: 42n, testCases: 100 });
+};
+const result = hegel.execute(property, { seed: 42n, testCases: 100 });
+if (result.status === "fail") {
+  console.log(result.blob);
+  throw result.error;
+}
 ```
 
 ```sh
@@ -84,5 +89,11 @@ A split into zero and the entire amount conserves the total. Also require the sh
 
 ## Repeat a failure
 
-Run `node split.ts` again with seed `42n` and 100 trials. The first amount still
-triggers `lost a unit`. Restore the remainder in the second share.
+The failing run prints `AAEAAAAACgEAAAAB`, the recording for one unit.
+Replace everything from `const result` onward with
+`new hegel.Hegel(property).reproduceFailure("AAEAAAAACgEAAAAB").runSync();`.
+Run `node split.ts` and expect `lost a unit`.
+
+Restore `[half, amount - half]` and run again. `InvalidReplay` tells you
+that this input no longer triggers the error. Restore the `hegel.execute`
+call and its failure handler to resume the search.
