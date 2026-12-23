@@ -303,4 +303,36 @@
           (incf threshold)
           (assert (rejects (lambda () (replay #'property blob)))))))))
 
+;; The component words must not start the span-copy pass after ten successes.
+(dolist (case (list (list (ip-addresses :version 4) 6260705749513799524 "7.236.38.127")
+                    (list (ip-addresses :version 6) 17661420568836998009
+                          "2001:0db8:0000:0000:0006:cff3:c97b:cf8d")
+                    (list (uuids :version 1) 10615391314450644878
+                          "00001307-7775-1000-8002-000000000000")))
+  (destructuring-bind (generator seed expected) case
+    (let (last)
+      (check (lambda () (setf last (draw generator))) :seed seed :test-cases 11)
+      (assert (equal expected last)))))
+
+(flet ((replayed (gen tape)
+         (first (failure-values (replay (lambda () (draw gen) (fail)) (encode-tape tape))))))
+  (assert (equal "255.255.255.255" (replayed (ip-addresses :version 4) '(1 23 0))))
+  (assert (equal "192.0.2.1" (replayed (ip-addresses :base #xc0000200 :prefix 31) '(#xc0000201))))
+  (assert (rejects (lambda () (replayed (ip-addresses :base #xc0000200 :prefix 31) '(#xc0000202)))))
+  (assert (equal "0000:0000:0000:0000:0000:0000:0000:0001"
+                 (replayed (ip-addresses :version 6) '(1 0 0))))
+  (assert (equal "00000000-0000-0000-0000-000000000001" (replayed (uuids) '(0 0))))
+  (assert (equal "00000000-0000-0000-0000-000000000000" (replayed (uuids :allow-nil t) '(t))))
+  (assert (equal "ffffffff-ffff-4fff-bfff-ffffffffffff"
+                 (replayed (uuids :version 4) (list (1- (ash 1 64)) (1- (ash 1 64)))))))
+(assert (rejects (lambda () (ip-addresses :base 1 :prefix 31))))
+(assert (rejects (lambda () (ip-addresses :version 6 :base 0 :prefix 0))))
+(assert (rejects (lambda () (uuids :version 4 :allow-nil t))))
+(assert (rejects (lambda () (uuids :version 6))))
+(check (lambda ()
+         (let* ((version (draw (integers 1 5))) (text (draw (uuids :version version))))
+           (assert (= version (digit-char-p (char text 14))))
+           (assert (find (char text 19) "89ab"))))
+       :seed 1452039 :test-cases 128)
+
 (format t "Native SBCL checks passed.~%")

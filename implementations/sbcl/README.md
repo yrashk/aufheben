@@ -47,8 +47,8 @@ echo '{"seed":7,"budget":1,"program":{"kind":"integer","lo":0,"hi":9}}' | ./work
 The native tests exercise 100 generated intervals with nested deterministic
 checks, big integer tapes, mutation, reduction, failure replay, a changed
 predicate, malformed input and rejection cutoffs. The standalone verifier
-matched 643 complete runs, 22,250 callbacks and 198 replays. It skipped
-96 unsupported runs. New tests cover 128 generated vectors of alternatives,
+matched 679 complete runs, 23,402 callbacks and 198 replays. It skipped
+60 unsupported runs. New tests cover 128 generated vectors of alternatives,
 a reduced pair-copy regression and strict continuation replay.
 
 From the properties directory, use the pinned oracle environment to repeat
@@ -288,3 +288,37 @@ done
 python differential.py "${families[@]}" --seed 1452010 --cases 12 --vary-budget \
   --out /tmp/sbcl-counted.json --worker ../implementations/sbcl/worker.sh
 ```
+
+### IP addresses and UUIDs
+
+`ip-addresses` produces dotted decimal IPv4 strings or IPv6 strings with
+eight zero-padded hexadecimal groups. Request `:version 4` or `:version 6`
+to choose one family. With no version the generator chooses either family.
+An IPv4 network takes an aligned unsigned 32-bit base and a prefix from
+0 through 32. Its range includes both endpoints.
+
+`uuids` returns a lowercase hyphenated UUID. A version from 1 through 5
+sets the version and variant bits. Without a version, the nil UUID is
+excluded by default. Use `:allow-nil t` with no version to enable it.
+
+```lisp
+(let ((addresses (ip-addresses :base #xc0000200 :prefix 31))
+      (ids (uuids :version 4)))
+  (check (lambda ()
+           (assert (member (draw addresses) '("192.0.2.0" "192.0.2.1") :test #'equal))
+           (assert (char= #\4 (char (draw ids) 14))))
+         :seed 1452039 :test-cases 128))
+```
+
+From the properties directory run the four-family comparison.
+
+```sh
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 \
+  --family uuid --cases 128 --vary-budget --seed 1452039 \
+  --out /tmp/sbcl-addresses.json --worker ../implementations/sbcl/worker.sh
+```
+
+All 512 varied-budget cases matched on SBCL 2.5.2. The [native tests](tests.lisp)
+also cover three reduced mutation regressions, constrained address replay,
+invalid networks, the nil UUID and UUID bit masks. General shrinking for
+predicates on these strings remains open.

@@ -74,3 +74,18 @@ continuations use child streams. Incomplete attempts retain their draws
 and stop when the supplied prefix runs out. Replay checks the current
 element bound before exposing the consumed choices. The [guide](README.md#counted-integer-draws)
 describes the count-only restriction.
+
+### IP addresses and UUIDs
+
+The [Common Lisp generators](addresses.lisp) use the ordered network
+bases and host widths from libhegel 0.53.8 via the [TypeScript port](../typescript/src/addresses.ts).
+The local [engine](engine.lisp) records each component word as an
+integer node. The raw components have no independent spans to copy
+during mutation. Treating two UUID words as ordinary integer draws
+can replace one with the other after ten valid cases. At seed
+10615391314450644878, the eleventh version 1 UUID must be
+`00001307-7775-1000-8002-000000000000`.
+
+The [worker](portable.lisp) removes colons from expanded IPv6 strings
+and hyphens from UUIDs to expose the portable hexadecimal representation.
+IPv4 stays in dotted decimal form.

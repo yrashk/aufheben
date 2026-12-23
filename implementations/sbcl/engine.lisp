@@ -44,6 +44,11 @@
 
 (defun integer-choice (lo hi &optional dependent)
   (record-span :int)
+  (raw-integer-choice lo hi dependent))
+
+(defun raw-integer-choice (lo hi &optional dependent)
+  ;; Internal components retain their nodes without introducing copyable
+  ;; integer spans. A generator may still group the entire compound value.
   (let ((x (next-choice (lambda (y) (and (integerp y) (<= lo y hi)))
                         (lambda (source) (sample-integer source lo hi))
                         (lambda ()

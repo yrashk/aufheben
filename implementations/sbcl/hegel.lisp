@@ -2,6 +2,7 @@
 (defpackage #:aufheben
   (:use #:cl)
   (:export #:check #:replay #:draw #:draw-counted #:integers #:booleans #:vectors #:binary-trees #:tuples #:one-of #:assume #:fail
+           #:ip-addresses #:uuids
            #:filtered #:selections #:bind-generator #:map-generator #:failure #:failure-blob #:failure-values))
 (in-package #:aufheben)
 
@@ -11,3 +12,4 @@
 (load (merge-pathnames "list-shrink.lisp" *load-truename*))
 (load (merge-pathnames "engine.lisp" *load-truename*))
 (load (merge-pathnames "tree.lisp" *load-truename*))
+(load (merge-pathnames "addresses.lisp" *load-truename*))
