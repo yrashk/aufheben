@@ -13,17 +13,20 @@ typedef struct {
     enum ah_status status;
     uint64_t cases; /* generation attempts, including rejections */
     uint64_t rejected;
-    char blob[1377]; /* V1 failure or consumed prefix of a completed replay */
+    char blob[1461]; /* V1 failure or consumed prefix of a completed replay */
 } ah_result;
 
 /* Bounds are inclusive. Bad arguments or more than 64 ordinary choices invalidate
    the case. Draws then return the lower endpoint or false. */
 int64_t ah_int(ah_case *tc, int64_t lo, int64_t hi);
+uint64_t ah_uint(ah_case *tc, uint64_t lo, uint64_t hi);
 bool ah_bool(ah_case *tc, double probability);
 /* Return the number of elements written. Provide space for maximum elements.
    A variable length uses a separate allowance of 65 continuation markers per case. */
 unsigned ah_int_list(ah_case *tc, unsigned minimum, unsigned maximum,
                      int64_t lo, int64_t hi, int64_t *values);
+unsigned ah_uint_list(ah_case *tc, unsigned minimum, unsigned maximum,
+                      uint64_t lo, uint64_t hi, uint64_t *values);
 /* Return immediately from the callback with return ah_reject(tc).
    A rejected draw consumes randomness but no valid-case allowance. */
 bool ah_reject(ah_case *tc);

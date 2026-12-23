@@ -8,11 +8,12 @@
 #include <string.h>
 
 typedef json_object json;
+typedef __int128 wide;
 typedef struct {
-    int64_t lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
+    wide lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
     bool integer, first, even, list, dependent, bounded, threshold;
-    int64_t values[64];
+    wide values[64];
     unsigned minimum, maximum, size;
 } program;
 
@@ -28,17 +29,22 @@ static const char *decimal(json *x) {
     return "";
 }
 
-static bool number(json *x, int64_t *out) {
+static bool number(json *x, wide *out) {
     const char *s = decimal(x);
     char *end;
     errno = 0;
-    *out = strtoll(s, &end, 10);
+    if (*s == '-') *out = strtoll(s, &end, 10);
+    else {
+        if (*s < '0' || *s > '9') return false;
+        *out = strtoull(s, &end, 10);
+    }
     return *s && !*end && !errno;
 }
 
-static void integer(int64_t x) {
-    if (x == INT64_MIN) printf("[\"integer\",\"%" PRId64 "\"]", x);
-    else printf("%" PRId64, x);
+static void integer(wide x) {
+    if (x > INT64_MAX) printf("[\"integer\",\"%" PRIu64 "\"]", (uint64_t)x);
+    else if (x == INT64_MIN) printf("[\"integer\",\"%" PRId64 "\"]", (int64_t)x);
+    else printf("%" PRId64, (int64_t)x);
 }
 
 static const char *flag(bool x) { return x ? "true" : "false"; }
@@ -47,28 +53,40 @@ static bool rejected(const program *p) {
     return (p->even && p->value % 2) || (p->divisor && p->value % p->divisor);
 }
 
+static wide sample(ah_case *tc, wide lo, wide hi) {
+    if (hi > INT64_MAX) return ah_uint(tc,lo,hi);
+    return ah_int(tc,lo,hi);
+}
+
 static bool evaluate(ah_case *tc, void *ctx) {
     program *p = ctx;
     if (p->dependent) {
-        int64_t a = p->values[0] = ah_int(tc,p->lo,p->hi);
-        int64_t b = p->values[1] = ah_int(tc,p->lo,p->hi);
-        p->value = ah_int(tc,a < b ? a : b,a < b ? b : a);
+        wide a = p->values[0] = sample(tc,p->lo,p->hi);
+        wide b = p->values[1] = sample(tc,p->lo,p->hi);
+        p->value = sample(tc,a < b ? a : b,a < b ? b : a);
     } else if (p->list) {
-        p->size = ah_int_list(tc, p->minimum, p->maximum, p->lo, p->hi, p->values);
-        // Up to 64 signed 64-bit elements. Test the sum before narrowing.
+        if (p->hi > INT64_MAX) {
+            uint64_t xs[64];
+            p->size = ah_uint_list(tc,p->minimum,p->maximum,p->lo,p->hi,xs);
+            for (unsigned i=0; i<p->size; i++) p->values[i] = xs[i];
+        } else {
+            int64_t xs[64];
+            p->size = ah_int_list(tc,p->minimum,p->maximum,p->lo,p->hi,xs);
+            for (unsigned i=0; i<p->size; i++) p->values[i] = xs[i];
+        }
         __int128 sum = 0;
         for (unsigned i=0; i<p->size; i++) sum += p->values[i];
         if ((p->even && sum % 2) || (p->divisor && sum % p->divisor)) return ah_reject(tc);
         return !p->threshold || sum < p->floor || (p->bounded && sum > p->ceiling);
     } else {
-        p->raw = p->integer ? ah_int(tc, p->lo, p->hi) : ah_bool(tc, p->p);
-        p->value = (int64_t)((__int128)p->raw * p->scale + p->offset);
+        p->raw = p->integer ? sample(tc, p->lo, p->hi) : ah_bool(tc, p->p);
+        p->value = p->raw * p->scale + p->offset;
     }
     if (rejected(p)) return ah_reject(tc);
     return p->value < p->floor || p->value > p->ceiling;
 }
 
-static void integer_node(const program *p, int64_t value) {
+static void integer_node(const program *p, wide value) {
     printf("{\"type\":\"integer\",\"value\":");
     integer(value);
     printf(",\"was_forced\":false,\"constraints\":{\"weights\":null,\"shrink_towards\":0,\"min_value\":");
@@ -111,7 +129,7 @@ static void emit(const program *p, const char *phase, const char *verdict, bool 
         return;
     }
     if (p->dependent) {
-        int64_t a = p->values[0], b = p->values[1];
+        wide a = p->values[0], b = p->values[1];
         integer(a); putchar(','); integer(b); putchar(','); integer(p->value);
         printf("],\"choice_nodes\":[");
         integer_node(p,a); putchar(','); integer_node(p,b); putchar(',');
@@ -159,7 +177,7 @@ static bool request(json *input) {
     if (!strcmp(name, "integer") || affine || p.list || p.dependent) {
         if (p.dependent && !op && json_object_object_get(obj, "fail_at")) return false;
         if (p.list) {
-            int64_t min, max;
+            wide min, max;
             if (!number(json_object_object_get(obj, "minimum"), &min) ||
                 !number(json_object_object_get(obj, "maximum"), &max) ||
                 min < 0 || min > max || max > 64 ||
@@ -192,7 +210,7 @@ static bool request(json *input) {
             if (!number(json_object_object_get(obj, "fail_at"), &p.floor)) return false;
             fields--;
             p.threshold = true;
-            p.ceiling = INT64_MAX;
+            p.ceiling = UINT64_MAX;
             if (json_object_object_get_ex(obj, "fail_through", &v)) {
                 p.bounded = true;
                 if (!number(v, &p.ceiling)) return false;
@@ -202,10 +220,12 @@ static bool request(json *input) {
         if (fields != 3) return false;
         if (!number(json_object_object_get(obj, "lo"), &p.lo) ||
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
+        if (p.hi > INT64_MAX && p.lo < 0) return false;
+        if (p.scale > INT64_MAX || p.offset > INT64_MAX) return false;
         // Both extrema of an affine map occur at endpoints, even for negative scales.
         __int128 left = (__int128)p.lo * p.scale + p.offset;
         __int128 right = (__int128)p.hi * p.scale + p.offset;
-        if (left < INT64_MIN || left > INT64_MAX || right < INT64_MIN || right > INT64_MAX)
+        if (left < INT64_MIN || left > UINT64_MAX || right < INT64_MIN || right > UINT64_MAX)
             return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
@@ -232,7 +252,7 @@ static bool request(json *input) {
     errno = 0;
     uint64_t s = strtoull(seed, &end, 10);
     if (!*seed || *seed == '-' || *end || errno) return false;
-    int64_t n;
+    wide n;
     if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
     printf("{\"trace\":[");
     ah_result r = ah_check_traced(evaluate, &p, s, n, suppress, observe);

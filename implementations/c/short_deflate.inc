@@ -1,7 +1,7 @@
-/* Single-block zlib writer for at most 1030 V1 bytes. Follows the match
+/* Single-block zlib writer for at most 1094 V1 bytes. Follows the match
    order and Huffman ties of ../cpp/include/hegel/short_deflate.h, based
    on miniz_oxide 0.8.9 (LICENSE.miniz). */
-typedef struct { unsigned char data[1030]; unsigned n, bits, used; } writer;
+typedef struct { unsigned char data[1094]; unsigned n, bits, used; } writer;
 typedef struct { unsigned symbol, value, extra; } token;
 typedef struct { unsigned width, bits; } code;
 
@@ -136,15 +136,15 @@ static unsigned match(const unsigned char *data, unsigned n, const unsigned *pri
 static unsigned pack(unsigned char *data, unsigned n) {
     static const unsigned lengths[] = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258};
     static const unsigned distances[] = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025};
-    unsigned prior[1030] = {0};
-    // Offset zero is the sentinel. Only the first 1030 positions are reachable.
+    unsigned prior[1094] = {0};
+    // Offset zero is the sentinel. Only the first 1094 positions are reachable.
     uint16_t heads[32768] = {0};
     for (unsigned i=1; i+2<n; i++) {
         unsigned hash = ((data[i]<<10) ^ (data[i+1]<<5) ^ data[i+2]) & 32767;
         prior[i] = heads[hash];
         heads[hash] = i;
     }
-    token items[1031];
+    token items[1095];
     unsigned count = 0;
     for (unsigned i=0; i<n;) {
         unsigned size = 2, d = match(data,n,prior,i,&size);

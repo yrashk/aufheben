@@ -31,7 +31,7 @@ in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
 inflation routines are needed from the system library.
 
 The list marker allowance adds 65 Boolean slots to the 64 ordinary
-choices. The result buffer now holds 1376 base64 characters and a
+choices. The result buffer now holds 1460 base64 characters and a
 terminator for the largest raw recording. Rebuild C callers because
 the size of `ah_result` has changed.
 
@@ -41,3 +41,9 @@ The case distinguishes generated proposals from strict replay. A changed
 interval can repair a proposal while the same recorded choice is invalid.
 This implements the single-draw spans of the pinned
 [mutation loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3680).
+
+The unsigned scalar and list calls share the C sampler, tape and cache
+with signed draws. Internal signed 128-bit storage preserves the order of
+all 64-bit choices. Positive values above INT64_MAX use a zero sign byte.
+The [pinned integer sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1102)
+selects between endpoint, curated, diffuse and distribution draws.

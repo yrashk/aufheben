@@ -57,8 +57,8 @@ def validate(p, run):
             continue
         node, = e['choice_nodes']
         bounds = dict(min_value=p['lo'], max_value=p['hi'], shrink_towards=0, weights=None)
-        if node != dict(type='integer', value=p['scale'] * (y-p['offset']),
-                        constraints=bounds, was_forced=False):
+        if node != ref.encode(dict(type='integer', value=p['scale'] * (y-p['offset']),
+                        constraints=bounds, was_forced=False)):
             raise ValueError('wrong anchor')
         if e['phase'] == 'generate' and best is not None:
             raise ValueError('continued generating after failure')

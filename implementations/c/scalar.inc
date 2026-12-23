@@ -2,7 +2,7 @@
    Aufheben model in ../python/hegel/shrink.py. Use wide intermediates for
    distances to INT64_MIN and interleaved positive/negative ranks. */
 typedef __int128 distance;
-typedef struct { i64 x; bool failed; } outcome;
+typedef struct { wide x; bool failed; } outcome;
 typedef struct {
     ah_case *tc;
     ah_property fn;
@@ -23,7 +23,7 @@ static int width_of(distance x) {
     return n;
 }
 
-static enum ah_status invoke(scalar *s, i64 x) {
+static enum ah_status invoke(scalar *s, wide x) {
     ah_case trial = {.replay=true, .limit=1};
     trial.tape[0].value = x;
     bool pass = s->fn(&trial, s->ctx);
@@ -37,7 +37,7 @@ static bool candidate(scalar *s, distance v, enum mode mode) {
     if (s->invalid || v < s->lo || v > s->hi || s->adopted >= 500) return false;
     bool better = rank_of(v) < rank_of(s->best);
     if (!better && mode == REDUCE) return false;
-    i64 x = (i64)(s->origin + (s->reflected ? -v : v));
+    wide x = (s->origin + (s->reflected ? -v : v));
     size_t i = 0;
     while (i < s->used && s->seen[i].x != x) i++;
     bool fresh = i == s->used;

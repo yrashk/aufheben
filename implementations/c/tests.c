@@ -212,7 +212,47 @@ static void dependent_tests(void) {
     assert(ah_replay(dependent,&settings,"AXicY2YAAi5GIMGIQjEBAAInACk=").status == AH_INVALID);
 }
 
+static bool unsigned_filter(ah_case *tc, void *ctx) {
+    uint64_t edge = UINT64_C(1) << 63;
+    uint64_t x = ah_uint(tc,edge-1,edge+24);
+    if (x%2) return ah_reject(tc);
+    return x < *(uint64_t *)ctx;
+}
+
+static bool unsigned_interval(ah_case *tc, void *ctx) {
+    (void)ctx;
+    uint64_t a = ah_uint(tc,0,UINT64_MAX);
+    uint64_t b = ah_uint(tc,0,UINT64_MAX);
+    uint64_t lo = a < b ? a : b, hi = a < b ? b : a;
+    uint64_t x = ah_uint(tc,lo,hi);
+    return lo <= x && x <= hi;
+}
+
+static bool unsigned_values(ah_case *tc, void *ctx) {
+    (void)ctx;
+    uint64_t xs[64];
+    unsigned n = ah_uint_list(tc,64,64,0,UINT64_MAX,xs);
+    for (unsigned i=0; i<n; i++) assert(xs[i] == UINT64_MAX);
+    return false;
+}
+
+static void unsigned_tests(void) {
+    assert(ah_check(unsigned_interval,NULL,42,200).status == AH_PASS);
+    uint64_t edge = UINT64_C(1) << 63;
+    ah_result r = ah_check(unsigned_filter,&edge,0,11);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,"AXicY2QAAi5OBjhoYAAAAicAlQ=="));
+    assert(ah_replay(unsigned_filter,&edge,r.blob).status == AH_FAIL);
+    edge++;
+    assert(ah_replay(unsigned_filter,&edge,r.blob).status == AH_PASS);
+    int64_t pair[] = {0,1};
+    assert(ah_replay(monotone,pair,r.blob).status == AH_INVALID);
+    const char *full = "AXic7cexDQAACMMwVriK/5+CDn2iUjJE8paa1s5BCJP4dcIDHw==";
+    r = ah_replay(unsigned_values,NULL,full);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,full));
+}
+
 int main(void) {
+    unsigned_tests();
     dependent_tests();
     list_tests();
     scalar_history();

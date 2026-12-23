@@ -161,3 +161,14 @@ traces for those failures. The worker supports signed bounds, filters
 and threshold replay on the third draw. Dependent shrink searches and
 unsigned bounds above INT64_MAX remain unsupported. See the
 [dependent histories](../../properties/README.md#dependent-interval-histories).
+
+## Unsigned choices
+
+GCC 14.2.0 passed make test, the sanitizer build above and the verifier
+(348 generation runs, 174 replays, zero skipped). Both guide examples
+passed. The mutations returned one at index zero and one row. Replaying
+AAEAAAAACgEAAAAB failed before repair and passed afterward. The unsigned
+tests check a filtered minimum of 2⁶³, change its threshold, reject a
+signed reinterpretation and replay 64 copies of UINT64_MAX. See the
+[unsigned histories](../../properties/README.md#unsigned-and-wide-intervals).
+List elements must fit a single signed or unsigned 64-bit domain.

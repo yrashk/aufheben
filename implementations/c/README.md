@@ -70,6 +70,9 @@ To draw several indices, declare `int64_t indices[4];` and use
 Read the first `n` entries. Lists can hold up to 64 elements. Variable lengths use a separate
 allowance of 65 continuation markers per case.
 
+For nonnegative values through `UINT64_MAX`, use `ah_uint(tc, 0, UINT64_MAX)`
+or pass a `uint64_t` array to `ah_uint_list`. Keep both bounds unsigned.
+
 ## Test a function
 
 A page holds ten rows. Whatever rounding rule [examples/pages.c](examples/pages.c) uses,

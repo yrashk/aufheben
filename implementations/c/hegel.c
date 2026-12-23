@@ -9,7 +9,8 @@
 typedef uint64_t u64;
 typedef int64_t i64;
 typedef struct { u64 s[4]; } stream;
-typedef struct { bool flag; i64 value, lo, hi; bool unsupported; } choice;
+typedef __int128 wide; /* Includes all signed and unsigned 64-bit choices. */
+typedef struct { bool flag; wide value, lo, hi; bool unsupported; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
@@ -85,16 +86,16 @@ static unsigned index_of(stream *r, unsigned n) {
 }
 
 typedef struct {
-    i64 lo, hi, items[640];
+    wide lo, hi, items[640];
     unsigned n;
 } pool;
 
-static void add(pool *p, i64 v) {
+static void add(pool *p, wide v) {
     if (v < p->lo || v > p->hi) return;
     unsigned i = p->n;
     while (i && p->items[i-1] > v) i--;
     if (i && p->items[i-1] == v) return;
-    memmove(p->items+i+1, p->items+i, (p->n-i)*sizeof(i64));
+    memmove(p->items+i+1, p->items+i, (p->n-i)*sizeof(wide));
     p->items[i] = v;
     p->n++;
 }
@@ -102,7 +103,7 @@ static void add(pool *p, i64 v) {
 static void special(pool *p) {
     for (int j = -8; j <= 8; j++) add(p, j);
     for (int j = 4; j <= 13; j++) {
-        i64 v = INT64_C(1) << j;
+        wide v = (wide)1 << j;
         add(p, -v); add(p, 1-v); add(p, v-1); add(p, v);
     }
     add(p, INT16_MIN); add(p, INT16_MAX);
@@ -110,7 +111,7 @@ static void special(pool *p) {
     add(p, INT64_MIN); add(p, INT64_MAX);
 }
 
-static void around(pool *p, i64 v) {
+static void around(pool *p, wide v) {
     for (int i = -1; i <= 1; i++) {
         add(p, v+i);
         add(p, -v-i);
@@ -118,17 +119,16 @@ static void around(pool *p, i64 v) {
 }
 
 static void diffuse(pool *p) {
-    for (int j = 16; j < 63; j++) around(p, INT64_C(1) << j);
+    for (int j = 16; j <= 64; j++) around(p, (wide)1 << j);
     around(p, 510510); around(p, 6469693230); around(p, 304250263527210);
-    i64 fact = 1;
+    wide fact = 1;
     for (int i = 1; i <= 20; i++) {
         fact *= i;
         if (i >= 9) around(p, fact);
     }
-    for (i64 v = 100000; v < INT64_MAX / 10; v *= 10) around(p, v);
+    for (wide v = 100000; v < INT64_MAX / 10; v *= 10) around(p, v);
     around(p, INT64_C(1000000000000000000));
-    add(p, INT64_MIN); add(p, INT64_MIN + 1);
-    add(p, INT64_MAX); add(p, -INT64_MAX);
+    around(p, (wide)1000000000000000000 * 10);
 }
 
 static double outer(double x) {
@@ -151,7 +151,7 @@ static u64 product(stream *s, u64 n, __uint128_t *remainder) {
     return high >> 64;
 }
 
-static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
+static wide sample_int(ah_case *tc, wide lo, wide hi) {
     if (tc->simple || lo == hi) return lo > 0 ? lo : hi < 0 ? hi : 0;
     stream *s = &tc->rng;
     pool p = {.lo=lo, .hi=hi};
@@ -163,7 +163,7 @@ static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
     } else {
         double cut = tc->weights[0];
         if (x < cut) {
-            i64 near[] = {lo, hi, lo + 1, hi - 1};
+            wide near[] = {lo, hi, lo + 1, hi - 1};
             return near[index_of(s, 4)];
         }
         for (int i = 1; i <= 2; i++) {
@@ -185,7 +185,7 @@ static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
         u64 n = width + 1;
         u64 top = product(s, n, &rem);
         if (rem > -(__uint128_t)n && product(s, n, &next) > ~rem) top++;
-        return lo + (i64)top;
+        return lo + (wide)top;
     }
     x = a + unit(s)*(b-a);
     double value;
@@ -197,18 +197,18 @@ static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
         value = copysign(expm1(fabs(y)*log(2)), y);
     }
     value = round(value);
-    if (value >= 0x1p63) return hi;
+    if (value >= 0x1p64) return hi;
     if (value <= -0x1p63) return lo;
-    return (i64)value < lo ? lo : (i64)value > hi ? hi : (i64)value;
+    return (wide)value < lo ? lo : (wide)value > hi ? hi : (wide)value;
 }
 
-static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
+static wide draw(ah_case *tc, bool flag, wide lo, wide hi, double p) {
     if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used - tc->markers >= 64 || tc->used >= tc->limit) {
         tc->invalid = true;
         return flag ? 0 : lo;
     }
     choice *item = &tc->tape[tc->used++];
-    i64 v;
+    wide v;
     if (tc->replay) {
         v = item->value;
         if (item->unsupported || item->flag != flag || v < lo || v > hi) {
@@ -233,6 +233,10 @@ i64 ah_int(ah_case *tc, i64 lo, i64 hi) {
     return draw(tc, false, lo, hi, 0);
 }
 
+u64 ah_uint(ah_case *tc, u64 lo, u64 hi) {
+    return draw(tc, false, lo, hi, 0);
+}
+
 bool ah_bool(ah_case *tc, double p) {
     return draw(tc, true, p == 1, p != 0, p);
 }
@@ -246,7 +250,7 @@ static const char digits[] =
 #include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
-    unsigned char data[1031] = {0, tc->used};
+    unsigned char data[1095] = {0, tc->used};
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
@@ -259,6 +263,8 @@ static void encode(const ah_case *tc, char *out) {
             n += 4;
             u64 bits = c.value;
             for (int j = 0; j < 8; j++, bits >>= 8) data[n++] = bits;
+            // Positive values with bit 63 set need a ninth sign byte.
+            if (c.value > INT64_MAX) data[n++] = 0;
             while (n > pos + 5 &&
                    ((data[n-1] == 0 && data[n-2] < 128) ||
                     (data[n-1] == 255 && data[n-2] >= 128))) data[--n] = 0;
@@ -322,7 +328,8 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
                 if (j > 8 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
                 value = (value << 8) | r->data[j-1];
             }
-            if (fits && ((value >> 63) == negative)) item = (choice){.value=(i64)value};
+            if (fits && (!negative || (value >> 63)))
+                item = (choice){.value=negative ? (wide)value - ((wide)1 << 64) : (wide)value};
         } else if (tag == 1) {
             if (!r->left) return false;
             item = (choice){.flag=true, .value=*r->data != 0};
@@ -347,9 +354,9 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
 
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
-    unsigned char raw[1032], plain[1030];
+    unsigned char raw[1095], plain[1094];
     size_t len = strlen(blob);
-    if (len < 4 || len % 4 || len > 1376) return false;
+    if (len < 4 || len % 4 || len > 1460) return false;
     unsigned n = 0, bits = 0, buf = 0;
     size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
     for (size_t i = 0; i < len - pad; i++) {
@@ -397,7 +404,7 @@ ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
 
 /* Coordinate reduction reruns the property with current bounds. A shorter
    prefix is kept only if the callback completes and still fails. */
-static bool try_value(ah_case *best, unsigned i, i64 x, ah_property fn, void *ctx) {
+static bool try_value(ah_case *best, unsigned i, wide x, ah_property fn, void *ctx) {
     ah_case trial = *best;
     trial.replay = true;
     trial.limit = best->used;
@@ -411,11 +418,11 @@ static bool try_value(ah_case *best, unsigned i, i64 x, ah_property fn, void *ct
 static void reduce(ah_case *best, ah_property fn, void *ctx) {
     for (unsigned i = 0; i < best->used; i++) {
         choice c = best->tape[i];
-        i64 target = c.lo > 0 ? c.lo : c.hi < 0 ? c.hi : 0;
+        wide target = c.lo > 0 ? c.lo : c.hi < 0 ? c.hi : 0;
         if (target == c.value || try_value(best, i, target, fn, ctx)) continue;
-        i64 bad = c.value, good = target;
+        wide bad = c.value, good = target;
         while (true) {
-            i64 mid = good/2 + bad/2 + (good%2 + bad%2)/2;
+            wide mid = good/2 + bad/2 + (good%2 + bad%2)/2;
             if (mid == good || mid == bad) break;
             if (try_value(best, i, mid, fn, ctx)) bad = mid;
             else good = mid;
@@ -459,7 +466,7 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
         result.cases++;
         if (tc.invalid) return result;
         if (cases > 10 && copyable(&tc) && !known(&tc, *bucket(seen, &tc))) {
-            history *entry = malloc(sizeof(*entry) + tc.used * sizeof(i64));
+            history *entry = malloc(sizeof(*entry) + tc.used * sizeof(wide));
             if (!entry) return result;
             history **head = bucket(seen, &tc);
             entry->next = *head;

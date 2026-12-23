@@ -28,19 +28,30 @@ static bool more(ah_case *tc, unsigned n, unsigned minimum, unsigned maximum) {
     return value;
 }
 
-unsigned ah_int_list(ah_case *tc, unsigned minimum, unsigned maximum,
-                     i64 lo, i64 hi, i64 *values) {
+static unsigned integer_list(ah_case *tc, unsigned minimum, unsigned maximum,
+                             wide lo, wide hi, i64 *signed_out, u64 *unsigned_out) {
     if (minimum > maximum || maximum > 64 ||
-        lo > hi || (maximum && !values)) {
+        lo > hi || (maximum && !signed_out && !unsigned_out)) {
         tc->invalid = true;
         return 0;
     }
     unsigned start = tc->used, n = 0;
     while (!tc->invalid && more(tc, n, minimum, maximum)) {
-        values[n++] = ah_int(tc, lo, hi);
+        if (unsigned_out) unsigned_out[n++] = ah_uint(tc, lo, hi);
+        else signed_out[n++] = ah_int(tc, lo, hi);
     }
     if (!start && !tc->invalid) tc->list_end = tc->used;
     return n;
+}
+
+unsigned ah_int_list(ah_case *tc, unsigned minimum, unsigned maximum,
+                     i64 lo, i64 hi, i64 *values) {
+    return integer_list(tc, minimum, maximum, lo, hi, values, NULL);
+}
+
+unsigned ah_uint_list(ah_case *tc, unsigned minimum, unsigned maximum,
+                      u64 lo, u64 hi, u64 *values) {
+    return integer_list(tc, minimum, maximum, lo, hi, NULL, values);
 }
 
 /* Repeated integer draws have both generator and primitive spans.
@@ -57,7 +68,7 @@ static bool copyable(const ah_case *tc) {
 typedef struct history {
     struct history *next;
     unsigned n;
-    i64 values[];
+    wide values[];
 } history;
 
 enum { BUCKETS = 1024 };
