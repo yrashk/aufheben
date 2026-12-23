@@ -90,3 +90,17 @@ bytes beyond the root count and canonicalizes consumed signed integers.
 Unsupported choices retain their positions and cannot satisfy a draw.
 Reading an unused clone does not provide a public clone generator.
 C still limits the root to 64 choices and inflated data to 900 bytes.
+
+## Compressed stream boundaries
+
+Run projection_replay.py from properties with --frames --seed 1473611
+and --seed 1473721. Both batches and the earlier formula and unread
+record batches matched. The reader stops after the first complete zlib
+stream. A later member cannot complete its choice list or repair its
+checksum. The existing input and inflation limits still apply.
+
+The new compressed_replay test failed on a valid first stream before the
+change. The suite then passed normally and with -fsanitize=undefined.
+Both manual tasks passed, both documented mutations failed, and the
+repaired pages function passed on the saved one-row case. The verifier
+retained 232 generation traces, 116 final replays and 174 skips.
