@@ -149,6 +149,14 @@ block unusedText:
     except ValueError: rejected = true
     doAssert rejected
 
+block fixedPairOrder:
+  let p = %*{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":7}
+  let trace = generate(p,seeded(8802065995614469676'u64),3)["trace"]
+  doAssert trace.len == 37 and trace[33]["draws"] == %*[[0,1]]
+  for i in 34..35:
+    doAssert trace[i]["verdict"].str == "interrupted"
+  doAssert trace[^1]["draws"] == %*[[0,7]]
+
 block fixedPairShrink:
   let p = %*{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":12}
   for seed in 1..16:

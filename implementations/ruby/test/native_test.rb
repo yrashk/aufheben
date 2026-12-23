@@ -221,6 +221,15 @@ class NativeTest < Minitest::Test
     assert_equal [-13971594670261638], actual[:trace][19][:draws]
   end
 
+  def test_sort_does_not_promote_pair_deletion
+    p = {kind: "list", lo: 0, hi: 9, minimum: 2, maximum: 2, fail_at: 7}
+    trace = Portable.run({program: p, seed: 8802065995614469676, budget: 3})[:trace]
+    assert_equal 37, trace.size
+    assert_equal [[0,1]], trace[33][:draws]
+    assert_equal %w[interrupted interrupted fail], trace.last(3).map { |e| e[:verdict] }
+    assert_equal [[0,7]], trace.last[:draws]
+  end
+
   def test_fixed_pair_shrink_and_replay
     p = {kind: "list", lo: 0, hi: 9, minimum: 2, maximum: 2, fail_at: 12}
     (1..16).each do |seed|

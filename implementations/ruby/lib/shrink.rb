@@ -486,9 +486,12 @@ module Hegel
 
     def reorder_list
       return if @best.size < 2
-      changed = attempt(@best.sort)
-      return unless @fixed
-      @best.each_index { |i| replace(i, 0) } if changed
+      attempt(@best.sort)
+    end
+
+    # An improving sort must not promote these probes on the next sweep.
+    def fixed_probes
+      @best.each_index { |i| replace(i, 0) }
       tail = @best.last
       unless @improvements >= 500 || @seen.each_key.any? { |xs| xs.first == tail }
         2.times { @evaluate.call([tail], false, true) }
@@ -503,7 +506,9 @@ module Hegel
       @best.each_index { |i| replace(i, 0, :inspect) if @best[i] <= 10 }
       attempt([0,0]) if @fixed
       passes = %i[duplicates simplify_list reorder_list].map { |name| method(name) }
-      unless @fixed
+      if @fixed
+        passes << method(:fixed_probes)
+      else
         passes.unshift(method(:delete_spans))
         passes << -> { chunks if @best.size > 1 }
       end

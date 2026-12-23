@@ -445,16 +445,16 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       if fixed or prior == improvements: break
 
   proc reorder() =
-    if fixed:
-      if attempt(best.sorted):
-        for i in 0..1: replace(i,0)
-      let tail = best[1]
-      if improvements < 500 and not seen.toSeq.anyIt(it[0] == tail):
-        for repeat in 1..2:
-          trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":nodes(@[tail]),
-                       "verdict":"interrupted","accepted":false})
-    elif best.len > 1:
-      attempt(best.sorted)
+    if best.len > 1: attempt(best.sorted)
+
+  # The probe pass retains its own priority when sorting improves the pair.
+  proc fixedProbes() =
+    for i in 0..1: replace(i,0)
+    let tail = best[1]
+    if improvements < 500 and not seen.toSeq.anyIt(it[0] == tail):
+      for repeat in 1..2:
+        trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":nodes(@[tail]),
+                     "verdict":"interrupted","accepted":false})
 
   proc deleteBlocks() =
     if best.len > 1: chunks()
@@ -492,7 +492,8 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       attempt(@[0,0])
     else: passes.add(deleteSpans)
     passes.add([duplicates,trivial,reorder])
-    if not fixed: passes.add(deleteBlocks)
+    if fixed: passes.add(fixedProbes)
+    else: passes.add(deleteBlocks)
     passes.add([binary,bisect,lowerOffset,transfer,lowerTogether,neighbors])
     schedule(passes)
   let final = sample(best,"final")
