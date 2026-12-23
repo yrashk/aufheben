@@ -1035,6 +1035,19 @@ for line in sys.stdin:
         trace = oracle.record(p, 0, 1)["trace"]
         self.assertEqual([e["draws"] for e in trace[8:11]], [[[1, 0]], [[1]], [[]]])
 
+    def test_fixed_pair_window_endpoints(self):
+        import oracle
+        p = dict(kind="list", minimum=2, maximum=2, lo=0, hi=5, fail_at=3, fail_through=5)
+        run = oracle.record(p, 15305450054214989925, 11)
+        seen = set()
+        for event in run['trace']:
+            if event['draws']:
+                total = sum(event['draws'][0])
+                self.assertEqual(event['verdict'], 'fail' if 3 <= total <= 5 else 'pass')
+                seen.add(total)
+        self.assertTrue({2, 3, 5, 6} <= seen)
+        self.assertEqual(run['result']['draws'], [[0, 3]])
+
     def test_wide_pair_bounds(self):
         programs = []
         h.run(lambda tc: programs.append(draw(tc, "fixed-pair-wide", 7)["program"]),

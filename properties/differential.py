@@ -22,15 +22,15 @@ FAMILIES = ORIGINAL + EXTENDED + VALUES + ("float32", "float64", "sparse", "exha
                                          "window", "divisible", "alphabet", "probability-edges", "float-bounds", "unicode", "tree", "integer-edges", "dependent-edges", "unsigned64", "ipv4", "ipv6", "uuid")
 
 
-# Some ports still have fixed-width integer bounds.
-EXPERIMENTAL = ("bigint", "integer-seam")
+# Opt-in numeric bounds and non-monotone failure predicates.
+EXPERIMENTAL = ("bigint", "integer-seam", "fixed-pair-window")
 # Salt indices must remain stable when a family graduates to the default suite.
 ADDITIONAL = ("unsigned-threshold", "list-boundaries", "alias-branches", "string-boundaries", "float-adjacent",
               "integer-tails", "sum-triplets", "tree-budgets", "sparse-threshold", "unicode-seams", "probability-neighbors",
               "dependent-unsigned", "ipv4-boundaries", "float-subnormal", "float-fraction", "probability-mantissa", "integer-landmarks", "divisible-window", "offset-threshold", "negative-window", "crossing-window", "descending-map", "dependent-span", "unique-pressure",
               "sum-pairs", "sum-wide-pairs", "sum-required-triples", "byte-lengths", "character-filters", "float-extremes", "float-zero", "repeated-populations", "mixed-records", "tree-limits", "probability-half")
 MORE = ("integer-upper-seam", "list-precision", "mapped-window", "sum-byte-boundaries", "filter-boundaries", "nested-limits", "dict-capacity", "tree-capacity", "byte-plateau", "alphabet-order", "float-normal-seam", "shifted-window", "fixed-pair-sum", "fixed-pair-bytes", "integer-int63", "shifted-divisible", "fixed-pair-wide", "sum-span", "list-saturation", "sum-required-four", "sum-nonempty", "sum-min-two", "sum-continuation", "int32-window", "fixed-vector-copies", "integer-tag-window", "integer-byte-window", "bounded-integral", "signed-wide-tail", "affine-copies", "integer-i128-seam", "i128-failure", "counted-draws", "sized-draws", "clone-streams", "clone-failures", "clone-shrink", "clone-window", "clone-siblings", "clone-sibling-window", "clone-pair", "clone-pair-nested", "clone-pair-positive", "clone-pair-negative", "clone-pair-window", "clone-pair-above", "clone-pair-below", "clone-pair-wide", "clone-pair-limits", "clone-sibling-bounds", "clone-pair-primitive", "counted-filter", "counted-zero", "counted-one", "counted-two", "counted-filter-window", "counted-three", "counted-three-wide", "counted-four", "counted-five", "counted-six", "counted-seven", "counted-eight", "counted-nine", "counted-ten", "tuple-copies", "clone-cancellation", "wide-offset-failure", "replay-block-width", "replay-block-pattern", "wide-residue", "clone-interleaved", "clone-offset-window", "clone-sibling-offsets", "clone-pair-limit-window", "counted-continuation", "counted-exact-length", "clone-idle-chain", "clone-unsigned-seam", "clone-sibling-seams", "clone-pair-transfer", "unique-precision", "nested-alias-paths", "signed-endpoints", "dependent-compact", "dependent-pool")
-SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("signed-cardinality",)
+SALT_ORDER = FAMILIES + ("bigint",) + ADDITIONAL + ("integer-seam",) + MORE + ("signed-cardinality", "fixed-pair-window")
 FAMILIES += ADDITIONAL + MORE + ("signed-cardinality",)
 
 
@@ -651,6 +651,13 @@ def program(tc, family):
         pivot = tc.draw(g.sampled_from([edge, hi, hi + edge, 2 * hi]))
         return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,
                     fail_at=min(2*hi, pivot + num(-2, 2)))
+    if family == "fixed-pair-window":
+        # Both undershooting and overshooting the interval must pass.
+        hi = tc.draw(g.sampled_from([2, 5, 7, 9, 10, 11, 16, 31, 127, 128, 255, 256]))
+        start = num(1, 2*hi - 1)
+        end = num(start, min(start + hi//2, 2*hi - 1))
+        return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,
+                    fail_at=start, fail_through=end)
     if family == "fixed-pair-sum":
         hi = tc.draw(g.sampled_from([1, 2, 5, 9, 10, 11, 16, 31, 127, 128, 255, 256]))
         return dict(kind="list", lo=0, hi=hi, minimum=2, maximum=2,
