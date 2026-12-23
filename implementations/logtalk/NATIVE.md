@@ -17,3 +17,8 @@ IP addresses and UUIDs use the shared [address grammar](../prolog/addresses.pl).
 [Object tests](properties.lgt) check both endpoints of a /31 network,
 UUID version and variant bits, and the first dotted address that fails
 a property expecting packed IPv6.
+
+The shared [float generator](../prolog/floats.pl) applies open endpoints
+at the declared width. The [property object](properties.lgt) checks the
+projected SWI float in both widths. The protocol retains the underlying
+binary64 choice separately.

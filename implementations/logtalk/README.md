@@ -81,6 +81,28 @@ a check of the version and variant bits of `uuid(4,false)`. Version 0
 leaves both fields open. Versions 1 through 5 set them. Passing `true`
 as the second argument permits the nil UUID.
 
+## Check an open floating-point interval
+
+Use `floating(Width,Options)` for binary32 or binary64. Omitting both
+bounds allows infinities and NaNs. A NaN arrives as `nan(Bits)` to
+preserve its sign and payload. Other values are SWI floats.
+
+```logtalk
+:- object(unit_fraction).
+    :- public(holds/1).
+    holds(X) :- X > 0, X < 1.
+:- end_object.
+
+:- object(fraction_example).
+    :- public(run/0).
+    run :-
+        {Options = _{lo:0,hi:1,lo_open:true,hi_open:true}},
+        hegel::check(floating(32,Options),42,32,unit_fraction,passed(32)).
+:- end_object.
+```
+
+The [examples](properties.lgt) repeat this check with width 64.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard

@@ -28,12 +28,12 @@ unit(X) --> word(W), { X is (W>>11)/9007199254740992.0 }.
 
 % Draw the shape-dependent weights before taking any choices, including
 % Boolean-only cases. The float weights advance the child, never the parent.
-spawn(R0, R, case(Weights,Child)) :-
+spawn(R0, R, case(Weights,Fs,Child)) :-
     word(A,R0,R1), word(B,R1,R2), word(C,R2,R3), word(D,R3,R),
     gammas([0.08,0.8,0.12,2.2], [U,V,W,Z], rng(A,B,C,D), Mid),
     S is U+V+W+Z, P is U/S, Q is V/S, T is W/S, Weights = weights(P,Q,T),
     gammas([0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,
-            0.125,0.125,0.125,0.125,0.125,0.25,0.25,4.0], _, Mid, Child).
+            0.125,0.125,0.125,0.125,0.125,0.25,0.25,4.0], Fs, Mid, Child).
 
 gammas([],[]) --> [].
 gammas([A|As],[V|Vs]) --> gamma_sample(A,V), gammas(As,Vs).
@@ -70,14 +70,14 @@ choose(boolean(P),V,S0,S) :-
     ( P =:= 1 -> V=true, S=S0
     ; P =:= 0 -> V=false, S=S0
     ; S0=simple -> V=false, S=S0
-    ; S0=case(A,R0), S=case(A,R), word(W,R0,R),
+    ; S0=case(A,Fs,R0), S=case(A,Fs,R), word(W,R0,R),
       ( W < truncate(P*18446744073709551616) -> V=true ; V=false )
     ).
 choose(integer(L,H),V,S0,S) :-
     integer(L), integer(H), L =< H,
     ( L=H -> V=L, S=S0
     ; S0=simple -> V is max(L,min(0,H)), S=S0
-    ; S0=case(A,R0), S=case(A,R), sample(A,L,H,V,R0,R)
+    ; S0=case(A,Fs,R0), S=case(A,Fs,R), sample(A,L,H,V,R0,R)
     ).
 
 special(X) :- between(-8,8,X).

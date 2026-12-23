@@ -1,5 +1,6 @@
 :- module(protocol, [serve/1, answer/2]).
 :- use_module(aufheben).
+:- use_module(ieee).
 :- use_module(library(http/json)).
 :- use_module(library(readutil)).
 :- use_module(library(apply)).
@@ -31,6 +32,7 @@ generator("ipv4",P,G) :-
     ( get_dict(base,P,Base) -> G=ipv4(Base,P.prefix) ; G=ipv4 ).
 generator("ipv6",P,ipv6(Mixed)) :- Mixed=P.mixed.
 generator("uuid",P,uuid(Version,Nil)) :- Version=P.version, Nil=P.allow_nil.
+generator("float",P,floating(W,P)) :- W=P.width.
 generator("integer",P,integer(L,H)) :- L=P.lo, H=P.hi.
 generator("boolean",_,boolean(0.5)).
 generator("weighted",P,boolean(Q)) :- Q=P.p.
@@ -46,12 +48,14 @@ judge(P,X,V) :-
     ; get_dict(fail_at,P,L), X >= L, (\+get_dict(fail_through,P,_) ; X =< P.fail_through) -> V=fail
     ; V=pass ).
 
+node(floating(C,Raw), _{type:float,value:X,was_forced:false,constraints:C}) :- float_wire(Raw,X).
 node(integer(L,H,X), _{type:integer, value:X, was_forced:false,
     constraints:_{min_value:L, max_value:H, shrink_towards:0, weights:null}}).
 node(boolean(P,X), _{type:boolean, value:X, was_forced:F, constraints:_{p:P}}) :-
     ( (P =:= 0 ; P =:= 1) -> F=true ; F=false ).
 
-event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:[X], choice_nodes:Nodes}) :-
+event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:[Draw], choice_nodes:Nodes}) :-
+    ( Ns=[floating(_,_)] -> draw_hex(X,Draw) ; Draw=X ),
     ( V=reject(_) -> T=reject ; T=V ), maplist(node,Ns,Nodes).
 
 result(passed(_), _{status:pass}).

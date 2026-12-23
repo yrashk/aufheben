@@ -2,6 +2,7 @@
 :- use_module(sampler).
 :- use_module(products).
 :- use_module(addresses).
+:- use_module(floats).
 :- use_module(library(lists)).
 :- meta_predicate check(+, +, +, 1, -).
 :- meta_predicate run(+, +, +, 2, -, -).
@@ -49,3 +50,4 @@ generate(sample(Values),X,Nodes,R0,R) :-
 generate(pair(A,B),X-Y,Nodes,R0,R) :-
     generate(A,X,L,R0,R1), generate(B,Y,M,R1,R), append(L,M,Nodes).
 generate(G,X,Nodes,R0,R) :- address(G,X,Nodes,R0,R).
+generate(floating(W,P),X,Nodes,R0,R) :- float_draw(W,P,X,Nodes,R0,R).

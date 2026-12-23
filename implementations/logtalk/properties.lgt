@@ -31,6 +31,11 @@
     holds(X) :- {string_length(X,32)}.
 :- end_object.
 
+:- object(unit_fraction).
+    :- public(holds/1).
+    holds(X) :- X > 0, X < 1.
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -39,6 +44,9 @@
         Failed = counterexample(-1),
         Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
         hegel::check(Nested, 42, 24, endpoints, passed(24)),
+        {Options = _{lo:0,hi:1,lo_open:true,hi_open:true}},
+        hegel::check(floating(32,Options), 42, 32, unit_fraction, passed(32)),
+        hegel::check(floating(64,Options), 42, 32, unit_fraction, passed(32)),
         hegel::check(uuid(4,false), 42, 32, version_four, passed(32)),
         hegel::check(ipv4(4294967294,31), 42, 16, point_to_point, passed(16)),
         hegel::check(ipv6(false), 42, 16, packed_ipv6, passed(16)),

@@ -42,3 +42,19 @@ variant masks affect the displayed UUID only. With nil enabled, a true
 Boolean gate skips both words. At seed 42 the ninth callback of a
 nine-case run takes this branch. [Tests](tests.pl) also pin all four
 combinations of mixed family and special range at that seed.
+
+## Floating-point generation
+
+The [sampler](sampler.pl) keeps the 17 gamma weights drawn for each child.
+The [float generator](floats.pl) follows the [V sampler](../v/hegel/floats.v)
+and Hegel’s native float generation. If the selected category has no
+candidate, the fallback continues with the advanced stream. A rejected
+category can still consume words.
+
+[IEEE conversion](ieee.pl) uses integer significands for binary32
+rounding, including ties at the subnormal boundary. Open bounds move
+one step inward at the requested width before drawing. Both signs of
+zero count as one value when excluding a bound. During binary64
+boundary sampling, the successor of negative zero is positive zero.
+The worker records the binary64 choice and the projected callback bits
+separately. Float replay and shrinking remain open.

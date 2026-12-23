@@ -67,6 +67,26 @@ check_addresses :-
     check(ipv4(0xffffffff,32),42,12,=("255.255.255.255"),passed(12)).
 ```
 
+## Check an open floating-point interval
+
+Use `floating(Width,Options)` for binary32 or binary64. Omitting both
+bounds allows infinities and NaNs. A NaN arrives as `nan(Bits)` to
+preserve its sign and payload. Other values are SWI floats.
+
+```prolog
+unit_fraction(X) :- X>0, X<1.
+
+check_fractions :-
+    Options = _{lo:0,hi:1,lo_open:true,hi_open:true},
+    check(floating(32,Options),42,32,unit_fraction,passed(32)).
+```
+
+With both bounds open, the first binary32 value above zero is 2⁻¹⁴⁹.
+The [native tests](tests.pl) also check what happens when a large
+binary64 choice exceeds the binary32 range. `run/6` keeps that original
+choice in `floating(Constraints,Raw)` while the property sees the
+projected value.
+
 ## Reproduce
 
 With SWI-Prolog 9.2.9 and its core packages, run from this directory.
@@ -77,8 +97,8 @@ swipl -q -s tests.pl -g verify -t halt -- ../../fixtures/*.json ../../fixtures/o
 ./worker.sh
 ```
 
-The [verifier](tests.pl) matched 305 frozen histories and 9,992 callbacks,
-skipping 434 histories. The JSON-lines worker supports scalar generation,
+The [verifier](tests.pl) matched 337 frozen histories and 11,016 callbacks,
+skipping 402 histories. The JSON-lines worker supports scalar generation,
 weighted Booleans, addresses, UUIDs, filters and exhaustion. The ranked sample matched all 24 IP and UUID histories, including
 IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy
 histories. The four Boolean stream campaigns matched 192 histories and

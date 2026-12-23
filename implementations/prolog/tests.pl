@@ -1,5 +1,6 @@
 :- use_module(aufheben).
 :- use_module(protocol).
+:- use_module(ieee).
 :- use_module(library(http/json)).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
@@ -32,7 +33,29 @@ address_tests :-
     D=trial("fc00000000000000000000000000002a",pass,
         [_,integer(0,1,1),integer(0,19,18),integer(0,Max,42)]).
 
+unit_fraction(X) :- X>0, X<1.
+
+float_tests :-
+    current_prolog_flag(float_overflow,Policy),
+    check(floating(32,_{lo:0,hi:1,lo_open:true,hi_open:true}),42,32,unit_fraction,passed(32)),
+    current_prolog_flag(float_overflow,Policy),
+    run(floating(32,_{}),0,3,always_pass,[_,A,B],passed(3)),
+    A=trial(-2.0920392797734534e38,pass,[floating(_,-2.0920393693175076e38)]),
+    B=trial(-1.4984655624033256e37,pass,[floating(_,1.3284790716137462e308)]),
+    answer(_{seed:0,budget:2,program:_{kind:"float",width:64,hi: -0.0}},Answer),
+    [Event|_]=Answer.trace, Event.draws=[["f64","8000000000000000"]],
+    [Node]=Event.choice_nodes, Node.value=["float",9223372036854775808],
+    run(floating(32,_{lo: -1.401298464324817e-45,hi:1.401298464324817e-45,
+                      lo_open:true,hi_open:true}),1469123,1,always_pass,[Only],passed(1)),
+    Only=trial(0.0,pass,[floating(C,0.0)]),
+    C.min_value=["float",9223372036854775808], C.max_value=0.0,
+    pattern(32,1.0000000596046448,0x3f800000),
+    pattern(32,1.0000001788139343,0x3f800002),
+    real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
+    real(64,1,5.0e-324), pattern(64,5.0e-324,1).
+
 tests :-
+    float_tests,
     address_tests,
     Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
     check(Nested,42,24,endpoints,passed(24)),
