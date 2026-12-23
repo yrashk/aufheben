@@ -6,7 +6,30 @@ package body Hegel is
    subtype F is Long_Float;
    type Wide is mod 2 ** 128;
    function Log2 (X : F) return F with Import, Convention => C, External_Name => "log2";
-   function Expm1 (X : F) return F with Import, Convention => C, External_Name => "expm1";
+   --  SunPro reduction for the positive inverse-CDF tail. See LICENSE.expm1.
+   function Expm1 (V : F) return F is
+      Coefficients : constant array (1 .. 6) of F :=
+        [-2.0109921818362437E-7, 4.008217827329362E-6, -7.936507578674879E-5,
+         0.0015873015872548146, -0.03333333333333313, 1.0];
+      K : constant Integer := Integer (F'Unbiased_Rounding (V * 1.4426950408889634));
+      Hi : constant F := V - F (K) * 0.6931471803691238;
+      Lo : constant F := F (K) * 1.9082149292705877E-10;
+      X : constant F := Hi - Lo;
+      C : constant F := Hi - X - Lo;
+      H : constant F := 0.5 * X * X;
+      Scale : constant F := 2.0 ** K;
+      Poly : F := 0.0;
+      T, E : F;
+   begin
+      for A of Coefficients loop
+         Poly := A + H * Poly;
+      end loop;
+      T := 3.0 - Poly * 0.5 * X;
+      E := X * (H * ((Poly - T) / (6.0 - X * T)) - C) - C - H;
+      if K > 56 then return (X - E + 1.0) * Scale - 1.0; end if;
+      if K < 20 then return (X - E + (1.0 - 1.0 / Scale)) * Scale; end if;
+      return (X - (E + 1.0 / Scale) + 1.0) * Scale;
+   end Expm1;
 
    function Start (Seed : U; Budget : Positive) return Runner is
       X : U := Seed;

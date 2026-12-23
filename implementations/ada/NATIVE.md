@@ -15,3 +15,7 @@ structural mutations. The sampler targets signed and unsigned 64-bit
 intervals. Wider numbers, composite generators, failing worker predicates,
 standalone corpus verification and replay remain open. The wire reader
 handles the generated protocol's ASCII keys and decimal integers.
+
+The inverse-CDF tail uses the [SunPro reduction](LICENSE.expm1) to keep
+integer sampling stable across system math libraries. The test suite
+includes the 39th case from the Free Pascal tail reduction.

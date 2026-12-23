@@ -1,0 +1,61 @@
+# Free Pascal
+
+This from-scratch implementation uses Object Pascal records for the runner
+and each independently seeded case. Pass a property to `Check` to run it
+until the first false result or until the case budget runs out.
+
+```pascal
+program Example;
+{$mode objfpc}
+uses Hegel;
+
+function ReverseSignTwice(var TC: TCase): Boolean;
+var
+  X: Int64;
+begin
+  X := TC.DrawInteger(-100, 100);
+  Result := -(-X) = X;
+end;
+
+begin
+  if not Check(42, 100, @ReverseSignTwice) then Halt(1);
+  WriteLn('Passed');
+end.
+```
+
+## Build and check
+
+Tested with Free Pascal 3.2.2 on x86-64 Linux, including the RTL and FCL JSON
+units. From this directory run
+
+```sh
+./build.sh
+build/example
+build/tests
+```
+
+The tests check deterministic draws, budget one, singleton entropy, a
+512-case range property and an intentionally false Boolean property.
+The JSON-lines worker at `build/worker` supports Boolean and bounded
+integer generation, filters and dependent triples. In the 170-family
+sample it matched 108 inputs, including 17 complete families.
+
+The first varied-budget run found two errors in large negative draws.
+At seed 16633418754874828672 and budget three, the last result was
+−4742195031299788. The reference returns −4742195031299787. Adding one
+half to an already integral binary64 value rounded it to its even neighbor.
+A second reduced program exposed a difference of one in the exponential
+tail. Both cases now have native regression checks.
+
+Using hegeltest 0.6.1 with libhegel 0.53.8, the rerun matched 204 fresh
+histories. Run the comparison from the properties directory.
+
+```bash
+args=()
+for family in boolean integer wide dependent sparse exhausted integer-edges dependent-edges unsigned64 integer-tails dependent-unsigned integer-landmarks dependent-span integer-upper-seam integer-int63 dependent-compact dependent-pool; do
+    args+=(--family "$family")
+done
+python differential.py "${args[@]}" --cases 12 --seed 1452902 --vary-budget --out /tmp/pascal-fresh.json --worker ../implementations/pascal/build/worker
+```
+
+See [implementation notes](NATIVE.md) for remaining limitations.

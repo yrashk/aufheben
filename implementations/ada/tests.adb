@@ -35,6 +35,12 @@ begin
    R := Start (15755400392279383411, 11);
    Generate (R, 0, 1, 11, Visit'Access);
    pragma Assert (Count = 11);
+   --  The system expm1 can shift this inverse-CDF draw by one.
+   R := Start (16633418754874828798, 64);
+   for I in 1 .. 39 loop
+      TC := Next_Case (R);
+   end loop;
+   pragma Assert (Draw_Integer (TC, -2**57, -2**51) = -3186543074237674);
    Check (123, 512, Stable'Access, Result);
    pragma Assert (Result = Passed);
    Check (0, 4, Only_False'Access, Result);

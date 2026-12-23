@@ -1,0 +1,20 @@
+# Free Pascal implementation notes
+
+**From scratch.** There is no upstream Pascal binding involved. The
+generator, case scheduler, bounded integer sampler, three-draw mutation
+logic and comparison worker are written in Object Pascal. The sampler
+follows the algorithms in Aufheben's Go implementation and the pinned
+Hegel behavior. [Hegel's MIT notice](LICENSE.hegel) is retained. The
+positive inverse-CDF tail uses the [SunPro reduction](LICENSE.expm1).
+The system math library provides elementary functions. The worker uses
+FCL JSON. No Rust library, other language worker or fixture lookup is
+involved at runtime.
+
+Unsigned keys preserve interval ordering for both signed and unsigned
+64-bit inputs. The upper bit is inverted for signed ranges. The worker
+encodes large integers with decimal strings under the integer tag.
+
+General shrinking, failure replay, standalone corpus verification,
+wider integers and collection generation remain open. Structural copy
+proposals are limited to the worker's dependent triple program. Public
+properties can still draw multiple values with dynamic bounds.

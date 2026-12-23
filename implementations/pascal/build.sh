@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+mkdir -p build
+for main in example worker tests; do
+    "${FPC:-fpc}" -O2 -Sa -FEbuild -FUbuild "$main.pas"
+done
