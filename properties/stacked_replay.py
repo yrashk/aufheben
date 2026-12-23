@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+from conformance import difference
 from filtered_history import campaign
 
 DRIVER = Path(__file__).resolve().parents[1] / 'baselines/python_replay.py'
@@ -53,6 +54,10 @@ def run(seed, subset=None):
     rows = [(name, p) for name, p in probes(seed) if subset in (None, name)]
     if not rows:
         raise ValueError('unknown subset')
+    return compare_rows('python-stacked-replay', seed, rows, expected)
+
+
+def compare_rows(law, seed, rows, predict):
     data = ''.join(json.dumps(p)+'\n' for _, p in rows)
 
     if len(set(data.splitlines())) != len(rows):
@@ -65,16 +70,16 @@ def run(seed, subset=None):
     original, native = measure('-I'), measure('-S')
     groups = {}
     for i, ((name, p), oracle, actual) in enumerate(zip(rows, original, native, strict=True)):
-        if oracle != expected(p):
-            raise ValueError(('unexpected original', p, oracle, expected(p)))
+        if difference(oracle, predict(p)):
+            raise ValueError(('unexpected original', p, oracle, predict(p)))
         group = groups.setdefault(name, dict(exact=0, total=0))
         group['total'] += 1
-        if oracle == actual:
+        if not difference(oracle, actual):
             group['exact'] += 1
         else:
             group.setdefault('first', dict(index=i, program=p, original=oracle, native=actual))
     digest = hashlib.sha256(json.dumps([rows, original, native], sort_keys=True).encode()).hexdigest()
-    return dict(law='python-stacked-replay', seed=seed, hegeltest='0.6.1', libhegel='0.53.8',
+    return dict(law=law, seed=seed, hegeltest='0.6.1', libhegel='0.53.8',
                 sha256=digest, subsets=groups)
 
 

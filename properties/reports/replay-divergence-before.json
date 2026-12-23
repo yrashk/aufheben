@@ -1,0 +1,460 @@
+{
+  "law": "python-replay-divergence",
+  "seed": 1475001,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "2d0a4ccbc0ef2147b269afd0b00bfe2e219acdc105755e5e5ea09a3d3e33aa18",
+  "subsets": {
+    "F279": {
+      "exact": 0,
+      "total": 1,
+      "first": {
+        "index": 0,
+        "program": {
+          "seed": 0,
+          "budget": 1,
+          "hi": 0,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "blob": "AAEAAAAACgEAAAAA",
+          "quiet": false,
+          "actions": [
+            "kind",
+            "kind",
+            "kind",
+            "kind"
+          ]
+        },
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "F280": {
+      "exact": 0,
+      "total": 1,
+      "first": {
+        "index": 1,
+        "program": {
+          "seed": 0,
+          "budget": 1,
+          "hi": 0,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "blob": "AAEAAAAACgEAAAAA",
+          "quiet": false,
+          "actions": [
+            "clone_fail",
+            "clone_fail",
+            "clone_fail",
+            "clone_fail"
+          ]
+        },
+        "original": {
+          "calls": [
+            [
+              "cloned"
+            ]
+          ],
+          "lines": [],
+          "status": [
+            "reproduced"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "exhausted": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 2,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "end",
+            "kind",
+            "pass",
+            "bounds"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [
+              2
+            ],
+            [],
+            [],
+            []
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 1, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [
+              2
+            ],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "bounds": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 3,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "reject",
+            "bounds",
+            "end",
+            "pass"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [],
+            [],
+            [
+              2
+            ],
+            []
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [
+              2
+            ],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "kind": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 4,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "kind",
+            "end",
+            "reject",
+            "pass"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [],
+            [
+              2
+            ],
+            [],
+            []
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [
+              2
+            ],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "clone_draw": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 5,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "clone_draw",
+            "clone_draw",
+            "clone_draw",
+            "clone_draw"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ]
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "clone_parent": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 6,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "clone_parent",
+            "clone_parent",
+            "clone_parent",
+            "clone_parent"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ]
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "clone_return": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 7,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "clone_return",
+            "clone_return",
+            "clone_return",
+            "clone_return"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ],
+            [
+              "cloned"
+            ]
+          ],
+          "lines": [
+            "the failure blob did not reproduce: a replay's draws left the recorded choices at position 0, so the test does not always draw as it did when the blob was recorded"
+          ],
+          "status": "miss"
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "clone_fail": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 8,
+        "program": {
+          "hi": 2,
+          "width": 1,
+          "cut": 0,
+          "path": [],
+          "seed": 0,
+          "budget": 1,
+          "blob": "AAEAAAAACgEAAAAC",
+          "actions": [
+            "clone_fail",
+            "clone_fail",
+            "clone_fail",
+            "clone_fail"
+          ],
+          "quiet": false
+        },
+        "original": {
+          "calls": [
+            [
+              "cloned"
+            ]
+          ],
+          "lines": [],
+          "status": [
+            "reproduced"
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "lines": [],
+          "status": "miss"
+        }
+      }
+    },
+    "retry": {
+      "exact": 12,
+      "total": 12
+    },
+    "quiet": {
+      "exact": 12,
+      "total": 12
+    },
+    "compatible": {
+      "exact": 12,
+      "total": 12
+    }
+  }
+}

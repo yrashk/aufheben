@@ -1202,11 +1202,11 @@ def pair_windows_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
-def stacked_replay_law():
+def python_replay_table(slug):
     reports = []
     links = []
     for suffix, label in [('-before', 'Before'), ('', 'Rechecked'), ('-fresh', 'Fresh seed')]:
-        path = f'properties/reports/stacked-replay{suffix}.json'
+        path = f'properties/reports/{slug}{suffix}.json'
         reports.append(json.loads((ROOT / path).read_text())['subsets'])
         links.append(f'<th><a href="{BLOB}/{path}">{label}</a></th>')
     rows = []
@@ -1214,6 +1214,29 @@ def stacked_replay_law():
         cells = ''.join(f'<td>{step["exact"]}/{step["total"]}</td>'
                         for step in (report[name] for report in reports))
         rows.append(f'<tr><th>{esc(name)}</th>{cells}</tr>')
+    return f'''<table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>'''
+
+
+def replay_divergence_law():
+    return f'''<details class="prose" id="python-replay-divergence">
+    <summary>Where did replay leave the saved choices?</summary>
+    <p>Draw two integers from a child stream, then ask for a Boolean where the
+    recording holds an integer. On later attempts, continue past the end of
+    the recording. If all attempts miss, Python reports the first mismatch
+    once, at position 2 in that child. A later failure suppresses the warning.</p>
+    <p>Cloning also matters. If the next saved choice is an integer, the
+    callback still receives a child handle. It can raise an exception before
+    requesting another draw. The old frontend missed that exception.</p>
+    <p>Each cell compares completed draws, clone returns, outcomes and output
+    lines against Python 0.6.1 with libhegel 0.53.8. The two current batches
+    share 12 requests and cover 232 distinct requests outside the ranking.</p>
+    {python_replay_table('replay-divergence')}
+    <p><a href="{BLOB}/properties/README.md#python-replay-divergence">Subset definitions and commands</a>
+    · <a href="{BLOB}/properties/replay_divergence.py">Executable law</a></p></details>'''
+
+
+def stacked_replay_law():
     return f'''<details class="prose" id="python-stacked-replay">
     <summary>Which exceptions survive Python blob replay?</summary>
     <p>Replay two saved readings. Reject the first, pass the next, reject again
@@ -1224,8 +1247,7 @@ def stacked_replay_law():
     Python against the isolated Python 0.6.1 binding with libhegel 0.53.8.
     The fresh run repeats F278. The two current batches cover 121 distinct
     requests. This comparison is separate from the worker ranking.</p>
-    <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead>
-    <tbody>{''.join(rows)}</tbody></table>
+    {python_replay_table('stacked-replay')}
     <p><a href="{BLOB}/properties/README.md#stacked-python-replay">Subset definitions and commands</a>
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
@@ -3081,6 +3103,7 @@ def guide(items, branches, source, data):
     {list_prefix_law(data)}
     {pair_windows_law(data)}
     {affine_history_law(data)}
+    {replay_divergence_law()}
     {stacked_replay_law()}
     {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>

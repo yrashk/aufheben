@@ -55,6 +55,56 @@ def replay(p):
                 errors=[[type(e).__name__, list(e.args), getattr(e, "__notes__", [])] for e in errors])
 
 
+def divergence(p):
+    from hegel.runner import with_output_override
+    calls, lines = [], []
+    integer = g.integers(0, p["hi"])
+
+    def prop(tc):
+        action = p["actions"][len(calls)]
+        seen = []
+        calls.append(seen)
+        for sibling in p["path"]:
+            seen.append(tc.draw(integer))
+            for _ in range(sibling):
+                tc.clone()
+            tc = tc.clone()
+        for _ in range(p["width"] if action == "end" else p["cut"]):
+            seen.append(tc.draw(integer))
+        if action == "reject":
+            tc.assume(False)
+        elif action == "pass":
+            return
+        elif action.startswith("clone"):
+            child = tc.clone()
+            seen.append("cloned")
+            if action == "clone_draw":
+                seen.append(child.draw(integer))
+            elif action == "clone_parent":
+                seen.append(tc.draw(integer))
+            elif action == "clone_return":
+                return
+        elif action != "fail":
+            gen = {"end": integer, "bounds": g.integers(-8, -1), "kind": g.booleans()}[action]
+            seen.append(tc.draw(gen))
+        raise KeyError("reproduced")
+
+    with with_output_override(lines.append):
+        try:
+            h.run(prop, database=None, seed=p["seed"], test_cases=p["budget"],
+                  verbosity=h.Verbosity.quiet if p["quiet"] else h.Verbosity.normal,
+                  reproduce_blob=p["blob"])
+        except h.DidNotReproduce:
+            status = "miss"
+        except KeyError as error:
+            status = list(error.args)
+        else:
+            status = "returned"
+    return dict(calls=calls, lines=lines, status=status)
+
+
 if __name__ == "__main__":
     for line in sys.stdin:
-        print(json.dumps(replay(json.loads(line))), flush=True)
+        program = json.loads(line)
+        check = divergence if "actions" in program else replay
+        print(json.dumps(check(program)), flush=True)

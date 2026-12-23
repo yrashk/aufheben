@@ -104,3 +104,9 @@ The native replay loop retries each supplied V1 recording up to four
 times. A reproduced exception retains its draw notes without invoking
 the reproducer again. See [public replay evidence](../../properties/README.md#stacked-python-replay)
 for the retry schedules and exception groups tested.
+
+A supplied V1 recording now tracks the first incompatible position across
+the parent and its clones. An unmatched clone still returns a handle, so
+a user exception before the next draw can reproduce. See the [divergence
+law](../../properties/README.md#python-replay-divergence) for sequential
+stream coverage and limits.

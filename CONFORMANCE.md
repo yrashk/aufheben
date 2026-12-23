@@ -5045,3 +5045,14 @@ batches include the same singleton regression. The 121 distinct comparisons
 cover per-recording retries, filtering, exception grouping and annotation.
 Other APIs, discovery during generation and database replay remain unscored
 by this law. No ranked score changes.
+
+### Python replay diagnostics and callback interruption
+
+| Law | Native frontend | Original | Evidence |
+| --- | --- | --- | --- |
+| [python-replay-divergence](properties/README.md#python-replay-divergence) | Python adaptation, run and clone | Python 0.6.1 with core 0.53.8 | [36/122 before](properties/reports/replay-divergence-before.json), [122/122 repaired](properties/reports/replay-divergence.json), [122/122 fresh](properties/reports/replay-divergence-fresh.json) |
+
+F279 covers missing divergence output and F280 covers a user exception
+hidden by an early interruption. The current batches overlap on 12 inputs.
+These 232 distinct sequential V1 requests do not score concurrent behavior,
+other APIs or nondeterministic replay. The worker ranking is unchanged.

@@ -7796,3 +7796,52 @@ apply to every subset. See the [core retry loop](https://github.com/hegeldev/heg
 and the [stacked decorator tests](../implementations/python/tests/test_runner.py#L158-L207).
 This law covers supplied V1 recordings. It does not measure discovery of
 multiple origins, formatted tracebacks or worker-level choice metadata.
+
+### Python replay divergence
+
+[python-replay-divergence](replay_divergence.py) generates stream paths
+up to three levels deep, sibling ordinals, integer bounds, cut positions,
+seeds and budgets. Save a real V1 recording with the pinned generator,
+then change the callback. One integer precedes the clones at each level
+so the stream ordinal differs from the position in the parent's tape.
+Predict the prefix from the original draws and the first mismatch from
+the new program. Compare completed draws, clone returns, the exception
+outcome and every output line through the [public driver](../baselines/python_replay.py)
+in separate original and native processes.
+
+| Stable subset | Required observation |
+| --- | --- |
+| F279 | The saved zero used as a Boolean reports position zero once |
+| F280 | A clone over the saved zero returns before an immediate KeyError |
+| exhausted | An extra draw at the end determines the warning even if a later attempt stops earlier |
+| bounds | A rejected visit precedes the first incompatible interval |
+| kind | Boolean replaces integer before a later overrun |
+| clone_draw | The child cannot draw after the clone misses |
+| clone_parent | The parent cannot continue drawing either |
+| clone_return | A callback that returns after cloning still leaves a mismatch |
+| clone_fail | A user exception after cloning ends replay on the first visit |
+| retry | A fourth-visit failure cancels warnings from earlier visits |
+| quiet | The exhausted schedule emits no warning at quiet verbosity |
+| compatible | Alternating rejection and success uses all four attempts without a warning |
+
+The pinned [retry and output code](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L233-L343)
+applies to every row. The clone subsets also exercise [stream creation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L2522-L2569)
+and [choice resolution](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L3527-L3555).
+Run from this directory in the pinned oracle environment.
+
+```sh
+python replay_divergence.py --subset clone_parent
+python replay_divergence.py
+python replay_divergence.py --seed 1475117
+python -m unittest test_replay_divergence test_stacked_replay
+```
+
+The [before report](reports/replay-divergence-before.json) uses the native
+package at f02e953c and preserves the first witness in each affected subset.
+The [repaired batch](reports/replay-divergence.json) and [fresh batch](reports/replay-divergence-fresh.json)
+share two minimal regressions and all ten schedules of the initial shape.
+They cover 232 distinct requests. The digest includes programs and both
+response streams. No scores from the stacked exception law or the worker
+matrix are added. This comparison checks sequential callbacks. Concurrent
+ordering, graph replay, forced draws and errors in the output sink remain
+outside these results.

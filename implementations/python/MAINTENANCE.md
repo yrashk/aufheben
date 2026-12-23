@@ -210,3 +210,21 @@ python filtered_history.py --seed 1474199 \
   --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
   --out ../.venv/recheck.json
 ```
+
+### First replay mismatch
+
+On CPython 3.12.14 the standalone command passed 63 tests. Both
+`worker.py` and `frontend_worker.py` matched 739 frozen runs apiece via
+the offline conformance command above. Rechecked the edition 2 snippets
+with `python -S` and this package on PYTHONPATH. Strict endpoints failed
+at (0, 0, 0). Adding a dollar failed at zero cents, replay reproduced it
+and the repaired prices raised DidNotReproduce on that recording.
+
+See [public replay diagnostics](../../properties/README.md#python-replay-divergence)
+for commands and retained inputs. On seed 1475001, changing the first
+mismatch to the last broke 36 comparisons. Using parent choice positions
+as stream ordinals broke 60. Reducing four attempts to three broke 109.
+These are overlapping negative controls run on separate copies of the
+native package. The diagnostic comparisons cover sequential V1 replay.
+They do not verify concurrent output, an output callback that raises,
+forced choices or nondeterministic graphs.

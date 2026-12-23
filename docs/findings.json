@@ -2436,6 +2436,20 @@
       "title": "Python called the reproducer again for a saved failure",
       "case": "Replay AAEAAAAACgEAAAAA with seed 0 and budget 1. Draw from 0 through 0 and raise KeyError on the first call.",
       "body": "**Fixed in native Python.** The [minimal witness and stacked cases](properties/reports/stacked-replay-before.json) show that the callback and exception arguments agreed. The native engine returned the supplied recording as a new failure blob. This ran the user’s reproducer and appended an extra note. The unmodified Python 0.6.1 binding kept only the drawn value.\n\nReplaying now returns the exception without a new recording. Generation still supplies the blob. See the [same requests](properties/reports/stacked-replay.json), [fresh seed](properties/reports/stacked-replay-fresh.json) and [standalone regression](implementations/python/test_frontend.py). The law checks ordered replay of supplied failures. Discovery of multiple failures in one search remains separate."
+    },
+    {
+      "id": "F279",
+      "category": "Replay",
+      "title": "Python dropped the first replay warning",
+      "case": "Replay AAEAAAAACgEAAAAA as a Boolean with seed 0 and budget 1.",
+      "body": "**Fixed in native Python.** All four attempts stop before the Boolean reaches the callback. Python 0.6.1 emits one line naming position zero. The native runner discarded its output sink and lost the location. It now shares the first mismatch across streams and reports it once after the last miss, unless output is quiet. A later failure suppresses the warning.\n\nSee the [original differences](properties/reports/replay-divergence-before.json), [same inputs after repair](properties/reports/replay-divergence.json) and [fresh run](properties/reports/replay-divergence-fresh.json)."
+    },
+    {
+      "id": "F280",
+      "category": "Replay",
+      "title": "A mismatched clone hid a Python exception",
+      "case": "Replay AAEAAAAACgEAAAAA with seed 0 and budget 1. Call tc.clone() and immediately raise KeyError.",
+      "body": "**Fixed in native Python.** The original returns a child handle and raises KeyError on the first visit. Native Python interrupted the callback four times and raised DidNotReproduce. It now records the mismatch at the parent, returns the child and interrupts a subsequent ordinary draw in either stream. The callback can still fail before that draw.\n\nSee the [original differences](properties/reports/replay-divergence-before.json), [same inputs after repair](properties/reports/replay-divergence.json) and [fresh run](properties/reports/replay-divergence-fresh.json)."
     }
   ]
 }

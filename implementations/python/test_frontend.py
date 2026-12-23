@@ -6,6 +6,43 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_replay_reports_first_divergence_only_after_exhaustion(self):
+        from hegel.runner import with_output_override
+        saved = blob([4, (), (3,)])
+        for quiet, recover in [(False, False), (True, False), (False, True)]:
+            calls, lines = [], []
+
+            def check(tc):
+                calls.append(tc.draw(g.integers(0, 4)))
+                tc.clone()
+                child = tc.clone()
+                value = child.draw(g.integers(0, 4))
+                if len(calls) == 1:
+                    child.draw(g.booleans())
+                elif recover:
+                    raise KeyError(value)
+                else:
+                    tc.draw(g.integers(0, 4))
+
+            with with_output_override(lines.append):
+                with self.assertRaises(KeyError if recover else hegel.DidNotReproduce):
+                    hegel.run(check, database=None, reproduce_blob=saved, test_cases=1,
+                              verbosity=hegel.Verbosity.quiet if quiet else hegel.Verbosity.normal)
+            self.assertEqual(calls, [4] * (2 if recover else 4))
+            if quiet or recover:
+                self.assertEqual(lines, [])
+            else:
+                self.assertEqual(len(lines), 1)
+                self.assertIn("position 1 of stream [1]", lines[0])
+
+    def test_clone_mismatch_leaves_user_exception_visible(self):
+        def check(tc):
+            tc.clone()
+            raise KeyError("after clone")
+
+        with self.assertRaisesRegex(KeyError, "after clone"):
+            hegel.run(check, database=None, reproduce_blob=blob([0]))
+
     def test_only_new_failures_call_the_reproducer(self):
         hints = []
 

@@ -87,6 +87,9 @@ class Case:
         prefix = self.prefix[i] if i < len(self.prefix) else ()
         if type(prefix) is not tuple:
             raise Interrupted
+        return self._clone_with_prefix(prefix)
+
+    def _clone_with_prefix(self, prefix):
         child = type(self)(None, prefix)
         if self.r:
             child.r = self.r.spawn()

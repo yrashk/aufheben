@@ -133,6 +133,19 @@ class ObservationListener:
         return [x for x in cls.listeners if x.thread in (None, threading.get_ident())]
 
 
+class _ExactReplay:
+    """One attempt shares the first missed position across sibling streams."""
+
+    def __init__(self):
+        self.first = None
+        self.lock = threading.Lock()
+
+    def miss(self, stream, position):
+        with self.lock:
+            if self.first is None:
+                self.first = stream, position
+
+
 class TestCase(Case):
     def __init__(self, stream=None, prefix=()):
         super().__init__(stream, prefix)
@@ -148,13 +161,32 @@ class TestCase(Case):
         self.strict_prefix = False
         self.choice_limit = None
         self.recursive = False
+        self.exact = None
+        self.stream_path = ()
+        self.clone_count = 0
+
+    def _miss(self):
+        if self.exact is not None:
+            self.exact.miss(self.stream_path, len(self.nodes))
+        raise StopTest
 
     def clone(self):
         i = len(self.nodes)
-        if self.depth >= 100 or (self.strict_prefix and
-                (i >= len(self.prefix) or type(self.prefix[i]) is not tuple)):
+        if self.depth >= 100:
             raise StopTest
-        child = super().clone()
+        if self.strict_prefix and (i >= len(self.prefix) or type(self.prefix[i]) is not tuple):
+            if self.exact is None:
+                raise StopTest
+            # A clone still returns a handle. The next draw in the family
+            # stops, but the user can raise before requesting another value.
+            self.exact.miss(self.stream_path, i)
+            child = self._clone_with_prefix(())
+        else:
+            child = super().clone()
+        if self.exact is not None:
+            child.exact = self.exact
+            child.stream_path = self.stream_path + (self.clone_count,)
+            self.clone_count += 1
         child.strict_prefix = self.strict_prefix
         child.replaying = self.replaying
         return child
@@ -162,13 +194,15 @@ class TestCase(Case):
     def record_node(self, node):
         if self.choice_limit is not None and len(self.nodes) >= self.choice_limit:
             raise StopTest
+        if self.exact is not None and self.exact.first is not None:
+            raise StopTest
         if self.replaying and len(self.nodes) not in self.forced_slots:
             from .engine import key
             i = len(self.nodes)
             if i >= len(self.prefix) or key(self.prefix[i:i+1]) != key(node_values([node])):
                 # A mutation can use a repaired prefix. A replay must never
                 # expose a substituted value to the property.
-                raise StopTest
+                self._miss()
         super().record_node(node)
 
     def start_span(self, label):
@@ -247,13 +281,13 @@ class TestCase(Case):
 
     def boolean(self, q, forced=None, collection=False):
         if self.strict_prefix and len(self.nodes) >= len(self.prefix) and len(self.nodes) not in self.forced_slots:
-            raise StopTest
+            self._miss()
         return super().boolean(q, forced, collection)
 
     def generate_integer(self, min_value, max_value):
         if self.strict_prefix and len(self.nodes) == len(self.prefix):
             self.record_spans("integer", 0)
-            raise StopTest
+            self._miss()
         return self.integer(min_value, max_value)
 
     def generate_boolean(self, p, forced=None):
@@ -368,7 +402,8 @@ def set_default_zone_source(source):
 class Run:
     """Schedule the existing frontend's property callback in-process."""
 
-    def __init__(self, settings, encoded=None):
+    def __init__(self, settings, encoded=None, sink=None):
+        self.sink = sink
         self.settings = settings
         self.encoded = encoded
 
@@ -378,11 +413,11 @@ class Run:
 
     @classmethod
     def start_blob(cls, settings, encoded, sink):
-        return cls(settings, encoded)
+        return cls(settings, encoded, sink)
 
     def execute(self, callback):
         import secrets
-        from .engine import key, matches, mutate
+        from .engine import key, mutate
         from .errors import FailedHealthCheck, Unsatisfiable
         from .settings import HealthCheck
         from .randomness import Stream
@@ -393,16 +428,23 @@ class Run:
             prefix = choices(self.encoded)
             # V1_BLOB_REPLAYS is independent of the generation budget. A
             # different branch in a later call may consume the saved choices.
+            first = None
             for _ in range(4):
                 case = TestCase(None, prefix)
+                case.exact = _ExactReplay()
                 case.strict_prefix = True
                 case.replaying = True
                 outcome = callback(case)
-                if outcome.exception is not None and matches(
-                    prefix, node_values(case.nodes), case.forced_slots
-                ):
+                first = first or case.exact.first
+                if outcome.exception is not None:
                     # Replaying a supplied blob does not produce a new recording.
                     return outcome.exception, None
+            if first is not None and self.sink is not None and options["verbosity"] != VERBOSITY_QUIET:
+                stream, position = first
+                where = f" of stream {list(stream)}" if stream else ""
+                self.sink("the failure blob did not reproduce: a replay's draws left the recorded "
+                          f"choices at position {position}{where}, so the test does not always "
+                          "draw as it did when the blob was recorded")
             return None
         if not options["phases"] & PHASE_GENERATE:
             return None
