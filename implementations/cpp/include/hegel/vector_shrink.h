@@ -207,7 +207,7 @@ class VectorReducer {
     }
 
     void chunks() {
-        if (best.size() < 2) return;
+        if (minimum == maximum || best.size() < 2) return;
         auto tape = vector_tape(best);
         size_t n = tape.size();
         auto cut = [&](size_t i, size_t k) {
