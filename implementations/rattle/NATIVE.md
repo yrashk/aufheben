@@ -38,3 +38,10 @@ dialect. The module uses the Rattle sampler, contract helpers, callback,
 cache and wire encoder. It has no runtime or build dependency on another
 port. This shared algorithmic lineage limits the independence of comparisons
 between those two ports. The external campaigns compare against Hegel.
+
+**Child reductions.** [leaves.rs](worker/src/leaves.rs) adapts the
+[Aufheben Rust pass schedule](../rust/src/shrink/clones.rs) to signed
+64-bit Rattle values and the checked rank and ordering helpers.
+[streams.rs](worker/src/streams.rs) evaluates proposals and closes partial
+spans on exhausted choices. The two ports share algorithmic assumptions.
+The child serializer and evaluator run entirely inside Rattle.

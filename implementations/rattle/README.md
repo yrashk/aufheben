@@ -390,3 +390,10 @@ The span labels are wire constants from the pinned oracle. Each nested
 tape has its own cursor during replay. AnTT checked the depth increment
 and rejection at depth 100. Scheduling, span attribution and tree
 serialization rely on tests. Scores and values must fit signed 64 bits.
+
+Child shrinking handles integer leaves with one or two draws, chains
+through depth 32, and two single-draw siblings. Each signed displacement
+from the interval point nearest zero must fit a 32-bit magnitude.
+The reducer reuses the checked `wide_rank` and `pair_precedes` helpers.
+Mapping steps to child slots, recovering signed coordinates, cache
+invalidation, shrink passes and exact trace agreement remain empirical.

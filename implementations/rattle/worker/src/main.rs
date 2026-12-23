@@ -2,6 +2,7 @@ mod blob;
 mod counted;
 mod deflate;
 mod json;
+mod leaves;
 mod mutation;
 mod shrink;
 mod streams;

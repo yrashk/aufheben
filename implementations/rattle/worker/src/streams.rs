@@ -128,9 +128,7 @@ pub fn execute(root: &mut Draw, p: &Json) -> Option<(String, bool)> {
 }
 
 pub fn failure(p: &Json, trace: &mut Vec<String>, initial: &[Value]) -> Option<String> {
-    if p.get("shrink") == Some(&Json::Bool(true)) {
-        return None;
-    }
+    let reduce = p.get("shrink") == Some(&Json::Bool(true));
     let mut draw = Draw {
         case: None,
         prefix: initial.to_vec(),
@@ -142,13 +140,53 @@ pub fn failure(p: &Json, trace: &mut Vec<String>, initial: &[Value]) -> Option<S
     if verdict(p, &draws, false)? != "fail" || draw.tape.values != initial {
         return None;
     }
-    for _ in 0..4 {
+    for _ in 0..if reduce { 5 } else { 4 } {
         trace.push(format!(
             r#"{{"phase":"unreported","draws":{draws},"verdict":"fail","choice_nodes":null}}"#
         ));
     }
+    if reduce {
+        let mut invalid = false;
+        let best = super::leaves::reduce(p, initial, &mut |prefix, eligible| {
+            let mut trial = Draw {
+                case: None,
+                prefix: prefix.to_vec(),
+                nodes: Vec::new(),
+                tape: Tape::default(),
+                remaining: 4096,
+            };
+            let Some((draws, complete)) = execute(&mut trial, p) else {
+                invalid = true;
+                return false;
+            };
+            let result = if complete {
+                verdict(p, &draws, false).unwrap_or("interrupted")
+            } else {
+                "interrupted"
+            };
+            let nodes = trial.nodes.join(",");
+            let fails = result == "fail" && trial.tape.values == prefix;
+            let accepted = eligible && fails;
+            trace.push(format!(r#"{{"phase":"shrink","choice_nodes":[{nodes}],"draws":{draws},"verdict":"{result}","accepted":{accepted}}}"#));
+            fails
+        })?;
+        if invalid {
+            return None;
+        }
+        draw = Draw {
+            case: None,
+            prefix: best,
+            nodes: Vec::new(),
+            tape: Tape::default(),
+            remaining: 4096,
+        };
+    }
+    let draws = if reduce { draw.draws(p)? } else { draws };
+    if verdict(p, &draws, false)? != "fail" {
+        return None;
+    }
     let nodes = draw.nodes.join(",");
-    let blob = blob::encode(initial);
+    let blob = blob::encode(&draw.tape.values);
     trace.push(format!(
         r#"{{"phase":"final","draws":{draws},"verdict":"fail","choice_nodes":[{nodes}]}}"#
     ));

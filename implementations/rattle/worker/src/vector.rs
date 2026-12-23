@@ -10,7 +10,7 @@ enum Mode {
 }
 use Mode::*;
 
-fn search(mut attempt: impl FnMut(i64) -> bool) {
+pub(super) fn search(mut attempt: impl FnMut(i64) -> bool) {
     let mut k = 1;
     while attempt(k) {
         k = if k < 5 { k + 1 } else { k * 2 };
@@ -28,7 +28,7 @@ fn search(mut attempt: impl FnMut(i64) -> bool) {
     }
 }
 
-trait Minimize {
+pub(super) trait Minimize {
     fn current(&self) -> i64;
     fn magnitude(&mut self, x: i64) -> bool;
     fn prefix(&mut self, x: i64) -> bool;
