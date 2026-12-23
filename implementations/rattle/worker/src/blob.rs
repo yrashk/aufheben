@@ -53,24 +53,9 @@ fn raw(values: &[Value]) -> Vec<u8> {
             Value::Flag(x) => bytes.extend_from_slice(&[1, aufheben::flag_byte(x)]),
             Value::Int(x) => {
                 bytes.extend_from_slice(&[0, 10]);
-                let Ok(narrow) = i32::try_from(x) else {
-                    let mut width = 1usize;
-                    let mut sign = x;
-                    while sign < -128 || sign > 127 {
-                        sign >>= 8;
-                        width += 1;
-                    }
-                    bytes.extend_from_slice(&(width as u32).to_le_bytes());
-                    bytes.extend_from_slice(&x.to_le_bytes()[..width]);
-                    continue;
-                };
-                let width = aufheben::signed_width(narrow);
+                let width = aufheben::signed_width64(x);
                 bytes.extend_from_slice(&width.to_le_bytes());
-                if let Some(byte) = aufheben::encode_i8(narrow) {
-                    bytes.push(byte);
-                } else {
-                    bytes.extend_from_slice(&x.to_le_bytes()[..width as usize]);
-                }
+                bytes.extend_from_slice(&x.to_le_bytes()[..width as usize]);
             }
         }
     }

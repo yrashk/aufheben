@@ -20159,7 +20159,7 @@
   "ocaml-adapted": "682a034a0527750fb7163617e78ea9a3c15c57ac",
   "odin": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
   "prolog": "c9688899c7da1d992c91bba364b705653e8e8a2d",
-  "rattle": "285c778c868ccab95abb04315faed2d4b58f84f6",
+  "rattle": "888666ca89b319fd310bbcf1acbbd0c393a6f99d",
   "rust": "682a034a0527750fb7163617e78ea9a3c15c57ac",
   "rust-adapted": "682a034a0527750fb7163617e78ea9a3c15c57ac",
   "sbcl": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -49651,12 +49651,8 @@
    },
    "bounded-integral": {
     "differences": 0,
-    "error": {
-     "index": 641,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "branch": {
     "differences": 0,
@@ -50089,39 +50085,31 @@
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 979,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 235,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "dependent-pool": {
     "differences": 0,
     "error": {
-     "index": 984,
+     "index": 985,
      "message": "invalid or unsupported request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "dependent-span": {
     "differences": 0,
     "error": {
-     "index": 396,
+     "index": 398,
      "message": "invalid or unsupported request"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 2,
+    "matched": 4
    },
    "dependent-unsigned": {
     "differences": 0,
@@ -50240,12 +50228,8 @@
    },
    "fixed-vector-copies": {
     "differences": 0,
-    "error": {
-     "index": 619,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "flags": {
     "differences": 0,
@@ -50353,12 +50337,8 @@
    },
    "int32-window": {
     "differences": 0,
-    "error": {
-     "index": 612,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer": {
     "differences": 0,
@@ -50367,21 +50347,13 @@
    },
    "integer-byte-window": {
     "differences": 0,
-    "error": {
-     "index": 632,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "integer-edges": {
     "differences": 0,
-    "error": {
-     "index": 229,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "integer-i128-seam": {
     "differences": 0,
@@ -50394,21 +50366,13 @@
    },
    "integer-int63": {
     "differences": 0,
-    "error": {
-     "index": 558,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-landmarks": {
     "differences": 0,
-    "error": {
-     "index": 361,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "integer-seam": {
     "differences": 0,
@@ -50421,21 +50385,13 @@
    },
    "integer-tag-window": {
     "differences": 0,
-    "error": {
-     "index": 624,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-tails": {
     "differences": 0,
-    "error": {
-     "index": 294,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "integer-upper-seam": {
     "differences": 0,
@@ -50480,30 +50436,22 @@
    },
    "list-boundaries": {
     "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "list-precision": {
+    "differences": 0,
     "error": {
-     "index": 271,
+     "index": 481,
      "message": "invalid or unsupported request"
     },
     "errors": 3,
     "matched": 3
    },
-   "list-precision": {
-    "differences": 0,
-    "error": {
-     "index": 480,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 6,
-    "matched": 0
-   },
    "list-saturation": {
     "differences": 0,
-    "error": {
-     "index": 583,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "mapped": {
     "differences": 0,
@@ -50632,21 +50580,13 @@
    },
    "shifted-divisible": {
     "differences": 0,
-    "error": {
-     "index": 565,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "shifted-window": {
     "differences": 0,
-    "error": {
-     "index": 541,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "signed-cardinality": {
     "differences": 0,
@@ -50659,12 +50599,8 @@
    },
    "signed-endpoints": {
     "differences": 0,
-    "error": {
-     "index": 975,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "signed-wide-tail": {
     "differences": 0,
@@ -50950,12 +50886,8 @@
    },
    "wide": {
     "differences": 0,
-    "error": {
-     "index": 13,
-     "message": "invalid or unsupported request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "wide-offset-failure": {
     "differences": 0,

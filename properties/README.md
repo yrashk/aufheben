@@ -5501,6 +5501,22 @@ The [Rattle compatibility build](reports/interval-compat.json) compiled
 with rustc 1.100.1 matched 185 and returned errors on 305. This run
 omits native contract checks and is excluded from rankings.
 
+At 888666c the [native Rattle build](reports/rattle-interval.json) matched
+all 255 edits for the four scalar, affine and list shapes selected below.
+Counted and clone shapes were outside this run. The separate
+[signed campaign](reports/rattle-signed.json) matched all 240 programs.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python interval_replay.py --family window --family mapped-window \
+  --family fixed-pair-window --family sum-window \
+  --worker rattle "$worker" --out /tmp/rattle-interval.json
+python differential.py --seed 99831234209 --cases 24 --vary-budget \
+  --family integer-tails --family integer-tag-window --family integer-byte-window \
+  --family signed-endpoints --family dependent-compact --family int32-window \
+  --family integer-int63 --family shifted-divisible --family wide --family shifted-window \
+  --out /tmp/rattle-signed.json --worker "$worker"
+
 ### First comparisons for Ada, Dart, Fortran, Lira, Logtalk and SWI-Prolog
 
 Follow each package guide to build the worker. The following runs the

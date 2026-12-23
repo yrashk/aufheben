@@ -407,3 +407,49 @@ pub fn project_i64(lo: i64, hi: i64, value: i64) -> Option<i64>
     else if value > hi { Some(hi) }
     else { Some(value) }
 }
+
+// The same inclusive membership rule governs choice validation and the
+// failure predicate on the score after filtering.
+#[total]
+pub fn fails_window(lower: i64, upper: i64, score: i64) -> bool
+    ensures { lower ≤ℤ score → score ≤ℤ upper → result ≡ true }
+    ensures { score <ℤ lower → result ≡ false }
+    ensures { upper <ℤ score → result ≡ false }
+    ensures { upper <ℤ lower → result ≡ false }
+    ensures { result ≡ true → (lower ≤ℤ score) × (score ≤ℤ upper) }
+{
+    match replay_i64(lower, upper, score) {
+        Some(_) => true,
+        None => false,
+    }
+}
+
+// A signed record fits in at most k bytes exactly on the half-open
+// interval [-2^(8k-1), 2^(8k-1)). Specify every transition independently.
+#[total]
+pub fn signed_width64(value: i64) -> u32
+    ensures { (1 ≤ result) × (result ≤ 8) }
+    ensures { result ≤ 1 → ((pos 0 -ℤ pos 128) ≤ℤ value) × (value <ℤ pos 128) }
+    ensures { (pos 0 -ℤ pos 128) ≤ℤ value → value <ℤ pos 128 → result ≤ 1 }
+    ensures { result ≤ 2 → ((pos 0 -ℤ pos 32768) ≤ℤ value) × (value <ℤ pos 32768) }
+    ensures { (pos 0 -ℤ pos 32768) ≤ℤ value → value <ℤ pos 32768 → result ≤ 2 }
+    ensures { result ≤ 3 → ((pos 0 -ℤ pos 8388608) ≤ℤ value) × (value <ℤ pos 8388608) }
+    ensures { (pos 0 -ℤ pos 8388608) ≤ℤ value → value <ℤ pos 8388608 → result ≤ 3 }
+    ensures { result ≤ 4 → ((pos 0 -ℤ pos 2147483648) ≤ℤ value) × (value <ℤ pos 2147483648) }
+    ensures { (pos 0 -ℤ pos 2147483648) ≤ℤ value → value <ℤ pos 2147483648 → result ≤ 4 }
+    ensures { result ≤ 5 → ((pos 0 -ℤ pos 549755813888) ≤ℤ value) × (value <ℤ pos 549755813888) }
+    ensures { (pos 0 -ℤ pos 549755813888) ≤ℤ value → value <ℤ pos 549755813888 → result ≤ 5 }
+    ensures { result ≤ 6 → ((pos 0 -ℤ pos 140737488355328) ≤ℤ value) × (value <ℤ pos 140737488355328) }
+    ensures { (pos 0 -ℤ pos 140737488355328) ≤ℤ value → value <ℤ pos 140737488355328 → result ≤ 6 }
+    ensures { result ≤ 7 → ((pos 0 -ℤ pos 36028797018963968) ≤ℤ value) × (value <ℤ pos 36028797018963968) }
+    ensures { (pos 0 -ℤ pos 36028797018963968) ≤ℤ value → value <ℤ pos 36028797018963968 → result ≤ 7 }
+{
+    if -128 <= value && value < 128 { 1 }
+    else if -32768 <= value && value < 32768 { 2 }
+    else if -8388608 <= value && value < 8388608 { 3 }
+    else if -2147483648 <= value && value < 2147483648 { 4 }
+    else if -549755813888 <= value && value < 549755813888 { 5 }
+    else if -140737488355328 <= value && value < 140737488355328 { 6 }
+    else if -36028797018963968 <= value && value < 36028797018963968 { 7 }
+    else { 8 }
+}

@@ -51,7 +51,7 @@ correctness claim for their bodies.
 
 Separately, all eight native library tests and seven worker tests passed.
 The standalone verifier matched 477 of 739 frozen generation histories,
-skipped 262 and matched all 198 failure replays. The later [native matrix](../../properties/reports/matrix.json)
+skipped 262 and matched all 198 failure replays. The intermediate sample
 at 285c778 records 260 matches, 760 unsupported responses and zero differing responses
 over 1,020 requests after expanding to 170 families. All six inputs matched in 37 families. The new native build passed 23 tests and checked 32 total declarations. It matched 479 frozen generation histories, skipped 260 and matched all 198 failure replays.
 The [fresh native campaign](../../properties/reports/rattle-native.json)
@@ -306,3 +306,15 @@ histories and all 198 failure replays. It skipped 194 histories. All
 rejected. AnTT checked 33 total declarations including signed projection.
 The floating-point operations, multiword product, random word consumption,
 compression decisions and full search schedule remain empirically tested.
+
+At 888666c the [matrix](../../properties/reports/matrix.json) matched
+335 requests including all six in 54 of 170 families. The other 685
+requests returned unsupported. This build also matched 240 fresh
+signed programs and 255 endpoint edits in four families.
+
+The subsequent native build checked 35 total declarations and passed
+26 tests. The worker now uses `fails_window` to classify the filtered
+score and `signed_width64` to size integer records. AnTT checked inclusive
+membership, rejection on reversed limits and both directions of each
+signed width boundary. The width proof does not cover byte extraction,
+base64, or the validity of the enclosing DEFLATE stream.

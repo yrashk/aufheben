@@ -3959,9 +3959,16 @@ After the catalog expanded to 170 families, the 178859c worker matched
 At 285c778 the native Rattle worker matched 260 inputs across 37 complete
 families, with 760 unsupported and no differing responses. A separate
 [seven-family campaign](properties/reports/rattle-wide.json) matched 224
-varied-budget programs. The merged sample covers 34 paths and 34,680
-comparisons. It records 33,764 matches. Thirty-one paths matched all
-170 sampled families, two matched 157 each and Rattle matched 37.
+varied-budget programs. At 888666c signed 64-bit generation and short
+failure compression raised the Rattle sample to 335 matches with 685
+unsupported requests and zero differing responses. All 240 fresh
+[signed programs](properties/reports/rattle-signed.json) and all 255
+[interval edits](properties/reports/rattle-interval.json) across four
+program shapes matched.
+
+The merged sample covers 34 paths and 34,680
+comparisons. It records 33,839 matches. Thirty-one paths matched all
+170 sampled families, two matched 157 each and Rattle matched 54.
 Earlier results retain the cohorts tested at their recorded revisions.
 
 ### Six initial generator comparisons
