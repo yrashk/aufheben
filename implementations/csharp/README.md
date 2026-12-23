@@ -1,5 +1,31 @@
 # Native C# subset
 
+## Save a failing input
+
+Reference `Hegel/Hegel.csproj` in a .NET application. This property throws
+when an integer reaches 10. The runner captures the exception in a report.
+
+```csharp
+using System;
+using System.Linq;
+using Hegel;
+
+var settings = new Settings { Seed = 2, TestCases = 1 };
+var report = Property.Run(tc =>
+{
+    int n = tc.Draw(Generators.Integers().Min(-100).Max(100), "n");
+    if (n >= 10) throw new InvalidOperationException();
+}, settings);
+Console.WriteLine(report.Failures.Single().ReproduceBlob);
+```
+
+### What to expect
+
+The program prints the failure blob. Pass it back through `ReproduceFailure`
+to exercise the same input without searching again.
+
+---
+
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
@@ -13,18 +39,6 @@ dotnet Check/bin/Release/net8.0/Check.dll verify ../../fixtures
 ```
 
 Reference Hegel/Hegel.csproj in an application.
-
-```csharp
-using Hegel;
-
-var settings = new Settings { Seed = 2, TestCases = 1 };
-var report = Property.Run(tc =>
-{
-    int n = tc.Draw(Generators.Integers().Min(-100).Max(100), "n");
-    if (n >= 10) throw new InvalidOperationException();
-}, settings);
-Console.WriteLine(report.Failures.Single().ReproduceBlob);
-```
 
 Property.Test throws the failure. Property.Run returns the report.
 To replay, use the same body and settings with

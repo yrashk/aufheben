@@ -1,7 +1,9 @@
 # SWI-Prolog
 
-Run a unary predicate on generated ground terms. A proof means the case
-passes. Failure returns the first counterexample. Exceptions propagate.
+## Find a counterexample as a term
+
+A proof of the predicate counts as a pass. Compare a claim about squares with
+a claim that every generated integer is nonnegative.
 
 ```prolog
 :- use_module(aufheben).
@@ -13,6 +15,13 @@ example :-
     check(integer(-100,100), 42, 100, square, passed(100)),
     check(integer(-2,4), 42, 2, nonnegative, counterexample(-1)).
 ```
+
+### What to expect
+
+The first check succeeds 100 times. The second finds −1, so the goal succeeds
+by matching `counterexample(-1)`.
+
+---
 
 A budget greater than one starts with the simplest value. Here zero passes
 and the next draw is −1. Each callback receives a fresh child stream.

@@ -1,0 +1,29 @@
+# Swift · nassersala
+
+## Fail on the first even value beyond a limit
+
+Pass a filtered generator to `forAll`. The closure throws when the value is at
+least 17.
+
+```swift
+import Hegel
+
+func example() throws {
+    let gen = Gen<Int>.int(in: 0...100).filter { $0.isMultiple(of: 2) }
+    try forAll(gen, seed: 6) { n in
+        if n >= 17 { throw HegelError.internalError("threshold") }
+    }
+}
+```
+
+### What to expect
+
+Call `try example()` from a test. Catch `PropertyFailure` and save its
+`reproduceBlob` to rerun the counterexample.
+
+---
+
+Use `.package(path: "implementations/swift/nassersala")` and
+`.product(name: "Hegel", package: "nassersala")`.
+
+See the [shared guide](../README.md) for package tests and replay limits.

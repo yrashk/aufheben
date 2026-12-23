@@ -1,12 +1,9 @@
 # Native Hegel subset for Lean
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Inspect a failed assertion
 
-Lean 4.37.1 and Lake, tested on Linux x86-64 with zlib development headers.
-The generator, random streams, mutation, shrinking, replay, reporting and
-worker are written in Lean. The C adapter only passes buffers to zlib.
-No Rust engine or reference package is needed to build or run the library.
+Draw a natural number through 100. A value of 12 already contradicts the claim
+that every draw is smaller.
 
 ```lean
 import Hegel
@@ -22,6 +19,21 @@ def main : IO Unit := do
     let evidence ← replay failure.blob small
     IO.println (reprStr evidence.annotations)
 ```
+
+### What to expect
+
+The example passes the failure blob back to the same property and prints its
+annotations. The assertion text identifies the failing check.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+Lean 4.37.1 and Lake, tested on Linux x86-64 with zlib development headers.
+The generator, random streams, mutation, shrinking, replay, reporting and
+worker are written in Lean. The C adapter only passes buffers to zlib.
+No Rust engine or reference package is needed to build or run the library.
 
 ## Checks
 

@@ -1,5 +1,27 @@
 # Native C++20 subset
 
+## Force a Boolean draw
+
+A probability of one guarantees a true value. Use this small program to check
+your compiler and the public header together.
+
+```cpp
+#include <hegel/hegel.h>
+#include <cassert>
+int main() {
+    hegel::test([](hegel::TestCase& tc) {
+        assert(tc.draw(hegel::generators::weighted_booleans(1.0)));
+    }, {.test_cases = 32, .seed = 42});
+}
+```
+
+### What to expect
+
+With assertions enabled the program exits normally. Change the probability to
+zero and the first assertion fails.
+
+---
+
 [Origin and native implementation](NATIVE.md)
 See also the [adapted upstream C++ frontend](adapted/README.md) sharing this engine.
 
@@ -13,16 +35,6 @@ No GMP source is bundled. API names
 follow the [MIT frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/cpp)
 ([notice](LICENSE.hegel)). The [original baseline](../../baselines/reports/cpp.json)
 runs separately with its Rust backend.
-
-```cpp
-#include <hegel/hegel.h>
-#include <cassert>
-int main() {
-    hegel::test([](hegel::TestCase& tc) {
-        assert(tc.draw(hegel::generators::weighted_booleans(1.0)));
-    }, {.test_cases = 32, .seed = 42});
-}
-```
 
 Run `./test.sh` here. The native test generates Boolean programs, checks
 monotonicity under common seeds, reproduces a real failure and rejects bad

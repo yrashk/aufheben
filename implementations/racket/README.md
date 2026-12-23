@@ -1,5 +1,29 @@
 # Hegel bootstrap in pure Racket
 
+## Generate an interval and replay a list
+
+The first check draws two endpoints and a third value between them. The second
+searches for a list whose sum reaches seven.
+
+```racket
+#lang racket/base
+(require "hegel.rkt")
+
+(check-property (dependent -20 20)
+                (lambda (a b x) (<= (min a b) x (max a b))))
+(define p (hash-set (lists (integers 0 9) 0 6) 'fail_at 7))
+(define-values (trace result) (run p 42))
+(displayln result)
+(displayln (replay p (hash-ref result 'blob)))
+```
+
+### What to expect
+
+Run the file beside `hegel.rkt`. Compare the reported failure with the replay
+at the end. The reduced list is `(7)`. Replay returns that same list.
+
+---
+
 **From scratch.** This package introduces a new API.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
@@ -48,18 +72,6 @@ See [the differential guide](../../properties/DIFFERENTIAL.md) for the campaign 
 distribution includes the reduced regression corpus so those cases can run offline.
 
 ## Use the engine
-
-```racket
-#lang racket/base
-(require "hegel.rkt")
-
-(check-property (dependent -20 20)
-                (lambda (a b x) (<= (min a b) x (max a b))))
-(define p (hash-set (lists (integers 0 9) 0 6) 'fail_at 7))
-(define-values (trace result) (run p 42))
-(displayln result)
-(displayln (replay p (hash-ref result 'blob)))
-```
 
 The public functions live in hegel.rkt. random.rkt implements SplitMix64,
 xoshiro256++, case substreams, Dirichlet sampling, boundary pools and a

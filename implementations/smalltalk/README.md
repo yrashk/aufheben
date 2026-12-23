@@ -1,8 +1,9 @@
 # Smalltalk on Pharo
 
-Load [Aufheben.st](Aufheben.st) in Pharo. A generator block receives
-one case stream. The property block answers a Boolean. The result is
-the first failing value, or `nil` when every example passes.
+## Pass a generator block to a property
+
+Load Aufheben.st into Pharo and evaluate the expression in a Playground. The
+first block supplies a number and the second tests its square.
 
 ```smalltalk
 | result |
@@ -12,9 +13,13 @@ result := Aufheben
     check: [:x | x * x >= 0]
 ```
 
-Change the property to `[:x | x >= 0]` and the range to −2 through 4.
-Zero passes, then −1 fails. The first draw uses the simplest example
-when the budget exceeds one. Later cases receive independent streams.
+### What to expect
+
+Inspect `result`. A passing run returns `nil`. Replace the check with `x * x >
+0` to get zero back as a counterexample.
+
+---
+
 Use `sample boolean: 0.25` for a biased Boolean. Calling a stream several
 times advances its choices in order.
 

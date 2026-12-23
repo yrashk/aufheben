@@ -1,5 +1,26 @@
 # Adapted Elixir generators
 
+## Draw a tagged value
+
+Combine a key from a short list with an integer in a single generator. Match
+the pair inside the test.
+
+```elixir
+alias Hegel.{Generators, TestCase}
+pair = Generators.tuple([Generators.sampled_from([:a, :b]), Generators.integer()])
+Hegel.test!(fn tc ->
+  {key, n} = TestCase.draw!(tc, pair)
+  true = key in [:a, :b] and is_integer(n)
+end, seed: 7)
+```
+
+### What to expect
+
+Both tags are valid. Remove one from the membership check to turn that tag
+into a counterexample.
+
+---
+
 Use Elixir 1.19.7 on OTP 28.5.0.9. Run the two projects in separate BEAM
 processes since both expose Hegel.Generators. From this directory run
 
@@ -14,15 +35,6 @@ with no skips. The 58 tests include 13 selected upstream tests and
 45 shared native tests. The selected finite-float test covers exclusive
 endpoints, a one-sided interval and the default generator. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
-
-```elixir
-alias Hegel.{Generators, TestCase}
-pair = Generators.tuple([Generators.sampled_from([:a, :b]), Generators.integer()])
-Hegel.test!(fn tc ->
-  {key, n} = TestCase.draw!(tc, pair)
-  true = key in [:a, :b] and is_integer(n)
-end, seed: 7)
-```
 
 The engine records nested spans and can copy compatible groups of choices.
 General multi-choice shrinking, arbitrary recursive generators, state machines,

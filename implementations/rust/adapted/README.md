@@ -1,11 +1,9 @@
 # Rust frontend adaptation
 
-**Native adaptation.** This crate retains selected modules and numeric tests
-from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
-under the [MIT license](LICENSE). The [independent Rust frontend](../README.md)
-and this one share the local engine. Cargo's `engine` dependency resolves to
-the parent directory's `hegeltest` package. Neither frontend loads libhegel,
-calls the reference core or consults fixtures during generation.
+## Keep the bounds together
+
+Use `flat_map` to select a second generator after drawing the lower bound. The
+inner `map` keeps both endpoints in the result.
 
 ```rust
 use hegel::{TestCase, generators as gs, generators::Generator};
@@ -19,6 +17,20 @@ fn interval(tc: TestCase) {
     assert!(lo <= hi);
 }
 ```
+
+### What to expect
+
+The pair is ordered but can have zero width. A strict comparison fails when
+the two endpoints coincide.
+
+---
+
+**Native adaptation.** This crate retains selected modules and numeric tests
+from [hegeldev/hegel at `d5c3c738`](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
+under the [MIT license](LICENSE). The [independent Rust frontend](../README.md)
+and this one share the local engine. Cargo's `engine` dependency resolves to
+the parent directory's `hegeltest` package. Neither frontend loads libhegel,
+calls the reference core or consults fixtures during generation.
 
 ## What was adapted
 

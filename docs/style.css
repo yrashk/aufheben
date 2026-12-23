@@ -223,3 +223,30 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
   #implementations td:nth-child(2){text-align:right}
   #implementations .tag,.ancestry span,.ancestry a,.completion a{font-size:13px}
 }
+
+/* Keep the example and its expected outcome together on narrow screens. */
+.profile .lesson{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.35fr);gap:clamp(24px,5vw,70px);align-items:start;border-block:1px solid var(--ink);padding:36px 0 42px;margin-top:28px}
+.lesson h3{font-size:clamp(32px,3.4vw,50px);line-height:1.04;text-wrap:balance}
+.lesson-copy{font-size:19px;line-height:1.52}
+.lesson-copy p{margin:14px 0 0}
+.lesson-copy code{font-size:.85em;background:#eae5d8;padding:1px 4px;border-radius:3px}
+.expect{margin-top:28px;border-left:3px solid #267463;padding-left:18px;color:var(--dim);font-size:17px}
+.expect h4{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:1px;color:#215f51;margin:0}
+.expect p{margin-top:6px}
+.listing{min-width:0}
+.listing .codehead{padding:12px 20px;background:#323932;color:#e8eadf;border-bottom:1px solid #535e54}
+.listing .codehead a{color:#c8dfd8}
+.listing pre{font:14px/1.62 var(--mono);margin:0;padding:20px;overflow:auto;max-height:62vh;tab-size:4}
+.profile .reading .prose{max-width:76ch;line-height:1.62}
+.profile .reading .prose p{margin:0 0 1em}
+.profile .reading h2{font-size:clamp(30px,3vw,43px);text-wrap:balance}
+.profile .reading h3{font-size:clamp(24px,2.2vw,31px);margin-top:1.5em}
+.profile .reading .prose pre{font-size:14px;line-height:1.55}
+@media(max-width:850px){
+  .profile .lesson{display:flex;flex-direction:column;align-items:stretch;padding:24px 0}
+  .lesson-copy{display:contents}
+  .lesson-copy p{margin-top:0}
+  .listing{order:1}
+  .listing pre{padding:14px;font-size:13px}
+  .expect{order:2;margin:0}
+}

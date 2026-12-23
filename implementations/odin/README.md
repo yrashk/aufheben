@@ -1,14 +1,9 @@
 # Native Odin engine
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Check an unsigned bound
 
-Import `hegel` from this directory. The stream, property runner, collection generators,
-shrinkers and tape codec run in Odin. The only system library calls for
-sampling and compression are to libm and zlib. The original
-[Odin baseline](../../baselines/reports/odin.json) retains its own Rust
-engine. See [F12](https://yrashk.com/aufheben/findings.html#F12)
-for the different outcome when filtering rejects every input.
+Use an Odin test procedure to draw from an inclusive interval. Naming the draw
+makes it easier to locate in a failure.
 
 ```odin
 package example
@@ -24,6 +19,23 @@ bounded :: proc(t: ^testing.T) {
     }, {seed = 42, test_cases = 32})
 }
 ```
+
+### What to expect
+
+The upper endpoint is 100. Changing the expectation to `n < 100` would reject
+a legal draw.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+Import `hegel` from this directory. The stream, property runner, collection generators,
+shrinkers and tape codec run in Odin. The only system library calls for
+sampling and compression are to libm and zlib. The original
+[Odin baseline](../../baselines/reports/odin.json) retains its own Rust
+engine. See [F12](https://yrashk.com/aufheben/findings.html#F12)
+for the different outcome when filtering rejects every input.
 
 Use `run` or `run_with_data` for a result you can inspect. Set
 `Settings.reproduce` to a failure's blob to replay it before calling

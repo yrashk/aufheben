@@ -1,14 +1,26 @@
 # Aufheben for Nim
 
-**From scratch.** This package introduces a new API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Find the boundary of a square
 
-Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library, system math functions, the MIT-licensed pure Nim [bigints 1.1.0](https://github.com/nim-lang/bigints/tree/3b5a106b88ec1baa904a059a1430c8335d885075) package and zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
+Pass a Boolean procedure to the integer generator. The procedure checks
+whether each square is nonnegative.
 
 ```nim
 import aufheben
 integers(-100,100).check(proc(x:int):bool = x*x >= 0, seed=123)
 ```
+
+### What to expect
+
+The check succeeds for negative inputs too. Use `> 0` instead and zero becomes
+the smallest counterexample.
+
+---
+
+**From scratch.** This package introduces a new API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+Tested with 64-bit Nim 2.2.4 on Linux. Uses the standard library, system math functions, the MIT-licensed pure Nim [bigints 1.1.0](https://github.com/nim-lang/bigints/tree/3b5a106b88ec1baa904a059a1430c8335d885075) package and zlib 1.2.9 or later (headers and `-lz`) for replay. The package needs no Hegel installation. The verifier reads the shared corpus from this checkout.
 
 Install dependencies from this directory with `nimble install --depsOnly`. Run with `nimble test` or directly with
 

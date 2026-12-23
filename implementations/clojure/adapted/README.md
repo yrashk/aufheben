@@ -1,5 +1,24 @@
 # Clojure frontend adaptation
 
+## Catch an inclusive endpoint
+
+Draw from 126 through 127. The assertion accepts 126 and deliberately excludes
+the other legal value.
+
+```clojure
+(require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
+(h/test! {:seed 42 :test-cases 32}
+  (h/let [x (g/long 126 127)]
+    (assert (< x 127))))
+```
+
+### What to expect
+
+A draw of 127 raises an assertion error. Change `<` to `<=` to include the
+upper endpoint.
+
+---
+
 The adapted entry point runs upstream property macros on a Clojure engine.
 Only the separate upstream test environment loads dev.hegel or libhegel.
 Use one frontend per process. From the repository root run
@@ -17,13 +36,6 @@ Omit the fixture argument for JSON lines.
 For a REPL, start in `implementations/clojure` after the tests and run
 `java -cp 'adapted/src:src:build/deps/*' clojure.main`. The adapted sources
 must precede the shared sources.
-
-```clojure
-(require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
-(h/test! {:seed 42 :test-cases 32}
-  (h/let [x (g/long 126 127)]
-    (assert (< x 127))))
-```
 
 The native subset covers scalar draws, bounded and unique vectors, sets,
 filtering, tuples, alternatives, positional collections, selected settings,

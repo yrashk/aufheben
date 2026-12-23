@@ -1,16 +1,37 @@
 # Native Go frontend
 
+## Put a limit on a slice
+
+Save this as `slice_test.go` in the Go module. Run `go test -run TestSlice`
+to generate slices containing at most eight integers.
+
+```go
+package hegel_test
+
+import (
+    "testing"
+    "hegel.dev/go/hegel"
+)
+
+func TestSlice(t *testing.T) {
+    hegel.Test(t, func(tc *hegel.T) {
+        xs := hegel.Draw(tc, hegel.Lists(hegel.Integers(-10, 10)).MaxSize(8))
+        if len(xs) > 8 { tc.Fail() }
+    }, hegel.WithSeed(17))
+}
+```
+
+### What to expect
+
+Empty slices are legal. Add `len(xs) == 0` to the failure condition to catch
+an assumption that every slice has a first element.
+
+---
+
 **Native adaptation.** This frontend retains upstream code and runs on a local engine.
 The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
 
 The module path stays `hegel.dev/go/hegel` so callers can use a local Go module replacement. Tested on Linux amd64 with Go 1.26.12 and `CGO_ENABLED=0`. The module uses only the Go standard library.
-
-```go
-hegel.Test(t, func(tc *hegel.T) {
-    xs := hegel.Draw(tc, hegel.Lists(hegel.Integers(-10, 10)).MaxSize(8))
-    if len(xs) > 8 { tc.Fail() }
-}, hegel.WithSeed(17))
-```
 
 Run `CGO_ENABLED=0 go test ./...` from this directory.
 

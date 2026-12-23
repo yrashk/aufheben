@@ -1,13 +1,9 @@
 # COBOL
 
-The free-format copybooks run with GnuCOBOL 3.2.0 on Linux x86-64.
-Run `make test` to compile and run the example and native checks.
+## Keep two draws in working storage
 
-## Write an addition property
-
-Set the seed, budget and bounds in working storage. Each iteration
-opens a new test case. Both calls to `ah-draw-integer` consume draws
-from that same case. Save the first value before requesting the second.
+Draw two integers and save the first before the next call replaces it.
+Addition must give the same answer in either order.
 
 ```cobolfree
 identification division.
@@ -38,6 +34,22 @@ procedure division.
     goback.
 copy "aufheben.cpy".
 ```
+
+### What to expect
+
+The example finishes silently on success. Replace both additions with
+subtraction and the first unequal pair prints its callback number.
+
+---
+
+The free-format copybooks run with GnuCOBOL 3.2.0 on Linux x86-64.
+Run `make test` to compile and run the example and native checks.
+
+## Write an addition property
+
+Set the seed, budget and bounds in working storage. Each iteration
+opens a new test case. Both calls to `ah-draw-integer` consume draws
+from that same case. Save the first value before requesting the second.
 
 [Run this example](example.cob) or inspect the [negative control](tests.cob).
 With seed zero, budget 32 and bounds −100 to 100, the first callback

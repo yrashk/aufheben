@@ -1,0 +1,32 @@
+# Swift · semantical
+
+## Test a threshold in Swift Testing
+
+Use the Hegel test attribute to fix the seed and budget. Discard odd values
+before evaluating the expectation.
+
+```swift
+import Hegel
+import Testing
+
+@Test(.hegel.seed(7).testCases(100))
+func example() throws {
+    try property { tc in
+        let x = try tc.draw(.integers(in: 0...100))
+        try tc.assume(x.isMultiple(of: 2))
+        #expect(x < 17)
+    }
+}
+```
+
+### What to expect
+
+Run this test with Swift Testing. An even value of 18 or more breaks the
+expectation. The assumption excludes 17.
+
+---
+
+Use `.package(path: "implementations/swift/semantical")` and
+`.product(name: "Hegel", package: "semantical")`.
+
+See the [shared guide](../README.md) for package tests and replay limits.

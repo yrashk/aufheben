@@ -1,8 +1,9 @@
 # Rattle
 
-This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The checked build places both in one Rattle crate. There is no dependency on the Hegel core.
+## Compare the first two cases
 
-## Draw two examples
+With a budget of 32 the runner begins at the simplest input and then draws
+from a child stream.
 
 ```rust
 use aufheben::stream::Runner;
@@ -12,7 +13,14 @@ assert_eq!(runner.next_case().integer(-100, -1), Some(-1));
 assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
 ```
 
-The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
+### What to expect
+
+The first draw is −1 and the second is −22. Set the budget to one to start
+directly at −22. Keep the budget as well as the seed to repeat a run.
+
+---
+
+This experimental library uses two parts of [Rattle](https://github.com/anthropics/rattle). Plain Rattle declares contracts for interval operations. Its [Rust dialect](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/tests/dialect/README.md) implements the sampler. The checked build places both in one Rattle crate. There is no dependency on the Hegel core.
 
 - `boolean(p)` accepts probabilities in the closed unit interval.
 - `integer(lo, hi)` wraps `integer64(lo, hi)` for signed 32-bit callers. The worker uses signed 64-bit bounds. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 switches to a two-word uniform draw. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks for spans up to 4,294,967,295.

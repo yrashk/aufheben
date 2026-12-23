@@ -1,8 +1,9 @@
 # Writing a property in Lira
 
-Can a Boolean generator produce true? Try to disprove the claim that all
-its results are false. The runner puts each draw in `r0`. Return one to
-continue and zero to stop at the first counterexample.
+## Stop at the first true draw
+
+The property receives a Boolean in `r0`. Count each invocation in `s4`, then
+return one to continue or zero to stop.
 
 ```lira
 evaluate_property:
@@ -11,9 +12,12 @@ evaluate_property:
     return
 ```
 
-The [complete example](test.fi) starts the counter in `s4` at zero.
-At seed 42 with nine cases, the first two draws are false. The third
-is true, so the property returns zero and the counter stops at three.
+### What to expect
+
+With seed 42 and nine cases, false and false are followed by true. The
+complete example in `test.fi` checks that the counter stops at three.
+
+---
 
 ## Run the example
 

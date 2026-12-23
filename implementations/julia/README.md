@@ -1,9 +1,9 @@
 # Aufheben for Julia
 
-**From scratch.** This package introduces a new API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Check the sign of a square
 
-Native Julia 1.11 package. The worker and tests use JSON.jl for the portable protocol. Replay uses libz shipped with Julia on Linux. The runtime has no Rust library, subprocess or fixture dependency.
+Use a do block to test each integer drawn from −100 through 100. The range
+keeps multiplication safely within machine limits.
 
 ```julia
 using Aufheben
@@ -12,6 +12,18 @@ check(integers(-100,100),seed=123) do x
     x*x >= 0
 end
 ```
+
+### What to expect
+
+Zero is the interesting boundary. Replace `>=` with `>` to make its square a
+counterexample.
+
+---
+
+**From scratch.** This package introduces a new API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+Native Julia 1.11 package. The worker and tests use JSON.jl for the portable protocol. Replay uses libz shipped with Julia on Linux. The runtime has no Rust library, subprocess or fixture dependency.
 
 Run from this directory on 64-bit Julia.
 

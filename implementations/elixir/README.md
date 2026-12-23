@@ -1,14 +1,9 @@
 # Native Elixir engine
 
-**From scratch.** This frontend independently implements part of an existing API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Replay an even counterexample
 
-This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
-It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies
-fallback compression and Elixir supplies JSON for the worker. Compare the
-[unmodified Rustler baseline](../../baselines/reports/elixir.json) separately.
-See the licenses for [hegel-elixir](LICENSE.hegel-elixir),
-[Hegel](LICENSE.hegel) and [SunPro’s exponential routine](LICENSE.expm1).
+Use an assumption to discard odd numbers. Raise when an accepted number
+reaches 17.
 
 ```elixir
 alias Hegel.{Generators, TestCase}
@@ -28,6 +23,23 @@ rescue
     Hegel.replay_blob!(body, failure.blob)
 end
 ```
+
+### What to expect
+
+The first failing even number is 18. The rescue clause prints the failure and
+replays the same choices, so the second exception is intentional.
+
+---
+
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+This implementation targets [Marko Vukovic’s Elixir API](https://github.com/mvkvc/hegel-elixir/tree/82706da487e508097b87bebd283b0daf02149ecb).
+It runs entirely on the BEAM. Mix has no package dependencies. OTP supplies
+fallback compression and Elixir supplies JSON for the worker. Compare the
+[unmodified Rustler baseline](../../baselines/reports/elixir.json) separately.
+See the licenses for [hegel-elixir](LICENSE.hegel-elixir),
+[Hegel](LICENSE.hegel) and [SunPro’s exponential routine](LICENSE.expm1).
 
 The public replay API confirms the failing example twice, following
 [F11](https://yrashk.com/aufheben/findings.html#F11).
