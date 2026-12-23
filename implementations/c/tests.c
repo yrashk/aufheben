@@ -46,7 +46,40 @@ static bool bad_range(ah_case *tc, void *ctx) {
     return true;
 }
 
+typedef struct { int lo, hi, divisor; } filter;
+
+static bool multiple(ah_case *tc, void *context) {
+    filter *f = context;
+    if (ah_int(tc, f->lo, f->hi) % f->divisor) return ah_reject(tc);
+    return true;
+}
+
+static bool positive_fails(ah_case *tc, void *context) {
+    (void)context;
+    int x = ah_int(tc, 0, 10);
+    if (!x) return ah_reject(tc);
+    return false;
+}
+
+static void rejection_tests(void) {
+    filter six = {-100, 100, 6}, twenty_one = {-100, 100, 21};
+    ah_result r = ah_check(multiple, &six, 12, 11);
+    assert(r.status == AH_FILTER_TOO_MUCH && r.cases == 59 && r.rejected == 50);
+    r = ah_check(multiple, &twenty_one, 28, 11);
+    assert(r.status == AH_PASS && r.cases == 69 && r.rejected == 58);
+    filter never = {1, 1, 2}, rare = {1, 1000, 1000};
+    r = ah_check_filtered(multiple, &never, 7, 11, true);
+    assert(r.status == AH_UNSATISFIABLE && r.cases == 459 && r.rejected == r.cases);
+    r = ah_check_filtered(multiple, &rare, 7, 11, true);
+    assert(r.status == AH_PASS && r.cases == 661 && r.rejected == 659);
+    r = ah_check(positive_fails, NULL, 42, 10);
+    assert(r.status == AH_FAIL && r.rejected >= 1);
+    assert(!strcmp(r.blob, "AAEAAAAACgEAAAAB"));
+    assert(ah_replay(positive_fails, NULL, "AAEAAAAACgEAAAAA").status == AH_REJECT);
+}
+
 int main(void) {
+    rejection_tests();
     int64_t pair[] = {0, 17};
     ah_result r = ah_check(monotone, pair, 123, 100);
     assert(r.status == AH_FAIL && pair[0] == 17);

@@ -9,9 +9,9 @@
 
 typedef json_object json;
 typedef struct {
-    int64_t lo, hi;
+    int64_t lo, hi, divisor;
     double p;
-    bool integer, first;
+    bool integer, first, even;
 } program;
 
 static const char *decimal(json *x) {
@@ -45,9 +45,10 @@ static bool observe(ah_case *tc, void *ctx) {
     program *p = ctx;
     if (!p->first) putchar(',');
     p->first = false;
-    printf("{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[");
+    int64_t x = p->integer ? ah_int(tc, p->lo, p->hi) : 0;
+    bool reject = (p->even && x % 2) || (p->divisor && x % p->divisor);
+    printf("{\"phase\":\"generate\",\"verdict\":\"%s\",\"draws\":[", reject ? "reject" : "pass");
     if (p->integer) {
-        int64_t x = ah_int(tc, p->lo, p->hi);
         integer(x);
         printf("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":");
         integer(x);
@@ -62,7 +63,7 @@ static bool observe(ah_case *tc, void *ctx) {
         if (p->p == 0 || p->p == 1) printf(".0");
     }
     printf("}}]}");
-    return true;
+    return reject ? ah_reject(tc) : true;
 }
 
 static bool request(json *input) {
@@ -80,7 +81,24 @@ static bool request(json *input) {
     if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
     program p = {.first=true, .p=.5};
     int fields = json_object_object_length(obj);
-    if (!strcmp(name, "integer") && fields == 3) {
+    bool suppress = false;
+    if (!strcmp(name, "integer")) {
+        json *v;
+        if (json_object_object_get_ex(obj, "multiple_of", &v)) {
+            if (!number(v, &p.divisor) || p.divisor <= 0) return false;
+            fields--;
+        }
+        if (json_object_object_get_ex(obj, "even_only", &v)) {
+            if (!json_object_is_type(v, json_type_boolean)) return false;
+            p.even = json_object_get_boolean(v);
+            fields--;
+        }
+        if (json_object_object_get_ex(obj, "suppress_filter", &v)) {
+            if (!json_object_is_type(v, json_type_boolean)) return false;
+            suppress = json_object_get_boolean(v);
+            fields--;
+        }
+        if (fields != 3) return false;
         if (!number(json_object_object_get(obj, "lo"), &p.lo) ||
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
         p.integer = true;
@@ -91,8 +109,13 @@ static bool request(json *input) {
         if (!(p.p >= 0 && p.p <= 1)) return false;
     } else if (strcmp(name,"boolean") || fields != 1) return false;
     printf("{\"trace\":[");
-    ah_result r = ah_check(observe, &p, s, n);
-    printf("],\"result\":{\"status\":\"%s\"}}\n", r.status == AH_PASS ? "pass" : "invalid");
+    ah_result r = ah_check_filtered(observe, &p, s, n, suppress);
+    if (r.status == AH_FILTER_TOO_MUCH) {
+        puts("],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}");
+        return true;
+    }
+    printf("],\"result\":{\"status\":\"%s\"}}\n", r.status == AH_PASS ? "pass" :
+           r.status == AH_UNSATISFIABLE ? "unsatisfiable" : "invalid");
     return true;
 }
 

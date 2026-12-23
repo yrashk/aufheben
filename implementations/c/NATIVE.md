@@ -12,3 +12,7 @@ A context pointer stays caller-owned. Cases and choice records use stack
 storage. The returned result contains the recording by value. The
 callback may run repeatedly during reduction and confirmation. Keep its
 verdict independent of earlier invocations.
+
+Use `return ah_reject(tc)` to discard a case. The caller can inspect
+`result.cases - result.rejected` after `ah_check_filtered`. The result
+structure changed to hold both 64-bit counters. Rebuild existing callers.

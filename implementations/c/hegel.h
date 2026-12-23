@@ -8,10 +8,11 @@ typedef struct ah_case ah_case;
 /* The callback borrows the case for one invocation. The caller owns ctx. */
 typedef bool (*ah_property)(ah_case *tc, void *ctx);
 
-enum ah_status { AH_PASS, AH_FAIL, AH_INVALID };
+enum ah_status { AH_PASS, AH_FAIL, AH_INVALID, AH_FILTER_TOO_MUCH, AH_UNSATISFIABLE, AH_REJECT };
 typedef struct {
     enum ah_status status;
-    unsigned cases;
+    uint64_t cases; /* generation attempts, including rejections */
+    uint64_t rejected;
     char blob[1204]; /* owned V1 recording, empty unless AH_FAIL */
 } ah_result;
 
@@ -19,6 +20,11 @@ typedef struct {
    the case. Draws then return the lower endpoint or false. */
 int64_t ah_int(ah_case *tc, int64_t lo, int64_t hi);
 bool ah_bool(ah_case *tc, double probability);
+/* Return immediately from the callback with return ah_reject(tc).
+   A rejected draw consumes randomness but no valid-case allowance. */
+bool ah_reject(ah_case *tc);
+ah_result ah_check_filtered(ah_property property, void *ctx, uint64_t seed,
+                            unsigned cases, bool suppress_filter);
 ah_result ah_check(ah_property property, void *ctx, uint64_t seed, unsigned cases);
 ah_result ah_replay(ah_property property, void *ctx, const char *blob);
 #endif

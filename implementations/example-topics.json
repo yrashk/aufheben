@@ -6,7 +6,8 @@
     "dependent-index": "Construct an in-bounds index from a generated length.",
     "tree-leaves": "Check a shared leaf budget on arbitrarily shaped binary trees.",
     "unused-text": "Distinguish reaching a failure from reproducing it on a compatible recording.",
-    "empty-alarm": "Show how a zero threshold changes the shortest failing sequence."
+    "empty-alarm": "Show how a zero threshold changes the shortest failing sequence.",
+    "partial-budget": "Distinguish success from completing the requested number of valid trials."
   },
   "guides": {
     "ada": {
@@ -562,10 +563,12 @@
       "language": "c",
       "pending": [],
       "topics": {
-        "Does moving forward keep an index inside a circular buffer?": "dependent-index"
+        "Does moving forward keep an index inside a circular buffer?": "dependent-index",
+        "Did eleven cases really pass?": "partial-budget"
       },
       "files": {
-        "dependent-index": "index.c"
+        "dependent-index": "index.c",
+        "partial-budget": "quota.c"
       }
     },
     "lua": {

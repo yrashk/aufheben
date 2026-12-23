@@ -21,7 +21,8 @@ At seed 382, 30 cases each of integer-landmarks, integer-tails and
 integer-int63 also matched. All 30 signed-endpoints and 30
 signed-cardinality programs returned unsupported. The worker accepts
 plain signed 64-bit integer and Boolean generation, including weighted
-probabilities. It rejects requests with filters or failure conditions.
+probabilities. Integer draws support even_only, multiple_of and suppress_filter.
+Requests with failure conditions remain unsupported.
 The worker does not yet expose replay on the wire. The standalone verifier
 compared draws in 232 scalar generation runs and replayed 116 final
 failures, including changed predicates and incompatible bounds. It skipped
@@ -40,3 +41,14 @@ suffixes and confirms the final failure. It does not reproduce the
 reference shrink schedule, regenerate suffixes or guarantee a minimal
 result on non-monotone predicates. System math rounding can differ in
 the tails.
+
+## Rejecting a generated input
+
+Run `make test build/quota` and `./build/quota`. Seed 7 gives exit 2 after
+two accepted and 659 rejected attempts. Setting the last argument to
+false gives exit 1 after 50 rejections. The native tests check the
+ninth and tenth accepted cases, unsatisfiable inputs, rejection during
+shrinking and rejection during replay. The sanitizer run and all three
+earlier examples and mutations still passed after adding the filter.
+The public result now uses a 64-bit attempt count and adds a rejection
+count. Recompile clients that used the previous struct layout.

@@ -13,7 +13,7 @@ typedef struct { bool flag; i64 value, lo, hi; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
-    bool simple, replay, invalid;
+    bool simple, replay, invalid, rejected;
     unsigned used, limit;
     choice tape[64];
 };
@@ -325,6 +325,11 @@ ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
     bool pass = property(&tc, ctx);
     result.cases = 1;
     if (!tc.invalid) {
+        if (tc.rejected) {
+            result.status = AH_REJECT;
+            result.rejected = 1;
+            return result;
+        }
         result.status = pass ? AH_PASS : AH_FAIL;
         if (!pass) encode(&tc, result.blob);
     }
@@ -339,7 +344,7 @@ static bool try_value(ah_case *best, unsigned i, i64 x, ah_property fn, void *ct
     trial.limit = best->used;
     trial.used = 0;
     trial.tape[i].value = x;
-    if (fn(&trial, ctx) || trial.invalid) return false;
+    if (fn(&trial, ctx) || trial.invalid || trial.rejected) return false;
     *best = trial;
     return true;
 }
@@ -360,20 +365,45 @@ static void reduce(ah_case *best, ah_property fn, void *ctx) {
 }
 
 ah_result ah_check(ah_property property, void *ctx, u64 seed, unsigned cases) {
+    return ah_check_filtered(property, ctx, seed, cases, false);
+}
+
+bool ah_reject(ah_case *tc) {
+    tc->rejected = true;
+    return true;
+}
+
+ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
+                            unsigned cases, bool suppress_filter) {
     ah_result result = {.status=AH_INVALID};
     if (!property || !cases) return result;
     stream parent = start(seed);
-    for (unsigned i = 0; i < cases; i++) {
-        ah_case tc = {.simple=!i && cases > 1, .limit=64};
+    u64 valid = 0;
+    while (valid < cases) {
+        ah_case tc = {.simple=!result.cases && cases > 1, .limit=64};
         if (!tc.simple) spawn(&tc, &parent);
         bool pass = property(&tc, ctx);
         result.cases++;
         if (tc.invalid) return result;
+        if (tc.rejected) {
+            result.rejected++;
+            if (!suppress_filter && valid < 10 && result.rejected >= 50) {
+                result.status = AH_FILTER_TOO_MUCH;
+                return result;
+            }
+            if (result.rejected > 458 + 100 * valid) {
+                result.status = valid ? AH_PASS : AH_UNSATISFIABLE;
+                return result;
+            }
+            continue;
+        }
+        valid++;
         if (!pass) {
             reduce(&tc, property, ctx);
             encode(&tc, result.blob);
             ah_result confirmed = ah_replay(property, ctx, result.blob);
             confirmed.cases = result.cases;
+            confirmed.rejected = result.rejected;
             if (confirmed.status != AH_FAIL) confirmed.status = AH_INVALID;
             return confirmed;
         }
