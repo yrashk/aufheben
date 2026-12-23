@@ -287,6 +287,16 @@ In Ada, pass `Fail_At => 13, Rule => Total_Without_Shrinking` to
 `Hegel.Counted.Run`. The [native test](tests.adb) also filters for
 multiples of 13 to check that the count stays out of the total.
 
+## When does an empty packet fail?
+
+Try the meter example again with `"shrink":true`, `"fail_at":0`,
+`"fail_through":13` and `"multiple_of":13`. The first packet still
+contains **7, 3, 3**. Its total is 13. The reducer can remove every
+reading because zero also passes the filter and falls inside the
+failure window. The final draw `[0]` records just the count.
+
+Use `Rule => Total_To_Empty` with `Fail_At => 0` in `Hegel.Counted.Run`.
+
 ## Does the count belong in the total?
 
 The saved choices are `[2, 3, 4, 8]`. The first number says to read two

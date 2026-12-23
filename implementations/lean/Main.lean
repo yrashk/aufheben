@@ -342,10 +342,12 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let byTotal := text p "kind" == "counted-sum"
   if byTotal && op != "replay" then
     let some hi := number (getVal p "hi") | return err "missing maximum"
-    unless getVal p "shrink" == .bool false && hi >= 1 && hi <= 10 && budget >= 1 && budget <= 24 &&
-        (number (getVal p "fail_at")).isSome do return err "unsupported total schedule"
+    let some lower := number (getVal p "fail_at") | return err "missing threshold"
+    let plain := getVal p "shrink" == .bool false && hi >= 1 && hi <= 10 && budget <= 24
+    let empty := flag p "shrink" && lower == 0 && hi <= 65
+    unless budget >= 1 && (plain || empty) do return err "unsupported total schedule"
   let settings : Settings := {
-    phases := if byTotal || (branching && !flag p "shrink") then #[.generate] else ({} : Settings).phases
+    phases := if (byTotal || branching) && !flag p "shrink" then #[.generate] else ({} : Settings).phases
     seed := some seed.toUInt64, maxExamples := budget.toUInt64
     suppressHealthCheck := if flag p "suppress_filter" then #[.filterTooMuch] else #[] }
   let events ← IO.mkRef #[]

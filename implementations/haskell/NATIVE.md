@@ -167,7 +167,13 @@ from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
 optionally `fail_through` for an inclusive window. The `multiple_of`
 filter checks the sum before applying that window. The first failure
 gets four unreported confirmations and a final observation with the
-original choices. The worker does not yet shrink failing totals.
+original choices.
+
+With `shrink: true`, the worker requires `fail_at: 0` and a maximum
+from 0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
+remains a failure. Five confirmations precede shrinking. Each complete
+attempt checks the sum again. Incomplete packets report an interruption.
+Shrinking with a positive lower threshold remains unsupported.
 
 ## Replay by total
 

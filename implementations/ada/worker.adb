@@ -370,7 +370,7 @@ procedure Worker is
          Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
       elsif Kind = "counted" or By_Total then
-         if By_Total and (Wire.Field (P, "shrink") /= "false" or Wire.Field (P, "fail_at") = "") then
+         if By_Total and (Wire.Field (P, "shrink") not in "false" | "true" or Wire.Field (P, "fail_at") = "") then
             raise Unsupported;
          end if;
          if Lo /= 0 or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= "" then
@@ -385,7 +385,8 @@ procedure Worker is
                                Status, Positive (Modulus), Even, Suppress_Filter,
                                (if Wire.Field (P, "fail_at") = "" then -1 else Through),
                                Natural (Parse (Wire.Field (P, "fail_at", "0"))),
-                               (if By_Total then Hegel.Counted.Total_Without_Shrinking
+                               (if By_Total and Wire.Field (P, "shrink") = "true" then Hegel.Counted.Total_To_Empty
+                                elsif By_Total then Hegel.Counted.Total_Without_Shrinking
                                 else Hegel.Counted.Count_Window));
          end;
          case Status is

@@ -956,6 +956,17 @@ let () =
   assert (List.rev !history = [Generate;Unreported;Unreported;Unreported;Unreported;Final]);
   meter true
 
+let () =
+  let exception Tripped of int list in
+  let settings = Settings.with_seed64 ~test_cases:1 275L in
+  match run_hegel_test ~settings (fun tc ->
+    let readings = draw tc (counted ~maximum:10 ()) in
+    let total = List.fold_left (+) 0 readings in
+    assume tc (total mod 13 = 0);
+    if total <= 13 then raise (Tripped readings)) with
+  | exception Tripped [] -> ()
+  | () -> failwith "missed empty total"
+
 (* Only the two readings contribute to the total. *)
 let () =
   let exception Saved of string in

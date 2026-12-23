@@ -117,7 +117,13 @@ optionally `fail_through` for an inclusive window. A `multiple_of`
 filter applies to the sum before checking that window. Rejected samples
 consume randomness and leave the budget unchanged. The first failure
 gets four unreported confirmations and a final observation with the
-original choices. Shrinking a total remains unsupported.
+original choices.
+
+With `shrink: true`, the worker requires `fail_at: 0` and a maximum
+from 0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
+remains a failure. Five confirmations precede shrinking. Each complete
+attempt checks the sum again. Incomplete packets report an interruption.
+Shrinking with a positive lower threshold remains unsupported.
 
 ## Counted generation
 

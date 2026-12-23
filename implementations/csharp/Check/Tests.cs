@@ -67,6 +67,11 @@ internal static class Tests
         Require(trip["trace"]!.AsArray().Count == 6 && trip["result"]!["draws"]!.ToJsonString() == "[3,7,3,3]");
         meter["program"]!["sized"] = true;
         Require((string?)Program.Run(meter, 1)["result"]!["status"] == "pass");
+        meter["program"]!["sized"] = false;
+        meter["program"]!["shrink"] = true;
+        meter["program"]!["fail_at"] = 0;
+        meter["program"]!["multiple_of"] = 13;
+        Require(Program.Run(meter, 1)["result"]!["draws"]!.ToJsonString() == "[0]");
         var total = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,
              "fail_at":34,"fail_through":34,"multiple_of":17}}

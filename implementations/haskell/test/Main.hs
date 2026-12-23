@@ -257,12 +257,15 @@ run req = do
       budget = get req "budget" 32
       byTotal = kind p == "counted-sum"
       s = H.def{H.testCases=Just budget,H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
-                H.phases=if byTotal || (kind p == "streams" && not (get p "shrink" False)) then Just [H.Generate] else Nothing,
+                H.phases=if (byTotal || kind p == "streams") && not (get p "shrink" False) then Just [H.Generate] else Nothing,
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
   when (replay && kind p `elem` ["list","integer","affine","counted","counted-sum"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
-  when (byTotal && not replay &&
-        (KM.lookup "shrink" p /= Just (J.Bool False) || not (KM.member "fail_at" p) ||
-         n "hi" < 1 || n "hi" > 10 || budget < 1 || budget > 24)) (fail "unsupported total schedule")
+  let validTotal = case KM.lookup "shrink" p of
+        Just (J.Bool False) -> n "hi" >= 1 && n "hi" <= 10 && budget <= 24
+        Just (J.Bool True) -> n "fail_at" == 0 && n "hi" <= 65
+        _ -> False
+  when (byTotal && not replay && (not (KM.member "fail_at" p) || budget < 1 || not validTotal))
+    (fail "unsupported total schedule")
   let counted = countedProgram replay p
   unless (counted || supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""

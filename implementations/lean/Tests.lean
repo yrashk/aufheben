@@ -221,6 +221,15 @@ private def probes : IO Unit := do
   ensure ((← check "meter" (meter true) opts).isSuccess && (← last.get) == [3,2,1,1])
     "shared limit did not repair total"
 
+  let emptyTotal : Property Unit := do
+    let xs ← draw (Gen.countedIntegers 10 false)
+    last.set xs.toList
+    let total := (xs.extract 1 xs.size).foldl (· + ·) 0
+    assume (total % 13 == 0)
+    assertThat (total > 13) "total"
+  let shrunk ← check "total" emptyTotal {seed := some 275, maxExamples := 1}
+  ensure (shrunk.failures.size == 1 && (← last.get) == [0]) "empty total did not fail"
+
   let wide : Property Unit := do
     let xs ← draw (Gen.countedIntegers 2147483647 true)
     last.set xs.toList

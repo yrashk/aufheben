@@ -381,6 +381,14 @@ event retain the same readings. Sharing the limit caps each reading at
 
 To retain the first failure in a native test, pass `Shrink=false` to `Settings`.
 
+## When does an empty packet fail?
+
+Try the meter example again with `"shrink":true`, `"fail_at":0`,
+`"fail_through":13` and `"multiple_of":13`. The first packet still
+contains **7, 3, 3**. Its total is 13. The reducer can remove every
+reading because zero also passes the filter and falls inside the
+failure window. The final draw `[0]` records just the count.
+
 ## Does the count belong in the total?
 
 The saved choices are `[2, 3, 4, 8]`. Read the first number as an

@@ -1,6 +1,7 @@
 ah-start-counted.
     if ah-maximum < 0 or ah-maximum > 65 or ah-budget > 1000
-        or (ah-total-only = 1 and (ah-maximum < 1 or ah-maximum > 10 or ah-budget > 24))
+        or (ah-shrink-total = 1 and ah-fail-at not = 0)
+        or (ah-total-only = 1 and ah-shrink-total = 0 and (ah-maximum < 1 or ah-maximum > 10 or ah-budget > 24))
         display 'Counted maximum or budget outside supported range' upon stderr
         stop run returning 1
     end-if

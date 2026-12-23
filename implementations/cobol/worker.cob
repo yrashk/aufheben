@@ -132,7 +132,7 @@ request-case.
     else
         move '"tuple"' to field-token
     end-if
-    move 0 to ah-total-only
+    move 0 to ah-total-only ah-shrink-total
     evaluate field-token
       when '"integer"' when '"counted"' when '"counted-sum"'
         move 0 to boolean-case
@@ -140,7 +140,11 @@ request-case.
         if field-token = '"counted-sum"'
             move 1 to ah-total-only
             move '"shrink":' to field-name perform extract-field
-            if field-token not = 'false' perform unsupported exit paragraph end-if
+            evaluate field-token
+              when 'true' move 1 to ah-shrink-total
+              when 'false' continue
+              when other perform unsupported exit paragraph
+            end-evaluate
         end-if
         move '"lo":' to field-name perform extract-field
         if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
@@ -157,7 +161,7 @@ request-case.
         end-if
         if boolean-case = 3
             if ah-min not = 0 or ah-max > 65 perform unsupported exit paragraph end-if
-            if ah-total-only = 1 and (ah-max < 1 or ah-max > 10)
+            if ah-total-only = 1 and ah-shrink-total = 0 and (ah-max < 1 or ah-max > 10)
                 perform unsupported exit paragraph
             end-if
             move ah-max to ah-maximum
@@ -190,6 +194,7 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-fail-at = function numval(field-token)
+        if ah-shrink-total = 1 and ah-fail-at not = 0 perform unsupported exit paragraph end-if
         move ah-maximum to ah-fail-through
         if ah-total-only = 1 compute ah-fail-through = ah-maximum * ah-maximum end-if
         move '"fail_through":' to field-name perform extract-field
@@ -213,7 +218,7 @@ request-case.
         perform unsupported exit paragraph
     end-if
     compute ah-budget = function numval(field-token)
-    if ah-total-only = 1 and ah-budget > 24 perform unsupported exit paragraph end-if
+    if ah-total-only = 1 and ah-shrink-total = 0 and ah-budget > 24 perform unsupported exit paragraph end-if
     if boolean-case = 2
         perform run-tuple
         exit paragraph

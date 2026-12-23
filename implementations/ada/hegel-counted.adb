@@ -23,13 +23,21 @@ package body Hegel.Counted is
       Decision : Verdict;
       Minimum : Size := 0;
 
-      By_Total : constant Boolean := Rule = Total_Without_Shrinking;
+      By_Total : constant Boolean := Rule /= Count_Window;
       Upper : constant Integer :=
         (if By_Total and Fail_Through = -1 then Maximum * Maximum else Fail_Through);
 
       function Judge (X : Natural) return Verdict is
         (if X mod Multiple_Of /= 0 or (Even_Only and X mod 2 /= 0) then Reject
          elsif X in Fail_At .. Upper then Fail else Pass);
+
+      function Subject (Values : Readings) return Natural is
+         Total : Natural := 0;
+      begin
+         if not By_Total then return Values'Length; end if;
+         for X of Values loop Total := Total + X; end loop;
+         return Total;
+      end Subject;
 
       procedure Reduce (Initial : Readings) is
          Best, Probe : Readings := Initial;
@@ -44,7 +52,7 @@ package body Hegel.Counted is
             if Remember then Known.Include (Count & Values); end if;
             if Count = 1 and Values'Length = 1 then Singles (Values (1)) := True; end if;
             Observe (Count, Values, Shrink,
-                     (if Values'Length < Count then Interrupted else Judge (Count)), Improved);
+                     (if Values'Length < Count then Interrupted else Judge (Subject (Values))), Improved);
          end Attempt;
 
          procedure Extend (Count : Positive; Kept : Readings := []; Extra : Positive := 16) is
@@ -319,7 +327,9 @@ package body Hegel.Counted is
          if not Seen.Contains (Trial (1 .. Width)) then Prefix := Width; end if;
       end Propose;
    begin
-      if By_Total then
+      if Rule = Total_To_Empty then
+         if Fail_At /= 0 then raise Constraint_Error; end if;
+      elsif By_Total then
          if Maximum not in 1 .. 10 or Budget > 24 then raise Constraint_Error; end if;
       else
          --  A failure window can be empty after filtering. In that case
@@ -355,15 +365,11 @@ package body Hegel.Counted is
          Seen.Include (Trial (1 .. N + 1));
          declare
             Values : constant Readings (1 .. N) := Trial (2 .. N + 1);
-            Total : Natural := 0;
          begin
-            if By_Total then
-               for X of Values loop Total := Total + X; end loop;
-            end if;
-            Decision := Judge (if By_Total then Total else N);
+            Decision := Judge (Subject (Values));
             Observe (N, Values, Generating, Decision, False);
             if Decision = Fail then
-               if By_Total then
+               if Rule = Total_Without_Shrinking then
                   for Repeat in 1 .. 4 loop
                      Observe (N, Values, Unreported, Fail, False);
                   end loop;

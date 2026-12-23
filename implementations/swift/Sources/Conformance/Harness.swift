@@ -418,19 +418,21 @@ public struct Harness {
               !replay || request["blob"].text != nil else { throw Problem.malformed }
         let byTotal = p["kind"].text == "counted-sum"
         if byTotal && !replay {
-            guard p["shrink"] == .bool(false), p["fail_at"].number != nil,
-                  (1...10).contains(p["hi"].number!), (1...24).contains(count) else {
+            let hi = p["hi"].number!
+            let plain = p["shrink"] == .bool(false) && (1...10).contains(hi) && count <= 24
+            let empty = p["shrink"] == .bool(true) && p["fail_at"].number == 0 && hi <= 65
+            guard p["fail_at"].number != nil, count >= 1, plain || empty else {
                 throw Problem.unsupported
             }
         }
         let opts = Options(seed: seed,budget: count,suppressFilter: p["suppress_filter"] == .bool(true),
-                           shrink: !byTotal && (p["kind"].text != "streams" || p["shrink"] == .bool(true)),
+                           shrink: (!byTotal && p["kind"].text != "streams") || p["shrink"] == .bool(true),
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
         var replayBlob: String?
         func observe(_ event: Event) {
             if replay && event.verdict == .pass { replayBlob = event.blob }
-            if event.verdict == .interrupted && p["kind"].text == "counted" {
+            if event.verdict == .interrupted && (byTotal || p["kind"].text == "counted") {
                 draws = .array(event.nodes.compactMap { node in
                     if case let .integer(x,_) = node { return JSON.wire(x) }
                     return nil

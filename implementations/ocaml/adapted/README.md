@@ -110,6 +110,8 @@ The optional binary32 projection is a local extension.
 Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
 with `../_build/default/adapted/check.exe` from here. With shrinking disabled,
 the first failing packet keeps all three readings, 7, 3 and 3.
+Enable shrinking with a zero lower threshold to see the
+[empty packet](../README.md#when-does-an-empty-packet-fail).
 
 ## Does the count belong in the total?
 

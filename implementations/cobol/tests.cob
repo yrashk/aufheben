@@ -207,6 +207,14 @@ procedure division.
     move ah-count to ah-consumed
     perform ah-judge-counted
     if ah-count not = 3 or ah-subject > 9 or ah-verdict not = 'pass' stop run returning 1 end-if
+    move 1 to ah-shrink-total
+    move 0 to ah-sized ah-fail-at confirmation-count
+    move 13 to ah-divisor
+    perform ah-start-counted
+    perform ah-next-counted
+    perform ah-reduce-counted
+    if confirmation-count not = 5 or ah-phase not = 'final' or ah-count not = 0
+        or ah-verdict not = 'fail' stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
@@ -214,6 +222,10 @@ copy "counted.cpy".
 copy "counted-reduce.cpy".
 ah-observe-counted.
     add 1 to probe-count
+    if ah-shrink-total = 1
+        if ah-phase = 'unreported' add 1 to confirmation-count end-if
+        exit paragraph
+    end-if
     if ah-total-only = 1
         if ah-phase = 'unreported' add 1 to confirmation-count end-if
         if ah-counted-tape(1:4) not = x'03070303' or ah-verdict not = 'fail'

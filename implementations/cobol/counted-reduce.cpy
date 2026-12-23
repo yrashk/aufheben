@@ -64,7 +64,7 @@ ah-reduce-counted.
     perform ah-find-minimum
     move 0 to ah-improved ah-known-count
     move 'unreported' to ah-phase
-    if ah-total-only = 1
+    if ah-total-only = 1 and ah-shrink-total = 0
         perform 4 times perform ah-probe-counted end-perform
         move 'final' to ah-phase
         perform ah-probe-counted

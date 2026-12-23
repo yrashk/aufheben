@@ -46,6 +46,12 @@ class NativeTest {
         assertEquals("pass",Check.run(p,275,1).getAsJsonObject("result").get("status").getAsString());
         p.remove("shrink");
         assertThrows(IllegalArgumentException.class, () -> Check.run(p,275,1));
+        p.addProperty("shrink",true);
+        assertThrows(IllegalArgumentException.class, () -> Check.run(p,275,1));
+        p.addProperty("sized",false);
+        p.addProperty("fail_at",0);
+        p.addProperty("multiple_of",13);
+        assertEquals("[0]",Check.run(p,275,1).getAsJsonObject("result").get("draws").toString());
     }
 
     @Test void countedSumSkipsLengthAndUnusedSuffix() {

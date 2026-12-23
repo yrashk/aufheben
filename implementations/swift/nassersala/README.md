@@ -37,6 +37,8 @@ See the [shared guide](../README.md) for package tests and replay limits.
 Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
 with `.build/debug/Check` from here. With shrinking disabled,
 the first failing packet keeps all three readings, 7, 3 and 3.
+Enable shrinking with a zero lower threshold to see the
+[empty packet](../README.md#when-does-an-empty-packet-fail).
 
 ## Does the count belong in the total?
 

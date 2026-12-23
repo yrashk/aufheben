@@ -235,6 +235,14 @@ main = hspec $ do
       take 1 examples `shouldBe` [(1,1)]
       any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
+    it "shrinks a filtered sum to zero readings" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 275), H.testCases=Just 1}
+      H.Failures fs <- H.result <$> H.check opts (do
+        xs <- H.forAll (G.counted 10 False)
+        H.assume (sum xs `mod` 13 == 0)
+        H.assert (sum xs > 13) "total")
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[]"]
     it "confirms the first failing total without shrinking" $ do
       let opts = H.def{H.seed=Just (H.SeedFixed 275), H.testCases=Just 1, H.phases=Just [H.Generate]}
           meter shared = do

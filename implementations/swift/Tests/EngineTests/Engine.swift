@@ -115,6 +115,16 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func emptyTotalStillFails() throws {
+    let trip = try check(.init(seed: 275,budget: 1)) { tc in
+        let packet = try tc.countedIntegers(upTo: 10)
+        let total = packet.dropFirst().reduce(0, +)
+        try tc.assume(total % 13 == 0)
+        if total <= 13 { throw Bug.threshold }
+    }
+    #expect(trip?.blob == "AAEAAAAACgEAAAAA")
+}
+
 @Test func totalWithoutShrinking() throws {
     let opts = Options(seed: 275,budget: 1,shrink: false)
     var events = [Event]()

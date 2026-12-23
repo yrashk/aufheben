@@ -158,10 +158,15 @@ internal static class Program
         bool mixedReplay = (kind is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float") && standalone;
         if (standalone && kind == "list" && p["fail_at"] == null)
             throw new ArgumentException("List replay requires a sum predicate");
-        if (kind == "counted-sum" && (p["fail_at"] == null || !standalone &&
-            ((bool?)p["shrink"] != false || budget is < 1 or > 24 ||
-             Number(p["hi"]) < 1 || Number(p["hi"]) > 10)))
-            throw new ArgumentException("Unsupported total schedule");
+        if (kind == "counted-sum")
+        {
+            var hi = Number(p["hi"]);
+            bool plain = (bool?)p["shrink"] == false && hi >= 1 && hi <= 10 && budget <= 24;
+            bool empty = (bool?)p["shrink"] == true && p["fail_at"] != null &&
+                         Number(p["fail_at"]) == 0 && hi >= 0 && hi <= 65;
+            if (p["fail_at"] == null || !standalone && (budget < 1 || !(plain || empty)))
+                throw new ArgumentException("Unsupported total schedule");
+        }
         bool counted = kind is "counted" or "counted-sum";
         if (counted && Number(p["lo"]) != 0) throw new ArgumentException("Expected lower bound zero");
         var gen = counted || kind == "streams" ? null : Compile(p);
@@ -212,7 +217,7 @@ internal static class Program
         {
             Seed = standalone ? 0UL : (ulong)Number(request["seed"]),
             TestCases = budget,
-            Shrink = kind != "counted-sum" && (kind != "streams" || (bool?)p["shrink"] == true),
+            Shrink = (kind != "counted-sum" && kind != "streams") || (bool?)p["shrink"] == true,
             SuppressHealthCheck = (bool?)p["suppress_filter"] == true ? HealthCheck.FilterTooMuch : HealthCheck.None,
             ReproduceFailure = blob == null ? [] : [blob]
         };

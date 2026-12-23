@@ -82,9 +82,11 @@ public final class Check {
             case "sample" -> p.size()==2 && p.has("values");
             case "constant" -> p.size()==2 && p.has("value");
             case "counted-sum" -> p.has("shrink") && p.get("shrink").isJsonPrimitive() &&
-                p.getAsJsonPrimitive("shrink").isBoolean() && !p.get("shrink").getAsBoolean() &&
-                p.has("fail_at") && number(p.get("lo")).signum()==0 &&
-                number(p.get("hi")).signum()>0 && number(p.get("hi")).intValueExact()<=10;
+                p.getAsJsonPrimitive("shrink").isBoolean() && p.has("fail_at") && number(p.get("lo")).signum()==0 &&
+                (p.get("shrink").getAsBoolean()
+                    ? number(p.get("fail_at")).signum()==0 && number(p.get("hi")).signum()>=0 &&
+                      number(p.get("hi")).intValueExact()<=65
+                    : number(p.get("hi")).signum()>0 && number(p.get("hi")).intValueExact()<=10);
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (p.size()==5 || p.has("fail_at") && p.size()==(p.has("fail_through") ? 7 : 6) &&
@@ -421,13 +423,14 @@ public final class Check {
     static JsonObject run(JsonObject p, long seed, long budget) {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
         boolean byTotal = p.get("kind").getAsString().equals("counted-sum");
-        if (byTotal && budget > 24) throw new IllegalArgumentException("Total budget exceeds 24");
+        boolean keepFirst = byTotal && !p.get("shrink").getAsBoolean();
+        if (keepFirst && budget > 24) throw new IllegalArgumentException("Total budget exceeds 24");
         boolean counted = byTotal || p.get("kind").getAsString().equals("counted");
         boolean branches = p.get("kind").getAsString().equals("streams");
         Generator<?> gen = branches || counted ? null : compile(p);
         var trace = new JsonArray();
         var failure = new AssertionError("counterexample");
-        var settings = new Settings().seed(seed).testCases(budget).shrink(!byTotal);
+        var settings = new Settings().seed(seed).testCases(budget).shrink(!keepFirst);
         if (p.has("suppress_filter") && p.get("suppress_filter").getAsBoolean())
             settings = settings.suppressHealthCheck(HealthCheck.FILTER_TOO_MUCH);
         var report = Hegel.run(tc -> {
