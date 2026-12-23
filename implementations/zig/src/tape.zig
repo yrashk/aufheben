@@ -123,10 +123,9 @@ fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!
             3 => _ = try take(data, try length(data)),
             4 => {
                 const n = try length(data);
-                for (0..n) |_| {
-                    const cp = try length(data);
-                    if (cp > 0x10ffff or (cp >= 0xd800 and cp <= 0xdfff)) return error.BadTape;
-                }
+                // Only the typed text draw interprets these words as Unicode.
+                if (n > data.len / 4) return error.BadTape;
+                _ = try take(data, n * 4);
             },
             5 => try validateSuffix(data, try length(data), depth + 1),
             else => return error.BadTape,
@@ -454,7 +453,8 @@ test "scalar prefix validates nested records but ignores undeclared bytes" {
     try std.testing.expectEqual(42, try decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested ++ .{255}))));
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ nested[0 .. nested.len - 1].*))));
     try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 255, 1 }))));
-    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
+    try std.testing.expectEqual(42, try decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0, 0 }))));
+    try std.testing.expectError(error.BadTape, decodeWide(codec.Encoder.encode(&buf, &(prefix ++ .{ 4, 1, 0, 0, 0, 0, 216, 0 }))));
 }
 
 // Split a heterogeneous tape into individual typed choices. Keep the original
