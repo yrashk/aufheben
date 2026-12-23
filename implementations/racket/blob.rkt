@@ -51,7 +51,7 @@
   (define packed
     (and (<= 9 (bytes-length body) max-body)
          (let ([out (open-output-bytes)])
-           (define short (and (<= (bytes-length body) 147) (short-deflate body)))
+           (define short (and (<= (bytes-length body) 300) (short-deflate body)))
            (if short (write-bytes short out) (deflate (open-input-bytes body) out))
            (bytes-append (bytes #x78 #x9c) (get-output-bytes out) (adler32 body)))))
   (define payload

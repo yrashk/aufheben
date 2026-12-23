@@ -559,3 +559,13 @@
                        '((3 0 3) (3 1 3) (3 3 0) (3 3 1) (3 3 2) (1 1 1)))
                (equal? (last trace) (replay p (hash-ref result 'blob))))
     (error 'pass-order "unexpected post-deletion probes or replay")))
+
+(property 'wide-sibling-roundtrip (integers 1 1087)
+          (lambda (bits)
+            (define x (arithmetic-shift 1 bits))
+            (define tape (list (clone-record (list x)) (clone-record (list (- -1 x)))))
+            (equal? tape (blob-choices (failure-blob tape)))))
+(define probe-value (arithmetic-shift 1 480))
+(unless (equal? (failure-blob (list (clone-record (list probe-value (add1 probe-value)))))
+                "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa")
+  (error 'wide-child "match search changed the compressed replay"))

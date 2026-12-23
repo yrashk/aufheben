@@ -10,8 +10,8 @@ import (
 )
 
 func TestShortBlocks(t *testing.T) {
-	for size := 0; size <= 128; size++ {
-		for _, period := range []int{1, 2, 3, 4, 7, 13, 16, 32, 49, 64} {
+	for size := 0; size <= 300; size++ {
+		for _, period := range []int{1, 2, 3, 4, 7, 13, 16, 32, 49, 64, 128, 193, 257} {
 			raw := make([]byte, size)
 			for i := range raw {
 				raw[i] = byte((i%period)*131 + 254)

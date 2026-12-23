@@ -5,12 +5,10 @@ import math
 import math.bits
 
 // Single-block V1 writer, adapted from Aufheben's Go port following
-// miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951. Restrict match lengths
-// and distances to those reachable within a 147-byte tape (10 bytes of headers and
-// up to 137 signed bytes for a 1088-bit magnitude).
+// miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 const length_bases = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59,
-	67, 83, 99, 115, 131, 163]
-const distance_bases = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129]
+	67, 83, 99, 115, 131, 163, 195, 227, 258]
+const distance_bases = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257]
 const code_order = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 
 struct BlockToken {
@@ -111,14 +109,25 @@ fn (mut w BitWriter) emit(x int, width int) {
 	}
 }
 
-fn block_match(data []u8, i int) (int, int) {
-	mut length, mut distance := 2, 0
-	// Zero is the writer's empty dictionary entry.
-	for j := i - 1; j > 0; j-- {
-		mut k := 0
-		for i + k < data.len && data[i + k] == data[j + k] { k++ }
-		if k > length {
-			length, distance = k, i - j
+// miniz_oxide level six spends one probe on up to three entries
+// of the same hash chain. A suffix hit ends the group early.
+fn block_match(data []u8, prior []int, i int, initial int) (int, int) {
+	limit := math.min(258, data.len - i)
+	mut length, mut distance := initial, 0
+	mut j := i
+	budget := if initial < 32 { 43 } else { 11 }
+	for _ in 0 .. budget {
+		if length >= limit { break }
+		for _ in 0 .. 3 {
+			j = prior[j]
+			if j == 0 { return length, distance }
+			if data[i + length - 1] != data[j + length - 1] || data[i + length] != data[j + length] {
+				continue
+			}
+			mut n := 0
+			for n < limit && data[i + n] == data[j + n] { n++ }
+			if n > length { length, distance = n, i - j }
+			break
 		}
 	}
 	return length, distance
@@ -156,14 +165,27 @@ fn (mut w BitWriter) dynamic_header(lit []int, dist []int) bool {
 }
 
 fn short_deflate(data []u8) ?[]u8 {
-	if data.len > 147 { return none }
+	if data.len > 300 { return none }
 	mut w := BitWriter{}
 	mut items := []BlockToken{}
+	mut heads := map[int]int{}
+	mut prior := []int{len: data.len}
+	for i := 1; i + 2 < data.len; i++ {
+		key := (int(data[i]) << 10 ^ int(data[i + 1]) << 5 ^ int(data[i + 2])) & 32767
+		prior[i] = heads[key]
+		heads[key] = i
+	}
 	mut i := 0
 	for i < data.len {
-		n, d := block_match(data, i)
-		next, _ := block_match(data, i + 1)
-		if d == 0 || next > n {
+		mut n, mut d := block_match(data, prior, i, 2)
+		for d != 0 && n < 128 {
+			longer, offset := block_match(data, prior, i + 1, n)
+			if offset == 0 { break }
+			items << BlockToken{int(data[i]), 0, 0}
+			i++
+			n, d = longer, offset
+		}
+		if d == 0 {
 			items << BlockToken{int(data[i]), 0, 0}
 			i++
 		} else {
@@ -196,7 +218,7 @@ fn short_deflate(data []u8) ?[]u8 {
 		w.emit(literals[t.symbol], lit[t.symbol])
 		if t.extra != 0 {
 			k := t.symbol - 257
-			w.emit(t.value - length_bases[k], math.max(0, k / 4 - 1))
+			if k != 28 { w.emit(t.value - length_bases[k], math.max(0, k / 4 - 1)) }
 			j := block_slot(distance_bases, t.extra)
 			w.emit(offsets[j], dist[j])
 			w.emit(t.extra - distance_bases[j], math.max(0, j / 2 - 1))

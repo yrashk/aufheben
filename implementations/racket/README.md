@@ -165,7 +165,7 @@ execution remain open. The repository test script
 includes both frozen clone corpora.
 
 The short DEFLATE encoder follows miniz_oxide 0.8.9 for single blocks
-through 147 bytes, with a library fallback for exceptional length tables
+through 300 bytes, with a library fallback for exceptional length tables
 and longer tapes. See [LICENSE.miniz](LICENSE.miniz).
 
 ### Repeated choices in required lists

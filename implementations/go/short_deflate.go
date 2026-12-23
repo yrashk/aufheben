@@ -99,7 +99,7 @@ func blockRuns(sizes []int) []blockItem {
 }
 
 func shortDeflate(data []byte) []byte {
-	if len(data) > 147 {
+	if len(data) > 300 {
 		panic("short deflate limit")
 	}
 	out := []byte{0x78, 0x9c}
@@ -113,27 +113,58 @@ func shortDeflate(data []byte) []byte {
 			count -= 8
 		}
 	}
-	match := func(i int) (length, distance int) {
-		length = 2
-		for j := i - 1; j > 0; j-- {
-			k := 0
-			for i+k < len(data) && data[i+k] == data[j+k] {
-				k++
-			}
-			if k > length {
-				length, distance = k, i-j
+	// miniz_oxide level 6 probes three candidates at a time. Once a
+	// candidate passes the two-byte suffix filter it uses up the group.
+	heads := make(map[int]int)
+	prior := make([]int, len(data))
+	for i := 1; i+2 < len(data); i++ {
+		key := (int(data[i])<<10 ^ int(data[i+1])<<5 ^ int(data[i+2])) & 32767
+		prior[i], heads[key] = heads[key], i
+	}
+	match := func(i, length int) (int, int) {
+		limit := min(258, len(data)-i)
+		distance, j := 0, i
+		budget := 43
+		if length >= 32 {
+			budget = 11
+		}
+		for ; budget > 0 && length < limit; budget-- {
+			for k := 0; k < 3; k++ {
+				j = prior[j]
+				if j == 0 {
+					return length, distance
+				}
+				if data[i+length-1] != data[j+length-1] || data[i+length] != data[j+length] {
+					continue
+				}
+				n := 0
+				for n < limit && data[i+n] == data[j+n] {
+					n++
+				}
+				if n > length {
+					length, distance = n, i-j
+				}
+				break
 			}
 		}
-		return
+		return length, distance
 	}
-	lengths := []int{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131}
-	distances := []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129}
+	lengths := []int{3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258}
+	distances := []int{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257}
 	slot := func(table []int, n int) int { return sort.SearchInts(table, n+1) - 1 }
 	var items []blockItem
 	for i := 0; i < len(data); {
-		n, d := match(i)
-		next, _ := match(i + 1)
-		if d == 0 || next > n {
+		n, d := match(i, 2)
+		for d != 0 && n < 128 {
+			longer, offset := match(i+1, n)
+			if offset == 0 {
+				break
+			}
+			items = append(items, blockItem{int(data[i]), 0, 0})
+			i++
+			n, d = longer, offset
+		}
+		if d == 0 {
 			items = append(items, blockItem{int(data[i]), 0, 0})
 			i++
 		} else {
@@ -202,7 +233,9 @@ func shortDeflate(data []byte) []byte {
 		emit(literals[t.symbol], lit[t.symbol])
 		if t.extra != 0 {
 			j := t.symbol - 257
-			emit(t.value-lengths[j], max(0, j/4-1))
+			if j != 28 {
+				emit(t.value-lengths[j], max(0, j/4-1))
+			}
 			j = slot(distances, t.extra)
 			emit(offsets[j], dist[j])
 			emit(t.extra-distances[j], max(0, j/2-1))

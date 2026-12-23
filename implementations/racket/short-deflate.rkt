@@ -4,28 +4,54 @@
 
 ;; RFC 1951 single-block encoding. Match miniz_oxide 0.8.9's block
 ;; threshold, lazy matching, leaf priority and repeat codes (LICENSE.miniz).
-(define lengths '#(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131))
-(define distances '#(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129))
+(define lengths '#(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258))
+(define distances '#(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257))
 (define order '(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15))
 (define (slot bases n)
   (for/last ([(b i) (in-indexed bases)] #:break (> b n)) i))
 
 (define (tokens bs)
   (define n (bytes-length bs))
-  (define (match-at i)
-    (for/fold ([best 2] [distance 0]) ([j (in-range (sub1 i) 0 -1)])
-      (define k (let loop ([k 0])
-                  (if (and (< (+ i k) n) (= (bytes-ref bs (+ i k)) (bytes-ref bs (+ j k))))
-                      (loop (add1 k)) k)))
-      (if (> k best) (values k (- i j)) (values best distance))))
+  (define heads (make-hasheqv))
+  (define prior (make-vector n 0))
+  (define (byte i) (bytes-ref bs i))
+  (for ([i (in-range 1 (- n 2))])
+    (define key (bitwise-and 32767 (bitwise-xor (arithmetic-shift (byte i) 10)
+                                                (arithmetic-shift (byte (+ i 1)) 5)
+                                                (byte (+ i 2)))))
+    (vector-set! prior i (hash-ref heads key 0))
+    (hash-set! heads key i))
+  ;; Level six checks up to three hash-chain links per probe. A matching
+  ;; two-byte suffix ends the probe even when the full match is shorter.
+  (define (match-at i initial)
+    (define limit (min 258 (- n i)))
+    (let search ([j i] [best initial] [distance 0] [left (if (< initial 32) 43 11)])
+      (cond
+        [(or (zero? left) (>= best limit)) (values best distance)]
+        [else
+         (let probe ([p j] [links 3])
+           (define next (vector-ref prior p))
+           (cond
+             [(zero? next) (values best distance)]
+             [(and (= (byte (+ i best -1)) (byte (+ next best -1)))
+                   (= (byte (+ i best)) (byte (+ next best))))
+              (define k (let count ([k 0])
+                          (if (and (< k limit) (= (byte (+ i k)) (byte (+ next k))))
+                              (count (add1 k)) k)))
+              (search next (max k best) (if (> k best) (- i next) distance) (sub1 left))]
+             [(= links 1) (search next best distance (sub1 left))]
+             [else (probe next (sub1 links))]))])))
   (let loop ([i 0])
     (cond [(= i n) '((256 0 0))]
           [else
-           (define-values (k d) (match-at i))
-           (define-values (next _) (match-at (add1 i)))
-           (if (or (zero? d) (> next k))
-               (cons (list (bytes-ref bs i) 0 0) (loop (add1 i)))
-               (cons (list (+ 257 (slot lengths k)) k d) (loop (+ i k))))])))
+           (define-values (length distance) (match-at i 2))
+           (let lazy ([i i] [k length] [d distance])
+             (define-values (next offset)
+               (if (and (positive? d) (< k 128)) (match-at (add1 i) k) (values 0 0)))
+             (cond [(positive? offset)
+                    (cons (list (byte i) 0 0) (lazy (add1 i) next offset))]
+                   [(zero? d) (cons (list (byte i) 0 0) (loop (add1 i)))]
+                   [else (cons (list (+ 257 (slot lengths k)) k d) (loop (+ i k)))]))])))
 
 ;; The queue starts in symbol order. Stable sorting appends an internal
 ;; node after all existing leaves and older nodes of the same weight.
@@ -75,7 +101,7 @@
   (reverse out))
 
 (define (short-deflate bs)
-  (unless (<= (bytes-length bs) 147) (error 'short-deflate "oversize block"))
+  (unless (<= (bytes-length bs) 300) (error 'short-deflate "oversize block"))
   (define bits 0)
   (define size 0)
   (define (emit v w)
@@ -117,7 +143,7 @@
       (when (> (caddr t) 0)
         (define j (- v 257))
         (define k (slot distances (caddr t)))
-        (emit (- (cadr t) (vector-ref lengths j)) (max 0 (sub1 (quotient j 4))))
+        (emit (- (cadr t) (vector-ref lengths j)) (if (= j 28) 0 (max 0 (sub1 (quotient j 4)))))
         (symbol offsets k)
         (emit (- (caddr t) (vector-ref distances k)) (max 0 (sub1 (quotient k 2))))))
     (apply bytes (for/list ([i (in-range 0 size 8)]) (bitwise-bit-field bits i (+ i 8))))))

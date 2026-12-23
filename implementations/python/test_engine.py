@@ -11,6 +11,18 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_short_block_match_search(self):
+        import zlib
+        from hegel.short_deflate import compress
+
+        raw = bytes(300)
+        self.assertEqual(zlib.decompress(compress(raw)), raw)
+        x = 1 << 480
+        program = dict(kind='streams', lo=0, hi=1, fail_at=2*x+1,
+                       steps=[['clone', 0], ['int', 1, x, x], ['int', 1, x+1, x+1]])
+        self.assertEqual(run_program(program, 42, 1)[1]['blob'],
+                         'AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa')
+
     def test_address_failure_fields(self):
         for program, values, draw in [
             (dict(kind="uuid", version=1, allow_nil=False), [3, 16], "00000000000010038000000000000010"),

@@ -9,8 +9,8 @@ from heapq import heapify, heappop, heappush
 from itertools import groupby
 import zlib
 
-LENGTH = (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131)
-DISTANCE = (1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129)
+LENGTH = (3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258)
+DISTANCE = (1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257)
 ORDER = (16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)
 
 
@@ -58,20 +58,49 @@ def runs(widths):
 
 
 def tokens(data):
-    def match(i):
-        length, distance = 2, 0
-        for j in range(i-1, 0, -1):
-            n = 0
-            while i+n < len(data) and data[i+n] == data[j+n]:
-                n += 1
-            if n > length:
-                length, distance = n, i-j
+    # miniz_oxide level six visits the chain in groups of three. A
+    # matching two-byte suffix consumes the rest of that probe group.
+    prior = [0] * len(data)
+    heads = {}
+    for i in range(1, len(data)-2):
+        key = (data[i]<<10 ^ data[i+1]<<5 ^ data[i+2]) & 32767
+        prior[i] = heads.get(key, 0)
+        heads[key] = i
+
+    def match(i, length=2):
+        limit = min(258, len(data)-i)
+        distance = 0
+        j = i
+        if limit > length:
+            for _ in range(43 if length < 32 else 11):
+                for _ in range(3):
+                    j = prior[j]
+                    if not j:
+                        return length, distance
+                    if data[i+length-1:i+length+1] == data[j+length-1:j+length+1]:
+                        break
+                else:
+                    continue
+                n = 0
+                while n < limit and data[i+n] == data[j+n]:
+                    n += 1
+                if n > length:
+                    length, distance = n, i-j
+                    if n == limit:
+                        break
         return length, distance
 
     i = 0
     while i < len(data):
         n, d = match(i)
-        if not d or match(i+1)[0] > n:
+        while d and n < 128:
+            longer, offset = match(i+1, n)
+            if not offset:
+                break
+            yield data[i], 0, 0
+            i += 1
+            n, d = longer, offset
+        if not d:
             yield data[i], 0, 0
             i += 1
         else:
@@ -81,7 +110,7 @@ def tokens(data):
 
 
 def compress(data):
-    if len(data) > 147:
+    if len(data) > 300:
         return zlib.compress(data)
     bits = size = 0
 
@@ -118,7 +147,7 @@ def compress(data):
         emit(*literals[v])
         if d:
             j = v-257
-            emit(n-LENGTH[j], max(0, j//4-1))
+            emit(n-LENGTH[j], 0 if j == 28 else max(0, j//4-1))
             j = bisect_right(DISTANCE, d)-1
             emit(*distances[j])
             emit(d-DISTANCE[j], max(0, j//2-1))

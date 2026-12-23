@@ -4,14 +4,14 @@ import compress.zlib
 import math.big
 
 fn test_short_deflate_round_trip() ! {
-	for size in 0 .. 148 {
-		for period in [1, 2, 3, 4, 7, 13, 16, 32, 49, 64, 128, 129, 143] {
+	for size in 0 .. 301 {
+		for period in [1, 2, 3, 4, 7, 13, 16, 32, 49, 64, 128, 129, 143, 193, 257] {
 			data := []u8{len: size, init: u8((index % period) * 131 + 254)}
 			block := short_deflate(data) or { return error('unexpected fallback') }
 			assert zlib.decompress(block)! == data
 		}
 	}
-	if _ := short_deflate([]u8{len: 148}) {
+	if _ := short_deflate([]u8{len: 301}) {
 		assert false
 	}
 }
