@@ -349,9 +349,14 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
     void Reorder()
     {
         if (best.Length < 2) return;
-        bool sorted = Attempt(best.Order().ToArray());
-        if (!Pair) return;
-        if (sorted) { Replace(0,0); Replace(1,0); }
+        Attempt(best.Order().ToArray());
+    }
+
+    // Sorting may move earlier in the next sweep without promoting these probes.
+    void PairProbes()
+    {
+        Replace(0, 0);
+        Replace(1, 0);
         I tail = best[1];
         if (improvements < 500 && !seen.Values.Any(entry => entry.Values[0] == tail))
             for (int i = 0; i < 2; i++) evaluate([tail], false, true);
@@ -374,8 +379,8 @@ internal sealed class ListReducer(I[] initial, int minimum, int limit, I high, S
     {
         for (int i = 0; i < best.Length; i++) if (best[i] <= 10) Replace(i, 0, Mode.Inspect);
         if (Pair) Attempt([0,0]);
-        void Blocks() { if (!Pair && best.Length > 1) Chunks(); }
-        List<Action> passes = [Duplicates, Simplify, Reorder, Blocks, Binary, Bisect,
+        void Blocks() { if (best.Length > 1) Chunks(); }
+        List<Action> passes = [Duplicates, Simplify, Reorder, Pair ? PairProbes : Blocks, Binary, Bisect,
             Offset, Transfer, LowerTogether, Probe];
         if (!Pair) passes.Insert(0, DeleteSpans);
         // Stable priority retains the preceding sweep's order within ties.

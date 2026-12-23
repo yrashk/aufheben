@@ -231,6 +231,21 @@ internal static class Tests
         Throws<Counterexample>(() => Property.Test(tc => Triples(tc, 9), replayOptions));
         Throws<DidNotReproduceException>(() => Property.Test(tc => Triples(tc, 10), replayOptions));
         var pair = Generators.Lists(Generators.Integers().Min(0).Max(9)).MinSize(2).MaxSize(2);
+        // F218. Both probe orders minimize to [0,7], but only one matches the trace.
+        List<Outcome> pairOrder = [];
+        var pairOptions = settings with { Seed = 8802065995614469676, TestCases = 3 };
+        var sortedFailure = new Engine(tc =>
+        {
+            if (tc.Draw(pair, "pair").Sum() >= 7) throw new Counterexample();
+        }, pairOptions, (o, _, _) => pairOrder.Add(o)).Run().Failures.Single();
+        Require(((List<int>)sortedFailure.Draws["pair"]!).SequenceEqual(new[] { 0, 7 }));
+        Require(pairOrder.Count == 37);
+        Require(((List<int>)pairOrder[33].Case.Draws["pair"]!).SequenceEqual(new[] { 0, 1 }));
+        for (int i = 34; i <= 35; i++)
+        {
+            Require(pairOrder[i].Verdict == "interrupted");
+            Require(pairOrder[i].Case.Values.SequenceEqual(new object[] { (BigInteger)7 }));
+        }
         void PairSum(TestCase tc)
         {
             if (tc.Draw(pair, "pair").Sum() >= 12) throw new Counterexample();

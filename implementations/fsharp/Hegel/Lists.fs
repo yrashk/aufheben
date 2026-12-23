@@ -261,16 +261,15 @@ module internal Lists =
                 for i in 0..best.Length-1 do replace Reduce i 0I |> ignore
             if pair then zero() else repeat zero
         let reorder () =
-            if best.Length>1 then
-                let sorted = attempt Reduce (Array.sort best)
-                if pair then
-                    if sorted then
-                        for i in 0..1 do replace Reduce i 0I |> ignore
-                    let tail = best[1]
-                    if improvements < 500 && not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
-                        for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
+            if best.Length>1 then attempt Reduce (Array.sort best) |> ignore
+        // Successful sorting changes priority independently of the pair probes.
+        let pairProbes () =
+            for i in 0..1 do replace Reduce i 0I |> ignore
+            let tail = best[1]
+            if improvements < 500 && not (Seq.exists (fun (xs:bigint[]) -> xs[0]=tail) seen.Keys) then
+                for _ in 1..2 do evaluate [|Number tail|] false true |> ignore
         let blocks () =
-            if not pair && best.Length>1 then chunks()
+            if best.Length>1 then chunks()
         let bisect () =
             repeat (fun () ->
                 for i in 0..best.Length-1 do
@@ -281,7 +280,7 @@ module internal Lists =
         let lowerTogether () =
             if pair || (best.Length>=2 && Array.sum best>high) then coordinated()
             elif best.Length>0 then lowerPrefixes()
-        let passes = [duplicates; simplify; reorder; blocks; binary; bisect; offset; transfer; lowerTogether; probe]
+        let passes = [duplicates; simplify; reorder; (if pair then pairProbes else blocks); binary; bisect; offset; transfer; lowerTogether; probe]
         // Keep the preceding sweep's order within each priority class.
         let rec schedule steps =
             let shorter,improved,idle = ResizeArray<_>(),ResizeArray<_>(),ResizeArray<_>()

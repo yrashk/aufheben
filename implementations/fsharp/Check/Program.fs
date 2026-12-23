@@ -549,6 +549,19 @@ let tests () =
         [|0;0;0;0;0;0;4;6;0;8;7|]
         [||] ])
     let pair = (Gen.list (Gen.int.Min(0).Max(9))).MinSize(2).MaxSize(2)
+    // F218. The final pair alone cannot detect reordered interruptions.
+    let pairOrder = ResizeArray<Outcome>()
+    let pairOptions = Settings(Seed=Nullable 8802065995614469676UL,TestCases=3L)
+    let sortedPair (tc:TestCase) =
+        if List.sum (tc.Draw(pair,"pair")) >= 7 then raise Counterexample
+    let sortedReport = Engine.run pairOptions sortedPair (fun o _ _ -> pairOrder.Add o)
+    let sortedFailure = Array.exactlyOne sortedReport.Failures
+    require (unbox<int list> sortedFailure.Draws["pair"] = [0;7])
+    require (pairOrder.Count=37)
+    require (unbox<int list> (snd pairOrder[33].Case.Draws[0]) = [0;1])
+    for i in 34..35 do
+        require (pairOrder[i].Verdict="interrupted")
+        require (Array.map (fun (n:Node) -> n.Value) pairOrder[i].Case.Nodes = [|Number 7I|])
     let pairSum (tc:TestCase) =
         if List.sum (tc.Draw(pair,"pair")) >= 12 then raise Counterexample
     for seed in 1UL..16UL do

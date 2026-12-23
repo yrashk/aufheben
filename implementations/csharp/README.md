@@ -137,6 +137,13 @@ sum threshold. The reducer confirms failures, replays interrupted attempts
 and redistributes values. The worker can also replay a shorter failing
 prefix and return its consumed choices.
 
+The [F218 regression](../../properties/reports/pair-order.json) tests
+probe order after sorting improves a pair. With seed `8802065995614469676`,
+budget 3 and two integers in 0…9, fail at a sum of 7. At trace index 33
+the reducer must try `[0, 1]` before two interrupted attempts. Scheduling
+the probes separately keeps them in order even when sorting moves earlier
+on the next sweep. Both orders produce the same final pair `[0, 7]`.
+
 ## Repeated choices during list shrinking
 
 Variable lists with more than two required elements now enter the
