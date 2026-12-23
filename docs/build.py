@@ -428,9 +428,9 @@ def excerpt(lines, block, label, filename='differential.py'):
     <pre tabindex="0"><code>{code}</code></pre>'''
 
 
-def upstream_sample(p, report, ids):
+def upstream_sample(p, report, ids, directory=ROOT / 'baselines/samples'):
     key = p['baseline']
-    path = ROOT / 'baselines/samples' / (key + '.json')
+    path = directory / (key + '.json')
     sample = json.loads(path.read_text())
     inputs = report['inputs']
     digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
@@ -439,9 +439,10 @@ def upstream_sample(p, report, ids):
     require(key == sample['project'] and
             sample['revision'] == p['report']['revision'] and
             sample['identity'] == p['report']['identity'], f'Wrong upstream version for {key}')
+    sizes = Counter(item['family'] for item in inputs)
     for family, row in sample['families'].items():
         c = Counter(row['counts'])
-        require(c['run'] + c['skipped'] == report['count'] and c['replay'] <= c['run']
+        require(c['run'] + c['skipped'] == sizes[family] and c['replay'] <= c['run']
                 and min(c.values()) >= 0, f'Incomplete upstream counts for {key}/{family}')
         for mode in ('run', 'replay'):
             errors = c[mode + '_errors']
@@ -621,6 +622,33 @@ def matrix(family, labels, report, sample_kind='generated inputs'):
     <tbody>{table}</tbody></table>{upstream_results(family, report)}</details>'''
 
 
+def original_booleans(data):
+    directory = ROOT / 'properties/reports'
+    report = json.loads((directory / 'boolean-boundaries-matrix.json').read_text())
+    cases, _ = supplemental_data(report, directory)
+    inputs = []
+    for filename, part in sorted(report['sources'].items(), key=lambda pair: pair[1]['start']):
+        start = part['start']
+        inputs.extend(dict(case, family=Path(filename).stem)
+                      for case in cases[start:start + part['count']])
+    ids = {item['family'] for item in inputs}
+    folder = ROOT / 'baselines/samples/boolean'
+    rows = []
+    for key, p in sorted({p['baseline']: p for p in data if p.get('baseline')}.items()):
+        sample = upstream_sample(p, dict(inputs=inputs), ids, folder)
+        totals = sum((Counter(row['counts']) for row in sample['families'].values()), Counter())
+        different = totals['run'] - totals['run_matches'] - totals['run_errors']
+        rows.append(f"""<tr><th scope="row"><a href="{BLOB}/baselines/samples/boolean/{key}.json">{esc(key)}</a></th>
+            <td>{esc(sample['identity']['core'])}</td><td>{totals['run_matches']}</td>
+            <td>{different}</td><td>{totals['run_errors']}</td><td>{totals['skipped']}</td></tr>""")
+    return f"""<h4>Original bindings</h4><p>Each row covers {len(inputs)} callback histories.
+        Select a binding for its first differing field per subset. Skips include unsupported
+        adapter operations and seeds outside the host range.</p>
+        <div style="overflow-x:auto"><table><thead><tr><th>Binding</th><th>Rust core</th>
+        <th>Matched</th><th>Differed</th><th>Errors</th><th>Skipped</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody></table></div>"""
+
+
 def boolean_law():
     source = (ROOT / 'properties/boolean_boundaries.py').read_text()
     lines = source.splitlines(keepends=True)
@@ -634,7 +662,7 @@ def boolean_law():
     A fair draw must match a weight of ½. Only zero and one force the result.
     Compare every choice and its constraints with the reference.</p>
     <p><a href="findings.html#F229">See the COBOL counterexample and all before and after results</a>.
-    These extra checks do not change the rankings.</p>
+    <a href="findings.html#F230">Compare original bindings</a>. These extra checks do not change the rankings.</p>
     {code}</details>"""
 
 
@@ -1148,6 +1176,8 @@ def findings():
             followup = e['followup']
             extra += '<h4>Follow-up comparison</h4>' + supplemental_table(
                 e['id'] + '-followup', followup['matrix'], implementations, followup['campaigns'])
+        if e.get('original_booleans'):
+            extra += original_booleans(implementations)
         if e.get('strict_replay'):
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra

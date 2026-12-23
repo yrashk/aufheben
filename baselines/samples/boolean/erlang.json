@@ -1,0 +1,47 @@
+{
+  "families": {
+    "boolean-decision": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-decision-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    },
+    "boolean-endpoints-fresh": {
+      "counts": {
+        "run": 128,
+        "run_matches": 128
+      }
+    },
+    "boolean-fair": {
+      "counts": {
+        "run": 32,
+        "run_matches": 32
+      }
+    },
+    "boolean-fair-fresh": {
+      "counts": {
+        "run": 64,
+        "run_matches": 64
+      }
+    }
+  },
+  "identity": {
+    "core": "0.43.7",
+    "runtime": "28"
+  },
+  "inputs_sha256": "5caebc650c3295b0b4c9a971b00cebcb874cd53a4b17a707c5c9cc141977c317",
+  "project": "erlang",
+  "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
+}

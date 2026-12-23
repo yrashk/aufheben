@@ -562,3 +562,25 @@ for name in python lean elixir; do
   diff -u "samples/signed-pair-$name.json" "/tmp/pair-$name.json"
 done
 ```
+
+### Boolean decision boundaries
+
+Run these commands from this directory after preparing the original
+bindings. Use the same cache as for the ranked sample. Start with Python
+and replace `python` after `sample.py` with another project name to
+compare its callbacks. Preserve file order so that the witness indices
+and the input digest refer to the same programs as the native run.
+
+```bash
+b=../properties/reports
+python sample.py python --examples \
+  "$b"/boolean-{decision,endpoints,fair}.json \
+  "$b"/boolean-{decision,endpoints,fair}-fresh.json \
+  --out /tmp/boolean-python.json
+diff samples/boolean/python.json /tmp/boolean-python.json
+```
+
+The [reports](samples/boolean/) record the first difference in each
+subset. The adapters compare callback histories only. The native workers
+also compare the exact choice nodes. An unsupported operation or seed
+contributes a skip and never counts as a match.

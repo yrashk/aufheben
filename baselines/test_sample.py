@@ -33,3 +33,21 @@ class SampleExtension(unittest.TestCase):
         self.assertEqual(result['inputs_sha256'], input_hash(self.inputs))
         self.assertEqual(result['families']['boolean'], self.previous['families']['boolean'])
         self.assertEqual(result['families']['list']['run_error']['index'], 1)
+
+    def test_boolean_example_order(self):
+        import json
+        from pathlib import Path
+        from sample import example_inputs
+        root = Path(__file__).resolve().parent
+        directory = root.parent / 'properties/reports'
+        matrix = json.loads((directory / 'boolean-boundaries-matrix.json').read_text())
+        paths = [directory / f'boolean-{name}{suffix}.json' for suffix in ('', '-fresh')
+                 for name in ('decision', 'endpoints', 'fair')]
+        inputs = example_inputs(paths, matrix)
+        self.assertEqual(len(inputs), 384)
+        self.assertEqual(inputs[1]['seed'], 1464091)
+        for key in PINS:
+            report = json.loads((root / 'samples/boolean' / (key+'.json')).read_text())
+            self.assertEqual(input_hash(inputs), report['inputs_sha256'])
+        with self.assertRaises(ValueError):
+            example_inputs(paths, dict(matrix, libhegel='changed'))
