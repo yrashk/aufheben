@@ -2,7 +2,7 @@
 
 ## Run a paragraph as a property
 
-`make test` builds [addition](example.cob), [making change](change.cob)
+`make test` builds [addition](examples/example.cob), [making change](examples/change.cob)
 and [the native runner checks](property-tests.cob) with GnuCOBOL 3.2 and
 `-lz`. The [mutation test](property-check.sh) builds temporary copies,
 introduces the two manual defects and checks the reduced witnesses, exit

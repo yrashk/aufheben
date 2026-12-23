@@ -15,7 +15,7 @@ make build/aufheben.o
 
 ## Write a property
 
-Open [duration.f90](duration.f90). Save a copy before making changes.
+Open [examples/duration.f90](examples/duration.f90). Save a copy before making changes.
 
 ```fortran
 program duration
@@ -59,7 +59,7 @@ Extend the expression with `.and. rest >= 0 .and. rest < 60` to check that the c
 
 ## Test a function
 
-Open [postage.f90](postage.f90) and save a copy. Each stamp covers 100 grams. Check that the postage covers the letter and that one fewer stamp would leave it short.
+Open [examples/postage.f90](examples/postage.f90) and save a copy. Each stamp covers 100 grams. Check that the postage covers the letter and that one fewer stamp would leave it short.
 
 ```fortran
 program postage
@@ -123,6 +123,6 @@ With the defect in place, run `build/postage AAEAAAAACgEAAAAB`. Only the saved o
 
 Passing `blob=saved` to `check` asks for a reduced example of the first failure. Add `shrink=.false.` to keep the original. On success `saved` stays unallocated. `replay_case` distinguishes a changed verdict from an invalid token or an incompatible set of draws.
 
-Try a whole tray of letters in [batch.f90](batch.f90). Run `make build/batch && build/batch` and look for `Slots passed`. Each letter has a slot from 1 to the tray size. Change `zero_based = slot - 1` to `zero_based = slot` and rerun. The three-letter tray shrinks to `Letters = 1, slot = 1`. That slot belongs at index zero. Restore the subtraction and rerun.
+Try a whole tray of letters in [examples/batch.f90](examples/batch.f90). Run `make build/batch && build/batch` and look for `Slots passed`. Each letter has a slot from 1 to the tray size. Change `zero_based = slot - 1` to `zero_based = slot` and rerun. The three-letter tray shrinks to `Letters = 1, slot = 1`. That slot belongs at index zero. Restore the subtraction and rerun.
 
 When a smaller count needs fewer draws, the shrinker drops the unused tail and clamps retained values to their new bounds. Public replay still rejects spare or out-of-range values. The shrinker cannot insert new draws, delete arbitrary middle choices or guarantee the smallest failure.

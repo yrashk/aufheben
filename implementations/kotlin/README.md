@@ -17,7 +17,7 @@ mkdir -p build
 
 ## Write a property
 
-Open [Days.kt](Days.kt). Copy it before experimenting.
+Open [examples/Days.kt](examples/Days.kt). Copy it before experimenting.
 
 ```kotlin
 import aufheben.*
@@ -39,7 +39,7 @@ a simpler failing input.
 ## Run it
 
 ```sh
-kotlinc Aufheben.kt Days.kt -include-runtime -d build/days.jar
+kotlinc Aufheben.kt examples/Days.kt -include-runtime -d build/days.jar
 java -jar build/days.jar
 ```
 
@@ -59,7 +59,7 @@ What happens if you allow a single two-digit value as well?
 
 ## Test a function
 
-Open [Delivery.kt](Delivery.kt). An order of five items qualifies for free
+Open [examples/Delivery.kt](examples/Delivery.kt). An order of five items qualifies for free
 delivery. Check the entire qualifying interval up to the shop's order limit.
 
 ```kotlin
@@ -79,7 +79,7 @@ fun main() {
 ```
 
 ```sh
-kotlinc Aufheben.kt Delivery.kt -include-runtime -d build/delivery.jar
+kotlinc Aufheben.kt examples/Delivery.kt -include-runtime -d build/delivery.jar
 java -jar build/delivery.jar
 ```
 
@@ -94,7 +94,7 @@ as well and require the quoted fee of three for those orders.
 
 ## Repeat a failure
 
-Save the blob printed with the failing draw. In `Delivery.kt` replace
+Save the blob printed with the failing draw. In `examples/Delivery.kt` replace
 `forAll(seed = 42u, property = discount)` with
 `replay("AAEAAAAACgEAAAAF", discount)`. Compile and run as above.
 The replay checks only the order of five items. A normal run stops at

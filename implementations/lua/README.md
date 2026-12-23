@@ -18,7 +18,7 @@ lua -e 'assert(math.maxinteger > 2^53 and 1 + 2^-52 > 1)'
 
 ## Write a property
 
-Open [slot.lua](slot.lua). Each ten-row page uses slots one through ten.
+Open [examples/slot.lua](examples/slot.lua). Each ten-row page uses slots one through ten.
 The calculation should stay in that range across page boundaries.
 
 ```lua
@@ -40,7 +40,7 @@ the result. Returning false stops the search and saves the first failure.
 ## Run it
 
 ```sh
-lua slot.lua
+lua examples/slot.lua
 ```
 
 Expect `pass` after 50 successful trials. The first trial uses the legal
@@ -59,7 +59,7 @@ no row zero? Add a check that the first row of each page maps to slot one.
 
 ## Test a function
 
-Open [pages.lua](pages.lua). Enough pages must fit every row. Taking away
+Open [examples/pages.lua](examples/pages.lua). Enough pages must fit every row. Taking away
 one page must leave at least one row without a slot.
 
 ```lua
@@ -81,7 +81,7 @@ print(result.status, result.blob or "")
 ```
 
 ```sh
-lua pages.lua
+lua examples/pages.lua
 ```
 
 Expect `pass`. Replace `(rows + 9) // 10` with `rows // 10`. The first row
@@ -96,8 +96,8 @@ as well. Decide separately whether an empty report needs a cover page.
 
 ## Repeat a failure
 
-Replace the last two lines in `pages.lua` with
-`print(h.replay("AAEAAAAACgEAAAAB", fits).verdict)`. Run `lua pages.lua`.
+Replace the last two lines in `examples/pages.lua` with
+`print(h.replay("AAEAAAAACgEAAAAB", fits).verdict)`. Run `lua examples/pages.lua`.
 The recording supplies exactly one row, so the broken function prints
 `fail`. Restore the rounding adjustment and it prints `pass`. Return to
 the original two lines to search across all 50 trials again.

@@ -1,3 +1,4 @@
+vpath %.c examples
 CFLAGS ?= -O2 -std=c11 -Wall -Wextra -Werror -ffp-contract=off
 JSON_LIB ?= -ljson-c
 
@@ -6,7 +7,7 @@ all: build/worker
 build/worker build/verify: LDLIBS += $(JSON_LIB)
 build/%: %.c hegel.c hegel.h
 	mkdir -p build
-	$(CC) $(CPPFLAGS) $(CFLAGS) $< hegel.c $(LDLIBS) -lm -lz -o $@
+	$(CC) -I. $(CPPFLAGS) $(CFLAGS) $< hegel.c $(LDLIBS) -lm -lz -o $@
 test: build/tests build/mirror build/pages build/index
 	./build/tests
 	./build/mirror

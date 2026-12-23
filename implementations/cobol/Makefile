@@ -1,3 +1,4 @@
+vpath %.cob examples
 COBC = cobc
 
 .PHONY: all test

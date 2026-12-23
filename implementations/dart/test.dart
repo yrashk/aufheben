@@ -1,4 +1,4 @@
-import 'offsets.dart' show offsets;
+import 'examples/offsets.dart' show offsets;
 import 'worker.dart' show run;
 import 'lib/hegel.dart';
 

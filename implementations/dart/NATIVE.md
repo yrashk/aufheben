@@ -93,7 +93,7 @@ differ from the reference.
 
 `replayCounted` reads a zero-based count and checks the remaining
 record count before iterating. The worker saves only the count and
-consumed readings. See [the example](counted.dart) and run
+consumed readings. See [the example](examples/counted.dart) and run
 `dart test.dart` for changed bounds, missing readings and removed
 scalar predicates.
 
@@ -105,14 +105,14 @@ as well as passes. Run `dart test.dart` for copy and filter regressions.
 length. `minimumExclusive: 0` requires at least one reading. The observer
 sees the first failure, repeat attempts, interrupted and accepted probes
 and the final sample. The worker serializes the final tape for replay.
-By default the empty sample fails. With `allowEmpty: true`, an unfiltered maximum of 1–10 and a positive threshold, the reducer keeps one reading. See [single.dart](single.dart).
+By default the empty sample fails. With `allowEmpty: true`, an unfiltered maximum of 1–10 and a positive threshold, the reducer keeps one reading. See [examples/single.dart](examples/single.dart).
 
-[`pairs.dart`](pairs.dart) uses `ignoreBelow` to change the lower end
+[`examples/pairs.dart`](examples/pairs.dart) uses `ignoreBelow` to change the lower end
 of the failure interval. The first admissible count in that interval
 determines the smallest failing batch. Positive minima support maxima
 through ten. All lengths share a cache of attempted tapes. Explicit
 retries still produce callbacks even if the readings repeat. See
-[groups.dart](groups.dart) for a count that also appears as a reading.
+[examples/groups.dart](examples/groups.dart) for a count that also appears as a reading.
 The predicate currently depends on length alone.
 
 The `counted-sum` replay callback adds the values returned by

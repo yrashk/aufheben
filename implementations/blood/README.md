@@ -15,7 +15,7 @@ cd implementations/blood
 
 ## Write a property
 
-Open [example.blood](example.blood) and start with its first test.
+Open [examples/example.blood](examples/example.blood) and start with its first test.
 
 ```blood
 namespace hegel

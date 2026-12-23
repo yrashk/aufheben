@@ -98,7 +98,7 @@ python recheck.py reports/pair-limit.json reports/pair-cache.json --replay --che
 ```
 
 All 1,504 new collection and 384 new pair programs matched.
-The [Swift collection campaigns](../swift/EXAMPLES.md#collections-and-filter-retries)
+The [Swift collection campaigns](../swift/examples/README.md#collections-and-filter-retries)
 supplied 2,052 additional inputs and six reductions. The historical
 pair reports supplied 1,600 programs and four reductions, including
 1,008 replays and 1,008 changed predicates. Strict list replay matched

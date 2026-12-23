@@ -76,7 +76,7 @@ include failure replay and rejection of malformed tree tapes.
 
 ### Counted integer draws
 
-See the [receipt example](../EXAMPLES.md#sum-the-two-prices) for the counted draw helper.
+See the [receipt example](../examples/README.md#sum-the-two-prices) for the counted draw helper.
 
 The adaptation runs the shared [counted draw helper](../MAINTENANCE.md#counted-integer-draws)
 through this project's own `Hegel.Generators.integer/1`. The count and

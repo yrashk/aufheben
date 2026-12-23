@@ -15,7 +15,7 @@ mkdir -p build
 
 ## Write a property
 
-Open [balance.pas](balance.pas). Save a copy before trying the edit below.
+Open [examples/balance.pas](examples/balance.pas). Save a copy before trying the edit below.
 
 ```pascal
 program Balance;
@@ -42,7 +42,7 @@ end.
 ## Run it
 
 ```sh
-fpc -FEbuild -FUbuild balance.pas
+fpc -Fu. -FEbuild -FUbuild examples/balance.pas
 build/balance
 ```
 
@@ -58,7 +58,7 @@ Would the same law hold for a transfer between two accounts? Draw a second amoun
 
 ## Test a function
 
-Open [boxes.pas](boxes.pas) and save a copy. A box holds a dozen eggs. Test a packing function against two requirements, enough room for every egg and less than one empty box.
+Open [examples/boxes.pas](examples/boxes.pas) and save a copy. A box holds a dozen eggs. Test a packing function against two requirements, enough room for every egg and less than one empty box.
 
 ```pascal
 program Boxes;
@@ -103,7 +103,7 @@ end.
 ```
 
 ```sh
-fpc -FEbuild -FUbuild boxes.pas
+fpc -Fu. -FEbuild -FUbuild examples/boxes.pas
 build/boxes
 ```
 

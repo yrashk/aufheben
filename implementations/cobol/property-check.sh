@@ -3,8 +3,8 @@ set -eu
 # Introduce both manual defects without changing the passing examples.
 tmp=$(mktemp -d)
 trap 'rm -r "$tmp"' EXIT
-sed 's/x + y not = y + x/x - y not = y - x/' example.cob > "$tmp/subtract.cob"
-sed 's/giving dollars remainder cents/giving dollars/' change.cob > "$tmp/truncate.cob"
+sed 's/x + y not = y + x/x - y not = y - x/' examples/example.cob > "$tmp/subtract.cob"
+sed 's/giving dollars remainder cents/giving dollars/' examples/change.cob > "$tmp/truncate.cob"
 for prog in subtract truncate; do
     "${COBC:-cobc}" -free -x -o "$tmp/$prog" "$tmp/$prog.cob" -lz
 done

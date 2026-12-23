@@ -100,7 +100,7 @@
   {
     "api": "julia",
     "task": "Drop unused trailing choices after reducing a dependent count",
-    "example": "julia --project packet.jl",
+    "example": "julia --project examples/packet.jl",
     "test": "test/runtests.jl",
     "assertion": "@test A.choices(reduced.blob) == [1, 0]"
   },

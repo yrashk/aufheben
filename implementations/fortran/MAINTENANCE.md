@@ -45,9 +45,9 @@ With GNU Fortran 14.2, run the following from this directory.
 
 ```sh
 make test
-sed 's/+ rest //' duration.f90 >build/badtime.f90
-sed 's/(grams + 99)/grams/' postage.f90 >build/badpost.f90
-sed 's/zero_based = slot - 1/zero_based = slot/' batch.f90 >build/badbatch.f90
+sed 's/+ rest //' examples/duration.f90 >build/badtime.f90
+sed 's/(grams + 99)/grams/' examples/postage.f90 >build/badpost.f90
+sed 's/zero_based = slot - 1/zero_based = slot/' examples/batch.f90 >build/badbatch.f90
 for name in badtime badpost badbatch; do
   gfortran -std=f2018 -Ibuild build/$name.f90 build/aufheben.o build/recordings.o build/short_deflate.o -lz -o build/$name
   if build/$name; then exit 1; fi
@@ -68,7 +68,7 @@ A test receives a mutable case. Each call to a generator advances only
 that case. The runner returns zero on success or the first failing callback
 number. This example checks a property of two bounded integers.
 
-See [the executable example](example.f90) and [the tests](tests.f90).
+See [the executable example](examples/example.f90) and [the tests](tests.f90).
 For a negative control, the tests require the claim that every number
 is zero to fail on the second callback with seed zero and budget 32.
 A budget of one draws randomly straight away. Larger budgets start with
@@ -121,7 +121,7 @@ python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighte
 ## Let the first two draws bound the third
 
 A `dependent_series` generates two integers in the supplied interval,
-then a third between them. Each row is one callback. Run [this example](dependent.f90)
+then a third between them. Each row is one callback. Run [this example](examples/dependent.f90)
 with `make build/dependent && build/dependent`.
 
 ```fortran

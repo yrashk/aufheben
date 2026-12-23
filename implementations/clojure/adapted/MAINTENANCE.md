@@ -18,7 +18,7 @@ Omit the fixture argument for JSON lines.
 
 The native subset covers scalar draws, bounded and unique vectors, sets,
 filtering, tuples, alternatives, positional collections, selected settings,
-scalar and integer vector shrinking and replay. See the [shared examples](../EXAMPLES.md#sampling-positions)
+scalar and integer vector shrinking and replay. See the [shared examples](../examples/README.md#sampling-positions)
 and [cross-language checks](../../../properties/README.md#clojure-vectors-and-finite-maps). Stateful tests, target search, databases and the
 complete upstream generator catalog remain open. See the [local guide](../README.md)
 for shared engine limits.

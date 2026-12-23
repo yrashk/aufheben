@@ -38,8 +38,8 @@ With Free Pascal 3.2.2, run the following from this directory.
 build/tests
 build/balance
 build/boxes
-sed 's/-(-Amount)/-Amount/' balance.pas >build/balbug.pas
-sed 's/(Eggs + 11)/Eggs/' boxes.pas >build/boxbug.pas
+sed 's/-(-Amount)/-Amount/' examples/balance.pas >build/balbug.pas
+sed 's/(Eggs + 11)/Eggs/' examples/boxes.pas >build/boxbug.pas
 fpc -FEbuild -FUbuild build/balbug.pas
 fpc -FEbuild -FUbuild build/boxbug.pas
 build/balbug || test "$?" = 1

@@ -30,7 +30,7 @@ verification.
 Only one reproduction is supported per runner and replay requires panic
 unwinding. Bounds errors panic. Vectors require an explicit maximum.
 The original label hashes remain informational. Explicit spans drive mutation.
-The borrowed case exposes [collection and binary tree methods](../EXAMPLES.md#structural-collections-and-binary-trees)
+The borrowed case exposes [collection and binary tree methods](../examples/README.md#structural-collections-and-binary-trees)
 from the shared Rust engine. Silent draws have the same behavior as draws.
 General multi-choice shrinking, float and text shrinking, database
 support, full health checks, state machines and observation reporting remain open.
@@ -76,7 +76,7 @@ changes. The public reproduction API still requires a failing callback.
 The borrowed case exposes the [native counted draw](../MAINTENANCE.md#counted-sequences)
 through its existing dereference to the shared engine. The adaptation's
 own runner invokes the callback for generation, shrinking and reproduction.
-The method is an Aufheben extension. Try the [three-reading example](../EXAMPLES.md#how-much-can-the-third-reading-use)
+The method is an Aufheben extension. Try the [three-reading example](../examples/README.md#how-much-can-the-third-reading-use)
 with `cargo run --locked --bin check-adapted` in this directory. At a
 shared limit of 84 the last reading fits exactly. At 83 it falls outside
 the allowed interval.

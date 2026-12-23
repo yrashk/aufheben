@@ -95,7 +95,7 @@ gets four unreported confirmations and a final observation with the
 original choices.
 
 With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
-0 through 65. The [empty packet](EXAMPLES.md#when-does-an-empty-packet-fail)
+0 through 65. The [empty packet](examples/README.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
 
