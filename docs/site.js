@@ -102,13 +102,29 @@ for (const button of sortButtons) {
 reveal();
 
 // Use the displayed text, preserving whitespace even in column-sensitive languages.
-for (const listing of document.querySelectorAll('.lesson .listing')) {
-  const pre = listing.querySelector('pre');
+const snippetNames = {
+  sh: 'Shell', bash: 'Bash', cpp: 'C++', csharp: 'C#', fsharp: 'F#', ts: 'TypeScript',
+  cobolfree: 'COBOL', json: 'JSON', ocaml: 'OCaml', lisp: 'Common Lisp'
+};
+for (const pre of document.querySelectorAll('.lesson .listing pre, .reading .prose pre')) {
+  let header = pre.closest('.listing')?.querySelector('.codehead');
+  if (!header) {
+    const lang = pre.querySelector('code')?.className.match(/\blanguage-([\w-]+)/)?.[1];
+    if (!lang || lang === 'text') continue;
+    header = document.createElement('div');
+    header.className = 'codehead';
+    header.textContent = snippetNames[lang] || lang[0].toUpperCase() + lang.slice(1);
+    const block = document.createElement('div');
+    block.className = 'listing';
+    pre.before(block);
+    pre.tabIndex = 0;
+    block.append(header, pre);
+  }
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Copy example';
   button.setAttribute('aria-live', 'polite');
-  listing.querySelector('.codehead').append(button);
+  header.append(button);
   let timer;
   button.addEventListener('click', async () => {
     clearTimeout(timer);
