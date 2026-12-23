@@ -125,7 +125,15 @@ impl Draw {
             if exhausted && n < min {
                 return Some(None);
             }
-            if !self.more(min, if exhausted { n } else { max }, n, prob)? {
+            // A variable collection still consumes its final marker when
+            // exhaustion makes the effective maximum equal to the minimum.
+            if exhausted {
+                if min != max {
+                    self.flag(prob, false, true);
+                }
+                break;
+            }
+            if !self.more(min, max, n, prob)? {
                 break;
             }
             let x = self.element(p)?;
@@ -188,4 +196,19 @@ impl Draw {
         };
         Some(Some(format!("[{value}]")))
     }
+}
+
+#[test]
+fn exhausted_variable_selection_still_reports_its_stop() {
+    use super::{generate, json};
+    let p = json::parse(r#"{"kind":"unique","lo":0,"hi":0,"minimum":1,"maximum":2}"#).unwrap();
+    let r = json::parse(&generate(&p, 485356625300729416, 1).unwrap()).unwrap();
+    let nodes = r.get("trace").unwrap().array().unwrap()[0]
+        .get("choice_nodes")
+        .unwrap()
+        .array()
+        .unwrap();
+    assert_eq!(nodes.len(), 11);
+    assert_eq!(nodes[10].get("was_forced"), Some(&Json::Bool(true)));
+    assert_eq!(nodes[10].get("value"), Some(&Json::Bool(false)));
 }
