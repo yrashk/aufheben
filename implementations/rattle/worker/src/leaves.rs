@@ -2,7 +2,7 @@
 // implementations/rust/src/shrink/clones.rs. Coordinates are measured
 // relative to the signed projection of zero with a checked u32 radius.
 use super::vector::{search, Minimize};
-use super::{Json, Value};
+use super::{Big, Json, Value};
 use std::collections::HashMap;
 
 fn rank(x: i64) -> i64 {
@@ -21,13 +21,13 @@ fn chain(depth: usize, mut xs: Vec<Value>) -> Vec<Value> {
 }
 
 struct Integer {
-    low: i64,
-    high: i64,
-    value: i64,
+    low: Big,
+    high: Big,
+    value: Big,
 }
 impl Integer {
-    fn center(&self) -> i64 {
-        aufheben::project_i64(self.low, self.high, 0).unwrap()
+    fn center(&self) -> Big {
+        Big::default().clamp(self.low.clone(), self.high.clone())
     }
 }
 
@@ -44,13 +44,13 @@ pub(super) fn reduce(p: &Json, initial: &[Value], evaluate: &mut Evaluate) -> Op
         }
         let owner = args.get(1)?.number()?.parse::<usize>().ok()?;
         let (lo, hi) = if args.len() == 2 {
-            (p.int("lo")?, p.int("hi")?)
+            (Big::get(p, "lo")?, Big::get(p, "hi")?)
         } else {
-            (
-                args.get(2)?.number()?.parse().ok()?,
-                args.get(3)?.number()?.parse().ok()?,
-            )
+            (Big::parse(args.get(2)?)?, Big::parse(args.get(3)?)?)
         };
+        if lo > hi {
+            return None;
+        }
         bounds.push((owner, lo, hi));
     }
     if bounds.is_empty() || bounds.len() > 2 {
@@ -60,36 +60,23 @@ pub(super) fn reduce(p: &Json, initial: &[Value], evaluate: &mut Evaluate) -> Op
         bounds.swap(0, 1);
     }
     let field = |n: usize, value: &Value| -> Option<Integer> {
-        let (_, low, high) = bounds[n];
-        let Value::Int(x) = value else {
-            return None;
-        };
-        Some(Integer {
-            low,
-            high,
-            value: aufheben::replay_i64(low, high, *x)?,
-        })
-    };
-    if let [Value::Child(left), Value::Child(right)] = initial {
-        if bounds.len() != 2 || left.len() != 1 || right.len() != 1 {
+        let (_, low, high) = bounds[n].clone();
+        let value = Big::read(value)?;
+        if value < low || value > high {
             return None;
         }
-
-        let make = |i: usize, x: &Value| -> Option<Integer> {
-            let (owner, low, high) = bounds[i];
-            if owner != i + 1 {
-                return None;
-            }
-            let Value::Int(value) = x else {
-                return None;
-            };
-            Some(Integer {
-                low,
-                high,
-                value: *value,
-            })
-        };
-        return siblings([make(0, &left[0])?, make(1, &right[0])?], evaluate);
+        Some(Integer { low, high, value })
+    };
+    if let [Value::Child(left), Value::Child(right)] = initial {
+        if bounds.len() != 2
+            || left.len() != 1
+            || right.len() != 1
+            || bounds[0].0 != 1
+            || bounds[1].0 != 2
+        {
+            return None;
+        }
+        return siblings([field(0, &left[0])?, field(1, &right[0])?], evaluate);
     }
     let mut depth = 0;
     let mut leaf = initial;
@@ -114,7 +101,7 @@ struct Leaf<'a> {
     depth: usize,
     count: usize,
     index: usize,
-    origin: i64,
+    origin: Big,
     reflected: bool,
     low: i64,
     upper: Point,
@@ -163,12 +150,12 @@ impl<'a> Leaf<'a> {
     fn new(data: &[Integer], depth: usize, probe: &'a mut Probe<'a>) -> Option<Self> {
         let first = &data[0];
         let origin = first.center();
-        let reflected = first.high < 0;
-        let distance = |x: &i64| {
+        let reflected = first.high < Big::default();
+        let distance = |x: &Big| {
             let delta = if reflected {
-                origin.checked_sub(*x)?
+                origin.distance(x)?
             } else {
-                x.checked_sub(origin)?
+                x.distance(&origin)?
             };
             if delta.unsigned_abs() > u32::MAX as u64 {
                 None
@@ -180,7 +167,7 @@ impl<'a> Leaf<'a> {
         let mut upper = [0; 2];
         let mut best = [0; 2];
         for (i, field) in data.iter().enumerate() {
-            if field.low != first.low || (field.high != first.high && field.low != 0) {
+            if field.low != first.low || (field.high != first.high && field.low != Big::default()) {
                 return None;
             }
             upper[i] = distance(if reflected { &field.low } else { &field.high })?;
@@ -202,7 +189,9 @@ impl<'a> Leaf<'a> {
         })
     }
     fn restore(&self, x: i64) -> Value {
-        Value::Int(self.origin + if self.reflected { -x } else { x })
+        self.origin
+            .plus(&Big::from(if self.reflected { -x } else { x } as i128))
+            .value()
     }
     fn encode(&self) -> Vec<Value> {
         self.best[..self.count]
@@ -543,16 +532,16 @@ impl Minimize for Leaf<'_> {
 }
 
 fn siblings(data: [Integer; 2], evaluate: &mut Evaluate) -> Option<Vec<Value>> {
-    fn child(n: &i64) -> Value {
-        Value::Child(vec![Value::Int(n.clone())])
+    fn child(n: &Big) -> Value {
+        Value::Child(vec![n.value()])
     }
-    fn records(xs: &[i64; 2]) -> Vec<Value> {
+    fn records(xs: &[Big; 2]) -> Vec<Value> {
         xs.iter().map(child).collect()
     }
     let mut best = data.each_ref().map(|f| f.value.clone());
     let mut seen = HashMap::from([(best.clone(), true)]);
     let structural =
-        |xs: &[i64; 2], first: bool, seen: &HashMap<[i64; 2], bool>, evaluate: &mut Evaluate| {
+        |xs: &[Big; 2], first: bool, seen: &HashMap<[Big; 2], bool>, evaluate: &mut Evaluate| {
             let [a, b] = xs;
             let f = &data[0];
             let donor = if first && (b < &f.low || b > &f.high) {
@@ -560,9 +549,9 @@ fn siblings(data: [Integer; 2], evaluate: &mut Evaluate) -> Option<Vec<Value>> {
                 if *b == data[1].center() {
                     d
                 } else if d < f.high {
-                    d + 1
+                    d.plus(&Big::from(1))
                 } else {
-                    d.saturating_sub(1).max(f.low)
+                    d.minus(&Big::from(1)).max(f.low.clone())
                 }
             } else {
                 b.clone()
@@ -582,16 +571,16 @@ fn siblings(data: [Integer; 2], evaluate: &mut Evaluate) -> Option<Vec<Value>> {
         };
     structural(&best, true, &seen, evaluate);
     let initial = best.clone();
-    let mut descend = |best: &mut [i64; 2]| -> Option<()> {
+    let mut descend = |best: &mut [Big; 2]| -> Option<()> {
         for i in 0..2 {
             let mut probe = |fields: Vec<Value>, _, eligible| {
-                let Some(Value::Int(x)) = fields.first() else {
+                let Some(x) = fields.first().and_then(Big::read) else {
                     let mut tape = records(best);
                     tape[i] = Value::Child(vec![]);
                     return evaluate(&tape, false);
                 };
                 let mut xs = best.clone();
-                xs[i] = x.clone();
+                xs[i] = x;
                 *seen
                     .entry(xs.clone())
                     .or_insert_with(|| evaluate(&records(&xs), eligible))
@@ -603,9 +592,7 @@ fn siblings(data: [Integer; 2], evaluate: &mut Evaluate) -> Option<Vec<Value>> {
             };
             let mut leaf = Leaf::new(&[field], 1, &mut probe)?;
             leaf.visit(1);
-            let Value::Int(x) = leaf.encode().remove(0) else {
-                unreachable!()
-            };
+            let x = Big::read(&leaf.encode().remove(0))?;
             best[i] = x;
         }
         Some(())
@@ -622,4 +609,25 @@ fn siblings(data: [Integer; 2], evaluate: &mut Evaluate) -> Option<Vec<Value>> {
         structural(&best, false, &seen, evaluate);
     }
     Some(records(&best))
+}
+
+// The compatibility harness omits zlib decoding.
+#[cfg(not(feature = "compat"))]
+#[test]
+fn wide_sibling_cancellation_replays() {
+    use super::{blob, generate, json, replay, verify};
+    let p=json::parse(r#"{"kind":"streams","lo":0,"hi":1,"steps":[["clone",0],["clone",0],["int",2,["integer","-340282366920938463463374607431768211459"],["integer","-340282366920938463463374607431768211456"]],["int",1,["integer","340282366920938463463374607431768211456"],["integer","340282366920938463463374607431768211459"]]],"shrink":true,"fail_at":0,"fail_through":0}"#).unwrap();
+    let run = json::parse(&generate(&p, 5, 4).unwrap()).unwrap();
+    let tape = run
+        .get("result")
+        .unwrap()
+        .get("blob")
+        .unwrap()
+        .text()
+        .unwrap();
+    let result = json::parse(&replay(&p, blob::decode(tape).unwrap()).unwrap()).unwrap();
+    assert!(verify::same(
+        result.get("event").unwrap(),
+        run.get("trace").unwrap().array().unwrap().last().unwrap()
+    ));
 }
