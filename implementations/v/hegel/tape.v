@@ -6,6 +6,8 @@ import compress.zlib
 import math.bits
 import math.big
 
+const max_tape_bytes = 65536
+
 pub fn encode(nodes []Choice) !string {
 	mut raw := []u8{len: 4}
 	binary.little_endian_put_u32(mut raw, u32(nodes.len))
@@ -40,13 +42,14 @@ fn encode_envelope(raw []u8) !string {
 }
 
 fn payload(blob string) ![]u8 {
-	if blob.len > 65536 || blob.len % 4 != 0 { return error('invalid base64') }
+	// Allow a raw envelope tag and base64 padding around the full tape.
+	if blob.len > 4 * ((max_tape_bytes + 3) / 3) || blob.len % 4 != 0 { return error('invalid base64') }
 	envelope := base64.decode(blob)
 	if envelope.len < 2 || envelope[0] > 1 || base64.encode(envelope) != blob {
 		return error('invalid envelope')
 	}
 	data := if envelope[0] == 1 { zlib.decompress(envelope[1..])! } else { envelope[1..].clone() }
-	if data.len < 4 || data.len > 65536 { return error('invalid payload') }
+	if data.len < 4 || data.len > max_tape_bytes { return error('invalid payload') }
 	return data
 }
 

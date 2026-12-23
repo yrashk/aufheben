@@ -1,5 +1,6 @@
 module hegel
 
+import encoding.binary
 import math.big
 
 pub fn (g WideIntegers) inspect(blob string) !big.Integer {
@@ -37,8 +38,9 @@ fn (g WideIntegers) write_integer(mut raw []u8, x big.Integer) ! {
 	negative := x < big.zero_int
 	magnitude := if negative { x.neg() - big.one_int } else { x }
 	n := magnitude.bit_len() / 8 + 1
-	if n > 1088 / 8 + 1 { return error('unsupported integer') }
-	raw << [u8(0), 10, u8(n), 0, 0, 0]
+	if n > max_tape_bytes - raw.len - 6 { return error('integer exceeds tape capacity') }
+	raw << [u8(0), 10, 0, 0, 0, 0]
+	binary.little_endian_put_u32_at(mut raw, u32(n), raw.len - 4)
 	digits, _ := magnitude.bytes()
 	for i in 0 .. n {
 		b := if i < digits.len { digits[digits.len - 1 - i] } else { u8(0) }

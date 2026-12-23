@@ -1,5 +1,6 @@
 module hegel
 
+import encoding.binary
 import math.big
 
 fn test_large_domains() ! {
@@ -93,6 +94,29 @@ fn test_wide_dependent_translation() ! {
 					assert offsets[i] == current
 				}
 			}
+		}
+	}
+}
+
+fn test_wide_integer_record_lengths_and_sign_extension() ! {
+	for bits in [1153, 2039, 2047, 4095] {
+		pivot := big.one_int.left_shift(u32(bits))
+		g := WideIntegers{ low: pivot.neg() - big.one_int, high: pivot }
+		for x in [g.low, pivot.neg(), pivot] {
+			blob := g.blob(x)!
+			assert g.replay(blob, fn [x] (n big.Integer) bool { return n == x })! == x
+			mut raw := payload(blob)!
+			n := if x == pivot.neg() { bits / 8 + 1 } else { (bits + 1) / 8 + 1 }
+			assert raw.len == n + 10
+			assert binary.little_endian_u32(raw[6..]) == u32(n)
+			pad := if x < big.zero_int { u8(255) } else { u8(0) }
+			binary.little_endian_put_u32_at(mut raw, u32(n + 2), 6)
+			raw << pad
+			if _ := g.inspect(encode_envelope(raw)!) { assert false }
+			raw << pad
+			val := g.inspect(encode_envelope(raw)!)!
+			assert val == x
+			assert g.blob(val)! == blob
 		}
 	}
 }

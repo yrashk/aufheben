@@ -281,7 +281,7 @@ Dependent triples support generation only.
 ## Wide failure tapes
 
 `WideIntegers.check` can shrink intervals of width at most 2⁶³ − 6.
-A saved failure must fit the codec's 137-byte signed integer field.
+The size limit applies to the complete decoded tape, currently 64 KiB.
 The property receives the original big integers, including during
 shrink attempts. This example rejects odd offsets and finds the first
 even failure.
@@ -307,9 +307,27 @@ fn main() {
 
 `WideIntegers.inspect(blob)` reads the first integer and checks both
 bounds. `WideIntegers.replay(blob, fails)` also requires the callback
-to fail. `WideIntegers.blob(x)` writes a canonical signed integer record
-for values through 1,088 magnitude bits. The native tests change the
-predicate and narrow the bounds independently at seven widths.
+to fail. `WideIntegers.blob(x)` writes the shortest signed little-endian
+representation. A single variable-width integer uses ten bytes of tape
+headers. Both raw and zlib envelopes are accepted. The [native tests](hegel/wide_test.v)
+cover lengths crossing 255 bytes, redundant sign extension and truncated
+records.
+
+For example, replay a negative value whose magnitude occupies 4,096 bits.
+
+```v
+import hegel
+import math.big
+
+fn main() {
+    edge := big.one_int.left_shift(4095)
+    g := hegel.WideIntegers{ low: edge.neg(), high: edge }
+    blob := g.blob(edge.neg())!
+    negative := fn (x big.Integer) bool { return x < big.zero_int }
+    assert g.replay(blob, negative)! == edge.neg()
+    assert g.inspect(blob)! == edge.neg()
+}
+```
 
 From `properties/`, run the following controls.
 
@@ -317,6 +335,7 @@ From `properties/`, run the following controls.
 w=../implementations/v/build/worker
 python scalar_replay.py --signed-boundary --worker "$w"
 python scalar_replay.py --cases 32 --seed 1452466 --worker "$w"
+python wide_replay.py --worker v "$w" --out /tmp/v-wide-replay.json
 python recheck.py reports/signed-wide.json reports/wide-offset-before.json \
     reports/wide-residue-local.json reports/ocaml-block-before.json \
     --replay --check-fixed --exact-blob --worker "$w"

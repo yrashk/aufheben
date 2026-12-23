@@ -72,7 +72,9 @@ copied value against the new third interval.
 **Wide integer replay.** The [V codec](hegel/wide_replay.v) uses the
 existing envelope and nested-record validator. It decodes signed and
 unsigned fixed-width integers and variable-length two's complement
-records. The writer uses the minimum signed byte width.
+records. The writer uses the minimum signed byte width and encodes the
+full four-byte length field. The shared tape reader accepts payloads up
+to 64 KiB, with separate room for the envelope tag and base64 padding.
 
 The [wide reducer](hegel/wide_check.v) translates narrow intervals into
 signed offsets, preserving sign and whether zero is reachable. It translates
