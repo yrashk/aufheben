@@ -301,7 +301,7 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
     const event = replayEvent(program, blob);
     return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
   }
-  if (!["tuple", "tree", "ipv4", "ipv6", "uuid"].includes(program.kind) || !supported(program))
+  if (!["tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters"].includes(program.kind) || !supported(program))
     throw new Error("unsupported operation");
   const gen = compile(program);
   const draws: unknown[] = [];

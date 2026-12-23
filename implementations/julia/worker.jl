@@ -19,7 +19,7 @@ end
             Aufheben.runprogram(p,req["seed"],req["budget"])
         elseif op == "replay" && p["kind"] in ("list","integer","affine","counted","streams")
             replay_response(p,req["blob"])
-        elseif op == "replay" && p["kind"] in ("tuple","tree","ipv4","ipv6","uuid")
+        elseif op == "replay" && p["kind"] in ("tuple","tree","ipv4","ipv6","uuid","binary","text","characters")
             g = Aufheben.Generator(tc->Aufheben.draw!(tc,p))
             failure,nodes = Aufheben.replayfailure(_->false,g,req["blob"],0)
             event = Dict("phase"=>"final","verdict"=>"fail","draws"=>Any[failure.value],
