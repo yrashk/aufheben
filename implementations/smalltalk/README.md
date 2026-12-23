@@ -38,8 +38,17 @@ Aufheben seed: 1465061 cases: 10
     check: [:fields | fields first and: [fields second size = 2]]
 ```
 
-The worker accepts nested Boolean and weighted Boolean tuples through
-ten callbacks. Larger budgets may require mutation proposals.
+For a fixed Boolean layout, use an `AufhebenBooleanProduct` so that
+repeated spans can be copied after ten successful callbacks.
+
+```smalltalk
+Aufheben seed: 1 cases: 32
+    draw: (AufhebenBooleanProduct probabilities: #((0.5 0.0) (0.5 1.0)))
+    check: [:pairs | pairs first second not and: [pairs second second]]
+```
+
+Nested arrays preserve the field boundaries. The example checks that
+the last flag of each pair keeps its forced value when copied.
 
 ## Running the port
 
@@ -57,5 +66,5 @@ with 475 histories skipped. The [worker](Protocol.st) matched 126
 sampled programs across 21 scalar generation families. These cover
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
-examples. General shrinking, failure tapes, replay, mutation and
+examples. General shrinking, failure tapes, replay, arbitrary block mutation and
 other compound generation traces remain open.

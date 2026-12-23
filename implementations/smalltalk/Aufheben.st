@@ -1,5 +1,5 @@
 (Object << #AufhebenStream
-    slots: { #a. #b. #c. #d. #weights. #simple. #nodes };
+    slots: { #a. #b. #c. #d. #weights. #simple. #nodes. #booleanPrefix };
     classSlots: { #specialPool. #diffusePool };
     package: 'Aufheben') install!
 
@@ -232,13 +232,18 @@ tuple: generators
     "Each field consumes the same case, in order, even inside a nested tuple."
     ^ generators asArray collect: [:generator | generator value: self]
 !
+booleanPrefix: values
+    booleanPrefix := values
+!
 boolean: probability
     | forced value |
     (probability between: 0 and: 1) ifFalse: [self error: 'Probability out of range'].
     forced := probability = 0 or: [probability = 1].
     value := forced
         ifTrue: [probability = 1]
-        ifFalse: [simple not and: [self word < (probability * (1 << 64)) truncated]].
+        ifFalse: [booleanPrefix
+            ifNil: [simple not and: [self word < (probability * (1 << 64)) truncated]]
+            ifNotNil: [booleanPrefix at: nodes size + 1]].
     nodes add: (Dictionary newFrom: {'type' -> 'boolean'. 'value' -> value.
         'constraints' -> (Dictionary newFrom: {'p' -> probability}).
         'was_forced' -> forced}).
@@ -246,6 +251,92 @@ boolean: probability
 !
 nodes
     ^ nodes asArray
+! !
+
+(Object << #AufhebenBooleanProduct
+    slots: { #shape. #groups. #probabilities. #seen. #remaining. #source };
+    package: 'Aufheben') install!
+
+!AufhebenBooleanProduct class methodsFor: 'instance creation'!
+probabilities: aShape
+    "Use nested arrays for tuples and their probabilities for the leaves."
+    ^ self new initializeShape: aShape
+! !
+
+!AufhebenBooleanProduct methodsFor: 'layout'!
+initializeShape: aShape
+    | spans |
+    shape := aShape.
+    probabilities := OrderedCollection new.
+    spans := OrderedDictionary new.
+    self register: shape spans: spans.
+    groups := spans values select: [:group | group size > 1]
+!
+label: part
+    "A probability is a constraint, not part of the generator label."
+    ^ part isArray
+        ifTrue: [part collect: [:child | self label: child]]
+        ifFalse: [#boolean]
+!
+register: part spans: spans
+    | starts first |
+    first := probabilities size + 1.
+    starts := spans at: (self label: part) ifAbsentPut: [OrderedCollection new].
+    part isArray
+        ifTrue: [
+            part ifEmpty: [self error: 'Expected nonempty tuple'].
+            part do: [:child | self register: child spans: spans]]
+        ifFalse: [
+            (part isNumber and: [part between: 0 and: 1])
+                ifFalse: [self error: 'Invalid probability'].
+            probabilities add: part.
+            (spans at: #flag ifAbsentPut: [OrderedCollection new])
+                add: (first to: first)].
+    starts add: (first to: probabilities size)
+!
+newSchedule
+    ^ self shallowCopy resetSchedule
+!
+resetSchedule
+    seen := Set new.
+    remaining := 0
+! !
+
+!AufhebenBooleanProduct methodsFor: 'copy scheduling'!
+observe: nodes after: count copied: copied
+    | values |
+    values := nodes collect: [:node | node at: 'value'].
+    seen add: values.
+    (count >= 10 and: [copied not and: [groups notEmpty]]) ifTrue: [
+        source := values.
+        remaining := 5]
+!
+propose: stream
+    [remaining > 0] whileTrue: [| group i j left right target donor candidate |
+        remaining := remaining - 1.
+        group := stream pick: groups.
+        i := stream pick: (1 to: group size).
+        j := stream pick: (1 to: group size - 1).
+        j >= i ifTrue: [j := j + 1].
+        left := group at: (i min: j).
+        right := group at: (i max: j).
+        (probabilities at: left first) = (probabilities at: right first) ifTrue: [
+            stream word >> 63 = 1
+                ifTrue: [donor := left. target := right]
+                ifFalse: [donor := right. target := left].
+            candidate := source copy.
+            candidate replaceFrom: target first to: target last with: source startingAt: donor first.
+            "The raw proposal is compared before forced flags are restored."
+            (seen includes: candidate) ifFalse: [^ candidate]]].
+    ^ nil
+!
+value: stream
+    ^ self draw: shape on: stream
+!
+draw: part on: stream
+    ^ part isArray
+        ifTrue: [part collect: [:child | self draw: child on: stream]]
+        ifFalse: [stream boolean: part]
 ! !
 
 (Object << #Aufheben package: 'Aufheben') install!
@@ -261,21 +352,27 @@ seed: seed cases: budget draw: generator check: property
     ^ result at: 'counterexample' ifAbsent: [nil]
 !
 seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress observe: observe
-    | stream valid invalid child verdict value |
+    | stream valid invalid child verdict value copies prefix |
     (budget isInteger and: [budget > 0]) ifFalse: [self error: 'Budget must be positive'].
     stream := AufhebenStream seed: seed.
     valid := 0. invalid := 0.
+    (generator isKindOf: AufhebenBooleanProduct)
+        ifTrue: [copies := generator newSchedule].
     [valid < budget] whileTrue: [
+        copies ifNotNil: [prefix := copies propose: stream].
         child := (valid + invalid = 0 and: [budget > 1])
             ifTrue: [AufhebenStream new]
             ifFalse: [stream child].
+        prefix ifNotNil: [child booleanPrefix: prefix].
         value := generator value: child.
         verdict := judge value: value.
         observe value: value value: verdict value: child nodes.
         verdict = #fail ifTrue: [
             ^ Dictionary newFrom: {'status' -> 'fail'. 'counterexample' -> value}].
         verdict = #pass
-            ifTrue: [valid := valid + 1]
+            ifTrue: [
+                valid := valid + 1.
+                copies ifNotNil: [copies observe: child nodes after: valid copied: prefix notNil]]
             ifFalse: [
                 invalid := invalid + 1.
                 (valid < 10 and: [invalid >= 50 and: [suppress not]]) ifTrue: [

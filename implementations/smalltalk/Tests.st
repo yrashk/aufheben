@@ -1,4 +1,4 @@
-| square fail sample forced |
+| square fail sample forced repeated |
 square := Aufheben
     seed: 42 cases: 100
     draw: [:case | case integerFrom: -100 to: 100]
@@ -31,4 +31,15 @@ forced := sample child.
     (choices collect: [:node | (node at: 'constraints') at: 'p']) = #(0.0 1.0 0.5 0.25)
         ifFalse: [self error: 'Leaf constraints lost'].
     plain word = prefixed word ifFalse: [self error: 'Forced prefix advanced stream']].
+repeated := AufhebenBooleanProduct probabilities: #((0.5 0.0) (0.5 1.0)).
+2 timesRepeat: [| values |
+    values := OrderedCollection new.
+    Aufheben seed: 1 cases: 12 draw: repeated
+        check: [:fields | values add: fields. true].
+    (values at: 10) = #((false false) (true true))
+        ifFalse: [self error: 'Wrong copy source'].
+    (values at: 11) = #((false false) (false true))
+        ifFalse: [self error: 'Did not restore the forced final flag'].
+    (values at: 12) = (values at: 11)
+        ifFalse: [self error: 'Incorrect child stream after copy']].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!
