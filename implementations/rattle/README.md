@@ -355,3 +355,21 @@ and 443 of 1,020 requests. The remaining 577 were unsupported. Two
 counted replay corpora yielded 2,768 matching edits (events and decoded
 payloads) and 64 matching full shrink histories (including blob strings).
 The native build checked 37 total declarations and passed 28 tests.
+
+## List sums and fixed pairs
+
+The native worker shrinks positive failure thresholds and closed sum
+windows for lists of nonnegative integers with lower bound zero.
+Variable lengths are limited to 64 elements and an element maximum of
+2^32−1. Fixed pairs support maxima through 2^61−1. Interrupted shrink
+callbacks retain their partial choice nodes and have empty draws.
+The [reducer](worker/src/vector.rs) caches complete trials separately
+from exhausted prefixes and uses fresh continuations for neighbor probes.
+
+AnTT checked `shorter_or_earlier`, `pair_precedes` and `pass_priority`.
+These cover shorter-length preference, lexicographic pair ordering and
+the priority of productive deletions. The worker supplies the equal-length
+comparison for variable lists. Neither pass scheduling nor global minimality
+is proved. A self-hosted test generates 32 thresholds and bounds and checks
+the expected minimum, blob and replay for both shapes. See the
+[implementation notes](NATIVE.md) for the source of the pass schedules.
