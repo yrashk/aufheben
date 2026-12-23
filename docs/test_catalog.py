@@ -99,6 +99,19 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Wrong witness'):
             supplemental_data(bad, directory)
 
+    def test_cpp_regression_inputs(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        for name, count, paths in [('cpp-tree-map', 50, 22), ('cpp-values', 2757, 2)]:
+            report = json.loads((directory / f'{name}-matrix.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), count)
+            self.assertEqual(len(workers), paths)
+            self.assertTrue({'cpp', 'cpp-adapted'} <= workers.keys())
+            for worker, row in workers.items():
+                with self.subTest(worker=worker):
+                    self.assertEqual(row['matched'], count)
+
     def test_saved_list_order_regression(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -248,7 +261,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="result-go--F163"', pages['findings.html'])
         self.assertIn('id="result-go--F166"', pages['findings.html'])
         self.assertIn('109 saved examples', pages['findings.html'])
-        for filename in ('tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
+        self.assertIn('id="result-cpp-adapted--F167"', pages['findings.html'])
+        self.assertIn('50 saved examples', pages['findings.html'])
+        for filename in ('cpp-tree-map-matrix.json', 'tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{report["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])

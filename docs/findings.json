@@ -1180,6 +1180,17 @@
         "tree-varied.json": "Four tree families with varied budgets",
         "tree-discard-control.json": "Clean reruns of control inputs and reduction"
       }
+    },
+    {
+      "id": "F167",
+      "category": "Generation",
+      "title": "An extra mapping step changed later tree choices",
+      "case": "Draw trees up to depth 2 with one leaf, always 0. Use seed 15998078693349660343 and a budget of 12.",
+      "body": "**Every returned value was zero.** On the twelfth callback the first decision differed.\n\n| Engine | First decision | How it reached 0 |\n| --- | --- | --- |\n| Rust reference | Branch | Exceed the leaf limit, retry and return a leaf |\n| Initial C++ adaptation | Leaf | Return the leaf immediately |\n\nThe worker used the generator’s `map` to convert a pair to JSON. That registered an extra range of choices for the engine to mutate. The conversion changed later draws even though it consumed no random value itself.\n\nThe [original campaign](properties/reports/cpp-tree-map-before.json) exposed four mismatches in 24 ordinary tree programs and eight in 24 programs with different tree budgets. Hegel reduced the first discrepancy in 169 attempts. The [worker](implementations/cpp/adapted/worker.cpp) now converts the pair directly. The [regression test](implementations/cpp/adapted/test.sh) checks for the retry on the final callback.\n\nThe table rechecks all 48 inputs and both reductions against the Rust reference. See the [commands](properties/README.md#adapted-c-tree-and-value-checks).",
+      "matrix": "cpp-tree-map-matrix.json",
+      "campaigns": {
+        "cpp-tree-map-before.json": "Tree generation with both reduced witnesses"
+      }
     }
   ]
 }

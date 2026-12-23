@@ -3007,3 +3007,20 @@ final decisions. Those 2,016 comparisons force a failure with budget
 one and shrinking disabled. General recursive shrinking remains open.
 The C++ adaptation, both OCaml and Swift paths, Haskell, Lean, Odin
 and Zig still lack this tree coverage.
+
+## Adapted C++ tree and value coverage
+
+At 6854be2 with GCC 14.2.0, hegeltest 0.6.1 and libhegel 0.53.8,
+the adapted C++ verifier checked all 739 frozen runs, 25,261 callbacks
+and 198 failure replays. The [ranked sample](properties/reports/matrix.json)
+went from 105 to 123 complete families for this path. Its remaining
+264 unsupported examples cover counted, sized and cloned draws.
+Across 30 paths there are 22,256 matches and 7,804 errors or unsupported
+examples with zero completed differences.
+
+The adaptation matched 763 tree histories and 96 failure replay probes.
+The [mapping regression](properties/reports/cpp-tree-map-matrix.json)
+matched on 22 paths across 50 inputs each. Both C++ frontends matched
+[2,757 value histories each](properties/reports/cpp-values-matrix.json).
+They share a native engine. The frozen corpus covers a smaller surface
+than the ranked sample. See [commands and limits](properties/README.md#adapted-c-tree-and-value-checks).

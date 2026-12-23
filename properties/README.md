@@ -3350,3 +3350,35 @@ python tree_replay.py reports/tree-varied.json "${treecmds[@]}"
 python recheck.py reports/{trees,tree-budgets,java-trees,java-tree-capacity}.json --worker ../implementations/clojure/worker.sh --worker ../implementations/clojure/adapted/worker.sh
 python -m unittest test_tree_replay test_oracle test_differential
 ```
+
+### Adapted C++ tree and value checks
+
+The [initial tree campaign](reports/cpp-tree-map-before.json) used
+`--family tree --family tree-budgets --cases 24 --vary-budget --seed 1451950`.
+The initial worker used `gs::tuples(child,child).map(...)` to project
+a pair to JSON. To reproduce the fault locally in the adapted worker,
+replace `return project(gs::tuples(child,child));` with
+`return gs::tuples(child,child).map([](auto pair){ return json(pair); });`.
+The additional span alters mutation proposals. The frozen verifier and
+the F167 probe in the test script both catch the change. The first
+reduction takes 169 attempts and the second takes 86.
+
+Build with `sh implementations/cpp/adapted/test.sh` at the repository root.
+From this directory, load the worker arrays as in [recursive failure replay](#recursive-failure-replay).
+Add the adaptation to the 21 earlier paths. The [tree comparison](reports/cpp-tree-map-matrix.json)
+covers the 48 original programs and two reductions. The [value comparison](reports/cpp-values-matrix.json)
+includes 168 [fresh programs](reports/cpp-adapted-values.json) and historical cases.
+
+```bash
+w=../implementations/cpp/build/adapted-worker
+python tree_replay.py reports/tree-varied.json --worker "$w"
+python report_matrix.py reports/cpp-tree-map-before.json --out /tmp/f167.json "${treeargs[@]}" --worker cpp-adapted "$w"
+python report_matrix.py reports/{tree-varied,tree-discard-control,cpp-tree-map-before,trees,tree-budgets,java-trees,java-tree-capacity}.json --out /tmp/cppt195.json --worker cpp-adapted "$w"
+families=()
+for kind in alphabet alphabet-order binary byte-lengths byte-plateau character-filters ipv4 ipv4-boundaries ipv6 string-boundaries text unicode unicode-seams uuid; do
+  families+=(--family "$kind")
+done
+python differential.py "${families[@]}" --cases 12 --vary-budget --seed 1451951 --out /tmp/values195.json --worker "$w"
+python report_matrix.py reports/{cpp-adapted-values,cpp-text,cpp-uuid,ipv4,ipv6,java-binary,java-text,unicode-seams,unicode,uuid}.json --out /tmp/valm195.json --worker cpp-adapted "$w" --worker cpp ../implementations/cpp/build/check
+python matrix.py --out /tmp/m195.json --worker cpp-adapted "$w"
+```
