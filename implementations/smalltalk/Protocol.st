@@ -12,9 +12,20 @@ decode: x
     (x isArray or: [x isDictionary]) ifTrue: [^ x collect: [:v | self decode: v]].
     ^ x
 !
+tupleGenerator: p
+    | parts generators |
+    parts := p at: 'parts'.
+    (parts isArray and: [parts notEmpty]) ifFalse: [self error: 'Expected tuple fields'].
+    generators := parts collect: [:field |
+        (#('boolean' 'weighted' 'tuple') includes: (field at: 'kind'))
+            ifFalse: [self error: 'Unsupported tuple leaf'].
+        self generator: field].
+    ^ [:case | case tuple: generators]
+!
 generator: p
     | kind |
     kind := p at: 'kind'.
+    kind = 'tuple' ifTrue: [^ self tupleGenerator: p].
     kind = 'integer' ifTrue: [
         ^ [:case | case integerFrom: (p at: 'lo') to: (p at: 'hi')]].
     kind = 'affine' ifTrue: [
@@ -28,15 +39,18 @@ generator: p
     self error: 'Unsupported generator'
 !
 answer: request
-    | p trace result |
+    | p trace result budget |
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.
     (p includesKey: 'fail_at') ifTrue: [self error: 'Shrinking unsupported'].
+    budget := request at: 'budget' ifAbsent: [32].
+    ((p at: 'kind') = 'tuple' and: [budget > 10])
+        ifTrue: [self error: 'Tuple mutation unsupported'].
     trace := OrderedCollection new.
     result := Aufheben
         seed: (request at: 'seed')
-        cases: (request at: 'budget' ifAbsent: [32])
+        cases: budget
         draw: (self generator: p)
         judge: [:x |
             (((p at: 'even_only' ifAbsent: [false]) and: [x odd]) or: [

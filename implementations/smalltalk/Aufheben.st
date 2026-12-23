@@ -228,6 +228,10 @@ integerFrom: low to: high
         'constraints' -> constraints. 'was_forced' -> false}).
     ^ value
 !
+tuple: generators
+    "Each field consumes the same case, in order, even inside a nested tuple."
+    ^ generators asArray collect: [:generator | generator value: self]
+!
 boolean: probability
     | forced value |
     (probability between: 0 and: 1) ifFalse: [self error: 'Probability out of range'].
