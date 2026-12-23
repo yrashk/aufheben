@@ -249,6 +249,9 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
         }
     }
     fn chunks(&mut self) {
+        if self.best.len() < 2 {
+            return;
+        }
         let ts = self.slots();
         let n = ts.len();
         for k in (1..=5.min(n - 1)).rev() {
@@ -399,6 +402,11 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
                     break;
                 }
             }
+        }
+    }
+    fn lower_together(&mut self) {
+        let n = self.best.len();
+        if n > 1 {
             if self.best.iter().sum::<i128>() > self.hi {
                 self.coordinated();
                 return;
@@ -473,95 +481,85 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             }
         }
     }
+    fn simplify(&mut self) {
+        if self.min > 0 {
+            self.attempt(vec![0; self.min], Reduce);
+        }
+        loop {
+            let previous = self.best.clone();
+            for i in 0..self.best.len() {
+                self.replace(i, 0, Reduce);
+            }
+            if previous == self.best {
+                break;
+            }
+        }
+    }
+    fn reorder(&mut self) {
+        if self.best.len() > 1 {
+            let mut xs = self.best.clone();
+            xs.sort_unstable();
+            self.attempt(xs, Reduce);
+        }
+    }
+    fn bisect(&mut self) {
+        loop {
+            let old = self.best.clone();
+            for i in 0..self.best.len() {
+                let (mut a, mut b) = (0, self.best[i]);
+                while b - a > 1 {
+                    let m = (a + b) / 2;
+                    if self.replace(i, m, Reduce) {
+                        b = m;
+                    } else {
+                        a = m;
+                    }
+                }
+            }
+            if old == self.best {
+                break;
+            }
+        }
+    }
     fn run(&mut self) {
         for i in 0..self.best.len() {
             if self.best[i] <= 10 {
                 self.replace(i, 0, Inspect);
             }
         }
-        enum Order {
-            Normal,
-            First,
-            AfterDelete,
-        }
-        let mut order = Order::Normal;
-        let mut structural = [Self::delete as fn(&mut Self), Self::duplicates];
+        let mut passes: [fn(&mut Self); 11] = [
+            Self::delete,
+            Self::duplicates,
+            Self::simplify,
+            Self::reorder,
+            Self::chunks,
+            Self::binary,
+            Self::bisect,
+            Self::offset,
+            Self::redistribute,
+            Self::lower_together,
+            Self::neighbors,
+        ];
         loop {
-            let original = self.best.clone();
-            if matches!(order, Order::First) {
-                self.binary();
-            }
-            let priorities = structural.map(|pass| {
-                let old = self.best.clone();
+            let mut ranked = passes.map(|pass| {
+                let before = self.best.clone();
                 pass(self);
-                if self.best.len() < old.len() {
-                    -1
+                // Deletions outrank value changes, then idle passes.
+                let priority = if self.best.len() < before.len() {
+                    0
+                } else if self.best != before {
+                    1
                 } else {
-                    i32::from(old == self.best)
-                }
+                    2
+                };
+                (priority, pass)
             });
-            if priorities[1] < priorities[0] {
-                structural.swap(0, 1);
-            }
-            if matches!(order, Order::AfterDelete) {
-                self.binary();
-            }
-            if self.min > 0 {
-                self.attempt(vec![0; self.min], Reduce);
-            }
-            loop {
-                let previous = self.best.clone();
-                for i in 0..self.best.len() {
-                    self.replace(i, 0, Reduce);
-                }
-                if previous == self.best {
-                    break;
-                }
-            }
-            if self.best.len() > 1 {
-                let mut xs = self.best.clone();
-                xs.sort_unstable();
-                self.attempt(xs, Reduce);
-                self.chunks();
-            }
-            let before = self.best.clone();
-            if matches!(order, Order::Normal) {
-                self.binary();
-            }
-            order = if self.best.len() <= 1 || self.best == before {
-                Order::Normal
-            } else if original.len() == self.best.len() {
-                Order::First
-            } else if self.best.len() == self.min {
-                Order::AfterDelete
-            } else {
-                Order::Normal
-            };
-            loop {
-                let old = self.best.clone();
-                for i in 0..self.best.len() {
-                    let (mut a, mut b) = (0, self.best[i]);
-                    while b - a > 1 {
-                        let m = (a + b) / 2;
-                        if self.replace(i, m, Reduce) {
-                            b = m;
-                        } else {
-                            a = m;
-                        }
-                    }
-                }
-                if old == self.best {
-                    break;
-                }
-            }
-            self.offset();
-            if !self.best.is_empty() {
-                self.redistribute();
-            }
-            self.neighbors();
-            if original == self.best {
+            if ranked.iter().all(|(priority, _)| *priority == 2) {
                 break;
             }
+            // Stable ties keep their relative order from the previous sweep.
+            ranked.sort_by_key(|&(priority, _)| priority);
+            passes = ranked.map(|(_, pass)| pass);
         }
     }
 }

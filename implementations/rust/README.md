@@ -26,8 +26,9 @@ to pin a stream. Supports Booleans, weighted Booleans, signed and unsigned
 integers through 64 bits, map, draw, draw_silent and assume. The
 [tests](tests/native.rs) show the local `failure_blob()` extension and
 `reproduce_failure` on a panicking property. Replay needs unwinding enabled.
-The worker accepts nested tuples, branches, bounded sequences and affine maps. Replay
-without a threshold models an unconditional failure for the tape campaigns.
+The worker accepts nested tuples, branches, bounded sequences and affine maps. The list
+worker requires a threshold on replay. For unconditional tape campaigns
+using other generator types, an absent threshold models a failure.
 
 For explicit replay, the local `TestCase::replay_integer` extension
 uses Dashu integers to read older signed and unsigned fixed widths and
@@ -191,3 +192,33 @@ the [sum campaign](../../properties/README.md#required-list-elements-and-repeate
 including 356 independent replays and 356 raised thresholds each.
 Recheck its generated file with
 `python recheck.py /tmp/sf187.json --worker "$w" --worker "$a" --replay --check-fixed`.
+
+## List ordering and replay
+
+Both workers trace the [same scheduling regression](src/bin/check.rs).
+With seed 1451900 and a budget of three, draw three to five integers
+between zero and three. Fail at a sum of nine. After an accepted
+deletion the worker tries `[3, 0, 3]` before `[1, 1, 1]`. The test
+checks all six intervening probes including those endpoints, the
+198-call history length and the final `[3, 3, 3]`. Raising the threshold
+to ten yields a passing replay with the original choices. A caller of
+`Hegel::reproduce_failure` still gets a reproduction error.
+
+From `properties/` with Bash, the pinned reference and the two worker
+paths above, run the [strict checks](../../properties/README.md#strict-list-replay-after-a-threshold-change).
+Generate `/tmp/after190.json` as described in the
+[list order checks](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+
+```bash
+paths=(--worker "$w" --worker "$a")
+python list_replay.py "${paths[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay-only --check-fixed "${paths[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/after190.json --replay --check-fixed "${paths[@]}"
+```
+
+With rustc 1.100.1 and libhegel 0.53.8 as the reference, each worker
+passed seven focused checks. The strict replay run matched 55 failures
+and 55 changed thresholds, skipping 59 nonfailures. The wider run
+matched all 260 generated histories, four reductions and one witness,
+including 200 independent replays and 200 predicate changes per worker.
+These runs overlap and cover a bounded set of list sums.

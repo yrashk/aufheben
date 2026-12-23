@@ -75,3 +75,7 @@ The adapted vector builder and borrowed test case also passed the
 [required list checks](../README.md#required-integer-vector-elements).
 For each of the 139 inputs the worker matched the trace, replayed the
 failure blob independently and passed after the sum threshold increased.
+
+The adapted worker also runs the [list ordering and replay checks](../README.md#list-ordering-and-replay).
+It exposes the final event and consumed tape when a list threshold
+changes. The public reproduction API still requires a failing callback.

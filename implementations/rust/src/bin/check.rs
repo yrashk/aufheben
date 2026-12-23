@@ -248,7 +248,9 @@ fn draw_inner(tc: &TestCase, p: &J) -> J {
     }
 }
 
-struct Failure(J);
+// Carry the consumed prefix out of a completed callback. On list replay
+// this includes successful callbacks after a threshold change.
+struct Completed(J);
 fn run(req: &J) -> J {
     let p = &req["program"];
     assert!(supported(p), "unsupported generator");
@@ -257,6 +259,11 @@ fn run(req: &J) -> J {
         "replay" => true,
         _ => panic!("unsupported operation"),
     };
+    let replay_list = replay && p["kind"] == "list";
+    assert!(
+        !replay_list || !p["fail_at"].is_null(),
+        "missing list predicate"
+    );
     let mut trace = vec![];
     let body = |tc: TestCase| {
         let value = match catch_unwind(AssertUnwindSafe(|| draw(&tc, p))) {
@@ -273,16 +280,19 @@ fn run(req: &J) -> J {
                 resume_unwind(e)
             }
         };
-        let rejected = (p["even_only"] == true && big(&value) % IBig::from(2) != IBig::ZERO)
-            || (!p["multiple_of"].is_null() && big(&value) % big(&p["multiple_of"]) != IBig::ZERO);
-        let fail = if p["fail_at"].is_null() {
-            replay
-        } else {
-            let n = if p["kind"] == "list" {
+        let numeric = || {
+            if p["kind"] == "list" {
                 value.as_array().unwrap().iter().map(big).sum::<IBig>()
             } else {
                 big(&value)
-            };
+            }
+        };
+        let rejected = (p["even_only"] == true && numeric() % IBig::from(2) != IBig::ZERO)
+            || (!p["multiple_of"].is_null() && numeric() % big(&p["multiple_of"]) != IBig::ZERO);
+        let fail = if p["fail_at"].is_null() {
+            replay
+        } else {
+            let n = numeric();
             n >= big(&p["fail_at"]) && (p["fail_through"].is_null() || n <= big(&p["fail_through"]))
         };
         let nodes = tc.choices().into_iter().map(node).collect::<Vec<_>>();
@@ -306,8 +316,8 @@ fn run(req: &J) -> J {
         }
         trace.push(event);
         tc.assume(!rejected);
-        if fail {
-            resume_unwind(Box::new(Failure(json!(tc.failure_blob()))));
+        if fail || replay_list {
+            resume_unwind(Box::new(Completed(json!(tc.failure_blob()))));
         }
     };
     let seed = if replay {
@@ -335,7 +345,7 @@ fn run(req: &J) -> J {
     }));
     let result = match outcome {
         Ok(()) => json!({"status":"pass"}),
-        Err(e) => match e.downcast::<Failure>() {
+        Err(e) => match e.downcast::<Completed>() {
             Ok(f) => {
                 let event = trace.last().unwrap();
                 if replay {
@@ -435,4 +445,56 @@ fn main() {
         });
         println!("{out}");
     }
+}
+
+#[test]
+fn list_deletion_reorders_passes_and_replay_preserves_choices() {
+    let mut program = json!({
+        "kind":"list", "lo":0, "hi":3, "minimum":3, "maximum":5, "fail_at":9
+    });
+    let actual = run(&json!({"program":program,"seed":1451900,"budget":3}));
+    let trace = actual["trace"].as_array().unwrap();
+    assert_eq!(trace.len(), 198);
+    assert_eq!(trace[130]["accepted"], true);
+    let probes = trace[131..137]
+        .iter()
+        .map(|e| &e["draws"][0])
+        .collect::<Vec<_>>();
+    assert_eq!(
+        json!(probes),
+        json!([[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]])
+    );
+    let blob = &actual["result"]["blob"];
+    let replay = |p: &J| run(&json!({"program":p,"op":"replay","blob":blob}));
+    let mut expected = trace.last().unwrap().clone();
+    assert_eq!(replay(&program)["event"], expected);
+    program["fail_at"] = json!(10);
+    expected["verdict"] = json!("pass");
+    assert_eq!(replay(&program), json!({"event":expected,"blob":blob}));
+    // Ordinary library callers still receive a reproduction error for
+    // this passing property, even though the worker exposes the event.
+    let public = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let xs = tc.draw(
+                gs::vecs(gs::integers::<u64>().max_value(3))
+                    .min_size(3)
+                    .max_size(5),
+            );
+            assert!(xs.iter().sum::<u64>() < 10);
+        })
+        .reproduce_failure(blob.as_str().unwrap())
+        .run();
+    })
+    .unwrap_err();
+    assert_eq!(public.downcast_ref::<&str>(), Some(&"failure did not reproduce"));
+
+    // Rejected, malformed and absent predicates must not look like a pass.
+    program["even_only"] = json!(true);
+    assert!(catch_unwind(|| replay(&program)).is_err());
+    program["even_only"] = json!(false);
+    program["hi"] = json!(2);
+    assert!(catch_unwind(|| replay(&program)).is_err());
+    program["hi"] = json!(3);
+    program.as_object_mut().unwrap().remove("fail_at");
+    assert!(catch_unwind(|| replay(&program)).is_err());
 }

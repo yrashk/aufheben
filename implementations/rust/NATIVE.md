@@ -61,3 +61,18 @@ Slot parity distinguishes continuation flags from integer values. The
 reducer also checks that both windows have the same forced markers before
 proposing a deletion. Each distinct cut runs in descending order, even
 when two cuts produce the same interrupted callback.
+
+The stable order in [the vector reducer](src/shrink/list.rs) follows
+`libhegel/src/native/shrinker/scheduling.rs` at 0.53.8 and the
+[local Python reducer](../python/hegel/shrink.py). A sweep ranks each
+pass by whether it shortened the tape, lowered the values, or made no
+progress. Stable sorting keeps ties in the previous order. Redistributing
+values and lowering multiple values together have separate priorities.
+This does not implement stochastic retry budgets or arbitrary predicates.
+
+The shared [worker](src/bin/check.rs) uses a private typed unwind to
+return a completed callback and its consumed tape on list replay. The
+property still evaluates its actual predicate. A missing predicate,
+rejected input or incomplete tape cannot produce a passing event.
+Ordinary library calls to `reproduce_failure` still signal a failure
+to reproduce when a property passes.
