@@ -10,7 +10,7 @@ import subprocess
 
 import reference as ref
 from mapped_replay import schedules
-from wide_replay import envelope, event, measure, payload, tape
+from wide_replay import envelope, event, measure, payload, suffixes, tape
 
 
 def history(seed, budget, scale, offset, start, compressed):
@@ -45,9 +45,21 @@ def variants(row):
     yield 'excluded', dict(changed, lo=4, hi=4), blob, 'diverged'
 
 
-def probes(row):
+def tails(row):
+    """Cross mapped replay with signed extension and unread clone boundaries."""
+    _, changed, blob, outcome = next(v for v in variants(row) if v[0] == 'filtered')
+    yield 'filtered', changed, blob, outcome
+    extended = tape(row['raw'], 2)
+    for name, body, verdict in suffixes(extended):
+        encoded = envelope(body, row['compressed'])
+        yield name, changed, encoded, verdict or 'malformed'
+        if verdict:
+            yield name + '_pass', dict(changed, fail_at=5, fail_through=6), encoded, 'pass'
+
+
+def probes(row, generate=variants):
     x = row['raw']
-    for name, p, blob, outcome in variants(row):
+    for name, p, blob, outcome in generate(row):
         seen = []
         generator = ref.compile_generator(p)
 
@@ -62,6 +74,8 @@ def probes(row):
             seen.append((y, 'pass'))
 
         expected = ref.Counterexample if outcome == 'fail' else ref.h.DidNotReproduce
+        if outcome == "malformed":
+            expected = ref.h.InvalidArgument
         with redirect_stderr(io.StringIO()):
             try:
                 ref.h.run(prop, database=None, reproduce_blob=blob)
@@ -70,7 +84,7 @@ def probes(row):
             else:
                 raise ValueError('unexpected replay success')
         value = p['scale'] * x + p['offset']
-        if seen != [(value, outcome)] * {'fail': 1, 'pass': 4, 'reject': 4, 'diverged': 0}[outcome]:
+        if seen != [(value, outcome)] * {'fail': 1, 'pass': 4, 'reject': 4, 'diverged': 0, 'malformed': 0}[outcome]:
             raise ValueError((name, seen))
         result = None
         if outcome in ('pass', 'fail'):
@@ -92,13 +106,16 @@ def main():
     parser.add_argument('--seed', type=int, default=1473101)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
-    parser.add_argument('--subset', choices=['original','filtered','raised','lowered','constant',
-                                             'rejected','singleton','excluded'])
+    parser.add_argument('--tails', action='store_true')
+    parser.add_argument('--subset')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
     rows = samples(args.seed)
-    cases = [[v for v in probes(row) if args.subset in (None, v[0]) or v[0] == 'filtered']
+    generate = tails if args.tails else variants
+    if args.subset and args.subset not in {v[0] for v in generate(rows[0])}:
+        parser.error('unknown subset for this schedule')
+    cases = [[v for v in probes(row, generate) if args.subset in (None, v[0]) or v[0] == 'filtered']
              for row in rows]
     data = dict(seed=args.seed, examples=rows, inputs=inputs(rows), hegeltest=ref.h.__version__,
                 libhegel=ref.h._native.version(), workers={},

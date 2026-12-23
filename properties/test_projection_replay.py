@@ -1,9 +1,9 @@
 from copy import deepcopy
 import unittest
 
-from projection_replay import inputs, probes, samples, variants
+from projection_replay import inputs, probes, samples, tails, variants
 from test_wide_replay import report
-from wide_replay import envelope, mismatch, tape
+from wide_replay import envelope, mismatch, payload, tape
 
 
 class ProjectionReplay(unittest.TestCase):
@@ -30,6 +30,26 @@ class ProjectionReplay(unittest.TestCase):
             else:
                 bad['blob'] = envelope(tape(4))
             self.assertTrue(mismatch(bad, expected, raw))
+
+    def test_declared_tail(self):
+        row = samples(1473413)[0]
+        for compressed in (False, True):
+            cases = {k: (req, expected, raw) for k, req, expected, raw
+                     in probes(dict(row, compressed=compressed), tails)}
+            complete, failure, raw = cases['complete_child']
+            short, error, _ = cases['short_child']
+            ignored, expected, _ = cases['undeclared_child']
+            self.assertEqual(payload(complete['blob'])[:-1], payload(short['blob']))
+            self.assertEqual(payload(short['blob'])[4:], payload(ignored['blob'])[4:])
+            self.assertIsNone(error)
+            self.assertEqual(failure, expected)
+            self.assertEqual(raw, tape(row['raw']))
+            good = dict(event=failure, blob=envelope(raw))
+            self.assertIsNone(mismatch(good, failure, raw))
+            # Blind prefix readers, tape echoes and cached verdicts must all fail.
+            self.assertTrue(mismatch(good, error, raw))
+            self.assertTrue(mismatch(dict(good, blob=complete['blob']), failure, raw))
+            self.assertTrue(mismatch(good, cases['complete_child_pass'][1], raw))
 
     def test_published(self):
         before = report('projection-replay-before')

@@ -50,23 +50,51 @@ local function decode(s)
     local tag = data:byte(1)
     assert(tag == 0 or tag == 1, "invalid envelope")
     data = tag == 1 and inflate(data:sub(2)) or data:sub(2)
-    local count, pos = string.unpack("<I4", data)
-    local values = {}
-    for i = 1, count do
-        local kind, code
-        kind, code, pos = string.unpack("BB", data, pos)
-        if kind == 1 and code <= 1 then
-            values[i] = code == 1
-        elseif kind == 0 and code == 10 then
-            local width
-            width, pos = string.unpack("<I4", data, pos)
-            assert(width >= 1 and width <= 8, "unsupported integer width")
-            values[i], pos = string.unpack("<i"..width, data, pos)
-        else
-            error("unsupported choice")
+    -- Unsupported draws still occupy a choice slot. They are incompatible
+    -- with integer and boolean draws, but harmless in an unread suffix.
+    local values, unsupported, pos = {}, {}, 1
+    local function take(format)
+        local value
+        value, pos = string.unpack(format, data, pos)
+        return value
+    end
+    local function skip(size)
+        assert(size <= #data - pos + 1, "truncated record")
+        pos = pos + size
+    end
+    local function integer()
+        local code = take("B")
+        assert(code <= 10, "unknown integer format")
+        local size = code == 10 and take("<I4") or 1 << (code % 5)
+        local start = pos
+        skip(size)
+        if size == 0 then return 0 end
+        local unsigned = code >= 5 and code <= 9
+        local width = math.min(size, 8)
+        local x = string.unpack((unsigned and "<I" or "<i") .. width, data, start)
+        if unsigned and x < 0 then return unsupported end
+        local extension = x < 0 and 255 or 0
+        for j = start + width, pos - 1 do
+            if data:byte(j) ~= extension then return unsupported end
+        end
+        return x
+    end
+    local function read_list(depth)
+        assert(depth <= 100, "clone depth exceeded")
+        local count = take("<I4")
+        for i = 1, count do
+            local kind, value = take("B"), unsupported
+            if kind == 0 then value = integer()
+            elseif kind == 1 then value = take("B") ~= 0
+            elseif kind == 2 then skip(8)
+            elseif kind == 3 then skip(take("<I4"))
+            elseif kind == 4 then skip(4 * take("<I4"))
+            elseif kind == 5 then read_list(depth + 1)
+            else error("unknown choice") end
+            if depth == 0 then values[i] = value end
         end
     end
-    assert(pos == #data+1, "trailing bytes")
+    read_list(0)
     return values
 end
 return {encode=encode, decode=decode}

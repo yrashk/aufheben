@@ -9,7 +9,7 @@
 typedef uint64_t u64;
 typedef int64_t i64;
 typedef struct { u64 s[4]; } stream;
-typedef struct { bool flag; i64 value, lo, hi; } choice;
+typedef struct { bool flag; i64 value, lo, hi; bool unsupported; } choice;
 struct ah_case {
     stream rng;
     double weights[4];
@@ -211,7 +211,7 @@ static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
     i64 v;
     if (tc->replay) {
         v = item->value;
-        if (item->flag != flag || v < lo || v > hi) {
+        if (item->unsupported || item->flag != flag || v < lo || v > hi) {
             tc->invalid = true;
             return flag ? 0 : lo;
         }
@@ -220,7 +220,7 @@ static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
     } else {
         v = sample_int(tc, lo, hi);
     }
-    *item = (choice){flag, v, lo, hi};
+    *item = (choice){flag, v, lo, hi, false};
     return v;
 }
 
@@ -268,6 +268,70 @@ static void encode(const ah_case *tc, char *out) {
     *out = 0;
 }
 
+typedef struct { const unsigned char *data; unsigned left; } reader;
+
+static bool length(reader *r, unsigned *out) {
+    if (r->left < 4) return false;
+    const unsigned char *p = r->data;
+    *out = p[0] | (unsigned)p[1]<<8 | (unsigned)p[2]<<16 | (unsigned)p[3]<<24;
+    r->data += 4;
+    r->left -= 4;
+    return true;
+}
+
+// Validate every declared choice. Unsupported values can remain unread,
+// but cannot satisfy either kind of draw.
+static bool read_list(reader *r, ah_case *tc, unsigned depth) {
+    unsigned count;
+    if (depth > 100 || !length(r, &count)) return false;
+    if (!depth) {
+        if (count > 64) return false;
+        tc->limit = count;
+    }
+    for (unsigned i = 0; i < count; i++) {
+        if (!r->left) return false;
+        unsigned tag = *r->data++, size = 0;
+        r->left--;
+        choice item = {.unsupported=true};
+        if (tag == 0) {
+            if (!r->left) return false;
+            unsigned code = *r->data++;
+            r->left--;
+            if (code > 10) return false;
+            if (code == 10) {
+                if (!length(r, &size)) return false;
+            } else size = 1u << (code % 5);
+            if (size > r->left) return false;
+            bool negative = (code < 5 || code == 10) && size && r->data[size-1] >= 128;
+            u64 value = negative ? UINT64_MAX : 0;
+            bool fits = true;
+            for (unsigned j = size; j; j--) {
+                if (j > 8 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
+                value = (value << 8) | r->data[j-1];
+            }
+            if (fits && ((value >> 63) == negative)) item = (choice){.value=(i64)value};
+        } else if (tag == 1) {
+            if (!r->left) return false;
+            item = (choice){.flag=true, .value=*r->data != 0};
+            size = 1;
+        } else if (tag == 2) size = 8;
+        else if (tag == 3 || tag == 4) {
+            if (!length(r, &size)) return false;
+            if (tag == 4) {
+                if (size > r->left / 4) return false;
+                size *= 4;
+            }
+        } else if (tag == 5) {
+            if (!read_list(r, tc, depth + 1)) return false;
+        } else return false;
+        if (size > r->left) return false;
+        r->data += size;
+        r->left -= size;
+        if (!depth) tc->tape[i] = item;
+    }
+    return true;
+}
+
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
     unsigned char raw[1024], plain[900];
@@ -296,26 +360,8 @@ static bool decode(ah_case *tc, const char *blob) {
         n = size;
         data = plain;
     }
-    if (n < 4 || data[0] > 64 || data[1] || data[2] || data[3]) return false;
-    tc->limit = data[0];
-    unsigned pos = 4;
-    for (unsigned i = 0; i < tc->limit; i++) {
-        if (pos + 2 > n) return false;
-        unsigned type = data[pos++];
-        if (type == 1 && data[pos] <= 1) {
-            tc->tape[i] = (choice){.flag=true, .value=data[pos++]};
-        } else if (!type && data[pos++] == 10) {
-            if (pos+4 > n || data[pos+1] || data[pos+2] || data[pos+3]) return false;
-            unsigned size = data[pos];
-            pos += 4;
-            if (!size || size > 8 || pos+size > n) return false;
-            u64 value = data[pos+size-1] < 128 ? 0 : UINT64_MAX;
-            for (unsigned j = size; j; j--) value = (value << 8) | data[pos+j-1];
-            tc->tape[i].value = (i64)value;
-            pos += size;
-        } else return false;
-    }
-    return pos == n;
+    reader records = {data, n};
+    return read_list(&records, tc, 0);
 }
 
 ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
