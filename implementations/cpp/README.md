@@ -178,7 +178,7 @@ the adapted worker reported 139 missing final cases. Both also matched
 528 additional varied-budget sum programs. Each passed 495 independent
 replays and 495 changed thresholds across these checks.
 
-Build both workers with `./test.sh` and `./adapted/test.sh` (g++ 14.2.0).
+Build both workers with `./test.sh` and `sh adapted/test.sh` (g++ 14.2.0).
 Generate the two temporary reports as described in the
 [required list campaign](../../properties/README.md#required-list-elements-and-repeated-choices).
 From `properties/` run
@@ -385,7 +385,7 @@ checks the consumed prefix, then removes the stop marker and checks for
 an error. The [replay campaign](../../properties/README.md#strict-list-replay-after-a-threshold-change)
 covers changes to forced markers, bounds and predicates.
 
-Build both workers with `./test.sh` and `./adapted/test.sh`. From
+Build both workers with `./test.sh` and `sh adapted/test.sh`. From
 `properties/`, run with Bash and the pinned oracle
 
 ```bash

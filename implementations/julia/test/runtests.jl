@@ -152,6 +152,15 @@ end
     end
 end
 
+@testset "Pair sorting does not promote deletion" begin
+    p = A.Object("kind"=>"list","lo"=>0,"hi"=>9,"minimum"=>2,"maximum"=>2,"fail_at"=>7)
+    trace = A.runprogram(p,8802065995614469676,3)["trace"]
+    @test length(trace) == 37
+    @test trace[34]["draws"] == [[0,1]]
+    @test all(e -> e["verdict"] == "interrupted", trace[35:36])
+    @test trace[end]["draws"] == [[0,7]]
+end
+
 @testset "Fixed pair shrink and replay" begin
     p = A.Object("kind"=>"list","lo"=>0,"hi"=>9,"minimum"=>2,"maximum"=>2,"fail_at"=>12)
     for seed in 1:16

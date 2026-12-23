@@ -371,6 +371,10 @@ class VectorReducer {
         auto sorted = best;
         std::sort(sorted.begin(),sorted.end());
         attempt(std::move(sorted));
+    }
+
+    // A successful sort promotes only sorting on the next sweep.
+    void fixed_probes() {
         if (minimum != maximum) return;
         replace(0,0);
         replace(1,0);
@@ -439,7 +443,8 @@ public:
         std::vector<Pass> passes;
         if (!fixed) passes.push_back(&VectorReducer::erase_spans);
         passes.insert(passes.end(), {&VectorReducer::duplicates, &VectorReducer::simplify,
-                                    &VectorReducer::reorder, &VectorReducer::chunks,
+                                    &VectorReducer::reorder, &VectorReducer::fixed_probes,
+                                    &VectorReducer::chunks,
                                     &VectorReducer::binary, &VectorReducer::bisect,
                                     &VectorReducer::offset, &VectorReducer::transfer,
                                     &VectorReducer::lower_together, &VectorReducer::neighbors});

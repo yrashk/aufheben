@@ -513,21 +513,19 @@ function shrink!(p,trace,r)
         end
     end
     function reorder!()
-        if fixed
-            if attempt(sort(best))
-                for i in eachindex(best)
-                    replaceat(i,0)
-                end
+        length(best) > 1 && attempt(sort(best))
+    end
+    # Sorting may gain priority without moving the following probes.
+    function fixed_probes!()
+        for i in eachindex(best)
+            replaceat(i,0)
+        end
+        tail = best[2]
+        if improvements < 500 && !any(xs -> xs[1] == tail, seen)
+            for _ in 1:2
+                push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>nodes([tail]),
+                                   "verdict"=>"interrupted","accepted"=>false))
             end
-            tail = best[2]
-            if improvements < 500 && !any(xs -> xs[1] == tail, seen)
-                for _ in 1:2
-                    push!(trace,Object("phase"=>"shrink","draws"=>Any[],"choice_nodes"=>nodes([tail]),
-                                       "verdict"=>"interrupted","accepted"=>false))
-                end
-            end
-        elseif length(best)>1
-            attempt(sort(best))
         end
     end
     function neighbors!()
@@ -561,7 +559,7 @@ function shrink!(p,trace,r)
         list_passes = Function[]
         fixed || push!(list_passes,delete_spans!)
         append!(list_passes,(duplicates!,simplify!,reorder!))
-        fixed || push!(list_passes,() -> length(best)>1 && chunks!())
+        push!(list_passes, fixed ? fixed_probes! : () -> length(best)>1 && chunks!())
         append!(list_passes,(binary!,bisect!,offset!,transfer!,lower_together!,neighbors!))
         schedule!(list_passes)
     end

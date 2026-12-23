@@ -16,6 +16,13 @@ reply=$(printf '%s\n' "$pair" | "$worker")
 test "$(printf '%s\n' "$reply" | grep -o '"phase"' | wc -l)" -eq 21
 printf '%s\n' "$reply" | grep -Fq '"draws":[[0,1]],"phase":"final","verdict":"fail"'
 
+# F218. The final [0,1] probe precedes the two interrupted deletions.
+pair='{"seed":8802065995614469676,"budget":3,"program":{"kind":"list","minimum":2,"maximum":2,"lo":0,"hi":9,"fail_at":7}}'
+reply=$(printf '%s\n' "$pair" | "$worker")
+test "$(printf '%s\n' "$reply" | grep -o '"phase"' | wc -l)" -eq 37
+printf '%s\n' "$reply" | grep -o '"draws":\[\[[0-9,]*\]\]\|"verdict":"interrupted"' | tail -4 | \
+    paste -sd ' ' - | grep -Fxq '"draws":[[0,1]] "verdict":"interrupted" "verdict":"interrupted" "draws":[[0,7]]'
+
 # Scalar replays can pass on either side of the failure interval.
 integer_replay() {
     printf '{"op":"replay","program":{"kind":"integer","lo":0,"hi":20,%s},"blob":"%s"}\n' \
