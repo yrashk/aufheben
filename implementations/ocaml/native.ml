@@ -1,4 +1,4 @@
-(* Six primitive tests from hegeldev/hegel d5c3c738, frontends/ocaml/test/
+(* Eleven primitive tests from hegeldev/hegel d5c3c738, frontends/ocaml/test/
    generators/test_generators_primitives.ml. See LICENSE.hegel. *)
 module Test_helpers = struct
   let expect_usage_error gen expected =
@@ -716,3 +716,80 @@ let () =
     ignore (draw tc (binary ()));
     ignore (draw tc (text ~alphabet:"Z" ()));
     failwith "accepted alphabet")
+
+(** Test: floats raises when allow_nan=true with min_value set. *)
+let test_floats_nan_with_min () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_nan:true ~min_value:0.0 ())
+    "Cannot have allow_nan=true with min_value or max_value"
+;;
+
+(** Test: floats raises when allow_nan=true with max_value set. *)
+let test_floats_nan_with_max () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_nan:true ~max_value:1.0 ())
+    "Cannot have allow_nan=true with min_value or max_value"
+;;
+
+(** Test: floats raises when min_value > max_value. *)
+let test_floats_min_greater_than_max () =
+  Test_helpers.expect_usage_error
+    (floats ~min_value:10.0 ~max_value:5.0 ())
+    "must be <= max_value"
+;;
+
+(** Test: floats raises when allow_infinity=true with both bounds set. *)
+let test_floats_infinity_with_both_bounds () =
+  Test_helpers.expect_usage_error
+    (floats ~allow_infinity:true ~min_value:0.0 ~max_value:1.0 ())
+    "Cannot have allow_infinity=true with both min_value and max_value"
+;;
+(** Test: default floats() E2E — NaN and infinity are allowed by default. *)
+let test_floats_default_e2e () =
+  let saw_nan = ref false in
+  let saw_infinite = ref false in
+  Hegel.run_hegel_test
+    ~settings:(Hegel.Settings.create ~test_cases:1000 ~seed:0 ())
+    (fun tc ->
+       let v = Hegel.draw tc (floats ()) in
+       if Float.is_nan v then saw_nan := true;
+       if Float.abs v = Float.infinity then saw_infinite := true);
+  assert !saw_nan;
+  assert !saw_infinite
+
+let () =
+  test_floats_nan_with_min ();
+  test_floats_nan_with_max ();
+  test_floats_min_greater_than_max ();
+  test_floats_infinity_with_both_bounds ();
+  test_floats_default_e2e ();
+  run_hegel_test ~settings:(Settings.create ~seed:1452084 ~test_cases:256 ()) (fun tc ->
+    List.iter (fun width ->
+      let x = draw tc (floats ~min_value:(-1.) ~max_value:1. ~exclude_min:true
+                        ~exclude_max:true ~width ()) in
+      assert (-1.<x && x<1.);
+      if width=32 then assert (x=Int32.float_of_bits (Int32.bits_of_float x))
+    ) [32;64])
+
+let () =
+  (* An overflowing binary32 draw projects to a finite value of the opposite
+     sign. Bounds must be checked against the original choice on replay. *)
+  let exception Projected of float in
+  let blob = "AAEAAAACNQXqTEdiT84=" in
+  let reproduce f = run_hegel_test ~failure_blobs:[blob] f in
+  (match reproduce (fun tc ->
+     let x = draw tc (floats ~width:32 ()) in
+     assert (failure_blob tc=blob);
+     (match choices tc with
+      | [Float (_,_,_,_,_,raw)] -> assert (Int64.bits_of_float raw=0xce4f62474cea0535L)
+      | _ -> failwith "missing raw choice");
+     raise (Projected x)) with
+   | exception Projected x -> assert (Int64.bits_of_float x=0x47ed891d20000000L)
+   | () -> failwith "lost float failure");
+  let invalid f = match reproduce f with
+    | exception Did_not_reproduce -> ()
+    | () -> failwith "accepted stale float tape" in
+  invalid (fun tc -> ignore (draw tc (floats ~width:32 ())));
+  invalid (fun tc ->
+    ignore (draw tc (floats ~width:32 ~min_value:0. ()));
+    failwith "accepted excluded float")

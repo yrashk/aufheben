@@ -5,7 +5,7 @@
 
 Local OCaml modules provide the public subset, stream, reducer and tape. Zarith provides arbitrary-precision arithmetic. Camlzip handles decompression and fallback compression.
 
-**Source evidence.** The signature targets the original primitive API. Selected primitive examples in `check.ml` use a local exception helper. See the [Hegel license](LICENSE.hegel).
+**Source evidence.** The signature targets the original primitive API. Selected primitive examples in `native.ml` use a local exception helper. See the [Hegel license](LICENSE.hegel).
 
 **Native entry point.** [`hegel.ml`](hegel.ml) · [first local revision of this file](https://github.com/yrashk/aufheben/commit/f1e51b9f15b0b1a730b75421c155003b923fd226).
 
@@ -112,3 +112,17 @@ combining marks, immutable observations and empty alphabets.
 Standalone replay decodes bytes directly and text as little-endian
 Unicode scalar values. The engine checks lengths and alphabet membership
 before exposing a recorded value to the property.
+
+## Floating point
+
+The [OCaml sampler](floats.ml) implements the same 17 mixture components
+as the [Python](../python/hegel/floats.py) and [Rust](../rust/src/floats.rs)
+ports. Both OCaml frontends use the weights initialized on stream creation.
+The adaptation exposes the sampler through a printable generator. The
+[codec](tape.ml) reads and writes tag 2 as eight little-endian bytes,
+preserving NaN payloads and signed zero before width conversion.
+
+The [shared suite](native.ml) adds five float examples from the pinned
+OCaml primitive tests under [MIT](LICENSE.hegel), using local assertion
+helpers. Separate tests cover excluded endpoints, overflow projection,
+a changed predicate and a bound that rejects the recorded choice.

@@ -1,5 +1,5 @@
 type value = Flag of bool | Number of Z.t | Clone of value list
-  | Bytes of string | Text of string
+  | Float of int64 | Bytes of string | Text of string
 
 let limit = 16 lsl 20
 let transform run input =
@@ -23,6 +23,7 @@ let encode values =
   let rec records values =
     count (List.length values);
     List.iter (function
+      | Float raw -> Buffer.add_uint8 buf 2; Buffer.add_int64_le buf raw
       | Bytes s ->
         Buffer.add_uint8 buf 3; count (String.length s); Buffer.add_string buf s
       | Text s ->
@@ -70,6 +71,7 @@ let decode blob =
       let tag = byte () in
       if tag = 5 then Clone (records (depth+1)) else
       match tag with
+      | 2 -> Float (String.get_int64_le raw (take 8))
       | 3 ->
         let size = count () in
         let start = take size in

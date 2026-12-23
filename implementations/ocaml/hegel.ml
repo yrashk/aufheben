@@ -13,6 +13,7 @@ module Settings = struct
 end
 
 type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+  | Float of float * float * float * bool * bool * float
   | Bytes of int * int * string
   | Text of int * int * (int * int) list * string
 type phase = Generate | Unreported | Shrink | Final
@@ -44,6 +45,7 @@ let choices tc = List.rev tc.nodes
 let values tc =
   List.rev_map (function
     | Continuation (_,v,_) | Boolean (_,v) -> Tape.Flag v
+    | Float (_,_,_,_,_,x) -> Tape.Float (Int64.bits_of_float x)
     | Bytes (_,_,s) -> Tape.Bytes s
     | Text (_,_,_,s) -> Tape.Text s
     | Integer (_,_,v) -> Tape.Number v) tc.nodes
@@ -233,6 +235,20 @@ module Generators = struct
 
   let sizes a b =
     if a<0 || b<a || b>1 lsl 22 then raise (Usage_error "invalid size bounds")
+
+  let floats ?min_value ?max_value ?width ?exclude_min ?exclude_max ?allow_nan ?allow_infinity () =
+    let domain = lazy (try Floats.create ?min_value ?max_value ?width ?exclude_min ?exclude_max
+        ?allow_nan ?allow_infinity () with Invalid_argument msg -> raise (Usage_error msg)) in
+    fun tc ->
+      let d = Lazy.force domain in
+      let x = match next tc with
+        | None -> (match tc.rng with None -> Floats.simplest d | Some r -> Floats.sample d r)
+        | Some (Tape.Float raw) when Floats.valid d (Int64.float_of_bits raw) -> Int64.float_of_bits raw
+        | Some _ when tc.phase=Generate -> Floats.simplest d
+        | Some _ -> raise Did_not_reproduce in
+      tc.nodes <- Float (d.lo,d.hi,d.snm,d.allow_nan,d.allow_infinity,x) :: tc.nodes;
+      tc.position <- tc.position+1;
+      Floats.project d x
 
   let binary ?(min_size=0) ?(max_size=if min_size>100 then min_size+100 else 100) () =
     sizes min_size max_size;

@@ -40,7 +40,7 @@ is explained by how it groups primitive elements.
 ## Verification
 
 Tested on 64-bit Linux with OCaml 5.3.0, Dune 3.25.0, Zarith 1.14,
-base64 3.5.2, Camlzip 1.14, ipaddr 5.6.2 and Yojson 3.0.0. Six tests in [native.ml](native.ml)
+base64 3.5.2, Camlzip 1.14, ipaddr 5.6.2 and Yojson 3.0.0. Eleven tests in [native.ml](native.ml)
 come from the pinned frontend's primitive suite, with a local exception
 helper. See [MIT notice](LICENSE.hegel). The positive tail calculation
 retains the [SunPro notice](LICENSE.expm1).
@@ -171,8 +171,8 @@ index. This lets subsequences retain repeated values and dictionaries
 draw each Boolean before picking another key. The dictionary worker
 requires distinct string keys. General nested shrinking remains open.
 
-Both frozen verifiers matched 707 runs, 24,237 callbacks and 198 failure
-replays. They skipped 32 unsupported runs. The [native tests](native.ml)
+Both frozen verifiers matched 739 runs, 25,261 callbacks and 198 failure
+replays with no skipped runs. The [native tests](native.ml)
 include the F158 mutation regression, filter exhaustion, position sampling
 and a distinct list replayed with a changed predicate.
 
@@ -344,4 +344,35 @@ the paths above.
 
 ```bash
 python address_replay.py reports/clojure-sized.json --worker ocaml "$w/check.exe" --worker ocaml-adapted "$w/adapted/check.exe" --out /tmp/ocaml-sized-replay.json
+```
+
+## Floating point
+
+`draw tc (floats ~min_value:(-1.) ~max_value:1. ())` draws a binary64
+value. The `~width:32` extension requires exactly representable endpoints
+and returns a binary32 value widened to OCaml's `float`. The tape always
+stores the original binary64 bits. A finite choice that overflows binary32
+is mapped back into the finite interval using its mantissa. The native
+tests check that replay validates the original sign even if this mapping
+changes it. General float shrinking remains open.
+
+On OCaml 5.3.0, both workers matched 288 fresh cases. Both
+frontends matched 2,169 historical cases, 864 blob replays and 36 IEEE
+patterns including the changed-bound controls. The campaigns cover
+inclusive bounds. The shared native suite also checks exclusive bounds
+and invalid flag combinations. From `properties/` with the pinned oracle
+installed, run in Bash
+
+```bash
+oc=../implementations/ocaml/_build/default
+workers=(--worker ocaml "$oc/check.exe" --worker ocaml-adapted "$oc/adapted/check.exe")
+families=()
+for name in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452084 --vary-budget --out /tmp/ocaml208.json --worker "$oc/check.exe"
+python differential.py "${families[@]}" --cases 32 --seed 1452084 --vary-budget --out /tmp/ocaml208-adapted.json --worker "$oc/adapted/check.exe"
+python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before}.json --out /tmp/ocamg208.json "${workers[@]}"
+python address_replay.py reports/rust-floats.json --jobs 2 --out /tmp/ocamr208.json "${workers[@]}"
+python float_bounds.py --out /tmp/ocamb208.json "${workers[@]}"
 ```

@@ -13,8 +13,15 @@ let encode n =
 
 let bytes s = `List [`String "bytes"; `String (Base64.encode_string s)]
 
+let wire x =
+  if Float.is_finite x && Int64.bits_of_float x<>Int64.min_int then `Float x
+  else `List [`String "float"; encode (Z.of_int64_unsigned (Int64.bits_of_float x))]
+
 let node choice =
   let kind,value,forced,constraints = match choice with
+    | Float (lo,hi,snm,nan,inf,v) ->
+      "float",wire v,false,["min_value",wire lo;"max_value",wire hi;
+        "allow_nan",`Bool nan;"allow_infinity",`Bool inf;"smallest_nonzero_magnitude",`Float snm]
     | Bytes (a,b,s) ->
       "bytes",bytes s,false,["min_size",`Int a;"max_size",`Int b]
     | Text (a,b,ranges,s) ->
@@ -45,6 +52,13 @@ let rec scalar tc p =
 and generate tc p =
   let field = get p in
   match field "kind" with
+  | `String "float" ->
+    let gen = Generators.floats ~width:(to_int (field "width"))
+        ?min_value:(to_number_option (field "lo")) ?max_value:(to_number_option (field "hi"))
+        ?allow_nan:(to_bool_option (field "allow_nan"))
+        ?allow_infinity:(to_bool_option (field "allow_infinity")) () in
+    let x = draw tc gen in
+    `List [`String "f64";`String (Printf.sprintf "%016Lx" (Int64.bits_of_float x))]
   | `String "binary" ->
     let gen = Generators.binary ~min_size:(to_int (field "minimum")) ~max_size:(to_int (field "maximum")) () in
     bytes (Bytes.to_string (draw tc gen))
@@ -241,7 +255,7 @@ let verify path =
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
-        | `String ("list"|"constant"|"sample"|"tree"|"ipv4"|"ipv6"|"uuid"|"binary"|"text"|"characters") -> true
+        | `String ("list"|"constant"|"sample"|"tree"|"ipv4"|"ipv6"|"uuid"|"float"|"binary"|"text"|"characters") -> true
         | `String ("set"|"unique"|"filter"|"flatmap"|"dict"|"permutation"|"subsequence") -> true
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))
