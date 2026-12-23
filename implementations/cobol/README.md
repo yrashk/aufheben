@@ -2,11 +2,11 @@
 
 <!-- manual:1 -->
 
-A till should show the same total regardless of which item is scanned first. Keep two prices in working storage and check both orders.
+Could a customer pay a different total if the cashier scans two items in reverse order? Check both orders for purchases and refunds.
 
 ## Set up
 
-Use GnuCOBOL 3.2 with free-format source on 64-bit Linux. The two copybooks are in this directory. Start at the repository root.
+Use GnuCOBOL 3.2 on 64-bit Linux with the zlib development package. On Debian, install `gnucobol` and `zlib1g-dev`. Start at the repository root. Run the commands from this directory so the compiler finds the copybooks.
 
 ```sh
 cd implementations/cobol
@@ -15,68 +15,72 @@ mkdir -p build
 
 ## Write a property
 
-Open [example.cob](example.cob).
+Open [example.cob](example.cob). Make a working copy before editing.
 
 ```cobolfree
 identification division.
 program-id. addition.
 data division.
 working-storage section.
-copy "aufheben-data.cpy".
-01 callback-number usage binary-long.
-01 x usage binary-long.
-01 y usage binary-long.
+copy "property-data.cpy".
+01 x binary-long.
+01 y binary-long.
 procedure division.
     move 42 to ah-seed
     move 32 to ah-budget
     move -100 to ah-min
     move 100 to ah-max
-    perform ah-start
-    perform varying callback-number from 1 by 1 until callback-number > ah-budget
-        perform ah-next-case
-        perform ah-draw-integer
-        move ah-value to x
-        perform ah-draw-integer
-        move ah-value to y
-        if x + y not = y + x
-            display "Failed on callback " callback-number
-            stop run returning 1
-        end-if
-    end-perform
-    goback.
-copy "aufheben.cpy".
+    move 2 to ah-arity
+    perform ah-check
+    if ah-passed
+        display "Addition passed"
+        goback
+    end-if
+    if not ah-failed
+        display function trim(ah-result)
+        stop run returning 1
+    end-if
+    display function trim(ah-result) " on " x " and " y
+    display function trim(ah-blob)
+    stop run returning 1.
+ah-property.
+    move ah-input(1) to x
+    move ah-input(2) to y
+    if x + y not = y + x set ah-failed to true end-if.
+copy "property.cpy".
 ```
 
-`ah-start` initializes the seeded stream. Each call to `ah-next-case` starts a sample. `ah-draw-integer` replaces `ah-value`, so save the first price in `x` before drawing `y`. The range allows refunds as well as purchases.
+`ah-check` calls the `ah-property` paragraph with two signed prices in cents. Each ranges from −100 to 100 inclusive. The runner treats a normal return as success. Set `ah-failed` and return so the runner can try simpler inputs. Reset any scratch fields in the paragraph on every call.
 
 ## Run it
 
 ```sh
-cobc -free -x -o build/addition example.cob
-build/addition && echo "Addition passed"
+cobc -free -x -o build/addition example.cob -lz
+build/addition
 ```
 
-The program returns zero after 32 cases and the shell prints `Addition passed`.
+Expect `Addition passed` after 32 pairs. Every pair counts toward this budget.
 
 ## See it fail
 
-Replace the comparison with `if x - y not = y - x` and rerun both commands. For example, 3 minus 1 gives 2 while 1 minus 3 gives −2. With seed 42 the program stops on callback 2. Restore the additions.
+In the working copy, replace the comparison with `if x - y not = y - x set ah-failed to true end-if.` Rebuild using that file and rerun. With seed 42 the second pair fails. The runner reduces it to **0 and −1**. The two differences are 1 and −1.
+
+The program prints `failed on +0000000000 and -0000000001`, prints a recording and exits with code 1. Restore addition and rebuild.
 
 ## Try it yourself
 
-Display `x` and `y` in the failure branch. Then draw a third price and compare two ways of grouping the additions.
+What happens to that counterexample if both prices must be positive? With the failing subtraction in place, set `ah-min` to 1. The search now moves each price toward 1, the nearest allowed value to zero.
 
 ## Test a function
 
-Create `change.cob`. The `split-amount` paragraph should preserve every cent and leave fewer than 100 cents outside the whole dollars.
+Open [change.cob](change.cob). The `split-amount` paragraph should preserve every cent and leave fewer than 100 cents outside the whole dollars. With the default arity of one, `ah-input(1)` holds the entire amount.
 
 ```cobolfree
 identification division.
 program-id. change-due.
 data division.
 working-storage section.
-copy "aufheben-data.cpy".
-01 sample-no binary-long.
+copy "property-data.cpy".
 01 amount-in-cents binary-long.
 01 dollars binary-long.
 01 cents binary-long.
@@ -85,38 +89,48 @@ procedure division.
     move 32 to ah-budget
     move 0 to ah-min
     move 9999 to ah-max
-    perform ah-start
-    perform varying sample-no from 1 by 1 until sample-no > ah-budget
-        perform ah-next-case
-        perform ah-draw-integer
-        move ah-value to amount-in-cents
-        perform split-amount
-        if cents < 0 or cents >= 100
-            or dollars * 100 + cents not = amount-in-cents
-            display "Lost change for " amount-in-cents
-            stop run returning 1
-        end-if
-    end-perform
-    display "Change passed"
-    goback.
+    accept ah-blob from command-line
+    if ah-blob = spaces
+        perform ah-check
+    else
+        perform ah-replay
+    end-if
+    if ah-passed or ah-fixed
+        display "Change " function trim(ah-result)
+        goback
+    end-if
+    if not ah-failed
+        display function trim(ah-result)
+        stop run returning 1
+    end-if
+    display function trim(ah-result) " on " amount-in-cents " cents"
+    display function trim(ah-blob)
+    stop run returning 1.
+ah-property.
+    move ah-input(1) to amount-in-cents
+    perform split-amount
+    if cents < 0 or cents >= 100
+        or dollars * 100 + cents not = amount-in-cents
+        set ah-failed to true
+    end-if.
 split-amount.
     divide amount-in-cents by 100 giving dollars remainder cents.
-copy "aufheben.cpy".
+copy "property.cpy".
 ```
 
 ```sh
-cobc -free -x -o build/change change.cob
+cobc -free -x -o build/change change.cob -lz
 build/change
 ```
 
-Look for `Change passed`. Add `move 0 to cents` after the division, moving the paragraph’s final period to the new statement. At seed 42 the program catches the error on 255 cents, which becomes 200.
+Expect `Change passed`. To simulate a till that drops the fractional part, replace the division line with `divide amount-in-cents by 100 giving dollars.` and rebuild. With no remainder assigned, `cents` stays zero. The first failure at 255 cents shrinks to one cent. The program prints `failed on +0000000001 cents` followed by `AAEAAAAACgEAAAAB`.
 
 ## What could still pass?
 
-Try 99, 100 and 101 cents as fixed cases. For a larger input field, also try the largest representable amount. A small sample can miss truncation in the output field even when the arithmetic is correct.
+The arithmetic fixes both outputs for a given nonnegative amount, but a sample can miss a field that overflows at 100 dollars. Extend `ah-max` to 10000, then set `ah-min` to 10000 as well. Check that the result is 100 dollars and zero cents.
 
 ## Repeat a failure
 
-Keep `ah-seed` at 42, `ah-budget` at 32 and the draw order unchanged. Rerun the executable to repeat the first failing case.
+Save the printed recording. Run `build/change AAEAAAAACgEAAAAB` to test the single cent without searching. A broken split fails again. Restore the original division and rebuild. Replay now prints `Change not reproduced`. Run `build/change` with no argument to check all 32 samples again.
 
-**API gap** The copybook provides draws and case boundaries. Your loop must record failures and stop the test. It does not automatically shrink this paragraph or emit a replay token.
+The paragraph API takes 1 to 128 signed 16-bit integers sharing one interval. It shrinks one input at a time and can miss smaller failures when inputs interact. Keep the bounds and input order for replay. An incompatible recording prints `invalid`. Keep the one-cent replay as a regression.

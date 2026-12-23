@@ -1,6 +1,7 @@
 #lang racket/base
 (require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent counted-sum run replay check-property)
+(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent counted-sum run replay
+         check-property replay-property (struct-out exn:fail:property))
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
@@ -100,7 +101,9 @@
   (if end (hash-set p 'fail_through end) p))
 
 (define (replay p blob)
-  (define tape (blob-choices blob))
+  (replay-tape p (blob-choices blob)))
+
+(define (replay-tape p tape)
   (cond [(equal? (hash-ref p 'kind) "streams") (stream-event p #f tape)]
         [(composed? p) (replay-composite p tape)]
         [else (replay-basic p tape)]))
@@ -153,6 +156,23 @@
     (error 'replay "choice shape mismatch"))
   event)
 
+;; A failed check is still an exn:fail, with the actual choices attached.
+;; Mapped outputs and child streams cannot be reconstructed from draws alone.
+(struct exn:fail:property exn:fail (seed draws blob) #:transparent)
+
+;; Decode and validate the entire recording before invoking user code.
+;; Program replay accepts shorter prefixes; a saved callback should consume
+;; exactly its tape, including nested streams and forced list markers.
+(define (replay-property gen predicate blob)
+  (define tape (blob-choices blob))
+  (define event (replay-tape (hash-remove gen 'predicate) tape))
+  (unless (equal? tape (nodes->choices (hash-ref event 'choice_nodes)))
+    (error 'replay-property "generator did not consume the recorded choices exactly"))
+  (if (and (equal? (hash-ref event 'verdict) "pass")
+           (not (apply predicate (hash-ref event 'draws))))
+      (hash-set event 'verdict "fail")
+      event))
+
 ;; A pure predicate receives the generated arguments, spread for dependent
 ;; draws. Arbitrary predicates use generation only unless the program has
 ;; a supported shrinking order.
@@ -161,7 +181,14 @@
   (when (member (hash-ref result 'status) '("health_check" "unsatisfiable"))
     (error 'property "seed ~a, generation stopped: ~s" seed result))
   (unless (equal? (hash-ref result 'status) "pass")
-    (error 'property "seed ~a, counterexample ~s" seed (hash-ref result 'draws)))
+    (define draws (hash-ref result 'draws))
+    (define blob
+      (hash-ref result 'blob
+                (lambda ()
+                  (failure-blob (nodes->choices (hash-ref (last trace) 'choice_nodes))))))
+    (raise (exn:fail:property
+            (format "property: seed ~a, counterexample ~s\n  replay blob: ~a" seed draws blob)
+            (current-continuation-marks) seed draws blob)))
   (unless (or (and (= (length trace) 1) (null? (hash-ref (car trace) 'choice_nodes)))
               (= cases (count (lambda (e) (equal? "pass" (hash-ref e 'verdict))) trace)))
     (error 'property "exhausted generation budget"))

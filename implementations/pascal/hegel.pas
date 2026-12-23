@@ -5,7 +5,7 @@ unit Hegel;
 {$Q-}{$R-}
 
 interface
-uses WideInts;
+uses WideInts, IntegerTapes;
 
 const MaxGeneratedCount = 65;
 
@@ -16,6 +16,12 @@ type
     State: TWords;
     Simplest: Boolean;
     Weights: array[0..3] of Double;
+    Mode: (cmGenerate, cmRecord, cmReplay);
+    Tape: TCallbackTape;
+    Cursor: Integer;
+    function Choose(IsBoolean: Boolean; Value, Lo, Hi: TWide): TWide;
+    function SampleWide(Lo, Hi: TWide): TWide;
+    function SampleBoolean(P: Double): Boolean;
     function UnitDraw: Double;
     function Gamma(A: Double): Double;
     function Uniform(N: TWide): TWide;
@@ -66,7 +72,16 @@ type
   end;
 
   TProperty = function(var TC: TCase): Boolean;
-  function Check(Seed: QWord; Budget: LongWord; Prop: TProperty): Boolean;
+  TFailure = record
+    CaseNumber: LongWord;
+    Blob: AnsiString;
+  end;
+  ECallbackReplay = class(ERecording);
+  function Check(Seed: QWord; Budget: LongWord; Prop: TProperty): Boolean; overload;
+  function Check(Seed: QWord; Budget: LongWord; Prop: TProperty;
+                 out Failure: TFailure; Shrink: Boolean = True): Boolean; overload;
+  { Return the callback verdict. An incompatible tape raises ECallbackReplay. }
+  function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
 
 implementation
 
@@ -189,13 +204,39 @@ begin
     end;
 end;
 
+function TCase.Choose(IsBoolean: Boolean; Value, Lo, Hi: TWide): TWide;
+begin
+  if Mode = cmGenerate then Exit(Value);
+  if Mode = cmReplay then begin
+    if Cursor >= Length(Tape) then raise ECallbackReplay.Create('missing draw');
+    if Tape[Cursor].IsBoolean <> IsBoolean then raise ECallbackReplay.Create('draw type changed');
+    Value := Tape[Cursor].Value;
+    if (Value < Lo) or (Hi < Value) then raise ECallbackReplay.Create('draw outside bounds');
+  end else begin
+    if Cursor = Length(Tape) then SetLength(Tape,2*Cursor+8);
+    Tape[Cursor].IsBoolean := IsBoolean;
+    Tape[Cursor].Value := Value;
+  end;
+  Tape[Cursor].Lower := Lo;
+  Tape[Cursor].Upper := Hi;
+  Inc(Cursor);
+  Result := Value;
+end;
+
 function TCase.DrawBoolean(P: Double): Boolean;
+var Value: Boolean;
+begin
+  if not ((P >= 0.0) and (P <= 1.0)) then raise ERangeError.Create('probability');
+  Value := (Mode <> cmReplay) and SampleBoolean(P);
+  Result := Choose(True,Wide(Ord(Value)),Wide(Ord(P=1.0)),Wide(Ord(P>0.0))).Lo <> 0;
+end;
+
+function TCase.SampleBoolean(P: Double): Boolean;
 const
   Scale: Double = 18446744073709551616.0;
 var
   Cut: QWord;
 begin
-  if not ((P >= 0.0) and (P <= 1.0)) then raise ERangeError.Create('probability');
   if P = 1.0 then Exit(True);
   if Simplest or (P = 0.0) then Exit(False);
   { Trunc returns a signed integer. Separate the high bit before scaling. }
@@ -384,6 +425,14 @@ begin
 end;
 
 function TCase.DrawWide(Lo, Hi: TWide): TWide;
+var Value: TWide;
+begin
+  if Hi < Lo then raise ERangeError.Create('empty interval');
+  if Mode = cmReplay then Value := Wide(0) else Value := SampleWide(Lo,Hi);
+  Result := Choose(False,Value,Lo,Hi);
+end;
+
+function TCase.SampleWide(Lo, Hi: TWide): TWide;
 var
   Width: TWide;
   Candidates: TPool;
@@ -402,7 +451,6 @@ var
     Result := Candidates.Values[PickIndex(State, Candidates.Count)];
   end;
 begin
-  if Hi < Lo then raise ERangeError.Create('empty interval');
   if Simplest or (Lo = Hi) then begin
     if Wide(0) < Lo then Exit(Lo);
     if Hi < Wide(0) then Exit(Hi);
@@ -928,6 +976,88 @@ begin
   for I := 1 to Budget do begin
     TC := Runner.NextCase;
     if not Prop(TC) then Exit(False);
+  end;
+  Result := True;
+end;
+
+function Evaluate(var Tape: TCallbackTape; Prop: TProperty): Boolean;
+var TC: TCase;
+begin
+  TC := Default(TCase);
+  TC.Mode := cmReplay;
+  TC.Tape := Tape;
+  Result := Prop(TC);
+  if TC.Cursor <> Length(Tape) then raise ECallbackReplay.Create('unused draws');
+end;
+
+function Replay(const Blob: AnsiString; Prop: TProperty): Boolean;
+var Tape: TCallbackTape;
+begin
+  try
+    Tape := DecodeCallback(Blob);
+  except
+    on E: Exception do raise ECallbackReplay.Create('invalid callback tape: ' + E.Message);
+  end;
+  Result := Evaluate(Tape,Prop);
+end;
+
+{ Retain a failing tape at every step. Bisect from the closest permitted
+  value to zero toward the current witness. A changed dependent bound
+  or branch may make a proposal unusable. Never generate missing choices. }
+procedure Reduce(var Tape: TCallbackTape; Prop: TProperty);
+var
+  I: Integer;
+  Target, Current, Distance, Half, Candidate: TWide;
+  function Accept(Value: TWide): Boolean;
+  var Trial: TCallbackTape;
+  begin
+    Trial := Copy(Tape);
+    Trial[I].Value := Value;
+    try
+      Result := not Evaluate(Trial,Prop);
+    except
+      on ECallbackReplay do Exit(False);
+    end;
+    if Result then Tape := Trial;
+  end;
+begin
+  for I := 0 to High(Tape) do begin
+    Current := Tape[I].Value;
+    Target := Wide(0);
+    if Target < Tape[I].Lower then Target := Tape[I].Lower;
+    if Tape[I].Upper < Target then Target := Tape[I].Upper;
+    if (Current = Target) or Accept(Target) then Continue;
+    repeat
+      if Current < Target then Distance := Target-Current else Distance := Current-Target;
+      if (Distance.Hi = 0) and (Distance.Lo <= 1) then Break;
+      Half.Lo := (Distance.Lo shr 1) or (Distance.Hi shl 63);
+      Half.Hi := Distance.Hi shr 1;
+      if Current < Target then Candidate := Target-Half else Candidate := Target+Half;
+      if Accept(Candidate) then Current := Candidate else Target := Candidate;
+    until False;
+  end;
+end;
+
+function Check(Seed: QWord; Budget: LongWord; Prop: TProperty;
+               out Failure: TFailure; Shrink: Boolean): Boolean;
+var
+  Runner: TRunner;
+  TC: TCase;
+  I: LongWord;
+begin
+  Failure := Default(TFailure);
+  Runner.Init(Seed,Budget);
+  for I := 1 to Budget do begin
+    TC := Runner.NextCase;
+    TC.Mode := cmRecord;
+    if not Prop(TC) then begin
+      SetLength(TC.Tape,TC.Cursor);
+      if Shrink then Reduce(TC.Tape,Prop);
+      Failure.CaseNumber := I;
+      Failure.Blob := EncodeCallback(TC.Tape);
+      if Replay(Failure.Blob,Prop) then raise ECallbackReplay.Create('unstable failure');
+      Exit(False);
+    end;
   end;
   Result := True;
 end;

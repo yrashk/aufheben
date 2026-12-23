@@ -401,6 +401,104 @@ begin
   Result := (A <= C) and (C <= B) and (U >= High(QWord)-100);
 end;
 
+var
+  LastWeight, Threshold: Int64;
+  LastFlag: Boolean;
+  LastWide: TWide;
+
+function UnderLimit(var TC: TCase): Boolean;
+begin
+  LastWeight := TC.DrawInteger(0,10);
+  Result := LastWeight < Threshold;
+end;
+
+function SignedLimit(var TC: TCase): Boolean;
+begin
+  LastWeight := TC.DrawInteger(-100,-1);
+  Result := LastWeight > -17;
+end;
+
+function MixedCallback(var TC: TCase): Boolean;
+var
+  U: QWord;
+begin
+  LastFlag := TC.DrawBoolean;
+  LastWeight := TC.DrawInteger(1,10);
+  U := TC.DrawUnsigned(High(QWord),High(QWord));
+  Assert(U = High(QWord));
+  LastWide := TC.DrawWide(TWide.Parse('-170141183460469231731687303715884105728'),
+                         TWide.Parse('-170141183460469231731687303715884105728'));
+  Result := LastWeight < Threshold;
+end;
+
+function DependentCallback(var TC: TCase): Boolean;
+var A,B: Int64;
+begin
+  A := TC.DrawInteger(0,10);
+  B := TC.DrawInteger(0,A);
+  Result := B < 3;
+end;
+
+function Outside(var TC: TCase): Boolean;
+begin
+  Result := TC.DrawInteger(4,10) > 0;
+end;
+
+function NoChoices(var TC: TCase): Boolean;
+begin
+  Result := False;
+end;
+
+procedure CheckCallbacks;
+var
+  F: TFailure;
+  Saved: AnsiString;
+  procedure Invalid(const Blob: AnsiString; Prop: TProperty);
+  begin
+    try
+      Replay(Blob,Prop);
+      Assert(False);
+    except
+      on ECallbackReplay do ;
+    end;
+  end;
+begin
+  Threshold := 2;
+  Assert(not Check(275,1,@UnderLimit,F,False));
+  Assert((F.CaseNumber=1) and (LastWeight=3) and (F.Blob=RecordSmallIntegers([3])));
+  Saved := F.Blob;
+  Assert(not Check(275,1,@UnderLimit,F));
+  Assert((LastWeight=2) and (F.Blob=RecordSmallIntegers([2])));
+  Assert(not Replay(F.Blob,@UnderLimit));
+  Threshold := 3;
+  Assert(Replay(F.Blob,@UnderLimit));
+  Assert(not Replay(Saved,@UnderLimit));
+  Invalid(Saved,@Outside);
+  Invalid(Saved,@NoChoices);
+  Invalid(Saved,@DependentCallback);
+  Invalid(Saved,@OnlyFalse);
+  Invalid('not a recording',@UnderLimit);
+  Invalid('AAEAAAAACgIAAAAB',@UnderLimit);
+  Assert(not Check(0,1,@SignedLimit,F));
+  Assert((LastWeight=-17) and (ReplayInteger(F.Blob,'-100','-1').Value='-17'));
+  Assert(not Replay(F.Blob,@SignedLimit));
+  Threshold := 1;
+  Assert(not Check(0,1,@MixedCallback,F));
+  Assert((not LastFlag) and (LastWeight=1));
+  Assert(LastWide.Decimal='-170141183460469231731687303715884105728');
+  Assert(not Replay(F.Blob,@MixedCallback));
+  Threshold := 2;
+  Assert(Replay(F.Blob,@MixedCallback));
+  Assert(not Check(42,128,@DependentCallback,F));
+  Assert(not Replay(F.Blob,@DependentCallback));
+  Assert(not Check(0,4,@OnlyFalse,F));
+  Assert(not Replay(F.Blob,@OnlyFalse));
+  Assert(not Check(42,1,@NoChoices,F));
+  Assert(not Replay(F.Blob,@NoChoices));
+  Assert(Check(123,12,@Ordered,F));
+  Assert((F.Blob='') and (F.CaseNumber=0));
+end;
+
 const
   Negative: array[1..12] of Int64 = (-1,-22,-63,-38,-36,-11,-66,-15,-39,-46,-8,-42);
 var
@@ -410,6 +508,7 @@ var
   Bits: QWord;
   I: Integer;
 begin
+  CheckCallbacks;
   CheckReplay;
   CheckListReplay;
   CheckCounted;

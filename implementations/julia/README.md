@@ -56,7 +56,7 @@ using Aufheben
 
 distance(x) = abs(x)
 symmetric(x) = distance(x) == distance(-x)
-check(symmetric, integers(-100, 100); seed=123, cases=100)
+check(symmetric, integers(-100, 100); seed=123, cases=100, shrink=true)
 ```
 
 ```sh
@@ -72,8 +72,14 @@ A constant zero is symmetric too. Require the distance of every nonnegative inpu
 
 ## Repeat a failure
 
-Run the same script with seed 123 and 100 cases. To replay only the first failure,
-catch the exception as `err` and use `check(symmetric, integers(-100, 100);
-reproduce=err.blob)`. Restore `abs(x)` to fix the function.
+With the broken distance function, seed 123 and 100 cases, the first
+nonzero input is −2. With `shrink=true` the runner reduces it to 1.
+Use `shrink=false` to inspect the first failure instead.
 
-**API gap** The callback API stops at the first failure without shrinking it.
+Catch the `PropertyFailure` as `err` and save `err.blob`. Run
+`check(symmetric, integers(-100, 100); reproduce=err.blob)` to test
+the reduced input alone. Restore `abs(x)` and replay again. Julia now
+reports that the failure did not reproduce. Remove the replay argument
+to resume generation.
+
+**API gap** Callback shrinking currently supports a single bounded integer choice, including a mapped value. A compound generator still needs a way to shrink several choices together.

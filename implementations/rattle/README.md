@@ -45,7 +45,7 @@ nearest zero. Restore the inclusive check.
 
 ## Try it yourself
 
-Change the budget and loop length to one. A single trial draws from the seeded stream
+Change the budget to one. A single trial draws from the seeded stream
 immediately.
 
 ## Test a function

@@ -116,3 +116,15 @@ reading is zero still falls outside this search.
 
 On x86-64 Linux, build [Fiat](https://fiatasm.org/) at the revision in
 [NATIVE.md](NATIVE.md). From this directory set `FIAT` to that checkout.
+
+## Check the Boolean callback
+
+Run `make FIAT=/path/to/fiatasm lamp test test-products`. The lamp test
+uses the callback in `lamp.fi`. C provides the calling convention,
+probability functions and assertions. Lira generates the bit, tries
+false when legal and encodes a seven-byte little-endian raw V1
+recording. Replay accepts only this exact one-Boolean envelope.
+Use `s3` exclusively for the saved bit across the callback. For the
+zero exclusive bound, both inputs fail. The unforced input shrinks to
+false and the forced true stays true. The callback schedule is local.
+The general replay device separately exercises compressed inputs.

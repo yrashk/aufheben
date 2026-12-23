@@ -81,7 +81,7 @@ end
 rank(x) = 2*abs(Int128(x))-(x>0)
 better(xs,ys) = length(xs) == length(ys) ? isless(rank.(xs),rank.(ys)) : length(xs) < length(ys)
 
-function shrink!(p,trace,r)
+function shrink!(p,trace,r; judge=nothing)
     lists = p["kind"] == "list"
     lo,hi = p["lo"],p["hi"]
     limit = get(p,"maximum",0)
@@ -109,9 +109,22 @@ function shrink!(p,trace,r)
         ns
     end
     valuesof(xs) = Any[n["value"] for n in nodes(xs)]
+    # Candidate probes can recur in several passes. A user callback must
+    # observe only fresh probes, plus the confirmations and final replay.
+    decisions = Dict{Int,String}()
     function event(xs,phase)
         draws = lists ? [xs] : p["kind"] == "affine" ? [p["offset"]+p["scale"]*restore(xs[1])] : [restore(xs[1])]
-        Object("phase"=>phase,"draws"=>draws,"verdict"=>verdict(p,draws),
+        status = if isnothing(judge)
+            verdict(p,draws)
+        elseif phase == "shrink"
+            get!(decisions, only(xs)) do
+                judge(only(draws))
+            end
+        else
+            judge(only(draws)) == "fail" || throw(ArgumentError("failure did not reproduce"))
+            decisions[only(xs)] = "fail"
+        end
+        Object("phase"=>phase,"draws"=>draws,"verdict"=>status,
                "choice_nodes"=>(phase == "unreported" ? nothing : nodes(xs)))
     end
     for _ in 1:5

@@ -145,6 +145,7 @@ random_case:
     call draw_boolean
     set r2, 0
 evaluate:
+    mov s3, r0
     call evaluate_property
     jeq r0, 0, failed
     sub s1, 1
@@ -153,4 +154,46 @@ evaluate:
     return
 failed:
     set r0, 0
+    return
+
+; Like check_boolean, but return a one-choice raw V1 envelope in r1 on
+; failure. Reserve s3 for the failing input across evaluate_property.
+; Only an unforced true can be simplified. Never sample during replay.
+record_boolean:
+    call check_boolean
+    set r1, 0
+    jne r0, 0, record_done
+    jeq s3, 0, record_false
+    set r1, 0x3ff0000000000000
+    jeq s2, r1, record_true
+    set r0, 0
+    call evaluate_property
+    jeq r0, 0, record_false
+record_true:
+    set r1, 0x0001010000000100
+    set r0, 0
+    return
+record_false:
+    set r1, 0x0000010000000100
+record_done:
+    return
+
+; r0 holds the seven bytes, little-endian with zero padding. Return 2
+; for a malformed envelope or an impossible choice, else 0 fail / 1 pass.
+replay_boolean:
+    ld s2, [s0 + 64]
+    set r1, 0x0000010000000100
+    jeq r0, r1, saved_false
+    set r1, 0x0001010000000100
+    jne r0, r1, saved_invalid
+    jeq s2, 0, saved_invalid
+    set r0, 1
+    jmp evaluate_property
+saved_false:
+    set r1, 0x3ff0000000000000
+    jeq s2, r1, saved_invalid
+    set r0, 0
+    jmp evaluate_property
+saved_invalid:
+    set r0, 2
     return

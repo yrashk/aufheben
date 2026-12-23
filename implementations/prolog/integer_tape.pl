@@ -1,4 +1,4 @@
-:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4, replay_marked/6, marked_blob/2,
+:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, exact_integer_choices/3, replay_list/4, replay_marked/6, marked_blob/2,
                          replay_counted/4, replay_counted_sum/5, counted_choices/5]).
 :- use_module(v1).
 :- use_module(short_deflate, []).
@@ -37,6 +37,13 @@ signed_bytes(X,[B|Bs]) :-
 size_le(N) -->
     { A is N /\ 255, B is (N>>8) /\ 255, C is (N>>16) /\ 255, D is N>>24 },
     [A,B,C,D].
+
+% Callback replay has a fixed arity. Unlike replay_list/4 it cannot leave
+% a suffix unread, even when all of the requested values were valid.
+exact_integer_choices(Count,Blob,Values) :-
+    integer(Count), fits_writer(Count),
+    read_payload(Blob,1048576,Payload), length(Values,Count),
+    phrase((u32(Count),integer_values(Values)),Payload).
 
 replay_integer(G,Blob,X) :- replay_list(G,1,Blob,[X]).
 

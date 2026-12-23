@@ -53,13 +53,14 @@ Save this as `Distance.st`. Give the distance calculation a name and check it on
 opposite sides of zero.
 
 ```smalltalk
-| distance result |
+| distance draw symmetric result |
 distance := [:x | x abs].
-result := Aufheben
-    seed: 42 cases: 100
-    draw: [:sample | sample integerFrom: -100 to: 100]
-    check: [:x | (distance value: x) = (distance value: x negated)].
-Stdio stdout nextPutAll: (result ifNil: ['Passed']) asString; lf!
+draw := [:sample | sample integerFrom: -100 to: 100].
+symmetric := [:x | (distance value: x) = (distance value: x negated)].
+result := Aufheben recordSeed: 42 cases: 100 draw: draw check: symmetric.
+Stdio stdout nextPutAll: (result
+    ifNil: ['Passed']
+    ifNotNil: [result at: 'blob']); lf!
 ```
 
 ```sh
@@ -75,8 +76,13 @@ A block that always returns zero is symmetric. Also require the result to equal 
 
 ## Repeat a failure
 
-Run the file again with seed 42 and 100 cases. The block API returns the first
-failing input. Evaluate the distance block on that number and its negation, then
-restore `abs`.
+The broken distance block prints a recording of the first failing draw,
+−51. Copy the string, keep the three block definitions and replace the
+rest of the file with
+`Stdio stdout nextPutAll: (Aufheben replay: 'AAEAAAAACgEAAADN' draw: draw check: symmetric) asString; lf!`
+using the printed recording between the quotes. Run `./run.sh Distance.st`
+again. Expect `false` before the repair and `true` after restoring `abs`.
 
-**API gap** This block API returns a failing value without a replay token.
+The recording holds the original integer, even if the draw block transforms
+it before calling the predicate. The recording API handles integers,
+Booleans and child streams. It stops at the first failure.

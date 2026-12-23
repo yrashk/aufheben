@@ -501,3 +501,37 @@ end
     p["sized"] = true
     @test A.runprogram(p, 275, 1)["result"]["status"] == "pass"
 end
+
+@testset "Callback shrinking and exact replay" begin
+    function capture(f, g; kwargs...)
+        try
+            check(f, g; kwargs...)
+        catch err
+            err isa PropertyFailure || rethrow()
+            return err
+        end
+        error("expected a counterexample")
+    end
+    g = integers(-100, 100)
+    first = capture(<(17), g; seed=123)
+    @test first.value == 100
+    seen = Int[]
+    small = capture(x -> (push!(seen, x); x < 17), g; seed=123, shrink=true)
+    @test small.value == 17
+    @test small.index == first.index
+    reference = A.runprogram(A.Object("kind"=>"integer", "lo"=>-100, "hi"=>100,
+                                    "fail_at"=>17), 123, 100)
+    @test seen == [only(e["draws"]) for e in reference["trace"]]
+    @test small.blob == reference["result"]["blob"]
+    @test capture(<(17), g; reproduce=small.blob).value == 17
+    @test_throws ArgumentError check(<(18), g; reproduce=small.blob)
+    twice = map(x -> 2x, g)
+    mapped = capture(<(33), twice; seed=123, shrink=true)
+    @test mapped.value == 34
+    @test mapped.blob == small.blob
+    @test capture(<(33), twice; reproduce=mapped.blob).value == 34
+    @test capture(==(0), g; seed=123, shrink=true).value == 1
+    @test_throws ArgumentError check(_ -> false, tuples(g, g); shrink=true)
+    calls = Ref(0)
+    @test_throws ArgumentError check(_ -> (calls[] += 1) > 1, g; shrink=true)
+end

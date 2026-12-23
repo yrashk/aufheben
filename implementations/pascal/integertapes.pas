@@ -2,10 +2,17 @@ unit IntegerTapes;
 {$mode objfpc}{$H+}
 interface
 
-uses SysUtils;
+uses SysUtils, WideInts;
 
 type
   ERecording = class(Exception);
+  { The V1 tape stores type and value. The callback supplies bounds on
+    each execution, including after an earlier dependent draw changes. }
+  TCallbackChoice = record
+    IsBoolean: Boolean;
+    Value, Lower, Upper: TWide;
+  end;
+  TCallbackTape = array of TCallbackChoice;
   TRecordedInteger = record
     Value, Blob: String;
   end;
@@ -16,6 +23,8 @@ type
     Blob: String;
   end;
 
+function EncodeCallback(const Tape: TCallbackTape): String;
+function DecodeCallback(const Blob: String): TCallbackTape;
 function CountedTotal(const Tape: TRecordedList; MultipleOf: Int64 = 1): String;
 function RecordSmallIntegers(const Values: array of Byte): String;
 function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
@@ -27,7 +36,7 @@ function CompareInteger(const A, B: String): Integer;
 
 implementation
 
-uses Classes, Base64, ZStream, ShortDeflate, Math, WideInts;
+uses Classes, Base64, ZStream, ShortDeflate, Math;
 
 const
   MaxTape = 1024 * 1024;
@@ -118,6 +127,93 @@ begin
   Result := UIntToStr(Parts[N-1]);
   for I := N-2 downto 0 do Result := Result + Format('%.9d', [Parts[I]]);
   if Negative then Result := '-' + Result;
+end;
+
+{ A callback emits a flat sequence of Boolean and signed integers.
+  Serialize the same V1 signed little-endian representation as the list codec. }
+function EncodeCallback(const Tape: TCallbackTape): String;
+var
+  Body, Bytes: String;
+  I, J, N, Used: Integer;
+  Value: TWide;
+begin
+  Require(Length(Tape) <= (MaxTape - 4) div 2);
+  SetLength(Body, Min(MaxTape, 4 + Length(Tape) * 22));
+  for J := 0 to 3 do Body[J+1] := Chr((Length(Tape) shr (8*J)) and 255);
+  Used := 4;
+  SetLength(Bytes,16);
+  for I := 0 to High(Tape) do begin
+    Value := Tape[I].Value;
+    if Tape[I].IsBoolean then begin
+      Require(Used + 2 <= MaxTape);
+      Body[Used+1] := #1;
+      Body[Used+2] := Chr(Value.Lo);
+      Inc(Used,2);
+    end else begin
+      for J := 0 to 7 do begin
+        Bytes[J+1] := Chr((Value.Lo shr (8*J)) and 255);
+        Bytes[J+9] := Chr((Value.Hi shr (8*J)) and 255);
+      end;
+      N := 16;
+      while (N > 1) and (((Bytes[N] = #0) and (Bytes[N-1] < #128)) or
+                         ((Bytes[N] = #255) and (Bytes[N-1] >= #128))) do Dec(N);
+      Require(Used + 6 + N <= MaxTape);
+      Body[Used+1] := #0;
+      Body[Used+2] := #10;
+      Body[Used+3] := Chr(N);
+      FillChar(Body[Used+4],3,0);
+      Move(Bytes[1], Body[Used+7], N);
+      Inc(Used,6+N);
+    end;
+  end;
+  SetLength(Body,Used);
+  Result := EncodeStringBase64(Envelope(Body));
+end;
+
+function DecodeCallback(const Blob: String): TCallbackTape;
+var
+  Data, Bytes: String;
+  Posn, I, Width, N, Tag: Integer;
+  function ReadByte: Byte;
+  begin
+    Require(Posn <= Length(Data));
+    Result := Ord(Data[Posn]);
+    Inc(Posn);
+  end;
+  function Size: Integer;
+  var J: Integer;
+  begin
+    Result := 0;
+    for J := 0 to 3 do Result := Result or (Integer(ReadByte) shl (8*J));
+    Require((Result >= 0) and (Result <= Length(Data) - Posn + 1));
+  end;
+begin
+  Result := nil;
+  Data := Unpack(Blob);
+  Posn := 1;
+  N := Size;
+  Require(N <= (Length(Data)-4) div 2);
+  SetLength(Result,N);
+  for I := 0 to High(Result) do begin
+    Tag := ReadByte;
+    Require(Tag in [0,1]);
+    Result[I].IsBoolean := Tag = 1;
+    if Tag = 1 then begin
+      N := ReadByte;
+      Require(N <= 1);
+      Result[I].Value := Wide(N);
+    end else begin
+      Width := ReadByte;
+      Require(Width <= 10);
+      if Width = 10 then N := Size else N := 1 shl (Width mod 5);
+      Require((N <= 16) and (N <= Length(Data) - Posn + 1));
+      Bytes := Copy(Data,Posn,N);
+      Inc(Posn,N);
+      if (N = 0) or (Width in [5..9]) then Bytes := Bytes + #0;
+      Result[I].Value := TWide.Parse(Decimal(Bytes));
+    end;
+  end;
+  Require(Posn = Length(Data)+1);
 end;
 
 function RecordSmallIntegers(const Values: array of Byte): String;

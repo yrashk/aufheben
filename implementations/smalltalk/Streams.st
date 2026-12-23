@@ -299,3 +299,46 @@ confirm: trace
     trace add: final.
     ^ Dictionary newFrom: {'status' -> 'fail'. 'draws' -> (final at: 'draws'). 'blob' -> blob}
 ! !
+
+!Aufheben class methodsFor: 'recorded properties'!
+recordSeed: seed cases: budget draw: generator check: property
+    "Return the failing value and its original choices. Keep the ordinary
+    check selector's first-failure convention, including nil for success."
+    | failure |
+    self seed: seed cases: budget
+        draw: [:stream | | value |
+            value := generator value: stream.
+            stream finishBranches.
+            value]
+        judge: [:value | (property value: value) ifTrue: [#pass] ifFalse: [#fail]]
+        suppressFilter: false
+        observe: [:value :verdict :nodes |
+            verdict = #fail ifTrue: [
+                self validateRecording: nodes.
+                failure := Dictionary newFrom: {
+                    'value' -> value.
+                    'blob' -> (AufhebenBranchTape encodeNodes: nodes)}]].
+    ^ failure
+!
+validateRecording: nodes
+    nodes do: [:node | | kind |
+        kind := node at: 'type'.
+        kind = 'clone'
+            ifTrue: [self validateRecording: (node at: 'value')]
+            ifFalse: [(#('integer' 'boolean') includes: kind)
+                ifFalse: [self error: 'Expected integer or Boolean draws']]]
+!
+replay: blob draw: generator check: property
+    "Reject a changed draw before calling the predicate. A changed predicate
+    may pass, which is useful for testing the repair."
+    | stream tape value nodes |
+    tape := AufhebenBranchTape new branches: blob.
+    stream := AufhebenStream new.
+    stream productPrefix: tape.
+    value := generator value: stream.
+    nodes := stream finishBranches.
+    self validateRecording: nodes.
+    (AufhebenStreams new matches: (AufhebenStreams choices: nodes) against: tape)
+        ifFalse: [self error: 'Incompatible recording'].
+    ^ property value: value
+! !

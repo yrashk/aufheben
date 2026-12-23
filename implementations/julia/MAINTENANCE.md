@@ -15,7 +15,7 @@ julia --project test/runtests.jl
 julia --project worker.jl
 ```
 
-The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. Arbitrary callbacks still need shrinking and rejection support. See [open coverage](../../CONFORMANCE.md).
+The [worker](../../properties/README.md) reads one request per line. Integer generation includes 64-bit boundaries, narrow CDF windows and the two-word range sampler. The portable interpreter shrinks scalar and affine thresholds and nonnegative list sums. The public API offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. Compound callbacks still need shrinking and rejection support. See [open coverage](../../CONFORMANCE.md).
 
 Distribution algorithms follow Hegel and the other Aufheben ports. See [Hegel's license](LICENSE.hegel), [the SunPro notice for the inverse-CDF tail](LICENSE.expm1) and [source inventory](../PORTS.md).
 
@@ -302,3 +302,20 @@ Why does `[7]` appear twice in the trace? Removing the count leaves
 seven in the count position. Each attempt now asks for seven readings
 and has none left. Both are interrupted. A single reading of seven
 needs **two** choices, `[1, 7]`.
+
+## Callback reduction
+
+`shrink=true` shares the scalar reducer with the program interpreter.
+The judge reconstructs the generator's public value on every unique
+probe. Repeated probes use the cached verdict. Confirmations and final
+replay execute the callback again. One raw integer is supported,
+with interval width at most `typemax(Int)`. Other shapes remain open.
+
+Run the native tests here. From the oracle environment, compare the
+public callback sequence, final value and blob on 20 scalar programs.
+
+```sh
+julia --project test/runtests.jl
+python ../../properties/julia_callbacks.py > /tmp/julia-callbacks.jsonl
+julia --project test/callback.jl < /tmp/julia-callbacks.jsonl
+```

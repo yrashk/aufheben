@@ -86,7 +86,7 @@ limit: count
     ^ self class limitFor: count program: shape
 !
 minimumTape
-    ((shape at: 'kind') = 'counted-sum' and: [minimum > 0]) ifTrue: [
+    ((shape at: 'kind' ifAbsent: ['counted']) = 'counted-sum' and: [minimum > 0]) ifTrue: [
         (minimum = 1 and: [initial second > 0]) ifFalse: [self error: 'Unsupported sum prefix'].
         ^ #(1 1) copy].
     ^ self zeros: minimum
@@ -100,7 +100,7 @@ event: xs phase: phase accepted: accepted
     stream recordInteger: xs first from: 0 to: high.
     xs allButFirstDo: [:x | stream recordInteger: x from: 0 to: (self limit: xs first)].
     verdict := xs size = (xs first + 1)
-        ifTrue: [self class verdictFor: ((shape at: 'kind') = 'counted-sum'
+        ifTrue: [self class verdictFor: ((shape at: 'kind' ifAbsent: ['counted']) = 'counted-sum'
             ifTrue: [xs allButFirst inject: 0 into: [:sum :x | sum + x]]
             ifFalse: [xs first]) program: shape]
         ifFalse: [#interrupted].

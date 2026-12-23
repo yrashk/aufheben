@@ -6,6 +6,10 @@ edition to each affected API. Run both tasks, demonstrate that the suggested
 mistakes fail, and record any limitations in the API's maintenance file.
 Keep verification commands, evidence and provenance out of the user manual.
 Use the example to drive the public interface when a task cannot be expressed.
+Treat every gap as implementation work. Track it in
+[manual-tasks.json](implementations/manual-tasks.json) until the public
+call, changed-predicate replay and regression have been demonstrated.
+Keep exact trace differences on the conformance work list.
 
 When revising the template, increment its edition and realign every API
 listed by `python docs/manuals.py --json`. Run the Pages tests and site

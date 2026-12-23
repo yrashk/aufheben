@@ -61,7 +61,10 @@ Replace the flip with `cset.eq r0, r0, 0`. Predict which input should return one
 
 ## Test a function
 
-Replace `test.fi` with this version. An indicator takes a Boolean input and returns a brightness of zero or 255. The property asks whether the lamp stays dark. A working lamp should disprove that claim on the first true input.
+Open [lamp.fi](lamp.fi). A lamp is dark at zero and fully lit at 255.
+Test a faulty strict bound of 255. A working lamp should reach it on the first
+true draw. The callback compares its brightness with the limit stored
+at offset 72.
 
 ```lira
 include "lib/lira-x64.fi"
@@ -72,15 +75,18 @@ obj.func "check"
     mov s0, r1
     mov s1, r3
     mov r0, r2
-    set s4, 0
-    call check_boolean
-    st [s0 + 0], s4
+    jeq s1, 0, replay_lamp
+    call record_boolean
+    st [s0 + 0], r1
+    c.leave
+replay_lamp:
+    call replay_boolean
     c.leave
 
 evaluate_property:
-    add s4, 1
     call brightness
-    cset.eq r0, r0, 0
+    ld r1, [s0 + 72]
+    cset.b r0, r0, r1
     return
 
 brightness:
@@ -92,17 +98,29 @@ obj.end
 ```
 
 ```sh
-make FIAT="$FIAT" test && echo "Lamp responded"
+make FIAT="$FIAT" lamp
 ```
 
-Expect `Lamp responded`. Change the multiplier to zero and rerun. A broken lamp stays dark even when the third draw is true, so the harness catches the missing failure. Restore 255. This property only distinguishes dark from lit. To test full brightness too, compare the actual level against the expected value for each input.
+Expect `Lamp reached 255. Saved case passed at the corrected limit.`
+Change the multiplier to zero and rerun. A broken lamp never reaches
+255, so the test fails to find the expected counterexample. Restore 255.
 
 ## What could still pass?
 
-Multiplying by one also turns the lamp on. Check the returned register against 255 for true and zero for false. This distinguishes the specified brightness from any other nonzero signal.
+Multiplying by 255 and always returning 255 both reach full brightness.
+Check the dark state separately by passing a false input and requiring
+zero brightness.
 
 ## Repeat a failure
 
-Run the same `make` command to repeat the fixed seed and budget. The harness checks both two and nine draws at seed 42.
+`record_boolean` saves the simplest failing input in `r1`. If true fails,
+it tries false too, unless the probability forces true. This example
+returns the seven-byte recording `00 01 00 00 00 01 01`. The last byte
+is the Boolean.
 
-**API gap** This Boolean entry point accepts a single callback label and returns a verdict. There is no callback shrinker or replay token. Restore the starting file with `cp test.fi.original test.fi`.
+Run `make FIAT="$FIAT" lamp` again to follow both replays. A zero budget
+in the lamp entry point selects `replay_boolean`. Pass the saved bytes as
+a little-endian word in `r0`. The same true draw violates the strict bound of 255 and passes
+with a bound of 256. The return codes are zero for failure, one for success and two
+for an incompatible recording. Restore the first example with
+`cp test.fi.original test.fi`.

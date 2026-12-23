@@ -36,6 +36,20 @@
     holds(X) :- X > 0, X < 1.
 :- end_object.
 
+% Compare division rules on exactly the same recorded offset.
+:- object(display_hour(_)).
+    :- public(holds/1).
+    holds(Offset) :-
+        parameter(1, Rule),
+        ( Rule == remainder -> Hour is Offset rem 24 ; Hour is Offset mod 24 ),
+        Hour >= 0, Hour < 24.
+:- end_object.
+
+:- object(directed_distance).
+    :- public(holds/1).
+    holds(triple(A,B,X)) :- B-A =:= abs(X-A)+abs(B-X).
+:- end_object.
+
 :- object(split_distance).
     :- public(holds/1).
     holds(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
@@ -94,6 +108,21 @@
         hegel::check(integer(-100, 100), 42, 100, square, passed(100)),
         hegel::check(integer(-2, 4), 42, 2, nonnegative, Failed),
         Failed = counterexample(-1),
+        hegel::check(integer(-2,4), 42, 2, display_hour(remainder), Calls,
+                     counterexample(-1, ClockBlob)),
+        Calls = [step(generate,none,0,pass,_),step(generate,none,-1,fail,_)|_],
+        ClockBlob = "AAEAAAAACgEAAAD/",
+        hegel::replay(integer(-2,4), display_hour(remainder), ClockBlob, -1, fail),
+        hegel::replay(integer(-2,4), display_hour(modulo), ClockBlob, -1, pass),
+        \+ hegel::replay(integer(0,23), display_hour(modulo), ClockBlob, _, _),
+        hegel::check(dependent(-20,20), 42, 64, directed_distance, Trips,
+                     counterexample(triple(0,-1,0), TripBlob)),
+        {memberchk(step(generate,none,triple(12,-2,0),fail,_),Trips),
+         memberchk(step(shrink,true,triple(0,-1,0),fail,_),Trips)},
+        TripBlob = "AXicY2YAAi5GBjj1H8oDAAoGASQ=",
+        hegel::replay(dependent(-20,20), split_distance, TripBlob, triple(0,-1,0), pass),
+        hegel::replay(dependent(-20,20), directed_distance, TripBlob, triple(0,-1,0), fail),
+        \+ hegel::replay(dependent(-20,20), split_distance, ClockBlob, _, _),
         Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
         hegel::check(Nested, 42, 24, endpoints, passed(24)),
         {Options = _{lo:0,hi:1,lo_open:true,hi_open:true}},

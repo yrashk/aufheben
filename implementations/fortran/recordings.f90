@@ -5,7 +5,12 @@ module recordings
   implicit none
   private
   public :: replay_integer, replay_list, replay_counted, record_small_integers, less, valid_decimal
-  public :: counted_total
+  public :: counted_total, encode_callback, decode_callback
+  integer,parameter :: wide=selected_int_kind(38)
+  type,public :: callback_choice
+     integer(wide) :: value,lo,hi
+     logical :: flag
+  end type
   type,public :: recorded_integer
      character(:),allocatable :: value
   end type
@@ -87,6 +92,108 @@ contains
        size=limit
        if(uncompress(buf,size,bytes(2:j),int(j-1,c_long))==0)data=buf(:size)
     end select
+  end subroutine
+
+  ! Canonical V1 records store only the value and the draw kind. Bounds
+  ! are recalculated by the callback, including for dependent draws.
+  function encode_callback(choices) result(blob)
+    type(callback_choice),intent(in)::choices(:)
+    character(:),allocatable::blob,body
+    integer::i,j,n,pos
+    integer(wide)::x
+    character(16)::bytes
+    if(size(choices)>(limit-4)/2)error stop 'too many callback choices'
+    allocate(character(min(limit,4+22*size(choices)))::body)
+    do j=0,3
+       body(j+1:j+1)=achar(ibits(size(choices),8*j,8))
+    end do
+    pos=5
+    do i=1,size(choices)
+       x=choices(i)%value
+       if(choices(i)%flag)then
+          if(pos+1>limit)error stop 'callback tape too large'
+          body(pos:pos+1)=achar(1)//achar(int(x))
+          pos=pos+2
+       else
+          n=0
+          do
+             n=n+1
+             bytes(n:n)=achar(int(ibits(x,0,8)))
+             if(x>=-128.and.x<=127)exit
+             x=shifta(x,8)
+          end do
+          if(pos+5+n>limit)error stop 'callback tape too large'
+          body(pos:pos+5+n)=achar(0)//achar(10)//achar(n)//repeat(achar(0),3)//bytes(:n)
+          pos=pos+6+n
+       end if
+    end do
+    blob=encode(envelope(body(:pos-1)))
+  end function
+
+  subroutine decode_callback(blob,choices,ok)
+    character(*),intent(in)::blob
+    type(callback_choice),allocatable,intent(out)::choices(:)
+    logical,intent(out)::ok
+    character(:),allocatable::data
+    integer::i,j,n,pos,tag,width
+    integer(wide)::x
+    ok=.false.
+    call unpack_blob(blob,data)
+    if(.not.allocated(data))return
+    pos=1
+    n=count32()
+    if(n<0.or.n>(len(data)-4)/2)return
+    allocate(choices(n))
+    do i=1,size(choices)
+       if(pos+1>len(data))return
+       tag=iachar(data(pos:pos))
+       width=iachar(data(pos+1:pos+1))
+       pos=pos+2
+       choices(i)%flag=tag==1
+       select case(tag)
+       case(1)
+          if(width>1)return
+          choices(i)%value=width
+       case(0)
+          if(width>10)return
+          n=2**mod(width,5)
+          if(width==10)n=count32()
+          if(n<0.or.n>16.or.pos+n-1>len(data))return
+          x=0
+          if(n>0)then
+             if(btest(iachar(data(pos+n-1:pos+n-1)),7))then
+                if(width<5.or.width==10)then
+                   x=-1
+                else if(n==16)then
+                   return
+                end if
+             end if
+          end if
+          do j=pos+n-1,pos,-1
+             x=ior(shiftl(x,8),int(iachar(data(j:j)),wide))
+          end do
+          choices(i)%value=x
+          pos=pos+n
+       case default
+          return
+       end select
+    end do
+    ok=pos==len(data)+1
+  contains
+    integer function count32()
+      integer::j
+      count32=-1
+      if(pos+3>len(data))return
+      count32=0
+      do j=pos+3,pos,-1
+         count32=count32*256+iachar(data(j:j))
+         if(count32>limit)then
+            count32=-1
+            return
+         end if
+      end do
+      pos=pos+4
+    end function
   end subroutine
 
   logical function valid_decimal(s)

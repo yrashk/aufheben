@@ -145,3 +145,17 @@ The basic block runner returns the first failure. Use the shrinkers
 above for integer intervals, linear maps and variable-length lists of
 digits starting at zero. Pairs of digits also support fixed length. Other fixed lengths, signed list shrinking and
 arbitrary changes to a generator during shrinking are still open.
+
+## Callback recording
+
+Run `./run.sh CallbackTests.st` for the recorded predicate tests. The
+capture API records integers, Booleans and branches before applying a
+projection. Replay rebuilds the input, checks the consumed prefix and
+returns the current predicate's Boolean. The compressed recording
+rules are shared with the branch runner. An arbitrary block is not
+automatically shrunk. Use the scalar reducer for a bounded integer.
+
+`./test.sh` exposed that the counted reducer read a missing kind field
+even though generation accepts an omitted kind. Both lookups now use
+the same counted default. The suite passed 739 histories, 25,261
+callbacks and 198 replays with no skips.

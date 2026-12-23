@@ -26,3 +26,8 @@ test-replay: build/replay.o replay_test.c replay.h
 test-pack: build/pack.o pack_test.c
 	$(CC) -O2 -Wall -Wextra pack_test.c build/pack.o -Wl,-z,noexecstack -lz -o build/pack_test
 	build/pack_test
+
+.PHONY: lamp
+lamp: build/lamp.o worker.c
+	$(CC) -O2 -DLAMP_TEST worker.c build/lamp.o -Wl,-z,noexecstack -lm -o build/lamp
+	build/lamp

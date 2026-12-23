@@ -80,6 +80,14 @@ A clock stuck at noon passes the range test. Require adding 24 to leave the disp
 
 ## Repeat a failure
 
-Keep the failing edit and rerun the same command with `#:seed 42 #:cases 64`. The exception includes the seed and failing values.
+The clock check shrinks the failing offset to −1. The exception prints
+`AAEAAAAACgEAAAD/`. Save that string to try just this offset again.
+In `clock.rkt`, keep the import and `clock-hour` definition. Replace the
+check and its success message with
+`(displayln (hash-ref (replay-property (integers -48 48) (lambda (offset) (<= 0 (clock-hour offset) 23)) "AAEAAAAACgEAAAD/") 'verdict))`.
 
-**API gap** `check-property` returns `void` on success and does not return a failure blob. The separate `run` and `replay` functions work with program specifications.
+Run `racket clock.rkt`. The result is `fail` with `remainder` and `pass`
+after restoring `modulo`. To save a recording in code, catch
+`exn:fail:property?` and read `exn:fail:property-blob`. Keep the same
+generator and draw order for replay. Restore the full check to exercise
+all 64 offsets again.

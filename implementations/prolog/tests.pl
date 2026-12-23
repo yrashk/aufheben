@@ -358,6 +358,52 @@ replay_tests :-
 split_distance(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
 ordered(triple(A,B,_)) :- A =< B.
 
+bad_distance(triple(A,B,X)) :- B-A =:= abs(X-A)+abs(B-X).
+clock_hour(Offset) :- Hour is Offset mod 24, between(0,23,Hour).
+bad_clock(Offset) :- Hour is Offset rem 24, between(0,23,Hour).
+unexpected_call(_) :- throw(unexpected_callback).
+below(Limit,X) :- X < Limit.
+flaky(_) :- ( nb_getval(callback_seen,true) -> true ; nb_setval(callback_seen,true), fail ).
+
+callback_tests :-
+    G=dependent(-20,20),
+    check(G,42,64,bad_distance,History,counterexample(Trip,Blob)),
+    Trip=triple(0,-1,0), Blob="AXicY2YAAi5GBjj1H8oDAAoGASQ=",
+    nth1(3,History,step(generate,none,triple(12,-2,0),fail,_)),
+    findall(X,member(step(shrink,true,X,fail,_),History),[triple(0,-2,0),Trip]),
+    last(History,step(final,none,Trip,fail,
+                      [integer(-20,20,0),integer(-20,20,-1),integer(-1,0,0)])),
+    forall(member(step(_,_,Value,_,_),History),split_distance(Value)),
+    replay(G,bad_distance,Blob,Trip,fail),
+    replay(G,split_distance,Blob,Trip,pass),
+    check(G,42,64,split_distance,Passes,passed(64)), length(Passes,64),
+    % No callback is allowed on a missing, extra, wrong-type or invalid choice.
+    forall(member(Values,[[0,-1],[0,-1,0,7],[0,-1,5],[21,0,0]]),
+           (integer_list_blob(Values,Invalid), \+ replay(G,unexpected_call,Invalid,_,_))),
+    \+ replay(integer(-20,20),unexpected_call,Blob,_,_),
+    \+ replay(integer(-2,4),unexpected_call,"AAEAAAABAQ==",_,_),
+    \+ replay(G,unexpected_call,"!",_,_),
+    check(integer(-2,4),42,2,bad_clock,Clock,counterexample(-1,Token)),
+    Token="AAEAAAAACgEAAAD/", nth1(2,Clock,step(generate,none,-1,fail,_)),
+    replay(integer(-2,4),bad_clock,Token,-1,fail),
+    replay(integer(-2,4),clock_hour,Token,-1,pass),
+    \+ replay(integer(0,23),unexpected_call,Token,_,_),
+    % Exercise a genuinely reduced scalar and bounds above machine width.
+    check(integer(0,100),42,64,below(9),Scalar,counterexample(9,Nine)),
+    memberchk(step(shrink,true,9,fail,_),Scalar),
+    replay(integer(0,100),below(10),Nine,9,pass),
+    forall(between(1,64,T),
+           (check(integer(0,100),42,64,below(T),_,counterexample(T,Sample)),
+            replay(integer(0,100),below(T),Sample,T,fail),
+            Next is T+1, replay(integer(0,100),below(Next),Sample,T,pass))),
+    Big is 1<<130, End is Big+4,
+    check(integer(Big,End),42,4,below(Big),_,counterexample(Big,BigBlob)),
+    replay(integer(Big,End),below(End),BigBlob,Big,pass),
+    setup_call_cleanup(nb_setval(callback_seen,false),
+        catch((check(integer(0,1),42,1,flaky,_,_),fail),
+              error(unstable_property(confirm,_),check/6),true),
+        nb_delete(callback_seen)).
+
 dependent_tests :-
     G=dependent(-20,20),
     check(G,42,64,split_distance,passed(64)),
@@ -376,6 +422,7 @@ dependent_tests :-
     check(dependent(Negative,Huge),42,24,split_distance,passed(24)).
 
 tests :-
+    callback_tests,
     dependent_tests,
     replay_tests,
     integer_replay_tests,

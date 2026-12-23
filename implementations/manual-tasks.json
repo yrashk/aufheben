@@ -1,0 +1,97 @@
+[
+  {
+    "api": "ada",
+    "task": "Reduce a failing callback and save its input",
+    "open": true
+  },
+  {
+    "api": "cobol",
+    "task": "Pass a paragraph to the runner and replay a reduced integer case",
+    "example": "perform ah-replay",
+    "test": "property-tests.cob",
+    "assertion": "perform ah-replay"
+  },
+  {
+    "api": "fortran",
+    "task": "Replay a failing procedure against a corrected predicate",
+    "example": "replay_case(covered",
+    "test": "tests.f90",
+    "assertion": "replay_case(under_limit"
+  },
+  {
+    "api": "julia",
+    "task": "Shrink a property over a bounded integer or its projection",
+    "example": "shrink=true",
+    "test": "test/runtests.jl",
+    "assertion": "mapped.blob == small.blob"
+  },
+  {
+    "api": "lira",
+    "task": "Shrink and replay a single Boolean with forced endpoints",
+    "example": "call record_boolean",
+    "test": "worker.c",
+    "assertion": "assert(state[0] == 0x0000010000000100)"
+  },
+  {
+    "api": "logtalk",
+    "task": "Replay an object predicate from saved choices",
+    "example": "hegel::replay(integer(",
+    "test": "properties.lgt",
+    "assertion": "display_hour(modulo), ClockBlob, -1, pass"
+  },
+  {
+    "api": "nim",
+    "task": "Reduce a failing generated integer before replay",
+    "open": true
+  },
+  {
+    "api": "pascal",
+    "task": "Record and replay a reduced callback failure",
+    "example": "Replay(ParamStr(1)",
+    "test": "tests.pas",
+    "assertion": "Assert(not Replay(F.Blob,@MixedCallback))"
+  },
+  {
+    "api": "prolog",
+    "task": "Shrink a dependent trip and replay the corrected predicate",
+    "example": "replay(dependent(",
+    "test": "tests.pl",
+    "assertion": "below(Next),Sample,T,pass"
+  },
+  {
+    "api": "racket",
+    "task": "Capture a callback failure and replay the original choices",
+    "example": "replay-property",
+    "test": "callback-test.rkt",
+    "assertion": "exn:fail:property-blob"
+  },
+  {
+    "api": "rattle",
+    "task": "Run an integer predicate and reduce the failing input",
+    "example": "stream::check_integer",
+    "test": "src/tests.rs",
+    "assertion": "assert_eq!((first, best), (100, 17))"
+  },
+  {
+    "api": "smalltalk",
+    "task": "Record a block failure and replay the original input after mapping",
+    "example": "Aufheben replay:",
+    "test": "CallbackTests.st",
+    "assertion": "Lost original draw"
+  },
+  {
+    "api": "fortran",
+    "task": "Shrink a compound input by removing choices and regenerating dependent values",
+    "open": true
+  },
+  {
+    "api": "pascal",
+    "task": "Shrink a compound input by removing choices and regenerating dependent values",
+    "open": true
+  },
+  {
+    "api": "julia",
+    "task": "Shrink a compound input by removing choices and regenerating dependent values",
+    "open": true
+  }
+]

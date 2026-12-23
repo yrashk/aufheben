@@ -127,8 +127,15 @@ public call. If that requires further work, describe the limitation in
 the affected section and add a line starting with `**API gap**` followed
 by the missing behavior. Give a working alternative where one exists.
 The alignment report lists these separately from structural errors.
-Never label a private driver as a supported user API. Remove a gap only
-when an executable example demonstrates the feature.
+Never label a private driver as a supported user API. Register each missing capability with
+`"open": true` in [manual-tasks.json](manual-tasks.json). Each open task
+needs its own gap paragraph. Keep the task when it is resolved. Replace
+the open flag with `example` (the public call shown in the manual), `test`
+(a regression file relative to the API directory) and `assertion` (a
+distinctive fragment exercised there). Use a new task for a narrower
+remaining gap. The build checks that both the public example and the
+regression still exist. A task is complete only after running both.
+A matching witness alone says nothing about the shrink schedule.
 
 Run both examples, introduce the described defect and confirm that the
 failure is informative. Restore the passing example. Keep checked-in

@@ -4,6 +4,51 @@ This from-scratch implementation uses Object Pascal records for the runner
 and each independently seeded case. Pass a property to `Check` to run it
 until the first false result or until the case budget runs out.
 
+## Callback failures and individual replay
+
+The three-argument `Check` keeps its original first-failure behavior.
+Pass a `TFailure` as a fourth argument for the one-based generation index
+and a V1 choice blob. This form requires a deterministic callback because
+it repeats the failed input before returning. The optional fifth argument
+disables shrinking when set to `False`. Neither entry point intercepts
+exceptions raised by the property.
+
+`Replay` calls the property once, checking each type and bound, including
+forced Boolean values and bounds computed from preceding draws. It
+accepts a changed predicate and returns its current verdict. It rejects
+unused or missing draws. The codec accepts flat Boolean and signed
+128-bit integer choices, including unsigned 64-bit draws, up to a 1 MiB
+unpacked body. Bodies over 8192 bytes use the uncompressed envelope.
+
+The callback reducer visits each position once. It tries the permitted
+value closest to zero and bisects back toward the witness if needed.
+Only compatible, still-failing proposals replace the witness. This is a
+local reduction for fixed draw shapes. It does not reproduce the full
+reference search schedule or explore all nonmonotone predicates.
+
+With Free Pascal 3.2.2, run the following from this directory.
+
+```sh
+./build.sh
+build/tests
+build/balance
+build/boxes
+sed 's/-(-Amount)/-Amount/' balance.pas >build/balbug.pas
+sed 's/(Eggs + 11)/Eggs/' boxes.pas >build/boxbug.pas
+fpc -FEbuild -FUbuild build/balbug.pas
+fpc -FEbuild -FUbuild build/boxbug.pas
+build/balbug || test "$?" = 1
+build/boxbug || test "$?" = 1
+build/boxbug AAEAAAAACgEAAAAB || test "$?" = 1
+build/boxes AAEAAAAACgEAAAAB
+```
+
+Both originals passed. The mutations exited with status 1. The faulty
+packing code printed `Eggs = 1`. Its saved token failed on the mutation
+and printed `Saved case passed` on the original. Native regressions cover
+mixed choices, dependent bounds, negative thresholds, a changed predicate,
+incompatible shapes, a truncated recording and disabling reduction.
+
 ## Reproduce the sampling checks
 
 The first varied-budget run found two errors in large negative draws.

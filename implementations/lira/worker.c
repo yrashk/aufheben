@@ -45,7 +45,33 @@ struct plan;
 struct devices { U (*transform)(U,U,U); U (*density)(U,U); U (*event)(U,U,U); U (*counted)(U*,U,U,struct plan*); };
 extern U check(struct devices *, U *, U, U);
 
-#ifdef SELF_TEST
+#ifdef LAMP_TEST
+#include <assert.h>
+int main(void) {
+    struct devices table = {transform, compare_density, NULL, NULL};
+    U state[10] = {[8] = bits(.5), [9] = 255};
+    assert(check(&table, state, 42, 9) == 0);
+    U saved = state[0];
+    assert(saved == 0x0001010000000100);
+    assert(check(&table, state, saved, 0) == 0);
+    state[9] = 256;
+    assert(check(&table, state, saved, 0) == 1);
+    assert(check(&table, state, saved + 1, 0) == 2);
+    state[8] = bits(0.);
+    assert(check(&table, state, saved, 0) == 2);
+    state[8] = bits(1.);
+    assert(check(&table, state, 0x0000010000000100, 0) == 2);
+    // A zero exclusive limit fails for both inputs. Start from a fresh
+    // true draw and require a reduced false unless the draw is forced.
+    state[9] = 0;
+    assert(check(&table, state, 42, 1) == 0 && state[0] == saved);
+    state[8] = bits(0.7063400047236161);
+    assert(check(&table, state, 1543962, 1) == 0);
+    assert(state[0] == 0x0000010000000100);
+    assert(check(&table, state, state[0], 0) == 0);
+    puts("Lamp reached 255. Saved case passed at the corrected limit.");
+}
+#elif defined(SELF_TEST)
 #include <assert.h>
 int main(void) {
     struct devices table = {transform, compare_density, NULL, NULL};

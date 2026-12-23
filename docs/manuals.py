@@ -71,13 +71,39 @@ def inspect(name, text):
     return errors
 
 
+def check_task(task, text, directory, gaps):
+    if task.get('open'):
+        if not gaps:
+            return ['Missing API gap for ' + task['task']]
+        return []
+    test = directory / task['test']
+    errors = []
+    if not task['example'] or task['example'] not in text:
+        errors.append('Missing manual example for ' + task['task'])
+    if not test.is_file() or not task['assertion'] or task['assertion'] not in test.read_text():
+        errors.append('Missing regression in ' + str(test))
+    return errors
+
+
 def audit():
+    tasks = json.loads((PORTS / 'manual-tasks.json').read_text())
+    known = set()
     for p in json.loads((ROOT / 'docs/ports.json').read_text()):
         name = '/'.join(filter(None, (p['directory'], p['project'])))
+        known.add(name)
         path = PORTS / name / 'README.md'
         text = path.read_text() if path.is_file() else ''
-        yield dict(api=name, errors=inspect(name, text),
-                   gaps=re.findall(r'^\*\*API gap\*\* (.+)', text, re.M))
+        gaps = re.findall(r'^\*\*API gap\*\* (.+)', text, re.M)
+        errors = inspect(name, text)
+        assigned = [task for task in tasks if task['api'] == name]
+        if len(gaps) != sum(bool(t.get('open')) for t in assigned):
+            errors.append('Pair each remaining API gap with an open manual task')
+        for task in assigned:
+            errors.extend(check_task(task, text, path.parent, gaps))
+        yield dict(api=name, errors=errors, gaps=gaps, tasks=assigned)
+    unknown = {task['api'] for task in tasks} - known
+    if unknown:
+        raise ValueError(f'Unknown manual tasks: {unknown}')
 
 
 if __name__ == '__main__':

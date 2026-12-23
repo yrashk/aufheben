@@ -1,5 +1,43 @@
 # Maintenance
 
+## Run a paragraph as a property
+
+`make test` builds [addition](example.cob), [making change](change.cob)
+and [the native runner checks](property-tests.cob) with GnuCOBOL 3.2 and
+`-lz`. The [mutation test](property-check.sh) builds temporary copies,
+introduces the two manual defects and checks the reduced witnesses, exit
+statuses, replay after repair and malformed recording path.
+
+Include [property-data.cpy](property-data.cpy) in working storage and
+[property.cpy](property.cpy) after the application's paragraphs. Set
+`ah-min`, `ah-max`, `ah-seed`, `ah-budget` and optionally `ah-arity`
+(default 1). A property reads `ah-input` and sets `ah-failed` on a
+counterexample. Treat inputs and runner settings as read-only in the
+callback. Initialize application fields on every invocation.
+
+* `ah-check` counts generated cases in `ah-cases` and stops at the first
+  failure. `ah-initial-blob` holds the original input. The runner retries
+  the property, searches one coordinate at a time, then reruns the final
+  input. `ah-probes` counts these additional calls. Set `ah-shrink` to 0
+  to keep the first failure without extra calls.
+* For each coordinate, try zero clamped to the shared interval. If it
+  passes, bisect between that point and the failing value. Repeat the
+  sweep after progress. This is a local search for deterministic
+  paragraphs. Neither global minimality nor the reference shrink trace
+  is guaranteed. No failure identity is available beyond the verdict.
+* Read `ah-blob` for the final V1 recording. Each of the 1 to 128
+  integers uses the shortest signed little-endian representation. The
+  existing recorder handles compression. Load a saved string into
+  `ah-blob` and perform `ah-replay` to validate the tape, consume the
+  requested prefix and call the property once. `ah-failed` confirms
+  failure. `ah-fixed` means this input passed. A valid unused suffix
+  drops out of the returned recording.
+* `ah-invalid` means invalid settings or an incompatible tape.
+  `ah-unstable` means the first or final confirmation passed unexpectedly.
+  The original recording remains available in `ah-initial-blob`.
+  The paragraph API has no rejection signal or dynamic draw sequence.
+  Use the separate counted procedures for length-dependent packets.
+
 ## Read just the first two prices
 
 A receipt stores three prices in cents, 7, 9 and 255. You want to check

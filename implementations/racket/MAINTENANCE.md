@@ -8,6 +8,28 @@ case budget. It uses Racket's standard libraries. It has no FFI bindings to
 Hegel, subprocesses, seed lookup tables or fixture inputs. Python is needed
 only for recording new reference observations.
 
+## Callback failures
+
+`check-property` returns `void` on success and raises an
+`exn:fail:property` for a counterexample. The exception carries the
+seed, callback arguments and a V1 blob. A shrinker supplies its final
+recording. For generation-only failures the encoder walks the last
+event’s primitive choice nodes. Encoding the callback arguments directly
+would lose source integers, continuation flags and nested child streams.
+
+`replay-property` takes a generator, predicate and blob. It checks the
+entire tape before invoking the predicate and returns a final event with
+`draws`, `choice_nodes` and `verdict`. The lower-level `replay` API still
+permits unused suffixes. A blob records choices only. Keep the generator
+definition alongside it because compatible changes to a mapping can alter
+the visible arguments.
+
+Run `racket callback-test.rkt` for shrinking, generation-only failures,
+mapped inputs, dependent bounds, composites, clone schedules, malformed
+recordings and changed predicates. The two README programs were also run
+with their edits. The trip reported `(12 -2 0)`. Replaying the clock
+recording returned `fail` with `remainder` and `pass` with `modulo`.
+
 ## Run independently
 
 Tested with Racket CS 8.16 on 64-bit Linux. From this directory run
@@ -80,7 +102,7 @@ a subset of libhegel. The shrinking schedule specializes in positive integer
 thresholds, negative failure windows and short, nonnegative list-sum failures. Other user predicates
 can report an initial failure without shrinking. Use pure predicates.
 The engine does not implement all upstream generators, arbitrary precision
-sampling distributions, compressed blobs, multiple failures, target search,
+sampling distributions, multiple failures, target search,
 databases, flakiness handling or general-purpose replay. Its case budget and
 phase behavior follow the pinned configuration. No claim is made about
 every seed, other platforms or later releases.

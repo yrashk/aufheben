@@ -2,11 +2,11 @@
 
 <!-- manual:1 -->
 
-A balance can be a credit, a debt or exactly zero. Check that changing its sign twice always restores the starting balance.
+Can you reverse an account adjustment twice without changing the balance? A sign error can turn a credit into a debt. Check the rule for credits, debts and zero.
 
 ## Set up
 
-Use Free Pascal 3.2.2 with its standard units. The example compiles the local `Hegel` and `WideInts` units. Start at the repository root.
+Use Free Pascal 3.2.2 with its FCL and PasZLib units. On Debian install `fp-compiler fp-units-fcl fp-units-base`. Start at the repository root.
 
 ```sh
 cd implementations/pascal
@@ -15,7 +15,7 @@ mkdir -p build
 
 ## Write a property
 
-Open [balance.pas](balance.pas).
+Open [balance.pas](balance.pas). Save a copy before trying the edit below.
 
 ```pascal
 program Balance;
@@ -53,15 +53,15 @@ Replace `-(-Amount)` with `-Amount` and rerun both commands. Negating a balance 
 
 ## Try it yourself
 
-Draw a second amount with `TC.DrawInteger(-100, 100)`. Check that adding it and then subtracting it restores the first amount.
+Would the same law hold for a transfer between two accounts? Draw a second amount with `TC.DrawInteger(-100, 100)`. Check that adding it and then subtracting it restores the first amount.
 
 ## Test a function
 
-Create `boxes.pas`. A box holds a dozen eggs. Test a packing function against two requirements, enough room for every egg and less than one empty box.
+Open [boxes.pas](boxes.pas) and save a copy. A box holds a dozen eggs. Test a packing function against two requirements, enough room for every egg and less than one empty box.
 
 ```pascal
 program Boxes;
-{$mode objfpc}
+{$mode objfpc}{$H+}
 uses Hegel;
 
 function BoxesNeeded(Eggs: Int64): Int64;
@@ -69,19 +69,34 @@ begin
   Result := (Eggs + 11) div 12;
 end;
 
+var
+  Eggs: Int64;
+  Failure: TFailure;
+
 function Fits(var TC: TCase): Boolean;
 var
-  Eggs, Spare: Int64;
+  Spare: Int64;
 begin
   Eggs := TC.DrawInteger(1, 120);
   Spare := BoxesNeeded(Eggs) * 12 - Eggs;
   Result := (Spare >= 0) and (Spare < 12);
-  if not Result then WriteLn('Eggs = ', Eggs);
 end;
 
 begin
-  if not Check(17, 64, @Fits) then Halt(1);
-  WriteLn('Packing passed');
+  if ParamCount = 1 then begin
+    if not Replay(ParamStr(1), @Fits) then begin
+      WriteLn('Still fails, eggs = ', Eggs);
+      Halt(1);
+    end;
+    WriteLn('Saved case passed');
+  end else begin
+    if not Check(17, 64, @Fits, Failure) then begin
+      WriteLn('Eggs = ', Eggs);
+      WriteLn('Replay with build/boxes ', Failure.Blob);
+      Halt(1);
+    end;
+    WriteLn('Packing passed');
+  end;
 end.
 ```
 
@@ -90,14 +105,16 @@ fpc -FEbuild -FUbuild boxes.pas
 build/boxes
 ```
 
-Expect `Packing passed`. Remove `+ 11` and rebuild. A single egg now gets zero boxes and the program prints `Eggs = 1`. Restore `+ 11` to round up.
+Expect `Packing passed`. Remove `+ 11` and rebuild. A single egg now gets zero boxes and the program prints `Eggs = 1`. Save the printed token for the replay below.
 
 ## What could still pass?
 
-The two inequalities determine the number of boxes for positive quantities. Check the empty order explicitly as well. A warehouse may treat a shipment with zero eggs as a separate case.
+The inequalities require enough space and rule out a whole unused box. That pins down one answer for each positive input, but 64 trials need not visit all 120 inputs. An empty order is outside the range. Add `if BoxesNeeded(0) <> 0 then Halt(1);` before the argument check to exercise that boundary.
 
 ## Repeat a failure
 
-Rerun `build/boxes` with the bug present. Preserve seed 17, budget 64 and the draw order. A budget of one changes the first draw.
+With the bug still in place, run `build/boxes AAEAAAAACgEAAAAB`. The program prints `Still fails, eggs = 1` and exits with status 1. Restore `+ 11`, recompile and repeat that command. The same input now prints `Saved case passed`.
 
-**API gap** The general `Check` function returns only a Boolean. It does not shrink the callback failure or return a replay token, so print the input inside `Fits`.
+The four-argument `Check` records the first failing case, tries simpler choices and saves the reduced example in `Failure.Blob`. Pass `False` as a fifth argument to keep the original instead. `Replay` returns the current verdict for those choices. A missing, unused or incompatible draw raises `ECallbackReplay`.
+
+**API gap** The callback shrinker changes individual integer and Boolean values while preserving the sequence of draw types. It cannot delete draws or guarantee a global minimum. Keep `BoxesNeeded(1) = 1` as a regression and run `build/boxes` without arguments to check more orders.

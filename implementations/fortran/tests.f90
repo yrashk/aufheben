@@ -5,7 +5,9 @@ program tests
   type(runner) :: r
   type(test_case) :: tc
   integer :: i
-  integer(wide) :: tail
+  integer(wide) :: tail,last,threshold
+  logical :: flag
+  call callback_checks()
   call r%start(0_wide,2)
   call r%next_case(tc)
   if(tc%integer(-100_wide,100_wide)/=0)error stop 'simple'
@@ -43,6 +45,85 @@ program tests
   call product_checks()
   print '(a)', 'Fortran properties passed'
 contains
+  subroutine callback_checks()
+    character(:),allocatable::blob,raw
+    integer::index
+    threshold=2
+    index=check(under_limit,275_wide,1,raw,shrink=.false.)
+    if(index/=1.or.last/=3.or.raw/='AAEAAAAACgEAAAAD')error stop 'raw callback'
+    index=check(under_limit,275_wide,1,blob)
+    if(index/=1.or.last/=2.or.blob/='AAEAAAAACgEAAAAC')error stop 'shrunken callback'
+    if(replay_case(under_limit,blob)/=replay_failed)error stop 'positive failure'
+    threshold=3
+    if(replay_case(under_limit,blob)/=replay_passed)error stop 'changed predicate'
+    if(replay_case(under_limit,raw)/=replay_failed)error stop 'original still fails'
+    if(replay_case(under_limit,'invalid')/=replay_invalid)error stop 'invalid encoding'
+    if(replay_case(under_limit,'AAEAAAAACgIAAAAB')/=replay_invalid)error stop 'truncated'
+    if(replay_case(negative,raw)/=replay_invalid)error stop 'changed bounds'
+    if(replay_case(flag_draw,raw)/=replay_invalid)error stop 'changed kind'
+    if(replay_case(dependent,raw)/=replay_invalid)error stop 'missing choice'
+    if(replay_case(empty,raw)/=replay_invalid)error stop 'extra choice'
+    index=check(negative,0_wide,1,blob)
+    if(index/=1.or.last/=-17)error stop 'negative shrink'
+    if(replay_case(negative,blob)/=replay_failed)error stop 'negative replay'
+    index=check(dependent,42_wide,128,blob)
+    if(index==0.or.last/=3)error stop 'dependent shrink'
+    if(replay_case(dependent,blob)/=replay_failed)error stop 'dependent replay'
+    threshold=1
+    index=check(mixed,0_wide,1,blob)
+    if(index/=1.or.flag.or.last/=1)error stop 'mixed callback'
+    if(replay_case(mixed,blob)/=replay_failed)error stop 'mixed replay'
+    threshold=2
+    if(replay_case(mixed,blob)/=replay_passed)error stop 'changed mixed predicate'
+    index=check(empty,0_wide,1,blob)
+    if(index/=1)error stop 'empty failure'
+    if(replay_case(empty,blob)/=replay_failed)error stop 'empty tape'
+    index=check(in_range,0_wide,3,blob)
+    if(index/=0.or.allocated(blob))error stop 'stale tape'
+  end subroutine
+
+  logical function under_limit(c)
+    type(test_case),intent(inout)::c
+    last=c%integer(0_wide,10_wide)
+    under_limit=last<threshold
+  end function
+
+  logical function negative(c)
+    type(test_case),intent(inout)::c
+    last=c%integer(-100_wide,-1_wide)
+    negative=last > -17
+  end function
+
+  logical function dependent(c)
+    type(test_case),intent(inout)::c
+    integer(wide)::n
+    n=c%integer(0_wide,10_wide)
+    last=c%integer(0_wide,n)
+    dependent=last<3
+  end function
+
+  logical function mixed(c)
+    type(test_case),intent(inout)::c
+    integer::j
+    flag=c%boolean()
+    last=c%integer(1_wide,10_wide)
+    do j=1,5
+       if(c%integer(limit,limit)/=limit)error stop 'upper value'
+       if(c%integer(-limit,-limit)/=-limit)error stop 'lower value'
+    end do
+    mixed=last<threshold
+  end function
+
+  logical function flag_draw(c)
+    type(test_case),intent(inout)::c
+    flag_draw=c%boolean()
+  end function
+
+  logical function empty(c)
+    type(test_case),intent(inout)::c
+    empty=.false.
+  end function
+
   subroutine counted_checks()
     type(counted_series) :: series
     type(counted_probe),allocatable :: history(:)

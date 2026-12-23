@@ -304,12 +304,12 @@ unused choices.
 
 ## Write an addition property
 
-Set the seed, budget and bounds in working storage. Each iteration
-opens a new test case. Both calls to `ah-draw-integer` consume draws
-from that same case. Save the first value before requesting the second.
+Set the seed, budget and bounds in working storage. With `ah-arity` set to
+two, `ah-check` draws two prices per case before invoking `ah-property`.
+Read them from `ah-input(1)` and `ah-input(2)`.
 
 [Run this example](example.cob) or inspect the [negative control](tests.cob).
-With seed zero, budget 32 and bounds −100 to 100, the first callback
+The low-level control uses seed zero, budget 32 and bounds −100 to 100. Its first callback
 uses zero. The next produces 58, disproving the claim that every draw
 is zero. A budget of one starts directly with a random case.
 
@@ -347,8 +347,8 @@ if ah-projected not = -2 stop run returning 1 end-if
 ```
 
 Each call computes `ah-projected` and leaves `ah-value` at four.
-Replace `move 4 to ah-value` with `perform ah-draw-integer` inside a
-case to project a generated quantity. The two formulas still share
+Use `move ah-input(1) to ah-value` in `ah-property` to project a
+generated quantity. The two formulas still share
 one draw. Adjust the checks to use that quantity.
 
 In a tuple, each field starts with its own draw. At seed 42 with both

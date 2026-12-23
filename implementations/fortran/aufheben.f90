@@ -1,6 +1,7 @@
 ! Deterministic Hegel scalar sampling. Compile with -fwrapv for modulo-2**64 arithmetic.
 module aufheben
   use iso_fortran_env, only: int64, real64
+  use recordings, only: callback_choice, encode_callback, decode_callback
   implicit none
   private
   integer, parameter, public :: wide=selected_int_kind(38)
@@ -14,6 +15,9 @@ module aufheben
      integer(int64) :: s(4)
      real(dp) :: weights(4)
      logical :: simple
+     type(callback_choice),allocatable :: tape(:)
+     integer :: used=0
+     logical :: replaying=.false.,invalid=.false.
    contains
      procedure :: integer => draw_integer
      procedure :: boolean => draw_boolean
@@ -75,26 +79,127 @@ module aufheben
        real(c_double) :: log2
      end function
   end interface
-  public :: check
+  public :: check, replay_case
+  integer,parameter,public :: replay_passed=0, replay_failed=1, replay_invalid=-1
 contains
   ! Return the first failing callback number, or zero if all passed.
-  integer function check(predicate,seed,budget) result(failure)
+  integer function check(predicate,seed,budget,blob,shrink) result(failure)
     procedure(property) :: predicate
     integer(wide), intent(in) :: seed
     integer, intent(in) :: budget
+    character(:),allocatable,optional,intent(out)::blob
+    logical,optional,intent(in)::shrink
     type(runner) :: r
     type(test_case) :: tc
     integer :: i
+    logical :: reduce
+    reduce=.true.
+    if(present(shrink))reduce=shrink
     call r%start(seed,budget)
     failure=0
     do i=1,budget
        call r%next_case(tc)
+       if(present(blob))allocate(tc%tape(8))
        if (.not.predicate(tc)) then
           failure=i
+          if(present(blob))then
+             if(reduce)call reduce_callback(predicate,tc%tape(:tc%used))
+             blob=encode_callback(tc%tape(:tc%used))
+             if(replay_case(predicate,blob)/=replay_failed)error stop 'unstable callback failure'
+          end if
           return
        end if
     end do
   end function
+
+  integer function replay_case(predicate,blob) result(status)
+    procedure(property)::predicate
+    character(*),intent(in)::blob
+    type(callback_choice),allocatable::choices(:)
+    logical::ok
+    call decode_callback(blob,choices,ok)
+    status=replay_invalid
+    if(ok)status=evaluate(predicate,choices)
+  end function
+
+  integer function evaluate(predicate,choices) result(status)
+    procedure(property)::predicate
+    type(callback_choice),intent(inout)::choices(:)
+    type(test_case)::tc
+    logical::passed
+    tc%replaying=.true.
+    tc%tape=choices
+    passed=predicate(tc)
+    status=replay_invalid
+    if(tc%invalid.or.tc%used/=size(choices))return
+    choices=tc%tape
+    status=merge(replay_passed,replay_failed,passed)
+  end function
+
+  ! Try each choice at its closest allowed value to zero, then bisect
+  ! toward the failure. A candidate must still consume the tape exactly.
+  subroutine reduce_callback(predicate,choices)
+    procedure(property)::predicate
+    type(callback_choice),intent(inout)::choices(:)
+    integer(wide)::current,target,proposal,half
+    integer::i
+    do i=1,size(choices)
+       current=choices(i)%value
+       target=max(choices(i)%lo,min(0_wide,choices(i)%hi))
+       if(current==target)cycle
+       if(accept(target))cycle
+       do
+          half=shiftr(max(current,target)-min(current,target),1)
+          if(half==0)exit
+          proposal=target+merge(half,-half,current>target)
+          if(accept(proposal))then
+             current=proposal
+          else
+             target=proposal
+          end if
+       end do
+    end do
+  contains
+    logical function accept(value)
+      integer(wide),intent(in)::value
+      type(callback_choice),allocatable::trial(:)
+      trial=choices
+      trial(i)%value=value
+      accept=evaluate(predicate,trial)==replay_failed
+      if(accept)choices=trial
+    end function
+  end subroutine
+
+  subroutine choice(self,flag,lo,hi,x)
+    class(test_case),intent(inout)::self
+    logical,intent(in)::flag
+    integer(wide),intent(in)::lo,hi
+    integer(wide),intent(inout)::x
+    type(callback_choice),allocatable::larger(:)
+    integer::k
+    if(.not.allocated(self%tape))return
+    self%used=self%used+1
+    k=self%used
+    if(self%replaying)then
+       ! On an incompatible path give the callback an in-range fallback
+       ! and invalidate the whole attempt, regardless of its verdict.
+       x=max(lo,min(0_wide,hi))
+       if(k>size(self%tape))then
+          self%invalid=.true.
+          return
+       end if
+       if((self%tape(k)%flag.neqv.flag).or.self%tape(k)%value<lo.or.self%tape(k)%value>hi)then
+          self%invalid=.true.
+          return
+       end if
+       x=self%tape(k)%value
+    else if(k>size(self%tape))then
+       allocate(larger(2*size(self%tape)))
+       larger(:k-1)=self%tape
+       call move_alloc(larger,self%tape)
+    end if
+    self%tape(k)=callback_choice(x,lo,hi,flag)
+  end subroutine
 
   subroutine start(self,seed,budget)
     class(runner), intent(out) :: self
@@ -196,12 +301,18 @@ contains
     class(test_case), intent(inout) :: self
     real(dp), optional, intent(in) :: p
     real(dp) :: q
+    integer(wide) :: value
     q=.5_dp
     if(present(p))q=p
     if(.not.(q>=0.and.q<=1))error stop 'invalid probability'
-    draw_boolean=q==1
-    if(self%simple.or.q==0.or.q==1)return
-    draw_boolean=modulo(int(word(self%s),wide),radix)<int(q*2.0_dp**64,wide)
+    value=merge(1_wide,0_wide,q==1)
+    if(.not.self%replaying)then
+       if(.not.self%simple.and.q>0.and.q<1)then
+          value=merge(1_wide,0_wide,modulo(int(word(self%s),wide),radix)<int(q*2.0_dp**64,wide))
+       end if
+    end if
+    call choice(self,.true.,merge(1_wide,0_wide,q==1),merge(1_wide,0_wide,q>0),value)
+    draw_boolean=value/=0
   end function
 
   integer function pick(s,n)
@@ -371,11 +482,18 @@ contains
   integer(wide) function draw_integer(self,lo,hi) result(x)
     class(test_case),intent(inout) :: self
     integer(wide),intent(in) :: lo,hi
+    if(hi<lo)error stop 'inverted interval'
+    if(.not.self%replaying)x=sample_integer(self,lo,hi)
+    call choice(self,.false.,lo,hi,x)
+  end function
+
+  integer(wide) function sample_integer(self,lo,hi) result(x)
+    class(test_case),intent(inout) :: self
+    integer(wide),intent(in) :: lo,hi
     integer(wide) :: a(600),b(500),ends(4)
     integer :: na,nb,i
     real(dp) :: u,l,r,y
     logical :: small
-    if(hi<lo)error stop 'inverted interval'
     x=max(lo,min(0_wide,hi))
     if(lo==hi.or.self%simple)return
     call pools(lo,hi,a,na,b,nb)

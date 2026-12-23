@@ -5,6 +5,50 @@ Replay uses the system zlib development package (`zlib1g-dev` on Debian).
 The compiler must support 128-bit integers and wraparound arithmetic.
 The Makefile supplies `-fwrapv` and disables floating-point contraction.
 
+## Callback replay and shrinking
+
+With no output token, `check` returns on the first failing callback.
+Pass an allocatable deferred-length character variable as `blob=` to
+record choices and get one final confirmation. This requires a
+deterministic predicate. The return value remains the original failing
+call number. Add `shrink=.false.` for the original tape. The optional
+output is unallocated on success. Link `build/recordings.o`,
+`build/short_deflate.o` and `-lz` alongside `build/aufheben.o` for custom
+programs. The Makefile includes these dependencies.
+
+`replay_case` consumes one flat V1 tape of signed 128-bit integers and
+Booleans. It distinguishes a pass, a reproduced failure and invalid
+input. On an incompatible draw it supplies a legal fallback to let
+the callback finish, then discards that verdict. Avoid side effects.
+Bodies up to 1 MiB are supported. Compression is canonical through 8192
+bytes, with larger bodies emitted uncompressed.
+
+The callback reducer tries the nearest permitted value to zero and
+bisects toward the witness when that fails to preserve the bug. Each
+trial rechecks dependent bounds and consumes exactly the saved choice
+types. This is a fixed-shape local search, without the general reference
+shrink schedule. The native suite covers negative and positive limits,
+dependent bounds, mixed wide choices, malformed input, a changed
+predicate, extra and missing choices, and disabling reduction.
+
+With GNU Fortran 14.2, run the following from this directory.
+
+```sh
+make test
+sed 's/+ rest //' duration.f90 >build/badtime.f90
+sed 's/(grams + 99)/grams/' postage.f90 >build/badpost.f90
+for name in badtime badpost; do
+  gfortran -std=f2018 -Ibuild build/$name.f90 build/aufheben.o build/recordings.o build/short_deflate.o -lz -o build/$name
+  if build/$name; then exit 1; fi
+done
+if build/badpost AAEAAAAACgEAAAAB; then exit 1; fi
+build/postage AAEAAAAACgEAAAAB
+```
+
+Both examples passed. Both mutations stopped with status 1. The
+postage mutation printed a one-gram failure. Its saved tape reproduced
+the failure and printed `Saved case passed` on the original.
+
 ## Running the example
 
 A test receives a mutable case. Each call to a generator advances only

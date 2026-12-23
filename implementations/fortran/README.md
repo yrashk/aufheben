@@ -6,7 +6,7 @@ How many minutes does a duration contain? Split seconds into whole minutes and a
 
 ## Set up
 
-Use GNU Make and GNU Fortran 14 with 128-bit integers. The Makefile builds the local module with wrapping arithmetic for the random stream. Start at the repository root.
+Use GNU Make, GNU Fortran 14 with 128-bit integers and the zlib development package (`zlib1g-dev` on Debian). The Makefile builds the local module with wrapping arithmetic for the random stream. Start at the repository root.
 
 ```sh
 cd implementations/fortran
@@ -15,7 +15,7 @@ make build/aufheben.o
 
 ## Write a property
 
-Open [duration.f90](duration.f90).
+Open [duration.f90](duration.f90). Save a copy before making changes.
 
 ```fortran
 program duration
@@ -42,7 +42,7 @@ Each call draws from zero through 3,600 seconds. The callback returns a logical 
 ## Run it
 
 ```sh
-gfortran -std=f2018 -Ibuild duration.f90 build/aufheben.o -o build/duration
+make build/duration
 build/duration
 ```
 
@@ -58,19 +58,36 @@ Extend the expression with `.and. rest >= 0 .and. rest < 60` to check that the c
 
 ## Test a function
 
-Create `postage.f90`. Check a postage calculation against the capacity of each stamp, including letters exactly on the 100-gram boundary.
+Open [postage.f90](postage.f90) and save a copy. Each stamp covers 100 grams. Check that the postage covers the letter and that one fewer stamp would leave it short.
 
 ```fortran
 program postage
   use aufheben
   implicit none
-  integer :: failed
-  failed = check(covered, seed=17_wide, budget=64)
-  if (failed /= 0) then
-     print *, 'Failed on call', failed
-     error stop
+  integer :: failed, length
+  integer(wide) :: weight
+  character(:), allocatable :: saved
+  if (command_argument_count() == 1) then
+    call get_command_argument(1, length=length)
+    allocate(character(length) :: saved)
+    call get_command_argument(1, saved)
+    select case (replay_case(covered, saved))
+    case (replay_invalid)
+      error stop 'incompatible input'
+    case (replay_failed)
+      error stop 'still fails'
+    case (replay_passed)
+      print '(a)', 'Saved case passed'
+    end select
+  else
+    failed = check(covered, seed=17_wide, budget=64, blob=saved)
+    if (failed /= 0) then
+      print '(a,i0)', 'Weight in grams = ', weight
+      print '(a)', 'Replay with build/postage ' // saved
+      error stop 'postage failed'
+    end if
+    print '(a)', 'Postage passed'
   end if
-  print '(a)', 'Postage passed'
 contains
   integer(wide) function stamps(grams)
     integer(wide), intent(in) :: grams
@@ -79,28 +96,29 @@ contains
 
   logical function covered(tc)
     type(test_case), intent(inout) :: tc
-    integer(wide) :: grams, n
-    grams = tc%integer(1_wide, 500_wide)
-    n = stamps(grams)
-    covered = (n - 1) * 100 < grams .and. grams <= n * 100
-    if (.not. covered) print *, 'Weight in grams', grams
+    integer(wide) :: n
+    weight = tc%integer(1_wide, 500_wide)
+    n = stamps(weight)
+    covered = (n - 1) * 100 < weight .and. weight <= n * 100
   end function
 end program
 ```
 
 ```sh
-gfortran -std=f2018 -Ibuild postage.f90 build/aufheben.o -o build/postage
+make build/postage
 build/postage
 ```
 
-Expect `Postage passed`. Remove `+ 99` and rebuild. The first one-gram letter gets zero stamps, and the program prints its weight and call number. Restore the rounding term.
+Expect `Postage passed`. Remove `+ 99` and rebuild. A one-gram letter gets zero stamps. The program prints `Weight in grams = 1` and a command to repeat the failure.
 
 ## What could still pass?
 
-A capacity calculation can overflow near the largest integer even if the final answer fits. Try the largest supported shipment and its predecessor. Check unused capacity using a wider integer type.
+The inequalities determine the correct count for each tested weight. A bug only at exact multiples of 100 could escape 64 generated cases. Pin a boundary with `if (stamps(100_wide) /= 1) error stop "exact weight"` before the argument check.
 
 ## Repeat a failure
 
-Run `build/postage` again before fixing the bug. Keep seed 17, budget 64 and the same draw order. A budget of one changes the initial draw.
+With the defect in place, run `build/postage AAEAAAAACgEAAAAB`. Only the saved one-gram letter runs. Expect `ERROR STOP still fails`. Restore `+ 99`, run `make build/postage` and repeat the command. It should print `Saved case passed`.
 
-**API gap** The general `check` callback returns the failing index without shrinking or saving a replay token, so log the inputs inside the callback.
+Passing `blob=saved` to `check` asks for a reduced example of the first failure. Add `shrink=.false.` to keep the original. On success `saved` stays unallocated. `replay_case` distinguishes a changed verdict from an invalid token or an incompatible set of draws.
+
+**API gap** The callback shrinker simplifies individual integers and Booleans. It cannot remove draws or guarantee the smallest failure. Keep `stamps(1_wide) == 1` as a regression and run `build/postage` without arguments to sample more letters.

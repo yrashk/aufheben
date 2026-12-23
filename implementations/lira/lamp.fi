@@ -1,0 +1,28 @@
+include "lib/lira-x64.fi"
+include "lib/elf-obj.fi"
+
+obj.func "check"
+    c.enter
+    mov s0, r1
+    mov s1, r3
+    mov r0, r2
+    jeq s1, 0, replay_lamp
+    call record_boolean
+    st [s0 + 0], r1
+    c.leave
+replay_lamp:
+    call replay_boolean
+    c.leave
+
+evaluate_property:
+    call brightness
+    ld r1, [s0 + 72]
+    cset.b r0, r0, r1
+    return
+
+brightness:
+    mul r0, 255
+    return
+
+include "hegel.fi"
+obj.end

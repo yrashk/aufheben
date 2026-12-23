@@ -85,6 +85,14 @@ Try the last seat of one row and the first of the next together. Check that the 
 
 ## Repeat a failure
 
-Rerun the clock example with `rem`, seed `42` and budget `2`. To check only the saved offset, replace the `hegel::check` call with `hegel::replay(clock, counterexample(-1), Result)`. It gives `fail` before the fix and `pass` afterward.
+Keep `rem` in `clock.lgt`. Change the first goal in `run/0` to
+`hegel::check(integer(-2,4), 42, 2, clock, _History, Result)` and
+repeat the clock command. The extra argument collects the generated
+values and shrink attempts. The first failing offset, −1, already has
+the smallest magnitude that fails.
 
-**API gap** This message checks the supplied term directly. It cannot shrink it or reconstruct the draw history.
+To repeat that single offset, replace the check with
+`hegel::replay(integer(-2,4), clock, "AAEAAAAACgEAAAD/", _, Result)`.
+It prints `fail` with `rem`. Restore `mod` and rerun for `pass`.
+The recording holds the final choices. To inspect every attempt,
+keep the history from `check/6` as well.

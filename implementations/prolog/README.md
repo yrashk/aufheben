@@ -78,6 +78,15 @@ A predicate can return the right tray count first and a second, wrong answer on 
 
 ## Repeat a failure
 
-Leave the bad distance equation in place and repeat the first command with seed `42` and budget `64`. To try just the failing trip, run `swipl -q -s lift.pl` and enter `same_distance(triple(12,-2,0)).` at the prompt. It returns `false` before the fix and `true` afterward.
+With the bad equation in `lift.pl`, change the call to
+`check(dependent(-20,20), 42, 64, same_distance, _History, Result)`.
+Rerun the lift command. The extra argument collects the calls made
+during generation and shrinking. The original `check/5` stops at the
+first failure. This version reduces it to `triple(0,-1,0)`.
 
-**API gap** `check/5` returns the first failing term and provides no automatic shrinking or replay blob for this triple.
+Save the string from the second field of `counterexample`. To try only
+that trip, replace the check with
+`replay(dependent(-20,20), same_distance, "AXicY2YAAi5GBjj1H8oDAAoGASQ=", _, Result)`.
+Run `swipl -q -s lift.pl -g main -t halt`. It prints `fail`. Restore
+`abs(B-A)` and run again for `pass`. Keep the original 64-case check
+alongside this one-floor regression.

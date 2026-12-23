@@ -42,8 +42,32 @@ function replayfailure(property,g::Generator,encoded,seed)
     PropertyFailure(seed,1,x,consumed),tc.nodes
 end
 
-"""Check draws until a false result. Pass reproduce=err.blob to replay a PropertyFailure."""
-function check(property,g::Generator; seed::Integer=0,cases::Int=100,reproduce=nothing)
+function reduce_failure(property, g, tc, r, seed, i)
+    length(tc.nodes) == 1 && only(tc.nodes)["type"] == "integer" ||
+        throw(ArgumentError("shrink=true requires one integer choice"))
+    c = only(tc.nodes)["constraints"]
+    lo, hi = c["min_value"], c["max_value"]
+    big(hi) - lo <= typemax(Int) ||
+        throw(ArgumentError("integer interval too wide for callback shrinking"))
+    p = Object("kind"=>"integer", "lo"=>lo, "hi"=>hi)
+    trace = Object[Object("choice_nodes"=>tc.nodes)]
+    # Rebuild the public value on every trial, including mapped generators.
+    value = nothing
+    function judge(raw)
+        trial = Case(nothing, Any[raw]; strict=true)
+        value = g.draw(trial)
+        length(trial.nodes) == 1 || throw(ArgumentError("generator changed shape"))
+        property(value) ? "pass" : "fail"
+    end
+    result = shrink!(p, trace, r; judge)
+    PropertyFailure(seed, i, value, result["blob"])
+end
+
+"""Check draws until a false result. For a single bounded integer choice,
+`shrink=true` reruns the callback on simpler inputs. Keep the predicate
+deterministic. Pass `reproduce=err.blob` to replay the saved choice once."""
+
+function check(property,g::Generator; seed::Integer=0,cases::Int=100,reproduce=nothing,shrink::Bool=false)
     if reproduce !== nothing
         failure,_ = replayfailure(property,g,reproduce,seed)
         throw(failure)
@@ -53,7 +77,10 @@ function check(property,g::Generator; seed::Integer=0,cases::Int=100,reproduce=n
     for i in 1:cases
         tc = Case(i == 1 && cases > 1 ? nothing : spawn!(r))
         x = g.draw(tc)
-        property(x) || throw(PropertyFailure(seed,i,x,blob(tape(tc))))
+        if !property(x)
+            shrink && throw(reduce_failure(property, g, tc, r, seed, i))
+            throw(PropertyFailure(seed,i,x,blob(tape(tc))))
+        end
     end
     nothing
 end

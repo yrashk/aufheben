@@ -1,5 +1,34 @@
 # Maintenance
 
+## Reducing a callback failure
+
+`check(Generator, Seed, Budget, Property, History, Outcome)` adds recording
+and reduction to the first-failure interface. It supports `integer(L,H)`
+and `dependent(L,H)`. A successful check returns `passed(N)`. Failure
+returns `counterexample(Value, Blob)`, with a canonical V1 integer tape.
+`replay(Generator, Property, Blob, Value, Verdict)` checks the number of
+records, their types, the generator bounds and the dependent stop before
+calling the property. Invalid input fails the goal. A valid input binds
+`Verdict` to `pass` or `fail`.
+
+The history uses `step(Phase, Accepted, Value, Verdict, Nodes)` for
+generation, five confirmations, shrink probes and a final callback
+decoded from the recording. An unstable confirmation raises
+`error(unstable_property(Phase,Value),check/6)`. Keep callbacks pure.
+The local reducer probes each position toward zero, prefers a positive
+value at equal magnitude and recomputes the stop interval after endpoint
+edits. It restarts after every accepted edit. This search may stop at a
+local minimum for a nonmonotone property.
+
+For the lift example, the pinned reference and this check both reduce
+`triple(12,-2,0)` to `triple(0,-1,0)` with the same blob. The reference
+made 4,822 calls and the local check made 16. The local history therefore
+does not establish exact shrink schedule conformance.
+
+Run `swipl -q -s tests.pl -g tests -t halt`. The callback tests cover the
+manual examples, changed predicates, 64 integer thresholds, large values,
+malformed and incompatible recordings, and unstable confirmations.
+
 ## Replay a floating-point choice
 
 Use `float_blob/2` with the raw value from a trial. The same saved
