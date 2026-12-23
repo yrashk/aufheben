@@ -3871,3 +3871,43 @@ Use the same worker array as the [failure replay check](#ip-and-uuid-failure-rep
 python address_bounds.py --out /tmp/address-bounds.json "${args[@]}"
 python -m unittest test_address_bounds
 ```
+
+### Bytes, Unicode and filtered characters
+
+With the [worker arrays](#checking-the-saved-list-regressions) and current
+builds, run these commands from `properties/`. The reference uses
+hegeltest 0.6.1 and libhegel 0.53.8. Each family has its own salt.
+
+```bash
+kinds=(binary byte-lengths byte-plateau text alphabet alphabet-order unicode unicode-seams string-boundaries character-filters)
+families=()
+for kind in "${kinds[@]}"; do families+=(--family "$kind"); done
+python differential.py "${families[@]}" --seed 1452051 --cases 32 --vary-budget \
+  --out /tmp/clojure-sized.json --worker ../implementations/clojure/worker.sh
+python differential.py "${families[@]}" --seed 1452055 --cases 48 --vary-budget \
+  --out /tmp/rust-sized.json --worker "$rust/check"
+python differential.py "${families[@]}" --seed 1452056 --cases 32 --vary-budget \
+  --out /tmp/lean-sized.json --worker ../implementations/lean/.lake/build/bin/checker
+python differential.py "${families[@]:0:16}" --family character-filters --family string-boundaries \
+  --seed 1452059 --cases 48 --vary-budget --out /tmp/haskell-sized.json --worker "$hs"
+sized=(reports/{nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json)
+python report_matrix.py "${sized[@]}" --out /tmp/sized-joint-matrix.json "${args[@]}"
+python address_replay.py reports/clojure-sized.json --out /tmp/sized-replay.json "${args[@]}"
+python -m unittest test_sized
+```
+
+The [joint comparison](reports/sized-joint-matrix.json) preserves 1,520
+generated programs and two reduced witnesses, all distinct as triples of
+program, seed and budget. Budgets range from 1 to 64. Lean's extra 320
+cases are separate. Replaying the saved inputs preserves the reduced
+Haskell case even when a new run finds no discrepancy to shrink.
+
+The oracle reconstructs intervals from codec limits, exclusions, inclusions
+and the surrogate gap. It checks scalar counts, canonical base64, choice
+constraints, the public draw and early termination on an empty alphabet.
+The [replay probe](address_replay.py) forces a failure on the first draw
+and compares both tape envelopes. It sends a shortened tape for the 311
+cases with one choice. The other nine have an empty alphabet and no
+choice to remove. Compare [before](reports/sized-replay-before.json)
+with [after](reports/sized-replay-current.json). This does not exercise
+general shrinking of byte or Unicode values.

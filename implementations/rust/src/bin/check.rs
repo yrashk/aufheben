@@ -43,8 +43,20 @@ fn encode_big(n: &IBig) -> J {
         Err(_) => json!(["integer", n.to_string()]),
     }
 }
+fn wire(x: f64) -> J {
+    if !x.is_finite() || x.to_bits() == (-0.0f64).to_bits() {
+        json!(["float", encode(x.to_bits() as i128)])
+    } else {
+        json!(x)
+    }
+}
 fn node(n: Choice) -> J {
     match n {
+        Choice::Float { lo, hi, snm, value } => {
+            json!({"type":"float","value":wire(value),"was_forced":false,
+        "constraints":{"min_value":wire(lo),"max_value":wire(hi),"allow_nan":lo==f64::NEG_INFINITY && hi==f64::INFINITY,
+        "allow_infinity":lo==f64::NEG_INFINITY || hi==f64::INFINITY,"smallest_nonzero_magnitude":snm}})
+        }
         Choice::Bytes { lo, hi, value } => {
             json!({"type":"bytes","value":["bytes",STANDARD.encode(value)],"was_forced":false,"constraints":{"min_size":lo,"max_size":hi}})
         }
@@ -103,7 +115,8 @@ fn supported(p: &J) -> bool {
         Some(
             "integer" | "boolean" | "weighted" | "list" | "dependent" | "affine" | "constant"
             | "sample" | "filter" | "unique" | "set" | "flatmap" | "subsequence" | "permutation"
-            | "dict" | "tree" | "ipv4" | "ipv6" | "uuid" | "binary" | "text" | "characters",
+            | "dict" | "tree" | "ipv4" | "ipv6" | "uuid" | "float" | "binary" | "text"
+            | "characters",
         ) => true,
         _ => false,
     }
@@ -114,6 +127,15 @@ fn draw(tc: &TestCase, p: &J) -> J {
 }
 fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
+        "float" => {
+            let bound = |k: &str, d| p.get(k).map_or(d, |x| x.as_f64().unwrap());
+            let x = tc.float(
+                u32::try_from(int(&p["width"])).unwrap(),
+                bound("lo", f64::NEG_INFINITY),
+                bound("hi", f64::INFINITY),
+            );
+            json!(["f64", format!("{:016x}", x.to_bits())])
+        }
         "binary" | "text" => {
             let lo = usize::try_from(int(&p["minimum"])).unwrap();
             let hi = usize::try_from(int(&p["maximum"])).unwrap();
@@ -693,4 +715,54 @@ fn byte_lengths_and_scalar_ranges() {
     })
     .settings(Settings::new().seed(Some(1452055)).test_cases(128))
     .run();
+}
+
+#[test]
+fn float_replay_keeps_the_unrounded_choice() {
+    let blob = "AAEAAAACNQXqTEdiT84=";
+    let p = json!({"kind":"float","width":32});
+    let result = run(&json!({"program":p,"op":"replay","blob":blob}));
+    let event = &result["event"];
+    assert_eq!(event["draws"], json!([["f64", "47ed891d20000000"]]));
+    assert_eq!(
+        event["choice_nodes"][0]["value"],
+        json!(-1.6922165651346835e69)
+    );
+    assert_eq!(result["blob"], blob);
+    let stale = catch_unwind(|| {
+        Hegel::new(|tc| {
+            let x = tc.float(32, f64::NEG_INFINITY, f64::INFINITY);
+            assert!(x > 0.0);
+        })
+        .reproduce_failure(blob)
+        .run();
+    })
+    .unwrap_err();
+    assert_eq!(
+        stale.downcast_ref::<&str>(),
+        Some(&"failure did not reproduce")
+    );
+    let restricted = json!({"kind":"float","width":32,"lo":0.});
+    assert!(
+        catch_unwind(|| run(&json!({"program":restricted,"op":"replay","blob":blob}))).is_err()
+    );
+}
+
+#[test]
+fn float_tapes_preserve_zero_sign_and_nan_payload() {
+    for bits in [0u64, 1 << 63, 0x7ff123456789abcd, 0xfff8000000000001] {
+        let mut tape = vec![1, 0, 0, 0, 2];
+        tape.extend(bits.to_le_bytes());
+        let blob = STANDARD.encode([&[0][..], &tape].concat());
+        let p = json!({"kind":"float","width":64});
+        let result = run(&json!({"program":p,"op":"replay","blob":blob}));
+        assert_eq!(
+            result["event"]["draws"],
+            json!([["f64", format!("{bits:016x}")]])
+        );
+        assert_eq!(
+            result["event"]["choice_nodes"][0]["value"],
+            wire(f64::from_bits(bits))
+        );
+    }
 }

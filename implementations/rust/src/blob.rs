@@ -9,6 +9,7 @@ use std::io::{Cursor, Read};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Value {
+    Float(u64),
     Bytes(Vec<u8>),
     Text(String),
     Flag(bool),
@@ -23,6 +24,10 @@ pub(crate) fn encode(values: &[Value]) -> String {
         raw.extend((values.len() as u32).to_le_bytes());
         for value in values {
             match value {
+                Value::Float(bits) => {
+                    raw.push(2);
+                    raw.extend(bits.to_le_bytes());
+                }
                 Value::Bytes(v) => {
                     raw.push(3);
                     raw.extend((v.len() as u32).to_le_bytes());
@@ -104,6 +109,10 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
         let mut tape = Vec::new();
         for _ in 0..count {
             tape.push(match read(src)? {
+                [2, _] => {
+                    src.set_position(src.position() - 1);
+                    Value::Float(u64::from_le_bytes(read(src)?))
+                }
                 [tag @ (3 | 4), _] => {
                     src.set_position(src.position() - 1);
                     let n = u32::from_le_bytes(read(src)?) as usize;

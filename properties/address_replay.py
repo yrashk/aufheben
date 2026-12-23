@@ -1,4 +1,4 @@
-"""Exercise unshrunk address or sized failures, both envelopes and missing fields."""
+"""Exercise unshrunk address or sized or floating-point failures, both envelopes and missing fields."""
 import argparse
 import base64
 from contextlib import redirect_stderr
@@ -11,18 +11,22 @@ import subprocess
 
 from conformance import difference, request
 from mixed_campaign import check, check_envelopes, payload, prefix_payload, reference
-from oracle import validate_address, validate_sized
+from oracle import validate_address, validate_float, validate_sized
 from recheck import cases, h, ref
 
 
 def probe(case):
     p = case["program"]
-    if p["kind"] not in ("ipv4", "ipv6", "uuid", "binary", "text", "characters"):
-        raise ValueError("expected an address, UUID, byte or text program")
+    if p["kind"] not in ("ipv4", "ipv6", "uuid", "binary", "text", "characters", "float"):
+        raise ValueError("expected an address, UUID, byte, text or float program")
     original = dict(program=p, seed=case["seed"])
     event, blob = reference(original)
     validate = validate_sized if p["kind"] in ("binary", "text", "characters") else validate_address
-    validate(p, dict(event, phase="generate", verdict="pass"))
+    generated = dict(event, phase="generate", verdict="pass")
+    if p["kind"] == "float":
+        validate_float(p, generated, payload(blob))
+    else:
+        validate(p, generated)
     replayed, _ = reference(original, blob)
     if difference(event["draws"], replayed["draws"]):
         raise ValueError(("reference replay", original))

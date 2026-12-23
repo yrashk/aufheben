@@ -733,55 +733,64 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
 
 
 def address_replay_table(directory, data):
-    generation = json.loads((directory / 'addresses-joint-matrix.json').read_text())
+    return replay_table(directory, data, 'addresses', ('lean-addresses.json', 'ipv4-prefixes.json'))
+
+
+def replay_table(directory, data, group, inputs):
+    subject = 'address' if group == 'addresses' else group
+    generation = json.loads((directory / f'{group}-joint-matrix.json').read_text())
     _, workers = supplemental_data(generation, directory)
     labels = worker_labels(data)
     links = profile_links(data)
-    require(workers.keys() == labels.keys(), 'Incomplete address comparison')
+    measured = json.loads((directory / 'matrix.json').read_text())['workers']
+    require(workers.keys() == measured.keys() <= labels.keys(), f'Incomplete {subject} comparison')
     counts, headers = [], []
     expected = {}
     size = 0
-    for name in ('lean-addresses.json', 'ipv4-prefixes.json'):
+    for name in inputs:
         source = generation['sources'][name]
         expected[name] = dict(source, start=size)
         size += source['count']
     for stage, label in [('before', 'Before'), ('current', 'After')]:
-        filename = f'addresses-replay-{stage}.json'
+        filename = f'{group}-replay-{stage}.json'
         replay = json.loads((directory / filename).read_text())
         revision = replay['revision']
         require(re.fullmatch('[0-9a-f]{40}', revision) and
                 all(replay[k] == generation[k] for k in ('hegeltest', 'libhegel')),
-                'Bad address replay metadata')
-        require(replay['sources'] == expected, 'Different address replay inputs')
-        require(replay['workers'].keys() == workers.keys(), 'Missing address replay worker')
+                f'Bad {subject} replay metadata')
+        require(replay['sources'] == expected, f'Different {subject} replay inputs')
+        require(replay['workers'].keys() == workers.keys(), f'Missing {subject} replay worker')
         stage_counts = {}
         for key, row in replay['workers'].items():
             n = row['matched']
             require(type(n) is int and 0 <= n <= size and ('first' in row) == (n < size),
-                    'Invalid address replay count')
+                    f'Invalid {subject} replay count')
             if n < size:
                 first = row['first']
                 require(type(first['index']) is int and 0 <= first['index'] <= n and first['error'],
-                        'Invalid address replay witness')
+                        f'Invalid {subject} replay witness')
             stage_counts[key] = n
         counts.append(stage_counts)
         headers.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{label}</a> · '
                        f'<a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>')
-    bounds = json.loads((directory / 'address-bounds.json').read_text())
-    require(all(bounds[k] == replay[k] for k in ('revision', 'hegeltest', 'libhegel')),
-            'Different address boundary revision or oracle')
-    require(bounds['workers'].keys() == workers.keys() and
-            all(row == {} for row in bounds['workers'].values()), 'Incomplete address boundary checks')
-    require(len(bounds['examples']) == len({x['network'] for x in bounds['examples']}) == 44,
-            'Missing special network')
+    intro = ''
+    if group == 'addresses':
+        bounds = json.loads((directory / 'address-bounds.json').read_text())
+        require(all(bounds[k] == replay[k] for k in ('revision', 'hegeltest', 'libhegel')),
+                'Different address boundary revision or oracle')
+        require(bounds['workers'].keys() == workers.keys() and
+                all(row == {} for row in bounds['workers'].values()), 'Incomplete address boundary checks')
+        require(len(bounds['examples']) == len({x['network'] for x in bounds['examples']}) == 44,
+                'Missing special network')
+        intro = (f'<p>All {len(workers)} paths also passed the '
+                f'<a href="{BLOB}/properties/reports/address-bounds.json">44 special network checks</a>. '
+                'Each path reproduced the final address in each range and rejected the next offset.</p>')
     rows = []
     for key in sorted(workers, key=lambda k: (counts[0][k], labels[k])):
         title = worker_link(labels[key], key, links)
         rows.append(f'<tr><th scope="row">{title}</th><td>{counts[0][key]} / {size}</td>'
                     f'<td>{counts[1][key]} / {size}</td></tr>')
-    return (f'<p>All {len(workers)} paths also passed the '
-            f'<a href="{BLOB}/properties/reports/address-bounds.json">44 special network checks</a>. '
-            'Each path reproduced the final address in each range and rejected the next offset.</p>'
+    return (intro +
             '<div class="prose"><table><thead><tr><th>Native path</th>'
             f'{"".join(headers)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
@@ -919,6 +928,8 @@ def findings():
                                           e.get('replay_family')) + extra
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
+        if e.get('sized_replay'):
+            extra += replay_table(ROOT / 'properties/reports', implementations, 'sized', ('clojure-sized.json',))
         if e.get('tree_replay'):
             extra = tree_marker_table(ROOT / 'properties/reports') + extra
         if e.get('signed_tree_replay'):

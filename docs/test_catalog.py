@@ -265,6 +265,22 @@ class CatalogTest(unittest.TestCase):
             for family in ('ipv4', 'ipv4-boundaries', 'ipv6', 'uuid'):
                 self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
 
+    def test_sized_replay_table(self):
+        from build import replay_table, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        data = ports(json.loads((DOCS / 'ports.json').read_text()))
+        report = json.loads((directory / 'sized-joint-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 1522)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1522)
+        self.assertEqual(len(workers), 30)
+        self.assertTrue(all(w['matched'] == len(inputs) for w in workers.values()))
+        table = replay_table(directory, data, 'sized', ('clojure-sized.json',))
+        self.assertEqual(table.count('<td>0 / 320</td>'), 18)
+        self.assertEqual(table.count('<td>9 / 320</td>'), 6)
+        self.assertEqual(table.count('<td>320 / 320</td>'), 36)
+        self.assertNotIn('special network', table)
+
     def test_address_replay_table(self):
         from build import address_replay_table
         from pathlib import Path

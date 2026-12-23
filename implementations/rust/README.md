@@ -71,7 +71,7 @@ See the [vector campaigns](../../properties/README.md#duplicate-vector-mutations
 
 Other multi-choice and Boolean failures may propagate immediately. General dependent shrinking,
 multiple failure identities, database, complete health checks, observability,
-macro options, unbounded integers, floats, unbounded collections and the remaining
+macro options, unbounded integers, float shrinking, unbounded collections and the remaining
 frontend API are open. The verifier checks complete supported traces and
 separately replays every supported failure.
 
@@ -277,3 +277,17 @@ include and exclude individual scalars.
 Both Rust paths verified 707 runs, 24,237 callbacks and 198 replays with
 32 skips. The independent worker matched 480 fresh programs across ten
 families at seed 1452055. General text shrinking remains unverified.
+
+### Floating-point draws
+
+`tc.float(32, -1.0, 1.0)` returns a binary32 draw widened to `f64`.
+Use width 64 for binary64 and infinite endpoints for open bounds.
+The choice records the original binary64 bits, including the sign of zero
+and the NaN payload. Reproduction uses those bits before projecting to
+the requested width. Binary32 bounds must be exactly representable.
+
+On rustc 1.100.1 both Rust paths verified 739 runs, 25,261 callbacks
+and 198 replays with no skips. With varied budgets, the independent
+worker matched 864 fresh float programs at seed 1452061 and the
+adaptation matched 576 at 1452063. Both passed 101 mixed replay
+programs at 1452062. General float shrinking remains open.

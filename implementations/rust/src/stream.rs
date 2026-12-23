@@ -6,6 +6,7 @@ use std::sync::LazyLock;
 pub struct Stream {
     state: [u64; 4],
     weights: [f64; 4],
+    pub(crate) float_weights: [f64; 17],
 }
 
 impl Stream {
@@ -20,6 +21,7 @@ impl Stream {
         Self {
             state,
             weights: [0.; 4],
+            float_weights: [0.; 17],
         }
     }
     pub fn word(&mut self) -> u64 {
@@ -56,18 +58,21 @@ impl Stream {
         let mut child = Self {
             state: std::array::from_fn(|_| self.word()),
             weights: [0.; 4],
+            float_weights: [0.; 17],
         };
         let draws = [0.08, 0.8, 0.12, 2.2].map(|a| child.gamma(a));
         let total = draws.iter().sum::<f64>();
         child.weights = draws.map(|x| x / total);
         // Float weights are initialized even for a single Boolean draw.
-        for i in 0..17 {
+        let draws: [f64; 17] = std::array::from_fn(|i| {
             child.gamma(match i {
                 9..=13 => 0.125,
                 16 => 4.,
                 _ => 0.25,
-            });
-        }
+            })
+        });
+        let total = draws.iter().sum::<f64>();
+        child.float_weights = draws.map(|x| x / total);
         child
     }
     fn pick(&mut self, values: &[i128]) -> i128 {

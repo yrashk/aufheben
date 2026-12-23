@@ -1344,6 +1344,28 @@
       "case": "With one draw and seed 6260705749513799526, every path generated 50.95.246.57. Only 14 of 30 reproduced the first failure when given its tape.",
       "body": "**Reproduce it.** Fail after drawing one unrestricted IPv4 address, with shrinking disabled. Replay the following request without a seed.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"ipv4\"},\"blob\":\"AXicY2UAAi5GBjhlBKHiGbiYgNQ3qKglABi9Af4=\"}\n```\n\nThe reference consumes `[0, 50, 95, 246, 57]`. Zero selects four unrestricted octets. A complete replay must return the failed callback with all five choices and the same tape contents. Removing the last octet makes the failure unreproducible.\n\n**Where it broke.** The initial [replay audit](properties/reports/addresses-replay-before.json) found 16 paths with zero matches. Several workers restricted unconditional failure probes to older kinds such as tuples and trees. Both Swift workers reported an invalid tape. In Go, Nim and Julia, enabling the request also required changing how address fields read recorded integers.\n\n**What the table counts.** Each [probe](properties/address_replay.py) checks a fresh one-draw run, an unshrunk failure replay, both raw and compressed tape formats and rejection of a tape missing its final choice. UUIDs can mask differences in the original words, so the comparison checks the choice values and the decoded tape bytes. A probe counts only when all checks pass. Address shrinking is outside this comparison.",
       "address_replay": true
+    },
+    {
+      "id": "F181",
+      "category": "Text",
+      "title": "Haskell counted an included digit twice",
+      "case": "An ASCII generator already admitted both 0 and 9. Including them again changed the first character in Haskell.",
+      "body": "**Reproduce it.** Use seed `2148698493665118744` with a one-call budget. Draw a character from ASCII codes 0 through 64, include `09` and exclude nothing.\n\n| Observation | Rust reference | Haskell before the fix |\n| --- | --- | --- |\n| Intervals | `[0,64]` | `[0,64]` and `[57,57]` |\n| First draw | U+0004 | U+0005 |\n\nThe right fold merged the enclosing interval with the first included point and left a second copy of 57, the digit `9`. The generator sampled a domain with one extra position. The [original campaign](properties/reports/haskell-sized-before.json) caught two failures in 48 character-filter cases. Hegel reduced the first in 654 attempts.\n\n**Why compare longer histories?** In a [Nim regression](properties/reports/nim-strings.json), seed `7083964852767277447` with unrestricted text of length 0 or 1 first differed on callback 36. Rust drew a question mark and Nim drew a double quote. A one-call check misses it.\n\nThe table covers ten byte, character and text families. It includes both reduced examples at their original budgets. Each callback is checked against the reference and the oracle independently reconstructs the allowed intervals.",
+      "matrix": "sized-joint-matrix.json",
+      "campaigns": {
+        "nim-strings.json": "240 Nim cases and one reduced Unicode history",
+        "clojure-sized.json": "320 fresh Clojure cases",
+        "rust-sized.json": "480 fresh Rust cases",
+        "haskell-sized-before.json": "480 Haskell cases and one reduced character filter"
+      }
+    },
+    {
+      "id": "F182",
+      "category": "Replay",
+      "title": "Empty bytes still need a choice on the tape",
+      "case": "Drawing zero bytes records a byte choice. Drawing text from an empty alphabet records no choice. Both values look empty.",
+      "body": "**Try it.** Fail immediately after the draw, with shrinking disabled. Replay the saved failure.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"binary\",\"minimum\":0,\"maximum\":0},\"blob\":\"AAEAAAADAAAAAA==\"}\n```\n\nThe Rust reference reads a count of one, a bytes tag and a length of zero. Substitute `AAAAAAA=` and it rejects the missing field. That same zero-choice tape is valid for a text generator with an empty alphabet and both sizes set to zero.\n\n**What changed.** Six paths passed all probes before the fixes. Six more accepted only the nine cases with no choice. The other eighteen rejected every probe. Some workers needed to dispatch these three standalone generator kinds. Others needed native tape support for byte strings and Unicode scalars.\n\nThe [probe](properties/address_replay.py) checks every first draw in the Clojure campaign, the failure event, both raw and compressed envelopes and the exact decoded bytes. It removes the last choice when one exists and requires rejection. These are unconditional failures. They do not test general shrinking.",
+      "sized_replay": true
     }
   ]
 }

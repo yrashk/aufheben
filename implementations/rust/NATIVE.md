@@ -92,3 +92,8 @@ individual integer spans for mutation.
 [Byte and Unicode choices](src/sized.rs) use the native stream and
 the ordered Hegel string constants under [MIT](LICENSE.hegel).
 [The codec](src/blob.rs) handles byte records and UTF-32LE scalar records.
+
+Both paths use the local [float sampler](src/floats.rs). It implements
+the same category schedule as the independent Python engine, retaining
+the original binary64 bits in the [tape codec](src/blob.rs). The adapted
+case exposes this method through its existing borrow of the native case.
