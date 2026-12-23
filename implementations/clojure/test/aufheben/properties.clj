@@ -433,3 +433,17 @@
     (is (= [{:clone [{:clone [0 56]}]}] (tape/decode blob)))
     (is (= :failed (:status (run {:reproduce-failure blob} 56))))
     (is (= :error (:status (run {:reproduce-failure blob} 57))))))
+
+(deftest unused-text-words
+  ;; Each tape has a legacy zero and one u32 outside the scalar domain.
+  (doseq [blob ["AAIAAAAAAAAEAQAAAADYAAA=" "AAIAAAAAAAAEAQAAAAAAEQA=" "AAIAAAAAAAAEAQAAAP////8="]]
+    (let [opts {:reproduce-failure blob}
+          result (h/test! opts
+                   (h/draw! (g/long 0 0))
+                   (assert false))]
+      (is (= (tape/encode [0]) (get-in result [:failures 0 :reproduce-blob])))
+      (is (= :error (:status (h/test! opts
+                              (h/draw! (g/long 0 0))
+                              (h/draw! (g/text {:min-size 1 :max-size 1}))
+                              (assert false)))))))
+  (is (thrown? IllegalArgumentException (tape/decode "AAIAAAAAAAAEAQAAAP///w=="))))

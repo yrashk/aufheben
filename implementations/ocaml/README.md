@@ -432,3 +432,13 @@ predicates each. Each passed 1,508 edited replay checks, including 72
 rescheduled draws and 117 widened domains. The nine historical reductions
 also matched, including seven failures and their changed predicates.
 These are sampled results. The two frontends share the same reducer.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by a single
+text word, 0xD800. Replaying just the integer succeeds. The returned
+tape includes only the zero. A text draw at the next position rejects
+the surrogate. Removing one byte from the text word invalidates even
+the integer-only replay, since every declared record must be complete.
+Both frontends use the same decoder and test these cases alongside
+words 0x110000 and 0xFFFFFFFF.

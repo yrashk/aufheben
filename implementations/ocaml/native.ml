@@ -874,3 +874,26 @@ let () =
     raise Changed) with
   | exception Unstable_failure -> ()
   | () -> failwith "missed unstable child"
+
+(* One zero, then one text word. All four bytes are required, even
+   when replay consumes just the zero. *)
+let () =
+  let exception Prefix of string in
+  let replay blob consume =
+    run_hegel_test ~failure_blobs:[blob] (fun tc ->
+      assert (draw tc (integers ~min_value:0 ~max_value:0 ()) = 0);
+      if consume then ignore (draw tc (text ~min_size:1 ~max_size:1 ()));
+      raise (Prefix (failure_blob tc)))
+  in
+  let invalid blob consume =
+    match replay blob consume with
+    | exception Did_not_reproduce -> ()
+    | _ -> failwith "invalid text replay"
+  in
+  List.iter (fun blob ->
+    (match replay blob false with
+     | exception Prefix short -> assert (short = "AAEAAAAACgEAAAAA")
+     | _ -> failwith "lost scalar prefix");
+    invalid blob true)
+    ["AAIAAAAAAAAEAQAAAADYAAA="; "AAIAAAAAAAAEAQAAAAAAEQA="; "AAIAAAAAAAAEAQAAAP////8="];
+  invalid "AAIAAAAAAAAEAQAAAP///w==" false

@@ -345,3 +345,13 @@ On OpenJDK 21.0.13 both workers passed 30 tests with 482 assertions,
 Seed 1452107 exercised 12 programs in each of the 26 clone families.
 The 220 failing programs yielded 1,533 schedule and domain edits on
 each path, including 79 rescheduled pairs of independent draws.
+
+### Unused text on a scalar tape
+
+`AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by a single
+text word, 0xD800. Replaying just the integer succeeds. The returned
+tape includes only the zero. A text draw at the next position rejects
+the surrogate. Removing one byte from the text word invalidates even
+the integer-only replay, since every declared record must be complete.
+Both frontends use the same decoder and test these cases alongside
+words 0x110000 and 0xFFFFFFFF.

@@ -1,5 +1,6 @@
 type value = Flag of bool | Number of Z.t | Clone of value list
   | Float of int64 | Bytes of string | Text of string
+  | Non_scalar_text of string
 
 let limit = 16 lsl 20
 let transform run input =
@@ -26,6 +27,8 @@ let encode values =
       | Float raw -> Buffer.add_uint8 buf 2; Buffer.add_int64_le buf raw
       | Bytes s ->
         Buffer.add_uint8 buf 3; count (String.length s); Buffer.add_string buf s
+      | Non_scalar_text words ->
+        Buffer.add_uint8 buf 4; count (String.length words / 4); Buffer.add_string buf words
       | Text s ->
         let xs = Sized.scalars s in
         Buffer.add_uint8 buf 4; count (List.length xs); List.iter count xs
@@ -79,9 +82,19 @@ let decode blob =
       | 4 ->
         let size = count () in
         if size<0 || size>(String.length raw - !pos)/4 then invalid_arg "short text choice";
+        (* The tape permits arbitrary u32 words. Only a requested text
+           choice needs Unicode scalars. Keep other words distinguishable
+           from both a valid string and an incomplete record. *)
+        let start = take (4 * size) in
         let buf = Buffer.create size in
-        for _=1 to size do Buffer.add_utf_8_uchar buf (Uchar.of_int (count ())) done;
-        Text (Buffer.contents buf)
+        let rec text i =
+          if i = size then Text (Buffer.contents buf)
+          else
+            let x = Int32.to_int (String.get_int32_le raw (start + 4 * i)) in
+            if not (Uchar.is_valid x) then Non_scalar_text (String.sub raw start (4 * size))
+            else (Buffer.add_utf_8_uchar buf (Uchar.of_int x); text (i + 1))
+        in
+        text 0
       | 1 -> Flag (byte () <> 0)
       | 0 ->
         let sub = byte () in
