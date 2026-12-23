@@ -150,3 +150,7 @@ reading exceeds one, the reducer tries it twice as a count without
 drawing a suffix, unless it equals the initial count. It then accepts
 `[1,1]` and sweeps twice, skipping cached singletons. A leading one
 needs only one sweep. Other positive minima remain unsupported.
+
+The public runner adds `ErrPropertyFailed` and `ErrDidNotReproduce`.
+These expose the existing distinction to callers using `errors.Is` without
+changing returned messages or the replay decision.

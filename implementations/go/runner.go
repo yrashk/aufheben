@@ -15,6 +15,14 @@ var errPropTestFailed = errors.New("property test failed")
 var errRunFailed = errors.New("property test run failed")
 var errDidNotReproduce = errors.New("no reproduction blob reproduced the failure")
 
+// ErrPropertyFailed identifies a counterexample. Use errors.Is on the error
+// returned by Run, including when a replay reproduces a failure.
+var ErrPropertyFailed = errPropTestFailed
+
+// ErrDidNotReproduce identifies a replay for which no supplied recording
+// reproduced the failure. The callback may have failed on incompatible draws.
+var ErrDidNotReproduce = errDidNotReproduce
+
 type runOptions struct {
 	seed      uint64
 	cases     int

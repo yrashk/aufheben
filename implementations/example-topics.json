@@ -4,7 +4,9 @@
     "shorter-packet": "Shrink the count without losing a failure.",
     "fresh-suffix": "Recover a failure when removing readings changes the total.",
     "dependent-index": "Construct an in-bounds index from a generated length.",
-    "tree-leaves": "Check a shared leaf budget on arbitrarily shaped binary trees."
+    "tree-leaves": "Check a shared leaf budget on arbitrarily shaped binary trees.",
+    "unused-text": "Distinguish reaching a failure from reproducing it on a compatible recording.",
+    "empty-alarm": "Show how a zero threshold changes the shortest failing sequence."
   },
   "guides": {
     "ada": {
@@ -200,11 +202,16 @@
       "topics": {}
     },
     "go": {
-      "pending": [
-        "Unused text on replay",
-        "What if an empty packet fails?"
-      ],
-      "topics": {}
+      "language": "go",
+      "pending": [],
+      "topics": {
+        "Unused text on replay": "unused-text",
+        "What if an empty packet fails?": "empty-alarm"
+      },
+      "files": {
+        "unused-text": "example_suffix_test.go",
+        "empty-alarm": "example_alarm_test.go"
+      }
     },
     "haskell": {
       "pending": [
