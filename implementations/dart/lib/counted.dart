@@ -34,13 +34,8 @@ String checkReadingCount({
   while (size <= maximum && size % multipleOf != 0) {
     size++;
   }
-  if (size <= minimumExclusive &&
-      size <= maximum &&
-      size > 0 &&
-      (maximum > 10 || size > 2)) {
-    throw UnsupportedError(
-      'Nonempty reductions support one or two readings and a maximum through ten',
-    );
+  if (size <= minimumExclusive && size <= maximum && size > 0 && maximum > 10) {
+    throw UnsupportedError('Nonempty reductions support maxima through ten');
   }
   final parent = _Stream.seeded(seed);
   int limit(int n) => sized && n > 0 ? maximum ~/ n : maximum;
@@ -102,46 +97,105 @@ String checkReadingCount({
     final zeros = List.filled(size, 0);
     final bound = limit(size);
     emit([0], 'shrink');
-    final singles = <int>{};
-    if (size == 2) {
-      // First reuse the prefix, then try three random continuations.
-      for (var i = 0; i < 4; i++) {
-        final x = i == 0
-            ? retained.first
-            : TestCase._(parent.spawn()).integer(0, maximum);
-        singles.add(x);
-        emit([1, x], 'shrink');
+    final seen = <String>{initial.join(',')};
+    void attempt(List<int> xs, {bool accepted = false, bool reserve = false}) {
+      if (!seen.add(xs.join(','))) return;
+      if (reserve) parent.spawn();
+      emit(xs, 'shrink', accepted: accepted);
+    }
+
+    List<int> empty(int k) => [k, ...List.filled(k, 0)];
+    // Each shorter count gets the original prefix and three fresh tails.
+    // Retries remain observable even when a tail happens to repeat.
+    for (var k = 1; k < size; k++) {
+      for (var retry = 0; retry < 4; retry++) {
+        final child = retry == 0 ? null : TestCase._(parent.spawn());
+        final xs = [
+          k,
+          ...List.generate(
+            k,
+            (i) => child == null ? retained[i] : child.integer(0, limit(k)),
+          ),
+        ];
+        seen.add(xs.join(','));
+        emit(xs, 'shrink');
       }
     }
-    if (n > size) emit([size, ...retained], 'shrink', accepted: true);
+    if (n > size) attempt([size, ...retained], accepted: true);
     for (var i = 0; i < size; i++) {
-      if (retained[i] != 0)
-        emit([size, ...(List.of(retained)..[i] = 0)], 'shrink');
+      attempt([size, ...(List.of(retained)..[i] = 0)]);
     }
     if (size == 2) {
       void shorter(int x) {
-        if (x <= bound && singles.add(x)) emit([1, x], 'shrink');
+        if (x <= bound) attempt([1, x]);
       }
 
       if (retained.first == 2) shorter(1);
-      if (retained.every((x) => x != 0))
-        emit([2, 0, 0], 'shrink', accepted: true);
-      // Deletion and redistribution, then lower-and-bump offsets.
+      if (retained.every((x) => x != 0)) attempt(empty(2), accepted: true);
       for (final x in [0, 1, 2, 4, 3, 7, 8, bound]) {
         shorter(x);
       }
     }
-    // Each position caches complete probes independently. Incomplete
-    // proposals remain eligible on the next pass.
-    final known = [
-      for (final x in retained) {x},
-    ];
+    if (size >= 3) {
+      var best = [size, ...retained];
+      var improved = true;
+      while (improved) {
+        improved = false;
+        for (final x in best.toSet()) {
+          if (x == 0) continue;
+          final copies = best.skip(1).where((v) => v == x).length;
+          if (x == size && copies > 0) {
+            for (final k in [size ~/ 2, size - 2, size - 1]) {
+              attempt([for (final v in best.take(k + 1)) v == size ? k : v]);
+            }
+          }
+          if (copies >= 2) {
+            best = [size, for (final v in best.skip(1)) v == x ? 0 : v];
+            attempt(best, accepted: true);
+            improved = true;
+          }
+        }
+      }
+      for (var i = 1; i <= size; i++) {
+        best[i] = 0;
+        attempt(best, accepted: true);
+      }
+      // A longer completed probe with this prefix predicts an overrun.
+      for (var i = max(1, size - 8); i < size; i++) {
+        final partial = [size - 1, ...List.filled(i, 0)];
+        final prefix = partial.join(',');
+        if (!seen.any((key) => key.startsWith('$prefix,'))) attempt(partial);
+      }
+      final masked = size - (1 << (size.bitLength - 1));
+      for (final k in [
+        1,
+        masked,
+        for (final d in [2, 3, 5, 7, 10]) size ~/ d,
+        size - 2,
+        size - 1,
+      ]) {
+        if (k > 0) attempt(empty(k));
+      }
+      final lengths = <int>[];
+      for (var k = size ~/ 2; k < size; k = max(k + 1, (size + k) ~/ 2)) {
+        lengths.add(k);
+        attempt(empty(k));
+      }
+      for (var i = 1; i < min(8, size); i++) {
+        for (final k in lengths) {
+          if (i <= k && size - k <= bound) attempt(empty(k)..[i] = size - k);
+        }
+      }
+      for (var i = 1; i < min(4, size); i++) {
+        for (final x in [2, 4, 3, 7, 8, bound]) {
+          if (x <= bound) attempt(empty(size - 1)..[i] = x);
+        }
+      }
+    }
     void elements(Iterable<int> values, {bool reserve = false}) {
-      for (var i = 0; i < size; i++) {
+      for (var i = 1; i <= size; i++) {
         for (final value in values) {
-          if (!known[i].add(value)) continue;
-          if (reserve) parent.spawn();
-          emit([size, ...(List.of(zeros)..[i] = value)], 'shrink');
+          attempt(empty(size)..[i] = value, reserve: reserve);
         }
       }
     }
@@ -159,18 +213,22 @@ String checkReadingCount({
       }
       elements([1, bound], reserve: true);
       for (var retry = 0; retry < 6; retry++) {
-        for (var k = size + 1; k <= min(maximum, size + 5); k++) {
-          if (k != size + 1 && k != maximum && (k != n || changed))
-            emit([k, ...zeros], 'shrink');
-          if (limit(k) != bound) {
-            for (var repair = 0; repair < 5; repair++) {
-              final child = TestCase._(parent.spawn());
-              emit([
-                k,
-                ...List.generate(size, (_) => child.integer(0, limit(k))),
-              ], 'shrink');
+        for (var delta = 1; delta <= 5; delta++) {
+          final k = size + delta;
+          if (k <= maximum) {
+            if (k != size + 1 && k != maximum && (k != n || changed))
+              emit([k, ...zeros], 'shrink');
+            if (limit(k) != bound) {
+              for (var repair = 0; repair < 5; repair++) {
+                final child = TestCase._(parent.spawn());
+                emit([
+                  k,
+                  ...List.generate(size, (_) => child.integer(0, limit(k))),
+                ], 'shrink');
+              }
             }
           }
+          if (size >= 3 && delta < size) attempt(empty(size - delta));
         }
         elements(Iterable.generate(min(bound, 5), (i) => i + 1));
       }

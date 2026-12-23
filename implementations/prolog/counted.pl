@@ -74,30 +74,40 @@ neighbors(N,H,Probes) :-
     append(Growth,Dry,Sweep),
     ( N>10 -> append(Sweep,Sweep,Probes) ; Probes=Sweep ).
 
-% Keep the first reading and ask the judge whether one is enough.
-% A filtered count is evaluated before the failure interval.
-positive([N,A|Xs],H,Mode,Judge,R,Steps,Best) :-
-    ( N=1 -> Verdict=fail, Steps=Rest
-    ; attempt(H,Mode,Judge,probe([1,A],Accepted),One),
-      One=step(_,_,_,Verdict,_), Steps=[One|Rest],
-      ( Verdict=fail -> Accepted=true ; Accepted=false ) ),
-    ( Verdict=fail ->
-        Best=[1,0],
+% Try shorter prefixes in ascending count order. A rejected or passing
+% prefix is followed by three random continuations at that same count.
+% The first failing prefix fixes the minimum for a count-only judge.
+positive([N|Xs],H,Mode,Judge,R,Steps,[Size|Zeros]) :-
+    shorten(1,N,Xs,H,Mode,Judge,R,Short,Size,Next),
+    zeros(Size,Zeros), length(Kept,Size), append(Kept,_,Xs),
+    findall(Tape,member(step(_,_,Tape,_,_),Short),Prior),
+    ( Kept=[A] ->
         ( A>0 -> Coarse=[probe([1,0],false)] ; Coarse=[] ),
         sweep(N,[A],H,Mode,[[1,A]],Later),
-        append(Coarse,Later,Plan), execute(Plan,H,Mode,Judge,R,Rest)
-    ; Xs=[B|_], Best=[2,0,0],
-      Fresh=extend([1],16),
-      execute([Fresh,Fresh,Fresh],H,Mode,Judge,R,Short,Next),
-      findall(X,member(step(_,_,[1,X],_,_),Short),Drawn),
-      pair_plan(N,A,B,H,Mode,[A|Drawn],Plan),
-      execute(Plan,H,Mode,Judge,Next,Long), append(Short,Long,Rest) ).
+        append(Coarse,Later,Plan)
+    ; Kept=[A,B] ->
+        findall(X,member([1,X],Prior),Seen),
+        pair_plan(N,A,B,H,Mode,Seen,Plan)
+    ; many_plan(N,Kept,H,Mode,[[N|Xs]|Prior],Plan) ),
+    execute(Plan,H,Mode,Judge,Next,Long), append(Short,Long,Steps).
+
+shorten(N,N,_,_,_,_,R,[],N,R) :- !.
+shorten(K,N,Xs,H,Mode,Judge,R,[Step|Rest],Size,Final) :-
+    length(Prefix,K), append(Prefix,_,Xs),
+    attempt(H,Mode,Judge,probe([K|Prefix],Accepted),Step),
+    Step=step(_,_,_,Verdict,_),
+    ( Verdict=fail -> Accepted=true, Rest=[], Size=K, Final=R
+    ; Accepted=false, Fresh=extend([K],16),
+      execute([Fresh,Fresh,Fresh],H,Mode,Judge,R,Trials,Next),
+      J is K+1, shorten(J,N,Xs,H,Mode,Judge,Next,Tail,Size,Final),
+      append(Trials,Tail,Rest) ).
+
+zeros(N,Xs) :- length(Xs,N), maplist(=(0),Xs).
 
 % Deletion probes may revisit an earlier one-reading attempt. Preserve
 % their order, but check each distinct completed tape only once.
 pair_plan(N,A,B,H,Mode,Seen,Plan) :-
     limit(H,Mode,2,Bound),
-    ( N>2 -> Pair=[probe([2,A,B],true)] ; Pair=[] ),
     ( A>0 -> Left=[probe([2,0,B],false)] ; Left=[] ),
     ( B>0 -> Right=[probe([2,A,0],false)] ; Right=[] ),
     ( A=:=2, \+ memberchk(1,Seen) ->
@@ -108,7 +118,80 @@ pair_plan(N,A,B,H,Mode,Seen,Plan) :-
     findall(probe([1,X],false),
             (member(X,Offsets), X=<Bound, \+ memberchk(X,Known)),Shorter),
     sweep(N,[A,B],H,Mode,[[2,A,0],[2,0,B]],Later),
-    append([Pair,Left,Right,Early,Zero,Shorter,Later],Plan).
+    append([Left,Right,Early,Zero,Shorter,Later],Plan).
+
+% Preserve first visits, including probes that failed to consume their
+% tape. Only complete attempts predict an overrun for a shorter prefix.
+unique([],Seen,[],Seen).
+unique([probe(Xs,Accepted)|Ps],Seen,Plan,Final) :-
+    ( memberchk(Xs,Seen) -> Next=Seen, Plan=Rest
+    ; Next=[Xs|Seen], Plan=[probe(Xs,Accepted)|Rest] ),
+    unique(Ps,Next,Rest,Final).
+
+many_plan(N,Kept,H,Mode,Prior,Plan) :-
+    length(Kept,S), limit(H,Mode,S,Bound),
+    findall(probe([S|Xs],false),
+            (nth0(I,Kept,_,Rest), nth0(I,Xs,0,Rest)),Singles),
+    equal_groups(S,Kept,Groups,Remaining),
+    zero_prefixes(S,Remaining,Prefixes),
+    append([Singles,Groups,Prefixes],Coarse),
+    unique(Coarse,Prior,Head,Known),
+    Short is S-1, First is max(1,S-8),
+    findall(probe([Short|Xs],false),
+            (between(First,Short,I),zeros(I,Xs),
+             \+ (member(T,Known),append([Short|Xs],_,T))),Partial),
+    smaller_counts(S,Bound,Smaller),
+    append(Partial,Smaller,All), unique(All,Known,Middle,Seen),
+    sweep(N,Kept,H,Mode,Seen,Later),
+    append([Head,Middle,Later],Plan).
+
+% A repeated count is itself eligible for replacement. Retry these
+% substitutions after simplifying the remaining equal-value groups.
+equal_groups(S,Values,Probes,Best) :-
+    ( memberchk(S,Values) ->
+        Half is S//2, A is S-2, B is S-1,
+        findall(probe([K|Xs],false),
+                (member(K,[Half,A,B]),length(Prefix,K),append(Prefix,_,Values),
+                 maplist(substitute(S,K),Prefix,Xs)),Changes)
+    ; Changes=[] ),
+    list_to_set([S|Values],Distinct),
+    findall(X,(member(X,Distinct), X>0, selectchk(X,Values,Tail),memberchk(X,Tail)),Repeated),
+    clear_groups(Repeated,S,Values,Series,Best),
+    ( Best==Values -> Again=[] ; equal_groups(S,Best,Again,_) ),
+    append([Changes,Series,Again],Probes).
+
+substitute(X,Y,A,B) :- ( X=:=A -> B=Y ; B=A ).
+
+clear_groups([],_,Xs,[],Xs).
+clear_groups([X|Xs],S,Values,[probe([S|Next],true)|Rest],Best) :-
+    maplist(zero(X),Values,Next), clear_groups(Xs,S,Next,Rest,Best).
+
+zero_prefixes(S,Values,Plan) :-
+    findall(probe([S|Xs],true),
+            (between(1,S,I), length(Prefix,I), append(Prefix,Tail,Values),
+             zeros(I,Zero),append(Zero,Tail,Xs)),Plan).
+
+% The count search masks the highest bit, tries integer divisors, then
+% bisects toward the minimum. A decrease can be moved to a later slot.
+smaller_counts(S,Bound,Plan) :-
+    Masked is S-(1<<msb(S)), Half is S//2, Last is S-1,
+    findall(K,(member(E,[1,Masked,Half,S//3,S//5,S//7,S//10,S-2,Last]),
+               K is E, K>0),Simple),
+    bisect(Half,S,Counts), append(Simple,Counts,Search),
+    findall(probe([K|Xs],false),(member(K,Search),zeros(K,Xs)),Deletions),
+    Limit is min(7,Last), Bump is min(3,Last),
+    findall(probe([K|Xs],false),
+            (between(1,Limit,I), member(K,Counts), I=<K, X is S-K, X=<Bound,
+             single(K,I,X,Xs)),Redistribute),
+    findall(probe([Last|Xs],false),
+            (between(1,Bump,I), member(X,[2,4,3,7,8,Bound]), X=<Bound,
+             single(Last,I,X,Xs)),Offsets),
+    append([Deletions,Redistribute,Offsets],Plan).
+
+bisect(S,S,[]) :- !.
+bisect(K,S,[K|Ks]) :- J is max(K+1,(S+K)//2), bisect(J,S,Ks).
+
+single(K,I,X,Xs) :- L is K-1, zeros(L,Rest), nth1(I,Xs,X,Rest).
 
 % A change to any surviving value restarts the size and neighbor sweep.
 % Individual readings already seen on the first sweep are not retried.
@@ -127,8 +210,13 @@ sweep(N,Values,H,Mode,Known,Plan) :-
     findall(Proposal,(between(Start,End,K),
                      adjacent(K,N,H,Mode,Values,Zeros,Proposal)),Near),
     findall(P,(between(1,5,_),member(P,Near)),Retries),
+    findall(P,(between(1,5,Delta),
+               ( K is Size+Delta, K=<H, adjacent(K,N,H,Mode,Values,Zeros,P)
+               ; Size>=3, K is Size-Delta, K>0, zeros(K,SmallZeros),
+                 \+ memberchk([K|SmallZeros],Known), P=probe([K|SmallZeros],false) )),
+            First),
     ( Values==Zeros -> Restart=[] ; append([Growth,Near,Retries],Restart) ),
-    append([Growth,Bounds,Near,Interior,Retries,Restart],Plan).
+    append([Growth,Bounds,First,Interior,Retries,Restart],Plan).
 
 elements(Zeros,Choices,Known,Probes) :-
     length(Zeros,Size),

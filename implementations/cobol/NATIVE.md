@@ -212,5 +212,18 @@ works directly. For maxima up to 10, the reducer tracks previous
 one-reading attempts separately from changes to each position of the
 pair. When the shared limit changes, it redraws both readings on each
 repair. If the filter excludes the whole failure window, generation
-continues under the usual budget and health checks. Generation with
-larger failure minima or element predicates remains open.
+continues under the usual budget and health checks.
+
+## Shrinking to three through ten readings
+
+With a maximum up to ten, the first accepted count inside the failure
+window determines the target length. The reducer tries shorter prefixes,
+redraws missing readings, groups equal choices, then moves part of the
+count into individual positions. It remembers each attempted prefix so
+it can skip known results while still drawing fresh repairs when a
+shared bound changes. The [four-reading example](README.md#why-did-two-readings-change-together)
+shows how an exact length affects the order of improvements.
+
+A positive minimum with a maximum above ten and predicates on the
+readings themselves remain unsupported for generation. Counted replay
+has its own larger limit.

@@ -19,6 +19,9 @@ ah-probe-counted.
     if ah-count = 1 and ah-consumed = 1 and ah-maximum <= 10
         move 1 to ah-single-tried(ah-reading(1) + 1)
     end-if
+    if ah-minimum >= 3 and (ah-count <= ah-minimum or ah-phase = 'unreported')
+        perform ah-remember-counted
+    end-if
     perform ah-observe-counted.
 
 ah-extend-counted.
@@ -46,17 +49,17 @@ ah-find-minimum.
     end-perform.
 
 *> The original failure must have a count in ah-fail-at..ah-fail-through.
-*> A minimum of one or two requires a maximum up to ten.
+*> A positive minimum requires a maximum up to ten.
 ah-reduce-counted.
     move ah-counted-tape to ah-donor
     move ah-count to ah-consumed
-    move 0 to ah-improved
+    perform ah-find-minimum
+    move 0 to ah-improved ah-known-count
     move 'unreported' to ah-phase
     perform 5 times perform ah-probe-counted end-perform
     move 'shrink' to ah-phase
     move 0 to ah-kept
     move 16 to ah-extra
-    perform ah-find-minimum
     if ah-minimum > 0
         perform ah-reduce-short
         exit paragraph
@@ -121,12 +124,12 @@ ah-reduce-short.
     perform ah-probe-counted
     move ah-maximum to ah-short-bound
     if ah-sized = 1 compute ah-short-bound = ah-maximum / ah-minimum end-if
-    if ah-minimum = 2
-        *> Cache all singletons before trying deletions.
-        move 1 to ah-count ah-consumed
+    perform varying ah-candidate from 1 by 1 until ah-candidate >= ah-minimum
+        move ah-donor to ah-counted-tape
+        move ah-candidate to ah-count ah-consumed
         perform ah-probe-counted
         perform 3 times perform ah-extend-counted end-perform
-    end-if
+    end-perform
     move ah-donor to ah-counted-tape
     move ah-minimum to ah-count ah-consumed
     if ah-old-count > ah-minimum
@@ -134,18 +137,19 @@ ah-reduce-short.
         perform ah-probe-counted
         move 0 to ah-improved
     end-if
-    if ah-minimum = 2
-        perform ah-reduce-pair
-    else
-        if ah-old-reading(1) > 0
+    evaluate true
+        when ah-minimum >= 3 perform ah-reduce-many
+        when ah-minimum = 2 perform ah-reduce-pair
+        when ah-old-reading(1) > 0
             move 0 to ah-reading(1)
             perform ah-probe-counted
-        end-if
-    end-if
+    end-evaluate
     move 1 to ah-sweeps
     perform varying ah-coordinate-index from 1 by 1 until ah-coordinate-index > ah-minimum
         move ah-old-reading(ah-coordinate-index) to ah-candidate
-        move 1 to ah-site-tried(ah-coordinate-index, ah-candidate + 1)
+        if ah-minimum < 3
+            move 1 to ah-site-tried(ah-coordinate-index, ah-candidate + 1)
+        end-if
         if ah-candidate > 0 move 2 to ah-sweeps end-if
     end-perform
     compute ah-first-longer = ah-minimum + 1
@@ -162,21 +166,28 @@ ah-reduce-short.
             move ah-short-bound to ah-candidate perform ah-try-element
         end-perform
         perform 6 times
-            perform varying ah-neighbour from ah-first-longer by 1
-                until ah-neighbour > function min(ah-minimum + 5, ah-maximum)
-                move low-values to ah-counted-tape
-                move ah-neighbour to ah-count
-                if ah-neighbour not = ah-first-longer and ah-neighbour not = ah-maximum
-                    and (ah-neighbour not = ah-old-count or ah-sweeps = 2)
-                    move ah-minimum to ah-consumed
-                    perform ah-probe-counted
+            perform varying ah-distance from 1 by 1 until ah-distance > 5
+                compute ah-neighbour = ah-minimum + ah-distance
+                if ah-neighbour <= ah-maximum
+                    move low-values to ah-counted-tape
+                    move ah-neighbour to ah-count
+                    if ah-neighbour not = ah-first-longer and ah-neighbour not = ah-maximum
+                        and (ah-neighbour not = ah-old-count or ah-sweeps = 2)
+                        move ah-minimum to ah-consumed
+                        perform ah-probe-counted
+                    end-if
+                    compute ah-short-share = ah-maximum / ah-neighbour
+                    if ah-sized = 1 and ah-short-share not = ah-short-bound
+                        *> A changed share triggers five prefix repairs.
+                        move 0 to ah-kept
+                        move ah-minimum to ah-extra
+                        perform 5 times perform ah-extend-counted end-perform
+                    end-if
                 end-if
-                compute ah-short-share = ah-maximum / ah-neighbour
-                if ah-sized = 1 and ah-short-share not = ah-short-bound
-                    *> A changed share triggers five prefix repairs.
-                    move 0 to ah-kept
-                    move ah-minimum to ah-extra
-                    perform 5 times perform ah-extend-counted end-perform
+                if ah-minimum >= 3 and ah-distance < ah-minimum
+                    move low-values to ah-counted-tape
+                    compute ah-count = ah-minimum - ah-distance
+                    perform ah-try-new
                 end-if
             end-perform
             move 0 to ah-extra
@@ -221,11 +232,155 @@ ah-shorter.
     perform ah-probe-counted.
 
 ah-try-element.
-    if ah-site-tried(ah-coordinate-index, ah-candidate + 1) = 1 exit paragraph end-if
-    move 1 to ah-site-tried(ah-coordinate-index, ah-candidate + 1)
     move low-values to ah-counted-tape
     move ah-minimum to ah-count ah-consumed
     move ah-candidate to ah-reading(ah-coordinate-index)
+    if ah-minimum >= 3
+        perform ah-find-counted
+        if ah-known-index <= ah-known-count exit paragraph end-if
+    else
+        if ah-site-tried(ah-coordinate-index, ah-candidate + 1) = 1 exit paragraph end-if
+        move 1 to ah-site-tried(ah-coordinate-index, ah-candidate + 1)
+    end-if
     *> Size probes consume a child stream even with a complete prefix.
     if ah-extra > 0 perform ah-next-case end-if
     perform ah-probe-counted.
+
+*> A completed tape also predicts an overrun on a matching short prefix.
+ah-find-counted.
+    perform varying ah-known-index from 1 by 1 until ah-known-index > ah-known-count
+        if ah-width(ah-known-index) >= ah-consumed + 1
+            and ah-history-tape(ah-known-index)(1:ah-consumed + 1) =
+                ah-counted-tape(1:ah-consumed + 1)
+            exit perform
+        end-if
+    end-perform.
+
+ah-remember-counted.
+    if ah-known-count >= 256
+        display 'Counted reduction history full' upon stderr
+        stop run returning 1
+    end-if
+    add 1 to ah-known-count
+    compute ah-width(ah-known-count) = ah-consumed + 1
+    move ah-counted-tape(1:11) to ah-history-tape(ah-known-count).
+
+ah-try-new.
+    move ah-count to ah-consumed
+    perform ah-find-counted
+    if ah-known-index > ah-known-count perform ah-probe-counted end-if.
+
+ah-reduce-many.
+    move ah-counted-tape(1:11) to ah-best
+    perform varying ah-change-at from 1 by 1 until ah-change-at > ah-minimum
+        move ah-best to ah-counted-tape
+        move 0 to ah-reading(ah-change-at)
+        perform ah-try-new
+    end-perform
+    perform with test after until ah-prior = ah-best
+        move ah-best to ah-prior
+        perform ah-reduce-equals
+    end-perform
+    move 1 to ah-improved
+    perform varying ah-change-at from 1 by 1 until ah-change-at > ah-minimum
+        move 0 to ah-best-reading(ah-change-at)
+        move ah-best to ah-counted-tape
+        perform ah-try-new
+    end-perform
+    move 0 to ah-improved
+
+    move low-values to ah-counted-tape
+    compute ah-count = ah-minimum - 1
+    compute ah-consumed = function max(1, ah-minimum - 8)
+    perform until ah-consumed >= ah-minimum
+        perform ah-find-counted
+        if ah-known-index > ah-known-count perform ah-probe-counted end-if
+        add 1 to ah-consumed
+    end-perform
+    perform ah-shorten-count
+    perform ah-transfer-count.
+
+*> The count and any readings equal to it form the first group.
+ah-reduce-equals.
+    initialize ah-frequencies
+    perform varying ah-scan from 1 by 1 until ah-scan > ah-minimum
+        add 1 to ah-repeats(ah-best-reading(ah-scan) + 1)
+    end-perform
+    if ah-repeats(ah-minimum + 1) > 0
+        compute ah-candidate = ah-minimum / 2 perform ah-lower-group
+        compute ah-candidate = ah-minimum - 2 perform ah-lower-group
+        compute ah-candidate = ah-minimum - 1 perform ah-lower-group
+    end-if
+    move 1 to ah-improved
+    perform varying ah-change-at from 0 by 1 until ah-change-at > ah-minimum
+        if ah-change-at = 0
+            move ah-minimum to ah-candidate
+        else
+            move ah-best-reading(ah-change-at) to ah-candidate
+        end-if
+        if ah-candidate > 0 and ah-repeats(ah-candidate + 1) >= 2
+            perform varying ah-scan from 1 by 1 until ah-scan > ah-minimum
+                if ah-best-reading(ah-scan) = ah-candidate
+                    move 0 to ah-best-reading(ah-scan)
+                end-if
+            end-perform
+            move 0 to ah-repeats(ah-candidate + 1)
+            move ah-best to ah-counted-tape
+            perform ah-try-new
+        end-if
+    end-perform
+    move 0 to ah-improved.
+
+ah-lower-group.
+    move ah-best to ah-counted-tape
+    move ah-candidate to ah-count
+    perform varying ah-scan from 1 by 1 until ah-scan > ah-count
+        if ah-reading(ah-scan) = ah-minimum move ah-candidate to ah-reading(ah-scan) end-if
+    end-perform
+    perform ah-try-new.
+
+ah-shorten-count.
+    move 1 to ah-high-bit ah-length-probe(1)
+    perform until ah-high-bit * 2 > ah-minimum multiply 2 by ah-high-bit end-perform
+    compute ah-length-probe(2) = ah-minimum - ah-high-bit
+    compute ah-length-probe(3) = ah-minimum / 2
+    compute ah-length-probe(4) = ah-minimum / 3
+    compute ah-length-probe(5) = ah-minimum / 5
+    compute ah-length-probe(6) = ah-minimum / 7
+    compute ah-length-probe(7) = ah-minimum / 10
+    compute ah-length-probe(8) = ah-minimum - 2
+    compute ah-length-probe(9) = ah-minimum - 1
+    perform varying ah-scan from 1 by 1 until ah-scan > 9
+        move ah-length-probe(ah-scan) to ah-count
+        if ah-count > 0 perform ah-try-new end-if
+    end-perform.
+
+ah-transfer-count.
+    *> First delete a suffix, then move the lost count to a surviving position.
+    perform varying ah-change-at from 0 by 1 until ah-change-at >= function min(8, ah-minimum)
+        compute ah-candidate = ah-minimum / 2
+        perform until ah-candidate >= ah-minimum
+            move low-values to ah-counted-tape
+            move ah-candidate to ah-count
+            evaluate true
+              when ah-change-at = 0 perform ah-try-new
+              when ah-change-at <= ah-count and ah-minimum - ah-count <= ah-short-bound
+                compute ah-reading(ah-change-at) = ah-minimum - ah-count
+                perform ah-try-new
+            end-evaluate
+            compute ah-candidate = function max(ah-candidate + 1, (ah-minimum + ah-candidate) / 2)
+        end-perform
+    end-perform
+    perform varying ah-change-at from 1 by 1 until ah-change-at >= function min(4, ah-minimum)
+        move low-values to ah-counted-tape
+        compute ah-count = ah-minimum - 1
+        perform varying ah-scan from 1 by 1 until ah-scan > length of ah-bump-order
+            compute ah-candidate = function numval(ah-bump-order(ah-scan:1))
+            if ah-candidate <= ah-short-bound
+                move ah-candidate to ah-reading(ah-change-at)
+                perform ah-try-new
+            end-if
+        end-perform
+        move ah-short-bound to ah-reading(ah-change-at)
+        perform ah-try-new
+    end-perform.

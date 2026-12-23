@@ -318,6 +318,28 @@ Keeping one gives a rejection, even though 1 is inside the failure
 interval. The smallest failure is a pair of zeros. Try changing the
 interval to `between(1,1,N)`. Every count that could fail is now rejected.
 
+### Keep exactly three readings
+
+Suppose a decoder fails whenever a packet contains exactly three
+readings. What is the smallest packet that still exposes the bug?
+The [native examples](tests.pl) model the failure with this judge.
+
+```prolog
+third_slot_bug(N,V) :- ( N=:=3 -> V=fail ; V=pass ).
+```
+
+```prolog
+?- run_counted(counted(6,shared),42,32,third_slot_bug,Steps,
+               counterexample([0,0,0],Token)),
+   replay_counted(integer(0,6),shared,Token,[0,0,0]).
+```
+
+The first failing packet is `[2,2,0]`. Dropping its last reading
+makes the failure disappear. Replacing both twos with zero keeps
+the count at three and exposes the same bug. Inspect step 22 with
+`nth1(22,Steps,Accepted)` to see the accepted reduction. The recording
+contains `[3,0,0,0]`, including the count.
+
 ## Let the first number tell you how many to read
 
 The meter now saves a count followed by its readings. The recording

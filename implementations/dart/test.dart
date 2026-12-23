@@ -4,6 +4,7 @@ import 'lib/hegel.dart';
 
 void main() {
   checkPairSample();
+  checkRepeatedReadings();
   checkSingleSample();
   checkEmptySample();
   checkCountedSchedule();
@@ -744,5 +745,27 @@ void checkPairSample() {
       events.where((e) => e.verdict == 'reject').length != 12 ||
       events.length != 20) {
     throw StateError('filtered singleton should be unreachable');
+  }
+}
+
+void checkRepeatedReadings() {
+  for (final divisor in [1, 3]) {
+    final events = <CountedEvent>[];
+    checkReadingCount(
+      seed: 275,
+      cases: 1,
+      maximum: 10,
+      ignoreBelow: 3,
+      minimumExclusive: 3,
+      multipleOf: divisor,
+      observe: events.add,
+    );
+    final improvements = events.where((e) => e.accepted).map((e) => e.tape);
+    if (events.first.tape.join(',') != '3,7,3,3' ||
+        improvements.join() != '[3, 7, 0, 0][3, 0, 0, 0]' ||
+        events.firstWhere((e) => e.tape.first == 2).verdict !=
+            (divisor == 1 ? 'pass' : 'reject')) {
+      throw StateError('equal readings should shrink together');
+    }
   }
 }

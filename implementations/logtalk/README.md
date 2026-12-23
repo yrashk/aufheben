@@ -314,6 +314,30 @@ The first failing basket has four items. A single item is in the failure
 interval, but it cannot form a pair. The smallest failing basket contains
 two free items. The recording holds `[2,0,0]`, including the count.
 
+### Reproduce a three-item checkout bug
+
+A checkout fails on baskets of exactly three items. The
+[example objects](properties.lgt) model a checkout with this defect.
+
+```logtalk
+:- object(third_slot_bug).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N =:= 3 -> Verdict = fail ; Verdict = pass ).
+:- end_object.
+```
+
+```logtalk
+?- hegel::run_counted(counted(6,shared), 42, 32, third_slot_bug,
+                      TrioSteps, counterexample([0,0,0], TrioToken)),
+   hegel::replay_counted(integer(0,6), shared, TrioToken, [0,0,0]).
+```
+
+The first failing basket costs two cents, two cents and zero cents.
+Removing the free item makes the checkout work. Setting both prices
+of two cents to zero keeps the failure. The saved recording reproduces
+a basket of three free items.
+
 ## What if the receipt starts with a count?
 
 The till saves `[2,1,33,66]`. The first number says to read two prices.

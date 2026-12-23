@@ -216,6 +216,32 @@ Change the failure rule to exactly one reading and no accepted sample
 can fail. The worker still records rejected samples and checks whether
 the filter discards too many.
 
+### What if exactly three readings cause a failure?
+
+A meter freezes only when it sends a batch of three. Dropping a
+reading makes the problem disappear. Use the declarations above and
+set both failure bounds to three, as in the [native test](tests.f90).
+
+```fortran
+call series%start(1_wide, 32, 6, .false.)
+call series%next(xs, accepted)
+call series%next(xs, accepted)
+call series%reduce_window(3, 3, history)
+```
+
+The first sample is empty. The second has three readings. Watch
+the two equal values change together.
+
+| Step | Readings |
+| --- | --- |
+| Initial failure | `[5, 6, 5]` |
+| Replace both fives | `[0, 6, 0]` |
+| Replace the six | `[0, 0, 0]` |
+
+The smallest failing sample still contains three readings. Replay
+`AXicY2EAAi5GIMEMoRhQKQADtAA0` to get the count three followed by
+three zeros.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

@@ -273,6 +273,40 @@ procedure Tests is
       pragma Assert (Result = Complete and Calls = 29 and Rejected = 17);
    end Check_Filtered_Minimum;
 
+   procedure Check_Exact_Ten is
+      use Hegel.Counted;
+      Result : Status;
+      Calls, Improvements, Cut_Short : Natural := 0;
+      Saved : constant String := Ada.Strings.Unbounded.To_String
+        (Hegel.Recordings.Save_Small ([10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+      procedure Observe
+        (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
+         Decision : Verdict; Improved : Boolean)
+      is
+      begin
+         Calls := Calls + 1;
+         if Stage = Final then
+            pragma Assert (N = 10 and Values = [1 .. 10 => 0] and Decision = Fail);
+         elsif Decision = Interrupted then
+            Cut_Short := Cut_Short + 1;
+            pragma Assert (N = 9 and Values'Length < N);
+         elsif Improved then
+            Improvements := Improvements + 1;
+            pragma Assert (N = 10 and Decision = Fail);
+            if Improvements = 1 then
+               --  Both readings of ten disappear, while the count stays ten.
+               pragma Assert (Values = [0, 6, 1, 2, 9, 9, 3, 8, 0, 8]);
+            end if;
+         end if;
+      end Observe;
+   begin
+      Hegel.Counted.Run (0, 20, 10, False, Observe'Access, Result,
+                         Multiple_Of => 2, Fail_At => 10, Fail_Through => 10);
+      pragma Assert (Result = Failed and Calls = 196 and Improvements = 7 and Cut_Short = 7);
+      pragma Assert (Saved = "AXicpcUxEQAADMJAuhb/foFDAhnyhPvLCkYEGegAjw==");
+      pragma Assert (Hegel.Recordings.Replay_Counted (Saved, 10, False).Size = 11);
+   end Check_Exact_Ten;
+
    procedure Check_Counted is
       use Hegel.Counted;
       Result : Status;
@@ -312,6 +346,7 @@ begin
    Check_Empty_Minimum;
    Check_One_Minimum;
    Check_Filtered_Minimum;
+   Check_Exact_Ten;
    Check_Replay;
    Check_List;
    for V of Values loop

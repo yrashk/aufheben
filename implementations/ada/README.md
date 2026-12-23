@@ -135,6 +135,35 @@ Use `Multiple_Of => 2, Fail_At => 1, Fail_Through => 2` in
 `Hegel.Counted.Run`. The [native checks](tests.adb) count 120 interrupted
 attempts where a longer sample had only two readings available.
 
+## Why did two readings change together?
+
+Imagine a meter that fails only on batches of exactly four readings.
+The property accepts even batch sizes. A shorter batch either passes or
+gets rejected, so the reducer must keep all four positions.
+
+```sh
+build/worker <<'EOF'
+{"seed":4,"budget":20,"program":{"kind":"counted","lo":0,"hi":4,"sized":false,"fail_at":4,"fail_through":4,"multiple_of":2}}
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":4,"sized":false,"fail_at":4,"fail_through":4,"multiple_of":2},"blob":"AXicY2UAAi5GIMECoRiwUgAFpQBB"}
+EOF
+```
+
+The first number in each draw is the count. Follow the first failure
+and the three shrink attempts marked `"accepted":true`.
+
+| Step | Count | Readings |
+| --- | ---: | --- |
+| First failure | 4 | 2, 3, 4, 3 |
+| Replace both threes together | 4 | 2, 0, 4, 0 |
+| Clear the first reading | 4 | 0, 0, 4, 0 |
+| Clear the third reading | 4 | 0, 0, 0, 0 |
+
+The second request replays the last row directly. Even four zeros fail.
+
+To watch just the improvements in Ada, call `Hegel.Counted.Run` and
+print `Values` whenever the observer receives `Improved = True`. See
+`Check_Exact_Ten` in the [native tests](tests.adb) for a longer sample.
+
 ## Read a saved counterexample
 
 A temperature alarm went off below −100. Run [replay.adb](replay.adb)

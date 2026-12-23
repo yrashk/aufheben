@@ -71,4 +71,10 @@ and a basket containing one free item.
 The [pair reducer](../prolog/NATIVE.md#keeping-a-pair) supports maxima
 from 2 to 10 when one item passes or is rejected. The `paired_batch`
 object rejects odd counts and reproduces the final pair using its saved
-recording. Larger failing minima and price-dependent shrinking remain open.
+recording.
+
+For [larger minima](../prolog/NATIVE.md#keeping-three-to-ten-readings)
+the same reducer handles counts through ten with a maximum through ten,
+including exact-length requirements. The `third_slot_bug` judge exercises
+a three-item failure and replays the final basket. Shrinking predicates
+that depend on individual prices remains open.

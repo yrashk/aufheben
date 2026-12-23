@@ -312,7 +312,7 @@ contains
     if(index(s,'"fail_at":')/=0)then
        if(kind/='"counted"')return
        x=number(field(program,'fail_at',''),ok)
-       if(.not.ok.or.x<0.or.x>2)return
+       if(.not.ok.or.x<0.or.x>10)return
        minimum=int(x)
        x=number(field(program,'fail_through','65'),ok)
        if(.not.ok.or.x<minimum)return
@@ -349,7 +349,7 @@ contains
        if(lo/=0.or.hi>max_generated_count)return
        ! No admissible count means generation can run without a reducer.
        if(minimum>0.and.multiple<=min(hi,int(through,wide)))then
-          if(hi>10.or.multiple>2)return
+          if(hi>10)return
        end if
        sized=field(program,'sized','false')=='true'
        call counts%start(seed,int(budget),int(hi),sized,int(min(multiple,int(max_generated_count+1,wide))))

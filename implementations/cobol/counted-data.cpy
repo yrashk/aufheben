@@ -52,3 +52,21 @@
 01 ah-order pic x(7) value '0124378'.
 01 ah-order-index binary-long.
 01 ah-short-share binary-long.
+*> Every cached prefix has one count and up to ten small readings.
+01 ah-known-count binary-long.
+01 ah-known-index binary-long.
+01 ah-known.
+    02 ah-cached occurs 256.
+        03 ah-width binary-long.
+        03 ah-history-tape pic x(11).
+01 ah-best.
+    02 ah-best-count binary-char unsigned.
+    02 ah-best-reading binary-char unsigned occurs 10.
+01 ah-prior pic x(11).
+01 ah-distance binary-long.
+01 ah-change-at binary-long.
+01 ah-scan binary-long.
+01 ah-high-bit binary-long.
+01 ah-length-order.
+    02 ah-length-probe binary-long occurs 9.
+01 ah-bump-order pic x(5) value '24378'.

@@ -609,3 +609,25 @@ the filter drops the batch before the property runs.
 Try setting `ignoreBelow` and `minimumExclusive` to 1. Now only a
 singleton can fail. With the even filter, the runner spends all eight
 passing cases without finding a failure.
+
+## Which threes can disappear?
+
+Suppose a meter drops a packet whenever it carries exactly three
+readings. Can you reproduce the bug without knowing any of their values?
+Run [`dart groups.dart`](groups.dart). The example prints the first failure
+and each improvement.
+
+```text
+generate  [3, 7, 3, 3]
+shrink    [3, 7, 0, 0]
+shrink    [3, 0, 0, 0]
+```
+
+The first 3 tells the receiver how many readings to expect. The other
+two are measurements. The shrinker clears both matching measurements
+together, then clears the 7. You now have a test packet you can write by
+hand. Three zero readings still trigger the bug.
+
+Try adding `multipleOf: 3` and printing every event’s `verdict`. A packet
+with two readings used to pass. Now the filter rejects it before the
+check runs. The smallest failing packet stays the same.

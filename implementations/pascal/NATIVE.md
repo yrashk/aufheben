@@ -150,7 +150,6 @@ the first admissible failing count of two. The worker supports
 `fail_at = 2` with divisor one or two, and `fail_at = 1` with divisor
 two. Maxima through ten support this reduction. Windows that contain
 no admissible count still run the generator and its filter checks.
-Higher failing minima remain open.
 
 Before retaining the pair, the reducer tries one original reading
 and three fresh ones. It tracks which singletons it has already
@@ -161,3 +160,22 @@ At seed 8423275 all 24 varied-budget programs in each of `counted-two`
 and `counted-filter-window` matched. Another 216 runs covered budgets
 one and twelve with shared and independent bounds. All 114 failures
 replayed with the original predicate and a raised threshold.
+
+### Counted failures from three to ten
+
+The [batch example](README.md#what-if-exactly-three-readings-cause-a-failure)
+shows how an exact length can survive a reduction. For a positive
+lower threshold, the reducer rounds up to the first count accepted
+by the divisor. It tries shorter prefixes and fresh readings before
+lowering equal values together. A completed attempt with the same
+prefix can rule out a redundant partial attempt. Shared bounds are
+recomputed when the count changes.
+
+This covers count-only failure windows with a generation maximum
+through ten. Larger maxima with a positive failing count and predicates
+on the readings themselves remain open.
+
+At seed 8423285 all 80 varied-budget cases matched across the ten
+families for three to ten readings and exact lengths. The strict
+[historical comparison](../../properties/reports/counted-replay-shrunk.json)
+also matched 64 shrink histories and 975 replay checks.

@@ -171,6 +171,38 @@ begin
   for I := 6 to 9 do Assert(Steps[I].Verdict = 'reject');
   Assert((Steps[20].Verdict = 'interrupted') and (Steps[20].Draws[2] = 2));
   Assert(RecordSmallIntegers(Steps[287].Draws) = 'AXicY2YAAi5GIMEEoaA8BgACLAAn');
+
+  { An exact length keeps the count fixed. Equal fives shrink together. }
+  Series.Init(1, 32, 6, False);
+  for I := 1 to 2 do Series.Next(Values, Accepted);
+  Expect([5,6,5]);
+  Steps := Series.ReduceWindow(3,3);
+  Assert(Length(Steps) = 66);
+  Assert(Steps[17].Accepted and (Steps[17].Draws[2] = 6));
+  Assert((Steps[17].Draws[1] = 0) and (Steps[17].Draws[3] = 0));
+  Assert(Steps[18].Accepted and (Steps[18].Draws[2] = 0));
+  Assert((Steps[19].Verdict = 'interrupted') and (Length(Steps[19].Draws) = 2));
+  Assert(RecordSmallIntegers(Steps[65].Draws) = 'AXicY2EAAi5GIMEMoRhQKQADtAA0');
+
+  { Admissible counts are multiples of three. Six can shrink to three. }
+  Series.Init(0, 32, 6, False, 3);
+  for I := 1 to 6 do Series.Next(Values, Accepted);
+  Assert(Accepted and (Length(Values) = 6));
+  Steps := Series.ReduceWindow(2,6);
+  Assert((Length(Steps) = 67) and Steps[14].Accepted);
+  Values := Steps[14].Draws;
+  Expect([3,2,5,4]);
+  Values := Steps[66].Draws;
+  Expect([3,0,0,0]);
+
+  Series.Init(0, 32, 10, True, 5);
+  for I := 1 to 15 do Series.Next(Values, Accepted);
+  Assert(Accepted and (Length(Values) = 10));
+  Steps := Series.ReduceWindow(10,10);
+  Assert((Length(Steps) = 82) and Steps[49].Accepted);
+  Values := Steps[50].Draws;
+  Expect([9,0,0,0]);
+  Assert(RecordSmallIntegers(Steps[81].Draws) = 'AXicpcUxEQAADMJAuhb/foFDAhnyhPvLCkYEGegAjw==');
 end;
 
 procedure CheckListReplay;

@@ -156,6 +156,35 @@ Set `ah-divisor` and `ah-fail-through` to 2 and `ah-fail-at` to 1.
 The [native checks](tests.cob) use `ah-find-minimum` to inspect the rule
 before drawing. A value of −1 in `ah-minimum` means no count can fail.
 
+## Why did two readings change together?
+
+Imagine a meter that fails only on batches of exactly four readings.
+The property accepts even batch sizes. A shorter batch either passes or
+gets rejected, so the reducer must keep all four positions.
+
+```sh
+build/worker <<'EOF'
+{"seed":4,"budget":20,"program":{"kind":"counted","lo":0,"hi":4,"sized":false,"fail_at":4,"fail_through":4,"multiple_of":2}}
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":4,"sized":false,"fail_at":4,"fail_through":4,"multiple_of":2},"blob":"AXicY2UAAi5GIMECoRiwUgAFpQBB"}
+EOF
+```
+
+The first number in each draw is the count. Follow the first failure
+and the three shrink attempts marked `"accepted":true`.
+
+| Step | Count | Readings |
+| --- | ---: | --- |
+| First failure | 4 | 2, 3, 4, 3 |
+| Replace both threes together | 4 | 2, 0, 4, 0 |
+| Clear the first reading | 4 | 0, 0, 4, 0 |
+| Clear the third reading | 4 | 0, 0, 0, 0 |
+
+The second request replays the last row directly. Even four zeros fail.
+
+To watch just the improvements in COBOL, check `ah-improved = 1` in
+`ah-observe-counted`. The [native tests](tests.cob) use the same check
+to follow a ten-reading sample.
+
 ## Replay a negative balance
 
 Suppose an account used to allow an overdraft of 20. A saved balance

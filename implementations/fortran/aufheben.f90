@@ -587,9 +587,9 @@ contains
     type(counted_probe),allocatable,intent(out)::history(:)
     type(counted_probe),allocatable::steps(:)
     integer,allocatable::original(:)
-    integer::n,i,used
-    if(minimum<0.or.minimum>2)error stop 'unsupported counted minimum'
-    if(minimum>0.and.(self%maximum>10.or.self%divisor>2))error stop 'unsupported positive reduction'
+    integer::n,i,used,amount
+    if(minimum<0.or.minimum>10)error stop 'unsupported counted minimum'
+    if(minimum>0.and.self%maximum>10)error stop 'unsupported positive reduction'
     if(self%calls==0)error stop 'no counted sample'
     n=self%seen(0,self%calls)
     if(n<minimum.or.n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
@@ -603,14 +603,17 @@ contains
        call empty()
     else
        call emit([0],'shrink',.false.)
-       if(minimum==1.and.self%divisor==1)then
+       amount=minimum+modulo(-minimum,self%divisor)
+       select case(amount)
+       case(1)
           if(n>1)call emit([1,original(2)],'shrink',.true.)
           if(original(2)/=0)call emit([1,0],'shrink',.false.)
-          call sweep(1)
-       else
+       case(2)
           call pair()
-          call sweep(2)
-       end if
+       case default
+          call many(amount)
+       end select
+       call sweep(amount)
     end if
     history=steps(:used)
   contains
@@ -690,17 +693,126 @@ contains
       call probe([1,x],0)
     end subroutine
 
+    ! Match traces before the current attempt. During the neighbor
+    ! sweep, stochastic extensions always have a larger count.
+    logical function visited(row,prefix)
+      integer,intent(in)::row(:)
+      logical,intent(in)::prefix
+      integer::index
+      visited=.true.
+      do index=1,used
+         if(size(steps(index)%draws)<size(row))cycle
+         if(.not.prefix.and.size(steps(index)%draws)/=size(row))cycle
+         if(all(steps(index)%draws(:size(row))==row))return
+      end do
+      visited=.false.
+    end function
+
+    subroutine attempt(row,accepted)
+      integer,intent(in)::row(:)
+      logical,intent(in)::accepted
+      if(.not.visited(row,.false.))call emit(row,'shrink',accepted)
+    end subroutine
+
+    subroutine many(m)
+      integer,intent(in)::m
+      integer::best(0:m),before(0:m),row(0:m),zeros(m),k,i,j,x,upper,masked
+      integer::sizes(9),offsets(6),smaller(3)
+      upper=bound(m)
+      zeros=0
+      do k=1,m-1
+         call probe([k,original(2:k+1)],0)
+         do j=1,3
+            call probe([k],16)
+         end do
+      end do
+      best=[m,original(2:m+1)]
+      if(n>m)call emit(best,'shrink',.true.)
+      do i=1,m
+         row=best
+         row(i)=0
+         call attempt(row,.false.)
+      end do
+
+      ! Reduce equal values together in first-appearance order. If the
+      ! count repeats, try lowering all its copies before clearing them.
+      smaller=[m/2,m-2,m-1]
+      do
+         before=best
+         do i=0,m
+            x=before(i)
+            if(x==0.or.any(before(:i-1)==x).or.count(best==x)<2)cycle
+            if(x==m)then
+               do j=1,size(smaller)
+                  k=smaller(j)
+                  row(:k)=merge(k,best(:k),best(:k)==m)
+                  call attempt(row(:k),.false.)
+               end do
+            end if
+            if(count(best(1:)==x)>=2)then
+               where(best(1:)==x)best(1:)=0
+               call attempt(best,.true.)
+            end if
+         end do
+         if(all(before==best))exit
+      end do
+      do i=1,m
+         best(i)=0
+         call attempt(best,.true.)
+      end do
+
+      ! A completed choice sequence also rules out its shorter prefixes.
+      do i=max(1,m-8),m-1
+         if(.not.visited([m-1,zeros(:i)],.true.))call attempt([m-1,zeros(:i)],.false.)
+      end do
+      masked=ibclr(m,bit_size(m)-leadz(m)-1)
+      sizes=[1,masked,m/2,m/3,m/5,m/7,m/10,m-2,m-1]
+      do i=1,size(sizes)
+         k=sizes(i)
+         if(k>0)call attempt([k,zeros(:k)],.false.)
+      end do
+      k=m/2
+      do while(k<m)
+         call attempt([k,zeros(:k)],.false.)
+         k=max(k+1,(m+k)/2)
+      end do
+
+      ! Transfer the removed count to a reading, then try nearby offsets.
+      do i=1,min(8,m)-1
+         k=m/2
+         do while(k<m)
+            if(i<=k.and.m-k<=upper)then
+               row(:k)=[k,zeros(:k)]
+               row(i)=m-k
+               call attempt(row(:k),.false.)
+            end if
+            k=max(k+1,(m+k)/2)
+         end do
+      end do
+      offsets=[2,4,3,7,8,upper]
+      do i=1,min(m,4)-1
+         do j=1,size(offsets)
+            if(offsets(j)>upper)cycle
+            row(:m-1)=[m-1,zeros(:m-1)]
+            row(i)=offsets(j)
+            call attempt(row(:m-1),.false.)
+         end do
+      end do
+    end subroutine
+
     subroutine sweep(amount)
       integer,intent(in)::amount
-      integer::pass,retry,k,j,hi,upper,zeros(amount)
+      integer::pass,retry,k,j,hi,upper,zeros(amount),delta
       logical::changed,known(amount,0:10)
       hi=self%maximum
       upper=bound(amount)
       zeros=0
       known=.false.
-      do j=1,amount
-         known(j,original(j+1))=.true.
-      end do
+      if(amount<=2)then
+         do j=1,amount
+            known(j,original(j+1))=.true.
+         end do
+      end if
       changed=any(original(2:amount+1)/=0)
       do pass=1,merge(2,1,changed)
          if(hi>amount)call probe([amount+1,zeros],16)
@@ -708,13 +820,18 @@ contains
          ! Endpoint probes allocate a fresh stream even with a full prefix.
          call elements(known,[1,upper],16)
          do retry=1,6
-            do k=amount+1,min(amount+5,hi)
-               if(k/=amount+1.and.k/=hi.and.(k/=n.or.changed))call probe([k,zeros],0)
-               if(bound(k)/=upper)then
-                  do j=1,5
-                     call probe([k],amount)
-                  end do
+            do delta=1,5
+               k=amount+delta
+               if(k<=hi)then
+                  if(k/=amount+1.and.k/=hi.and.(k/=n.or.changed))call probe([k,zeros],0)
+                  if(bound(k)/=upper)then
+                     do j=1,5
+                        call probe([k],amount)
+                     end do
+                  end if
                end if
+               k=amount-delta
+               if(amount>=3.and.k>0)call attempt([k,zeros(:k)],.false.)
             end do
             call elements(known,[(j,j=1,min(5,upper))],0)
          end do
@@ -733,6 +850,9 @@ contains
             known(i,x)=.true.
             row=0
             row(i)=x
+            if(size(row)>=3)then
+               if(visited([size(row),row],.false.))cycle
+            end if
             call probe([size(row),row],extra)
          end do
       end do

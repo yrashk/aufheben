@@ -186,5 +186,19 @@ first reading and three fresh readings before keeping two. It remembers
 which single readings it has tried when it checks deletions. A shared
 allowance triggers fresh draws only when the new element limit changes.
 If the filter excludes the entire failure interval, generation continues
-under the normal budget and health checks. Larger failing minima and
-element-dependent shrinking remain open.
+under the normal budget and health checks.
+
+## Keeping three to ten readings
+
+For positive failing minima through ten and a maximum through ten,
+the [reducer](counted.pl) tries shorter counts in order. It reuses a
+prefix and tries three fresh continuations for each count that passes
+or is rejected. The first failing count determines the retained length.
+At lengths three and above the reducer groups repeated values, tries
+deletions and redistributes reductions across later readings. A prefix
+of a previously completed shorter tape can avoid a redundant overrun.
+
+The [regressions](tests.pl) distinguish a passing pair from a filtered
+pair, check all six accepted steps in a ten-reading run and replay a
+changed failure threshold. Element-dependent shrinking and positive
+minima with maxima above ten remain open.

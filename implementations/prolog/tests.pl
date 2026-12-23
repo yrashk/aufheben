@@ -86,6 +86,30 @@ paired_batch(N,V) :-
     ; between(1,4,N) -> V=fail
     ; V=pass ).
 
+third_slot_bug(N,V) :- ( N=:=3 -> V=fail ; V=pass ).
+
+many_reading_tests :-
+    run_counted(counted(6,shared),42,32,third_slot_bug,Steps,counterexample([0,0,0],Token)),
+    Token="AXicY2EAAi5GIMEMoRhQKQADtAA0",
+    replay_counted(integer(0,6),shared,Token,[0,0,0]),
+    length(Steps,229),
+    nth1(5,Steps,step(generate,none,[3,2,2,0],fail,_)),
+    nth1(16,Steps,step(shrink,false,[2,2,2],pass,_)),
+    nth1(22,Steps,step(shrink,true,[3,0,0,0],fail,_)),
+    nth1(23,Steps,step(shrink,false,[2,0],interrupted,_)),
+    P=_{kind:"counted",lo:0,hi:6,sized:true,multiple_of:3,fail_at:1,fail_through:6},
+    answer(_{program:P,seed:42,budget:32},Filtered),
+    Filtered.result.blob=Token,
+    nth1(16,Filtered.trace,Rejected), Rejected.verdict=reject, Rejected.draws=[2,2,2],
+    answer(_{program:P.put(fail_at,4),op:"replay",blob:Token},Fixed),
+    Fixed.event.verdict=pass, Fixed.event.draws=[3,0,0,0], Fixed.blob=Token,
+    Ten=_{kind:"counted",lo:0,hi:10,fail_at:10,fail_through:10},
+    answer(_{program:Ten,seed:42,budget:32},Long),
+    length(Long.trace,206),
+    Long.result.blob="AXicpcUxEQAADMJAuhb/foFDAhnyhPvLCkYEGegAjw==",
+    findall(I,(nth1(I,Long.trace,E),E.phase=shrink,E.accepted=true),[78,79,83,84,85,86]),
+    Long.result.draws=[10,0,0,0,0,0,0,0,0,0,0].
+
 two_reading_tests :-
     run_counted(counted(6,shared),42,32,paired_batch,Steps,counterexample([0,0],Token)),
     Token="AXicY2YAAi5GIMEEoaA8BgACLAAn",
@@ -306,6 +330,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    many_reading_tests,
     two_reading_tests,
     one_reading_tests,
     counted_failure_tests,

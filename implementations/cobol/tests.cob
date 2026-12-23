@@ -168,6 +168,25 @@ procedure division.
     move 3 to ah-divisor
     perform ah-find-minimum
     if ah-minimum not = -1 stop run returning 1 end-if
+    *> A ten-count group includes the count and two readings of ten.
+    move 0 to ah-seed ah-sized probe-count interrupted-count accepted-count
+    move 2 to ah-divisor
+    move 20 to ah-budget
+    move 10 to ah-maximum ah-fail-at ah-fail-through
+    perform ah-start-counted
+    perform 15 times
+        perform ah-next-counted
+        move ah-count to ah-consumed
+        perform ah-judge-counted
+        if ah-verdict = 'reject' move 0 to ah-accepted end-if
+        perform ah-finish-counted
+    end-perform
+    if ah-verdict not = 'fail' or ah-count not = 10 or ah-reading(1) not = 10
+        or ah-reading(9) not = 10 stop run returning 1 end-if
+    perform ah-reduce-counted
+    if probe-count not = 181 or interrupted-count not = 7 or accepted-count not = 7
+        or ah-verdict not = 'fail' or ah-phase not = 'final' or ah-count not = 10
+        or ah-counted-tape(2:10) not = low-values stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
@@ -175,6 +194,20 @@ copy "counted.cpy".
 copy "counted-reduce.cpy".
 ah-observe-counted.
     add 1 to probe-count
+    if ah-fail-at = 10
+        if ah-verdict = 'interrupted'
+            add 1 to interrupted-count
+            if ah-count not = 9 or ah-consumed >= 9 stop run returning 1 end-if
+        end-if
+        if ah-improved = 1
+            add 1 to accepted-count
+            if ah-count not = 10 or ah-verdict not = 'fail' stop run returning 1 end-if
+            if accepted-count = 1 and ah-counted-tape(2:10) not = x'00060102090903080008'
+                stop run returning 1
+            end-if
+        end-if
+        exit paragraph
+    end-if
     if ah-divisor = 2
         if ah-verdict = 'interrupted'
             add 1 to interrupted-count

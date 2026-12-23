@@ -5,8 +5,8 @@ package Hegel.Counted is
    type Phase is (Generating, Unreported, Shrink, Final);
    type Verdict is (Pass, Reject, Fail, Interrupted);
 
-   --  Accepted counts in Fail_At..Fail_Through fail. A minimum of one
-   --  or two after filtering requires Maximum in 1..10.
+   --  Accepted counts in Fail_At..Fail_Through fail. A positive
+   --  minimum after filtering requires Maximum in 1..10.
    --  An interrupted shrink attempt may have fewer Values than Count.
    procedure Run
      (Seed : Seed_Type; Budget : Positive; Maximum : Size; Sized : Boolean;

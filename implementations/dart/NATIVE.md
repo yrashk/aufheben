@@ -95,7 +95,7 @@ differ from the reference.
 record count before iterating. The worker saves only the count and
 consumed readings. See [the example](counted.dart) and run
 `dart test.dart` for changed bounds, missing readings and removed
-scalar predicates. Shrinking to three or more readings remains open.
+scalar predicates.
 
 [`generateCounted`](lib/hegel.dart) supports zero-based counts through 65,
 shared bounds and divisibility filters. Its observer sees rejected tapes
@@ -109,6 +109,8 @@ By default the empty sample fails. With `allowEmpty: true`, an unfiltered maximu
 
 [`pairs.dart`](pairs.dart) uses `ignoreBelow` to change the lower end
 of the failure interval. The first admissible count in that interval
-selects the reducer. The one- and two-reading paths share a sweep with
-separate caches for each reading. Both support maxima through ten.
-An unreachable failure interval still exercises normal generation.
+determines the smallest failing batch. Positive minima support maxima
+through ten. All lengths share a cache of attempted tapes. Explicit
+retries still produce callbacks even if the readings repeat. See
+[groups.dart](groups.dart) for a count that also appears as a reading.
+The predicate currently depends on length alone.

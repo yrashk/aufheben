@@ -29,11 +29,14 @@ package body Hegel.Counted is
       procedure Reduce (Initial : Readings) is
          Best, Probe : Readings := Initial;
          Empty : constant Readings := [];
+         Known : History.Set;
+         Remember : constant Boolean := Minimum >= 3;
          Singles : array (Size) of Boolean := [others => False];
          Frequencies : array (Size) of Natural := [others => 0];
 
          procedure Attempt (Count : Size; Values : Readings; Improved : Boolean := False) is
          begin
+            if Remember then Known.Include (Count & Values); end if;
             if Count = 1 and Values'Length = 1 then Singles (Values (1)) := True; end if;
             Observe (Count, Values, Shrink,
                      (if Values'Length < Count then Interrupted else Judge (Count)), Improved);
@@ -52,11 +55,121 @@ package body Hegel.Counted is
             Attempt (Count, Values);
          end Extend;
 
-         procedure Reduce_Short is
+         procedure Reduce_Nonempty is
             Bound : constant Size := (if Sized then Maximum / Minimum else Maximum);
             Zeros : constant Readings (1 .. Minimum) := [others => 0];
             Changed : constant Boolean := Initial (1 .. Minimum) /= Zeros;
             Tried : array (1 .. Minimum, Size) of Boolean := [others => [others => False]];
+
+            --  Deterministic probes skip previously seen tapes. Random
+            --  extensions still run even if they reproduce a known tape.
+            procedure Try_New (Count : Size; Values : Readings; Improved : Boolean := False) is
+            begin
+               if not Known.Contains (Count & Values) then
+                  Attempt (Count, Values, Improved);
+               end if;
+            end Try_New;
+
+            procedure Reduce_Many is
+               Current : Readings := Initial (1 .. Minimum);
+               Values : Readings (1 .. Minimum);
+               High_Bit : Positive := 1;
+               K : Size;
+               Bumps : constant Readings := [2, 4, 3, 7, 8, Bound];
+
+               procedure Lower_Count (Length : Positive) is
+               begin
+                  Values := Current;
+                  for X of Values loop
+                     if X = Minimum then X := Length; end if;
+                  end loop;
+                  Try_New (Length, Values (1 .. Length));
+               end Lower_Count;
+            begin
+               for I in Current'Range loop
+                  Values := Current;
+                  Values (I) := 0;
+                  Try_New (Minimum, Values);
+               end loop;
+
+               --  Visit equal choices in order of first occurrence. The
+               --  count itself is the first choice and can share a value.
+               loop
+                  Frequencies := [others => 0];
+                  for X of Current loop Frequencies (X) := Frequencies (X) + 1; end loop;
+                  if Frequencies (Minimum) > 0 then
+                     Lower_Count (Minimum / 2);
+                     Lower_Count (Minimum - 2);
+                     Lower_Count (Minimum - 1);
+                  end if;
+                  declare
+                     Before : constant Readings := Current;
+                     Order : constant Readings := Minimum & Current;
+                  begin
+                     for X of Order loop
+                        if X /= 0 and Frequencies (X) >= 2 then
+                           for V of Current loop
+                              if V = X then V := 0; end if;
+                           end loop;
+                           Frequencies (X) := 0;
+                           Try_New (Minimum, Current, True);
+                        end if;
+                     end loop;
+                     exit when Before = Current;
+                  end;
+               end loop;
+               for I in Current'Range loop
+                  Current (I) := 0;
+                  Try_New (Minimum, Current, True);
+               end loop;
+
+               --  A matching longer tape predicts an interrupted read.
+               for I in Integer'Max (1, Minimum - 8) .. Minimum - 1 loop
+                  declare
+                     Prefix : constant Readings := (Minimum - 1) & Zeros (1 .. I);
+                  begin
+                     if not (for some Tape of Known =>
+                               Tape'Length >= Prefix'Length and then Tape (1 .. Prefix'Length) = Prefix)
+                     then
+                        Try_New (Minimum - 1, Zeros (1 .. I));
+                     end if;
+                  end;
+               end loop;
+               while High_Bit * 2 <= Minimum loop High_Bit := High_Bit * 2; end loop;
+               declare
+                  Lengths : constant Readings :=
+                    [1, Minimum - High_Bit, Minimum / 2, Minimum / 3, Minimum / 5,
+                     Minimum / 7, Minimum / 10, Minimum - 2, Minimum - 1];
+               begin
+                  for Length of Lengths loop
+                     if Length > 0 then Try_New (Length, Zeros (1 .. Length)); end if;
+                  end loop;
+               end;
+               --  First delete a suffix, then transfer the removed count
+               --  into one of the surviving positions.
+               for I in 0 .. Natural'Min (8, Minimum) - 1 loop
+                  K := Minimum / 2;
+                  while K < Minimum loop
+                     Values := Zeros;
+                     if I = 0 then
+                        Try_New (K, Values (1 .. K));
+                     elsif I <= K and Minimum - K <= Bound then
+                        Values (I) := Minimum - K;
+                        Try_New (K, Values (1 .. K));
+                     end if;
+                     K := Natural'Max (K + 1, (Minimum + K) / 2);
+                  end loop;
+               end loop;
+               for I in 1 .. Natural'Min (Minimum, 4) - 1 loop
+                  for X of Bumps loop
+                     if X <= Bound then
+                        Values := Zeros;
+                        Values (I) := X;
+                        Try_New (Minimum - 1, Values (1 .. Minimum - 1));
+                     end if;
+                  end loop;
+               end loop;
+            end Reduce_Many;
 
             procedure Shorter (X : Size) is
             begin
@@ -66,23 +179,27 @@ package body Hegel.Counted is
             procedure Element (I : Positive; X : Size; With_Child : Boolean) is
                Values : Readings := Zeros;
             begin
-               if Tried (I, X) then return; end if;
-               Tried (I, X) := True;
                Values (I) := X;
+               if Minimum >= 3 then
+                  if Known.Contains (Minimum & Values) then return; end if;
+               elsif Tried (I, X) then return;
+               end if;
+               Tried (I, X) := True;
                if With_Child then Extend (Minimum, Values); else Attempt (Minimum, Values); end if;
             end Element;
 
             First : constant Size := Initial (1);
          begin
             Attempt (0, Empty);
-            if Minimum = 2 then
-               --  Save the observed one-item prefixes before considering
-               --  deletions. Each of the three retries draws a fresh value.
-               Attempt (1, [First]);
-               for Retry in 1 .. 3 loop Extend (1); end loop;
-            end if;
+            if Remember then Known.Include (N & Initial); end if;
+            for Length in 1 .. Minimum - 1 loop
+               Attempt (Length, Initial (1 .. Length));
+               for Retry in 1 .. 3 loop Extend (Length); end loop;
+            end loop;
             if N > Minimum then Attempt (Minimum, Initial (1 .. Minimum), True); end if;
-            if Minimum = 1 then
+            if Minimum >= 3 then
+               Reduce_Many;
+            elsif Minimum = 1 then
                if First > 0 then Attempt (1, [0]); end if;
             else
                declare
@@ -107,13 +224,21 @@ package body Hegel.Counted is
                   Element (I, Bound, True);
                end loop;
                for Repeat in 1 .. 6 loop
-                  for K in Minimum + 1 .. Natural'Min (Minimum + 5, Maximum) loop
-                     if K /= Minimum + 1 and K /= Maximum and (K /= N or Changed) then
-                        Attempt (K, Zeros);
-                     end if;
-                     if Sized and Maximum / K /= Bound then
-                        for Retry in 1 .. 5 loop Extend (K, Extra => Minimum); end loop;
-                     end if;
+                  for Delta_Size in 1 .. 5 loop
+                     declare
+                        K : constant Positive := Minimum + Delta_Size;
+                        Short : constant Integer := Minimum - Delta_Size;
+                     begin
+                        if K <= Maximum then
+                           if K /= Minimum + 1 and K /= Maximum and (K /= N or Changed) then
+                              Attempt (K, Zeros);
+                           end if;
+                           if Sized and Maximum / K /= Bound then
+                              for Retry in 1 .. 5 loop Extend (K, Extra => Minimum); end loop;
+                           end if;
+                        end if;
+                        if Minimum >= 3 and Short > 0 then Try_New (Short, Zeros (1 .. Short)); end if;
+                     end;
                   end loop;
                   for I in 1 .. Minimum loop
                      for X in 1 .. Natural'Min (5, Bound) loop Element (I, X, False); end loop;
@@ -121,13 +246,13 @@ package body Hegel.Counted is
                end loop;
             end loop;
             Observe (Minimum, Zeros, Final, Fail, False);
-         end Reduce_Short;
+         end Reduce_Nonempty;
       begin
          for Repeat in 1 .. 5 loop
             Observe (N, Initial, Unreported, Fail, False);
          end loop;
          if Minimum > 0 then
-            Reduce_Short;
+            Reduce_Nonempty;
             return;
          end if;
          if N in 1 .. 10 then
@@ -194,7 +319,7 @@ package body Hegel.Counted is
       for K in 0 .. Maximum loop
          if Judge (K) = Fail then
             Minimum := K;
-            if K > 2 or (K > 0 and Maximum > 10) then raise Constraint_Error; end if;
+            if K > 0 and Maximum > 10 then raise Constraint_Error; end if;
             exit;
          end if;
       end loop;

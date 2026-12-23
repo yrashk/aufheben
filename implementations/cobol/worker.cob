@@ -176,7 +176,8 @@ request-case.
     move -1 to ah-fail-through
     move '"fail_at":' to field-name perform extract-field
     if field-token not = space
-        if boolean-case not = 3 or (field-token not = '0' and field-token not = '1' and field-token not = '2')
+        if boolean-case not = 3 or function trim(field-token) is not numeric
+            or function length(function trim(field-token)) > 2 or function numval(field-token) > 10
             perform unsupported exit paragraph
         end-if
         compute ah-fail-at = function numval(field-token)
@@ -489,7 +490,7 @@ run-property.
         move divisor to ah-divisor
         move require-even to ah-even
         perform ah-find-minimum
-        if ah-minimum > 2 or (ah-minimum > 0 and ah-maximum > 10)
+        if ah-minimum > 0 and ah-maximum > 10
             perform unsupported exit paragraph
         end-if
         perform ah-start-counted

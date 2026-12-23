@@ -145,6 +145,39 @@ contains
     if(any(history(7:10)%verdict/='reject'))error stop 'rejected singletons'
     if(history(21)%verdict/='interrupted'.or.any(history(21)%draws/=[3,0,2]))error stop 'partial triple'
     if(any(history(288)%draws/=[2,0,0]))error stop 'final pair'
+
+    ! An exact length keeps the count fixed. Equal fives shrink together.
+    call series%start(1_wide,32,6,.false.)
+    do k=1,2
+       call series%next(xs,accepted)
+    end do
+    if(any(xs/=[5,6,5]))error stop 'three readings'
+    call series%reduce_window(3,3,history)
+    if(size(history)/=66.or.count(history%accepted)/=2)error stop 'exact length sweep'
+    if(.not.history(18)%accepted.or.any(history(18)%draws/=[3,0,6,0]))error stop 'duplicate fives'
+    if(.not.history(19)%accepted.or.any(history(19)%draws/=[3,0,0,0]))error stop 'remaining six'
+    if(history(20)%verdict/='interrupted'.or.any(history(20)%draws/=[2,0]))error stop 'short pair'
+
+    ! Admissible counts are multiples of three. Six can shrink to three.
+    call series%start(0_wide,32,6,.false.,multiple_of=3)
+    do k=1,6
+       call series%next(xs,accepted)
+    end do
+    if(.not.accepted.or.size(xs)/=6)error stop 'initial six'
+    call series%reduce_window(2,6,history)
+    if(size(history)/=67.or.count(history%accepted)/=3)error stop 'filtered triple'
+    if(.not.history(15)%accepted.or.any(history(15)%draws/=[3,2,5,4]))error stop 'retained prefix'
+    if(any(history(67)%draws/=[3,0,0,0]))error stop 'filtered final'
+
+    call series%start(0_wide,32,10,.true.,multiple_of=5)
+    do k=1,15
+       call series%next(xs,accepted)
+    end do
+    if(.not.accepted.or.size(xs)/=10)error stop 'initial ten'
+    call series%reduce_window(10,10,history)
+    if(size(history)/=82.or.count(history%accepted)/=1)error stop 'exact ten'
+    if(any(history(51)%draws/=[9,0,0,0]))error stop 'predicted overrun'
+    if(size(history(82)%draws)/=11.or.any(history(82)%draws(2:)/=0))error stop 'ten zeros'
   end subroutine
 
   subroutine dependent_checks()

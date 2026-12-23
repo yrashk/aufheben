@@ -543,7 +543,7 @@ function TCountedSeries.ReduceWindow(Minimum, Through: Integer): TCountedHistory
 var
   Steps: TCountedHistory;
   Original: TCountedRow;
-  N, I, Used: Integer;
+  N, I, Used, Retained: Integer;
 
   procedure Emit(const Row: array of Byte; const Phase: String; Accepted: Boolean);
   var K: Integer;
@@ -649,10 +649,144 @@ var
     TryShorter(Bound(2));
   end;
 
+  { Only the deterministic candidates use this cache. Fresh extensions
+    in the final sweep always have a larger count than these rows. }
+  function Visited(const Row: array of Byte; Prefix: Boolean): Boolean;
+  var J: Integer;
+  begin
+    for J := 0 to Used-1 do begin
+      if Length(Steps[J].Draws) < Length(Row) then Continue;
+      if not Prefix and (Length(Steps[J].Draws) <> Length(Row)) then Continue;
+      if CompareMem(@Row[0], @Steps[J].Draws[0], Length(Row)) then Exit(True);
+    end;
+    Result := False;
+  end;
+
+  procedure Attempt(const Row: array of Byte; Accepted: Boolean);
+  begin
+    if not Visited(Row,False) then Emit(Row,'shrink',Accepted);
+  end;
+
+  procedure Zeros(K: Integer);
+  var Row: TCountedRow;
+  begin
+    Row := Default(TCountedRow);
+    Row[0] := K;
+    Attempt(Slice(Row,K+1),False);
+  end;
+
+  procedure Many(Amount: Integer);
+  var
+    Best, Before, Row: TCountedRow;
+    I, J, K, X, Upper, Bit, Copies: Integer;
+    Sizes: array[1..9] of Integer;
+    Offsets: array[1..6] of Integer;
+    Smaller: array[1..3] of Integer;
+    Tried: set of Byte;
+  begin
+    Upper := Bound(Amount);
+    Row := Original;
+    for K := 1 to Amount-1 do begin
+      Row[0] := K;
+      Probe(Slice(Row,K+1),0);
+      for J := 1 to 3 do Probe([K],16);
+    end;
+    Best := Original;
+    Best[0] := Amount;
+    if N > Amount then Emit(Slice(Best,Amount+1),'shrink',True);
+    for I := 1 to Amount do begin
+      Row := Best;
+      Row[I] := 0;
+      Attempt(Slice(Row,Amount+1),False);
+    end;
+
+    { Reduce equal values in first-appearance order. When a reading
+      matches the count, try lowering all its copies together. }
+    Smaller[1] := Amount div 2;
+    Smaller[2] := Amount-2;
+    Smaller[3] := Amount-1;
+    repeat
+      Before := Best;
+      Tried := [0];
+      for I := 0 to Amount do begin
+        X := Before[I];
+        if X in Tried then Continue;
+        Include(Tried,X);
+        Copies := 0;
+        for J := 1 to Amount do if Best[J]=X then Inc(Copies);
+        if (X = Amount) and (Copies > 0) then
+          for K in Smaller do begin
+            Row := Best;
+            for J := 0 to K do if Row[J]=X then Row[J] := K;
+            Attempt(Slice(Row,K+1),False);
+          end;
+        if Copies >= 2 then begin
+          for J := 1 to Amount do if Best[J]=X then Best[J] := 0;
+          Attempt(Slice(Best,Amount+1),True);
+        end;
+      end;
+    until CompareMem(@Best,@Before,Amount+1);
+    for I := 1 to Amount do begin
+      Best[I] := 0;
+      Attempt(Slice(Best,Amount+1),True);
+    end;
+
+    { A completed row also covers its shorter prefixes. }
+    Row := Default(TCountedRow);
+    Row[0] := Amount-1;
+    for I := Max(1,Amount-8) to Amount-1 do
+      if not Visited(Slice(Row,I+1),True) then Attempt(Slice(Row,I+1),False);
+    Bit := 1;
+    while 2*Bit <= Amount do Bit := Bit*2;
+    Sizes[1] := 1;
+    Sizes[2] := Amount-Bit;
+    Sizes[3] := Amount div 2;
+    Sizes[4] := Amount div 3;
+    Sizes[5] := Amount div 5;
+    Sizes[6] := Amount div 7;
+    Sizes[7] := Amount div 10;
+    Sizes[8] := Amount-2;
+    Sizes[9] := Amount-1;
+    for K in Sizes do if K > 0 then Zeros(K);
+    K := Amount div 2;
+    while K < Amount do begin
+      Zeros(K);
+      K := Max(K+1,(Amount+K) div 2);
+    end;
+
+    { Transfer the removed count to a reading, then try nearby offsets. }
+    for I := 1 to Min(8,Amount)-1 do begin
+      K := Amount div 2;
+      while K < Amount do begin
+        if (I <= K) and (Amount-K <= Upper) then begin
+          Row[0] := K;
+          Row[I] := Amount-K;
+          Attempt(Slice(Row,K+1),False);
+          Row[I] := 0;
+        end;
+        K := Max(K+1,(Amount+K) div 2);
+      end;
+    end;
+    Offsets[1] := 2;
+    Offsets[2] := 4;
+    Offsets[3] := 3;
+    Offsets[4] := 7;
+    Offsets[5] := 8;
+    Offsets[6] := Upper;
+    Row[0] := Amount-1;
+    for I := 1 to Min(4,Amount)-1 do begin
+      for X in Offsets do if X <= Upper then begin
+        Row[I] := X;
+        Attempt(Slice(Row,Amount),False);
+      end;
+      Row[I] := 0;
+    end;
+  end;
+
   procedure Sweep(Amount: Integer);
   var
-    Pass, Retry, K, J, Upper: Integer;
-    Known: array[1..2] of set of Byte;
+    Pass, Retry, K, J, Upper, Delta: Integer;
+    Known: array[1..10] of set of Byte;
     Row: TReadings;
     Changed: Boolean;
 
@@ -662,7 +796,7 @@ var
       Include(Known[Index],X);
       Row[0] := Amount;
       Row[Index] := X;
-      Probe(Row, Extra);
+      if (Amount <= 2) or not Visited(Row,False) then Probe(Row, Extra);
       Row[Index] := 0;
     end;
 
@@ -671,7 +805,7 @@ var
     Changed := False;
     SetLength(Row, Amount+1);
     for J := 1 to Amount do begin
-      Known[J] := [Original[J]];
+      if Amount <= 2 then Known[J] := [Original[J]] else Known[J] := [];
       if Original[J] <> 0 then Changed := True;
     end;
     for Pass := 1 to 1+Ord(Changed) do begin
@@ -689,13 +823,17 @@ var
         Element(J,Upper,16);
       end;
       for Retry := 1 to 6 do begin
-        for K := Amount+1 to Min(Amount+5,Maximum) do begin
-          if (K <> Amount+1) and (K <> Maximum) and ((K <> N) or Changed) then begin
-            Row[0] := K;
-            Probe(Row,0);
+        for Delta := 1 to 5 do begin
+          K := Amount+Delta;
+          if K <= Maximum then begin
+            if (K <> Amount+1) and (K <> Maximum) and ((K <> N) or Changed) then begin
+              Row[0] := K;
+              Probe(Row,0);
+            end;
+            if Bound(K) <> Upper then
+              for J := 1 to 5 do Probe([K],Amount);
           end;
-          if Bound(K) <> Upper then
-            for J := 1 to 5 do Probe([K],Amount);
+          if (Amount >= 3) and (Delta < Amount) then Zeros(Amount-Delta);
         end;
         for J := 1 to Amount do
           for K := 1 to Min(5,Upper) do Element(J,K,0);
@@ -707,8 +845,7 @@ var
 
 begin
   if Calls = 0 then raise ERangeError.Create('no counted sample');
-  if (Minimum < 0) or (Minimum > 2) or
-     ((Minimum > 0) and ((Maximum > 10) or (Divisor > 2))) then
+  if (Minimum < 0) or (Minimum > 10) or ((Minimum > 0) and (Maximum > 10)) then
     raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
@@ -720,14 +857,16 @@ begin
   if Minimum = 0 then Empty
   else begin
     Emit([0],'shrink',False);
-    if (Minimum = 1) and (Divisor = 1) then begin
-      if N > 1 then Emit([1,Original[1]],'shrink',True);
-      if Original[1] <> 0 then Emit([1,0],'shrink',False);
-      Sweep(1);
-    end else begin
-      Pair;
-      Sweep(2);
+    Retained := ((Minimum + Divisor - 1) div Divisor) * Divisor;
+    case Retained of
+      1: begin
+        if N > 1 then Emit([1,Original[1]],'shrink',True);
+        if Original[1] <> 0 then Emit([1,0],'shrink',False);
+      end;
+      2: Pair;
+      else Many(Retained);
     end;
+    Sweep(Retained);
   end;
   SetLength(Steps, Used);
   Result := Steps;
