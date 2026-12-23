@@ -26,7 +26,7 @@ def programs(seed):
     return rows
 
 
-def validate(p, budget, run):
+def validate(p, budget, run, *, lower=False):
     validate_history(p, run)
     trace = run['trace']
     generated = [e for e in trace if e['phase'] == 'generate']
@@ -34,7 +34,7 @@ def validate(p, budget, run):
         raise ValueError('misplaced generation')
     initial = generated[-1]
     n, *xs = initial['draws']
-    if (initial['verdict'] != 'fail' or xs[:1] != [1]
+    if (initial['verdict'] != 'fail' or not xs or (xs[0] < 2 if lower else xs[0] != 1)
             or any(e['verdict'] != 'pass' for e in generated[:-1])
             or run['result'] != dict(status='fail', draws=[1, 1], blob=canonical((1, 1)))):
         raise ValueError('unit failure required')
@@ -44,41 +44,51 @@ def validate(p, budget, run):
     probes = rest[5:-1]
     if any(e['phase'] != 'shrink' for e in probes):
         raise ValueError('misplaced probe')
-    prefix = [[0]] + ([[1, 1]] if n > 1 else []) + [[1, 0]]
+    x = xs[0]
+    prefix = [[0]] + ([[1, x]] if n > 1 else []) + [[1, 0]]
+    accepted = [1] if n > 1 else []
+    if lower:
+        # Deleting the count leaves a one-word prefix. The original
+        # packet predicts an overrun only if its count matches that word.
+        if x != n:
+            prefix.extend([[x], [x]])
+        accepted.append(len(prefix))
+        prefix.append([1, 1])
     if [e['draws'] for e in probes[:len(prefix)]] != prefix:
         raise ValueError('wrong prefix reduction')
-    if [i for i, e in enumerate(probes) if e['accepted']] != ([1] if n > 1 else []):
+    if [i for i, e in enumerate(probes) if e['accepted']] != accepted:
         raise ValueError('wrong accepted reduction')
     # With a shared limit, changing the count invalidates the second
     # choice's bounds. Each of six rounds gets five one-reading repairs.
+    rounds = 12 if lower else 6
     expected = Counter()
     for count in range(2, min(p['hi'], 6)+1):
-        if count not in (2, p['hi'], n):
-            expected[count] += 6
+        if count not in (2, p['hi']) and (lower or count != n):
+            expected[count] += rounds
         if p['sized']:
-            expected[count] += 30
-    interrupted = [e['draws'] for e in probes if e['verdict'] == 'interrupted']
+            expected[count] += 5 * rounds
+    interrupted = [e['draws'] for e in probes[len(prefix):] if e['verdict'] == 'interrupted']
     if any(len(xs) != 2 for xs in interrupted) or Counter(xs[0] for xs in interrupted) != expected:
         raise ValueError('wrong count repair schedule')
     return generated
 
 
-def cycle(seed, hi, budget, sized):
+def cycle(seed, hi, budget, sized, *, lower=False):
     base = dict(kind='counted-sum', lo=0, hi=hi, sized=sized, fail_at=1, shrink=True)
-    # Select the first seed whose first failure starts with one. The
+    # Select the first seed with the requested first reading. The
     # generation-only scan is independent of the candidate and shrinker.
     for offset in range(256):
         key = (seed + offset) % 2**64
         scan = oracle.record(dict(base, shrink=False), key, budget)
         packet = scan['result'].get('draws', [])
-        if packet[1:2] == [1]:
+        if packet and (packet[1] >= 2 if lower else packet[1] == 1):
             break
     else:
         raise ValueError('no unit prefix')
     histories = []
     for label, p in [('positive', base), ('bounded', dict(base, fail_through=sum(packet[1:])))]:
         run = oracle.record(p, key, budget)
-        if validate(p, budget, run) != scan['trace'][:-5]:
+        if validate(p, budget, run, lower=lower) != scan['trace'][:-5]:
             raise ValueError('shrinking changed generation')
         histories.append([{k: v for k, v in e.items() if k != 'verdict'} for e in run['trace']])
         yield label, ref.encode(dict(program=p, seed=key, budget=budget)), ref.encode(
@@ -91,16 +101,16 @@ def examples(seed):
     return [case for row in programs(seed) for case in cycle(*row)]
 
 
-def main():
+def main(generate=examples, default_seed=8423321):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--worker', nargs=2, action='append', metavar=('ID','COMMAND'), required=True)
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--seed', type=int, default=8423321)
+    ap.add_argument('--seed', type=int, default=default_seed)
     args = ap.parse_args()
     data = dict(hegeltest=h.__version__, libhegel=h._native.version(), seed=args.seed,
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                 workers={})
-    cases = examples(args.seed)
+    cases = generate(args.seed)
     data['sha256'] = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
     return run_matrix(args, data, cases)
 

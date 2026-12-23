@@ -1,0 +1,1283 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 13,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 275
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 1
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 1
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 7,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 6
+  },
+  {
+   "budget": 16,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 16,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 13,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 1,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423332
+  },
+  {
+   "budget": 1,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423332
+  },
+  {
+   "budget": 13,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 4,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423332
+  },
+  {
+   "budget": 13,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 4,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423332
+  },
+  {
+   "budget": 8,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 9516451
+  },
+  {
+   "budget": 8,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 9516451
+  },
+  {
+   "budget": 16,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8422727
+  },
+  {
+   "budget": 16,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 7,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8422727
+  },
+  {
+   "budget": 3,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8422148
+  },
+  {
+   "budget": 3,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 3,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8422148
+  },
+  {
+   "budget": 15,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 6,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8435584
+  },
+  {
+   "budget": 15,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 6,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8435584
+  },
+  {
+   "budget": 12,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 142639718
+  },
+  {
+   "budget": 12,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 16,
+    "hi": 9,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 142639718
+  },
+  {
+   "budget": 7,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8421478
+  },
+  {
+   "budget": 7,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8421478
+  },
+  {
+   "budget": 15,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 60674045510
+  },
+  {
+   "budget": 15,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 21,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 60674045510
+  },
+  {
+   "budget": 3,
+   "family": "positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 1171406117
+  },
+  {
+   "budget": 3,
+   "family": "bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 3,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 1171406117
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "d9d7caaec8a98e9f6fd6c92205ed1e662effb88f",
+ "seed": 8423331,
+ "sha256": "88b1cd160bf6d0d318d61356c9274c34a62e531e9e6826a7ba2ec2c5f24c22e1",
+ "workers": {
+  "ada": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Ada program"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Ada program"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "blood": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "clever": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "clojure": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "clojure.lang.ExceptionInfo: expected unit prefix {}"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "clojure.lang.ExceptionInfo: expected unit prefix {}"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "clojure-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "clojure.lang.ExceptionInfo: expected unit prefix {}"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "clojure.lang.ExceptionInfo: expected unit prefix {}"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "cobol": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported scalar request"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported scalar request"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "cpp": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "cpp-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "csharp": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "dart": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported operation: Only a leading unit can currently survive"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported operation: Only a leading unit can currently survive"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "elixir": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "expected unit prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "expected unit prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "elixir-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "expected unit prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "expected unit prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "erlang": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "{badmatch,[[3,7,3,3]]}"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "{badmatch,[[3,7,3,3]]}"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "fortran": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program or operation"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program or operation"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "fsharp": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported first reading (Parameter 'program')"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported first reading (Parameter 'program')"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "go": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "haskell": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "user error (Report {result = Aborted (Errored user error (unsupported first reading)), stats = Stats {valid = 0, invalid = 0, failing = 1}, reproduction = Unstored, engineOutput = []})"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "user error (Report {result = Aborted (Errored user error (unsupported first reading)), stats = Stats {valid = 0, invalid = 0, failing = 1}, reproduction = Unstored, engineOutput = []})"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "java": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "java.lang.IllegalArgumentException: Unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "java.lang.IllegalArgumentException: Unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "julia": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "ArgumentError: unsupported counted minimum"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "ArgumentError: unsupported counted minimum"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "lean": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported first reading"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "lira": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "logtalk": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "nassersala": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "nim": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "ocaml": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Hegel.Unstable_failure"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Hegel.Unstable_failure"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "ocaml-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Hegel.Unstable_failure"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Hegel.Unstable_failure"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "odin": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "pascal": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "prolog": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "python": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported counted predicate"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported counted predicate"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "python-frontend": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "racket": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "run: expected a first failure starting with one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "run: expected a first failure starting with one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "ruby": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "rust": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "rust-adapted": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "sbcl": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Expected a unit reading"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Expected a unit reading"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "semantical": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "smalltalk": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "typescript": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Error: unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Error: unsupported sum prefix"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "v": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unit reduction requires a leading one"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  },
+  "zig": {
+   "bounded": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   },
+   "positive": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported"
+    },
+    "errors": 16,
+    "matched": 0
+   }
+  }
+ }
+}
