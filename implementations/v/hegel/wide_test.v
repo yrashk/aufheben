@@ -41,3 +41,21 @@ fn test_wide_unsigned_agreement() ! {
 		}
 	}
 }
+
+fn test_wide_replay_and_changed_predicate() ! {
+	for width in [7, 8, 63, 64, 127, 128, 1024] {
+		pivot := big.one_int.left_shift(u32(width))
+		g := WideIntegers{ low: pivot.neg() - big.one_int, high: pivot }
+		for x in [g.low, pivot.neg(), pivot - big.one_int, pivot] {
+			blob := g.blob(x)!
+			assert g.replay(blob, fn [x] (value big.Integer) bool { return value == x })! == x
+			if _ := g.replay(blob, fn [x] (value big.Integer) bool { return value != x }) {
+				assert false
+			}
+			smaller := WideIntegers{ low: x + big.one_int, high: x + big.one_int }
+			if _ := smaller.inspect(blob) {
+				assert false
+			}
+		}
+	}
+}

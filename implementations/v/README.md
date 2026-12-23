@@ -195,9 +195,9 @@ fn main() {
 ```
 
 The native tests exercise 32 seeds across four intervals and compare
-the signed and unsigned APIs on their common domain. Unsigned programs
-above the signed limit support generation only. They do not yet support
-rejection, failure shrinking or replay.
+the signed and unsigned APIs on their common domain. Above the signed limit the worker can generate unfiltered programs
+and replay scalar failures. It does not yet shrink new failures or
+replay dependent triples.
 
 ## Larger scalar domains
 
@@ -221,3 +221,26 @@ fn main() {
 The worker uses this generator for unfiltered integer programs outside
 the signed and unsigned 64-bit domains. Multi-draw programs remain
 limited to the machine-word domains described above.
+
+## Wide failure tapes
+
+`WideIntegers.inspect(blob)` reads the first integer and checks both
+bounds. `WideIntegers.replay(blob, fails)` also requires the callback
+to fail. `WideIntegers.blob(x)` writes a canonical signed integer record
+for values through 1,088 magnitude bits. The native tests change the
+predicate and narrow the bounds independently at seven widths.
+
+From `properties/`, run the following controls.
+
+```sh
+w=../implementations/v/build/worker
+python scalar_replay.py --signed-boundary --worker "$w"
+python scalar_replay.py --cases 32 --seed 1452466 --worker "$w"
+python recheck.py reports/signed-wide.json reports/wide-offset-before.json \
+    reports/wide-residue-local.json reports/ocaml-block-before.json \
+    --replay-only --check-fixed --worker "$w"
+```
+
+The first two runs matched 58 boundary cases and 1,548 generated tape
+variants. The historical run matched 323 failure replays and 323 changed
+predicates. It skipped 60 histories without a failure.

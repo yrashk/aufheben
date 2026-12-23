@@ -45,3 +45,9 @@ a pair of random words by the interval size. Beyond those bounds the
 sampler chooses a magnitude width, fills its low bytes and rejects
 values above the available range. Only distribution calculations use
 floating point. Recorded draws and constraints stay integral.
+
+**Wide integer replay.** The [V codec](hegel/wide_replay.v) uses the
+existing envelope and nested-record validator. It decodes signed and
+unsigned fixed-width integers and variable-length two's complement
+records. The writer uses the minimum signed byte width. Compression
+can vary, so the differential harness compares decoded choice bytes.
