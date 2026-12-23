@@ -9,6 +9,9 @@ procedure Worker is
    function Run (Line : String) return String is
       P : constant String := Wire.Field (Line, "program");
       Kind : constant String := Unquote (Wire.Field (P, "kind"));
+      P_Text : constant String := (if Kind = "weighted" then Wire.Field (P, "p") else "0.5");
+      Probability : constant Long_Float := Long_Float'Value (P_Text);
+      Forced : constant Boolean := Probability = 0.0 or Probability = 1.0;
       Seed : constant Seed_Type := Seed_Type (Parse (Wire.Field (Line, "seed")));
       Budget : constant Positive := Positive'Value (Wire.Field (Line, "budget", "10"));
       Lo : constant Number := Parse (Wire.Field (P, "lo", "0"));
@@ -38,7 +41,7 @@ procedure Worker is
       end Dependent;
    begin
       if Wire.Field (Line, "op") = """replay""" or Wire.Field (P, "fail_at") /= "" or
-        (Kind /= "integer" and Kind /= "boolean" and Kind /= "dependent")
+        (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and Kind /= "dependent")
       then
          raise Unsupported;
       end if;
@@ -52,13 +55,13 @@ procedure Worker is
             Nodes, Draws : Unbounded_String;
             Rejected : Boolean := False;
          begin
-            if Kind = "boolean" then
+            if Kind = "boolean" or Kind = "weighted" then
                declare
-                  B : constant Boolean := Draw_Boolean (TC);
+                  B : constant Boolean := Draw_Boolean (TC, Probability);
                begin
                   Append (Draws, Image (B));
-                  Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":0.5},"
-                          & """was_forced"":false,""value"":" & Image (B) & "}");
+                  Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":" & P_Text & "},"
+                          & """was_forced"":" & Image (Forced) & ",""value"":" & Image (B) & "}");
                end;
             else
                declare

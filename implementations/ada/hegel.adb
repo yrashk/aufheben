@@ -122,8 +122,15 @@ package body Hegel is
       return TC;
    end Next_Case;
 
-   function Draw_Boolean (TC : in out Test_Case) return Boolean is
-     (not TC.Simple and then Word (TC.S) < 2**63);
+   function Draw_Boolean (TC : in out Test_Case; P : Long_Float := 0.5) return Boolean is
+   begin
+      if P not in 0.0 .. 1.0 then raise Constraint_Error; end if;
+      if P = 1.0 then return True; end if;
+      if P = 0.0 or TC.Simple then return False; end if;
+      --  Truncate before converting. An Ada float-to-integer conversion
+      --  alone rounds, which would move the cut for tiny probabilities.
+      return Word (TC.S) < U (F'Truncation (P * 2.0 ** 64));
+   end Draw_Boolean;
 
    package Pools is new Ada.Containers.Ordered_Sets (Number);
    Special, Diffuse : Pools.Set;

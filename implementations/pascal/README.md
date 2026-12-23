@@ -50,7 +50,7 @@ The tests check deterministic draws, budget one, singleton entropy, a
 512-case range property and an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` supports Boolean and bounded
 integer generation, filters and dependent triples. In the 170-family
-sample it matched 108 inputs, including 17 complete families.
+sample it matched 138 inputs, including 22 complete families.
 
 The first varied-budget run found two errors in large negative draws.
 At seed 16633418754874828672 and budget three, the last result was
@@ -71,3 +71,14 @@ python differential.py "${args[@]}" --cases 12 --seed 1452902 --vary-budget --ou
 ```
 
 See [implementation notes](NATIVE.md) for remaining limitations.
+
+## Weighted Booleans
+
+Call `TC.DrawBoolean(0.25)` to choose true with probability one
+quarter. Omitting the probability requests a fair draw. Both endpoints
+are forced and leave the random stream untouched. Interior probabilities,
+even the smallest positive binary64 value, consume one word.
+
+The worker matched all 30 ranked weighted histories and all 128
+supplemental probes. The latter cover adjacent probabilities across the
+decision boundary, forced endpoints and agreement with a fair Boolean.

@@ -18,7 +18,7 @@ type
     function Uniform(N: QWord): QWord;
     function Sample(Lo, Hi: QWord; Signed: Boolean): QWord;
   public
-    function DrawBoolean: Boolean;
+    function DrawBoolean(P: Double = 0.5): Boolean;
     function DrawInteger(Lo, Hi: Int64): Int64;
     function DrawUnsigned(Lo, Hi: QWord): QWord;
   end;
@@ -158,9 +158,19 @@ begin
     end;
 end;
 
-function TCase.DrawBoolean: Boolean;
+function TCase.DrawBoolean(P: Double): Boolean;
+const
+  Scale: Double = 18446744073709551616.0;
+var
+  Cut: QWord;
 begin
-  Result := not Simplest and (NextWord(State) shr 63 = 0);
+  if not ((P >= 0.0) and (P <= 1.0)) then raise ERangeError.Create('probability');
+  if P = 1.0 then Exit(True);
+  if Simplest or (P = 0.0) then Exit(False);
+  { Trunc returns a signed integer. Separate the high bit before scaling. }
+  if P >= 0.5 then Cut := (QWord(1) shl 63) + QWord(Trunc((P-0.5)*Scale))
+  else Cut := QWord(Trunc(P*Scale));
+  Result := NextWord(State) < Cut;
 end;
 
 function PickIndex(var State: TWords; N: LongWord): LongWord;

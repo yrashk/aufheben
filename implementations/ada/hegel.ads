@@ -8,7 +8,7 @@ package Hegel is
    function Start (Seed : Seed_Type; Budget : Positive) return Runner;
    function Next_Case (R : in out Runner) return Test_Case;
    function Draw_Integer (TC : in out Test_Case; Lo, Hi : Number) return Number;
-   function Draw_Boolean (TC : in out Test_Case) return Boolean;
+   function Draw_Boolean (TC : in out Test_Case; P : Long_Float := 0.5) return Boolean;
    type Outcome is (Passed, Falsified);
    procedure Check
      (Seed : Seed_Type; Budget : Positive;

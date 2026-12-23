@@ -119,19 +119,28 @@ var
 
 var
   I: Integer;
-  Flag: String;
+  Flag, Forced, PText: String;
+  Probability: Double;
   Rejected: Boolean;
   Upper: String;
 begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
   if (Input.Get('op','') = 'replay') or (P.Find('fail_at') <> nil)
-     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'dependent'))
+     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'dependent'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if Kind <> 'boolean' then begin
+  if (Kind = 'boolean') or (Kind = 'weighted') then begin
+    Probability := 0.5;
+    if Kind = 'weighted' then Probability := P.Elements['p'].AsFloat;
+    PText := FloatToStrF(Probability,ffGeneral,17,0);
+    if (Probability = 0.0) or (Probability = 1.0) then begin
+      Forced := 'true';
+      PText := PText + '.0';
+    end else Forced := 'false';
+  end else begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
     if Signed then Mask := QWord(1) shl 63 else Mask := 0;
@@ -149,9 +158,9 @@ begin
   if Kind = 'dependent' then SetLength(History,Budget);
   while Valid < Budget do begin
     TC := R.NextCase;
-    if Kind = 'boolean' then begin
-      if TC.DrawBoolean then Flag := 'true' else Flag := 'false';
-      Emit(Flag, '{"type":"boolean","constraints":{"p":0.5},"was_forced":false,"value":'+Flag+'}',False);
+    if (Kind = 'boolean') or (Kind = 'weighted') then begin
+      if TC.DrawBoolean(Probability) then Flag := 'true' else Flag := 'false';
+      Emit(Flag, '{"type":"boolean","constraints":{"p":'+PText+'},"was_forced":'+Forced+',"value":'+Flag+'}',False);
     end else if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
       Current[1] := Draw(Lo,Hi);

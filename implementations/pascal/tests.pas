@@ -24,7 +24,9 @@ const
   Negative: array[1..12] of Int64 = (-1,-22,-63,-38,-36,-11,-66,-15,-39,-46,-8,-42);
 var
   R: TRunner;
-  TC: TCase;
+  TC, Other: TCase;
+  P: Double;
+  Bits: QWord;
   I: Integer;
 begin
   R.Init(0,12);
@@ -32,6 +34,20 @@ begin
     TC := R.NextCase;
     Assert(TC.DrawInteger(-100,-1) = Negative[I]);
   end;
+  { The two interior values are adjacent binary64 probabilities at the
+    decision boundary for this seed. Neither endpoint consumes a word. }
+  R.Init(1464091,1);
+  TC := R.NextCase;
+  Other := TC;
+  P := 0.17378238329117288;
+  Assert(not TC.DrawBoolean(0.0));
+  Assert(TC.DrawBoolean(1.0));
+  Assert(not TC.DrawBoolean(P));
+  Move(P,Bits,SizeOf(Bits));
+  Inc(Bits);
+  Move(Bits,P,SizeOf(P));
+  Assert(Other.DrawBoolean(P));
+  Assert(TC.DrawInteger(-100,100) = Other.DrawInteger(-100,100));
   R.Init(0,1);
   TC := R.NextCase;
   Assert(TC.DrawInteger(1,1) = 1);

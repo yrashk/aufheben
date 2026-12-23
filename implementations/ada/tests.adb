@@ -28,6 +28,21 @@ begin
       TC := Next_Case (R);
       pragma Assert (Draw_Integer (TC, -100, -1) = V);
    end loop;
+   --  Forced endpoints consume no words. The adjacent interior choices
+   --  enclose the decision cut for this seed's first random word.
+   R := Start (1464091, 1);
+   TC := Next_Case (R);
+   declare
+      Other : Test_Case := TC;
+      Below : constant Long_Float := 0.17378238329117288;
+      Above : constant Long_Float := Long_Float'Adjacent (Below, 1.0);
+   begin
+      pragma Assert (not Draw_Boolean (TC, 0.0));
+      pragma Assert (Draw_Boolean (TC, 1.0));
+      pragma Assert (not Draw_Boolean (TC, Below));
+      pragma Assert (Draw_Boolean (Other, Above));
+      pragma Assert (Draw_Integer (TC, -100, 100) = Draw_Integer (Other, -100, 100));
+   end;
    R := Start (0, 1);
    TC := Next_Case (R);
    pragma Assert (Draw_Integer (TC, 1, 1) = 1);

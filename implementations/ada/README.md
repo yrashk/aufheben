@@ -45,7 +45,7 @@ an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` accepts Boolean, integer, divisibility
 filter and dependent triple generation programs. It emits the callback
 history including choice constraints and supports lossless tagged numbers.
-In the 170-family sample it matched 108 inputs, including 17 complete
+In the 170-family sample it matched 138 inputs, including 22 complete
 families. A fresh comparison from the repository's properties directory
 matched 204 histories with hegeltest 0.6.1 and libhegel 0.53.8.
 
@@ -58,3 +58,14 @@ python differential.py "${args[@]}" --cases 12 --seed 1452901 --vary-budget --ou
 ```
 
 See [implementation notes](NATIVE.md) for coverage limits.
+
+## Weighted Booleans
+
+Call `Draw_Boolean (TC, 0.25)` to choose true with probability one
+quarter. Omitting the probability requests a fair draw. Both endpoints
+are forced and leave the random stream untouched. Interior probabilities,
+even the smallest positive binary64 value, consume one word.
+
+The worker matched all 30 ranked weighted histories and all 128
+supplemental probes. The latter cover adjacent probabilities across the
+decision boundary, forced endpoints and agreement with a fair Boolean.
