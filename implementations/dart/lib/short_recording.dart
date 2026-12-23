@@ -132,7 +132,7 @@ Iterable<_Token> _tokens(Uint8List data) sync* {
 }
 
 // Equal weights use symbol order, then creation order for internal nodes.
-List<int> _widths(Iterable<int> symbols, int minimum) {
+List<int> _widths(Iterable<int> symbols, int minimum, {int limit = 15}) {
   final counts = <int, int>{};
   for (final s in symbols) {
     counts[s] = (counts[s] ?? 0) + 1;
@@ -154,6 +154,38 @@ List<int> _widths(Iterable<int> symbols, int minimum) {
       widths[i]++;
     }
     queue.add((l.$1 + r.$1, serial++, merged));
+  }
+  if (widths.any((w) => w > limit)) {
+    // miniz_oxide enforces the cap by counting slots at maximum depth.
+    // Each split keeps the same capacity and frees one leaf to remove.
+    final sizes = List.filled(limit + 1, 0);
+    var occupied = 0;
+    for (final symbol in counts.keys) {
+      final depth = min(widths[symbol], limit);
+      sizes[depth]++;
+      occupied += 1 << (limit - depth);
+    }
+    while (occupied > (1 << limit)) {
+      sizes[limit]--;
+      var depth = limit - 1;
+      while (sizes[depth] == 0) {
+        depth--;
+      }
+      sizes[depth]--;
+      sizes[depth + 1] += 2;
+      occupied--;
+    }
+    final ranked = counts.keys.toList()
+      ..sort(
+        (a, b) => counts[a] == counts[b]
+            ? a.compareTo(b)
+            : counts[a]!.compareTo(counts[b]!),
+      );
+    for (var depth = 1; depth <= limit; depth++) {
+      for (var i = 0; i < sizes[depth]; i++) {
+        widths[ranked.removeLast()] = depth;
+      }
+    }
   }
   return widths;
 }
@@ -236,9 +268,7 @@ Uint8List _packShort(Uint8List data) {
         if (t.$3 != 0) distance(t.$3),
     ], 1);
     final runs = _runs([...lit, ...dist]).toList();
-    final header = _widths(runs.map((t) => t.$1), 19);
-    if (header.reduce(max) > 7)
-      return Uint8List.fromList([1, ...zlib.encode(data)]);
+    final header = _widths(runs.map((t) => t.$1), 19, limit: 7);
     final code = table(header);
     final n = max(4, 1 + _headerOrder.lastIndexWhere((i) => header[i] != 0));
     emit(5, 3);

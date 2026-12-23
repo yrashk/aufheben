@@ -105,6 +105,20 @@ procedure division.
     move 65 to rec-list-size
     perform rec-replay-list
     if rec-ok not = 0 stop run returning 22 end-if
+    *> Reduced from seed 713414. Two eight-bit header codes require
+    *> redistribution to the seven-bit limit.
+    move 31 to rec-list-size
+    move spaces to rec-blob
+    string
+        'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd'
+        'VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT'
+        'W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw='
+        delimited by size into rec-blob
+    end-string
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-canonical not = rec-blob
+        stop run returning 23
+    end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

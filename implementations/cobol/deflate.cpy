@@ -149,7 +149,6 @@ df-dynamic.
     perform df-pack-widths
     move 7 to df-max-bits
     move 3 to df-alphabet perform df-build
-    if df-last >= df-size exit paragraph end-if
     move 19 to df-size-order
     perform until df-size-order <= 4 or df-width(3, df-priority(df-size-order) + 1) > 0
         subtract 1 from df-size-order
@@ -213,11 +212,46 @@ df-build.
                 move df-parent(df-j) to df-j
                 add 1 to df-depth
             end-perform
-            if df-depth > df-max-bits move df-size to df-last exit paragraph end-if
-            compute df-width(df-alphabet, df-i) = function max(1, df-depth)
+            compute df-depth = function min(df-max-bits, function max(1, df-depth))
+            move df-depth to df-width(df-alphabet, df-i)
+            add 1 to df-depth-count(df-depth)
+            add df-power(df-max-bits - df-depth + 1) to df-occupied
         end-if
     end-perform
+    if df-occupied > df-power(df-max-bits + 1) perform df-rebalance end-if
     perform df-codes.
+
+*> Capping the tree can overfill its deepest level. For each excess
+*> slot, remove a deepest leaf and split the longest shorter code.
+df-rebalance.
+    perform until df-occupied = df-power(df-max-bits + 1)
+        subtract 1 from df-depth-count(df-max-bits)
+        compute df-depth = df-max-bits - 1
+        perform until df-depth-count(df-depth) > 0
+            subtract 1 from df-depth
+        end-perform
+        subtract 1 from df-depth-count(df-depth)
+        add 2 to df-depth-count(df-depth + 1)
+        subtract 1 from df-occupied
+    end-perform
+    *> Assign shortest codes to the heaviest symbols, larger index first
+    *> on a tie. Reuse the discarded merge tree as a selection table.
+    perform varying df-i from 1 by 1 until df-i > df-span(df-alphabet)
+        move df-frequency(df-alphabet, df-i) to df-weight(df-i)
+    end-perform
+    perform varying df-depth from 1 by 1 until df-depth > df-max-bits
+        perform df-depth-count(df-depth) times
+            move 0 to df-best
+            perform varying df-i from 1 by 1 until df-i > df-span(df-alphabet)
+                if df-weight(df-i) >= df-best
+                    move df-weight(df-i) to df-best
+                    move df-i to df-first
+                end-if
+            end-perform
+            move df-depth to df-width(df-alphabet, df-first)
+            move 0 to df-weight(df-first)
+        end-perform
+    end-perform.
 
 *> Reverse canonical Huffman codes once, so all writes are low bit first.
 df-codes.

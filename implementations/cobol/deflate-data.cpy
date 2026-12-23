@@ -45,6 +45,8 @@
             04 df-width binary-long.
             04 df-code binary-long.
 01 df-tree.
+    02 df-depth-count binary-long occurs 15.
+    02 df-occupied binary-long.
     02 df-node occurs 576.
         03 df-weight binary-long.
         03 df-parent binary-long.

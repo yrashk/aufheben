@@ -14,9 +14,10 @@ DISTANCE = (1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385,
 ORDER = (16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)
 
 
-def lengths(symbols, minimum):
+def lengths(symbols, minimum, limit=15):
     # Order equal weights by symbol, with leaves before internal nodes.
-    heap = [(n, i, [i]) for i, n in Counter(symbols).items()]
+    frequency = Counter(symbols)
+    heap = [(n, i, [i]) for i, n in frequency.items()]
     widths = [0] * max(minimum, max((i+1 for _, i, _ in heap), default=0))
     if len(heap) == 1:
         widths[heap[0][1]] = 1
@@ -29,6 +30,21 @@ def lengths(symbols, minimum):
             widths[i] += 1
         heappush(heap, (a+b, serial, left+right))
         serial += 1
+    if max(widths) > limit:
+        # miniz_oxide enforce_max_code_size. Count occupied slots at the
+        # deepest allowed level. Each split replaces one shorter code by
+        # two children, allowing us to remove one excess deepest slot.
+        counts = Counter(min(w, limit) for w in widths if w)
+        occupied = sum(n << (limit - w) for w, n in counts.items())
+        for _ in range(occupied - (1 << limit)):
+            counts[limit] -= 1
+            w = max(k for k, n in counts.items() if k < limit and n)
+            counts[w] -= 1
+            counts[w+1] += 2
+        ranked = sorted(frequency, key=lambda i: (frequency[i], i))
+        for w in range(1, limit+1):
+            for _ in range(counts[w]):
+                widths[ranked.pop()] = w
     return widths
 
 
@@ -128,9 +144,7 @@ def compress(data):
         lit = lengths((v for v, _, _ in items), 257)
         dist = lengths((bisect_right(DISTANCE, d)-1 for _, _, d in items if d), 1)
         packed = list(runs(lit+dist))
-        widths = lengths((v for v, _, _ in packed), 19)
-        if max(widths) > 7:
-            return zlib.compress(data)
+        widths = lengths((v for v, _, _ in packed), 19, limit=7)
         table = codes(widths)
         count = max(4, max(i+1 for i, v in enumerate(ORDER) if widths[v]))
         emit(5, 3)

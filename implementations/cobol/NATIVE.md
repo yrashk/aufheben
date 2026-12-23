@@ -101,9 +101,10 @@ COBOL with [bounded working storage](deflate-data.cpy). It follows
 0.8.9 ([license](LICENSE.miniz)). The writer searches three-byte hash
 chains, tries a longer match one byte ahead, and emits a zlib stream
 with an Adler-32 checksum. It uses fixed codes for 9–47 bytes and dynamic
-codes for 48–1,024. It keeps the raw body on a tie, for larger bodies or
-if the Huffman widths exceed the format limits. These last two cases
-can differ from the Rust recording.
+codes for 48–1,024. It redistributes codes longer than 15 bits for data
+or seven bits for the header in miniz_oxide frequency and symbol order.
+It keeps the raw body on a tie and for bodies above 1,024 bytes. Larger
+recordings can differ from the reference.
 
 The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound

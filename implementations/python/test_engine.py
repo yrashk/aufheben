@@ -11,6 +11,18 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_code_length_limit(self):
+        # Removing choices from seed 713414 still forces an eight-bit code
+        # in the seven-bit DEFLATE header alphabet.
+        values = [-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983,
+                  -8, 12456, 27038, -2876, -371, 6469, 2019, -407, -29,
+                  -20379, -24741, 335, -981, -32768, 20419, -571, 17403,
+                  8989, -3263]
+        expected = ('AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/'
+                    '7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4F'
+                    'Pg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=')
+        self.assertEqual(blob(values), expected)
+
     def test_long_distance_recording(self):
         marker = int.from_bytes(b"ABCDEFGHIJK", "little")
         value = marker | (marker << 8000) | (1 << 8104)

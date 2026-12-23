@@ -73,4 +73,7 @@ fixed DEFLATE codes below 48 bytes and dynamic codes through 1,024 bytes. It fol
 the match selection of miniz_oxide 0.8.9 and the project's short-tape
 implementation. See [the miniz license](LICENSE.miniz). All matching,
 bit packing and checksums run in Dart. The reader accepts longer recordings.
-The writer uses plain records above 1,024 bytes. If the code-length tree exceeds seven bits it falls back to the Dart zlib encoder, which can produce different bytes.
+The writer caps the code lengths at 15 bits for data and seven bits for
+the header. It redistributes longer codes in frequency and symbol order
+as miniz_oxide does. Above 1,024 bytes it uses plain records, which can
+differ from the reference.
