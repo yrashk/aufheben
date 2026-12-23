@@ -126,6 +126,32 @@ python recheck.py reports/list-minima-multiple.json --worker ../implementations/
 All 36 programs matched, including 34 independent failure replays and
 34 changed thresholds. These cases require at least two nonzero values.
 
+### Pass order after deletion
+
+For seed 1451900 and budget 3, draw three to five integers from 0
+through 3 and fail if the sum reaches 9. After accepting `[3,3,3]`,
+the oracle tries `[3,0,3]`. The old worker tried `[1,1,1]` first.
+Both produced 198 callbacks and the same final result. The native
+regression checks the next six probes in order and replays the blob.
+
+From `properties/` with the pinned oracle and a current Go worker, run
+
+```bash
+worker=../implementations/nim/build/worker
+python list_minima.py --multiple --cases 40 --seed 1451903 --out /tmp/after190.json --worker /tmp/go190
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple}.json /tmp/after190.json --replay --check-fixed --worker "$worker"
+python recheck.py reports/{pair-limit,pair-cache,fixed-pair-wide}.json --replay --check-fixed --worker "$worker"
+python list_minima.py --extra --seed 1451910 --cases 64 --worker /tmp/go190 --out /tmp/extra191.json
+python recheck.py /tmp/extra191.json --replay --check-fixed --worker "$worker"
+```
+
+All 196 generated lists and four reductions matched, including 188
+independent replays and 188 changed thresholds.
+All 96 pair cases and 19 witnesses matched, with 33 replays and
+33 changed predicates. All 64 extra cases matched, including 11
+replays and 11 changed predicates. These require a sum beyond the
+maximum possible with only the mandatory elements.
+
 ### Counted draws
 
 The portable worker supports a zero-based count followed by that many

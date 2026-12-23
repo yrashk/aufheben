@@ -282,13 +282,14 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           i += k
       k = k div 2
 
-  proc coordinated() =
+  proc two(i,x,j,y:int):bool {.discardable.} =
+    var xs = best
+    xs[i] = x
+    xs[j] = y
+    attempt(xs)
+
+  proc transfer() =
     let n = best.len
-    proc two(i,x,j,y:int):bool {.discardable.} =
-      var xs = best
-      xs[i] = x
-      xs[j] = y
-      attempt(xs)
     while true:
       # Nested attempts can mutate the captured sequence behind a borrowed
       # alias. Count accepted changes to decide whether to repeat the pass.
@@ -307,6 +308,9 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
             if delta <= hi-b and two(i,mid,j,b+delta): right = mid
             else: left = mid
       if start == improvements: break
+
+  proc coordinated() =
+    let n = best.len
     for i in 0..<n:
       for j in i+1..<min(n,i+4):
         let x = best[i]
@@ -363,23 +367,17 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
             if size == n and n < maximum:
               for k in 0..<3: raw(tape(xs)[0..^2] & @[%true])
 
-  proc redistribute() =
+  proc lowerTogether() =
+    if best.len == 0: return
+    if fixed:
+      coordinated()
+      return
     var remaining = hi
     for value in best:
       if value > remaining:
         coordinated()
         return
       remaining -= value
-    if best.len > 1:
-      while true:
-        let old = best[0..^1]
-        for gap in 1..<min(8,best.len):
-          for i in countdown(best.len-gap-1,0):
-            var xs = best
-            xs[i+gap] += xs[i]
-            xs[i] = 0
-            attempt(xs)
-        if old == best: break
     if best.len in 2..<maximum: attempt(best[0..^2])
     for k in 1..<best.len: attempt(best[0..<k])
     for target in @[0,best[^1]-1].deduplicate:
@@ -401,6 +399,23 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
           else: a = mid
       if old == best: break
 
+  type Step = proc() {.closure.}
+  proc schedule(initial: seq[Step]) =
+    # Retain the previous order within each group. Accepted deletion
+    # passes run before value improvements, then the idle passes.
+    var passes = initial
+    while true:
+      var shorter, improved, idle: seq[Step]
+      for step in passes:
+        let size = best.len
+        let start = improvements
+        step()
+        if best.len < size: shorter.add(step)
+        elif improvements > start: improved.add(step)
+        else: idle.add(step)
+      if shorter.len + improved.len == 0: break
+      passes = shorter & improved & idle
+
   proc scalar() =
     proc mutate() =
       let anchor = best[0]
@@ -414,55 +429,22 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       bisect()
       let x = best[0]
       if x != 0: discard replace(0, (if x > 0: x-1 else: x+1), "inspect")
-    proc zero() = discard replace(0,0)
+    proc tryZero() = discard replace(0,0)
     proc flip() =
       if best[0] < 0: replace(0,-best[0])
     # Bind deletion and individual minimization bisect independently.
-    type Step = proc() {.closure.}
-    var passes: seq[Step] = @[zero,flip,binary,bisect,individual,shorten,mutate]
-    while true:
-      var improved, idle: seq[Step]
-      for step in passes:
-        let previous = best[0]
-        step()
-        if previous == best[0]: idle.add(step)
-        else: improved.add(step)
-      if improved.len == 0: break
-      passes = improved & idle
+    schedule(@[tryZero,flip,binary,bisect,individual,shorten,mutate])
 
-  if not lists: scalar()
-  if lists:
-    for i in 0..<best.len:
-      if best[i] <= 10: replace(i,0,"inspect")
-  if fixed:
-    if minimum != 2 or lo != 0: raise newException(ValueError,"expected nonnegative pair")
-    attempt(@[0,0])
-  var early = false
-  var afterDelete = false
-  var groupsFirst = false
-  while lists:
-    let original = best[0..^1]
-    if early: binary()
-    if fixed:
-      duplicates()
-    elif lists:
-      if groupsFirst:
-        duplicates()
-        deleteSpans()
-        if best.len < original.len: groupsFirst = false
-      else:
-        deleteSpans()
-        let beforeGroups = best
-        duplicates()
-        groupsFirst = original.len == best.len and beforeGroups != best
-    if afterDelete: binary()
+  proc trivial() =
     if minimum > 0: attempt(newSeq[int](minimum))
     while true:
-      let prior = best
+      let prior = improvements
       for i in 0..<best.len:
         replace(i,0)
         if best[i] < 0: replace(i,-best[i])
-      if fixed or prior == best: break
+      if fixed or prior == improvements: break
+
+  proc reorder() =
     if fixed:
       if attempt(best.sorted):
         for i in 0..1: replace(i,0)
@@ -471,21 +453,17 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
         for repeat in 1..2:
           trace.add(%*{"phase":"shrink","draws":[],"choice_nodes":nodes(@[tail]),
                        "verdict":"interrupted","accepted":false})
-    elif lists and best.len > 1:
+    elif best.len > 1:
       attempt(best.sorted)
-      chunks()
-    let before = best[0..^1]
-    if not early and not afterDelete: binary()
-    afterDelete = minimum > 1 and original.len > minimum and best.len == minimum and before != best
-    early = original.len == best.len and best.len > 1 and before != best
-    bisect()
-    lowerOffset()
-    if fixed: coordinated()
-    elif lists and best.len > 0: redistribute()
+
+  proc deleteBlocks() =
+    if best.len > 1: chunks()
+
+  proc neighbors() =
     for i in 0..<best.len:
       byIndex(i,1,"probe")
       replace(i,if hi > -lo: hi else: lo,"probe")
-    if lists and best.len in 1..<maximum:
+    if best.len in 1..<maximum:
       let r = rng.spawn
       var extended = best
       while true:
@@ -503,7 +481,20 @@ proc shrink(p,trace:JsonNode, rng:Stream): JsonNode =
       for delta in 1..5:
         byIndex(i,delta)
         byIndex(i,-delta)
-    if original == best: break
+
+  if not lists: scalar()
+  else:
+    for i in 0..<best.len:
+      if best[i] <= 10: replace(i,0,"inspect")
+    var passes: seq[Step]
+    if fixed:
+      if minimum != 2 or lo != 0: raise newException(ValueError,"expected nonnegative pair")
+      attempt(@[0,0])
+    else: passes.add(deleteSpans)
+    passes.add([duplicates,trivial,reorder])
+    if not fixed: passes.add(deleteBlocks)
+    passes.add([binary,bisect,lowerOffset,transfer,lowerTogether,neighbors])
+    schedule(passes)
   let final = sample(best,"final")
   trace.add(final)
   %*{"status":"fail","draws":final["draws"],"blob":blob(tape(best))}

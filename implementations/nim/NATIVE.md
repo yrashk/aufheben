@@ -22,3 +22,12 @@ The [Nim list reducer](src/hegel/shrink.nim) follows
 [Go implementation](../go/shrink.go). The search uses typed choice values
 to find the previous window and verifies full node equality, including
 forced markers, before proposing a cut. All probes run in Nim.
+
+List pass ordering follows libhegel 0.53.8
+(`libhegel/src/native/shrinker/scheduling.rs`) and the
+[Go reducer](../go/shrink.go) at 1af9d12. Each sweep groups passes by
+whether they shortened the tape, improved values, or made no progress.
+Within each group, the previous order is preserved. Nim records length
+and the number of accepted improvements before each pass. Transferring
+an amount between two elements and lowering both together have separate
+priorities. General stochastic scheduling remains outside this subset.

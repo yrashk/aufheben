@@ -162,6 +162,18 @@ block repeatedListDeletion:
       for node in event["choice_nodes"]: values.add(node["value"])
       doAssert values == @[%true,%0,%true,%2,%true]
 
+block passOrderAfterDeletion:
+  let p = %*{"kind":"list","lo":0,"hi":3,"minimum":3,"maximum":5,"fail_at":9}
+  let run = generate(p,seeded(1451900),3)
+  let trace = run["trace"]
+  doAssert trace.len == 198
+  doAssert trace[130]["accepted"].getBool and trace[130]["draws"] == %*[[3,3,3]]
+  # Value passes improved the previous sweep. Keep their order before
+  # the idle duplicate-group pass, even after shortening the tape.
+  for i,values in [[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]]:
+    doAssert trace[131+i]["draws"] == %*[values]
+  doAssert replay(p,run["result"]["blob"].str) == trace[^1]
+
 block repeatedRedistribution:
   let p = %*{"kind":"list","lo":0,"hi":2,"minimum":5,"maximum":7,"fail_at":4}
   let run = generate(p,seeded(4347296510'u64),9)
