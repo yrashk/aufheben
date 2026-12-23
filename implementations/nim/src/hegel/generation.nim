@@ -97,6 +97,7 @@ proc more(tc: TestCase, p: JsonNode, i: int, stop = false): bool =
 proc label(p: JsonNode): string =
   result = p["kind"].str
   case result
+  of "weighted": result = "boolean"
   of "branch", "tuple":
     for child in p["parts"]: result.add("(" & child.label & ")")
   of "sequence": result.add("(" & p["element"].label & ")")

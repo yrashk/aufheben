@@ -105,6 +105,7 @@ fn shape(p: &J) -> String {
                 .join(",")
         ),
         "sequence" => format!("sequence({})", shape(&p["element"])),
+        "weighted" => "boolean".into(),
         _ => kind.into(),
     }
 }
@@ -836,4 +837,12 @@ fn cloned_stream_mutation_preserves_both_integer_spans() {
     assert_eq!(event["draws"], json!([0, 0, true, false, 0]));
     assert_eq!(event["choice_nodes"][1]["value"], 0);
     assert_eq!(event["choice_nodes"][2]["value"], 0);
+}
+
+#[test]
+fn boolean_copy_preserves_forced_endpoint() {
+    let result = run(&json!({"seed":2, "budget":11, "program":{
+        "kind":"tuple", "parts":[{"kind":"weighted","p":0.0},{"kind":"boolean"}]
+    }}));
+    assert_eq!(result["trace"][10]["draws"], json!([[false, true]]));
 }

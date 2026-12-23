@@ -482,3 +482,9 @@ block changedChildPredicate:
     discard replayResponse(p,saved)
     doAssert false
   except ValueError: discard
+
+# Forced and fair Boolean positions share a label during the first copy.
+block:
+  let pair = %*{"kind":"tuple","parts":[{"kind":"weighted","p":0.0},{"kind":"boolean"}]}
+  let run = generate(pair,seeded(2),11)
+  doAssert run["trace"][10]["draws"] == %*[[false,true]]
