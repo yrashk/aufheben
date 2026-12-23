@@ -50,7 +50,22 @@
               do (when (and (>= k 8) (zerop (logand k (1- k)))) (setf step (floor k 2)))
                  (incf k step))))))
 
-(defun shrink-integer (lo hi first evaluate &optional (depth 0) interrupt)
+(defun descend-chain (depth current leaf interrupt)
+  ;; Node deletion and eight chunk sizes each exhaust a one-slot child.
+  ;; If descent improves the example, retry it before the idle passes.
+  (labels ((structural (level)
+             (when (plusp level) (funcall interrupt level 9))
+             (funcall interrupt (1+ level) 1))
+           (descend (level)
+             (if (= level depth) (funcall leaf)
+                 (let ((start (funcall current)))
+                   (structural level)
+                   (loop for before = (funcall current) do (descend (1+ level))
+                         until (equal before (funcall current)))
+                   (unless (equal start (funcall current)) (descend (1+ level)) (structural level))))))
+    (descend 0)))
+
+(defun shrink-integer (lo hi first evaluate &optional (depth 0) interrupt sibling)
   ;; Reduce signed distances, moving a successful pass to the front.
   (let* ((origin (max lo (min hi 0))) (sign (if (< hi 0) -1 1))
          (low (if (< hi 0) 0 (- lo origin))) (high (if (< hi 0) (- hi lo) (- hi origin)))
@@ -102,18 +117,8 @@
                            (loop for before = best do (funcall pass) until (= before best)))
                        (if (= start best) (push pass idle) (push pass wins))))
                    (unless wins (return))
-                   (setf passes (append (nreverse wins) (nreverse idle)))))
-               (structural (level)
-                 (when (plusp level) (funcall interrupt level 9))
-                 (funcall interrupt (1+ level) 1))
-               (descend (level)
-                 (if (= level depth) (leaf)
-                     (let ((start best))
-                       (structural level)
-                       (loop for before = best do (descend (1+ level)) until (= before best))
-                       ;; A successful descent leads the next pass.
-                       (unless (= start best) (descend (1+ level)) (structural level))))))
-        (descend 0))
+                   (setf passes (append (nreverse wins) (nreverse idle))))))
+        (if sibling (leaf) (descend-chain depth (lambda () best) #'leaf interrupt)))
       (+ origin (* sign best)))))
 
 (defun shrink-pair (hi tape evaluate)
@@ -213,18 +218,3 @@
 (defun chain-tape (depth values)
   (loop repeat depth do (setf values (list (cons :clone values))))
   values)
-
-(defun shrink-child (nodes evaluate)
-  (loop for level from 0 for xs = nodes then (getf node :value)
-        for node = (elt xs 0)
-        do (unless (= (length xs) 1) (error "Expected one nested integer"))
-        until (equal "integer" (getf node :type))
-        do (assert (equal "clone" (getf node :type)))
-        finally
-          (let* ((bounds (getf node :constraints))
-                 (x (shrink-integer
-                     (getf bounds :min-value) (getf bounds :max-value) (getf node :value)
-                     (lambda (n eligible) (funcall evaluate (chain-tape level (list n)) eligible))
-                     level (lambda (depth count)
-                             (dotimes (i count) (funcall evaluate (chain-tape depth nil) nil))))))
-            (return (chain-tape level (list x))))))

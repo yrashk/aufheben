@@ -129,3 +129,9 @@ shrinker descends through child boundaries and replays each interrupted
 candidate. The 300-byte encoder follows the same bounded match search
 as the Python implementation. Larger blocks and exceptional Huffman
 tables still use system zlib and may produce different bytes.
+
+The [child reducer](child-shrink.lisp) minimizes two integer choices
+in one child with common bounds or independent zero-based limits. It
+also handles one integer per sibling created before either draw. It
+shares the scalar reducer and the descent scheduler, with separate
+outcome caches for completed pairs. Arbitrary mixed shrinking is open.
