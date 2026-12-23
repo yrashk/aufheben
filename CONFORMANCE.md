@@ -4540,8 +4540,11 @@ The [ten changed readers](properties/reports/variable-markers-fixed.json)
 also retained their fixed-length results. Generation and shrinking require
 separate evidence. These supplementary checks do not affect ranks.
 
-The [size comparison](properties/reports/marker-sizes.json), updated by
-[six reruns](properties/reports/marker-sizes-recheck.json), still has
-107 differences in saved bytes and 32 errors across 672 requests.
-Only eight paths match all 16 requests. See findings F261 and F262
-and the [reproduction instructions](properties/README.md#can-a-saved-stop-become-a-required-entry).
+The [initial size comparison](properties/reports/marker-sizes.json) and
+[six reruns](properties/reports/marker-sizes-recheck.json) exposed
+107 differences in saved bytes and 32 errors. The [combined comparison](properties/reports/marker-battery.json)
+repeats those 672 requests with 584 exact results, 88 encoding differences
+and no errors. Four all-zero lists now match on all 42 paths. Across the
+full 92 requests per path, 16 paths match every check. The remaining
+26 return the expected choices and verdicts with some different encodings.
+See F261–F263 and the [reproduction instructions](properties/README.md#how-many-entries-fit-in-the-same-space).

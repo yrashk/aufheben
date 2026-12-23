@@ -314,3 +314,58 @@ class ListPrefix(TestCase):
             totals = Counter(v for row in d['workers'].values() for g in row.values() for v in g.values())
             self.assertEqual(totals, {'exact': 96} if end else
                              {'exact': 513, 'replay:envelope': 127, 'replay:error': 32})
+
+    def test_marker_capacity_controls(self):
+        from marker_sizes import battery
+        cases, hashes = battery()
+
+        def report(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        for name, label in [('marker-sizes', 'size'), ('marker-count', '8423151'),
+                            ('marker-count-before', '8423151'), ('marker-reduced-before', 'reduced')]:
+            self.assertEqual(hashes[label], report(name)['sha256'])
+        self.assertNotEqual(hashes['8423151'], hashes['8423159'])
+        before = report('marker-reduced-before')['workers']
+        for key, limit in [('zig', 66), ('cobol', 96), ('lira', 96)]:
+            self.assertEqual(before[key], {str(n): {'full': 'exact' if n <= limit else 'replay:error'}
+                                           for n in (66, 67, 96, 97)})
+        expected = {}
+        for name, checks in cases:
+            expected[name] = {change: 'exact' for change, _, _ in checks}
+            if len(checks) != 4:
+                continue
+            count, size = map(int, name.split('/')[1].split('-'))
+            self.assertEqual(len({req['blob'] for _, req, _ in checks}), 1)
+            self.assertEqual(len(payload(checks[0][1]['blob'])), size)
+            full, shorter, required, outside = [exp['trace'][0] for _, _, exp in checks]
+            self.assertEqual(len(full['choice_nodes']), 2*count+1)
+            self.assertEqual(shorter['draws'], [full['draws'][0][:-1]])
+            self.assertEqual(required['draws'], shorter['draws'])
+            self.assertEqual(sum(n['was_forced'] for n in required['choice_nodes']), count-1)
+            self.assertEqual(outside, dict(required, verdict='pass'))
+            for stale in [shorter, outside]:
+                wrong = dict(event=stale, blob=checks[2][2]['result']['blob'])
+                self.assertEqual(replay_difference(checks[2][2], wrong)['category'], 'replay:event')
+        self.assertEqual(sum(map(len, expected.values())), 92)
+        current = report('marker-battery')
+        self.assertEqual(current['sha256'], hashes)
+        self.assertEqual(current['workers'].keys(), report('marker-sizes')['workers'].keys())
+        for key, row in current['workers'].items():
+            self.assertEqual({g: v.keys() for g, v in row.items()}, {g: v.keys() for g, v in expected.items()})
+            self.assertEqual(row['reduced/67']['full'], 'exact')
+            self.assertEqual(row['reduced/97']['full'], 'exact')
+            if key in ('zig', 'cobol', 'lira', 'clojure', 'clojure-adapted',
+                       'ruby', 'ruby-meganemura-adapted', 'julia'):
+                self.assertEqual(row, expected, key)
+        from collections import Counter
+        counts = Counter(v for row in current['workers'].values() for pair in row.values() for v in pair.values())
+        self.assertEqual(counts, {'exact': 2528, 'replay:envelope': 1336})
+        for name, label in [('marker-count', '8423151'), ('marker-count-before', '8423151'),
+                            ('marker-sizes', 'size'), ('marker-sizes-recheck', 'size')]:
+            for key, prior in report(name)['workers'].items():
+                for group, changes in prior.items():
+                    for change, result in changes.items():
+                        if result == 'exact':
+                            self.assertEqual(current['workers'][key][label+'/'+group][change], 'exact',
+                                             (key, label, group, change))

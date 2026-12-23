@@ -37,8 +37,10 @@ function reveal() {
     row.scrollIntoView({block: 'start'});
   }
   if (row?.tagName === 'DETAILS') {
-    if (row.hidden) reset();
-    row.open = true;
+    if (row.closest('[data-group][hidden]')) reset();
+    for (let section = row; section; section = section.parentElement?.closest('details')) {
+      section.open = true;
+    }
     row.scrollIntoView();
   }
 }

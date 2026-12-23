@@ -6603,3 +6603,33 @@ A second read drops one entry and saves the shorter list. Compare the
 [first run](reports/marker-sizes.json) and [six reruns](reports/marker-sizes-recheck.json)
 by worker and input hash. Each key gives the entry count and original
 body size. An envelope difference means the decoded tape matched.
+
+## How many entries fit in the same space?
+
+For a marked list with *n* entries the body contains six fixed bytes,
+eight bytes per entry and the signed integer payloads. That gives two
+ways to reach exactly 1,158 bytes.
+
+| Entries | Bytes per integer | Calculation |
+| ---: | ---: | --- |
+| 96 | 4 | 6 + 96 × 12 |
+| 128 | 1 | 6 + 128 × 9 |
+
+Run all four subsets against one worker from this directory.
+
+```sh
+python marker_sizes.py --battery --worker zig ../implementations/zig/zig-out/bin/worker --out /tmp/marker-battery.json
+```
+
+| Subset | Run separately | Requests |
+| --- | --- | ---: |
+| Original size checks | Omit `--battery` | 16 |
+| Zero lists on either side of the old limits | `--reduced-counts` | 4 |
+| Fixed byte sizes with generated signed values | `--equal-size-seed 8423151` | 36 |
+| Repeat with fresh values and rotation | `--equal-size-seed 8423159` | 36 |
+
+The last two subsets read every entry, reduce the maximum by one,
+raise the minimum and then move the upper failure limit. Changing the
+minimum changes the forced flags even if the numbers stay the same.
+The last edit changes only the verdict. The 16 earlier requests appear
+once in the combined [report](reports/marker-battery.json).

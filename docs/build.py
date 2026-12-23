@@ -1153,7 +1153,10 @@ def variable_marker_law(data):
     previous = load('list-markers-expanded')['workers']
     sizes, retry = load('marker-sizes'), load('marker-sizes-recheck')
     require(sizes['sha256'] == retry['sha256'], 'Changed marker boundary inputs')
-    edges = sizes['workers'] | retry['workers']
+    latest = load('marker-battery')
+    require(latest['sha256']['size'] == sizes['sha256'], 'Missing historical marker sizes')
+    edges = latest['workers']
+    capacity_rows, capacity_complete = [], 0
     labels, profiles = worker_labels(data), profile_links(data)
     require(edges.keys() == previous.keys() <= labels.keys(), 'Missing marker path')
     rows, complete = [], 0
@@ -1164,7 +1167,20 @@ def variable_marker_law(data):
             groups = batch['workers'][key].values()
             require(sum(sum(g.values()) for g in groups) == 432, 'Incomplete marker report')
             cells.append(f'<td>{sum(g["matched"] for g in groups)} / 432</td>')
-        counts = Counter(v for pair in edges[key].values() for v in pair.values())
+        def results(prefix):
+            return Counter(v for case, pair in edges[key].items()
+                           if case.startswith(prefix + '/') for v in pair.values())
+
+        capacity = []
+        passed = True
+        for label, n in [('reduced', 4), ('8423151', 36), ('8423159', 36)]:
+            tally = results(label)
+            require(sum(tally.values()) == n, 'Incomplete count controls')
+            capacity.append(f'<td>{tally["exact"]} / {n}</td>')
+            passed &= tally['exact'] == n
+        counts = results('size')
+        capacity_complete += passed and counts['exact'] == 16
+        capacity_rows.append(f'<tr><th>{name}</th><td>{counts["exact"]} / 16</td>{"".join(capacity)}</tr>')
         require(sum(counts.values()) == 16, 'Incomplete marker size report')
         complete += counts['exact'] == 16
         cells.extend(f'<td>{counts[k]}</td>' for k in ('exact', 'replay:envelope', 'replay:error'))
@@ -1178,7 +1194,8 @@ def variable_marker_law(data):
     links = ' · '.join(f'<a href="{BLOB}/properties/reports/{file}.json">{label}</a>'
                        for file, label in [('list-markers-expanded', 'Earlier cases'),
                                            ('variable-markers', 'A'), ('variable-markers-fresh', 'B'),
-                                           ('marker-sizes', 'Size checks'), ('marker-sizes-recheck', 'Six reruns')])
+                                           ('marker-sizes', 'Size checks'), ('marker-sizes-recheck', 'Six reruns'),
+                                           ('marker-battery', 'Current results')])
     return f'''<details class="prose" id="variable-markers">
     <summary>When can a list ignore a stop? · {complete} of {len(edges)} paths also match every size check</summary>
     <p>A statement records a debit of 3 and a deposit of 5. Before each entry the recording
@@ -1199,6 +1216,21 @@ def variable_marker_law(data):
     <table><thead><tr><th>Path</th><th>Earlier</th><th>A</th><th>B</th><th>Exact</th>
     <th>Bytes differ</th><th>Error</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
     <p>{links}</p></details>
+    <details id="marker-counts"><summary>How many entries fit in the same space? · {capacity_complete} of {len(edges)} paths matched all 92 checks</summary>
+    <p>At 1,024 bytes we can fit 95, 96 or 97 readings by changing how many bytes each
+    integer needs. At 1,158 bytes we can fit 96 four-byte readings or 128 one-byte readings.
+    Every entry adds a continue decision and a number. The final stop takes one more slot,
+    bringing a 128-entry list to 257 choices.</p>
+    <p>Try <a href="implementation-zig.html#guide-skip-the-last-meter-reading">dropping the last reading in Zig</a>,
+    <a href="implementation-cobol.html#guide-what-changes-at-the-128th-reading">counting the choices in COBOL</a>
+    or <a href="implementation-lira.html#guide-does-the-last-reading-trip-the-alarm">setting an alarm in Lira</a>.</p>
+    <p>The size column repeats the 16 checks above. Four all-zero recordings isolate the
+    limits at 66 and 96 entries. Seeds 8423151 and 8423159 each test nine lists four ways.
+    Read every entry, skip the last, require the first part, then lower the failure limit by one.
+    Counts show exact matches and leave the ranking unchanged.</p>
+    <table><thead><tr><th>Path</th><th>Size</th><th>Zeros</th><th>8423151</th><th>8423159</th></tr></thead>
+    <tbody>{''.join(capacity_rows)}</tbody></table>
+    <p><a href="findings.html#F263">Why these counts?</a> · <a href="{BLOB}/properties/reports/marker-battery.json">Results at {latest['revision'][:8]}</a></p></details>
     <details><summary>Read the generated checks</summary>{''.join(code)}</details></details>'''
 
 
