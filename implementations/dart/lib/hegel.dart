@@ -1,7 +1,10 @@
+import 'dart:convert';
+import 'dart:io' show zlib;
 import 'dart:math';
 import 'dart:typed_data';
 
 part 'floats.dart';
+part 'replay.dart';
 
 class _Stream {
   final List<int> state;

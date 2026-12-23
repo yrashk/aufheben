@@ -101,6 +101,46 @@ Map replay(Map p, String blob) {
 
 Map run(Map r) {
   final p = r['program'] as Map;
+  final affine = p['kind'] == 'affine';
+  if (r['op'] == 'replay' && (p['kind'] == 'integer' || affine)) {
+    if (!p.keys.every(
+      {
+        if (affine) ...['scale', 'offset'],
+        'kind',
+        'lo',
+        'hi',
+        'fail_at',
+        'fail_through',
+        'even_only',
+        'multiple_of',
+      }.contains,
+    )) {
+      throw UnsupportedError('Unsupported integer replay option');
+    }
+    final (raw, tc) = replayInteger(r['blob'], big(p['lo']), big(p['hi']));
+    final x = affine ? raw * big(p['scale']) + big(p['offset']) : raw;
+    final reject =
+        (p['even_only'] == true && x.isOdd) ||
+        (p.containsKey('multiple_of') &&
+            x % big(p['multiple_of']) != BigInt.zero);
+    final fail =
+        p.containsKey('fail_at') &&
+        x >= big(p['fail_at']) &&
+        (!p.containsKey('fail_through') || x <= big(p['fail_through']));
+    return {
+      'event': {
+        'phase': 'final',
+        'draws': [x],
+        'choice_nodes': tc.choices,
+        'verdict': reject
+            ? 'reject'
+            : fail
+            ? 'fail'
+            : 'pass',
+      },
+      'blob': integerBlob(raw),
+    };
+  }
   final dependent = p['kind'] == 'dependent';
   final draw = compile(dependent ? {...p, 'kind': 'integer'} : p);
   if (r['op'] == 'replay' && p['kind'] == 'float') return replay(p, r['blob']);

@@ -40,3 +40,11 @@ distribution, a floating-point quantile selects the bit length. The
 remaining bits come from random bytes, with rejection above the allowed
 maximum. Only the argument to the distribution is capped at the largest
 finite double. The integer bounds and the recorded values stay exact.
+
+## Single-integer replay
+
+[The codec](lib/replay.dart) reads raw and zlib-compressed V1 tapes with
+one integer. It accepts the ten legacy fixed-width tags and the signed
+variable-length format. Output uses the shortest signed little-endian
+encoding and a raw envelope. A different envelope can represent identical
+choice bytes. The worker also supports affine projections of that first integer. It validates unused records, including nested clones. Multi-draw replay and automatic integer shrinking remain open.

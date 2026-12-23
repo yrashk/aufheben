@@ -53,8 +53,9 @@ At 0 and 1 the result is forced and the next draw uses the same random
 word it would have seen without that call. A tiny positive probability
 still consumes a word even when its 64-bit threshold rounds down to zero.
 
-This first version records the failing choices. Shrinking and general replay
-remain open. It requires native 64-bit Dart integer operations.
+The runner records failing choices. You can replay a single integer or
+float. General replay and shrinking remain open. Use the native Dart VM
+for its 64-bit integer operations.
 
 ## Draw a pair
 
@@ -266,6 +267,31 @@ range uses a different sampling algorithm, so the sequences can differ.
 
 Keep the endpoints as `BigInt` throughout. Converting either large
 range to `double` would make the first and last seat indistinguishable.
+
+## Replay one integer after changing the property
+
+Run [recorded.dart](recorded.dart) with `dart recorded.dart`. Save the
+second position in a three-value range, then try two failure thresholds.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final start = BigInt.one << 160;
+  final blob = integerBlob(start + BigInt.one);
+  final (value, _) = replayInteger(blob, start, start + BigInt.two);
+  print(value - start);
+  print(value >= start + BigInt.one);
+  print(value >= start + BigInt.two);
+}
+```
+
+The output is `1`, `true`, then `false`. Raising the threshold by one
+makes the failure disappear. The recorded value is still legal.
+
+Now replace the last argument of `replayInteger` with `start`. Replay
+throws an `ArgumentError` before either comparison runs. The new
+interval leaves no room for the recorded choice.
 
 ## Verify the package
 

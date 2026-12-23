@@ -3,6 +3,61 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  final affine = run({
+    'op': 'replay',
+    'program': {
+      'kind': 'affine',
+      'lo': 0,
+      'hi': 128,
+      'scale': -2,
+      'offset': 1,
+      'fail_at': -255,
+    },
+    'blob': 'AAEAAAAACgIAAACAAA==',
+  });
+  if (affine['event']['draws'].single != BigInt.from(-255) ||
+      affine['event']['choice_nodes'].single['value'] != BigInt.from(128) ||
+      affine['blob'] != 'AAEAAAAACgIAAACAAA==')
+    throw StateError('affine replay');
+  final (zero, _) = replayInteger(
+    'AAIAAAAACgEAAAAABQAAAAA=',
+    BigInt.zero,
+    BigInt.zero,
+  );
+  if (zero != BigInt.zero) throw StateError('unused clone');
+  try {
+    replayInteger('AAIAAAAACgEAAAAABQAAAA==', BigInt.zero, BigInt.zero);
+    throw StateError('truncated clone');
+  } on FormatException {
+    // Unused declared records must still be readable.
+  }
+
+  for (final entry in {
+    -129: 'AAEAAAAACgIAAAB//w==',
+    -128: 'AAEAAAAACgEAAACA',
+    0: 'AAEAAAAACgEAAAAA',
+    127: 'AAEAAAAACgEAAAB/',
+    128: 'AAEAAAAACgIAAACAAA==',
+  }.entries) {
+    final x = BigInt.from(entry.key);
+    if (integerBlob(x) != entry.value ||
+        replayInteger(entry.value, x, x).$1 != x) {
+      throw StateError('sign byte at $x');
+    }
+  }
+  for (final n in [BigInt.one << 4096, -(BigInt.one << 4096)]) {
+    final blob = integerBlob(n);
+    final (x, tc) = replayInteger(blob, n, n);
+    if (x != n || tc.choices.single['value'] != n)
+      throw StateError('lost precision');
+    try {
+      replayInteger(blob, n + BigInt.one, n + BigInt.two);
+      throw StateError('out-of-bounds recording accepted');
+    } on ArgumentError {
+      // The choice is checked before a property can use it.
+    }
+  }
+
   for (final bits in [200, 500, 1153]) {
     if (offsets(bits).join(',') != '0,132,105,50,103,254,31,8,64,186,116,162') {
       throw StateError('translated offsets at $bits bits');
