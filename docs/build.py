@@ -13,10 +13,11 @@ from pathlib import Path
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
-from pygments.lexers import PythonLexer, get_lexer_by_name
+from pygments.lexers import PythonLexer
 from pygments.util import ClassNotFound
 from markdown_it import MarkdownIt
 
+from guide_lexers import guide_lexer
 from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports, require
 
 SITE = DOCS / '_site'
@@ -106,10 +107,12 @@ def name(p):
 
 
 def colored(code, lang, attrs):
-    try:
-        lexer = get_lexer_by_name(lang)
-    except ClassNotFound:
+    if not lang:
         return esc(code)
+    try:
+        lexer = guide_lexer(lang)
+    except ClassNotFound as error:
+        raise ValueError(f"Unknown code fence {lang!r}. Add a lexer or use text.") from error
     return highlight(code,lexer,FORMATTER)
 
 def profile_url(p):
