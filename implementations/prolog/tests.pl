@@ -10,6 +10,9 @@ reflexive(X-X).
 boolean_value(B) :- memberchk(B,[false,true]).
 
 tests :-
+    Huge is 1<<1024,
+    check(integer(0,Huge),3569362060064302749,1,=(52233097932781),passed(1)),
+    check(integer(0,Huge),3569362060064302750,1,=(659),passed(1)),
     check(integer(-100,100),42,100,square,passed(100)),
     check(integer(-2,4),42,2,nonnegative,counterexample(-1)),
     check(integer(-2,4),42,1,nonnegative,counterexample(-1)),

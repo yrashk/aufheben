@@ -198,7 +198,9 @@ magnitudeFrom: low to: high
     | center below above span left right sample width magnitude floor room bits value |
     center := (0 max: low) min: high.
     below := center - low. above := high - center. span := below max: above.
-    left := self cdf: -0.5. right := self cdf: span + 0.5.
+    left := self cdf: -0.5.
+    "Cap the density argument before binary64 conversion. Keep the integer span intact."
+    right := self cdf: (span min: (1 << 1024) - (1 << 971)) + 0.5.
     sample := self inverse: left + (self unit * (right - left)).
     width := span highBit min: sample rounded highBit.
     magnitude := 0.

@@ -16,4 +16,6 @@ forced := sample child.
 (forced integerFrom: -2 to: 4) = -1 ifFalse: [self error: 'Forced choices consumed a random word'].
 (AufhebenProtocol encode: (1 << 64)) = #('integer' '18446744073709551616')
     ifFalse: [self error: 'Wide tag lost'].
+((AufhebenStream seed: 3569362060064302749) child integerFrom: 0 to: 1 << 1024) = 52233097932781
+    ifFalse: [self error: 'Oversized span changed the quantile'].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

@@ -163,7 +163,8 @@ huge(P,Q,T,U,A,L,H,V) -->
 magnitude(L,H,V) -->
     unit(U),
     {C is max(L,min(0,H)), Minus is C-L, Plus is H-C, Span is max(Minus,Plus),
-     cdf(-0.5,A), Top is Span+0.5, cdf(Top,B), R is A+U*(B-A), inverse(R,X),
+     % Clamp only the floating-point argument to the largest finite binary64.
+     cdf(-0.5,A), Top is min(Span, (1<<1024)-(1<<971))+0.5, cdf(Top,B), R is A+U*(B-A), inverse(R,X),
      ( X < 0.5 -> Width=0 ; Width is min(msb(Span),msb(round(X)))+1 )},
     ( {Width =:= 0} -> {M=0}
     ; {Floor is 1<<(Width-1), Room is min(Floor-1,Span-Floor), (Room=:=0 -> Bits=0 ; Bits is msb(Room)+1)},
