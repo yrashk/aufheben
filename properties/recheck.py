@@ -9,7 +9,7 @@ import subprocess
 import zlib
 
 from conformance import compare, difference, request
-from counted_replay import oracle_check, validate_history
+from counted_replay import oracle_check
 from mixed_campaign import payload as tape_payload
 from differential import h, oracle, ref
 
@@ -118,8 +118,6 @@ def main():
         for origin, case in inputs:
             budget = case.get("budget", ref.OPTIONS["test_cases"])
             run = oracle.record(case["program"], case["seed"], budget)
-            if case["program"]["kind"] == "counted":
-                validate_history(case["program"], run)
             expected = ref.encode(dict(trace=run["trace"], result=run["result"]))
             payload = ref.encode(dict(case, budget=budget))
             replay = args.replay and expected["result"]["status"] == "fail"

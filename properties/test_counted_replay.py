@@ -197,7 +197,8 @@ class CountedReplay(unittest.TestCase):
     def test_counted_campaign_inputs(self):
         from differential import SALT_ORDER, draw, h
         root = Path(__file__).parent / "reports"
-        for name in ("sbcl-counted", "erlang-counted-before"):
+        for name in ("sbcl-counted", "erlang-counted-before", "rust-counted",
+                     "typescript-counted", "java-counted"):
             report = json.loads((root / (name + ".json")).read_text())
             for batch in report["batches"]:
                 family = batch["family"]
@@ -216,6 +217,28 @@ class CountedReplay(unittest.TestCase):
         self.assertEqual(run["trace"][8]["draws"], [1, 0])
         self.assertEqual(run["result"]["draws"], [1, 0])
         self.assertFalse(any(e.get("accepted") for e in run["trace"]))
+
+    def test_constraints_on_interrupted_counted_suffix(self):
+        import reference as ref
+        p = dict(kind="counted", lo=0, hi=65, sized=True, fail_at=0)
+        run = ref.record(p, 42, budget=2)
+        validate_history(p, run)
+        event = next(e for e in run["trace"] if e["draws"][0] == 65)
+        self.assertEqual(event["verdict"], "interrupted")
+        event["choice_nodes"][-1]["constraints"]["max_value"] = 65
+        with self.assertRaisesRegex(ValueError, "wrong counted choice"):
+            validate_history(p, run)
+
+    def test_consistent_but_nonminimal_tape(self):
+        import reference as ref
+        p = dict(kind="counted", lo=0, hi=6, sized=True, fail_at=1, multiple_of=3)
+        run = ref.record(p, 55, budget=32)
+        validate_history(p, run)
+        for xs in ([6] + [0]*6, [3, 0, 1, 0]):
+            run["trace"][-1] = expected(p, xs)
+            run["result"].update(draws=xs, blob=raw(xs))
+            with self.assertRaisesRegex(ValueError, "nonminimal counted failure"):
+                validate_history(p, run)
 
     def test_removed_predicate(self):
         p = dict(kind="counted", lo=0, hi=0)

@@ -49,13 +49,25 @@ def generate(seed, count, shrink=False):
 
 def expected(p, xs):
     n = xs[0]
-    limit = p["hi"] // max(1, n) if p["sized"] else p["hi"]
-    if len(xs) != n+1 or not 0 <= n <= p["hi"] or any(not 0 <= x <= limit for x in xs[1:]):
+    if len(xs) != n+1:
         raise ValueError(("invalid counted sequence", p, xs))
-    nodes = [dict(type="integer", value=x, was_forced=False,
-                  constraints=dict(min_value=0, max_value=limit if i else p["hi"],
-                                   weights=None, shrink_towards=0)) for i, x in enumerate(xs)]
-    return dict(phase="final", verdict="fail", draws=xs, choice_nodes=nodes)
+    return dict(phase="final", verdict="fail", draws=xs, choice_nodes=expected_nodes(p, xs))
+
+
+def expected_nodes(p, draws):
+    """Reconstruct each bound from the callback values, including partial suffixes."""
+    n = draws[0]
+    limit = p["hi"] // max(1, n) if p.get("sized") else p["hi"]
+    nodes = []
+    for i, x in enumerate(draws):
+        lo = 0 if i and p.get("sized") else p["lo"]
+        hi = limit if i else p["hi"]
+        if type(x) is not int or not lo <= x <= hi:
+            raise ValueError(("invalid count or element", p, draws))
+        nodes.append(dict(type="integer", value=x, was_forced=False,
+                          constraints=dict(min_value=lo, max_value=hi,
+                                           weights=None, shrink_towards=0)))
+    return nodes
 
 
 def raw(xs):
@@ -66,9 +78,7 @@ def validate_history(p, run):
     """Check counted semantics independently of reference and candidate equality."""
     for event in run["trace"]:
         n, *xs = event["draws"]
-        limit = p["hi"] // max(1, n) if p.get("sized") else p["hi"]
-        if (not p["lo"] <= n <= p["hi"] or len(xs) > n
-                or any(not p["lo"] <= x <= limit for x in xs)):
+        if len(xs) > n:
             raise ValueError(("invalid count or element", p, event))
         verdict = "pass"
         if len(xs) < n:
@@ -89,6 +99,28 @@ def validate_history(p, run):
             raise ValueError(("stale counted blob", p, result))
     elif any(e["verdict"] == "fail" for e in run["trace"]):
         raise ValueError(("lost counted failure", p, result))
+    for event in run["trace"]:
+        nodes = expected_nodes(p, event["draws"])
+        if event["phase"] == "unreported":
+            nodes = None
+        diff = difference(nodes, event["choice_nodes"])
+        if diff:
+            raise ValueError(("wrong counted choice", diff, p, event))
+        if (event["phase"] == "shrink") != ("accepted" in event) or (
+                "accepted" in event and type(event["accepted"]) is not bool):
+            raise ValueError(("invalid acceptance marker", p, event))
+
+    # A count-only predicate has a computable minimum even if a cached
+    # proposal means the trace never marks the final tape as accepted.
+    if result["status"] == "fail" and p["lo"] == 0 and any(
+            e["phase"] == "shrink" for e in run["trace"]):
+        lower = max(0, p["fail_at"])
+        divisor = p.get("multiple_of", 1)
+        if p.get("even_only") and divisor % 2:
+            divisor *= 2
+        minimum = lower + (-lower) % divisor
+        if result["draws"] != [minimum] + [0] * minimum:
+            raise ValueError(("nonminimal counted failure", p, result))
 
 
 def variants(run):

@@ -1,0 +1,4489 @@
+{
+  "seed": 1452039,
+  "cases": 128,
+  "control": false,
+  "batches": [
+    {
+      "family": "ipv4",
+      "cases": 128,
+      "failures": 39,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "ipv4"
+            },
+            "seed": 6260705749513798669,
+            "budget": 11
+          },
+          "reduced": {
+            "program": {
+              "kind": "ipv4"
+            },
+            "seed": 6260705749513799524,
+            "budget": 11
+          },
+          "attempts": 101,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[1].value",
+            "rust": 7,
+            "candidate": 91,
+            "rust_draws": [
+              "7.236.38.127"
+            ],
+            "candidate_draws": [
+              "91.232.83.201"
+            ]
+          },
+          "occurrences": 39
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799524,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798669,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798464,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 14
+          },
+          "seed": 6260705749513799532,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705748338866331,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749516155075,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749518187328,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799012,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 6260705749513811552,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798721,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799835,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513803620,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749514021799,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798457,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 6
+          },
+          "seed": 14096992886294335332,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 10
+          },
+          "seed": 6260705749514369103,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705759051867254,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513803620,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799492,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 6331469558387899060,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799502,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749504199655,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 83486976,
+            "prefix": 26
+          },
+          "seed": 6260804160204705651,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799524,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 6260705749513799525,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749480245093,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 6260705749945430921,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 6260705749513799451,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749015290617,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 99,
+            "prefix": 32
+          },
+          "seed": 6260705749513798878,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 12288,
+            "prefix": 21
+          },
+          "seed": 6260705749513798389,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 6260705749513799521,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 6260705749513803004,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 168189952,
+            "prefix": 19
+          },
+          "seed": 6260705749513798156,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 6260705749513804959,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513803931,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 6260705749513801163,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513807716,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 14
+          },
+          "seed": 6260608816587613859,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798530,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798158,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 6260705749513801572,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 513856,
+            "prefix": 28
+          },
+          "seed": 6260705680907950423,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749514917950,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513925956,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 68493312,
+            "prefix": 19
+          },
+          "seed": 6260705749513798949,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799653,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513803381,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513574805,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 225966,
+            "prefix": 31
+          },
+          "seed": 6260705749514320027,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513942374,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 6260705749504481608,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 58368,
+            "prefix": 22
+          },
+          "seed": 6260705758005764597,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705655923952322,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 43264,
+            "prefix": 26
+          },
+          "seed": 6260705749513815194,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749519095710,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513801572,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513866817,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1277262,
+            "prefix": 31
+          },
+          "seed": 6260705749513854324,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513801572,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705748261046486,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 196599808,
+            "prefix": 19
+          },
+          "seed": 6260705749513799547,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 25693,
+            "prefix": 32
+          },
+          "seed": 6260705749513834169,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 6260705749513822763,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 6260702334777924523,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799538,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 19
+          },
+          "seed": 2962666287340976283,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 5898240,
+            "prefix": 15
+          },
+          "seed": 6260761216980614824,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 6260705749513799520,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705748338866331,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513870572,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 6260705749858511052,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 6260705749513811839,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 70545408,
+            "prefix": 20
+          },
+          "seed": 6260705749513912961,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799525,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799522,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513845887,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799521,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 6260705749513799492,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 6260705749513799535,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4004,
+            "prefix": 31
+          },
+          "seed": 6260705749513799268,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 6016000,
+            "prefix": 22
+          },
+          "seed": 6260705749590309025,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799615,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1056,
+            "prefix": 29
+          },
+          "seed": 6260705749513799408,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513989608,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 6260705749513799437,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799652,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 5706635421040017764,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513902574,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 13
+          },
+          "seed": 6260705749513803358,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799126,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798988,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 5
+          },
+          "seed": 6260705749513799486,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513828507,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749514936072,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 92274688,
+            "prefix": 9
+          },
+          "seed": 6260705749513799451,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799451,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 6260705749513799532,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260706760333028331,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 536870912,
+            "prefix": 24
+          },
+          "seed": 6260705749513809234,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799652,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 11
+          },
+          "seed": 6260705749513799426,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705642307187990,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513831279,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4096,
+            "prefix": 21
+          },
+          "seed": 6260705749513799521,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705783873537893,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 39916800,
+            "prefix": 31
+          },
+          "seed": 8584170719610927259,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 131072,
+            "prefix": 15
+          },
+          "seed": 6260705749524111675,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 5
+          },
+          "seed": 6260705749513799532,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 6260705749543797265,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 4
+          },
+          "seed": 6260705749729770316,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 6260705749513799268,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799451,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799231,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 10
+          },
+          "seed": 6260705749513799525,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513798805,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749515368603,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 2
+          },
+          "seed": 6260705749513799652,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513799610,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513801153,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 165838848,
+            "prefix": 21
+          },
+          "seed": 6260704089417669866,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749513820815,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 6252371616587349622,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 6260705749513799515,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705732061139112,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2179072,
+            "prefix": 19
+          },
+          "seed": 6260705749513801508,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4"
+          },
+          "seed": 6260705749501355150,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 1603,
+            "prefix": 32
+          },
+          "seed": 6260705749513799527,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "ipv4-boundaries",
+      "cases": 128,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121589459124,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 4204702121589502553,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702092710516408,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294836224,
+            "prefix": 15
+          },
+          "seed": 4204864691819221831,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 25
+          },
+          "seed": 4204702121589459083,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967294,
+            "prefix": 32
+          },
+          "seed": 4204702121589310214,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 1
+          },
+          "seed": 4204702121589459336,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 32
+          },
+          "seed": 4204702121588366006,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4204702121590297374,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967294,
+            "prefix": 32
+          },
+          "seed": 4204702121589460392,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294966784,
+            "prefix": 23
+          },
+          "seed": 4204702121593074281,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 4204702121589459123,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483392,
+            "prefix": 24
+          },
+          "seed": 4204702121589468985,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 4204702121589459941,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294966784,
+            "prefix": 23
+          },
+          "seed": 4204702121589431582,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 7
+          },
+          "seed": 4204702121589471077,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967294,
+            "prefix": 32
+          },
+          "seed": 4204702121589467316,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 25
+          },
+          "seed": 4204702121508074899,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 15
+          },
+          "seed": 4204702121589459147,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4204700598524483798,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294901760,
+            "prefix": 16
+          },
+          "seed": 4204702121272857851,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4286578688,
+            "prefix": 9
+          },
+          "seed": 4204707522309035840,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 15
+          },
+          "seed": 4204702121589472412,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967294,
+            "prefix": 31
+          },
+          "seed": 4204702121589459416,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121580280459,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483646,
+            "prefix": 31
+          },
+          "seed": 4204702121589460119,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121589438521,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 15
+          },
+          "seed": 4204702121589459002,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121591300152,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4286578688,
+            "prefix": 9
+          },
+          "seed": 4204702120795191115,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967294,
+            "prefix": 31
+          },
+          "seed": 4204702121589460811,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 24
+          },
+          "seed": 4204702107175472851,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2113929216,
+            "prefix": 7
+          },
+          "seed": 4204702121589459053,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967292,
+            "prefix": 30
+          },
+          "seed": 4204702121589459114,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 25
+          },
+          "seed": 4204706261849343703,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 1
+          },
+          "seed": 4204702121589459125,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294836224,
+            "prefix": 15
+          },
+          "seed": 4204702121589459784,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4240730918608423093,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294836224,
+            "prefix": 15
+          },
+          "seed": 5018669915265316683,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147352576,
+            "prefix": 15
+          },
+          "seed": 4204702121589458122,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 25
+          },
+          "seed": 4204702121589466561,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147418112,
+            "prefix": 16
+          },
+          "seed": 4204702121499712099,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 15
+          },
+          "seed": 4204702121589459092,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 4204683773117147547,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121273914075,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967168,
+            "prefix": 25
+          },
+          "seed": 4204675151451110998,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4261412864,
+            "prefix": 7
+          },
+          "seed": 4204702121589280728,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 30
+          },
+          "seed": 4204702121589462859,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 1
+          },
+          "seed": 4204702121588784153,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 24
+          },
+          "seed": 14242041952120092490,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967040,
+            "prefix": 24
+          },
+          "seed": 4204702121589457686,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4286578688,
+            "prefix": 9
+          },
+          "seed": 14242041952120092491,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121587458619,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4278190080,
+            "prefix": 8
+          },
+          "seed": 4204702121589459083,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 7
+          },
+          "seed": 4204702121589443215,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 4204702121589460811,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 4204702121712422117,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 8
+          },
+          "seed": 4204702121589459108,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 1
+          },
+          "seed": 4204702121589459636,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967292,
+            "prefix": 30
+          },
+          "seed": 4204702121589459108,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 25
+          },
+          "seed": 4204702121589459787,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 30
+          },
+          "seed": 4204702121589459126,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4204702121589460148,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121589459151,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483392,
+            "prefix": 24
+          },
+          "seed": 4204702121589459019,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 4204702121589459787,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 31
+          },
+          "seed": 4204702121589458947,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967168,
+            "prefix": 25
+          },
+          "seed": 4204340736825867097,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 8
+          },
+          "seed": 4204702121589447872,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294836224,
+            "prefix": 15
+          },
+          "seed": 4204702121222396719,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4278190080,
+            "prefix": 8
+          },
+          "seed": 4204702121589459132,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 23
+          },
+          "seed": 4204702120795191115,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 4204702121591375039,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147418112,
+            "prefix": 16
+          },
+          "seed": 4204702121589842518,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2113929216,
+            "prefix": 7
+          },
+          "seed": 4204702121589459443,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 23
+          },
+          "seed": 4204702121589462859,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483647,
+            "prefix": 32
+          },
+          "seed": 5018669915265316683,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294901760,
+            "prefix": 16
+          },
+          "seed": 4204702121589467925,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 32
+          },
+          "seed": 4204702121589459073,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294934528,
+            "prefix": 17
+          },
+          "seed": 4204702121589468902,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2139095040,
+            "prefix": 9
+          },
+          "seed": 4204702121589460182,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294901760,
+            "prefix": 16
+          },
+          "seed": 4204702121589459078,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 17
+          },
+          "seed": 4204702121590330112,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 17
+          },
+          "seed": 4204702121589396211,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483136,
+            "prefix": 23
+          },
+          "seed": 4204702121589459132,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4204702121589459019,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 24
+          },
+          "seed": 4204702121591850178,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967168,
+            "prefix": 25
+          },
+          "seed": 4204702121589456803,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294966784,
+            "prefix": 23
+          },
+          "seed": 4204702121589458389,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 32
+          },
+          "seed": 4204702121589459291,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967040,
+            "prefix": 24
+          },
+          "seed": 4204702121594694232,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967292,
+            "prefix": 30
+          },
+          "seed": 4204702121589463220,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 25
+          },
+          "seed": 4204702121589459439,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 24
+          },
+          "seed": 4204702121589462859,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 31
+          },
+          "seed": 4204702121589459132,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483646,
+            "prefix": 31
+          },
+          "seed": 4204702121589471376,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967168,
+            "prefix": 25
+          },
+          "seed": 4204702121589460510,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 9
+          },
+          "seed": 4204705855269254987,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 9
+          },
+          "seed": 4204702121589459901,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483647,
+            "prefix": 32
+          },
+          "seed": 4204702121204566034,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 4204702121588672085,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483392,
+            "prefix": 24
+          },
+          "seed": 4204702121589217662,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 8
+          },
+          "seed": 4204702121510911872,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967295,
+            "prefix": 32
+          },
+          "seed": 4204702121589460577,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 9
+          },
+          "seed": 4204702121589459026,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967040,
+            "prefix": 24
+          },
+          "seed": 4204702121598241654,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121589459787,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 16
+          },
+          "seed": 4204702121589392162,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 32
+          },
+          "seed": 4204702121524222213,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967292,
+            "prefix": 30
+          },
+          "seed": 4204702121547757413,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4278190080,
+            "prefix": 8
+          },
+          "seed": 4204702121589459925,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 7
+          },
+          "seed": 4204702121589469457,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 24
+          },
+          "seed": 4204702121589459083,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 4204702121589425527,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 23
+          },
+          "seed": 4204702121589459100,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 0
+          },
+          "seed": 4204702121590668379,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294967168,
+            "prefix": 25
+          },
+          "seed": 4204702121589463220,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147418112,
+            "prefix": 16
+          },
+          "seed": 4204702121593232015,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 4204702121589459186,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 15
+          },
+          "seed": 4204702121589459275,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483647,
+            "prefix": 32
+          },
+          "seed": 4204702121578484894,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 32
+          },
+          "seed": 4204702121589467209,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 16
+          },
+          "seed": 4204702121589458996,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 24
+          },
+          "seed": 4204702121589459002,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483520,
+            "prefix": 25
+          },
+          "seed": 4204702121589135906,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 0,
+            "prefix": 30
+          },
+          "seed": 4204702121589456977,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 4294836224,
+            "prefix": 15
+          },
+          "seed": 4204702121589460473,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv4",
+            "base": 2147483648,
+            "prefix": 7
+          },
+          "seed": 4204702121589109912,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "ipv6",
+      "cases": 128,
+      "failures": 59,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "ipv6",
+              "mixed": true
+            },
+            "seed": 17661420568836997190,
+            "budget": 32
+          },
+          "reduced": {
+            "program": {
+              "kind": "ipv6",
+              "mixed": false
+            },
+            "seed": 17661420568836998009,
+            "budget": 11
+          },
+          "attempts": 37,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 1,
+            "candidate": 0,
+            "rust_draws": [
+              "20010db8000000000006cff3c97bcf8d"
+            ],
+            "candidate_draws": [
+              "0000000000007dc90000000000007dc9"
+            ]
+          },
+          "occurrences": 59
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998009,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997190,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998130,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998768,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836981219,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837005047,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997201,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 785323504872553606,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998569,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568924490594,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837021430,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836207349,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998001,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998022,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998009,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998079,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836966168,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420565708358033,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568834170426,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836648567,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17561262680556615673,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997747,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568848321524,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998764,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568838017870,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997747,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568814356032,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836872416,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998023,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836465667,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420567685856390,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837059346,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998005,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 10008695541727329414,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998009,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836161849,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997672,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568315458517,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420567763256184,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837016882,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836512768,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997687,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420561243405446,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17658286944065195538,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568861601696,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837002105,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997497,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998008,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420567685856390,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998081,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420541442041078,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997943,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837031384,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836508349,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998009,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998007,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 785323504872553606,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997941,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997990,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420567685856390,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837014749,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998009,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837005763,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998278,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568843393097,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837000296,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997352,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836630430,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997254,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420572902389817,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837006201,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837004847,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997990,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 10736707022082929529,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17660994272782467445,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17662546468743840633,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998013,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997823,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836999033,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661422140371806961,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997137,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837082388,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420569025503447,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420572802651263,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997254,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998140,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837011199,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568839289990,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837001047,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837001677,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997958,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998012,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420569150514048,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420547916611676,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837005888,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836999808,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997639,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837004794,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998011,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836478908,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837008154,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 10008695541727329414,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836830995,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837000806,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836659043,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836865292,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836997675,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997766,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420534557559444,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17675518972333550241,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836998013,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17687541906185109241,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836999061,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837002897,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997766,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420567685856390,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836997977,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836237346,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837004513,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568836999033,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420566603089352,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837011479,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661424966883509113,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568838178230,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420640037262630,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": false
+          },
+          "seed": 17661420568837006201,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568837000326,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "ipv6",
+            "mixed": true
+          },
+          "seed": 17661420568836998015,
+          "budget": 3
+        }
+      ]
+    },
+    {
+      "family": "uuid",
+      "cases": 128,
+      "failures": 64,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "uuid",
+              "version": 3,
+              "allow_nil": false
+            },
+            "seed": 10615391314450644780,
+            "budget": 11
+          },
+          "reduced": {
+            "program": {
+              "kind": "uuid",
+              "version": 1,
+              "allow_nil": false
+            },
+            "seed": 10615391314450644878,
+            "budget": 11
+          },
+          "attempts": 229,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 20922789888000,
+            "candidate": 8191,
+            "rust_draws": [
+              "00001307777510008002000000000000"
+            ],
+            "candidate_draws": [
+              "0000000000001fff8000000000001fff"
+            ]
+          },
+          "occurrences": 64
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644878,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644780,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391313801525622,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642506,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644736,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644769,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391313977182714,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450641748,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644881,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450957022,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644982,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643854,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644876,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644593,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450788617,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644694,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450596092,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644844,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644937,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391314450640185,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644350,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644617,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450657689,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643887,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391313323294833,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643854,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450602791,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10610904741843779872,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314296245956,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450640782,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450633442,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643057,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450696510,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644878,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314583478494,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644554,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391314450140886,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391314450641009,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642266,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615392237979076743,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450635120,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644638,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644986,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450637136,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 7831352759258906736,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644520,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450682558,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391313323294833,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450412835,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643057,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644865,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643573,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391320333804524,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615109839473934222,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450615190,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644292,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450612337,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615392397757725433,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644878,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391313732342714,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644870,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644918,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644876,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642931,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450630750,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644881,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644878,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450831623,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391314450644872,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644622,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643057,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644873,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644593,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450834559,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644716,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 10615391314450644874,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644305,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450630551,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615397704523131845,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644879,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642830,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644870,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642830,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644874,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644941,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10616955991020973333,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644849,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450707597,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644593,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644870,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644977,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450629800,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644622,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314560800556,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644765,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644010,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391319625403313,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391315085985191,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314434015555,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644593,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450778078,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644977,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644913,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644849,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450642889,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615392413962272655,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644622,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450580773,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643854,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391309203265765,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391313309045230,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644910,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 5,
+            "allow_nil": false
+          },
+          "seed": 10615391314450641009,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 3,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644081,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644769,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450906689,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450641009,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450722531,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450198605,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643854,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314488512291,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450643057,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644942,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 0,
+            "allow_nil": true
+          },
+          "seed": 7831352759258906737,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 4,
+            "allow_nil": false
+          },
+          "seed": 10615391314449237740,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615396636115257668,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 2,
+            "allow_nil": false
+          },
+          "seed": 10615391314450644622,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "uuid",
+            "version": 1,
+            "allow_nil": false
+          },
+          "seed": 10615391314450682164,
+          "budget": 1
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

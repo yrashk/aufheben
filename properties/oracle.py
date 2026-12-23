@@ -552,6 +552,80 @@ def validate_sum_history(p, run):
         raise ValueError("invalid list sum result or improvement count")
 
 
+# Network indices follow the pinned special.rs tables (MIT, see
+# implementations/rust/LICENSE.hegel). Use CIDR arithmetic for the bounds.
+V4_NETWORKS = tuple(map(ipaddress.IPv4Network, (
+    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
+    "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.0.0/29",
+    "192.0.0.8/32", "192.0.0.9/32", "192.0.0.10/32", "192.0.0.170/32",
+    "192.0.0.171/32", "192.0.2.0/24", "192.31.196.0/24", "192.52.193.0/24",
+    "192.88.99.0/24", "192.168.0.0/16", "192.175.48.0/24", "198.18.0.0/15",
+    "198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "255.255.255.255/32",
+)))
+V6_NETWORKS = tuple(map(ipaddress.IPv6Network, (
+    "::1/128", "::/128", "::ffff:0:0/96", "64:ff9b::/96", "64:ff9b:1::/48",
+    "100::/64", "2001::/23", "2001::/32", "2001:1::1/128", "2001:1::2/128",
+    "2001:2::/48", "2001:3::/32", "2001:4:112::/48", "2001:10::/28",
+    "2001:20::/28", "2001:db8::/32", "2002::/16", "2620:4f:8000::/48",
+    "fc00::/7", "fe80::/10",
+)))
+
+
+def validate_address(p, event):
+    """Rebuild one IP address or UUID from the exact sequence of raw fields."""
+    nodes = iter(event["choice_nodes"])
+
+    def field(hi=None, lo=0):
+        node = next(nodes, None)
+        if node is None:
+            raise ValueError("missing address field")
+        value = node["value"]
+        if hi is None:
+            if type(value) is not bool:
+                raise ValueError("invalid nil flag")
+            kind, constraints = "boolean", dict(p=0.1)
+        else:
+            if isinstance(value, list) and len(value) == 2 and value[0] == "integer":
+                value = int(value[1])
+            if type(value) is not int or not lo <= value <= hi:
+                raise ValueError("address field outside bounds")
+            kind = "integer"
+            constraints = dict(min_value=lo, max_value=hi, shrink_towards=0, weights=None)
+        expected = dict(type=kind, constraints=constraints, value=value, was_forced=False)
+        mismatch = difference(ref.encode(expected), node)
+        if mismatch:
+            raise ValueError(f"invalid address choice {mismatch}")
+        return value
+
+    def words():
+        return (field(2**64 - 1) << 64) | field(2**64 - 1)
+
+    if p["kind"] == "uuid":
+        if p["allow_nil"] and field():
+            value = uuid.UUID(int=0)
+        else:
+            version = p["version"] or None
+            bits = words()
+            value = uuid.UUID(int=bits if version else bits or 1, version=version)
+        draw = value.hex
+    elif "base" in p:
+        net = ipaddress.IPv4Network((p["base"], p["prefix"]))
+        draw = str(ipaddress.IPv4Address(field(int(net.broadcast_address), int(net.network_address))))
+    else:
+        v4 = p["kind"] == "ipv4" or (p["mixed"] and field(1) == 0)
+        if field(1):
+            networks = V4_NETWORKS if v4 else V6_NETWORKS
+            network = networks[field(len(networks) - 1)]
+            address = network[field(network.num_addresses - 1)]
+        elif v4:
+            address = ipaddress.IPv4Address(bytes(field(255) for _ in range(4)))
+        else:
+            address = ipaddress.IPv6Address(words())
+        draw = str(address) if v4 else address.packed.hex()
+    if list(nodes) or event["draws"] != [draw] or event["verdict"] != "pass" or event["phase"] != "generate":
+        raise ValueError(f"expected one complete address draw of {draw}")
+
+
 def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     if p["kind"] == "streams" and not p.get("shrink"):
         return ref.record(p, seed, budget=budget, phases=(h.Phase.generate,))
@@ -564,6 +638,9 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
             validate_product(p["parts"], run, budget)
         elif p["kind"] == "branch" or (p["kind"] == "sequence" and "fail_at" not in p):
             validate_composition(p, run, budget)
+        if p["kind"] == "counted":
+            from counted_replay import validate_history
+            validate_history(p, run)
         if p["kind"] == "dependent":
             for event in run["trace"]:
                 validate_dependent(p, event)
@@ -578,6 +655,8 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         if p["kind"] == "tree":
             # After ten valid cases a mutation can supply the retry choice.
             validate_tree(p, event, fresh=index < 10)
+        if p["kind"] in ("ipv4", "ipv6", "uuid"):
+            validate_address(p, event)
         normalize_floats(event)
     if p["kind"] in ("permutation", "subsequence", "dict"):
         validate_selection_history(p, run, budget)
