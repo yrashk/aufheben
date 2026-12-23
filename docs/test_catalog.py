@@ -402,7 +402,7 @@ class CatalogTest(unittest.TestCase):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
-                'listReplay', 'countedReplay']
+                'listReplay', 'countedReplay', 'unicodeChoices']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)

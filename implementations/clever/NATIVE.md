@@ -68,3 +68,12 @@ suffix uses a count choice instead of markers. The sum of up to
 outside the reachable range retain their sign and order relative
 to every possible sum. The decoder validates unused declared records
 before the writer emits the consumed prefix.
+
+**Text and binary choices.** Clever follows the sampling order in
+[Aufheben's V implementation](../v/hegel/sized.v). The ordered
+`GLOBAL_CONSTANTS_STRINGS` pool comes from Hegel via
+[V's constants](../v/hegel/constants.v) under [MIT](LICENSE.hegel).
+Clever sorts the endpoints of inclusion and exclusion ranges and merges
+adjacent spans. It counts Unicode scalar values, omits surrogates and
+encodes each scalar as a little-endian 32-bit integer on the tape.
+Binary choices carry raw octets. The two tags cannot be interchanged.

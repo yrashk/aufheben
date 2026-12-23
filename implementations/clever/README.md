@@ -140,8 +140,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 544 histories and 18,627
-callbacks, skipping 195 unsupported histories. It also independently
+limit for the largest frozen input. It matched 572 histories and 19,462
+callbacks, skipping 167 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. Generating and shrinking those
 list failures is still unsupported. The native self-test checks ordering, signed tape round trips
@@ -155,13 +155,13 @@ It supports parity and divisibility rejection and the corresponding
 filter health check. It accepts unsigned 64-bit seeds and test budgets
 from 1 through 10,000. Unsupported requests return a worker error.
 Replay accepts raw and zlib envelopes for integers, affine draws,
-integer lists and counted sequences. The scalar writer uses zlib when
+integer lists, counted sequences, bytes and Unicode strings. The scalar writer uses zlib when
 the compressed payload is shorter. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 Series generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
-failure shrinking, arbitrary-width integers, binary data, Unicode
-generators and state machines remain open.
+failure shrinking, arbitrary-width integers, shrinking text and bytes,
+and state machines remain open.
 
 Gamma sampling
 bounds the rejection loop at 1,024 attempts and returns zero if all
@@ -246,3 +246,41 @@ widths, extra choices, truncated inputs and clone nesting through the
 100-level limit. The second independently replayed 498 failure tapes
 and checked each one again with a changed predicate. The other 174
 programs supplied no failure tape. Both runs had zero differences.
+
+
+## Unicode and binary data
+
+The alphabet below has two distinct scalar values. The emoji takes four
+UTF-8 bytes but counts as one element. Each of the five generated strings
+must survive replay with the original sequence of scalar values.
+
+```clever
+fun unicodeRoundTrip(seed: U64): Bool {
+    val g = sized(false,1,6,1,0,1114111,"🙂é🙂","") ?: return false
+    val rows = g.generate(seed,5)
+    for (i in 0u64 until rows.len) {
+        val xs = rows[i].share()
+        val blob = g.blob(xs) ?: return false
+        val back = g.inspect(blob) ?: return false
+        if (xs != back || back.len < 1 || back.len > 6) { return false }
+        for (j in 0u64 until back.len) {
+            if (back[j] != 233 && back[j] != 128578) { return false }
+        }
+    }
+    true
+}
+law unicodeChoices(seed: U64): unicodeRoundTrip(seed)
+```
+
+```sh
+clever test worker.clvr --law unicodeChoices --n 12 --seed 42
+clever test worker.clvr --law sizedControls --n 12 --seed 42
+```
+
+For binary values use `sized(true,1,8,0,0,0,"","")` to draw one through
+eight octets. For unrestricted text use `sized(false,1,8,0,1114111,1114111,"","")`.
+The arguments after the sizes specify the inclusive range, codec ceiling,
+additional characters and exclusions. A reversed range uses only the
+explicit inclusions. The sampler supports up to 1,024 elements and 2,048
+combined inclusion and exclusion entries. Replay requires exactly one
+choice except for an empty text alphabet, which consumes no choices.
