@@ -4335,3 +4335,21 @@ cases and [no compressed](properties/reports/choice-kind-compat-compressed.json)
 cases. The [compatibility flag](implementations/rattle/worker/src/blob.rs)
 omits zlib decoding. The native Rattle compiler and contracts were not
 exercised by this comparison.
+
+### Copying mapped integers inside tuples
+
+The [four variants](properties/mapped_products.py) exercise flat, nested
+and Boolean-containing tuples across budgets of 11–32. The first ten
+callbacks isolate fresh generation. Later callbacks can expose a copy
+even when a constant map conceals the value from the property.
+
+Of [42 native paths](properties/reports/mapped-before.json), 35 matched
+all 96 histories. Ada, COBOL, Dart, Fortran, Lira, Pascal and Smalltalk
+accepted the 24 plain histories and errored on the other 72.
+[All seven](properties/reports/mapped-seven.json) matched those 96 and
+64 additional histories after the changes. The [other 35](properties/reports/mapped-repeat.json)
+also matched the 64 fresh histories. [Rattle compatibility](properties/reports/mapped-compat.json)
+is reported separately. Native Rattle and original bindings were unmeasured
+in this comparison. Only the existing six ranked cases for `affine-copies`
+affect scores here. The supplemental traces cover generation on intervals
+of at most 256 values. Shrinking and replay need separate evidence.

@@ -158,3 +158,39 @@ Callback 11 gives `[[false,35],[false,66]]`.
 Reversing the fields puts the two different integer bounds first,
 preventing that whole-pair copy. The [tests](tuple-check.sh) also
 exercise a nested negative interval where the replacement is −66.
+
+## Two prices from the same quantity
+
+Suppose one shop charges twice the quantity plus a fee of one. Another
+starts at ten and subtracts three per item. Try both formulas on the
+same quantity in the procedure division of [the example](example.cob).
+
+```cobolfree
+move 4 to ah-value
+move 2 to ah-map-scale
+move 1 to ah-map-offset
+perform ah-project
+if ah-projected not = 9 stop run returning 1 end-if
+move -3 to ah-map-scale
+move 10 to ah-map-offset
+perform ah-project
+if ah-projected not = -2 stop run returning 1 end-if
+```
+
+Each call computes `ah-projected` and leaves `ah-value` at four.
+Replace `move 4 to ah-value` with `perform ah-draw-integer` inside a
+case to project a generated quantity. The two formulas still share
+one draw. Adjust the checks to use that quantity.
+
+In a tuple, each field starts with its own draw. At seed 42 with both
+ranges set to −5 through 5 and budget 11, the [worker test](tuple-check.sh)
+shows how copying a choice changes the prices.
+
+| Callback | Raw choices | Prices shown to the property |
+| --- | --- | --- |
+| 10 | 4, 2 | 9, 4 |
+| 11 | 4, 4 | 9, −2 |
+
+On callback 11 the scheduler copies four into the second field. That
+field still applies its own formula. The result is −2 even though the
+first field shows 9.

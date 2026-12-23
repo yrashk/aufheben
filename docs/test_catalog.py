@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 
 from catalog import DOCS, SOURCE, catalog, ports
@@ -1594,6 +1595,10 @@ class CatalogTest(unittest.TestCase):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{report["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
+        self.assertIn('id="mapped-products"', pages['properties.html'])
+        for page, anchor in re.findall(r'href="(implementation-[^"#]+\.html)#(guide-[^"]+)"',
+                                       pages['properties.html']):
+            self.assertIn(f'id="{anchor}"', pages[page], f'Broken guide link to {page}#{anchor}')
         for p in data:
             url = build.profile_url(p)
             self.assertIn(f'href="{url}"', pages['index.html'])

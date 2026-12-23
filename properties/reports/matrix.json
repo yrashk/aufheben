@@ -20138,31 +20138,31 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "213f13f00eed756713e7a6b36d1a32814b84f54d",
+  "ada": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "23267f4ec1165dc4af63b528b05eada56b67df2d",
+  "cobol": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "cpp": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "cpp-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "e2311ac922e19cbb41a845752467fec048ec3e0c",
-  "fortran": "213f13f00eed756713e7a6b36d1a32814b84f54d",
+  "dart": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
+  "fortran": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "lira": "649a6df84adb721a62b0a651b9de78211d794a6a",
+  "lira": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "logtalk": "e2311ac922e19cbb41a845752467fec048ec3e0c",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "nim": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "pascal": "213f13f00eed756713e7a6b36d1a32814b84f54d",
+  "pascal": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "prolog": "e2311ac922e19cbb41a845752467fec048ec3e0c",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
@@ -20171,7 +20171,7 @@
   "rust-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "sbcl": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "semantical": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "smalltalk": "e2311ac922e19cbb41a845752467fec048ec3e0c",
+  "smalltalk": "7660447f57a8ffb4140d7f6e13259f1e969ea637",
   "v": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "zig": "a216d5c3764f73e3dbe2ae86841931ebb6804b55"
  },
@@ -20180,12 +20180,8 @@
   "ada": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported Ada program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -25020,12 +25016,8 @@
   "cobol": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported scalar request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -29068,12 +29060,8 @@
   "dart": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -29596,7 +29584,7 @@
     "differences": 0,
     "error": {
      "index": 390,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: generation only"
     },
     "errors": 6,
     "matched": 0
@@ -29921,7 +29909,7 @@
     "differences": 0,
     "error": {
      "index": 84,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: generation only"
     },
     "errors": 6,
     "matched": 0
@@ -29930,7 +29918,7 @@
     "differences": 0,
     "error": {
      "index": 90,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: generation only"
     },
     "errors": 6,
     "matched": 0
@@ -29939,7 +29927,7 @@
     "differences": 0,
     "error": {
      "index": 486,
-     "message": "Unsupported operation: unknown generator"
+     "message": "Unsupported operation: generation only"
     },
     "errors": 6,
     "matched": 0
@@ -33000,12 +32988,8 @@
   "fortran": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -39544,12 +39528,8 @@
   "lira": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -46664,12 +46644,8 @@
   "pascal": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -57976,12 +57952,8 @@
   "smalltalk": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "Unsupported tuple leaf"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,

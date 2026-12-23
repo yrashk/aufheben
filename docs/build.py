@@ -1108,6 +1108,74 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def mapped_product_law(data):
+    directory = ROOT / 'properties/reports'
+    links = []
+    rechecks = {}
+
+    def read(name, label):
+        filename = f'mapped-{name}.json'
+        report = json.loads((directory / filename).read_text())
+        links.append(f'<a href="{BLOB}/properties/reports/{filename}">{label} · {report["revision"][:7]}</a>')
+        if name == 'seven':
+            for k, rows in report['workers'].items():
+                rechecks[k] = sum(row['matched'] for source, row in rows.items()
+                                  if source.startswith('mapped-first-'))
+        return supplemental_data(report, directory)
+
+    initial, before = read('before', 'Original run')
+    fresh, repeat = read('repeat', 'Fresh inputs')
+    cases, fixed = read('seven', 'Seven updated ports')
+    other, compat = read('compat', 'Compatibility')
+    require(cases == other == initial + fresh and compat.keys() == {'rattle-compat'}
+            and repeat.keys().isdisjoint(fixed) and repeat.keys() | fixed.keys() == before.keys(),
+            'Mapped product samples or workers differ')
+    labels, profiles = worker_labels(data), profile_links(data)
+    rows = []
+    for k in sorted(before, key=lambda k: (before[k]['matched'], labels[k])):
+        original = before[k]['matched']
+        if k in fixed:
+            recheck = rechecks[k]
+            new = fixed[k]['matched'] - recheck
+        else:
+            recheck, new = '—', repeat[k]['matched']
+        rows.append(f'<tr><th scope="row">{worker_link(labels[k], k, profiles)}</th>'
+                    f'<td>{original}</td><td>{recheck}</td><td>{new}</td></tr>')
+    source = (ROOT / 'properties/mapped_products.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'mapped_products.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="mapped-products"><summary>What gets copied when two fields use different formulas?</summary>
+    <p>Draw four numbers from −11 through 53. Multiply the first by five and add six.
+    For the third, subtract five times the number from seven. Leave the others alone.
+    With seed 1468936, watch what happens when the third number moves into the first slot.</p>
+    <table><thead><tr><th>Callback</th><th>Raw choices</th><th>What the property sees</th></tr></thead>
+    <tbody><tr><th>10</th><td>47, −8, 51, 5</td><td>241, −8, −248, 5</td></tr>
+    <tr><th>11</th><td>51, −8, 51, 5</td><td>261, −8, −248, 5</td></tr></tbody></table>
+    <p>The first field gets 51 and runs its own formula, 5 × 51 + 6 = 261.
+    A constant formula can hide the copy entirely. That’s why the check compares
+    both the raw choices and the values passed to the property.</p>
+    <p>Try the example in <a href="implementation-lira.html#guide-apply-a-formula-after-copying-a-choice">Lira</a>,
+    price the same quantity in <a href="implementation-cobol.html#guide-two-prices-from-the-same-quantity">COBOL</a>
+    or generate even and odd numbers in <a href="implementation-dart.html#guide-turn-two-digits-into-an-even-and-an-odd-number">Dart</a>
+    and <a href="implementation-smalltalk.html#guide-turn-two-digits-into-an-even-and-an-odd-number">Smalltalk</a>.</p>
+    <p>Even wrapping a number in <code>x → x</code> can change which fields get copied.
+    The first ten callbacks agreed with plain draws. Later choices changed on 17 of 24
+    initial schedules and 13 of 16 fresh ones. See the structure in
+    <a href="implementation-ada.html#guide-why-two-identical-tuples-can-be-different-tests">Ada</a>,
+    <a href="implementation-fortran.html#guide-why-two-identical-tuples-can-be-different-tests">Fortran</a>
+    or <a href="implementation-pascal.html#guide-why-two-identical-tuples-can-be-different-tests">Pascal</a>.</p>
+    <details><summary>Generation traces · {len(before)} native paths</summary>
+    <p>Each schedule runs plain, identity, two different formulas and two constants.
+    Seven ports initially accepted only the plain version. A dash means we didn’t
+    repeat the original inputs. These checks add no points to the rankings.</p>
+    <table><thead><tr><th>Worker</th><th>Initial / {len(initial)}</th><th>Recheck / {len(initial)}</th>
+    <th>Fresh / {len(fresh)}</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>Rattle’s separate compatibility worker matched {compat['rattle-compat']['matched']} of {len(other)}.
+    Native Rattle was untested here.</p><p>{' · '.join(links)}</p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>"""
+
+
 def mixed_block_law(data):
     directory = ROOT / 'properties/reports'
     links = []
@@ -1366,6 +1434,7 @@ def guide(items, branches, source, data):
     {boolean_law()}
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
+    {mapped_product_law(data)}
     {address_law(data)}
     {translated_law(data)}
     {wide_replay_law(data)}

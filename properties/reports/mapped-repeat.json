@@ -1,0 +1,799 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "fc6a5098520008f9004acc0391e957b9c3c3699c",
+  "sources": {
+    "mapped-fresh-bare.json": {
+      "count": 16,
+      "sha256": "2670e1e43f7a8fb80daeb39f09a0e00c8bccdf63f80cf0d57bb1b2a566601649",
+      "start": 0
+    },
+    "mapped-fresh-constant.json": {
+      "count": 16,
+      "sha256": "6580595785c0f7e27104afe0548b07650f75c5019e28a6d5cc400966f10d7ed0",
+      "start": 16
+    },
+    "mapped-fresh-identity.json": {
+      "count": 16,
+      "sha256": "273d4176c3bfc3821b2250511b1165147d1434c0bab24b0867e6e4c6f3dacc3e",
+      "start": 32
+    },
+    "mapped-fresh-mapped.json": {
+      "count": 16,
+      "sha256": "7982ed0337665b43558695b815fc1cc725858c9e823a65166d9b8a216c8b6bdb",
+      "start": 48
+    }
+  },
+  "workers": {
+    "blood": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clever": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clojure": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clojure-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "csharp": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "erlang": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "fsharp": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "go": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "haskell": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "java": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "julia": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "lean": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "logtalk": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nassersala": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nim": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "odin": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "prolog": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python-frontend": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "racket": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust-adapted": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "sbcl": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "semantical": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "typescript": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "v": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "zig": {
+      "mapped-fresh-bare.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-constant.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-identity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "mapped-fresh-mapped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    }
+  }
+}

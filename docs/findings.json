@@ -2191,6 +2191,13 @@
       "title": "GNAT’s big integers stopped at 201 limbs",
       "case": "Replay a single positive power of two in a singleton range. Move from 2⁶⁴³¹ to 2⁶⁴³².",
       "body": "A fresh 8,192-bit test ended the Ada worker at revision 0459742. Reducing the value to successive powers of two exposed a sharp boundary. GNAT 14.2 accepts a 6,432-bit reading. One more bit raises `Storage_Error` while constructing a big integer. The pinned Rust core can replay both.\n\nThe [Ada worker](implementations/ada/worker.adb) now reads the signed bytes into decimal groups and compares decimal bounds directly. The typed convenience API and affine arithmetic still use GNAT big integers. The worker reports an unsupported projection when arithmetic exceeds that limit.\n\nThe [regression](properties/test_ada_recordings.py) uses seed 127258 to vary widths, signs, compression and redundant sign bytes. It checks the values on both sides of the boundary and then replays zero in the same process."
+    },
+    {
+      "id": "F244",
+      "category": "Integers",
+      "title": "An identity map can change which number gets copied",
+      "case": "Draw four integers from −11 through 53 with seed 1468936. Wrap the first and third in a function that simply returns its input.",
+      "body": "The pinned reference gives both programs the same first ten draws. On the next callback the two histories diverge.\n\n| Program | Callback 10 | Callback 11 |\n| --- | --- | --- |\n| Plain | 47, −8, 51, 5 | 47, 51, 51, 5 |\n| Identity maps | 47, −8, 51, 5 | 51, −8, 51, 5 |\n\nWrapping the draw changes how the runner groups choices for copying. Once the wrappers are in place, changing the formulas to constants leaves the raw choices intact. A worker that simplifies away the identity function can therefore agree on every fresh draw and still diverge later.\n\nIn the [initial comparison](properties/reports/mapped-before.json), seven ports handled the plain programs but rejected mapped fields. The [recheck](properties/reports/mapped-seven.json) covers both the original programs and fresh schedules. The [executable check](properties/mapped_products.py) separates this reference behavior from the former gaps in the ports."
     }
   ]
 }

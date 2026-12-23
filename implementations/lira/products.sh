@@ -33,4 +33,4 @@ right='{"kind":"affine","lo":-11,"hi":53,"scale":-5,"offset":7}'
 mapped=$(printf '{"kind":"tuple","parts":[%s,%s,%s,%s]}' "$left" "$base" "$right" "$base")
 test "$(last_draw "$mapped" 1468936 10)" = '[[241,-8,-248,5]]'
 test "$(last_draw "$mapped" 1468936 11)" = '[[261,-8,-248,5]]'
-test "$(last_draw "$left" 1468936 2)" != ''
+test "$(last_draw "$left" 1468936 2)" = '[236]'

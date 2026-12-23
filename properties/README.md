@@ -6239,3 +6239,26 @@ The reference raises `DidNotReproduce` for an incompatible choice.
 An implementation that cannot replay the integer control receives no
 credit for rejecting the other type. The control overlaps the scalar
 suite, so this comparison stays separate from the ranked sample.
+
+## Does a copied number keep its formula?
+
+Run the [mapped tuple check](mapped_products.py) from this directory.
+Each schedule keeps the seed, budget and tuple layout fixed. Start with
+plain integers, wrap two in identity maps, give them different formulas,
+then replace those formulas with constants. The last three runs must
+produce identical raw choices. Compare the plain run separately because
+adding the wrapper can change the structure available for copying.
+
+```sh
+python mapped_products.py --out /tmp/maps
+python mapped_products.py --seed 1473077 --count 16 --prefix mapped-fresh --out /tmp/maps
+python report_matrix.py /tmp/maps/mapped-{first,fresh}-*.json \
+  --worker lira ../implementations/lira/build/worker --out /tmp/lira-maps.json
+python -m unittest test_mapped_products
+```
+
+Build the [Lira worker](../implementations/lira/README.md) first or
+substitute your own. Pass just one file to isolate a variant. For example,
+`mapped-first-constant.json` tests whether a worker still records a choice
+whose value cannot affect the callback. The regression test regenerates
+both samples and checks the worked example on callback 11.

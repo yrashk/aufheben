@@ -101,3 +101,18 @@ and 100 nested clones. The JSON worker has a separate 8,191-character
 line limit. It can apply an affine map when the input and both operands
 each fit 18 decimal characters including the sign. Generation still
 uses signed 16-bit bounds.
+
+## Mapped integer choices
+
+The public `ah-project` paragraph computes `ah-value * ah-map-scale +
+ah-map-offset` in packed decimal. It leaves the raw integer and random
+stream intact. Scalar and nested tuple generation use signed 16-bit
+bounds and accept up to 18 decimal characters per coefficient, including
+a leading minus sign. Large projected values use tagged decimal encoding.
+
+The worker gives each affine map a span containing one integer span.
+The layout marker `AI` distinguishes it from a plain `I` when grouping
+tuple shapes. The inner `I` still participates in the same generator
+and primitive groups as plain integers. A zero multiplier can hide
+differences between draws. The seen cache compares raw choices so
+those differences still affect later copy attempts.
