@@ -51,6 +51,30 @@ local function parse_seed(seed)
     return value
 end
 
+-- Keep a signed low word and its overflow count. Each nonzero carry puts
+-- the exact sum outside every signed 64-bit threshold. Reduce separately
+-- for divisibility since a wrapped word need not preserve the residue.
+local function list_verdict(p, values)
+    local sum, carry, residue = 0, 0, 0
+    local d = p.multiple_of
+    if d then assert(math.type(d) == "integer" and d > 0, "invalid divisor") end
+    for _, value in ipairs(values) do
+        local next_sum = sum + value
+        if value > 0 and next_sum < sum then carry = carry+1 end
+        if value < 0 and next_sum > sum then carry = carry-1 end
+        sum = next_sum
+        if d then
+            local r = value % d
+            if residue >= d-r then residue = residue-(d-r)
+            else residue = residue+r end
+        end
+    end
+    if residue ~= 0 or (p.even_only and sum%2 ~= 0) then return "reject" end
+    if not p.fail_at or carry < 0 then return true end
+    if carry > 0 then return p.fail_through ~= nil end
+    return sum < p.fail_at or (p.fail_through ~= nil and sum > p.fail_through)
+end
+
 local function run(request)
     local p, trace = request.program, {}
     if type(p.lo) == "table" and p.lo[1] == "integer" and p.lo[2] == "-9223372036854775808" then
@@ -65,8 +89,7 @@ local function run(request)
                 return child:integer(p.lo, p.hi)
             end)
             tc.draws = {values}
-            x = 0
-            for _, value in ipairs(values) do x = x + value end
+            return list_verdict(p, values)
         elseif p.kind == "dependent" then
             local a, b = tc:integer(p.lo,p.hi), tc:integer(p.lo,p.hi)
             x = tc:integer(math.min(a,b), math.max(a,b), true)

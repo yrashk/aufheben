@@ -2,6 +2,7 @@
 import json
 import subprocess
 import oracle
+from list_prefix import canonical, oracle_check
 import reference as ref
 
 integer = dict(kind="integer", lo=-128, hi=256)
@@ -35,6 +36,8 @@ def main():
         # A single observation catches dkjson rounding even when the verdict
         # is unchanged. The eleventh case exercises the repeated-choice pass.
         for p, seed, budget in [
+            *((dict(kind="list", minimum=2, maximum=2, lo=x, hi=x, multiple_of=3), 0, 1)
+              for x in [2**62+2, -(2**62+2)]),
             (dict(kind="weighted", p=1 - 2**-35), 0, 1),
             (dict(kind="sequence", minimum=0, maximum=2, element=dict(kind="constant", value=1)), 0, 11),
             (dict(kind="dependent", lo=-41, hi=-6), 15755411201416475423, 11),
@@ -62,7 +65,16 @@ def main():
                 assert r["event"]["draws"] == [threshold]
                 assert r["event"]["verdict"] == ("pass" if change else "fail")
                 assert r["blob"] == result["blob"]
-        print(tests, "matching searches and 8 replay verdicts")
+        for x in [2**62+2, -(2**62+2)]:
+            blob = canonical((x, x))
+            p = dict(kind="list", minimum=2, maximum=2, lo=x, hi=x, multiple_of=3, fail_at=0)
+            for program in (p, dict(p, fail_through=1)):
+                fails = x > 0 and "fail_through" not in program
+                oracle_check(program, 0, blob, [[x, x]] if fails else None)
+                replay = send(op="replay", program=program, blob=blob)
+                assert replay["event"]["draws"] == [[x, x]] and replay["blob"] == blob
+                assert replay["event"]["verdict"] == ("fail" if fails else "pass")
+        print(tests, "matching searches and 12 replay verdicts")
     finally:
         proc.stdin.close()
         proc.wait()

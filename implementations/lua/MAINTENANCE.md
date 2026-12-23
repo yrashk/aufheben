@@ -106,3 +106,14 @@ The worker groups nested generators by structure. Public list callbacks
 use function identity. Independently created closures can group differently.
 List shrinking, arbitrary precision sums and exact compression beyond
 one short block remain open. See the [list campaigns](../../properties/README.md#list-schedules).
+
+## Wide list sums
+
+Lua 5.4.7 matched 67 searches and 12 replay verdicts in compare.py.
+Both edition 2 examples passed and their mistakes failed. The broken
+pages predicate failed the saved row and the repair passed it. The
+standalone counts were unchanged. For integer lists the worker tracks
+signed carries and adds residues without wrapping. Individual elements,
+divisors and thresholds still require native integers. This does not
+extend the counted packet or affine arithmetic. See the
+[precision filter](../../properties/README.md#list-exhaustion).
