@@ -74,9 +74,10 @@ def measure(cmd, cases):
     return groups
 
 
-def campaign(seed):
-    rows = examples(seed)
-    cases = [(group, list(probes(xs, bits))) for group, xs, bits in rows]
+def campaign(seed, group=None, change=None):
+    rows = [row for row in examples(seed) if group is None or row[0] == group]
+    cases = [(g, [probe for probe in probes(xs, bits) if change is None or probe[0] == change])
+             for g, xs, bits in rows]
     digest = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
     return rows, cases, digest
 
@@ -85,11 +86,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--seed', type=int, default=8423121)
+    parser.add_argument('--group', choices=['original', 'reduced', 'delete', 'generated'])
+    parser.add_argument('--change', choices=['saved', 'raised', 'suffix'])
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    rows, cases, digest = campaign(args.seed)
+    rows, cases, digest = campaign(args.seed, args.group, args.change)
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
                   revision=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
                   seed=args.seed, examples=rows, sha256=digest, workers={})
