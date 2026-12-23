@@ -34,3 +34,4 @@ printf '%s\n' "$pair" | build/check | grep -Fq '"blob":"AXicY2IAAi5GBjjFCAABBgAa
 
 sh test_list_replay.sh build/check
 sh test_tree_replay.sh build/check
+sh test_address_replay.sh build/check

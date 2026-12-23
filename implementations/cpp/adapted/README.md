@@ -126,6 +126,8 @@ and `uuids`. Strings are UTF-8 and binary values are byte vectors.
 The worker converts IPv6 and UUID strings to the portable hexadecimal
 format. A network prefix restricts an IPv4 draw to the corresponding
 integer interval. A nil UUID option adds a weighted Boolean decision.
+The [unshrunk replay probes](../README.md#address-replay) check the
+same callback with a recorded tape and with its last field removed.
 
 ## Counted sequences
 

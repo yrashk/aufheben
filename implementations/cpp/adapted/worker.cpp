@@ -258,30 +258,8 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     const auto& kind = p.at("kind");
     if (kind=="counted") {
         if (counted_failure(tc,p,draws)) throw Failure{};
-    } else if (kind=="uuid") {
-        auto version=number(p.at("version"));
-        bool nil=p.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1));
-        auto value=nil ? std::string(32,'0') : tc.draw(version ? gs::uuids({int(version)}) : gs::uuids());
-        std::erase(value,'-');
-        draws.push_back(value);
-    } else if (kind=="ipv4" && p.contains("base")) {
-        auto base=number(p.at("base"));
-        auto last=base+(1ULL<<(32-number(p.at("prefix"))))-1;
-        draws.push_back(engine::detail::address_string(AF_INET,tc.draw(gs::integers<uint64_t>({base,last}))));
-    } else if (kind=="ipv4" || kind=="ipv6") {
-        auto gen=kind=="ipv4" ? gs::ip_addresses({4}) :
-            p.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});
-        auto value=tc.draw(gen);
-        if (value.find(':')!=std::string::npos) {
-            unsigned char bytes[16];
-            if (inet_pton(AF_INET6,value.c_str(),bytes)!=1) throw std::runtime_error("invalid IPv6");
-            value.clear();
-            for (auto b:bytes) {
-                value+="0123456789abcdef"[b>>4];
-                value+="0123456789abcdef"[b&15];
-            }
-        }
-        draws.push_back(value);
+    } else if (address_program(kind)) {
+        draws.push_back(draw_address(tc,p));
     } else if (collection_program(kind)) {
         draw_collection(tc,p,draws);
     } else if (kind == "constant") {
@@ -331,7 +309,7 @@ json execute(const json& request) {
         struct Replay { json event; std::string blob; };
         try {
             hegel::test([&](hegel::TestCase& tc) {
-                bool failed = p.at("kind")=="tree";
+                bool failed = p.at("kind")=="tree" || address_program(p.at("kind"));
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
                 bool inspect = p.at("kind") == "counted" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";

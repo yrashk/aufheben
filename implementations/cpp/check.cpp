@@ -263,6 +263,8 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
                 failure_choices = tc.consumed();
                 throw Failure{};
             }
+        } else if (address_program(k)) {
+            output = draw_address(tc,p);
         } else if (composed) {
             output = tc.draw(*composed);
         } else if (k == "filter" || k == "flatmap") {
@@ -357,7 +359,7 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
-    if (kind=="float" || kind=="text" || kind=="binary")
+    if (kind=="float" || kind=="text" || kind=="binary" || address_program(kind))
         return vector_run(program,seed,budget);
     if (kind == "characters") {
         auto gen = gs::characters({.codec=program.at("codec").get<std::string>(),
@@ -371,48 +373,6 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
             trace.push_back({{"draws",json::array({value})},{"verdict","pass"},
                              {"phase","generate"},{"choice_nodes",nodes_of(tc)}});
         }, {.test_cases=budget,.seed=seed});
-        return {{"trace",trace}, {"result",{{"status","pass"}}}};
-    }
-    if (kind == "ipv4" || kind == "ipv6") {
-        auto gen = kind == "ipv4" ? gs::ip_addresses({4}) :
-                   program.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});
-        auto trace = json::array();
-        hegel::test([&](hegel::TestCase& tc) {
-            std::string value;
-            if (program.contains("base")) {
-                // The portable network filter is a single bounded integer.
-                auto base = number(program.at("base"));
-                auto last = base + (1ULL << (32-number(program.at("prefix"))))-1;
-                value = hegel::detail::address_string(AF_INET,tc.draw(gs::integers<uint64_t>({base,last})));
-            } else {
-                value = tc.draw(gen);
-                if (value.find(':') != std::string::npos) {
-                    unsigned char bytes[16];
-                    if (inet_pton(AF_INET6,value.c_str(),bytes) != 1) throw std::runtime_error("invalid IPv6");
-                    value.clear();
-                    for (auto b : bytes) {
-                        value += "0123456789abcdef"[b >> 4];
-                        value += "0123456789abcdef"[b & 15];
-                    }
-                }
-            }
-            trace.push_back({{"draws",json::array({value})}, {"verdict","pass"},
-                             {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
-        }, {.test_cases = budget, .seed = seed});
-        return {{"trace",trace}, {"result",{{"status","pass"}}}};
-    }
-    if (kind == "uuid") {
-        auto version = number(program.at("version"));
-        auto gen = version ? gs::uuids({int(version)}) : gs::uuids();
-        auto trace = json::array();
-        hegel::test([&](hegel::TestCase& tc) {
-            // The portable program also supports Python's optional nil branch.
-            bool nil = program.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1));
-            std::string value = nil ? std::string(32,'0') : tc.draw(gen);
-            std::erase(value,'-');
-            trace.push_back({{"draws",json::array({value})}, {"verdict","pass"},
-                             {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
-        }, {.test_cases = budget, .seed = seed});
         return {{"trace",trace}, {"result",{{"status","pass"}}}};
     }
     if (kind == "dependent") {
@@ -494,7 +454,10 @@ json replay_program(const json& p, const std::string& blob) {
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
     bool counted = p.at("kind")=="counted";
-    if (!list && ((!scalar && !counted && p.at("kind")!="tuple" && p.at("kind")!="tree") || !supported(p))) throw std::invalid_argument("unsupported replay");
+    bool address = address_program(p.at("kind"));
+    bool probe = address || p.at("kind")=="tuple" || p.at("kind")=="tree";
+    if (!list && ((!scalar && !counted && !probe) || !supported(p)))
+        throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };
     try {
@@ -523,6 +486,8 @@ json replay_program(const json& p, const std::string& blob) {
                     (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) {
                     verdict = "pass";
                 }
+            } else if (address) {
+                draw = draw_address(tc,p);
             } else draw = tc.draw(compile(p));
             throw Replay{{{"draws",counted ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};

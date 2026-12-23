@@ -216,6 +216,24 @@ invalid versions. The same hand-built endpoint tapes are replayed by
 the [oracle tests](../../properties/test_oracle.py). Public integer
 generators still accept types up to 64 bits.
 
+### Address replay
+
+Both workers use the [same draw helper](worker_codec.h) for generation
+and unshrunk IPv4, IPv6 and UUID failure probes. Each calls its own
+frontend generators. The [worker regression tests](test_address_replay.sh)
+also remove the final choice to check that incomplete tapes fail.
+Both paths matched 289 cases each, including all 33 IPv4 prefixes.
+General address shrinking remains open.
+
+From `properties/` with the pinned oracle
+
+```sh
+python address_replay.py reports/lean-addresses.json reports/ipv4-prefixes.json \
+  --worker cpp ../implementations/cpp/build/check \
+  --worker cpp-adapted ../implementations/cpp/build/adapted-worker \
+  --out /tmp/cpp-address-replay.json
+```
+
 From properties run
 
 ```sh

@@ -120,3 +120,39 @@ template<class Case> bool counted_failure(Case& tc, const json& p, json& draws) 
     return p.contains("fail_at") && count>=bound(p.at("fail_at")) &&
            (!p.contains("fail_through") || count<=bound(p.at("fail_through")));
 }
+
+bool address_program(const json& kind) {
+    return kind == "ipv4" || kind == "ipv6" || kind == "uuid";
+}
+
+// Both workers call their own frontend's generators. Keep generation and
+// unshrunk failure replay on the same portable representation.
+template<class Case> std::string draw_address(Case& tc, const json& p) {
+    const auto& kind = p.at("kind");
+    if (kind == "uuid") {
+        // The portable program also supports Python's optional nil branch.
+        if (p.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1)))
+            return std::string(32,'0');
+        auto version = number(p.at("version"));
+        auto value = tc.draw(version ? gs::uuids({int(version)}) : gs::uuids());
+        std::erase(value,'-');
+        return value;
+    }
+    if (kind == "ipv4" && p.contains("base")) {
+        auto base = number(p.at("base"));
+        auto last = base + (1ULL << (32-number(p.at("prefix"))))-1;
+        return engine::detail::address_string(AF_INET,tc.draw(gs::integers<uint64_t>({base,last})));
+    }
+    auto gen = kind == "ipv4" ? gs::ip_addresses({4}) :
+               p.at("mixed").get<bool>() ? gs::ip_addresses() : gs::ip_addresses({6});
+    auto value = tc.draw(gen);
+    if (value.find(':') == std::string::npos) return value;
+    unsigned char bytes[16];
+    if (inet_pton(AF_INET6,value.c_str(),bytes) != 1) throw std::runtime_error("invalid IPv6");
+    value.clear();
+    for (auto b : bytes) {
+        value += "0123456789abcdef"[b >> 4];
+        value += "0123456789abcdef"[b & 15];
+    }
+    return value;
+}
