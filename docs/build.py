@@ -651,38 +651,51 @@ def original_booleans(data):
 
 def boolean_stream_law(data):
     directory = ROOT / 'properties/reports'
-    inputs = None
     results = {}
     links = profile_links(data)
     labels = worker_labels(data)
     reports = []
-    for name in ('matrix', 'recheck'):
-        filename = 'boolean-stream-' + name + '.json'
+
+    def load(name, title):
+        filename = f'boolean-{name}.json'
         report = json.loads((directory / filename).read_text())
         cases, workers = supplemental_data(report, directory)
-        if inputs is None:
-            inputs = cases
-        else:
-            require(inputs == cases and workers.keys() <= results.keys(), 'Different Boolean stream cohort')
-        results.update(report['workers'])
         revision = report['revision']
-        reports.append(f'<a href="{BLOB}/properties/reports/{filename}">{name.capitalize()} at {revision[:7]}</a>')
+        reports.append(f'<a href="{BLOB}/properties/reports/{filename}">{title} at {revision[:7]}</a>')
+        for worker, rows in report['workers'].items():
+            results.setdefault(worker, {}).update(rows)
+        return cases, workers
+
+    inputs, paths = load('stream-matrix', 'Initial streams')
+    repeated, updates = load('stream-recheck', 'Stream repairs')
+    require(inputs == repeated and updates.keys() <= paths.keys(), 'Different Boolean stream cohort')
+    blocks, first = load('block-matrix', 'Initial blocks')
+    rechecked, fixed = load('block-recheck', 'Block and stream repairs')
+    require(inputs + blocks == rechecked and first.keys() | fixed.keys() == paths.keys(),
+            'Different repeated Boolean blocks')
+    _, fresh = load('long-matrix', 'Fresh blocks')
+    require(fresh.keys() == paths.keys(), 'Incomplete long Boolean runs')
     rows = []
+    variants = ('plain', 'forced', 'fair', 'weighted')
+    shapes = ('flat', 'grouped', 'nested')
+    columns = [('stream', variants), ('copy', variants), ('block', shapes), ('long', shapes)]
     for worker in sorted(results, key=lambda key: labels[key].lower()):
         cells = []
-        for group in ('stream', 'copy'):
+        for group, names in columns:
             counts = Counter()
-            for variant in ('plain', 'forced', 'fair', 'weighted'):
+            for variant in names:
                 row = results[worker][f'boolean-{group}-{variant}.json']
                 counts.update({key: row[key] for key in ('matched', 'differences', 'errors')})
             cells.append(f'<td>{counts["matched"]} matched'
                          + (f' · {counts["differences"]} differed' if counts["differences"] else '')
                          + (f' · {counts["errors"]} incomplete' if counts["errors"] else '') + '</td>')
         rows.append(f'<tr><th scope="row">{worker_link(labels[worker], worker, links)}</th>{"".join(cells)}</tr>')
-    source = (ROOT / 'properties/boolean_streams.py').read_text()
-    lines = source.splitlines(keepends=True)
-    code = ''.join(excerpt(lines, node, node.name, 'boolean_streams.py')
-                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    code = ''
+    for filename in ('boolean_streams.py', 'boolean_blocks.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code += ''.join(excerpt(lines, node, node.name, filename)
+                        for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
     return f"""<details class="prose" id="boolean-streams"><summary>Boolean sequences · which draw changes the next one?</summary>
     <p>Start with a tuple of fair draws. Insert two forced values anywhere
     before the last three fields. Remove those two values from the result
@@ -694,11 +707,17 @@ def boolean_stream_law(data):
     <p>At 24 cases, earlier choices can be copied. Compare each history
     directly with the reference because inserting a field changes the
     available copies. See <a href="findings.html#F231">the two-field counterexample</a>.</p>
-    <p>Each column covers 192 histories per path. The recheck replaces only
-    rerun rows. Rattle was outside this comparison. These supplemental
-    checks do not affect rank.</p>
+    <h3>What changes when you group the fields?</h3>
+    <p>Draw four flags. Now group them into two pairs without changing their
+    order or weights. Through case ten the values must agree. On case eleven
+    the engine can copy a whole pair, so the two runs can diverge.
+    <a href="findings.html#F232">See the two pairs side by side</a>.</p>
+    <p>Each block schedule runs flat, grouped and nested versions.
+    The first two columns cover 192 histories each, the third covers 96,
+    and the last adds 48 fresh histories. Reruns replace only the measured
+    subsets. Rattle was outside this comparison. These checks do not affect rank.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Implementation</th>
-    <th>1–10 cases</th><th>24 cases</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+    <th>1–10 cases</th><th>24 cases</th><th>Blocks · 11–32</th><th>Fresh · 33–64</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
     <p>{' · '.join(reports)}</p>{code}</details>"""
 
 

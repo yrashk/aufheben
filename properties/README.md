@@ -5752,3 +5752,42 @@ across 155 complete families, with 85 unsupported and no differences.
 ```sh
 python differential.py --seed 822560914 --cases 16 --vary-budget --family unsigned64 --family ipv4 --family ipv6 --family uuid --family dependent-unsigned --family ipv4-boundaries --family dependent-span --family integer-upper-seam --family list-precision --family signed-wide-tail --family dependent-pool --family integer-seam --out /tmp/rattle-addresses.json --worker ../implementations/rattle/bazel-bin/worker/worker
 ```
+
+### Which choices can be copied together?
+
+[Boolean blocks](boolean_blocks.py) changes the grouping of a tape while
+keeping every probability, seed and budget fixed. Hegel chooses two or
+three repeated blocks of two to four fields. Each starts with a fair draw
+or an explicit weight of one half. Later fields can differ, including
+forced endpoints. These labels determine which subtrees may be copied
+as a whole.
+
+* **Flat** uses one tuple containing every field in order.
+* **Grouped** wraps each block in a tuple.
+* **Nested** also wraps the tail of every block in its own tuple.
+
+The first ten tapes must agree across shapes. At each shape, separate
+runs with budgets ten and eleven must agree with the corresponding
+prefixes of a longer run. The oracle reconstructs every callback's nested
+value from the flat choices and checks the forced fields. Each saved
+`first_difference_from_flat` is a one-based callback number. A null value
+means grouping made no observable difference on that schedule.
+
+From this directory, compare the same endpoint programs and fresh runs
+against a built worker. The example uses Lira.
+
+```bash
+python -m unittest test_boolean_blocks
+python boolean_blocks.py --seed 1465921 --count 32 --out /tmp/blocks
+python boolean_blocks.py --seed 1466022 --count 16 --long --out /tmp/blocks
+python report_matrix.py /tmp/blocks/boolean-{block,long}-{flat,grouped,nested}.json \
+  --worker lira ../implementations/lira/build/worker --out /tmp/blocks/lira.json
+```
+
+The [initial block report](reports/boolean-block-matrix.json) covers 35
+paths. The [recheck](reports/boolean-block-recheck.json) covers seven
+repairs and the seven newly supported paths. To repeat it, pass
+`reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json` before
+`reports/boolean-block-{flat,grouped,nested}.json`. Keep the
+[long runs](reports/boolean-long-matrix.json) separate so a worker cannot
+earn credit for rechecking the same inputs.

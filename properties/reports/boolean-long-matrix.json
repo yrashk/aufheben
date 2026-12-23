@@ -1,0 +1,738 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "ee866d74503b3b80d78c37b3d2d1c1a44f2fbc78",
+  "sources": {
+    "boolean-long-flat.json": {
+      "count": 16,
+      "sha256": "2c7ea685f8119300f617a5b3ccd32b787aef45bb8d430b8442e2c33f29d29198",
+      "start": 0
+    },
+    "boolean-long-grouped.json": {
+      "count": 16,
+      "sha256": "b59685af0f5dbfbecb9024fed28409030d3ee57e6e673eeceda5a0d7bf2996fe",
+      "start": 16
+    },
+    "boolean-long-nested.json": {
+      "count": 16,
+      "sha256": "3b40c8f222bb148600e9cfdebb44ff890d47fffc848e604579da7795a6d89483",
+      "start": 32
+    }
+  },
+  "workers": {
+    "ada": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "blood": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clever": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clojure": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clojure-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cobol": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "csharp": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "dart": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "erlang": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "fortran": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "fsharp": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "go": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "haskell": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "java": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "julia": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "lean": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "lira": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "logtalk": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nassersala": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nim": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "odin": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "pascal": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "prolog": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python-frontend": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "racket": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust-adapted": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "sbcl": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "semantical": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "smalltalk": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "typescript": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "v": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "zig": {
+      "boolean-long-flat.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-grouped.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "boolean-long-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    }
+  }
+}

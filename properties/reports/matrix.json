@@ -20138,40 +20138,40 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "ada": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "blood": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "clever": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "cobol": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "cobol": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "cpp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "cpp-adapted": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "236fe9011612a0ee8725c48ece12402a6b8752f1",
-  "fortran": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "dart": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "fortran": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "haskell": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
+  "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "java": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "lira": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "lira": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "logtalk": "236fe9011612a0ee8725c48ece12402a6b8752f1",
-  "nassersala": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
+  "nassersala": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "nim": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "ocaml": "682a034a0527750fb7163617e78ea9a3c15c57ac",
-  "ocaml-adapted": "682a034a0527750fb7163617e78ea9a3c15c57ac",
-  "odin": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
-  "pascal": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "odin": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "pascal": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "prolog": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "248739910b2f326352bdeaf44c66f0c57e05bd6b",
   "rust": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "rust-adapted": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "sbcl": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "semantical": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
-  "smalltalk": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "sbcl": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "semantical": "be90067fc45359ec7ffc7ec1486adc07188817b1",
+  "smalltalk": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "v": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "zig": "41cdc253cf3b61b52534715171a3df2cc656285e"
  },
@@ -30264,7 +30264,7 @@
     "differences": 0,
     "error": {
      "index": 61,
-     "message": "Unsupported operation: generation without copy mutations only"
+     "message": "Unsupported operation: unknown generator"
     },
     "errors": 5,
     "matched": 1
@@ -30570,7 +30570,7 @@
     "differences": 0,
     "error": {
      "index": 866,
-     "message": "Unsupported operation: generation without copy mutations only"
+     "message": "Unsupported operation: only Boolean tuples support copies"
     },
     "errors": 4,
     "matched": 2
@@ -59528,7 +59528,7 @@
     "differences": 0,
     "error": {
      "index": 61,
-     "message": "Tuple mutation unsupported"
+     "message": "Unsupported tuple leaf"
     },
     "errors": 5,
     "matched": 1
