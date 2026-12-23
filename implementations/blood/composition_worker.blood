@@ -10,7 +10,7 @@ fn read_shape(p: std.json.Cursor, depth: u64) -> Option<Shape> fails { std.json.
     if depth > 100 { return .None }
     let name = p.field("kind")?.as_str()?
     let kind = if name == "integer" { ShapeKind.Integer }
-        else if name == "boolean" { ShapeKind.Boolean }
+        else if name == "boolean" || name == "weighted" { ShapeKind.Boolean }
         else if name == "constant" { ShapeKind.Constant }
         else if name == "sample" { ShapeKind.Sample }
         else if name == "affine" { ShapeKind.Affine }
@@ -37,9 +37,11 @@ fn read_shape(p: std.json.Cursor, depth: u64) -> Option<Shape> fails { std.json.
         let items = p.field("values")?
         while items.next_elem()? is .Some(item) { values.push(read_atom(item)?) }
     }
+    let probability = if name == "weighted" { p.field("p")?.as_f64()? } else { 0.5 }
+    if !(probability >= 0.0 && probability <= 1.0) { return .None }
     let bounded = kind == .Integer || kind == .Affine || kind == .Unique || kind == .Set || kind == .Tree
     .Some(Shape {
-        kind, parts, values,
+        kind, parts, values, probability,
         low: if bounded { integer(p.field("lo")?)? } else { 0 },
         high: if bounded { integer(p.field("hi")?)? } else { 0 },
         scale: p.i64_or("scale",1)?, offset: p.i64_or("offset",0)?,

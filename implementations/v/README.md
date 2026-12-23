@@ -368,6 +368,12 @@ from integer, affine, Boolean, sample and constant generators. A unique
 list preserves insertion order. A set is sorted for wire comparisons.
 Both use integer elements and retry duplicate choices.
 
+Use `hegel.Shape{ kind: .boolean, probability: 0.25 }` for a biased
+Boolean inside a tuple. The default probability is 0.5. Probabilities
+zero and one force the outcome and leave the next random word untouched.
+The callback keeps the nesting while `trial.choices` records the leaves
+in draw order.
+
 ```v
 import hegel
 

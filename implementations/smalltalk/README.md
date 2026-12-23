@@ -23,6 +23,25 @@ Inspect `result`. A passing run returns `nil`. Replace the check with `x * x >
 Use `sample boolean: 0.25` for a biased Boolean. Calling a stream several
 times advances its choices in order.
 
+## Draw a nested tuple
+
+Supply one block per field. Each receives the same case. Here the first
+flag is forced and the second field is a pair.
+
+```smalltalk
+| pair |
+pair := {[:c | c boolean: 0.5]. [:c | c boolean: 0.25]}.
+Aufheben
+    seed: 1465061 cases: 10
+    draw: [:sample | sample tuple: {
+        [:c | c boolean: 1.0].
+        [:c | c tuple: pair]}]
+    check: [:fields | fields first and: [fields second size = 2]]
+```
+
+The worker accepts nested Boolean and weighted Boolean tuples through
+ten callbacks. Larger budgets may require mutation proposals.
+
 ## Running the port
 
 Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM
@@ -40,4 +59,4 @@ sampled programs across 21 scalar generation families. These cover
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
 examples. General shrinking, failure tapes, replay, mutation and
-compound generation traces remain open.
+other compound generation traces remain open.

@@ -8,7 +8,25 @@ obj.func "check"
     call check_boolean
     c.leave
 evaluate_property:
+    ; Emit leaves in order. After the first draw, stay on the same child.
+    ; Word 8 holds the first weight. A negative sentinel ends the vector.
+    mov s4, r2
+    mov s3, s0
+    add s3, 64
+leaf:
     dev 2
+    add s3, 8
+    ld s2, [s3 + 0]
+    jlt s2, 0, complete
+    jeq s4, 0, random_leaf
+    call simplest
+    jmp leaf
+random_leaf:
+    call draw_boolean
+    jmp leaf
+complete:
+    ld s2, [s0 + 64]
+    set r0, 1
     return
 include "hegel.fi"
 obj.end

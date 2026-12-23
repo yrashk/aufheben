@@ -56,3 +56,13 @@ siblings. Its cache keys include both values so a change in one sibling
 can alter how the other shrinks. These algorithms follow the pinned engine
 and Aufheben's V and Go ports. The short block writer
 now follows the bounded hash search and lazy matches of miniz_oxide.
+
+## Nested weighted Boolean draws
+
+The original worker dispatched weighted Booleans only at the top level.
+Its recursive compiler rejected all 96 programs inserting weighted or
+forced flags into tuples. Both paths now compile through
+`Gen.weightedBool`. The worker matched all 192 tuple histories and all
+384 scalar Boolean probes, including decisions at adjacent probabilities.
+The native seed-3 regression checks nested output order and the positions
+of the two forced markers.

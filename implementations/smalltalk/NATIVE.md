@@ -17,3 +17,14 @@ campaign. For seed 3569362060064302749 and budget one, the interval
 request during conversion of the span. It now caps the distribution
 argument at the largest finite binary64 and samples the magnitude with
 integer arithmetic.
+
+## Nested Boolean products
+
+The [protocol adapter](Protocol.st) translates each tuple into a block
+calling `tuple:` on the same case. The result keeps the nested array
+shape and the observations retain individual leaves in draw order.
+[Tests](Tests.st) compare 32 streams with and without a forced prefix,
+including the next random word and the exact constraints. The worker
+matched 192 plain, forced, fair and weighted tuple histories through
+budget ten. It rejects larger tuple budgets until copy proposals are
+implemented.

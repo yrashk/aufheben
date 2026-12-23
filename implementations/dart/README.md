@@ -50,6 +50,23 @@ still consumes a word even when its 64-bit threshold rounds down to zero.
 This first version records the failing choices. Shrinking and blob replay
 remain open. It requires native 64-bit Dart integer operations.
 
+## Draw a pair
+
+Both calls use the same test case. The first value is always true. Because
+that draw is forced, the second value is exactly what a fair draw alone
+would have returned for this seed.
+
+```dart
+check((tc) {
+  final pair = (tc.boolean(1), tc.boolean());
+  return pair.$1;
+}, seed: 42, cases: 8);
+```
+
+The JSON worker also generates nested tuples of Booleans and small
+integers through case ten. Later cases can copy earlier choices, which
+this runner does not yet implement.
+
 ## Verify the package
 
 ```sh
@@ -57,6 +74,5 @@ dart analyze
 dart test.dart
 ```
 
-The JSON-lines worker supports single Boolean and bounded integer
-generation. Dart 3.14.5 matched 160 fresh programs of each kind at
+For single Boolean and bounded integer generation, Dart 3.14.5 matched 160 fresh programs of each kind at
 seed 1462931 with varied budgets.

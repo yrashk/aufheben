@@ -73,7 +73,24 @@ python differential.py --family boolean --family integer --family weighted --fam
 The native worker matched 60 fresh varied-budget histories with
 hegeltest 0.6.1 and libhegel 0.53.8. Supported intervals contain at
 most 256 values within −255 through 255. The protocol adapter targets
-flat scalar requests below 8,192 characters with budgets through 1,000.
+scalar requests below 8,192 characters with budgets through 1,000.
 It includes rejection filters, health checks and exhaustion. Wide
-intervals, compound generators, shrinking, blob replay and independent
+intervals, arbitrary compound generators, shrinking, blob replay and independent
 corpus verification remain open.
+
+## Keep a Boolean stream across tuple levels
+
+This example draws a fair flag, two forced endpoints and a second fair
+flag. Both fair flags use the same test case. The result is
+`[false, [true, false, true]]`. All four choices appear on the tape.
+
+```sh
+build/worker <<'JSON'
+{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}
+JSON
+```
+
+The worker accepts nonempty Boolean tuples up to 32 levels including
+leaves, 64 flags and a budget of ten. Larger budgets require structural
+copy proposals. The worker matched the 192 plain, forced, fair and
+weighted insertion histories with seed 1465061.

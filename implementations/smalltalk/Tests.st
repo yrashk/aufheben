@@ -18,4 +18,17 @@ forced := sample child.
     ifFalse: [self error: 'Wide tag lost'].
 ((AufhebenStream seed: 3569362060064302749) child integerFrom: 0 to: 1 << 1024) = 52233097932781
     ifFalse: [self error: 'Oversized span changed the quantile'].
+0 to: 31 do: [:seed | | plain prefixed nested pair fields choices |
+    plain := (AufhebenStream seed: seed) child.
+    prefixed := (AufhebenStream seed: seed) child.
+    pair := {[:c | c boolean: 0.5]. [:c | c boolean: 0.25]}.
+    nested := {[:c | c boolean: 0.0]. [:c | c boolean: 1.0]. [:c | c tuple: pair]}.
+    fields := prefixed tuple: nested.
+    fields = {false. true. plain tuple: pair} ifFalse: [self error: 'Wrong nested draws'].
+    choices := prefixed nodes.
+    (choices collect: [:node | node at: 'was_forced']) = #(true true false false)
+        ifFalse: [self error: 'Wrong forced nodes'].
+    (choices collect: [:node | (node at: 'constraints') at: 'p']) = #(0.0 1.0 0.5 0.25)
+        ifFalse: [self error: 'Leaf constraints lost'].
+    plain word = prefixed word ifFalse: [self error: 'Forced prefix advanced stream']].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

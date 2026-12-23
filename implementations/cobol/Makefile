@@ -12,3 +12,5 @@ test: build/tests build/example build/worker
 	./build/tests
 	./build/example
 	printf '%s\n' '{"seed":0,"budget":1,"program":{"kind":"weighted","p":5e-324}}' | ./build/worker | grep -q '"was_forced":false,"constraints":{"p":5e-324}'
+	printf '%s\n' '{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}' | ./build/worker | grep -Fq '"draws":[[false,[true,false,true]]]'
+	printf '%s\n' '{"seed":3,"budget":1,"program":{"parts":[{"kind":"boolean"},{"kind":"integer","lo":0,"hi":2}],"kind":"tuple"}}' | ./build/worker | grep -Fq '"error"'

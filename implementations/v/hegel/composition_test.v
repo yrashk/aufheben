@@ -52,3 +52,36 @@ fn test_record_mapping_after_copy() ! {
 		assert (e.draw.items[1].atom as i64) == 1 - 2 * e.choices[1].value
 	}
 }
+
+fn test_nested_weighted_boolean_choices() ! {
+	g := Shape{
+		kind:  .tuple
+		parts: [
+			Shape{ kind: .boolean, probability: 0.0 },
+			Shape{
+				kind:  .tuple
+				parts: [Shape{ kind: .boolean, probability: 1.0 }, Shape{ kind: .boolean }]
+			},
+			Shape{ kind: .boolean, probability: 0.25 },
+		]
+	}
+	run := g.generate(Settings{ seed: 42, budget: 14 })!
+	assert run.trace.len == 14
+	for trial in run.trace {
+		assert trial.choices.map(it.p) == [0.0, 1.0, 0.5, 0.25]
+		assert trial.choices.map(it.forced) == [true, true, false, false]
+		assert !(trial.draw.items[0].atom as bool)
+		assert trial.draw.items[1].items[0].atom as bool
+		assert (trial.draw.items[1].items[1].atom as bool) == (trial.choices[2].value == 1)
+		assert (trial.draw.items[2].atom as bool) == (trial.choices[3].value == 1)
+	}
+	assert run.trace[1].choices.map(it.value) == [i64(0), 1, 0, 1]
+	assert run.trace[12].choices.map(it.value) == [i64(0), 1, 1, 0]
+}
+
+fn test_nested_probability_validation() {
+	g := Shape{ kind: .tuple, parts: [Shape{ kind: .boolean, probability: 1.01 }] }
+	if _ := g.generate(Settings{ seed: 42, budget: 1 }) {
+		assert false
+	}
+}

@@ -10,6 +10,7 @@ typedef struct json_object Json;
 extern Json *json_tokener_parse(const char *);
 extern Json *json_object_object_get(const Json *, const char *);
 extern Json *json_object_array_get_idx(const Json *, size_t);
+extern size_t json_object_array_length(const Json *);
 extern int json_object_get_type(const Json *);
 extern double json_object_get_double(const Json *);
 extern uint64_t json_object_get_uint64(const Json *);
@@ -69,14 +70,66 @@ int main(void) {
     assert(memcmp(child, state+4, sizeof child) == 0);
 }
 #else
+// The JSON device keeps the tuple shape and serializes the flat tape
+// produced by Lira. Only Lira advances the stream or decides a draw.
+enum { MAX_LEAVES = 64 };
+static Json *program;
+static size_t count, position;
+static double weights[MAX_LEAVES];
+static U values[MAX_LEAVES], flags[MAX_LEAVES];
 static int first;
-static double probability;
+
+static int compile(Json *p, int depth) {
+    if (!p || depth > 32 || get(p,"fail_at")) return 0;
+    const char *kind = json_object_get_string(get(p,"kind"));
+    if (!kind) return 0;
+    if (!strcmp(kind,"tuple")) {
+        Json *parts = get(p,"parts");
+        if (!parts || json_object_get_type(parts)!=5 || !json_object_array_length(parts)) return 0;
+        for (size_t i=0; i<json_object_array_length(parts); i++)
+            if (!compile(json_object_array_get_idx(parts,i), depth+1)) return 0;
+        return 1;
+    }
+    if (count == MAX_LEAVES) return 0;
+    double probability = .5;
+    if (!strcmp(kind,"weighted")) {
+        Json *q = get(p,"p");
+        if (!q || (json_object_get_type(q)!=2 && json_object_get_type(q)!=3)) return 0;
+        probability = json_object_get_double(q);
+        if (!(0 <= probability && probability <= 1)) return 0;
+    } else if (strcmp(kind,"boolean")) return 0;
+    weights[count++] = probability;
+    return 1;
+}
+
+static void print_draw(Json *p) {
+    if (strcmp(json_object_get_string(get(p,"kind")),"tuple")) {
+        fputs(values[position++] ? "true" : "false",stdout);
+        return;
+    }
+    Json *parts = get(p,"parts");
+    putchar('[');
+    for (size_t i=0; i<json_object_array_length(parts); i++) {
+        if (i) putchar(',');
+        print_draw(json_object_array_get_idx(parts,i));
+    }
+    putchar(']');
+}
+
 static U emit_event(U n, U forced) {
-    const char *s = n ? "true" : "false";
-    printf("%s{\"draws\":[%s],\"phase\":\"generate\",\"verdict\":\"pass\","
-           "\"choice_nodes\":[{\"type\":\"boolean\",\"constraints\":{\"p\":%.17e},"
-           "\"value\":%s,\"was_forced\":%s}]}", first ? "" : ",", s, probability, s,
-           forced ? "true" : "false");
+    values[position] = n;
+    flags[position++] = forced;
+    if (position < count) return 1;
+    printf("%s{\"draws\":[", first ? "" : ",");
+    position = 0;
+    print_draw(program);
+    position = 0;
+    fputs("],\"phase\":\"generate\",\"verdict\":\"pass\",\"choice_nodes\":[",stdout);
+    for (size_t i=0; i<count; i++)
+        printf("%s{\"type\":\"boolean\",\"constraints\":{\"p\":%.17e},"
+               "\"value\":%s,\"was_forced\":%s}", i ? "," : "", weights[i],
+               values[i] ? "true" : "false", flags[i] ? "true" : "false");
+    fputs("]}",stdout);
     first = 0;
     return 1;
 }
@@ -90,17 +143,15 @@ int main(void) {
         U budget = json_object_get_uint64(get(r,"budget"));
         if (seed && json_object_get_type(seed)==5)
             seed = json_object_array_get_idx(seed,1);
-        int weighted = kind && !strcmp(kind,"weighted");
-        Json *q = get(p,"p");
-        probability = weighted ? json_object_get_double(q) : .5;
-        if (!kind || (!weighted && strcmp(kind,"boolean")) ||
-            (weighted && (!q || (json_object_get_type(q)!=2 && json_object_get_type(q)!=3))) ||
-            !(0 <= probability && probability <= 1) || get(r,"op") || !seed ||
-            !budget || budget>100000 || get(p,"fail_at")) {
+        program = p;
+        count = position = 0;
+        if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
+            (!strcmp(kind,"tuple") && budget>10) || !compile(p,0)) {
             puts("{\"error\":\"unsupported program\"}");
         } else {
-            U state[9];
-            state[8] = bits(probability);
+            U state[9+MAX_LEAVES];
+            for (size_t i=0; i<count; i++) state[8+i] = bits(weights[i]);
+            state[8+count] = UINT64_MAX;
             first = 1;
             fputs("{\"trace\":[",stdout);
             check(&table,state,json_object_get_uint64(seed),budget);
