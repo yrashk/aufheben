@@ -75,4 +75,24 @@ void main() {
       rows.last.toString() != '[[false, false], [true, false]]') {
     throw StateError('wrong block copy: ${rows.last}');
   }
+
+  for (final sign in [-1, 1]) {
+    final bounds = sign == 1 ? (65, 68) : (-68, -65);
+    rows.clear();
+    checkProduct(
+      [
+        [.5, (33, 36)],
+        [.5, bounds],
+      ],
+      (row, tc) {
+        rows.add(row);
+        return true;
+      },
+      seed: 1,
+      cases: 11,
+    );
+    if (rows.length != 11 ||
+        rows.last.toString() != '[[false, 35], [false, ${66 * sign}]]')
+      throw StateError('wrong copied integer');
+  }
 }

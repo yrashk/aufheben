@@ -1,0 +1,799 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "8a690ebcb8f13d6d2bae3209ed3f9a7eacdbc14d",
+  "sources": {
+    "mixed-block-negative.json": {
+      "count": 32,
+      "sha256": "58ba7e4d7cf9d72e16acf8fb8c5a037941ac5995e6faf6cbad02e2a67b13b386",
+      "start": 32
+    },
+    "mixed-block-nested.json": {
+      "count": 32,
+      "sha256": "29078aae846e5ef85ff969af5ec997e4dc3d40a191ffc032fecbf1ff3944196e",
+      "start": 96
+    },
+    "mixed-block-positive.json": {
+      "count": 32,
+      "sha256": "ec2b318108df9513dbf0927670a0b349193a2156fa72acc4dae236a29cd524e0",
+      "start": 0
+    },
+    "mixed-block-reversed.json": {
+      "count": 32,
+      "sha256": "8ac5c9d47c31a6df22f58010edd1326b4716a84e7e8a4696ea254c51837ca839",
+      "start": 64
+    }
+  },
+  "workers": {
+    "blood": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clever": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "clojure-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "cpp-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "csharp": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "elixir-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "erlang": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "fsharp": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "go": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "haskell": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "java": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "julia": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "lean": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "logtalk": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nassersala": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "nim": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ocaml-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "odin": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "prolog": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "python-frontend": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "racket": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "rust-adapted": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "sbcl": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "semantical": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "typescript": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "v": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    },
+    "zig": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}
