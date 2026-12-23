@@ -33,6 +33,22 @@ The first command runs the property and verifies the counter with two
 budgets and a second seed. The second builds a JSON-lines worker with
 libjson-c.so.5. The property test needs only Fiat, a C compiler and libm.
 
+## Try a weighted draw
+
+Run this from the same directory. The first draw is false. Change the
+probability to `0.7063400047236161` and it becomes true. These are adjacent
+values in double precision.
+
+```sh
+echo '{"program":{"kind":"weighted","p":0.706340004723616},"seed":1543962,"budget":1}' | build/worker
+```
+
+The worker records all draws. The example property above stops on true.
+To try the same change in the example, pass the probability in the ninth
+state word using `bits(p)` as shown in [worker.c](worker.c). The callback
+receives a second value in `r1`, set to one when the probability forces
+the result. Only zero and one skip the random word.
+
 ## What runs where
 
 Lira splits the random stream, schedules the draws and calls the property.
@@ -40,6 +56,6 @@ Two native math devices evaluate the floating-point proposal and its
 acceptance test. A third device writes the worker's trace. The property
 example uses only the two math devices.
 
-This version handles fair Booleans. It stops on failure without shrinking
+This version handles fair and weighted Booleans. It stops on failure without shrinking
 or encoding replay blobs. It matched 160 fresh Boolean histories at
-seed 1462930. A budget of one skips the initial false example.
+seed 1462930. A budget of one skips the initial simplest example.

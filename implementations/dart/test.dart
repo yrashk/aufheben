@@ -16,4 +16,42 @@ void main() {
   if (seen.join(',') != '0,-2') throw StateError('$seen');
   if (check((tc) => tc.integer(7, 7) == 7, seed: 0) != null)
     throw StateError('singleton');
+
+  for (final p in [0.706340004723616, 0.7063400047236161]) {
+    check(
+      (tc) {
+        if (tc.boolean(p) != (p == 0.7063400047236161))
+          throw StateError('threshold');
+        return true;
+      },
+      seed: 1543962,
+      cases: 1,
+    );
+  }
+
+  List<bool> suffix(double? p) {
+    final words = <bool>[];
+    check(
+      (tc) {
+        if (p != null) {
+          tc.boolean(p);
+          if (tc.choices.first['was_forced'] != (p == 0 || p == 1))
+            throw StateError('forced');
+        }
+        words.addAll(List.generate(4, (_) => tc.boolean()));
+        return true;
+      },
+      seed: 42,
+      cases: 8,
+    );
+    return words;
+  }
+
+  final plain = suffix(null).join();
+  final shifted = suffix(double.minPositive).join();
+  if (plain != suffix(0).join() ||
+      plain != suffix(1).join() ||
+      shifted != suffix(.5).join() ||
+      plain == shifted)
+    throw StateError('word consumption');
 }

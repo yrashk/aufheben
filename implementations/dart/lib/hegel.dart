@@ -86,18 +86,45 @@ class TestCase {
   final choices = <Map<String, dynamic>>[];
   TestCase._(this._stream);
 
-  T _record<T>(String kind, T value, Map<String, dynamic> constraints) {
+  T _record<T>(
+    String kind,
+    T value,
+    Map<String, dynamic> constraints, {
+    bool forced = false,
+  }) {
     choices.add({
       'type': kind,
       'value': value,
-      'was_forced': false,
+      'was_forced': forced,
       'constraints': constraints,
     });
     return value;
   }
 
-  bool boolean() =>
-      _record('boolean', (_stream?.word() ?? -1) >= 0, {'p': 0.5});
+  /// Endpoints are forced. Every other probability consumes one word,
+  /// even when its integer threshold truncates to zero.
+  bool boolean([double probability = 0.5]) {
+    if (!(probability >= 0 && probability <= 1)) {
+      throw ArgumentError.value(probability, 'probability');
+    }
+    final forced = probability == 0 || probability == 1;
+    bool value = probability == 1;
+    final stream = _stream;
+    if (!forced && stream != null) {
+      final word = stream.word();
+      // Native Dart integers are signed. Remove the high bit from both
+      // operands before comparing a threshold in the upper half.
+      const scale = 18446744073709551616.0;
+      if (probability < 0.5) {
+        value = word >= 0 && word < (probability * scale).toInt();
+      } else {
+        value =
+            word >= 0 ||
+            (word & 0x7fffffffffffffff) < ((probability - 0.5) * scale).toInt();
+      }
+    }
+    return _record('boolean', value, {'p': probability}, forced: forced);
+  }
 
   int integer(int lo, int hi) {
     if (lo < -255 || hi > 255 || lo > hi || hi - lo >= 256) {

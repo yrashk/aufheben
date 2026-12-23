@@ -9,11 +9,15 @@ bound is one less than the length. Run `dart example.dart` in this directory.
 import 'lib/hegel.dart';
 
 void main() {
-  final failure = check((tc) {
-    final length = tc.integer(1, 20);
-    final index = tc.integer(0, length - 1);
-    return index < length;
-  }, seed: 42, cases: 100);
+  final failure = check(
+    (tc) {
+      final length = tc.integer(1, 20);
+      final index = tc.integer(0, length - 1);
+      return index < length;
+    },
+    seed: 42,
+    cases: 100,
+  );
   print(failure?.choices ?? 'Passed');
 }
 ```
@@ -35,7 +39,13 @@ starts randomly. A larger budget starts with the simplest legal values.
 | Draw | Range |
 | --- | --- |
 | `tc.boolean()` | False or true with equal probability |
+| `tc.boolean(p)` | Probability of true from 0 through 1 |
 | `tc.integer(lo, hi)` | Inclusive, at most 256 values inside −255 to 255 |
+
+For example, `tc.boolean(0.25)` is true with probability one quarter.
+At 0 and 1 the result is forced and the next draw uses the same random
+word it would have seen without that call. A tiny positive probability
+still consumes a word even when its 64-bit threshold rounds down to zero.
 
 This first version records the failing choices. Shrinking and blob replay
 remain open. It requires native 64-bit Dart integer operations.

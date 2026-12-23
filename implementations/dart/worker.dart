@@ -6,7 +6,10 @@ import 'lib/hegel.dart';
 Map run(Map r) {
   final p = r['program'] as Map;
   if (r.containsKey('op') ||
-      p.keys.any((k) => !['kind', 'lo', 'hi'].contains(k))) {
+      p.keys.any(
+        (k) =>
+            !['kind', 'lo', 'hi', if (p['kind'] == 'weighted') 'p'].contains(k),
+      )) {
     throw UnsupportedError('generation only');
   }
   final seed = r['seed'];
@@ -15,6 +18,7 @@ Map run(Map r) {
     (tc) {
       final value = switch (p['kind']) {
         'boolean' => tc.boolean(),
+        'weighted' => tc.boolean((p['p'] as num).toDouble()),
         'integer' => tc.integer(p['lo'], p['hi']),
         _ => throw UnsupportedError('unknown generator'),
       };

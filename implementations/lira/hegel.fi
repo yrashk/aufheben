@@ -95,17 +95,53 @@ accepted:
     jlt s3, 21, proposal
     return
 
-; r0 = seed, s1 = budget. The simplest case consumes no
-; parent words. A budget of one starts immediately with a random child.
+; Draw at probability s2, a nonnegative binary64 bit pattern. The
+; simplest case enters at simplest. Return the choice in r0 and its
+; forced flag in r1. Exactly 0 and 1 bypass the random word.
+draw_boolean:
+    jeq s2, 0, simplest
+    set r1, 0x3ff0000000000000
+    jeq s2, r1, simplest
+    call child_word
+    ; p * 2^64 = significand * 2^(biased exponent - 1011).
+    ; All subnormals and exponents below 959 truncate to zero.
+    mov r1, s2
+    shr r1, 52
+    set r2, 0
+    jlt r1, 959, compare_word
+    set r2, 0x000fffffffffffff
+    and r2, s2
+    set r3, 0x0010000000000000
+    or r2, r3
+    sub r1, 1011
+    jlt r1, 0, right_shift
+    shlv r2, r1
+    jmp compare_word
+right_shift:
+    set r3, 0
+    sub r3, r1
+    shrv r2, r3
+compare_word:
+    cset.b r0, r0, r2
+    set r1, 0
+    return
+simplest:
+    set r1, 0x3ff0000000000000
+    cset.eq r0, s2, r1
+    cset.eq r1, s2, 0
+    or r1, r0
+    return
+
+; r0 = seed, s1 = budget. A budget of one starts with a random child.
 check_boolean:
+    ld s2, [s0 + 64]
     call seed_stream
     jeq s1, 1, random_case
-    set r0, 0
+    call simplest
     jmp evaluate
 random_case:
     call spawn
-    call child_word
-    cset.ge r0, r0, 0
+    call draw_boolean
 evaluate:
     call evaluate_property
     jeq r0, 0, failed
