@@ -42,7 +42,7 @@ starts randomly. A larger budget starts with the simplest legal values.
 | `tc.boolean()` | False or true with equal probability |
 | `tc.boolean(p)` | Probability of true from 0 through 1 |
 | `tc.integer(lo, hi)` | Inclusive Dart `int` bounds |
-| `tc.bigInteger(lo, hi)` | Inclusive `BigInt` bounds within signed 128 bits |
+| `tc.bigInteger(lo, hi)` | Inclusive, arbitrary-size `BigInt` bounds |
 | `tc.ipv4()` | Dotted decimal, optionally restricted with `base` and `prefix` |
 | `tc.ipv6()` | 32 hexadecimal digits, or either family with `mixed: true` |
 | `tc.floating()` | Binary64 by default, or binary32 with `width: 32` |
@@ -227,6 +227,45 @@ legal meeting time is midnight too.
 `BetweenPrevious()` uses the preceding two `BigInt` choices, even when
 they came from a nested list. Use `BigInt` for both endpoints so hours
 and much larger values follow the same rules.
+
+## Move a range without changing its width
+
+Imagine a row of 257 seats with very large seat numbers. Move the
+first seat from 2²⁰⁰ to 2⁵⁰⁰. Does the same seed pick the same positions?
+
+Run [offsets.dart](offsets.dart) with `dart offsets.dart`.
+
+```dart
+import 'lib/hegel.dart';
+
+List<BigInt> offsets(int bits) {
+  final start = BigInt.one << bits;
+  final seen = <BigInt>[];
+  check(
+    (tc) {
+      final value = tc.bigInteger(start, start + BigInt.from(256));
+      seen.add(value - start);
+      return true;
+    },
+    seed: 688,
+    cases: 12,
+  );
+  return seen;
+}
+
+void main() {
+  print(offsets(200));
+  print(offsets(500));
+}
+```
+
+Both lines start with `[0, 132, 105, 50]`. Subtracting the first seat
+number lets you compare positions directly. Both ranges sit beyond the
+sampler's preferred powers of two. Try changing 200 to 3. The smaller
+range uses a different sampling algorithm, so the sequences can differ.
+
+Keep the endpoints as `BigInt` throughout. Converting either large
+range to `double` would make the first and last seat indistinguishable.
 
 ## Verify the package
 

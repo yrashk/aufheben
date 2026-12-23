@@ -31,3 +31,12 @@ The product runner compares the original constraints before copying
 a field. As it consumes a proposed tape, it recomputes the bounds of
 `BetweenPrevious()` from the two values actually used. Copying one
 endpoint over the other can reduce the interval to a single value.
+
+## Beyond signed 128-bit bounds
+
+When either bound exceeds the signed 128-bit range the sampler keeps
+endpoints and offsets as Dart `BigInt` values. In the central part of the
+distribution, a floating-point quantile selects the bit length. The
+remaining bits come from random bytes, with rejection above the allowed
+maximum. Only the argument to the distribution is capped at the largest
+finite double. The integer bounds and the recorded values stay exact.

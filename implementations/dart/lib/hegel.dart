@@ -152,7 +152,15 @@ abstract final class _Distribution {
           : BigInt.zero;
       return lo + (product >> 128) + carry;
     }
-    final x = a + s.unit() * (b - a);
+    final rounded = quantile(a + s.unit() * (b - a));
+    return rounded < lo
+        ? lo
+        : rounded > hi
+        ? hi
+        : rounded;
+  }
+
+  static BigInt quantile(double x) {
     double v;
     if (x > edge && x < edge + beta) {
       v = -256 + 512 * ((x - edge) / beta);
@@ -161,12 +169,30 @@ abstract final class _Distribution {
       final y = 13 * ((2 * p - 1) / sqrt(2 * p * (1 - p)));
       v = y.sign * expMinusOne(y.abs() * ln2);
     }
-    final rounded = BigInt.from(v.roundToDouble());
-    return rounded < lo
-        ? lo
-        : rounded > hi
-        ? hi
-        : rounded;
+    return BigInt.from(v.roundToDouble());
+  }
+
+  // Outside signed 128-bit bounds the inverse distribution chooses a
+  // bit length. The low bits then come from an inclusive uniform draw.
+  static BigInt magnitude(BigInt span, _Stream s) {
+    final a = cdf(-.5);
+    final b = cdf(min(span.toDouble(), double.maxFinite) + .5);
+    final width = min(
+      span.bitLength,
+      quantile(a + s.unit() * (b - a)).bitLength,
+    );
+    if (width == 0) return BigInt.zero;
+    final floor = BigInt.one << (width - 1);
+    final room = width == span.bitLength ? span - floor : floor - BigInt.one;
+    final bits = room.bitLength;
+    while (true) {
+      var offset = BigInt.zero;
+      for (var i = 0; i < bits; i += 8) {
+        offset |= BigInt.from((s.word() >>> 32) & 255) << i;
+      }
+      offset = offset.toUnsigned(bits);
+      if (offset <= room) return floor + offset;
+    }
   }
 
   static final landmarks = <BigInt>{
@@ -212,6 +238,32 @@ abstract final class _Distribution {
     final u = s.unit(), w = s.weights;
     bool inside(BigInt n) => n >= lo && n <= hi;
     BigInt pick(List<BigInt> values) => values[s.index(values.length)];
+    if (lo < -(BigInt.one << 127) || hi >= BigInt.one << 127) {
+      if (u < w[0])
+        return pick({lo, hi, lo + BigInt.one, hi - BigInt.one}.toList());
+      if (u < w[0] + w[1]) {
+        final pool = landmarks.where(inside).toList();
+        if (pool.isNotEmpty) return pick(pool);
+      }
+      if (u < w[0] + w[1] + w[2]) {
+        final limit = min(128, (hi - lo).bitLength);
+        final powers = [
+          for (int i = limit; i > 0; i--) -(BigInt.one << i),
+          for (int i = 1; i <= limit; i++) BigInt.one << i,
+        ].where(inside).toList();
+        if (powers.isNotEmpty) return pick(powers);
+      }
+      final center = lo > BigInt.zero
+          ? lo
+          : hi < BigInt.zero
+          ? hi
+          : BigInt.zero;
+      final below = center - lo, above = hi - center;
+      final n = magnitude(below > above ? below : above, s);
+      return n <= below && (n > above || s.word() < 0)
+          ? center - n
+          : center + n;
+    }
     if (hi - lo < BigInt.from(256)) {
       final pool = {
         lo,
@@ -286,8 +338,8 @@ class TestCase {
   BigInt bigInteger(BigInt lo, BigInt hi) => _wide(lo, hi, null);
 
   BigInt _wide(BigInt lo, BigInt hi, BigInt? copied) {
-    if (lo > hi || lo < -(BigInt.one << 127) || hi >= BigInt.one << 127) {
-      throw ArgumentError('Expected ordered signed 128-bit bounds');
+    if (lo > hi) {
+      throw ArgumentError('Expected ordered integer bounds');
     }
     final s = _stream;
     var v = lo.isNegative ? (hi.isNegative ? hi : BigInt.zero) : lo;

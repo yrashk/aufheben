@@ -1,7 +1,13 @@
+import 'offsets.dart' show offsets;
 import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  for (final bits in [200, 500, 1153]) {
+    if (offsets(bits).join(',') != '0,132,105,50,103,254,31,8,64,186,116,162') {
+      throw StateError('translated offsets at $bits bits');
+    }
+  }
   final hour = (BigInt.zero, BigInt.from(23));
   var collapsed = false, reversed = false;
   final missed = checkProduct(
