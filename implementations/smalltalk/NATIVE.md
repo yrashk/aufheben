@@ -64,3 +64,18 @@ The [native tests](Tests.st) repeat a schedule to check isolation and
 exercise a 128-value interval starting at 2¹³⁰. Pharo integers preserve
 the bounds without enumerating the interval. The worker matched 192
 dependent histories and 42 histories varying the callback budget.
+
+## Scalar replay
+
+`AufhebenIntegerTape` in [Aufheben.st](Aufheben.st) decodes raw and
+zlib-compressed V1 envelopes. It checks the length of each declared
+record, including unused records and nested clones. Legacy fixed-width
+tags preserve signedness. The arbitrary-width tag uses little-endian
+two’s complement. The encoder writes a raw envelope with just the
+consumed integer and the shortest signed representation.
+
+The worker checks the recorded value against the current input bounds
+before drawing. For an affine map, the trace includes the underlying
+choice and the projected result. The predicate tests the projected result.
+The replay checks passed 800 wide integer probes, 1,682 scalar probes
+and 58 signed-boundary probes.

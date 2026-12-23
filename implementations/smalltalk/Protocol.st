@@ -47,8 +47,38 @@ generator: p
             xs at: (case integerFrom: 0 to: xs size - 1) + 1]].
     self error: 'Unsupported generator'
 !
+replay: request
+    | p choice x lo hi first last sample verdict event |
+    p := request at: 'program'.
+    (#('integer' 'affine') includes: (p at: 'kind'))
+        ifFalse: [self error: 'Expected scalar integer'].
+    choice := AufhebenIntegerTape decode: (request at: 'blob').
+    lo := p at: 'lo'. hi := p at: 'hi'.
+    (lo isInteger and: [hi isInteger and: [choice between: lo and: hi]])
+        ifFalse: [self error: 'Replay choice outside interval'].
+    "Validate the underlying choice before running the same generator as
+     generation. Only the projected value participates in the predicate."
+    sample := AufhebenStream new productPrefix: {choice}.
+    x := (self generator: p) value: sample.
+    ((p at: 'even_only' ifAbsent: [false]) and: [x odd])
+        ifTrue: [self error: 'Rejected replay choice'].
+    (p includesKey: 'multiple_of') ifTrue: [| divisor |
+        divisor := p at: 'multiple_of'.
+        (divisor isInteger and: [divisor ~= 0 and: [(x rem: divisor) = 0]])
+            ifFalse: [self error: 'Rejected replay choice']].
+    first := p at: 'fail_at' ifAbsent: [nil].
+    last := p at: 'fail_through' ifAbsent: [x].
+    (first isNil or: [first isInteger and: [last isInteger]])
+        ifFalse: [self error: 'Expected integer predicate'].
+    verdict := (first notNil and: [x between: first and: last])
+        ifTrue: ['fail'] ifFalse: ['pass'].
+    event := Dictionary newFrom: {'phase' -> 'final'. 'draws' -> {x}.
+        'choice_nodes' -> sample nodes. 'verdict' -> verdict}.
+    ^ Dictionary newFrom: {'event' -> event. 'blob' -> (AufhebenIntegerTape encode: choice)}
+!
 answer: request
     | p trace result budget dependent |
+    (request at: 'op' ifAbsent: ['run']) = 'replay' ifTrue: [^ self replay: request].
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.

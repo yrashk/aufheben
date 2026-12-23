@@ -80,6 +80,23 @@ first endpoint, so only −27 is possible for the third draw. The result
 is `#(-27 -27 -27)`. The next copy uses the original 7 for both
 endpoints and produces `#(7 7 7)`.
 
+## Replay a recorded integer
+
+Run this in the implementation directory with the Pharo environment below.
+
+```sh
+echo '{"op":"replay","program":{"kind":"integer","lo":-256,"hi":0,"fail_at":-129,"fail_through":-129},"blob":"AXicY2QAAi4mIFH/HwACZwGM"}' | ./worker.sh
+```
+
+The compressed tape contains −129. Both ends of the failure interval
+are inclusive, so the final event says `fail`. Move both predicate bounds
+to −130 and the same draw passes. Raising `lo` to −128 makes the choice
+invalid and returns an error without a callback.
+
+The reply uses an uncompressed tape with minimal signed bytes. Inspect
+the same choice directly from a Playground with
+`AufhebenIntegerTape decode: 'AAEAAAAACgIAAAB//w=='`.
+
 ## Running the port
 
 Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM
@@ -95,5 +112,6 @@ The [verifier](Verify.st) matched 327 frozen histories and 10,575 callbacks
 with 412 histories skipped. The [worker](Protocol.st) covers dependent triples,
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
-examples. General shrinking, failure tapes, replay, arbitrary block mutation and
-other compound generation traces remain open.
+examples. Replay covers scalar integers and their affine maps. General shrinking,
+failure recording, arbitrary block mutation and other compound generation
+traces remain open.

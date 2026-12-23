@@ -439,3 +439,103 @@ seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress o
                     ^ Dictionary newFrom: {'status' -> (valid = 0 ifTrue: ['unsatisfiable'] ifFalse: ['pass'])}]]].
     ^ Dictionary newFrom: {'status' -> 'pass'}
 ! !
+
+(Object << #AufhebenIntegerTape
+    slots: { #bytes. #cursor };
+    package: 'Aufheben') install!
+
+!AufhebenIntegerTape class methodsFor: 'scalar replay'!
+decode: blob
+    "Only the first choice is consumed. Still validate every declared record."
+    | envelope raw limit |
+    limit := 16 << 20.
+    (blob isString and: [blob size between: 4 and: 2 * limit])
+        ifFalse: [self error: 'Invalid replay blob'].
+    envelope := blob base64Decoded.
+    (envelope notEmpty and: [envelope base64Encoded = blob])
+        ifFalse: [self error: 'Invalid base64'].
+    raw := envelope allButFirst.
+    envelope first = 1
+        ifTrue: [| inflater output |
+            inflater := ZLibReadStream on: raw.
+            output := ByteArray new writeStream.
+            [inflater atEnd] whileFalse: [
+                output nextPutAll: (inflater next: 8192).
+                output position > limit ifTrue: [self error: 'Oversized tape']].
+            raw := output contents]
+        ifFalse: [envelope first = 0 ifFalse: [self error: 'Unknown tape envelope']].
+    raw size > limit ifTrue: [self error: 'Oversized tape'].
+    ^ self new read: raw
+!
+encode: value
+    "V1 raw envelope with one arbitrary-width signed integer in little-endian order."
+    | magnitude width buffer |
+    value isInteger ifFalse: [self error: 'Expected an integer'].
+    magnitude := value negative ifTrue: [-1 - value] ifFalse: [value].
+    width := magnitude highBit // 8 + 1.
+    buffer := ByteArray new: 11 + width.
+    buffer at: 2 put: 1; at: 7 put: 10.
+    buffer unsignedLongAt: 8 put: width bigEndian: false.
+    1 to: width do: [:i | | byte |
+        byte := magnitude byteAt: i.
+        buffer at: 11 + i put: (value negative ifTrue: [255 - byte] ifFalse: [byte])].
+    ^ buffer base64Encoded
+! !
+
+!AufhebenIntegerTape methodsFor: 'reading'!
+read: payload
+    bytes := payload.
+    cursor := 1.
+    ^ self recordsAtDepth: 0
+!
+take: count
+    | first |
+    first := cursor.
+    cursor := cursor + count.
+    cursor > (bytes size + 1) ifTrue: [self error: 'Truncated tape'].
+    ^ first
+!
+byte
+    ^ bytes at: (self take: 1)
+!
+length
+    ^ bytes unsignedLongAt: (self take: 4) bigEndian: false
+!
+recordsAtDepth: depth
+    | count value |
+    depth > 100 ifTrue: [self error: 'Nested tape too deep'].
+    count := self length.
+    count > (1 << 20) ifTrue: [self error: 'Too many choices'].
+    (depth = 0 and: [count = 0]) ifTrue: [self error: 'Empty tape'].
+    1 to: count do: [:i | | kind |
+        kind := self byte.
+        (depth = 0 and: [i = 1])
+            ifTrue: [
+                kind = 0 ifFalse: [self error: 'Expected integer choice'].
+                value := self integerRecord: true]
+            ifFalse: [self skip: kind depth: depth]].
+    ^ value
+!
+skip: kind depth: depth
+    kind = 0 ifTrue: [^ self integerRecord: false].
+    kind = 1 ifTrue: [^ self take: 1].
+    kind = 2 ifTrue: [^ self take: 8].
+    kind = 3 ifTrue: [^ self take: self length].
+    kind = 4 ifTrue: [^ self take: 4 * self length].
+    kind = 5 ifTrue: [^ self recordsAtDepth: depth + 1].
+    self error: 'Unknown choice type'
+!
+integerRecord: consume
+    | tag width start value |
+    tag := self byte.
+    tag > 10 ifTrue: [self error: 'Unknown integer tag'].
+    width := tag = 10 ifTrue: [self length] ifFalse: [1 << (tag \\ 5)].
+    start := self take: width.
+    (consume not or: [width = 0]) ifTrue: [^ 0].
+    value := (LargePositiveInteger new: width)
+        replaceFrom: 1 to: width with: bytes startingAt: start;
+        normalize.
+    ((tag < 5 or: [tag = 10]) and: [(bytes at: cursor - 1) >= 128])
+        ifTrue: [^ value - (1 << (8 * width))].
+    ^ value
+! !

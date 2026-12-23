@@ -1,4 +1,4 @@
-| square fail sample forced repeated values dependent base |
+| square fail sample forced repeated values dependent base rejects request program response |
 square := Aufheben
     seed: 42 cases: 100
     draw: [:case | case integerFrom: -100 to: 100]
@@ -71,4 +71,31 @@ Aufheben seed: 0 cases: 12 draw: (AufhebenDependent from: base to: base + 127)
 (values at: 10) = #(66 14 52) ifFalse: [self error: 'Wide dependent draw'].
 (values at: 11) = #(14 14 14) ifFalse: [self error: 'Wide dependent copy'].
 (values at: 12) = #(66 66 66) ifFalse: [self error: 'Wide dependent source'].
+#(0 7 8 15 16 63 64 127 128 129 256 1024 2048) do: [:bit |
+    #(-1 0 1) do: [:delta | | n |
+        n := (1 << bit) + delta.
+        {n. n negated} do: [:x |
+            (AufhebenIntegerTape decode: (AufhebenIntegerTape encode: x)) = x
+                ifFalse: [self error: 'Signed round trip']]]].
+(AufhebenIntegerTape decode: 'AXicY2QAAi5BIMHHgApYAANpAC8=') = (base + 14)
+    ifFalse: [self error: 'Compressed integer lost high bytes'].
+(AufhebenIntegerTape decode: 'AAEAAAAABf8=') = 255
+    ifFalse: [self error: 'Unsigned byte sign extended'].
+program := Dictionary newFrom: {'kind' -> 'integer'. 'lo' -> -256. 'hi' -> 0.
+    'fail_at' -> -129. 'fail_through' -> -129}.
+request := Dictionary newFrom: {'op' -> 'replay'. 'program' -> program.
+    'blob' -> 'AAEAAAAACgQAAAB/////'}.
+response := AufhebenProtocol answer: request.
+(response at: 'blob') = 'AAEAAAAACgIAAAB//w==' ifFalse: [self error: 'Nonminimal -129'].
+((response at: 'event') at: 'verdict') = 'fail' ifFalse: [self error: 'Excluded equality'].
+program at: 'fail_at' put: -130; at: 'fail_through' put: -130.
+response := AufhebenProtocol answer: request.
+((response at: 'event') at: 'verdict') = 'pass' ifFalse: [self error: 'Stale predicate'].
+rejects := [:operation |
+    ([operation value. false] on: Error do: [:error | true])
+        ifFalse: [self error: 'Invalid replay was accepted']].
+program at: 'lo' put: -128.
+rejects value: [AufhebenProtocol answer: request].
+rejects value: [AufhebenIntegerTape decode: 'AAEAAAAACgIAAAB/'].
+rejects value: [AufhebenIntegerTape decode: 'AXicY2QAAi4mIFH/HwACZwGN'].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!
