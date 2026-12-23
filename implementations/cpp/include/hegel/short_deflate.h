@@ -13,7 +13,7 @@ namespace hegel::detail::short_block {
 using Sizes = std::vector<int>;
 struct Item { int symbol, value, extra; };
 
-inline Sizes widths(const Sizes& symbols, int minimum) {
+inline Sizes widths(const Sizes& symbols, int minimum, int limit=15) {
     Sizes counts(minimum);
     for (int v : symbols) {
         if (v >= int(counts.size())) counts.resize(v+1);
@@ -37,6 +37,32 @@ inline Sizes widths(const Sizes& symbols, int minimum) {
         a.weight += b.weight;
         a.serial = serial++;
         queue.erase(queue.begin()+1);
+    }
+    if (*std::max_element(sizes.begin(),sizes.end())>limit) {
+        // Split a shorter code and remove a deepest leaf for each
+        // excess slot. Reassign by ascending weight, then symbol.
+        Sizes bins(limit+1), ranked;
+        int occupied = 0;
+        for (int i=0; i<int(sizes.size()); ++i) if (sizes[i]) {
+            int w = std::min(limit,sizes[i]);
+            ++bins[w];
+            occupied += 1 << (limit-w);
+            ranked.push_back(i);
+        }
+        for (; occupied>(1<<limit); --occupied) {
+            --bins[limit];
+            int k = limit-1;
+            while (!bins[k]) --k;
+            --bins[k];
+            bins[k+1] += 2;
+        }
+        std::stable_sort(ranked.begin(),ranked.end(),[&](int a,int b){return counts[a]<counts[b];});
+        int w = limit;
+        for (int i : ranked) {
+            while (!bins[w]) --w;
+            sizes[i] = w;
+            --bins[w];
+        }
     }
     return sizes;
 }
@@ -145,8 +171,7 @@ inline std::vector<uint8_t> pack(std::span<const uint8_t> data) {
         auto packed = runs(both);
         symbols.clear();
         for (auto t : packed) symbols.push_back(t.symbol);
-        auto sizes = widths(symbols,19);
-        if (*std::max_element(sizes.begin(),sizes.end())>7) return {};
+        auto sizes = widths(symbols,19,7);
         auto table = codes(sizes);
         int count=4;
         for (int j=4; j<19; ++j) if (sizes[order[j]]) count=j+1;

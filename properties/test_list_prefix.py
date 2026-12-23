@@ -113,3 +113,26 @@ class ListPrefix(TestCase):
                 oracle_check(p, 0, saved, [prices[:n]] if fail else None)
                 self.assertIn(f'<tr data-read="{n}" data-limit="{limit}"><td>{n}</td>'
                               f'<td>{total}</td><td>{limit}</td><td>{"Fail" if fail else "Pass"}</td>', html)
+
+    def test_signed_list_controls(self):
+        from signed_lists import campaign
+        rows, probes_, _ = campaign(8423121, 'reduced')
+        self.assertEqual(len(rows), 1)
+        saved, raised, suffix = probes_[0][1]
+        self.assertEqual(saved[1]['blob'], raised[1]['blob'])
+        self.assertEqual(saved[2], suffix[2])
+        self.assertNotEqual(saved[1]['blob'], suffix[1]['blob'])
+        for _, req, expected in probes_[0][1]:
+            self.assertEqual(len(expected['trace'][0]['choice_nodes']), 31)
+            self.assertEqual(req['program']['minimum'], 31)
+        event = saved[2]['trace'][0]
+        for actual, expected, category in [
+            (dict(event=event, blob=saved[1]['blob']), raised[2], 'replay:event'),
+            (dict(event=event, blob=suffix[1]['blob']), saved[2], 'replay:tape'),
+            (dict(event=event, blob=canonical(tuple(rows[0][1]))), saved[2], None),
+        ]:
+            diff = replay_difference(expected, actual, exact_blob=True)
+            self.assertEqual(diff and diff['category'], category)
+        from wide_replay import envelope
+        raw = dict(event=event, blob=envelope(body(rows[0][1])))
+        self.assertEqual(replay_difference(saved[2], raw, exact_blob=True)['category'], 'replay:envelope')

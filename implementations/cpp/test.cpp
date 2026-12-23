@@ -16,6 +16,9 @@ void expect(Body body) {
 }
 
 int main() {
+    // F258 forces the code length alphabet past seven bits before limiting.
+    const std::string header_case = "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=";
+    assert(hegel::detail::blob(hegel::detail::decode(header_case)) == header_case);
     test_big_dependent();
     test_streams([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
     test_counted([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
