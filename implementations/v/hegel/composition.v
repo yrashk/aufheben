@@ -21,6 +21,7 @@ pub type Atom = bool | i64 | string
 pub struct Shape {
 pub:
 	kind    ShapeKind
+	probability f64 = 0.5
 	low     i64
 	high    i64
 	scale   i64 = 1
@@ -80,6 +81,9 @@ fn (g Shape) label() string {
 fn (g Shape) validate_shape(depth int) ! {
 	if depth > 100 || g.low > g.high || g.minimum < 0 || g.maximum < g.minimum || g.maximum > 1024 {
 		return error('invalid shape')
+	}
+	if g.kind == .boolean && (math.is_nan(g.probability) || g.probability < 0 || g.probability > 1) {
+		return error('invalid Boolean probability')
 	}
 	if g.kind == .tree && (g.depth < 0 || g.depth > 100 || g.leaves < 1 || g.leaves > 4096) {
 		return error('invalid recursion limits')
@@ -151,7 +155,8 @@ fn (mut c CompositeCase) draw(g Shape) Value {
 		.integer { return Value{ atom: c.integer(g.low, g.high) } }
 		.boolean {
 			b := c.open_span('bool')
-			x := c.flag(0.5, false, false, false)
+			p := g.probability
+			x := c.flag(p, p == 0 || p == 1, p == 1, false)
 			c.groups['bool'][b].end = c.nodes.len
 			return Value{ kind: .boolean, atom: x }
 		}

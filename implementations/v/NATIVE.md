@@ -133,3 +133,13 @@ checks each index and offset against the selected network, including
 offsets wider than 64 bits. A nil UUID consumes only its Boolean decision.
 Replay validates the structure of trailing records and omits them from
 the returned blob.
+
+## Weighted Boolean leaves
+
+The [worker decoder](composition.v) maps ordinary and weighted Boolean
+leaves to one [native shape](hegel/composition.v). Each leaf carries
+its probability. The copy scheduler compares probabilities before
+using a donor, while structural labels treat both kinds alike. The
+[regression tests](hegel/composition_test.v) include nested forced
+endpoints, default and biased choices, an invalid probability and
+a callback beyond the mutation boundary.

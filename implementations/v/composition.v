@@ -14,7 +14,7 @@ fn shape(p Object) !hegel.Shape {
 		'integer' { hegel.ShapeKind.integer }
 		'tree' { hegel.ShapeKind.tree }
 		'affine' { hegel.ShapeKind.affine }
-		'boolean' { hegel.ShapeKind.boolean }
+		'boolean', 'weighted' { hegel.ShapeKind.boolean }
 		'constant' { hegel.ShapeKind.constant }
 		'sample' { hegel.ShapeKind.sample }
 		'branch' { hegel.ShapeKind.branch }
@@ -42,6 +42,7 @@ fn shape(p Object) !hegel.Shape {
 	}
 	return hegel.Shape{
 		kind:    kind
+		probability: if p['kind']!.str() == 'weighted' { p['p']!.f64() } else { 0.5 }
 		depth:   if kind == .tree { p['depth']!.int() } else { 0 }
 		leaves:  if kind == .tree { p['leaves']!.int() } else { 0 }
 		low:     lo
