@@ -136,14 +136,20 @@ export class TestCase {
   }
   /** One integer count and a suffix. Shrinking assumes a count-only predicate. */
   drawCounted(hi: number, { sized = false } = {}): bigint[] {
-    if (!Number.isSafeInteger(hi) || hi < 0 || hi > 65 || this.nodes.length)
+    if (!Number.isSafeInteger(hi) || hi < 0 || this.nodes.length || (!this.replaying && hi > 65)) {
+      if (this.replaying) throw new InvalidReplay("expected an initial nonnegative safe count bound");
       throw new RangeError("expected an initial count bounded by 0..65");
+    }
     this.counted = { hi, sized };
     const draw = (max: bigint) => this.draw({
       schema: { type: "integer" },
       doDraw: (tc) => tc.integer(0n, max),
     });
     const n = draw(BigInt(hi));
+    // The domain can be wide even when the recorded suffix is short.
+    // Check the choices actually available before allocating from an untrusted count.
+    if (this.replaying && (!this.tape || n > BigInt(this.tape.length - this.nodes.length)))
+      throw new InvalidReplay("truncated counted suffix");
     const bound = sized && n ? BigInt(hi) / n : BigInt(hi);
     return Array.from({ length: Number(n) }, () => draw(bound));
   }

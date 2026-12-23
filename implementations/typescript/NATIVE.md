@@ -50,6 +50,11 @@ and separate integers without list continuation bits. Its [reducer](src/counted.
 learns the smallest failing count by calling the property. It records
 incomplete suffixes, tries equal elements together and allocates a fresh
 child stream for each continuation. The worker uses this same API.
+Generation caps the maximum count at 65. Replay allows a safe integer
+maximum and checks that the count fits in the remaining tape before
+allocating space for the suffix. Each element must still satisfy the
+current bound. [Regression tests](tests/counted.test.ts) exercise a
+two-element suffix and a truncated recording with a very large count.
 
 The [address replay check](../../properties/address_replay.py) uses
 an unconditional failure after one IP address or UUID draw. The worker

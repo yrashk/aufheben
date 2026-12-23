@@ -371,7 +371,8 @@ public final class Check {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
         boolean counted = p.get("kind").getAsString().equals("counted");
-        if (counted && (!supported(p) || !p.has("fail_at")))
+        if (counted && (number(p.get("lo")).signum()!=0 ||
+                number(p.get("hi")).intValueExact()<0 || !p.has("fail_at")))
             throw new IllegalArgumentException("Missing counted predicate or invalid bounds");
         boolean branches = p.get("kind").getAsString().equals("streams");
         if (!branches && !counted && !list && !scalar && !Set.of("tuple", "tree", "ipv4", "ipv6", "uuid", "binary", "text", "characters", "float").contains(p.get("kind").getAsString()))

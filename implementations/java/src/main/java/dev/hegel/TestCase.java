@@ -90,17 +90,25 @@ public final class TestCase {
     int countMaximum = -1;
     boolean sizedCount;
 
-    /** Draw a count and that many elements. Shrinking assumes a count-only predicate. */
+    /** Draw a count and that many elements. Generation is limited to 65.
+     * Replay uses the count in the recording and accepts any nonnegative
+     * int maximum. Shrinking assumes a count-only predicate. */
     public List<BigInteger> drawCounted(int maximum, boolean sized) {
-        if (!choices.isEmpty() || maximum < 0 || maximum > 65)
-            throw new InvalidArgument("Expected a single counted draw with maximum 0..65");
+        if (!choices.isEmpty() || maximum < 0)
+            throw new InvalidArgument("Expected a single counted draw with a nonnegative maximum");
+        if (tape == null && maximum > 65)
+            throw new InvalidArgument("Counted generation requires a maximum of 0..65");
         countMaximum = maximum;
         sizedCount = sized;
         var source = Generators.bigIntegers().min(BigInteger.ZERO).max(BigInteger.valueOf(maximum));
         int n = draw(source).intValueExact();
+        if (tape != null && n > tape.remainingChoices())
+            throw new DidNotReproduceException("Missing counted elements");
         int limit = sized ? maximum / Math.max(1,n) : maximum;
         var element = Generators.bigIntegers().min(BigInteger.ZERO).max(BigInteger.valueOf(limit));
-        var xs = new ArrayList<BigInteger>(n);
+        // A recording may declare an enormous count before an invalid element.
+        // Grow the result only as elements are successfully read.
+        var xs = new ArrayList<BigInteger>();
         for (int i=0;i<n;i++) xs.add(draw(element));
         return xs;
     }

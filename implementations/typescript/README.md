@@ -191,6 +191,28 @@ zero through 65. Shrinking a positive minimum requires a maximum at
 most ten. See the [native tests](tests/counted.test.ts) for replay
 and the repeated-element regression at seed 16.
 
+### Why does 66 work when 65 fails?
+
+A saved case starts with a count of two followed by the integers one
+and 33. With a budget of 66, each of the two readings can reach 33.
+Replay the recording and inspect the three choices, including the count.
+
+```ts
+import { replay } from "@hegeldev/hegel";
+
+const saved = "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==";
+const result = replay(tc => {
+  const readings = tc.drawCounted(66, { sized: true });
+  if (readings.length === 2) throw Error("unexpected pair");
+}, saved);
+console.log(result.tc.nodes.map(node => node.value));
+```
+
+Expect `[2n, 1n, 33n]`. Change 66 to 65. Each reading is now limited
+to 32, so replay rejects the last choice before the property can fail.
+Replay accepts a maximum up to `Number.MAX_SAFE_INTEGER` because the
+recording tells it exactly how many readings to consume.
+
 ## Child streams
 
 ```ts

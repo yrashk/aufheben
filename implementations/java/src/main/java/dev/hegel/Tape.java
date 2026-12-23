@@ -48,6 +48,8 @@ final class Tape {
         }
     }
 
+    int remainingChoices() { return count; }
+
     double floating() {
         if (count--<=0 || data.remaining()<9 || data.get()!=2)
             throw new DidNotReproduceException("Expected float");

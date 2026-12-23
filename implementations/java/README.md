@@ -284,6 +284,30 @@ the count alone. The reducer handles maxima through 65 when zero fails
 and through ten for positive minima. The [native tests](src/test/java/dev/hegel/NativeTest.java)
 check replay of the reduced failure and all 74 callbacks at seed 16.
 
+## Can two items fit under a limit of 256?
+
+A recording starts with a count of two, followed by 1 and 128. Suppose
+your property claims the list always has fewer than two items. Replay
+the failure and print every draw, including the count.
+
+```java
+String saved = "AXicY2YAAi5GIMEEoRgZuJiAVAMDAANiAKk=";
+var report = Hegel.run(tc -> {
+    var xs = tc.drawCounted(256, true);
+    if (xs.size() >= 2) throw new AssertionError();
+}, new Settings().reproduceFailure(saved));
+System.out.println(report.failures().getFirst().draws().values());
+```
+
+Expect `[2, 1, 128]`. Sizing gives each item a limit of 256 ÷ 2 = 128.
+Change 256 to 255. The limit rounds down to 127, so the last item no
+longer fits and replay throws `DidNotReproduceException`. Keep 255 and
+turn sizing off to reproduce the original failure again.
+
+Replay accepts a maximum up to `Integer.MAX_VALUE`. It reads the actual
+count from the recording and checks that enough choices remain.
+Generating new cases still requires a maximum of 65 or less.
+
 ## Child streams
 
 `tc.branch()` splits off a child with independent random state and

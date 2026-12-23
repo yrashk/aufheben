@@ -206,10 +206,13 @@ function compile(p: Program): gs.Generator<unknown> {
       };
   }
 }
+function supportedCounted(p: Extract<Program, { kind: "counted" }>, maximum: bigint) {
+  return p.lo === 0n && p.hi >= 0n && p.hi <= maximum && (p.multiple_of ?? 1n) > 0n;
+}
 export function supported(p: Program): boolean {
   if (p.kind === "streams") return true;
   if (p.kind === "counted")
-    return p.lo === 0n && p.hi >= 0n && p.hi <= 65n && (p.multiple_of ?? 1n) > 0n;
+    return supportedCounted(p, 65n);
   if (p.kind === "float") return true;
   if (p.kind === "characters" || p.kind === "text" || p.kind === "binary") return true;
   if (p.kind === "tree" || p.kind === "ipv4" || p.kind === "ipv6") return true;
@@ -322,7 +325,8 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
   if (request.op === undefined || request.op === "run") return run(request);
   if (request.op !== "replay") throw new Error("unsupported operation");
   const { program, blob } = request;
-  if (program.kind === "counted" && !supported(program)) throw Error("unsupported replay");
+  if (program.kind === "counted" && !supportedCounted(program, BigInt(Number.MAX_SAFE_INTEGER)))
+    throw Error("unsupported replay");
   if (program.kind === "streams" || program.kind === "counted" || program.kind === "list" || program.kind === "integer" || program.kind === "affine") {
     const event = replayEvent(program, blob);
     return { event, blob: encode(choicesOf(event.choice_nodes)) };

@@ -32,6 +32,30 @@ class NativeTest {
         assertThrows(DidNotReproduceException.class,() -> Hegel.run(tc -> tc.drawCounted(6,true),replay));
     }
 
+    @Test void countedReplayUsesRecordedLength() {
+        var p = JsonParser.parseString("""
+            {"kind":"counted","lo":0,"hi":256,"sized":true,"fail_at":2}
+            """).getAsJsonObject();
+        // Count 2, then elements 1 and 128. The last element is exactly on the sized boundary.
+        String blob = "AXicY2YAAi5GIMEEoRgZuJiAVAMDAANiAKk=";
+        var result = Check.replayProgram(p,blob);
+        assertEquals(blob,result.get("blob").getAsString());
+        assertEquals("[2,1,128]",result.getAsJsonObject("event").get("draws").toString());
+        p.addProperty("hi",255);
+        assertThrows(DidNotReproduceException.class, () -> Check.replayProgram(p,blob));
+
+        p.addProperty("hi",Integer.MAX_VALUE);
+        p.addProperty("fail_at",3);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        p.addProperty("sized",false);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        // Both recordings exhaust the tape, including the one demanding Integer.MAX_VALUE elements.
+        for (String truncated : new String[]{"AAIAAAAACgEAAAACAAoBAAAAAQ==","AAEAAAAACgQAAAD///9/"})
+            assertThrows(DidNotReproduceException.class, () -> Check.replayProgram(p,truncated));
+        assertThrows(IllegalArgumentException.class, () -> Check.run(p,42,1));
+        assertThrows(InvalidArgument.class, () -> new TestCase(null,null).drawCounted(66,false));
+    }
+
     @Test void monotoneAndDeterministic() {
         Hegel.test(tc -> {
             int k=0;

@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import { encode } from "../dist/blob.js";
+import { dispatch } from "../dist/portable.js";
 import { execute, replay, type TestCase } from "@hegeldev/hegel";
 
 test("discover the first failing count after rejection and replay its suffix", () => {
@@ -38,4 +40,34 @@ test("reduce repeated elements before accepting the empty suffix", () => {
   );
   expect(calls).toBe(74);
   expect(accepted.map((xs) => xs[0])).toEqual([11n, 11n, 11n, 0n]);
+});
+
+test("a wide count domain can replay a short suffix and tighten its bound", () => {
+  const blob = encode([2n, 1n, 33n]);
+  expect(blob).toBe("AXicY2YAAi5GIMEEoRghlCIAAlUASQ==");
+  const out = replay((tc) => {
+    const xs = tc.drawCounted(66, { sized: true });
+    if (xs.length === 2) throw Error("unexpected pair");
+  }, blob);
+  expect(out.error).toMatchObject({ message: "unexpected pair" });
+  expect(out.tc.nodes.map((node) => node.constraints.max_value)).toEqual([66n, 33n, 33n]);
+  const program = { kind: "counted", lo: 0n, hi: 66n, sized: true, fail_at: 2n } as const;
+  const restore = (hi: bigint, fail_at = 2n) =>
+    dispatch({ op: "replay", program: { ...program, hi, fail_at }, blob });
+  expect(restore(66n)).toMatchObject({ blob, event: { verdict: "fail", draws: [2n, 1n, 33n] } });
+  expect(restore(66n, 3n)).toMatchObject({ blob, event: { verdict: "pass" } });
+  expect(() => restore(65n)).toThrow(/invalid integer choice/);
+  expect(restore(BigInt(Number.MAX_SAFE_INTEGER))).toMatchObject({ blob });
+  expect(() => restore(2n ** 53n)).toThrow(/unsupported replay/);
+  expect(() => dispatch({ program, seed: 0n })).toThrow(/unsupported program/);
+});
+
+test("a large count with no suffix is rejected before allocation", () => {
+  const huge = Number.MAX_SAFE_INTEGER;
+  expect(() => replay((tc) => tc.drawCounted(huge), encode([BigInt(huge)]))).toThrow(
+    /truncated counted suffix/,
+  );
+  expect(() => replay((tc) => tc.drawCounted(huge + 1), encode([0n]))).toThrow(
+    /safe count bound/,
+  );
 });
