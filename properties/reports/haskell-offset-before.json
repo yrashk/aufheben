@@ -1,0 +1,265 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "ecc85ded642842494f9b9759084e3be6a42d07a6",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -30,
+          "hi": 30,
+          "shrink": true,
+          "fail_at": 1,
+          "fail_through": 2
+        },
+        "seed": 4692518261526596897,
+        "budget": 33
+      },
+      "difference": {
+        "category": "shrink:.accepted",
+        "call": 42,
+        "field": ".accepted",
+        "rust": true,
+        "candidate": false,
+        "rust_draws": [
+          -1,
+          2
+        ],
+        "candidate_draws": [
+          0,
+          3
+        ]
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -24,
+          "hi": 52,
+          "shrink": true,
+          "fail_at": -5,
+          "fail_through": -3
+        },
+        "seed": 4690058740527055483,
+        "budget": 31
+      },
+      "difference": {
+        "category": "shrink:.accepted",
+        "call": 44,
+        "field": ".accepted",
+        "rust": true,
+        "candidate": false,
+        "rust_draws": [
+          0,
+          -5
+        ],
+        "candidate_draws": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -103,
+          "hi": 121,
+          "shrink": true,
+          "fail_at": -64,
+          "fail_through": -15
+        },
+        "seed": 4690058751554655412,
+        "budget": 8
+      },
+      "difference": {
+        "category": "shrink:.accepted",
+        "call": 56,
+        "field": ".accepted",
+        "rust": true,
+        "candidate": false,
+        "rust_draws": [
+          10,
+          -36
+        ],
+        "candidate_draws": [
+          11,
+          18
+        ]
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -31,
+          "hi": 31,
+          "shrink": true,
+          "fail_at": 1,
+          "fail_through": 2
+        },
+        "seed": 4690058740527578500,
+        "budget": 33
+      },
+      "difference": {
+        "category": "shrink:.accepted",
+        "call": 92,
+        "field": ".accepted",
+        "rust": true,
+        "candidate": false,
+        "rust_draws": [
+          -23,
+          25
+        ],
+        "candidate_draws": [
+          4,
+          26
+        ]
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -24,
+          "hi": 24,
+          "shrink": true,
+          "fail_at": 1,
+          "fail_through": 5
+        },
+        "seed": 4690058740527053256,
+        "budget": 32
+      },
+      "difference": {
+        "category": "shrink:.accepted",
+        "call": 35,
+        "field": ".accepted",
+        "rust": true,
+        "candidate": false,
+        "rust_draws": [
+          -1,
+          2
+        ],
+        "candidate_draws": [
+          -2,
+          2
+        ]
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "streams",
+          "steps": [
+            [
+              "clone",
+              0
+            ],
+            [
+              "int",
+              1
+            ],
+            [
+              "int",
+              1
+            ]
+          ],
+          "lo": -31,
+          "hi": 97,
+          "shrink": true,
+          "fail_at": 61,
+          "fail_through": 65
+        },
+        "seed": 4690058740259059416,
+        "budget": 33
+      },
+      "difference": {
+        "category": "shrink:.choice_nodes",
+        "call": 90,
+        "field": ".choice_nodes[0].value[0].value",
+        "rust": -17,
+        "candidate": -18,
+        "rust_draws": [
+          -17,
+          80
+        ],
+        "candidate_draws": [
+          -18,
+          79
+        ]
+      }
+    }
+  ]
+}

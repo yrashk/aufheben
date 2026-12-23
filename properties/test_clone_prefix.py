@@ -13,7 +13,7 @@ class PrefixReplay(unittest.TestCase):
         self.assertEqual(sum('extra' in case for case in examples), 12)
         self.assertEqual([case['draws'] for case in examples[:5]],
                          [[], [9], [9, True], [9, True], [9, True, -1]])
-        for suffix in ('-before', '', '-new', '-dotnet'):
+        for suffix in ('-before', '', '-new', '-dotnet', '-four'):
             path = Path(__file__).parent / 'reports' / f'clone-prefix{suffix}.json'
             report = json.loads(path.read_text())
             self.assertEqual(report['hegeltest'], h.__version__)
@@ -36,3 +36,9 @@ class PrefixReplay(unittest.TestCase):
         path = Path(__file__).parent / 'reports/stream-mutations.json'
         examples = json.loads(path.read_text())['examples']
         self.assertEqual(examples, [dict(case=c) for c in cases()])
+
+    def test_reduced_streams(self):
+        from stream_witnesses import REPORTS, collect
+        saved = json.loads((REPORTS / 'stream-witnesses.json').read_text())
+        self.assertEqual(saved, collect())
+        self.assertEqual(len(saved['examples']), 24)

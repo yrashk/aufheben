@@ -627,6 +627,31 @@ class CatalogTest(unittest.TestCase):
 
         four = {'blood', 'clever', 'sbcl', 'v'}
         self.assertEqual(read('clone-prefix-new')['workers'].keys(), four)
+        streams = {'haskell', 'lean', 'odin', 'zig'}
+        self.assertEqual(read('clone-prefix-four')['workers'].keys(), streams)
+        import base64
+        import zlib
+        seen = set()
+        for port in ('haskell', 'lean-odin', 'zig'):
+            report = read(port + '-blocks-before')
+            inputs, rows = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), 454)
+            seen.update(rows)
+            for key, row in rows.items():
+                self.assertEqual((row['matched'], row['differences']), (144, 310))
+                probe = report['workers'][key]['branch-probe.json']['difference']
+                self.assertEqual(probe['category'], 'result.blob')
+                def raw(field):
+                    return zlib.decompress(base64.b64decode(probe[field])[1:])
+                self.assertNotEqual(probe['candidate'], probe['rust'])
+                self.assertEqual(raw('candidate'), raw('rust'))
+        self.assertEqual(seen, streams)
+        original = read('haskell-offset-before')['examples']
+        self.assertEqual(len(original), 6)
+        windows = read('clone-pair-window')['batches'][0]['inputs']
+        for item in original:
+            self.assertIn(item['case'], windows)
+        self.assertEqual(original[0]['difference']['call'], 42)
         paired = set(read('clone-prefix')['workers']) | {'v', 'sbcl'}
         dotnet = {'csharp', 'fsharp'}
         self.assertEqual(read('clone-prefix-dotnet')['workers'].keys(), dotnet)
@@ -649,6 +674,8 @@ class CatalogTest(unittest.TestCase):
                 ('dotnet-streams', 574, dotnet | {'racket', 'go'}),
                 ('child-limits', 36, paired),
                 ('child-limits-expanded', 36, expanded),
+                ('stream-ports', 3058, streams),
+                ('stream-racket', 2288, {'racket'}),
                 ('new-streams', 1294, four | {'racket'}),
                 ('expanded-pairs', 844, {'v', 'sbcl', 'go', 'racket'})]:
             inputs, workers = supplemental_data(read(name + '-matrix'), directory)
@@ -694,6 +721,7 @@ class CatalogTest(unittest.TestCase):
                 ('dotnet-streams', dotnet, 470, 104),
                 ('v-counted', {'v', 'sbcl', 'racket'}, 747, 406),
                 ('v-lists', wide | {'python'}, 677, 409),
+                ('stream-ports', streams, 2207, 851),
                 ('new-streams', four, 974, 320),
                 ('v-pairs', {'v', 'racket', 'go'}, 488, 152),
                 ('sbcl-pairs', {'sbcl', 'v', 'racket'}, 237, 63)]:

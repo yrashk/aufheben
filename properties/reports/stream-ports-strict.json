@@ -1,0 +1,42 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
+  "sources": {
+    "branch-blocks-before.json": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+    "branch-blocks-shrink.json": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+    "branch-blocks.json": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+    "branch-probe.json": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+    "child-limits.json": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790",
+    "clone-pair-window.json": "f8623656c9e37141aff0c1312246a78f532e5ba2e8db7e104f9334ee2f995850",
+    "haskell-clones.json": "64991c3cc501f75350c15dc2cec99f0bc9291a1a3ae0851484dcc0ffb61753d4",
+    "lean-clones.json": "786487920bfd8a449ed57e95dead4455d7629ce9e298ffeba470fa6e38e6f88e",
+    "odin-clones.json": "e5f768153ded25e586edf70fd2246eb550db779822c0990a4770420e63756b75",
+    "stream-mutations.json": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60",
+    "stream-witnesses.json": "9e4555fa3b2f3749d45b41e56e96fc7e23dfee56f574b4e99540d471a0b79c95",
+    "zig-clones.json": "0ad908bb5118aa59de63e27aef7acea5ce70617cfca6bfcfb742fd69fce56a37"
+  },
+  "workers": {
+    "haskell": {
+      "changed": 2207,
+      "replays": 2207,
+      "skipped": 851
+    },
+    "lean": {
+      "changed": 2207,
+      "replays": 2207,
+      "skipped": 851
+    },
+    "odin": {
+      "changed": 2207,
+      "replays": 2207,
+      "skipped": 851
+    },
+    "zig": {
+      "changed": 2207,
+      "replays": 2207,
+      "skipped": 851
+    }
+  }
+}

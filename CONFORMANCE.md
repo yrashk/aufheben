@@ -3902,3 +3902,22 @@ the expected canonical choices and compare the consumed tape separately.
 The new probes are supplemental. Rechecking the ranked sample preserved
 every worker's score. The result leaves the stream, float and address
 gaps above open, along with behavior outside these finite tests.
+
+### Cloned streams in Haskell, Lean, Odin and Zig
+
+At 606cd81, 31 of 33 paths matched all 170 sampled families. The
+[ranked sample](properties/reports/matrix.json) has 33,504 matches in
+33,660 comparisons. Blood and Clever still lack nine floating-point and
+four address or UUID families each.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, GHC 9.12.2, Lean 4.37.1,
+Odin dev-2026-08-nightly 902106f and Zig 0.14.1 each matched
+[3,058 histories](properties/reports/stream-ports-matrix.json).
+Each also matched [2,207 exact replays and changed predicates](properties/reports/stream-ports-strict.json).
+The remaining 851 inputs produced no failure. [Racket](properties/reports/stream-racket-matrix.json)
+matched all 2,288 fresh programs. Historical rechecks exposed different
+compressed child records in all four ports and six Haskell pair shrink
+differences. See F221 and F222 in the [findings](docs/findings.json)
+and the [commands and seeds](properties/README.md#four-native-stream-workers).
+General shrinking of mixed child layouts and exact compression beyond
+300 bytes remain open.

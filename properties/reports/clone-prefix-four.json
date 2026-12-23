@@ -1,0 +1,1618 @@
+{
+  "cases": [
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "consumed": "AAEAAAAFAQAAAAAKAQAAAAk=",
+      "draws": [
+        9
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "consumed": "AAEAAAAFAgAAAAAKAQAAAAkBAQ==",
+      "draws": [
+        9,
+        true
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "consumed": "AAEAAAAFAwAAAAAKAQAAAAkBAQUAAAAA",
+      "draws": [
+        9,
+        true
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "consumed": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "draws": [
+        9,
+        true,
+        -1
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "consumed": "AAIAAAAFAAAAAAUAAAAA",
+      "draws": [],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "consumed": "AAIAAAAFAAAAAAUBAAAAAAoBAAAA/Q==",
+      "draws": [
+        -3
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "consumed": "AXicY2JgYGBlBBIMXCCSE4n9FwADogEr",
+      "draws": [
+        -3,
+        9
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "consumed": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "draws": [
+        -3,
+        9,
+        -1
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSk5UJzv4Lof4DAA0hAjY=",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 100,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "consumed": "AAEAAAAFAQAAAAAKAQAAAP4=",
+      "draws": [
+        -2
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "consumed": "AAEAAAAFAgAAAAAKAQAAAP4BAQ==",
+      "draws": [
+        -2,
+        true
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "consumed": "AAEAAAAFAwAAAAAKAQAAAP4BAQUAAAAA",
+      "draws": [
+        -2,
+        true
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "consumed": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "draws": [
+        -2,
+        true,
+        9
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxA4h8jIysjnMcJABFyAS8=",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "consumed": "AAIAAAAFAAAAAAUAAAAA",
+      "draws": [],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "consumed": "AAIAAAAFAAAAAAUBAAAAAAoBAAAA/A==",
+      "draws": [
+        -4
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "consumed": "AXicY2JgYGBlBBIMXCDyHxL7DwAQEgIf",
+      "draws": [
+        -4,
+        -2
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "consumed": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "draws": [
+        -4,
+        -2,
+        3
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCDyHysTnP0HQjEDAB9BAi4=",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 0,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "consumed": "AAEAAAAFAQAAAAAKAQAAAAE=",
+      "draws": [
+        1
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "consumed": "AAEAAAAFAgAAAAAKAQAAAAEBAQ==",
+      "draws": [
+        1,
+        true
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "consumed": "AAEAAAAFAwAAAAAKAQAAAAEBAQUAAAAA",
+      "draws": [
+        1,
+        true
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "consumed": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "draws": [
+        1,
+        true,
+        -6
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2RgYGBlBhIMXIxAgpGRkZURzvsFAAOQASM=",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "boolean",
+            1
+          ],
+          [
+            "clone",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "consumed": "AAEAAAAFAAAAAA==",
+      "draws": [],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 1
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "consumed": "AAIAAAAFAAAAAAUAAAAA",
+      "draws": [],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 2
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "consumed": "AAIAAAAFAAAAAAUBAAAAAAoBAAAA/w==",
+      "draws": [
+        -1
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 3
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "consumed": "AXicY2JgYGBlBBIMXCCSEYn9HwADPAEl",
+      "draws": [
+        -1,
+        1
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 4
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "consumed": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "draws": [
+        -1,
+        1,
+        0
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      },
+      "stop": 5
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "extra": [
+        [
+          "int",
+          2
+        ]
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "blob": "AXicY2JgYGBlBBIMXCCSkZUJzv4PoRgAC5IBMQ==",
+      "extra": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          3
+        ]
+      ],
+      "seed": 18446744073709551615,
+      "source": {
+        "fail_at": -100,
+        "hi": 10,
+        "kind": "streams",
+        "lo": -10,
+        "steps": [
+          [
+            "clone",
+            0
+          ],
+          [
+            "clone",
+            0
+          ],
+          [
+            "int",
+            2
+          ],
+          [
+            "int",
+            1
+          ],
+          [
+            "int",
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
+  "workers": {
+    "haskell": {
+      "differences": [],
+      "matched": 42
+    },
+    "lean": {
+      "differences": [],
+      "matched": 42
+    },
+    "odin": {
+      "differences": [],
+      "matched": 42
+    },
+    "zig": {
+      "differences": [],
+      "matched": 42
+    }
+  }
+}

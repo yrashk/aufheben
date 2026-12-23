@@ -1,0 +1,317 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
+  "sources": {
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 2640
+    },
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 2962
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 2769
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 2961
+    },
+    "child-limits.json": {
+      "count": 36,
+      "sha256": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790",
+      "start": 2604
+    },
+    "clone-pair-window.json": {
+      "count": 256,
+      "sha256": "f8623656c9e37141aff0c1312246a78f532e5ba2e8db7e104f9334ee2f995850",
+      "start": 2348
+    },
+    "haskell-clones.json": {
+      "count": 624,
+      "sha256": "64991c3cc501f75350c15dc2cec99f0bc9291a1a3ae0851484dcc0ffb61753d4",
+      "start": 0
+    },
+    "lean-clones.json": {
+      "count": 624,
+      "sha256": "786487920bfd8a449ed57e95dead4455d7629ce9e298ffeba470fa6e38e6f88e",
+      "start": 624
+    },
+    "odin-clones.json": {
+      "count": 416,
+      "sha256": "e5f768153ded25e586edf70fd2246eb550db779822c0990a4770420e63756b75",
+      "start": 1248
+    },
+    "stream-mutations.json": {
+      "count": 36,
+      "sha256": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60",
+      "start": 2312
+    },
+    "stream-witnesses.json": {
+      "count": 24,
+      "sha256": "9e4555fa3b2f3749d45b41e56e96fc7e23dfee56f574b4e99540d471a0b79c95",
+      "start": 2288
+    },
+    "zig-clones.json": {
+      "count": 624,
+      "sha256": "0ad908bb5118aa59de63e27aef7acea5ce70617cfca6bfcfb742fd69fce56a37",
+      "start": 1664
+    }
+  },
+  "workers": {
+    "haskell": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clone-pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "haskell-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "lean-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "odin-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "stream-witnesses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "zig-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    },
+    "lean": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clone-pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "haskell-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "lean-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "odin-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "stream-witnesses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "zig-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    },
+    "odin": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clone-pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "haskell-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "lean-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "odin-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "stream-witnesses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "zig-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    },
+    "zig": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clone-pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 256
+      },
+      "haskell-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "lean-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "odin-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "stream-witnesses.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "zig-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    }
+  }
+}

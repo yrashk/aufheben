@@ -1,0 +1,51 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "606cd81dbe2b35acce8d6db17297aa6fe14db319",
+  "sources": {
+    "haskell-clones.json": {
+      "count": 624,
+      "sha256": "64991c3cc501f75350c15dc2cec99f0bc9291a1a3ae0851484dcc0ffb61753d4",
+      "start": 0
+    },
+    "lean-clones.json": {
+      "count": 624,
+      "sha256": "786487920bfd8a449ed57e95dead4455d7629ce9e298ffeba470fa6e38e6f88e",
+      "start": 624
+    },
+    "odin-clones.json": {
+      "count": 416,
+      "sha256": "e5f768153ded25e586edf70fd2246eb550db779822c0990a4770420e63756b75",
+      "start": 1248
+    },
+    "zig-clones.json": {
+      "count": 624,
+      "sha256": "0ad908bb5118aa59de63e27aef7acea5ce70617cfca6bfcfb742fd69fce56a37",
+      "start": 1664
+    }
+  },
+  "workers": {
+    "racket": {
+      "haskell-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "lean-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      },
+      "odin-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 416
+      },
+      "zig-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    }
+  }
+}

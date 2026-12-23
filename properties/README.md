@@ -5380,3 +5380,55 @@ for ((i=0; i<${#all[@]}; i+=3)); do
 done
 python list_replay.py "${commands[@]}" --record /tmp/list-markers-after-replay.json --ids "${ids[@]}"
 ```
+
+### Four native stream workers
+
+From this directory, after building each checker as described in its guide,
+run the following in Bash with the pinned Python environment. The family
+order is read from the campaign for byte-stable regeneration. The generator
+uses the family name, seed and test budget, independently of recorded outputs.
+
+```bash
+b=../implementations
+hs=$(cd "$b/haskell" && cabal list-bin exe:check)
+ids=(odin zig haskell lean)
+bins=("$b/odin/build/check" "$b/zig/zig-out/bin/worker" "$hs" "$b/lean/.lake/build/bin/checker")
+four=()
+cmd=()
+for i in "${!ids[@]}"; do
+  id=${ids[i]}
+  four+=(--worker "$id" "${bins[i]}")
+  cmd+=(--worker "${bins[i]}")
+  report=reports/$id-clones.json
+  read -ra options < <(python - "$report" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("--seed", d["seed"], "--cases", d["cases"],
+      *[item for batch in d["batches"] for item in ("--family", batch["family"])])
+PY
+)
+  python differential.py "${options[@]}" --vary-budget --out "/tmp/$id-clones.json" --worker "${bins[i]}"
+done
+python stream_witnesses.py > /tmp/stream-witnesses.json
+cmp /tmp/stream-witnesses.json reports/stream-witnesses.json
+histories=(reports/{haskell,lean,odin,zig}-clones.json
+  reports/{stream-witnesses,stream-mutations,clone-pair-window}.json
+  reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json)
+python report_matrix.py "${histories[@]}" "${four[@]}" --out /tmp/stream-ports-matrix.json
+python report_matrix.py reports/{haskell,lean,odin,zig}-clones.json --worker racket "racket $b/racket/worker.rkt" --out /tmp/stream-racket-matrix.json
+python recheck.py "${histories[@]}" --replay-only --check-fixed --exact-blob "${cmd[@]}" \
+  --record /tmp/stream-ports-strict.json --ids "${ids[@]}"
+python clone_prefix.py "${four[@]}" --out /tmp/clone-prefix-four.json
+python clone_replay.py reports/odin-clones.json "${cmd[@]}"
+python matrix.py "${four[@]}" --out /tmp/four-ranked.json
+```
+
+Haskell (1452554), Lean (1452731) and Zig (1453112) each used 24
+cases per family. Odin (1452752) used 16. In addition to these 2,288
+histories, each worker receives 24 saved reductions, 36 schedule mutations,
+256 pair windows and 454 child tape probes. Historical inputs may repeat.
+Each worker also matched all 42 [prefix probes](reports/clone-prefix-four.json).
+Editing the Odin campaign's failure tapes exercised 292 cases each of
+exhaustion, integer as child, missing sibling, child as integer and wrong
+type, plus 163 widened bounds, 163 excluded values, 104 rescheduled
+draws and 144 incompatible first draws per worker.

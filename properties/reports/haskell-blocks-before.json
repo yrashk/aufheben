@@ -1,0 +1,85 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "ecc85ded642842494f9b9759084e3be6a42d07a6",
+  "sources": {
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 36
+    },
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 358
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 165
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 357
+    },
+    "child-limits.json": {
+      "count": 36,
+      "sha256": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790",
+      "start": 0
+    }
+  },
+  "workers": {
+    "haskell": {
+      "branch-blocks-before.json": {
+        "difference": {
+          "candidate": "AXicY2JgYGBlBBIMXLYMlAFGapkDAD8uAJ8=",
+          "category": "result.blob",
+          "index": 36,
+          "rust": "AXicrcwxEQAACMPAlDsWPOHfFnhoM2T8Alo/ZvFSyjk/LgCf"
+        },
+        "differences": 57,
+        "errors": 0,
+        "matched": 72
+      },
+      "branch-blocks-shrink.json": {
+        "difference": {
+          "candidate": "AXicY2RgYGBlRCWYgAQDVz3DAIMGqCMYB9YRADXvAi4=",
+          "category": "result.blob",
+          "index": 359,
+          "rust": "AXicxc6xEQAABMXQfHcaSzM6hcYEUrw6AlwXG4jkudoJ8VjRNe8CLg=="
+        },
+        "differences": 87,
+        "errors": 0,
+        "matched": 9
+      },
+      "branch-blocks.json": {
+        "difference": {
+          "candidate": "AXicY2JgYGBlBBIMXI5A4uF/ysA/apoFABmMgeU=",
+          "category": "result.blob",
+          "index": 166,
+          "rust": "AXicrcw5DQAACMDAQsKCK/yrwAiPB+hwYxUwWfBYsm/V52sAGYyB5Q=="
+        },
+        "differences": 165,
+        "errors": 0,
+        "matched": 27
+      },
+      "branch-probe.json": {
+        "difference": {
+          "candidate": "AXicpcyxDQAACMOwFImFn/j/LZB6QjNktICuH7NkyYQS4gA8IgCa",
+          "category": "result.blob",
+          "index": 357,
+          "rust": "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa"
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 0
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    }
+  }
+}

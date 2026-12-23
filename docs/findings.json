@@ -1877,6 +1877,35 @@
       "title": "A forced continuation overrides a stop on the tape",
       "case": "Draw one or two integers from 0 through 1. Fail if their sum reaches 1. Replace the first continuation with a stop. The list must still contain one element.",
       "body": "The pinned Python oracle over libhegel reproduces `[1]` with **both** tapes. The minimum length forces the first decision. It consumes one slot even when that slot says stop. The last decision is optional and still matters.\n\n| Tape | Choices | Original 33 native paths | All 33 after repair |\n| --- | --- | --- | --- |\n| `AAMAAAABAQAKAQAAAAEBAA==` | Continue, 1, stop | Fail on [1] | Fail on [1] |\n| `AAMAAAABAAAKAQAAAAEBAA==` | Stop, 1, stop | Replay error | Fail on [1] |\n\nThe [initial comparison](properties/reports/list-forced-before.json) exposed an incorrect expectation in our F163 replay check. That check also raised the threshold, which obscured the distinction between an unreadable tape and a passing callback. [The reduced probe](properties/list_forced.py) keeps the predicate unchanged.\n\nThe reference exposes the failing draw during explicit replay. We separately require the worker to return the canonical choices and blob from the first row. [Racket now does so](properties/reports/list-forced-racket.json). The [expanded comparison](properties/reports/list-markers-first.json) checks 21 tapes including ordinary stops, missing records and wrong types. Twelve paths passed all 21 at revision ef4a6a5. The other 21 rejected 14 valid tapes each. All 33 paths passed the [same 21 probes after repair](properties/reports/list-markers-after.json).\n\n**Why shrinking differs.** With seed 7 and budget 8, draw zero to two elements in 0 through 6 and fail at a sum of 10. Allowing a missing forced stop during shrinking erased nine interrupted attempts. The correct trace has 63 callbacks and ends at [4, 6]. The [three shrink regressions](properties/reports/list-marker-cuts.json) check this distinction separately from the ranked generator sample."
+    },
+    {
+      "id": "F221",
+      "category": "Replay",
+      "title": "Two adjacent child integers expose a different failure blob",
+      "case": "Clone one stream. Draw 2⁴⁸⁰ and 2⁴⁸⁰ + 1 from it. Fail when the sum reaches 2⁴⁸¹ + 1.",
+      "body": "[Seed 42, budget 1](properties/reports/branch-probe.json) fixes both draws with singleton bounds. The oracle and all four native workers reached the same failure. Their initial blobs differed even though decompression recovers identical records.\n\n| Encoder | Base64 blob |\n| --- | --- |\n| Rust core | `AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa` |\n| Initial native workers | `AXicpcyxDQAACMOwFImFn/j/LZB6QjNktICuH7NkyYQS4gA8IgCa` |\n\n**What changed.** The child header and both integers participate in one compression block. Repeated zero bytes offer several possible matches. Matching the reference requires its search limits and its rule for delaying a match to try a longer one. The previous encoders differed on 310 of 454 saved inputs each. See [Haskell](properties/reports/haskell-blocks-before.json), [Lean and Odin](properties/reports/lean-odin-blocks-before.json) and [Zig](properties/reports/zig-blocks-before.json).\n\nThe comparison below includes those same inputs after repair. [Strict replay](properties/reports/stream-ports-strict.json) checks the exact envelope, final event and changed predicate separately. The tested compression range extends through 300 uncompressed bytes. Larger tapes remain open.",
+      "matrix": "stream-ports-matrix.json",
+      "campaigns": {
+        "haskell-clones.json": "Fresh Haskell programs",
+        "lean-clones.json": "Fresh Lean programs",
+        "odin-clones.json": "Fresh Odin programs",
+        "zig-clones.json": "Fresh Zig programs",
+        "stream-witnesses.json": "Minimized stream counterexamples",
+        "stream-mutations.json": "Changed schedules",
+        "clone-pair-window.json": "Closed intervals on child pairs",
+        "child-limits.json": "Child limits",
+        "branch-blocks-before.json": "Original compression cases",
+        "branch-blocks.json": "Varied compression cases",
+        "branch-probe.json": "Two adjacent integers",
+        "branch-blocks-shrink.json": "Compression after shrinking"
+      }
+    },
+    {
+      "id": "F222",
+      "category": "Shrinking",
+      "title": "A Haskell pair lost an improvement between shrink passes",
+      "case": "Draw two integers from −30 through 30 in a child stream. Fail when their sum is 1 or 2.",
+      "body": "With seed `4692518261526596897` and budget 33, callback 42 tried different candidates.\n\n| Worker | Pair | Sum | Still fails? |\n| --- | --- | --- | --- |\n| Rust core | `[-1, 2]` | 1 | Yes |\n| Initial Haskell | `[0, 3]` | 3 | No |\n\nThe two values can improve on separate passes. Haskell cleared its record of the first change before the second arrived. It now keeps that record until both nonzero values can move together. The [six saved differences](properties/reports/haskell-offset-before.json) show the first changed callback for each input. All four workers then matched the [256 interval histories](properties/reports/clone-pair-window.json) included in F221."
     }
   ]
 }
