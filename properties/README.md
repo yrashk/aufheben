@@ -5794,8 +5794,8 @@ earn credit for rechecking the same inputs.
 
 ### Rattle catalog recheck
 
-With the native worker at 5fe2e39 and hegeltest 0.6.1 / libhegel 0.53.8,
-the [shared sample](reports/matrix.json) matched all 1,020 inputs. Three
+With the native worker at a80675d and hegeltest 0.6.1 / libhegel 0.53.8,
+the [shared sample](reports/matrix.json) matched all 1,020 inputs. Four
 separate campaigns exercised every family, including the experimental
 ones. Each starts another worker for replay, sends the oracle blob and
 requires both the exact final event and the same encoded blob.
@@ -5805,8 +5805,11 @@ requires both the exact final event and the same encoded blob.
 | [607019554](reports/rattle-catalog.json) | 16 | 2,720 | 936 |
 | [795610342](reports/rattle-catalog-extra.json) | 24 | 4,080 | 1,406 |
 | [1013621233](reports/rattle-catalog-tail.json) | 32 | 5,440 | 1,926 |
+| [387713849](reports/rattle-catalog-48.json) | 48 | 8,160 | 2,862 |
+| **Total** | **120** | **20,400** | **7,130** |
 
-The first two reports are identical to the cb9d0cd measurements. The
+The first three reports are identical to the 5fe2e39 measurements.
+The first two also match cb9d0cd. The
 [initial third run](reports/rattle-catalog-before.json) at b73a1aa
 found one different proposal at index 238 in `sum-window`. The
 [reduced case](../implementations/rattle/witnesses/sum-window-before.json)
@@ -5824,7 +5827,22 @@ worker=../implementations/rattle/bazel-bin/worker/worker
 python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 607019554 --count 16 --out /tmp/rattle-catalog.json
 python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 795610342 --count 24 --out /tmp/rattle-catalog-extra.json
 python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 1013621233 --count 32 --out /tmp/rattle-catalog-tail.json
+python ../implementations/rattle/check_campaign.py --worker "$worker" --seed 387713849 --count 48 --out /tmp/rattle-catalog-48.json
 python differential.py --replay ../implementations/rattle/witnesses/sum-window-before.json --worker "$worker"
+```
+
+The [supplemental comparison](reports/rattle-branch-float.json) at
+a80675d matched 418 branch histories and 256 floating histories.
+The [branch recheck](reports/rattle-branch-blocks.json) at 5be0104
+isolates the compression fix. The [earlier discrepancy](../implementations/rattle/witnesses/branch-block-before.json)
+shows the exact wire difference even when inflation gives identical
+choices. These eight reports run separately in native CI and add no
+ranked families.
+
+```sh
+python report_matrix.py reports/float-open-{closed,lower,upper,both}.json \
+  reports/{branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json \
+  --worker rattle "$worker" --out /tmp/rattle-branch-float.json
 ```
 
 The [large integer campaign](reports/rattle-large.json) at a32b253
