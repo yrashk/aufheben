@@ -165,11 +165,29 @@ replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
+## Does a minus sign cost a byte?
+
+Compare 10¹⁰²³ with −10¹⁰²³. On the wire the positive number takes 1,024
+decimal characters. The minus sign adds one character. In a saved test
+both numbers fit in 425 signed bytes. Add the ten bytes that describe the
+choice and each recording has a 435-byte body before compression.
+
+After building the worker, run this from `properties` in the oracle environment.
+
+```sh
+python recording_widths.py --decimal --worker clever ../implementations/clever/worker --out /tmp/decimal.json
+```
+
+Look for `clever 16`. Each case must replay twice, once from raw bytes
+and once from compressed bytes. An error means the worker rejected a
+request. An envelope difference means both forms produced the right
+choices but saving them again changed the recording.
+
 ## Limits
 
 The worker generates Booleans, weighted Booleans, bounded integers
 and affine maps with signed 64-bit outputs. Plain integer generation
-accepts decimal bounds up to 1,024 characters each, including the
+accepts decimal bounds up to 2,443 characters each, including the
 minus sign. A residual offset that fails 1,024 consecutive rejection
 attempts returns an error. Dependent triples require both bounds to
 fit either a signed or an unsigned 64-bit domain. Outside signed 64-bit
@@ -180,7 +198,7 @@ corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
-The scalar, list, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
+The scalar, list, counted, tree and child writers try zlib for payloads of 9–1,024 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Work on structured

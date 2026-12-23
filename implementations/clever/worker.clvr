@@ -1587,7 +1587,7 @@ fun TinyWriter.header(&mut this, out: &mut Buf<U8>, literals: &Bytes, distances:
 }
 
 fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
-    if (src.len < 9 || src.len > 300) { return tapeEncode(envelope) }
+    if (src.len < 9 || src.len > 1024) { return tapeEncode(envelope) }
     var out = Bytes()
     out.append(b"\x01\x78\x9c")
     var bits = TinyWriter(0)
@@ -2640,7 +2640,8 @@ fun Whole.machine(&this): I128? {
 }
 
 fun parseWhole(src: &Bytes): Whole? {
-    if (src.len == 0 || src.len > 1024) { return null }
+    // 1,014 signed bytes fit in 2,442 decimal digits plus a minus sign.
+    if (src.len == 0 || src.len > 2443) { return null }
     val negative = src[0] == 45u8
     val start = if (negative) { 1u64 } else { 0u64 }
     if (start == src.len) { return null }

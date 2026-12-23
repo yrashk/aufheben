@@ -62,6 +62,17 @@ def inputs():
                 yield name, case
 
 
+def decimal_edges():
+    # Same binary width on either side of each decimal power. The sign
+    # adds one wire character even when the signed byte count is unchanged.
+    for exponent in (1022, 1023, 1024, 2441):
+        for delta in (-1, 0):
+            for sign in (1, -1):
+                x = sign * (10**exponent + delta)
+                yield 'decimal', dict(program=dict(kind='integer', lo=x, hi=x, fail_at=x),
+                                      seed=0, budget=1)
+
+
 def long_distances():
     # A single nonzero marker repeated across a zero-filled gap. The
     # additional distance slots start at 385, 513 and 769 bytes.
@@ -123,11 +134,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--distances', action='store_true')
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--distances', action='store_true')
+    subset.add_argument('--decimal', action='store_true')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    items = list(probes(long_distances() if args.distances else None))
+    items = list(probes(long_distances() if args.distances else decimal_edges() if args.decimal else None))
     report = summary(items)
     print(report, flush=True)
     report['revision'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
