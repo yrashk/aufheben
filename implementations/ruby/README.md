@@ -88,6 +88,19 @@ suite. The portable comparisons cover integer binary trees. General
 recursive shrinking, stream exhaustion and deferred generators remain
 open.
 
+The shared worker accepts `op: "replay"` for a tree and fails immediately
+after a complete draw, as it does for a tuple. Both Ruby paths matched
+[96 tree programs](../../properties/reports/tree-varied.json) at a
+one-example budget, including reverse replay by the reference core.
+Both accepted the raw and compressed forms and rejected tapes without
+the final retry marker. Run from `properties/` in the oracle environment.
+
+```bash
+python tree_replay.py reports/tree-varied.json \
+  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker 'ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb'
+```
+
 ## Text and bytes
 
 The [240 generated programs](../../properties/reports/ruby-strings.json)

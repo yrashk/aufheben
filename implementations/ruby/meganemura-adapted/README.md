@@ -18,6 +18,11 @@ a replay after changing the failure predicate. The upstream settings
 profiles, state machines, grammar support and framework integrations
 remain outside this subset.
 
+The [recursive replay checks](../README.md#recursive-generation) use the
+shared recursive builder with adapted tuple and integer constructors.
+The worker returns the consumed tape, including abandoned attempts.
+General recursive shrinking remains open.
+
 The verifier matched 763 frozen runs, 26,554 callbacks and 220 replays.
 For the fresh campaign, run from properties in the oracle environment
 with Ruby on PATH. Generate the two dependent reports as described in

@@ -117,8 +117,8 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    replay = request[:op] == "replay" && %w[tuple list integer affine streams counted].include?(p[:kind])
-    mixed = replay && p[:kind] == "tuple"
+    replay = request[:op] == "replay" && %w[tuple tree list integer affine streams counted].include?(p[:kind])
+    fail_always = replay && %w[tuple tree].include?(p[:kind])
     if replay
       blob = request.fetch(:blob)
       raise ArgumentError, "missing blob" unless blob.is_a?(String)
@@ -146,7 +146,7 @@ module Portable
             tc.draw_counted(max_count: p[:hi], sized: p[:sized]).length
           else tc.draw(gen)
           end
-      raise Failure if mixed
+      raise Failure if fail_always
       if p[:kind] == "dependent"
         lo, hi = [x,tc.draw(gen)].minmax
         tc.draw(Hegel::Generator.new(:integer) { |t| t.integer(lo,hi,dependent: true) })
