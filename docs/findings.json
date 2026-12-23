@@ -1727,6 +1727,38 @@
     },
     {
       "id": "F210",
+      "category": "Replay",
+      "title": "A child stream can leave choices unread",
+      "case": "A failure records 9, true and −1. On replay the callback reads only 9 and fails again. Rust accepts that shorter callback.",
+      "body": "Create a child with seed 100 and budget one. Draw an integer from −10 through 10 and a Boolean from that child. Create a grandchild and draw another integer in the same range. Fail when the sum is at least −100. The saved failure is `AXicY2RgYGBlBhIMXIxAgpORkZURzvsPAAQNATA=`.\n\nReplay the **same tape** and stop after each step. The pinned reference reports a failure even when the child never draws.\n\n| Last operation | Public draws |\n| --- | --- |\n| Create child | None |\n| Draw child integer | 9 |\n| Draw child Boolean | 9, true |\n| Create grandchild | 9, true |\n| Draw grandchild integer | 9, true, −1 |\n\nIn the [earlier comparison](properties/reports/clone-prefix-before.json), both Rust paths, Racket and the Python adaptation passed all 42 checks. Go and both Ruby paths rejected 24 valid shorter callbacks because they compared entire child tapes. The independent Python worker failed nine cases with no draws because it indexed the first draw before summing.\n\nThe [new comparison](properties/reports/clone-prefix.json) checks nested and sibling cursors at three seeds. For each shorter callback the [probe](properties/clone_prefix.py) checks public draws against explicit Rust-backed reproduction. It obtains the expected choice tree and consumed bytes by generating the shorter schedule separately because explicit reproduction omits them. Drawing beyond a child or drawing from an absent sibling still has to fail."
+    },
+    {
+      "id": "F211",
+      "category": "Integers",
+      "title": "Two parent integers change the next child draw",
+      "case": "The first ten callbacks agree. On the eleventh Rust draws 0, 0, −5 while an early C++ worker draws −6, −7, 1.",
+      "body": "Use seed **12764089808114312055** and a budget of 11. Create a child, draw two integers from its parent and one from the child. Each range is −7 through 1. Fail when the sum reaches one.\n\nAfter ten successful callbacks the engine may copy a previous choice into a compatible position. The early C++ implementation missed parent integer positions stored with GMP. Skipping that proposal also changed the randomness consumed before the child drew.\n\nThe [original worker report](properties/reports/cpp-streams-before.json) retains this reduction and another with interleaved streams. The [adapted worker report](properties/reports/cpp-adapted-streams-before.json) adds a third reduction. Both paths now include those parent integers when considering copies. The comparison below uses the same inputs on all listed paths. At that revision seven mixed Boolean and integer schedules still differed in independent C++. The next finding explains why. [Rerun on both C++ paths](properties/reports/stream-chains-cpp-matrix.json).",
+      "matrix": "stream-chains-matrix.json",
+      "campaigns": {
+        "erlang-clones.json": "Erlang programs",
+        "elixir-clones.json": "Elixir programs",
+        "cpp-streams-before.json": "C++ histories and two reductions",
+        "cpp-adapted-streams-before.json": "Adapted C++ histories and one reduction"
+      }
+    },
+    {
+      "id": "F212",
+      "category": "Integers",
+      "title": "A Boolean draw changes which parent choices can be copied",
+      "case": "The independent and adapted C++ APIs use the same engine. Only one registered both generator and primitive spans for direct draws after creating a child.",
+      "body": "With seed **1** and budget **11**, create a child. Draw a Boolean, an integer and another Boolean from the parent. Then draw one integer from the child. Use 0 through 100 for both integers.\n\n| Path | Callback 11 |\n| --- | --- |\n| Rust and adapted C++ | true, 51, true, 15 |\n| Earlier independent C++ | true, 40, true, 11 |\n\nMutation groups depend on which spans were recorded and in which order. The adapted API already opened a generator span. The direct API omitted it. The fix records that outer span when needed and avoids double registration in the adaptation.\n\nThe [before comparison](properties/reports/stream-mutations-before-matrix.json) shows 13 discrepancies in 36 cases for independent C++. The other 22 paths agreed with Rust. The [shrunk case](properties/reports/cpp-mixed-before.json) uses only zero and one as integer choices. A [separate rerun](properties/reports/cpp-mixed-matrix.json) includes that reduction and 432 generated inputs.",
+      "matrix": "stream-mutations-matrix.json",
+      "campaigns": {
+        "stream-mutations.json": "Four schedules at three seeds and budgets 10, 11 and 20"
+      }
+    },
+    {
+      "id": "F213",
       "category": "Generation",
       "title": "Copy proposals change the eleventh dependent draw",
       "case": "Draw two integers in [0, 1] and a third between them, using seed 15755400392279383411 and budget 11.",

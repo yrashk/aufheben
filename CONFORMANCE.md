@@ -3577,6 +3577,39 @@ including the 129-byte regression. Zig widened its public scalar from
 payload bytes and do not establish arbitrary DEFLATE equivalence.
 [Commands and limits](properties/README.md#wide-failures-and-long-integer-tapes)
 
+### Cloned streams, child prefixes and mixed mutations
+
+At 729d39f Java reached 168 of 168 ranked families. The ranked run uses
+six histories per family. Erlang, both Elixir paths and both C++ paths
+reached 151 of 168 (906 matches and 102 unsupported inputs each). The
+C++ ranking was rechecked at 8517105. Those five paths still lack pair
+and sibling reductions. Eighteen paths match the full ranked sample.
+These results do not cover arbitrary branching, concurrent callbacks
+or unbounded pair reduction. Java uses signed distances up to 2⁶⁰ for a
+pair and requires equal bounds or two zero-based ranges.
+
+* Java, Go and Racket matched [624 generated cases](properties/reports/java-clones-matrix.json)
+  across all 26 stream families. [Strict replay](properties/reports/java-clones-strict.json)
+  at ad9bf37 covers 436 failures per path, including exact envelopes and
+  436 repaired predicates. The 188 nonfailures supplied no blob. An earlier
+  Racket worker reported a reproduction error for every repaired predicate.
+  It now exposes the passing event to the verifier. Java separately matched
+  962 sibling inputs (667 replays) and 3,715 pair inputs (2,604 replays).
+* At b48d80a six of seven paths matched [1,299 saved cases](properties/reports/stream-chains-matrix.json).
+  Independent C++ missed seven. The mixed parent mutation repair at
+  8517105 matched all 1,299 cases on both paths in the [C++ rerun](properties/reports/stream-chains-cpp-matrix.json)
+  and all [433 further histories](properties/reports/cpp-mixed-matrix.json).
+* The 23 paths with stream support were checked on [36 mixed schedules](properties/reports/stream-mutations-matrix.json)
+  and [42 replay probes](properties/reports/clone-prefix.json). The earlier
+  results retain both [mutation](properties/reports/stream-mutations-before-matrix.json)
+  and [prefix](properties/reports/clone-prefix-before.json) failures.
+
+Native checks used OpenJDK 21.0.13 with ECJ 3.40.0, GCC 14.2.0,
+Erlang/OTP 28, Elixir 1.19.7, Go 1.26.12, Ruby 3.4.6 and Python 3.12.14. Java passed
+73 native tests, Erlang 47 and Elixir 41 plus 54 adapted tests.
+Each of those six newly ranked paths verified 739 frozen histories,
+25,261 callbacks and 198 replays. See [reproduction commands](properties/README.md#cloned-stream-reductions-and-partial-replay).
+
 ## Experimental Rattle
 
 At fadd92d, [Rattle](implementations/rattle/README.md) passed 15 native

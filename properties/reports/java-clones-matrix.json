@@ -1,0 +1,35 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "729d39f7932079b838a2db867bc315c831e627ac",
+  "sources": {
+    "java-clones.json": {
+      "count": 624,
+      "sha256": "36a47e900627b8764b2b69464cf3847f472b8711f8bf2d8870405d8f7381e73d",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "java-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    },
+    "java": {
+      "java-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    },
+    "racket": {
+      "java-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 624
+      }
+    }
+  }
+}
