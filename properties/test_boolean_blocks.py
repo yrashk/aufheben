@@ -19,6 +19,12 @@ class BooleanBlocks(unittest.TestCase):
             self.assertEqual(len(visible), dict(flat=0, grouped=32, nested=31)[name])
             self.assertTrue(all(i >= 11 for i in visible))
 
+    def test_long_schedules(self):
+        for name, saved in generate(1466022, 16, long=True).items():
+            path = Path(__file__).parent / 'reports' / f'boolean-long-{name}.json'
+            self.assertEqual(saved, json.loads(path.read_text()))
+            self.assertEqual({row['case']['budget'] for row in saved['examples']}, {33, 48, 64})
+
     def test_prefix_mutants(self):
         def mutate(program, seed, budget):
             trace = observe(program, seed, budget)
