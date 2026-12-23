@@ -205,7 +205,12 @@ four unreported confirmations and a final call using the original
 choices. Run [the replay script](test_list_replay.sh) with
 `build/check` or `build/adapted-worker` to exercise both paths.
 
-The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+For `shrink: false`, use a nonnegative `fail_at`, `lo = 0`,
 `hi` from 1 through 10 and a budget from 1 through 24. Optional
 `multiple_of` filters totals before testing the inclusive failure window.
-Shrinking totals remains open.
+
+With `shrink: true` the worker supports only `fail_at = 0`. The empty
+packet always fails. After five confirmations, the counted reducer
+checks each complete proposal against the sum and reports interrupted
+proposals before filtering. The maximum count may reach 65 for budgets
+above one. A single random case supports maxima through 10.

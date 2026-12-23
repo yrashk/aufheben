@@ -67,3 +67,13 @@ printf "$packet\n" ',"shrink":false,"sized":true' | "$worker" | grep -Fq '"statu
 for extra in '' ',"shrink":true'; do
     printf "$packet\n" "$extra" | "$worker" | grep -Fq '"error":'
 done
+
+# Empty totals shrink even when the generated packet is nonempty.
+packet='{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":0,"shrink":true}}'
+result=$(printf '%s\n' "$packet" | "$worker")
+test "$(printf '%s\n' "$result" | grep -o '"phase":"unreported"' | wc -l)" -eq 5
+printf '%s\n' "$result" | grep -Fq '"blob":"AAEAAAAACgEAAAAA","draws":[0]'
+# Three is the first maximum with an interior growth probe. Both
+# frontends retain the count even though no reading was available.
+printf '%s\n' '{"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":3,"fail_at":0,"shrink":true}}' |
+    "$worker" | grep -Fq '"draws":[2],"phase":"shrink","verdict":"interrupted"'

@@ -334,8 +334,7 @@ json execute(const json& request) {
     }
     hegel::Settings settings{.test_cases=number(request.at("budget")),.seed=number(request.at("seed"))};
     if (p.at("kind")=="counted-sum") {
-        if (settings.test_cases<1 || settings.test_cases>24) throw std::invalid_argument("invalid totals budget");
-        settings.shrink_counted = false;
+        settings.shrink_counted = shrink_total(p,settings.test_cases);
     }
     if (p.value("suppress_filter",false)) settings.suppress_health_check = {hegel::HealthCheck::FilterTooMuch};
     auto body = [&](engine::TestCase& state) {
@@ -344,7 +343,7 @@ json execute(const json& request) {
     };
     auto observe = [&](const engine::TestCase& state,std::string phase,Status status,bool accepted) {
         auto verdict = status==Status::pass ? "pass" : status==Status::reject ? (draws.empty() ? "interrupted" : "reject") : "fail";
-        if (p.at("kind")=="counted" && draws.empty()) draws = counted_values(state);
+        if ((p.at("kind")=="counted" || p.at("kind")=="counted-sum") && draws.empty()) draws = counted_values(state);
         trace.push_back({{"phase",phase},{"verdict",verdict},{"draws",draws},
                          {"choice_nodes",phase=="unreported" ? json(nullptr) : nodes_of(state)}});
         if (phase=="shrink") trace.back()["accepted"] = accepted;

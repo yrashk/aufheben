@@ -4543,11 +4543,11 @@ fun CountSearch.sweep(&mut this, k: U64, pred: (I64) -> Bool?) {
 // The nullable predicate receives the length. A null verdict consumes
 // the whole tape but does not count toward the valid example budget.
 fun Series.checkCount(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64) -> Bool?): CountReport? {
-    this.checkPacket(seed,budget,suppress,false,pred)
+    this.checkPacket(seed,budget,suppress,false,true,pred)
 }
 
 // A total-dependent predicate cannot use a length-only reduction.
-fun Series.checkPacket(&this, seed: U64, budget: U64, suppress: Bool, byTotal: Bool, pred: (I64) -> Bool?): CountReport? {
+fun Series.checkPacket(&this, seed: U64, budget: U64, suppress: Bool, byTotal: Bool, shrink: Bool, pred: (I64) -> Bool?): CountReport? {
     if (!this.counted() || this.lo != 0 || this.hi < 0 || this.hi > 1024 || budget < 1 || budget > 10000) {
         return null
     }
@@ -4564,11 +4564,11 @@ fun Series.checkPacket(&this, seed: U64, budget: U64, suppress: Bool, byTotal: B
         seen.add(rowKey(words))
         if (failed == true) {
             d = d.copy(initial = words.share(),best = words.share())
-            val checks = if (byTotal) { 4u64 } else { 5u64 }
+            val checks = if (!shrink) { 4u64 } else { 5u64 }
             for (i in 0u64 until checks) {
                 if (d.trial(words,0,false,CountPhase.Unreported,false,pred) != true) { return null }
             }
-            if (!byTotal && !d.reduce(pred)) { return null }
+            if (shrink && !d.reduce(pred)) { return null }
             val best = d.best.share()
             if (d.trial(best,0,false,CountPhase.Final,false,pred) != true) { return null }
             val result = CountReport(d.trace.share(),best,false,false)
@@ -4628,7 +4628,7 @@ fun Series.writeCount(&this, e: &CountTrial, out: &mut Buf<U8>) {
 fun countResponse(p: &JsonValue, seed: U64, budget: U64, byTotal: Bool): Bytes? {
     if (byTotal) {
         val mode = p.get("shrink") ?: return null
-        if (mode.asBool() != false || p.get("fail_at") == null) { return null }
+        if (mode.asBool() == null || p.get("fail_at") == null) { return null }
     }
     val lo = signed(token(p,"lo") ?: "") ?: return null
     val hi = signed(token(p,"hi") ?: "") ?: return null
@@ -4642,7 +4642,9 @@ fun countResponse(p: &JsonValue, seed: U64, budget: U64, byTotal: Bool): Bytes? 
     if (hi < 0 || hi > 1024) { return null }
     val maximum = if (byTotal) { hi*hi } else { hi }
     val stop = listThreshold(token(p,"fail_through") ?: wire(maximum)) ?: return null
-    val run = g.checkPacket(seed,budget,flag(p,"suppress_filter"),byTotal) { n ->
+    val shrink = !byTotal || flag(p,"shrink")
+    if (byTotal && shrink && start != 0) { return null }
+    val run = g.checkPacket(seed,budget,flag(p,"suppress_filter"),byTotal,shrink) { n ->
         if ((even && n%2 != 0) || n%divisor != 0) { null }
         else { threshold && n.toI128() >= start && n.toI128() <= stop }
     } ?: return null

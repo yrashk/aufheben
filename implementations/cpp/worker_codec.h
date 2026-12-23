@@ -124,13 +124,21 @@ json counted_values(const engine::TestCase& tc) {
 bool counted_supported(const json& p, bool replay = false) {
     if (!replay && p.at("kind")=="counted-sum") {
         auto hi = number(p.at("hi"));
-        if (!p.contains("shrink") || p.at("shrink")!=false || hi<1 || hi>10 ||
-            !p.contains("fail_at") || bound(p.at("fail_at"))<0 ||
+        if (!p.contains("shrink") || !p.at("shrink").is_boolean() || !p.contains("fail_at") ||
+            (p.at("shrink")==true ? bound(p.at("fail_at"))!=0 : (hi<1 || hi>10)) ||
+            bound(p.at("fail_at"))<0 ||
             (p.contains("fail_through") && bound(p.at("fail_through"))<bound(p.at("fail_at"))))
             return false;
     }
     return p.at("lo")==0 && number(p.at("hi")) <= (replay ? std::numeric_limits<size_t>::max() : 65) &&
            (!p.contains("multiple_of") || number(p.at("multiple_of"))>0);
+}
+
+bool shrink_total(const json& p, uint64_t budget) {
+    bool shrink = p.at("shrink").get<bool>();
+    if (!budget || (!shrink && budget>24) || (shrink && budget==1 && number(p.at("hi"))>10))
+        throw std::invalid_argument("unsupported totals budget");
+    return shrink;
 }
 
 template<class Case> bool counted_failure(Case& tc, const json& p, json& draws) {

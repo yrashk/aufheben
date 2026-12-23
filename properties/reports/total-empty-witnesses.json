@@ -1,0 +1,22 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "category": "shrink:.draws.length",
+      "case": {
+        "seed": 0, "budget": 1,
+        "program": {"kind": "counted-sum", "lo": 0, "hi": 3, "sized": false, "fail_at": 0, "shrink": true}
+      },
+      "trace_index": 9, "expected_draws": [2], "observed_draws": []
+    },
+    {
+      "category": "shrink:.draws.length",
+      "case": {
+        "seed": 0, "budget": 2,
+        "program": {"kind": "counted-sum", "lo": 0, "hi": 3, "sized": false, "fail_at": 0, "shrink": true}
+      },
+      "trace_index": 8, "expected_draws": [2], "observed_draws": []
+    }
+  ]
+}

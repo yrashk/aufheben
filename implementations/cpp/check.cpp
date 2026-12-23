@@ -277,7 +277,6 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json output;
     const bool total = p.at("kind")=="counted-sum";
     const bool counted = p.at("kind")=="counted" || total;
-    if (total && (budget<1 || budget>24)) throw std::invalid_argument("invalid totals budget");
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
     if (p.at("kind")=="tree") composed = compile(p);
@@ -349,7 +348,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json result = {{"status","pass"}};
     try {
         hegel::Settings settings{.test_cases=budget,.seed=seed};
-        settings.shrink_counted = !total;
+        if (total) settings.shrink_counted = shrink_total(p,budget);
         if (p.value("suppress_filter",false))
             settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
         hegel::detail::run(body,settings,observe);
