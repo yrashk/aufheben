@@ -7590,3 +7590,23 @@ random prefix against the longer run starting at the second attempt.
 Use `--seed 935511` to replace the six generated programs while retaining
 the four fixed ones. The tests regenerate both batches, verify the oracle
 trace hashes and perturb the settings, verdicts, trace lengths and results.
+
+### Which integer does the filter see?
+
+[affine_filter.py](affine_filter.py) and [filter_budget.py](filter_budget.py)
+share the same verifier for raw choices, callback values, rejection and stopping.
+For a divisor d greater than one, replacing a mapped value y by d − y preserves
+divisibility. Replacing it by y + 1 must change at least one verdict in each
+schedule. The scheduler checks both settings for excessive filtering.
+
+```sh
+python affine_filter.py --worker c ../implementations/c/build/worker --out /tmp/affine.json
+python affine_filter.py --seed 935511 --subset generated --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/generated.json
+python -m unittest test_affine_filter test_filter_budget
+```
+
+Use `--subset constant` for many choices mapping to a single value,
+`noncoprime` for a negative multiplier sharing a factor with the divisor,
+`one-case` for the random start and `generated` for varying widths,
+coefficients, seeds, budgets and divisors. The tests deliberately swap
+raw and mapped values and filter on the raw value to check detection.

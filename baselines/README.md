@@ -625,3 +625,10 @@ first difference or error and the reason for any skips. Clojure’s 40
 suppression errors reproduce F03. The 40 skipped requests each for
 Erlang, hiasinho Ruby and nassersala Swift require suppression.
 See F12 and F13 for how older cores treat all-rejected runs.
+
+The [mapped filter reports](samples/affine-filter/) use the same command
+with `--matrix ../properties/reports/affine-filter.json`. Of 1,026 requests,
+810 matched, 81 differed, 27 encountered the Clojure suppression error and
+108 were skipped. The hiasinho Ruby adapter skips affine maps. Erlang and
+nassersala Swift skip suppression. Each report retains the pinned identity
+and the first difference per affected subset.

@@ -1,7 +1,10 @@
+import hashlib
+import json
+from pathlib import Path
 from copy import deepcopy
 import unittest
 
-from affine_filter import schedule, validate
+from affine_filter import examples, schedule, validate
 
 
 class AffineFilter(unittest.TestCase):
@@ -28,3 +31,40 @@ class AffineFilter(unittest.TestCase):
                 event['verdict'] = 'reject'
             with self.assertRaises(ValueError):
                 validate(request['program'], request['budget'], bad)
+
+    def test_evidence(self):
+        reports = Path(__file__).parent / 'reports'
+        paths = set(json.loads((reports / 'filter-budget.json').read_text())['workers'])
+        distinct = set()
+        for seed, suffix in ((935507, ''), (935511, '-fresh')):
+            cases = examples(seed)
+            inputs = [dict(family=name, **request) for name, request, _ in cases]
+            digest = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
+            distinct.update(json.dumps(x, sort_keys=True) for x in inputs)
+            stages = ['-expanded' + suffix, suffix]
+            if not suffix:
+                stages.append('-before')
+            for stage in stages:
+                data = json.loads((reports / f'affine-filter{stage}.json').read_text())
+                self.assertEqual((data['seed'], data['inputs'], data['sha256']), (seed, inputs, digest))
+                measured = set(data['workers'])
+                if stage == '-before':
+                    self.assertEqual(len(measured), 7)
+                    gaps = {'c', 'dart'}
+                else:
+                    self.assertEqual(measured, paths)
+                    gaps = {'ada', 'pascal', 'lira', 'fortran', 'cobol'} if 'expanded' in stage else set()
+                for key, groups in data['workers'].items():
+                    self.assertEqual(set(groups), {'generated', 'constant', 'one-case', 'noncoprime'})
+                    for family, row in groups.items():
+                        n = 36 if family == 'generated' else 6
+                        if key not in gaps:
+                            self.assertEqual(row, dict(errors=0, differences=0, matched=n))
+                        elif key in ('ada', 'pascal'):
+                            if family == 'constant':
+                                diff = row['difference']
+                                self.assertEqual((diff['index'], diff['call'], diff['rust'], diff['candidate']),
+                                                 (2, 0, 'reject', 'pass'))
+                        else:
+                            self.assertEqual(row['errors'], n)
+        self.assertEqual(len(distinct), 90)

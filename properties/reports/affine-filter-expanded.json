@@ -1,0 +1,1917 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 7
+  },
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 2,
+   "family": "constant",
+   "program": {
+    "hi": 1,
+    "kind": "affine",
+    "lo": -1,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 7
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 0,
+    "scale": -4,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 6,
+    "scale": 4,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 1,
+    "scale": -4,
+    "suppress_filter": false
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 0,
+    "scale": -4,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 6,
+    "scale": 4,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 11,
+   "family": "noncoprime",
+   "program": {
+    "hi": 100,
+    "kind": "affine",
+    "lo": -100,
+    "multiple_of": 6,
+    "offset": 1,
+    "scale": -4,
+    "suppress_filter": true
+   },
+   "seed": 12
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 3,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": -3,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 3,
+    "suppress_filter": false
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 3,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": -3,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 1,
+   "family": "one-case",
+   "program": {
+    "hi": 127,
+    "kind": "affine",
+    "lo": -127,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 3,
+    "suppress_filter": true
+   },
+   "seed": 28
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 2,
+   "family": "generated",
+   "program": {
+    "hi": 2,
+    "kind": "affine",
+    "lo": -2,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 935507
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 0,
+    "scale": -8,
+    "suppress_filter": false
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 8,
+    "scale": 8,
+    "suppress_filter": false
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 1,
+    "scale": -8,
+    "suppress_filter": false
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 0,
+    "scale": -8,
+    "suppress_filter": true
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 8,
+    "scale": 8,
+    "suppress_filter": true
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 12,
+   "family": "generated",
+   "program": {
+    "hi": 211,
+    "kind": "affine",
+    "lo": -211,
+    "multiple_of": 8,
+    "offset": 1,
+    "scale": -8,
+    "suppress_filter": true
+   },
+   "seed": 935500
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": -6,
+    "suppress_filter": false
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 6,
+    "suppress_filter": false
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": -6,
+    "suppress_filter": false
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": -6,
+    "suppress_filter": true
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": 6,
+    "suppress_filter": true
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 3,
+   "family": "generated",
+   "program": {
+    "hi": 34,
+    "kind": "affine",
+    "lo": -34,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": -6,
+    "suppress_filter": true
+   },
+   "seed": 935539
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 9,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": false
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 0,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 9,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 8,
+   "family": "generated",
+   "program": {
+    "hi": 197,
+    "kind": "affine",
+    "lo": -197,
+    "multiple_of": 9,
+    "offset": 1,
+    "scale": 0,
+    "suppress_filter": true
+   },
+   "seed": 947546
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 7,
+    "suppress_filter": false
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": -7,
+    "suppress_filter": false
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 7,
+    "suppress_filter": false
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 0,
+    "scale": 7,
+    "suppress_filter": true
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 2,
+    "scale": -7,
+    "suppress_filter": true
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 84,
+    "kind": "affine",
+    "lo": -84,
+    "multiple_of": 2,
+    "offset": 1,
+    "scale": 7,
+    "suppress_filter": true
+   },
+   "seed": 890070
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 0,
+    "scale": 12,
+    "suppress_filter": false
+   },
+   "seed": 14952265809
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 8,
+    "scale": -12,
+    "suppress_filter": false
+   },
+   "seed": 14952265809
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 1,
+    "scale": 12,
+    "suppress_filter": false
+   },
+   "seed": 14952265809
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 0,
+    "scale": 12,
+    "suppress_filter": true
+   },
+   "seed": 14952265809
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 8,
+    "scale": -12,
+    "suppress_filter": true
+   },
+   "seed": 14952265809
+  },
+  {
+   "budget": 11,
+   "family": "generated",
+   "program": {
+    "hi": 225,
+    "kind": "affine",
+    "lo": -225,
+    "multiple_of": 8,
+    "offset": 1,
+    "scale": 12,
+    "suppress_filter": true
+   },
+   "seed": 14952265809
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "3bf7cc57e62916a44bd213bea3ee7e180b625519",
+ "seed": 935507,
+ "sha256": "28d5af55da0a7cbd9b6700266ce19e4bd5fd56db2023c1e32983971b2a24e6a7",
+ "workers": {
+  "ada": {
+   "constant": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      1
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 2,
+     "rust": "reject",
+     "rust_draws": [
+      1
+     ]
+    },
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
+   },
+   "generated": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      1
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 20,
+     "rust": "reject",
+     "rust_draws": [
+      1
+     ]
+    },
+    "differences": 20,
+    "errors": 0,
+    "matched": 16
+   },
+   "noncoprime": {
+    "difference": {
+     "call": 2,
+     "candidate": "pass",
+     "candidate_draws": [
+      160
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 6,
+     "rust": "reject",
+     "rust_draws": [
+      160
+     ]
+    },
+    "differences": 6,
+    "errors": 0,
+    "matched": 0
+   },
+   "one-case": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      -185
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 14,
+     "rust": "reject",
+     "rust_draws": [
+      -185
+     ]
+    },
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
+   }
+  },
+  "blood": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "c": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "clever": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "clojure": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "clojure-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "cobol": {
+   "constant": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported scalar request"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 18,
+     "message": "unsupported scalar request"
+    },
+    "errors": 36,
+    "matched": 0
+   },
+   "noncoprime": {
+    "differences": 0,
+    "error": {
+     "index": 6,
+     "message": "unsupported scalar request"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "one-case": {
+    "differences": 0,
+    "error": {
+     "index": 12,
+     "message": "unsupported scalar request"
+    },
+    "errors": 6,
+    "matched": 0
+   }
+  },
+  "cpp": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "cpp-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "csharp": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "dart": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "elixir": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "elixir-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "erlang": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "fortran": {
+   "constant": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program or operation"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 18,
+     "message": "unsupported program or operation"
+    },
+    "errors": 36,
+    "matched": 0
+   },
+   "noncoprime": {
+    "differences": 0,
+    "error": {
+     "index": 6,
+     "message": "unsupported program or operation"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "one-case": {
+    "differences": 0,
+    "error": {
+     "index": 12,
+     "message": "unsupported program or operation"
+    },
+    "errors": 6,
+    "matched": 0
+   }
+  },
+  "fsharp": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "go": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "haskell": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "java": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "julia": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "kotlin": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "lean": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "lira": {
+   "constant": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "generated": {
+    "differences": 0,
+    "error": {
+     "index": 18,
+     "message": "unsupported program"
+    },
+    "errors": 36,
+    "matched": 0
+   },
+   "noncoprime": {
+    "differences": 0,
+    "error": {
+     "index": 6,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   },
+   "one-case": {
+    "differences": 0,
+    "error": {
+     "index": 12,
+     "message": "unsupported program"
+    },
+    "errors": 6,
+    "matched": 0
+   }
+  },
+  "logtalk": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "lua": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "nassersala": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "nim": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "ocaml": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "ocaml-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "odin": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "pascal": {
+   "constant": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      1
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 2,
+     "rust": "reject",
+     "rust_draws": [
+      1
+     ]
+    },
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
+   },
+   "generated": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      1
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 20,
+     "rust": "reject",
+     "rust_draws": [
+      1
+     ]
+    },
+    "differences": 20,
+    "errors": 0,
+    "matched": 16
+   },
+   "noncoprime": {
+    "difference": {
+     "call": 2,
+     "candidate": "pass",
+     "candidate_draws": [
+      160
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 6,
+     "rust": "reject",
+     "rust_draws": [
+      160
+     ]
+    },
+    "differences": 6,
+    "errors": 0,
+    "matched": 0
+   },
+   "one-case": {
+    "difference": {
+     "call": 0,
+     "candidate": "pass",
+     "candidate_draws": [
+      -185
+     ],
+     "category": "generate:.verdict",
+     "field": ".verdict",
+     "index": 14,
+     "rust": "reject",
+     "rust_draws": [
+      -185
+     ]
+    },
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
+   }
+  },
+  "prolog": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "python": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "python-frontend": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "racket": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "ruby": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "rust": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "rust-adapted": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "sbcl": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "semantical": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "smalltalk": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "typescript": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "v": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  },
+  "zig": {
+   "constant": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "generated": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 36
+   },
+   "noncoprime": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "one-case": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   }
+  }
+ }
+}

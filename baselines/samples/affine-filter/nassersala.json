@@ -1,0 +1,65 @@
+{
+  "families": {
+    "constant": {
+      "counts": {
+        "run": 3,
+        "run_matches": 2,
+        "skipped": 3
+      },
+      "run_difference": {
+        "actual": 16,
+        "field": ".trace.length",
+        "index": 2,
+        "oracle": 50
+      },
+      "skip": "suppression"
+    },
+    "generated": {
+      "counts": {
+        "run": 18,
+        "run_matches": 5,
+        "skipped": 18
+      },
+      "run_difference": {
+        "actual": 21,
+        "field": ".trace.length",
+        "index": 20,
+        "oracle": 50
+      },
+      "skip": "suppression"
+    },
+    "noncoprime": {
+      "counts": {
+        "run": 3,
+        "skipped": 3
+      },
+      "run_difference": {
+        "actual": -236,
+        "field": ".trace[1].draws[0]",
+        "index": 6,
+        "oracle": -288
+      },
+      "skip": "suppression"
+    },
+    "one-case": {
+      "counts": {
+        "run": 3,
+        "skipped": 3
+      },
+      "run_difference": {
+        "actual": 288,
+        "field": ".trace[0].draws[0]",
+        "index": 12,
+        "oracle": -186
+      },
+      "skip": "suppression"
+    }
+  },
+  "identity": {
+    "core": "0.43.1",
+    "platform": "Linux source build"
+  },
+  "inputs_sha256": "156dc12203fafadc154b0c649fe5fb31ba7e9a01d3bafb49d5ceae65d0941323",
+  "project": "nassersala",
+  "revision": "4aa279f81b67a4905a75ab9f6ebad1b86577b302"
+}

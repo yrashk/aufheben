@@ -5002,3 +5002,16 @@ comparisons, 1,216 matched, 144 differed, 40 raised errors and 120 were skipped.
 These include historical differences in sampling and rejection limits.
 The [baseline notes](baselines/README.md#filter-budgets) describe the errors
 and skips. The original comparison omits internal choice nodes.
+
+### Filtering after a projection
+
+The [affine filter law](properties/affine_filter.py) shares its stopping
+checks with the [budget law](properties/filter_budget.py). It exercises
+both invariant and changed predicates on common choice streams.
+The [initial seven paths](properties/reports/affine-filter-before.json)
+exposed missing C and Dart support. After those repairs the
+[expanded run](properties/reports/affine-filter-expanded.json) and
+[fresh run](properties/reports/affine-filter-expanded-fresh.json) at 3bf7cc5
+exposed F273 in Ada and Pascal, plus unsupported requests in COBOL,
+Fortran and Lira. Both seeds were rerun at 163d9b9. The comparison covers
+bounded generation only. Rattle remains unmeasured here.

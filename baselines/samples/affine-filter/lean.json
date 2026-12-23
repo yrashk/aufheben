@@ -1,0 +1,57 @@
+{
+  "families": {
+    "constant": {
+      "counts": {
+        "run": 6,
+        "run_matches": 4
+      },
+      "run_difference": {
+        "actual": 16,
+        "field": ".trace.length",
+        "index": 2,
+        "oracle": 50
+      }
+    },
+    "generated": {
+      "counts": {
+        "run": 36,
+        "run_matches": 9
+      },
+      "run_difference": {
+        "actual": 21,
+        "field": ".trace.length",
+        "index": 20,
+        "oracle": 50
+      }
+    },
+    "noncoprime": {
+      "counts": {
+        "run": 6
+      },
+      "run_difference": {
+        "actual": -236,
+        "field": ".trace[1].draws[0]",
+        "index": 6,
+        "oracle": -288
+      }
+    },
+    "one-case": {
+      "counts": {
+        "run": 6
+      },
+      "run_difference": {
+        "actual": 288,
+        "field": ".trace[0].draws[0]",
+        "index": 12,
+        "oracle": -186
+      }
+    }
+  },
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "inputs_sha256": "156dc12203fafadc154b0c649fe5fb31ba7e9a01d3bafb49d5ceae65d0941323",
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+}

@@ -1,0 +1,53 @@
+{
+  "families": {
+    "constant": {
+      "counts": {
+        "run": 6,
+        "run_matches": 4
+      },
+      "run_difference": {
+        "actual": 13,
+        "field": ".trace.length",
+        "index": 2,
+        "oracle": 50
+      }
+    },
+    "generated": {
+      "counts": {
+        "run": 36,
+        "run_matches": 30
+      },
+      "run_difference": {
+        "actual": 23,
+        "field": ".trace.length",
+        "index": 20,
+        "oracle": 50
+      }
+    },
+    "noncoprime": {
+      "counts": {
+        "run": 6,
+        "run_matches": 5
+      },
+      "run_difference": {
+        "actual": "pass",
+        "field": ".status",
+        "index": 11,
+        "oracle": "unsatisfiable"
+      }
+    },
+    "one-case": {
+      "counts": {
+        "run": 6,
+        "run_matches": 6
+      }
+    }
+  },
+  "identity": {
+    "compiler": "dev-2026-08",
+    "core": "0.43.7"
+  },
+  "inputs_sha256": "156dc12203fafadc154b0c649fe5fb31ba7e9a01d3bafb49d5ceae65d0941323",
+  "project": "odin",
+  "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
+}

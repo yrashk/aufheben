@@ -1524,6 +1524,34 @@ def total_empty_law(data):
     {comparison}</details></details>'''
 
 
+def affine_filter_law(data):
+    summary, comparison = count_comparison(data, 'affine-filter')
+    inputs = json.loads((ROOT / 'properties/reports/affine-filter.json').read_text())['inputs']
+    return f'''<details class="prose" id="affine-filter">
+    <summary>Which value does a filter see? · {summary}</summary>
+    <p>Draw 3 and multiply by −4. The choice node records 3. The property sees −12,
+    which passes a filter for multiples of six. Filtering the raw draw would reject it.</p>
+    <h4>Three transformations of one stream</h4>
+    <p>For each raw draw <var>x</var>, compute <var>y = ax</var> and keep multiples of
+    <var>d</var>. Run the same seed with <var>d − y</var>. Every acceptance decision,
+    underlying choice and stopping point must stay the same. Then try <var>y + 1</var>.
+    At least one verdict must change, and the choices must agree until one run stops.</p>
+    <p>When the scale is zero, the three maps always return 0, 2 and 1 for divisor 2.
+    The first two finish after two valid trials. The third triggers the warning after 50
+    rejections or runs out of attempts after 459 when the warning is suppressed.
+    See <a href="#filter-budget">how rejection budgets work</a>.</p>
+    <h4>Native traces</h4>
+    <p>Two batches cover 90 distinct requests. Each repeats 18 fixed requests and
+    adds 36 generated ones. The first seven paths tested included C and Dart,
+    which initially rejected all 54 requests. Unmeasured cells mark paths added
+    after that first comparison. The <a href="{BLOB}/properties/reports/affine-filter-expanded.json">expanded run</a>
+    and <a href="{BLOB}/properties/reports/affine-filter-expanded-fresh.json">second seed</a>
+    exposed five more gaps before the final two runs. This supplemental law contributes no extra rank points.</p>
+    {comparison}
+    {original_inputs(data, inputs, 'affine-filter')}
+    </details>'''
+
+
 def filter_budget_law(data):
     summary, comparison = count_comparison(data, 'filter-budget')
     inputs = json.loads((ROOT / 'properties/reports/filter-budget.json').read_text())['inputs']
@@ -2869,6 +2897,7 @@ def guide(items, branches, source, data):
     {count_pairs_law(data)}
     {count_groups_law(data)}
     {count_totals_law(data)}
+    {affine_filter_law(data)}
     {filter_budget_law(data)}
     {total_schedule_law(data)}
     {total_empty_law(data)}

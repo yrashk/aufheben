@@ -2394,6 +2394,13 @@
       "title": "Lira refused a valid empty sample with a divisibility filter",
       "case": "Replay AAEAAAAACgEAAAAA with a count fixed at zero. Require an even count and fail at zero.",
       "body": "**Zero is even.** The reference and the seven other workers accepted the recording and reported a failure. Moving the failure threshold to one produced a pass from exactly the same bytes.\n\nLira rejected both requests before reading the count. Its replay reader refused any program containing `multiple_of`. The generation comparison alone missed this because the shrinker could already write the correct bytes.\n\nThe fix checks divisibility on the decoded count. A count of two still cannot pass a filter that requires groups of three. The historical check found 22 affected failures, each tested twice. All 191 failure replays and 191 changed predicates matched after the fix.\n\n[Run the example](implementations/lira/EXAMPLES.md#does-an-empty-sample-count-as-a-pair) · [Replay checks](implementations/lira/replay_test.c) · [Comparison commands](properties/README.md#why-does-a-shrink-attempt-stop-at-sixteen-readings)"
+    },
+    {
+      "id": "F273",
+      "category": "Generation",
+      "title": "A mapped integer bypassed its filter",
+      "case": "Return 1 for every integer drawn from −1 through 1. Accept only multiples of two.",
+      "body": "**Fixed in Ada and Free Pascal.** At seed 7 and budget 2, the first raw choice is zero and the property sees one. The [two workers at 3bf7cc5](properties/reports/affine-filter-expanded.json) reported a pass on that first call. Python 0.6.1 with libhegel 0.53.8 rejects it and stops at rejection 50. Suppressing that warning gives 459 rejections and an unsatisfiable result.\n\nBoth workers sent affine maps through a product generator that always reported a passing verdict. They now keep the raw choice and apply the filter to the mapped integer. Changing the constant to two gives two accepted cases. Run the [constant subset](properties/affine_filter.py) with `--subset constant` to compare both outcomes."
     }
   ]
 }
