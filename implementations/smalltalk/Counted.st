@@ -26,8 +26,10 @@ answer: request
     | p trace result rng byTotal failure |
     p := request at: 'program'.
     byTotal := (p at: 'kind' ifAbsent: ['counted']) = 'counted-sum'.
-    (byTotal and: [((p at: 'shrink' ifAbsent: [true]) ~= false) or: [(p includesKey: 'fail_at') not]])
-        ifTrue: [self error: 'Totals require a threshold and shrink=false'].
+    (byTotal and: [(p includesKey: 'fail_at') not or: [
+        (p at: 'shrink' ifAbsent: [nil]) ~= false and: [
+            (p at: 'shrink' ifAbsent: [nil]) ~= true or: [(p at: 'fail_at') ~= 0]]]])
+        ifTrue: [self error: 'Totals can only shrink from zero'].
     trace := OrderedCollection new.
     result := Aufheben seed: (request at: 'seed') cases: (request at: 'budget' ifAbsent: [32])
         draw: (self program: p)
@@ -39,7 +41,7 @@ answer: request
             trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> xs.
                 'choice_nodes' -> nodes. 'verdict' -> verdict asString})]
         onFailure: [:stream | rng := stream].
-    rng ifNotNil: [byTotal
+    rng ifNotNil: [(byTotal and: [(p at: 'shrink') not])
         ifTrue: [
             failure := trace last.
             4 timesRepeat: [trace add: (failure copy at: 'phase' put: 'unreported';
@@ -92,7 +94,9 @@ event: xs phase: phase accepted: accepted
     stream recordInteger: xs first from: 0 to: high.
     xs allButFirstDo: [:x | stream recordInteger: x from: 0 to: (self limit: xs first)].
     verdict := xs size = (xs first + 1)
-        ifTrue: [self class verdictFor: xs first program: shape]
+        ifTrue: [self class verdictFor: ((shape at: 'kind') = 'counted-sum'
+            ifTrue: [xs allButFirst inject: 0 into: [:sum :x | sum + x]]
+            ifFalse: [xs first]) program: shape]
         ifFalse: [#interrupted].
     event := Dictionary newFrom: {'phase' -> phase. 'draws' -> xs.
         'choice_nodes' -> stream nodes. 'verdict' -> verdict asString}.

@@ -23,6 +23,16 @@ class Conformance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shrink=false"):
             run_program(p, 1)
 
+    def test_total_probes_preserve_partial_counts(self):
+        p = dict(kind="counted-sum", lo=0, hi=5, sized=False, fail_at=0,
+                 fail_through=0, shrink=True)
+        for divisor, verdict in [(1, "pass"), (3, "reject")]:
+            trace, result = run_program(dict(p, multiple_of=divisor), 0, 2)
+            self.assertEqual(result["draws"], [0])
+            self.assertEqual([(e["draws"], e["verdict"]) for e in trace[6:9]],
+                             [([1, 4], verdict), ([5, 2, 3, 0, 4, 5], verdict),
+                              ([2], "interrupted")])
+
     def test_code_length_limit(self):
         # Removing choices from seed 713414 still forces an eight-bit code
         # in the seven-bit DEFLATE header alphabet.

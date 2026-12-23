@@ -76,11 +76,11 @@ fn CountSearch.trial(mut d: CountSearch, prefix: Vec<i64>, extra: u64, minimal: 
 }
 
 pub fn Counted.check(g: Counted, settings: Settings, pred: i64 -> Verdict) -> Option<CountReport> {
-    g.check_packet(settings,false,pred)
+    g.check_packet(settings,false,true,pred)
 }
 
 // The reducer uses only length, so preserve the first failure for totals.
-pub fn Counted.check_packet(g: Counted, settings: Settings, by_total: bool, pred: i64 -> Verdict) -> Option<CountReport> {
+pub fn Counted.check_packet(g: Counted, settings: Settings, by_total: bool, shrink: bool, pred: i64 -> Verdict) -> Option<CountReport> {
     if g.low != 0 || g.high < 0 || g.high > 1024 || settings.budget == 0 { return .None }
     let d = CountSearch { by_total, spec: g, root: Stream.new(settings.seed), trace: [], initial: [], best: [], history: [] }
     let copies = Mutations { seen: [], source: [] }
@@ -94,12 +94,12 @@ pub fn Counted.check_packet(g: Counted, settings: Settings, by_total: bool, pred
         if e.verdict == .Fail {
             d.initial = e.draws.clone()
             d.best = e.draws.clone()
-            let checks = if by_total { 4u64 } else { 5u64 }
+            let checks = if !shrink { 4u64 } else { 5u64 }
             for i in 0..checks {
                 let again = d.trial(d.initial.clone(),0,false,.Unreported,false,pred)
                 if d.trace[again].verdict != .Fail { return .None }
             }
-            if !by_total && !d.reduce(pred) { return .None }
+            if shrink && !d.reduce(pred) { return .None }
             let final = d.trial(d.best.clone(),0,false,.Final,false,pred)
             if d.trace[final].verdict != .Fail { return .None }
             let blob = series_blob(d.trace[final].choices)

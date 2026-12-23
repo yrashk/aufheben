@@ -40,4 +40,6 @@ The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
 count and unused suffix contribute nothing. With `shrink: false`,
 generation stops at the first failure. `Counted.check_packet` adds the readings before applying the predicate.
-Shrinking by total remains open.
+With `shrink: true` and `fail_at: 0`, the counted reducer can reach an
+empty packet. Complete probes use the sum, interrupted probes retain
+their partial tape. Positive minimum totals remain open.

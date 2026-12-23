@@ -119,4 +119,6 @@ The `counted-sum` replay callback adds the values returned by
 `replayCounted` using `BigInt`. Filters and both failure bounds apply
 to this total. Generation with `shrink: false`
 uses `checkReadingTotal` and the same copy schedule as length checks.
-Shrinking by total remains open.
+With `shrink: true` and `fail_at: 0`, the counted reducer can reach an
+empty packet. Complete probes use the sum, interrupted probes retain
+their partial tape. Positive minimum totals remain open.

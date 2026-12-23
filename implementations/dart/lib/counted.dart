@@ -23,6 +23,29 @@ String checkReadingCount({
   int multipleOf = 1,
   bool sized = false,
   required void Function(CountedEvent) observe,
+}) => _reducePacket(
+  maximum: maximum,
+  seed: seed,
+  cases: cases,
+  minimumExclusive: minimumExclusive,
+  allowEmpty: allowEmpty,
+  ignoreBelow: ignoreBelow,
+  multipleOf: multipleOf,
+  sized: sized,
+  observe: observe,
+);
+
+String _reducePacket({
+  bool byTotal = false,
+  required int maximum,
+  required int seed,
+  required int cases,
+  int minimumExclusive = 0,
+  bool allowEmpty = false,
+  int ignoreBelow = 0,
+  int multipleOf = 1,
+  bool sized = false,
+  required void Function(CountedEvent) observe,
 }) {
   if (minimumExclusive < 0) throw ArgumentError.value(minimumExclusive);
   if (multipleOf < 1 || ignoreBelow < 0)
@@ -56,11 +79,12 @@ String checkReadingCount({
         );
       }
     }
+    final value = byTotal ? xs.skip(1).fold<int>(0, (a, b) => a + b) : n;
     final verdict = xs.length <= n
         ? 'interrupted'
-        : n % multipleOf != 0
+        : value % multipleOf != 0
         ? 'reject'
-        : n >= start && n <= minimumExclusive
+        : value >= start && value <= minimumExclusive
         ? 'fail'
         : 'pass';
     observe((
@@ -82,6 +106,7 @@ String checkReadingCount({
     multipleOf: multipleOf,
     failThrough: minimumExclusive,
     failFrom: start,
+    byTotal: byTotal,
     observe: (tc, xs, _) {
       initial = xs;
       emit(xs, 'generate', generated: tc);
@@ -279,19 +304,34 @@ String checkReadingCount({
   return status;
 }
 
-/// Stop at the first qualifying total and confirm it without shrinking.
+/// Confirm the first qualifying total. Set [shrink] to explore shorter
+/// packets when zero is also a failure.
 /// The first entry in the observed tape is the count, excluded from the sum.
 String checkReadingTotal({
   required int maximum,
   required int seed,
   required int cases,
   required int failAt,
+  bool shrink = false,
   int? failThrough,
   int multipleOf = 1,
   bool sized = false,
   required void Function(CountedEvent) observe,
 }) {
   final upper = failThrough ?? maximum * maximum;
+  if (shrink) {
+    if (failAt != 0) throw UnsupportedError('Only zero minima are supported');
+    return _reducePacket(
+      byTotal: true,
+      maximum: maximum,
+      seed: seed,
+      cases: cases,
+      minimumExclusive: upper,
+      multipleOf: multipleOf,
+      sized: sized,
+      observe: observe,
+    );
+  }
   void report(TestCase tc, List<int> tape, bool allowed, String phase) {
     final sum = tape.skip(1).fold<int>(0, (a, b) => a + b);
     final fails = allowed && sum >= failAt && sum <= upper;

@@ -554,3 +554,23 @@ The first number in each tape tells you how many readings to expect.
 Sharing gives each reading at most three units. Lower `fail_at` to
 four to see both packets trigger the alarm. With shrinking off, the
 runner keeps the packet that first triggered it.
+
+## Why try a larger packet after reaching zero?
+
+Suppose a meter must report a positive total. An empty packet already
+breaks that rule. The shrinker still checks nearby counts. Watch the
+first three probes by sending this line to the worker.
+
+```json
+{"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":5,"sized":false,"fail_at":0,"fail_through":0,"shrink":true}}
+```
+
+| Draws | What the meter received | Verdict |
+| --- | --- | --- |
+| `[1, 4]` | One reading of four | Pass |
+| `[5, 2, 3, 0, 4, 5]` | Five readings totaling fourteen | Pass |
+| `[2]` | A count of two with no readings available | Interrupted |
+
+Add `"multiple_of": 3` inside `program`. The first two totals now
+get rejected. The third probe still runs out of readings. The final
+tape stays `[0]`, the count followed by no readings.

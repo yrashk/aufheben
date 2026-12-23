@@ -298,9 +298,9 @@ Map run(Map r) {
       : seed as int;
   final byTotal = p['kind'] == 'counted-sum';
   if (byTotal || p['kind'] == 'counted') {
-    if (byTotal && (p['shrink'] != false || !p.containsKey('fail_at'))) {
+    if (byTotal && (p['shrink'] is! bool || !p.containsKey('fail_at'))) {
       throw UnsupportedError(
-        'Total generation needs a threshold and shrink=false',
+        'Total generation needs a threshold and a boolean shrink option',
       );
     }
     if (p['lo'] != 0 ||
@@ -328,6 +328,7 @@ Map run(Map r) {
       });
       final status = byTotal
           ? checkReadingTotal(
+              shrink: p['shrink'],
               maximum: p['hi'],
               seed: signedSeed,
               cases: r['budget'],

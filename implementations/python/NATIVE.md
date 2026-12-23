@@ -92,4 +92,6 @@ engine sums the consumed suffix. The public frontend uses sequential
 integer draws and the shared property callback. With `shrink: false` they also
 generate packets. The public runner confirms failing integer tapes
 four times before reporting the final case when shrinking is off.
-Shrinking by total remains open.
+With `shrink: true` and `fail_at: 0`, the counted reducer can reach an
+empty packet. Complete probes use the sum, interrupted probes retain
+their partial tape. Positive minimum totals remain open.

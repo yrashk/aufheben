@@ -662,3 +662,23 @@ In the first run each reading can reach ten. With `sized: true` the
 three readings share ten units, so each can reach only three.
 `checkReadingTotal` preserves the first failing packet. Remove the
 phase check to see four confirmations and the final failure.
+
+## Why try a larger packet after reaching zero?
+
+Suppose a meter must report a positive total. An empty packet already
+breaks that rule. The shrinker still checks nearby counts. Watch the
+first three probes by sending this line to the worker.
+
+```json
+{"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":5,"sized":false,"fail_at":0,"fail_through":0,"shrink":true}}
+```
+
+| Draws | What the meter received | Verdict |
+| --- | --- | --- |
+| `[1, 4]` | One reading of four | Pass |
+| `[5, 2, 3, 0, 4, 5]` | Five readings totaling fourteen | Pass |
+| `[2]` | A count of two with no readings available | Interrupted |
+
+Add `"multiple_of": 3` inside `program`. The first two totals now
+get rejected. The third probe still runs out of readings. The final
+tape stays `[0]`, the count followed by no readings.

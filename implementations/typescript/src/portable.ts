@@ -212,7 +212,7 @@ function supportedCounted(p: Extract<Program, { kind: "counted" | "counted-sum" 
 }
 export function supported(p: Program): boolean {
   if (p.kind === "streams") return true;
-  if (p.kind === "counted-sum") return p.shrink === false && p.fail_at !== undefined && supportedCounted(p, 65n);
+  if (p.kind === "counted-sum") return (p.shrink === false || (p.shrink === true && p.fail_at === 0n)) && p.fail_at !== undefined && supportedCounted(p, 65n);
   if (p.kind === "counted")
     return supportedCounted(p, 65n);
   if (p.kind === "float") return true;
@@ -354,7 +354,7 @@ export function run({ seed, budget = 32, program }: Request) {
   let draws: unknown[] = [];
   const result = execute(
     property(program, (x) => (draws = eventDraws(program, x))),
-    { seed, testCases: budget, shrinkCounted: program.kind !== "counted-sum" },
+    { seed, testCases: budget, shrinkCounted: program.kind !== "counted-sum" || program.shrink === true },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       trace.push({
