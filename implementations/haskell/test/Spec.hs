@@ -139,6 +139,17 @@ main = hspec $ do
         case fixed.failureEvidence of
           H.Diverged (H.ReplayDivergence H.DidNotReproduce) -> pure ()
           _ -> expectationFailure (show fixed)
+    it "keeps a productive individual pass ahead of idle group lowering after deletion" $ do
+      events <- newIORef []
+      let observe _ nodes _ _ = modifyIORef' events ([x | R.IntNode _ _ x <- nodes]:)
+      r <- R.checkWith observe s{H.seed=Just (H.SeedFixed 1451900),H.testCases=Just 3} $ do
+        xs <- H.forAll (G.list 3 5 (G.integer 0 3))
+        H.assert (sum xs < 9) "sum"
+      history <- reverse <$> readIORef events
+      length history `shouldBe` 198
+      take 3 (drop 130 history) `shouldBe` [[3,3,3],[3,0,3],[3,1,3]]
+      history !! 136 `shouldBe` [1,1,1]
+      map noteText (failureNotes r.result) `shouldBe` ["[3,3,3]"]
     it "checks forced marker windows for minima from three through five" $ do
       forM_ [(3,4,1,1,1451872,1,35,22),
              (4,7,4,3,668900221,3,123,88),

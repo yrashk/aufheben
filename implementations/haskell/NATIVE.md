@@ -69,3 +69,9 @@ For repeating windows, Haskell follows the pinned Rust shrinker's
 Matching windows must agree in node type, value and forced flags.
 Extension probes use a child of the generation stream. Explicit replay
 continues to require a compatible choice prefix.
+
+The variable list scheduler follows the [Python port](../python/hegel/shrink.py).
+Each sweep records whether a pass shortened the list, improved its values
+or made no progress. A stable sort puts deletions first and idle passes
+last. Sum-preserving transfers and joint lowering have separate priorities.
+Fixed pairs use their own reducer because their tapes omit continuation flags.

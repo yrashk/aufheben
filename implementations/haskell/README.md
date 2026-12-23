@@ -272,3 +272,22 @@ checks 88 generated programs and two reductions with three to five
 required integers. All 90 traces, independent failure replays and
 changed thresholds matched. The smallest examples include three
 identical interruptions before the engine finishes shrinking.
+
+### Shrink pass order after deletion
+
+At seed 1451900 with a three-case budget, the sum threshold 9 for
+`G.list 3 5 (G.integer 0 3)` produces 198 callbacks. After accepting
+`[3,3,3]`, the reducer probes `[3,0,3]` before trying `[1,1,1]`.
+The [native regression](test/Spec.hs) checks that order.
+
+From `properties/` with the worker path above, run
+
+```bash
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed --worker "$w"
+python list_replay.py --worker "$w"
+```
+
+GHC 9.12.2 matched all 229 histories, 88 independent replays and 88
+raised thresholds. All seven focused replay checks passed. The
+[additional 104 programs](../../properties/README.md#checking-list-callbacks-across-workers)
+also matched, with 61 replays and 61 changed predicates.

@@ -3,7 +3,7 @@ module Hegel.ListShrink (variable) where
 import Control.Monad
 import Data.Bits (shiftR)
 import Data.IORef
-import Data.List (findIndices, isPrefixOf, nub, sort, tails)
+import Data.List (findIndices, isPrefixOf, nub, sort, sortOn, tails)
 import Data.Map.Strict qualified as M
 import Data.Set qualified as Set
 import Hegel.Shrink (bisect, minimize, search, stable)
@@ -13,6 +13,7 @@ import Hegel.Tape (Value(..))
 type Items = [Integer]
 type Candidate = Items -> IO Bool
 type Raw = Items -> IO ()
+data Progress = Shorter | Improved | Idle deriving (Eq, Ord)
 data Mode = Reduce | Inspect | Probe | Extend deriving Eq
 
 -- Cuts can move an integer into a continuation slot and vice versa.
@@ -76,8 +77,22 @@ chunks current low high raw = do
             zero k (i+k)
   forM_ (takeWhile (>0) (iterate (\v -> div v 2) size)) $ \k -> zero k 0
 
-redistribute :: IO Items -> Integer -> Int -> Candidate -> Raw -> IO ()
-redistribute current hi high attempt raw = do
+-- A sum-preserving transfer may improve the list even when no pair can
+-- be lowered together. Give the two passes independent priorities.
+transfer :: IO Items -> Candidate -> IO ()
+transfer current attempt = do
+  n <- length <$> current
+  stable current $ forM_ [1..min 7 (n-1)] $ \gap ->
+    forM_ (reverse [0..n-gap-1]) $ \i -> do
+      xs <- current
+      let j = i+gap
+          total = xs !! i + xs !! j
+          move x = attempt (putAt i x (putAt j (total-x) xs))
+      moved <- move 0
+      unless moved (bisect 0 (xs !! i) (fmap not . move))
+
+lowerTogether :: IO Items -> Integer -> Int -> Candidate -> Raw -> IO ()
+lowerTogether current hi high attempt raw = do
   start <- current
   let n = length start
       coordinated = sum start > hi
@@ -110,14 +125,6 @@ redistribute current hi high attempt raw = do
             when (gap == 1) (void $ attempt xs)
             when (size == n && n < high) (extend xs)
             if size < n then attempt (take size xs) else pure False
-  stable current $ forM_ [1..min 7 (n-1)] $ \gap ->
-    forM_ (reverse [0..n-gap-1]) $ \i -> do
-      xs <- current
-      let j = i+gap
-          total = xs !! i + xs !! j
-          move x = two i x j (total-x)
-      moved <- move 0
-      when (not moved && coordinated) (bisect 0 (xs !! i) (fmap not . move))
   when coordinated $ forM_ [0..n-1] $ \i ->
     forM_ [i+1..min (n-1) (i+3)] $ \j -> do
       xs <- current
@@ -254,39 +261,28 @@ variable root low high hi initial evaluate = do
         each $ \i -> do
           x <- value i
           forM_ [1..5] $ \d -> put i Inspect (x+d) >> put i Inspect (x-d)
-      loop early afterDelete groupsFirst = do
-        original <- current
-        when early individual
-        groupsNext <- if groupsFirst then do
-          duplicates
-          delete
-          (==length original) . length <$> current
-          else do
-            delete
-            prior <- current
-            duplicates
-            now <- current
-            pure (length now == length original && now /= prior)
-        when afterDelete individual
+      simplify = do
         when (low > 0) (void $ reduce (replicate low 0))
         stable current $ each $ \i -> void $ put i Reduce 0
+      reorder = current >>= void . reduce . sort
+      blocks = do
         xs <- current
-        when (length xs > 1) $ do
-          void $ reduce (sort xs)
-          chunks current low high raw
-        before <- current
-        unless (early || afterDelete) individual
-        after <- current
-        stable current $ each $ \i -> value i >>= \x -> bisect 0 x (fmap not . put i Reduce)
-        offset
-        now <- current
-        unless (null now) $ redistribute current hi high reduce raw
-        probes
-        result <- current
-        let n = length after
-        if result == original then pure (tape result)
-        else loop (before /= after && n > 1 && n == length original)
-                  (before /= after && n == low && low > 1 && n < length original)
-                  groupsNext
+        when (length xs > 1) $ chunks current low high raw
+      halve = stable current $ each $ \i -> value i >>= \x -> bisect 0 x (fmap not . put i Reduce)
+      together = current >>= \xs -> unless (null xs) (lowerTogether current hi high reduce raw)
+      -- Equal priorities preserve the previous sweep's order.
+      schedule :: [IO ()] -> IO ()
+      schedule passes = do
+        results <- forM passes $ \step -> do
+          before <- current
+          step
+          after <- current
+          let progress | length after < length before = Shorter
+                       | after /= before = Improved
+                       | otherwise = Idle
+          pure (progress,step)
+        when (any ((/= Idle) . fst) results) $ schedule (map snd (sortOn fst results))
   each $ \i -> value i >>= \v -> when (v <= 10) (void $ put i Inspect 0)
-  loop False False False
+  schedule [delete, duplicates, simplify, reorder, blocks, individual, halve, offset,
+            transfer current reduce, together, probes]
+  tape <$> current
