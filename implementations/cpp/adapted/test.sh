@@ -29,3 +29,5 @@ if build/adapted-worker "$negative" 2>"$negative/error"; then
     exit 1
 fi
 grep -q mismatch "$negative/error"
+
+sh test_list_replay.sh build/adapted-worker

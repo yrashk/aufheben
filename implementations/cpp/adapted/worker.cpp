@@ -246,19 +246,20 @@ json execute(const json& request) {
         else draw_program(tc,p,draws);
     };
     if (request.value("op","run") == "replay") {
-        json event;
-        std::string blob;
+        // Preserve the consumed prefix even when the list threshold now passes.
+        // Public hegel::test still reports a stale failure on a normal return.
+        struct Replay { json event; std::string blob; };
         try {
             hegel::test([&](hegel::TestCase& tc) {
+                bool failed = false;
                 try { property(tc); }
-                catch (const Failure&) {
-                    blob = engine::detail::blob(tc.state().consumed());
-                    event = {{"phase","final"},{"verdict","fail"},{"draws",draws},
-                             {"choice_nodes",nodes_of(tc.state())}};
-                    throw;
-                }
+                catch (const Failure&) { failed = true; }
+                if (!failed && (p.at("kind") != "list" || !p.contains("fail_at"))) return;
+                throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
+                              {"choice_nodes",nodes_of(tc.state())}},
+                             engine::detail::blob(tc.state().consumed())};
             }, {}, {request.at("blob").get<std::string>()});
-        } catch (const Failure&) { return {{"event",event},{"blob",blob}}; }
+        } catch (const Replay& r) { return {{"event",r.event},{"blob",r.blob}}; }
         catch (const engine::detail::Rejected&) { throw std::runtime_error("replay rejected"); }
         throw std::runtime_error("missing failure");
     }

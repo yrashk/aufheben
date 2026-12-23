@@ -207,6 +207,7 @@ class VectorReducer {
     }
 
     void chunks() {
+        if (best.size() < 2) return;
         auto tape = vector_tape(best);
         size_t n = tape.size();
         auto cut = [&](size_t i, size_t k) {
@@ -250,14 +251,15 @@ class VectorReducer {
         }
     }
 
-    void coordinated() {
+    bool two(size_t i, Wide x, size_t j, Wide y) {
+        auto xs = best;
+        xs[i] = x;
+        xs[j] = y;
+        return attempt(std::move(xs));
+    }
+
+    void transfer() {
         size_t n = best.size();
-        auto two = [&](size_t i, Wide x, size_t j, Wide y) {
-            auto xs = best;
-            xs[i] = x;
-            xs[j] = y;
-            return attempt(std::move(xs));
-        };
         // Integer passes count positions without continuation bits.
         for (;;) {
             auto start = best;
@@ -274,6 +276,10 @@ class VectorReducer {
                 }
             if (best == start) break;
         }
+    }
+
+    void coordinated() {
+        size_t n = best.size();
         for (size_t i = 0; i < n; ++i)
             for (size_t j = i+1; j < n && j <= i+3; ++j) {
                 Wide x = best[i], y = best[j];
@@ -326,24 +332,14 @@ class VectorReducer {
         }
     }
 
-    void redistribute() {
+    void lower_together() {
+        if (best.empty()) return;
         Wide total = 0;
         for (auto x : best) total += x;
         if (best.size() >= 2 && total > hi) return coordinated();
-        if (best.size() > 1) {
-            Values old;
-            do {
-                old = best;
-                for (size_t gap = 1; gap < 8 && gap < best.size(); ++gap)
-                    for (size_t j = best.size()-1; j >= gap; --j) {
-                        auto xs = best;
-                        xs[j] += xs[j-gap];
-                        xs[j-gap] = 0;
-                        attempt(std::move(xs));
-                    }
-            } while (best != old);
-            if (best.size() < maximum) attempt(Values(best.begin(),best.end()-1));
-        }
+        if (minimum == maximum) return;
+        if (best.size() > 1 && best.size() < maximum)
+            attempt(Values(best.begin(),best.end()-1));
         for (size_t k = 1; k < best.size(); ++k) attempt(Values(best.begin(),best.begin()+k));
         if (best.empty()) return;
         Wide previous = best.back();
@@ -361,6 +357,73 @@ class VectorReducer {
         }
     }
 
+    void simplify() {
+        if (minimum && minimum != maximum) attempt(Values(minimum,0));
+        for (;;) {
+            auto previous = best;
+            for (size_t i = 0; i < best.size(); ++i) replace(i,0);
+            if (minimum == maximum || previous == best) break;
+        }
+    }
+
+    void reorder() {
+        if (best.size() < 2) return;
+        auto sorted = best;
+        std::sort(sorted.begin(),sorted.end());
+        attempt(std::move(sorted));
+        if (minimum != maximum) return;
+        replace(0,0);
+        replace(1,0);
+        auto tail = best[1];
+        if (improvements < 500 && std::none_of(seen.begin(),seen.end(),[&](const auto& e){ return e.first[0] == tail; }))
+            for (int i=0; i<2; ++i) evaluate({tail},false,true);
+    }
+
+    void bisect() {
+        Values before;
+        do {
+            before = best;
+            for (size_t i = 0; i < best.size(); ++i) {
+                Wide a = 0, b = best[i];
+                while (b-a > 1) {
+                    Wide mid = (a+b)/2;
+                    if (replace(i,mid)) b = mid;
+                    else a = mid;
+                }
+            }
+        } while (before != best);
+    }
+
+    void neighbors() {
+        for (size_t i = 0; i < best.size(); ++i) {
+            replace(i,best[i]+1,Mode::probe);
+            replace(i,hi,Mode::probe);
+        }
+        if (!best.empty() && best.size() < maximum) {
+            auto child = rng.spawn();
+            auto extended = best;
+            // Each integer and its following flag use two of the 16 probe slots.
+            for (;;) {
+                extended.push_back(child.integer(0,hi));
+                if (extended.size() == maximum || !child.coin(probability)) {
+                    attempt(std::move(extended),Mode::continuation);
+                    break;
+                }
+                if (extended.size() == best.size()+8) {
+                    auto prefix = vector_tape(extended);
+                    prefix.back() = true;
+                    evaluate(prefix,false,true);
+                    break;
+                }
+            }
+        }
+        for (size_t i = 0; i < best.size(); ++i)
+            for (int d = 1; d <= 5; ++d) {
+                replace(i,best[i]+d,Mode::inspect);
+                replace(i,best[i]-d,Mode::inspect);
+            }
+    }
+
 public:
     VectorReducer(Values initial, Wide high, size_t low, size_t cap, double p, Random& stream,
                   std::function<bool(const Tape&,bool,bool)> callback)
@@ -372,90 +435,29 @@ public:
             if (best[i] <= 10) replace(i,0,Mode::inspect);
         const bool fixed = minimum == maximum;
         if (fixed) attempt({0,0});
-        bool early = false, after_delete = false, groups_first = false;
+        using Pass = void (VectorReducer::*)();
+        std::vector<Pass> passes;
+        if (!fixed) passes.push_back(&VectorReducer::erase_spans);
+        passes.insert(passes.end(), {&VectorReducer::duplicates, &VectorReducer::simplify,
+                                    &VectorReducer::reorder, &VectorReducer::chunks,
+                                    &VectorReducer::binary, &VectorReducer::bisect,
+                                    &VectorReducer::offset, &VectorReducer::transfer,
+                                    &VectorReducer::lower_together, &VectorReducer::neighbors});
+        // Retain the previous sweep's order within each progress class.
+        // A proposal adopted from the cache can improve best without a callback.
         for (;;) {
-            auto original = best;
-            if (early) binary();
-            // Preserve the order on ties. Deletion outranks a value change.
-            if (fixed) duplicates();
-            else if (groups_first) {
-                duplicates();
-                auto size = best.size();
-                erase_spans();
-                if (best.size() < size) groups_first = false;
-            } else {
-                erase_spans();
-                auto before_groups = best;
-                duplicates();
-                groups_first = original.size() == best.size() && before_groups != best;
-            }
-            if (after_delete) binary();
-            if (minimum) attempt(Values(minimum,0));
-            for (;;) {
+            std::vector<Pass> shorter, improved, idle;
+            for (auto step : passes) {
                 auto previous = best;
-                for (size_t i = 0; i < best.size(); ++i) replace(i,0);
-                if (fixed || previous == best) break;
+                (this->*step)();
+                if (best.size() < previous.size()) shorter.push_back(step);
+                else if (best != previous) improved.push_back(step);
+                else idle.push_back(step);
             }
-            if (fixed) {
-                if (attempt({best[1],best[0]})) {
-                    replace(0,0);
-                    replace(1,0);
-                }
-                auto tail = best[1];
-                if (improvements < 500 && std::none_of(seen.begin(),seen.end(),[&](const auto& e){ return e.first[0] == tail; }))
-                    for (int i=0; i<2; ++i) evaluate({tail},false,true);
-            } else if (best.size() > 1) {
-                auto sorted = best;
-                std::sort(sorted.begin(),sorted.end());
-                attempt(std::move(sorted));
-                chunks();
-            }
-            auto before = best;
-            if (!early && !after_delete) binary();
-            after_delete = minimum > 1 && original.size() > minimum && best.size() == minimum && before != best;
-            early = best.size() > 1 && original.size() == best.size() && before != best;
-            do {
-                before = best;
-                for (size_t i = 0; i < best.size(); ++i) {
-                    Wide a = 0, b = best[i];
-                    while (b-a > 1) {
-                        Wide mid = (a+b)/2;
-                        if (replace(i,mid)) b = mid;
-                        else a = mid;
-                    }
-                }
-            } while (before != best);
-            offset();
-            if (fixed) coordinated();
-            else if (!best.empty()) redistribute();
-            for (size_t i = 0; i < best.size(); ++i) {
-                replace(i,best[i]+1,Mode::probe);
-                replace(i,hi,Mode::probe);
-            }
-            if (!best.empty() && best.size() < maximum) {
-                auto child = rng.spawn();
-                auto extended = best;
-                // Each integer and its following flag use two of the 16 probe slots.
-                for (;;) {
-                    extended.push_back(child.integer(0,hi));
-                    if (extended.size() == maximum || !child.coin(probability)) {
-                        attempt(std::move(extended),Mode::continuation);
-                        break;
-                    }
-                    if (extended.size() == best.size()+8) {
-                        auto prefix = vector_tape(extended);
-                        prefix.back() = true;
-                        evaluate(prefix,false,true);
-                        break;
-                    }
-                }
-            }
-            for (size_t i = 0; i < best.size(); ++i)
-                for (int d = 1; d <= 5; ++d) {
-                    replace(i,best[i]+d,Mode::inspect);
-                    replace(i,best[i]-d,Mode::inspect);
-                }
-            if (best == original) return vector_tape(best,fixed);
+            if (shorter.empty() && improved.empty()) return vector_tape(best,fixed);
+            passes = std::move(shorter);
+            passes.insert(passes.end(),improved.begin(),improved.end());
+            passes.insert(passes.end(),idle.begin(),idle.end());
         }
     }
 };

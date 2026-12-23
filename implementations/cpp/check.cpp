@@ -473,15 +473,17 @@ json replay_program(const json& p, const std::string& blob) {
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
     if (!list && ((!scalar && p.at("kind")!="tuple") || !supported(p))) throw std::invalid_argument("unsupported replay");
-    struct Failure { json event; std::string encoded; };
+    // Capture the completed callback before test() reports a stale failure.
+    struct Replay { json event; std::string encoded; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
             json draw;
+            const char* verdict = "fail";
             if (list) {
                 auto values = tc.draw(integer_vector(p));
                 Wide total = 0;
                 for (auto v : values) total += v;
-                if (total < bound(p.at("fail_at"))) return;
+                if (total < bound(p.at("fail_at"))) verdict = "pass";
                 draw = values;
             } else if (scalar) {
                 draw = tc.draw(compile(p));
@@ -494,10 +496,10 @@ json replay_program(const json& p, const std::string& blob) {
                 if (!p.contains("fail_at") || x < big_bound(p.at("fail_at")) ||
                     (p.contains("fail_through") && x > big_bound(p.at("fail_through")))) return;
             } else draw = tc.draw(compile(p));
-            throw Failure{{{"draws",json::array({draw})},{"phase","final"},{"verdict","fail"},
+            throw Replay{{{"draws",json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
         }, {}, {blob});
-    } catch (const Failure& f) {
+    } catch (const Replay& f) {
         return {{"event",f.event},{"blob",f.encoded}};
     }
     throw std::runtime_error("missing failure");

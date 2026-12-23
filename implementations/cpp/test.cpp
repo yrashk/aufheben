@@ -524,6 +524,31 @@ int main() {
             assert((failure.values == std::vector<int>{3,9}));
         }
     }
+    // F163. A successful transfer moves ahead of formerly idle passes.
+    {
+        auto required = [](hegel::TestCase& tc) {
+            auto xs = tc.draw(gs::vectors(gs::integers<int>({0,3}),{.min_size=3,.max_size=5}));
+            int sum = 0;
+            for (int x : xs) sum += x;
+            if (sum >= 9) throw SumFailure{xs};
+        };
+        const std::vector<hegel::detail::Values> expected{
+            {3,0,3},{3,1,3},{3,3,0},{3,3,1},{3,3,2},{1,1,1}};
+        size_t calls = 0;
+        auto observe = [&](const hegel::TestCase& tc, std::string phase,
+                           hegel::detail::Status, bool accepted) {
+            ++calls;
+            if (calls == 131) assert(accepted);
+            if (calls >= 132 && calls <= 137) {
+                assert(phase == "shrink");
+                assert(tc.consumed() == hegel::detail::vector_tape(expected[calls-132]));
+            }
+        };
+        expect<SumFailure>([&] {
+            hegel::detail::run(required,{.test_cases=3,.seed=1451900},observe);
+        });
+        assert(calls == 198);
+    }
     // F159. Each of three distinct cuts retries the same incomplete tape.
     for (int threshold : {1,2}) {
         auto required = [&](hegel::TestCase& tc) {

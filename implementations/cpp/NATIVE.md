@@ -93,3 +93,13 @@ It samples remaining positions and draws each value before the next key.
 The [upstream generator overload](adapted/include/hegel/generators/collections.h)
 still rejects duplicate draws. The finite overload uses the existing
 native collection handle, index draw and generator labels.
+
+## Vector pass order and replay
+
+The [shared C++ reducer](include/hegel/vector_shrink.h) follows the
+progress ordering in the [native Python reducer](../python/hegel/shrink.py).
+It schedules structural and numeric passes locally. Both [the standalone
+worker](check.cpp) and [the adapted worker](adapted/worker.cpp) capture
+list replay data inside the callback, leaving the public reproduction
+contract unchanged. The [worker regression](test_list_replay.sh) runs
+against both paths.

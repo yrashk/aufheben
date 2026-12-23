@@ -348,3 +348,37 @@ cover one fixed-size collection with two integers in 0…hi and a positive
 sum threshold. The reducer confirms failures, replays interrupted attempts
 and redistributes values. The worker can also replay a shorter failing
 prefix and return its consumed choices.
+
+### Ordering vector reductions and replaying a repaired predicate
+
+Draw three to five integers from zero to three, then fail when their
+sum reaches nine. With seed 1451900 and a budget of three, the reducer
+accepts a smaller candidate on call 131. The next six attempts start
+with `[3, 0, 3]` and end with `[1, 1, 1]`. The [native test](test.cpp)
+checks their order and all 198 calls. The reducer tracks which passes
+shortened the list, improved its values or left it unchanged. Moving
+values between elements and lowering them together are separate passes.
+
+With the threshold raised to ten, replaying the same three 3s in
+`hegel::test` reports that the failure did not reproduce. The comparison
+worker records the completed passing callback and the seven consumed
+choices. The [worker test](test_list_replay.sh) adds an unused choice and
+checks the consumed prefix, then removes the stop marker and checks for
+an error. The [replay campaign](../../properties/README.md#strict-list-replay-after-a-threshold-change)
+covers changes to forced markers, bounds and predicates.
+
+Build both workers with `./test.sh` and `./adapted/test.sh`. From
+`properties/`, run with Bash and the pinned oracle
+
+```bash
+paths=(--worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker)
+python list_replay.py "${paths[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay-only --check-fixed "${paths[@]}"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay --check-fixed "${paths[@]}"
+```
+
+On g++ 14.2.0 each worker matched 112 generated programs, one reduction
+and one boundary witness. Before the scheduler change each worker
+differed on three histories. Both now pass all seven replay variants,
+55 independent replays and 55 changed predicates. The remaining 59
+programs passed during generation and supplied no failure blob.

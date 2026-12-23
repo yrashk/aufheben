@@ -103,3 +103,11 @@ and impossible lower bounds raise `std::invalid_argument`. Passing a
 generator for keys keeps the existing retry behavior. The
 [comparison](../../../properties/README.md#clojure-vectors-and-finite-maps)
 uses string keys and Boolean values.
+
+### Replay after changing a vector predicate
+
+The adapted worker uses the same [ordered vector passes](../README.md#ordering-vector-reductions-and-replaying-a-repaired-predicate)
+as the other C++ frontend. It observes the actual call through the
+adapted generator when a raised sum threshold makes a previously
+failing list pass. The worker returns the passing verdict, choices and
+consumed prefix. Public `hegel::test` still reports a stale failure.
