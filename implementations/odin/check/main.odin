@@ -69,6 +69,7 @@ Data :: struct {
     allocator: runtime.Allocator,
     events: strings.Builder,
     last,draws,pass_blob: string,
+    unsupported_total: bool,
 }
 
 draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
@@ -193,6 +194,11 @@ property :: proc(tc: ^h.Test_Case,d: ^Data) {
 observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome_Kind, accepted: bool) {
     d := (^Data)(data)
     context.allocator = d.allocator
+    if phase=="generate" && verdict==.Failed && d.p["kind"].(string)=="counted-sum" &&
+       d.p["shrink"].(bool) && num(d.p["fail_at"])==1 {
+        d.unsupported_total = len(nodes)<2 || nodes[1].value.x!=1 ||
+            num(d.p["multiple_of"])>1 || (d.p["even_only"].(bool) or_else false)
+    }
     if d.replay && verdict==.Passed {
         values := make([]h.Value,len(nodes))
         for node,i in nodes {values[i]=node.value}
@@ -331,7 +337,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         }
         return lo<=hi
     case "counted","counted-sum":
-        if kind=="counted-sum" && !replay && ("shrink" not_in p || "fail_at" not_in p || (p["shrink"].(bool) && num(p["fail_at"]) != 0)) {return false}
+        if kind=="counted-sum" && !replay && ("shrink" not_in p || "fail_at" not_in p || (p["shrink"].(bool) && num(p["fail_at"]) != 0 && (num(p["fail_at"]) != 1 || num(p["hi"])>10))) {return false}
         hi,high,ok := number(p["hi"])
         return num(p["lo"])==0 && ok && !high && hi>=0 && (hi<=1024 || replay && hi<=i128(max(int)))
     case "tuple","branch":
@@ -369,6 +375,7 @@ run :: proc(req: j.Object,budget:=32) -> string {
     }
     r := h.run_with_data(&d,property,settings)
     defer h.destroy_run_result(&r)
+    if d.unsupported_total {return `{"error":"unsupported sum prefix"}`}
     result := `{"status":"pass"}`
     if r.status==.Failed && r.failures[0].message=="counterexample" {
         blob := r.failures[0].blob

@@ -1,5 +1,6 @@
 """A positive failure can survive shortening to the first reading alone."""
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -33,7 +34,7 @@ def validate(p, budget, run):
         raise ValueError('misplaced generation')
     initial = generated[-1]
     n, *xs = initial['draws']
-    if (initial['verdict'] != 'fail' or xs[0] != 1
+    if (initial['verdict'] != 'fail' or xs[:1] != [1]
             or any(e['verdict'] != 'pass' for e in generated[:-1])
             or run['result'] != dict(status='fail', draws=[1, 1], blob=canonical((1, 1)))):
         raise ValueError('unit failure required')
@@ -48,6 +49,17 @@ def validate(p, budget, run):
         raise ValueError('wrong prefix reduction')
     if [i for i, e in enumerate(probes) if e['accepted']] != ([1] if n > 1 else []):
         raise ValueError('wrong accepted reduction')
+    # With a shared limit, changing the count invalidates the second
+    # choice's bounds. Each of six rounds gets five one-reading repairs.
+    expected = Counter()
+    for count in range(2, min(p['hi'], 6)+1):
+        if count not in (2, p['hi'], n):
+            expected[count] += 6
+        if p['sized']:
+            expected[count] += 30
+    interrupted = [e['draws'] for e in probes if e['verdict'] == 'interrupted']
+    if any(len(xs) != 2 for xs in interrupted) or Counter(xs[0] for xs in interrupted) != expected:
+        raise ValueError('wrong count repair schedule')
     return generated
 
 
@@ -68,7 +80,7 @@ def cycle(seed, hi, budget, sized):
         run = oracle.record(p, key, budget)
         if validate(p, budget, run) != scan['trace'][:-5]:
             raise ValueError('shrinking changed generation')
-        histories.append([{k:v for k,v in e.items() if k != 'verdict'} for e in run['trace']])
+        histories.append([{k: v for k, v in e.items() if k != 'verdict'} for e in run['trace']])
         yield label, ref.encode(dict(program=p, seed=key, budget=budget)), ref.encode(
             dict(trace=run['trace'], result=run['result']))
     if histories[0] != histories[1]:

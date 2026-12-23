@@ -586,7 +586,8 @@ function shrink_counted!(p,trace,rng)
     # Only a generated failure requires a reducer. A filter can remove
     # the lower endpoint or the entire failure window.
     empty = verdict(p,[0]) == "fail"
-    single = !empty && verdict(p,[1,0]) == "fail"
+    unit = !empty && p["kind"] == "counted-sum" && initial[2] == 1 && verdict(p,[1,1]) == "fail"
+    single = unit || (!empty && verdict(p,[1,0]) == "fail")
     pair = !empty && !single && verdict(p,[2,0,0]) == "fail"
     blank(k) = [k; zeros(Int,k)]
     m = 0
@@ -602,9 +603,11 @@ function shrink_counted!(p,trace,rng)
         throw(ArgumentError("unsupported counted minimum"))
     end
     function sweep(size,known)
-        changed = any(!iszero,initial[2:size+1])
+        base = Int(unit)
+        suffix = fill(base,size)
+        changed = initial[2:size+1] != suffix
         function element(i,v,extend)
-            xs = [size; zeros(Int,size)]
+            xs = [size; suffix]
             xs[i+1] = v
             Tuple(xs) in known && return
             push!(known,Tuple(xs))
@@ -617,9 +620,9 @@ function shrink_counted!(p,trace,rng)
             for k in unique([size+1,hi])
                 size < k <= hi || continue
                 child = spawn!(rng)
-                probe([k; zeros(Int,size); [integer!(child,0,bound(k)) for _ in size+1:k]])
+                probe([k; suffix; [integer!(child,0,bound(k)) for _ in size+1:k]])
             end
-            for i in 1:size, v in (1,bound(size))
+            for i in 1:size, v in (min(base+1,bound(size)),bound(size))
                 element(i,v,true)
             end
             for _ in 1:6
@@ -627,7 +630,7 @@ function shrink_counted!(p,trace,rng)
                     k = size+delta
                     if k <= hi
                         if k != size+1 && k != hi && (k != n || changed)
-                            probe([k; zeros(Int,size)])
+                            probe([k; suffix])
                         end
                         if bound(k) != bound(size)
                             for _ in 1:5
@@ -642,7 +645,7 @@ function shrink_counted!(p,trace,rng)
                         probe(blank(k))
                     end
                 end
-                for i in 1:size, v in 1:min(bound(size),5)
+                for i in 1:size, v in base+1:min(bound(size),base+5)
                     element(i,v,false)
                 end
             end
@@ -760,8 +763,9 @@ function shrink_counted!(p,trace,rng)
         n > 1 && probe([1,x],true)
         x != 0 && probe([1,0])
         sweep(1,Set([(1,x)]))
-        push!(trace,event!(Case(nothing,Any[1,0]),p,"final"))
-        return Object("status"=>"fail","draws"=>[1,0],"blob"=>blob([1,0]))
+        best = [1,Int(unit)]
+        push!(trace,event!(Case(nothing,Any[best...]),p,"final"))
+        return Object("status"=>"fail","draws"=>best,"blob"=>blob(best))
     end
     if n > 10
         # The coarse pass tests small elements, then the duplicate pass

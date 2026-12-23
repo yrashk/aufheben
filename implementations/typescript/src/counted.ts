@@ -6,7 +6,7 @@ export interface Counted {
 }
 
 const zeros = (n: number) => [n, ...Array<number>(n).fill(0)];
-// Only the count controls failure. Every proposal goes through the original
+// A single surviving reading may also determine failure. Use the original
 // callback so rejections, interruptions and changed bounds are observable.
 export function shrinkCounted(
   initial: number[],
@@ -24,9 +24,11 @@ export function shrinkCounted(
       while (extra-- && xs.length <= xs[0])
         xs.push(Number(child.integer(0n, BigInt(limit(xs[0])))));
     }
-    if (!evaluate(xs.map(BigInt), accept, true) && accept)
+    const failed = evaluate(xs.map(BigInt), accept, true);
+    if (!failed && accept)
       throw Error("count reduction did not reproduce");
     seen.add(xs.join());
+    return failed;
   }
   function attempt(xs: number[], accept = false) {
     if (!seen.has(xs.join())) probe(xs, 0, accept);
@@ -65,7 +67,10 @@ export function shrinkCounted(
     for (let i = 0; i < 3; i++) probe([m], 16);
   }
   let best = [m, ...initial.slice(1, m + 1)];
-  const changed = best.slice(1).some(Boolean);
+  // Retain a unit reading if replacing it with zero loses the failure.
+  const base = m === 1 && best[1] === 1 && !probe([1, 0]) ? 1 : 0;
+  const minimum = zeros(m).with(1, base);
+  const changed = best.some((x, i) => x !== minimum[i]);
   const bound = limit(m);
   for (let i = 1; i <= m; i++) attempt(best.with(i, 0));
   if (m === 2) {
@@ -129,23 +134,23 @@ export function shrinkCounted(
   }
   for (let round = 0; round < (changed ? 2 : 1); round++) {
     for (const k of new Set([m + 1, hi]))
-      if (k > m && k <= hi) probe(zeros(m).with(0, k), 16);
-    elements([1, bound], 16);
+      if (k > m && k <= hi) probe(minimum.with(0, k), 16);
+    elements([Math.min(base + 1, bound), bound], 16);
     for (let pass = 0; pass < 6; pass++) {
       for (let d = 1; d <= 5; d++) {
         const k = m + d;
         if (k <= hi) {
           if (d !== 1 && k !== hi && (k !== n || changed))
-            probe(zeros(m).with(0, k));
+            probe(minimum.with(0, k));
           if (limit(k) !== bound) for (let j = 0; j < 5; j++) probe([k], m);
         }
         if (m >= 3 && m > d) attempt(zeros(m - d));
       }
       elements(
-        [1, 2, 3, 4, 5].filter((x) => x <= bound),
+        [1, 2, 3, 4, 5].map((x) => x + base).filter((x) => x <= bound),
         0,
       );
     }
   }
-  return zeros(m).map(BigInt);
+  return minimum.map(BigInt);
 }

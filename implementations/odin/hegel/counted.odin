@@ -164,18 +164,19 @@ count_positive :: proc(s: ^Count_Search,initial: []int) {
         for xs in prior {s.known[count_key(xs)]=true}
         count_many(s,original,bound)
     }
-    changed := !slice.equal(original,zero_count(size))
+    base := s.best[1]
+    changed := !slice.equal(original,s.best)
     for _ in 0..<(changed ? 2 : 1) {
         for k in ([]int{size+1,hi}) {
             if k>size && k<=hi {
-                prefix := zero_count(size)
+                prefix := slice.clone(s.best)
                 prefix[0]=k
                 count_probe(s,prefix,16)
                 if k==hi {break}
             }
         }
         for i in 1..=size {
-            for x in ([]int{1,bound}) {
+            for x in ([]int{min(base+1,bound),bound}) {
                 xs := zero_count(size)
                 xs[i]=x
                 count_attempt(s,xs,false,16)
@@ -186,7 +187,7 @@ count_positive :: proc(s: ^Count_Search,initial: []int) {
                 k := size+delta
                 if k<=hi {
                     if delta!=1 && k!=hi && (k!=n || changed) {
-                        prefix := zero_count(size)
+                        prefix := slice.clone(s.best)
                         prefix[0]=k
                         count_probe(s,prefix)
                     }
@@ -197,7 +198,7 @@ count_positive :: proc(s: ^Count_Search,initial: []int) {
                 if size>=3 && delta<size {count_attempt(s,zero_count(size-delta))}
             }
             for i in 1..=size {
-                for x in 1..=min(bound,5) {
+                for x in base+1..=min(bound,base+5) {
                     xs := zero_count(size)
                     xs[i]=x
                     count_attempt(s,xs)

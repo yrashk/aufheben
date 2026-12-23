@@ -86,8 +86,8 @@ def replay_failure(p, encoded):
 
 def generate(p, seed, budget):
     if p["kind"] == "counted-sum" and p.get("shrink") is not False and not (
-            p.get("shrink") is True and p.get("fail_at") == 0):
-        raise ValueError("counted-sum requires shrink=false or shrink=true with fail_at=0")
+            p.get("shrink") is True and (p.get("fail_at") == 0 or (p.get("fail_at") == 1 and p["hi"] <= 10))):
+        raise ValueError("counted-sum requires shrink=false or shrink=true with an empty or unit minimum")
     if p["kind"] == "tuple" and any(part["kind"] in oracle.VALUE_KINDS for part in p["parts"]):
         from mixed_campaign import generator
         run = oracle.ref.record(p, seed, budget=budget, generator=generator(p))
@@ -95,6 +95,11 @@ def generate(p, seed, budget):
             event["draws"] = oracle.portable(event["draws"])
     else:
         run = oracle.record(p, seed, budget)
+    if p["kind"] == "counted-sum" and p["shrink"] and p["fail_at"] == 1:
+        for e in run["trace"]:
+            if e["phase"] == "generate" and e["verdict"] == "fail" and (
+                    e["draws"][1] != 1 or p.get("multiple_of", 1) != 1 or p.get("even_only")):
+                raise ValueError("unsupported sum prefix")
     return dict(trace=run["trace"], result=run["result"])
 
 

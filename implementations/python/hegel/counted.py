@@ -9,6 +9,10 @@ def shrink_counted(p, trace, rng):
     n = initial[0]
     empty = verdict(p, [0]) == "fail"
     size = next((k for k in range(1, min(n, 10)+1) if verdict(p, [k] + [0]*k) == "fail"), None)
+    unit = (not empty and p["kind"] == "counted-sum" and initial[1:2] == [1]
+            and verdict(p, [1, 1]) == "fail")
+    if unit:
+        size = 1
     if p["lo"] != 0 or (not empty and (hi > 10 or size is None)):
         raise ValueError("unsupported counted predicate")
 
@@ -52,9 +56,9 @@ def shrink_counted(p, trace, rng):
             else:
                 many_elements(initial, size, hi, limit, probe, shorter)
         else:
-            for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized")):
+            for xs, extra, accepted in one_element(initial, hi, lambda k: p.get("sized"), int(unit)):
                 probe(xs, extra, accepted)
-            best = [1, 0]
+            best = [1, int(unit)]
         event(best, "final")
         return trace, dict(status="fail", draws=best, blob=blob(best))
 
@@ -106,7 +110,7 @@ def neighbors(n, hi):
                     yield count, False
 
 
-def one_element(initial, hi, diverges):
+def one_element(initial, hi, diverges, minimum=0):
     """After zero passes, yield prefix, continuation allowance and acceptance."""
     n, first = initial[:2]
     if n > 1:
@@ -114,7 +118,7 @@ def one_element(initial, hi, diverges):
     if first:
         yield [1, 0], 0, False
 
-    yield from sweep(initial, 1, hi, hi, diverges, {(1, first)})
+    yield from sweep(initial, 1, hi, hi, diverges, {(1, first)}, minimum)
 
 
 def two_elements(initial, hi, limit, probe, prior):
@@ -145,15 +149,15 @@ def two_elements(initial, hi, limit, probe, prior):
         probe(*args)
 
 
-def sweep(initial, size, hi, bound, diverges, known):
+def sweep(initial, size, hi, bound, diverges, known, minimum=0):
     """Yield the prefix, continuation allowance and acceptance of each probe."""
-    zeros = [0]*size
-    changed = initial[1:size+1] != zeros
+    suffix = [minimum]*size
+    changed = initial[1:size+1] != suffix
 
     def elements(values, extra):
         for i in range(size):
             for x in values:
-                xs = [size] + zeros
+                xs = [size] + suffix
                 xs[i+1] = x
                 if tuple(xs) not in known:
                     known.add(tuple(xs))
@@ -164,14 +168,14 @@ def sweep(initial, size, hi, bound, diverges, known):
     for _ in range(2 if changed else 1):
         for k in dict.fromkeys((size+1, hi)):
             if size < k <= hi:
-                yield [k] + zeros, 16, False
-        yield from elements((1, bound), 16)
+                yield [k] + suffix, 16, False
+        yield from elements((min(minimum+1, bound), bound), 16)
         for _ in range(6):
             for delta in range(1, 6):
                 k = size+delta
                 if k <= hi:
                     if k not in (size+1, hi) and (k != initial[0] or changed):
-                        yield [k] + zeros, 0, False
+                        yield [k] + suffix, 0, False
                     if diverges(k):
                         for _ in range(5):
                             yield [k], size, False
@@ -182,7 +186,7 @@ def sweep(initial, size, hi, bound, diverges, known):
                     if tuple(xs) not in known:
                         known.add(tuple(xs))
                         yield xs, 0, False
-            yield from elements(range(1, min(5, bound)+1), 0)
+            yield from elements(range(minimum+1, min(minimum+5, bound)+1), 0)
 
 
 def many_elements(initial, size, hi, limit, probe, prior):

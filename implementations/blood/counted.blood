@@ -190,7 +190,7 @@ fn CountSearch.reduce(mut d: CountSearch, pred: i64 -> Verdict) -> bool {
         }
         return true
     }
-    if hi > 10 { return false }
+    if hi > 10 || (d.by_total && (initial[1] != 1 || pred(1) != .Fail)) { return false }
     let k: i64 = 1
     while k < n {
         let prefix = count_prefix(initial,k.to_u64()+1)
@@ -300,23 +300,25 @@ fn CountSearch.elements(mut d: CountSearch, k: i64, values: Vec<i64>, extra: u64
 fn CountSearch.sweep(mut d: CountSearch, k: i64, pred: i64 -> Verdict) {
     let hi = d.spec.high
     let bound = d.spec.limit(k)
+    let best = d.best.clone()
+    let base = best[1]
     let improved = false
     for i in 1..k.to_u64()+1 {
-        if d.initial[i] > 0 { improved = true }
+        if d.initial[i] != best[i] { improved = true }
     }
     let small = Vec.new<i64>()
-    for i in 0..std.num.min(5u64,bound.to_u64()) { small.push(i.to_i64()+1) }
+    for i in 0..std.num.min(5u64,(bound-base).to_u64()) { small.push(base+i.to_i64()+1) }
     for pass in 0..(if improved { 2u64 } else { 1u64 }) {
-        if k < hi { let _ = d.probe(changed(count_zeros(k),0,k+1),16,false,pred) }
-        if k+1 < hi { let _ = d.probe(changed(count_zeros(k),0,hi),16,false,pred) }
-        d.elements(k,[1,bound],16,pred)
+        if k < hi { let _ = d.probe(changed(best,0,k+1),16,false,pred) }
+        if k+1 < hi { let _ = d.probe(changed(best,0,hi),16,false,pred) }
+        d.elements(k,[std.num.min(base+1,bound),bound],16,pred)
         for round in 0..6 {
             for i in 1..6 {
                 let delta = i.to_i64()
                 let n = k+delta
                 if n <= hi {
                     if delta > 1 && n != hi && (n != d.initial[0] || improved) {
-                        let _ = d.probe(changed(count_zeros(k),0,n),0,false,pred)
+                        let _ = d.probe(changed(best,0,n),0,false,pred)
                     }
                     if d.spec.limit(n) != bound {
                         for j in 0..5 { let _ = d.probe([n],k.to_u64(),false,pred) }

@@ -442,3 +442,40 @@ To see the full trace, send this line to the worker.
 Add `"multiple_of": 3` inside `program`. The first two totals now
 get rejected. The third probe still runs out of readings. The final
 tape stays `[0]`, the count followed by no readings.
+
+## Which reading broke the silence?
+
+A disconnected meter should report only zeros. The first packet to
+break that rule contains a one and a zero. Can we drop either reading?
+
+Run this from the package directory with `python -S`.
+
+```python
+import hegel
+from hegel import generators as g
+
+def silent_meter(tc):
+    count = tc.draw(g.integers(0, 2))
+    readings = [tc.draw(g.integers(0, 2)) for _ in range(count)]
+    assert sum(readings) == 0, readings
+
+try:
+    hegel.run(silent_meter, seed=42, test_cases=16, database=None)
+except AssertionError as failure:
+    print("Unexpected signal", failure.args[0])
+```
+
+You should see `Unexpected signal [1]`. To follow every attempt, send
+the same property to the worker.
+
+```json
+{"seed":42,"budget":16,"program":{"kind":"counted-sum","lo":0,"hi":2,"sized":false,"fail_at":1,"shrink":true}}
+```
+
+The runner tries an empty packet. It passes. Keeping just the first
+reading still exposes the signal, so the runner accepts `[1, 1]`.
+The first one is the count. Replacing the remaining reading with
+zero makes the test pass again.
+
+Add `"fail_through": 1` inside `program`. The last probe, `[1, 2]`,
+now passes. The smallest failure stays the same under both rules.

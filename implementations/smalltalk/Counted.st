@@ -28,8 +28,8 @@ answer: request
     byTotal := (p at: 'kind' ifAbsent: ['counted']) = 'counted-sum'.
     (byTotal and: [(p includesKey: 'fail_at') not or: [
         (p at: 'shrink' ifAbsent: [nil]) ~= false and: [
-            (p at: 'shrink' ifAbsent: [nil]) ~= true or: [(p at: 'fail_at') ~= 0]]]])
-        ifTrue: [self error: 'Totals can only shrink from zero'].
+            (p at: 'shrink' ifAbsent: [nil]) ~= true or: [(#(0 1) includes: (p at: 'fail_at')) not]]]])
+        ifTrue: [self error: 'Totals can shrink to zero or one'].
     trace := OrderedCollection new.
     result := Aufheben seed: (request at: 'seed') cases: (request at: 'budget' ifAbsent: [32])
         draw: (self program: p)
@@ -77,13 +77,19 @@ reduce: p history: history stream: stream
     5 timesRepeat: [trace add: (trace last copy at: 'phase' put: 'unreported';
         at: 'choice_nodes' put: nil; yourself)].
     minimum = 0 ifTrue: [self empty] ifFalse: [self nonempty].
-    best := self zeros: minimum.
+    best := self minimumTape.
     self event: best phase: 'final' accepted: false.
     ^ Dictionary newFrom: {'status' -> 'fail'. 'draws' -> best.
         'blob' -> (AufhebenIntegerTape encodeAll: best)}
 !
 limit: count
     ^ self class limitFor: count program: shape
+!
+minimumTape
+    ((shape at: 'kind') = 'counted-sum' and: [minimum > 0]) ifTrue: [
+        (minimum = 1 and: [initial second = 1]) ifFalse: [self error: 'Unsupported sum prefix'].
+        ^ #(1 1) copy].
+    ^ self zeros: minimum
 !
 zeros: count
     ^ (Array new: count + 1 withAll: 0) at: 1 put: count; yourself
@@ -176,25 +182,26 @@ elements: values extra: extra
             self probe: xs extra: extra accepted: false]]]
 !
 sweep
-    | changed |
-    changed := (initial copyFrom: 2 to: minimum + 1) anySatisfy: [:x | x ~= 0].
+    | changed base |
+    base := self minimumTape second.
+    changed := (initial copyFrom: 2 to: minimum + 1) anySatisfy: [:x | x ~= base].
     (changed ifTrue: [2] ifFalse: [1]) timesRepeat: [
         (self unique: {minimum+1. high}) do: [:k |
             (k between: minimum + 1 and: high) ifTrue: [
-                self probe: ((self zeros: minimum) at: 1 put: k; yourself) extra: 16 accepted: false]].
-        self elements: {1. bound} extra: 16.
+                self probe: (self minimumTape at: 1 put: k; yourself) extra: 16 accepted: false]].
+        self elements: {(base + 1 min: bound). bound} extra: 16.
         6 timesRepeat: [
             1 to: 5 do: [:delta | | k |
                 k := minimum + delta.
                 k <= high ifTrue: [
                     (delta > 1 and: [k ~= high and: [k ~= initial first or: [changed]]]) ifTrue: [
-                        self probe: ((self zeros: minimum) at: 1 put: k; yourself) extra: 0 accepted: false].
+                        self probe: (self minimumTape at: 1 put: k; yourself) extra: 0 accepted: false].
                     (self limit: k) ~= bound ifTrue: [
                         5 timesRepeat: [self probe: {k} extra: minimum accepted: false]]].
                 k := minimum - delta.
                 (minimum >= 3 and: [k > 0]) ifTrue: [
                     self attempt: (self zeros: k) accepted: false]].
-            self elements: (1 to: (5 min: bound)) extra: 0]]
+            self elements: (base + 1 to: (base + 5 min: bound)) extra: 0]]
 ! !
 
 !AufhebenCounted methodsFor: 'minimization'!

@@ -166,7 +166,9 @@ module Hegel
 
     def sweep(k, seen)
       bound = limit(k)
-      changed = @initial[1,k].any?(&:positive?)
+      suffix = @smallest[1,k]
+      base = suffix.first
+      changed = @initial[1,k] != suffix
       once = lambda do |xs, extra|
         next if seen.key?(xs)
         seen[xs] = true
@@ -178,18 +180,18 @@ module Hegel
         end
       end
       (changed ? 2 : 1).times do
-        [k+1,@hi].uniq.each { |n| probe([n]+[0]*k, 16) if n > k && n <= @hi }
-        elements.call([1,bound], 16)
+        [k+1,@hi].uniq.each { |n| probe([n]+suffix, 16) if n > k && n <= @hi }
+        elements.call([[base+1,bound].min,bound], 16)
         6.times do
           (1..5).each do |delta|
             n = k+delta
             if n <= @hi
-              probe([n]+[0]*k) unless n == k+1 || n == @hi || (n == @n && !changed)
+              probe([n]+suffix) unless n == k+1 || n == @hi || (n == @n && !changed)
               5.times { probe([n], k) } if limit(n) != bound
             end
             once.call(zeros(k-delta), 0) if k >= 3 && k > delta
           end
-          elements.call(1..[5,bound].min, 0)
+          elements.call((base+1)..[base+5,bound].min, 0)
         end
       end
     end

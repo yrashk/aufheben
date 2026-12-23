@@ -212,7 +212,7 @@ function supportedCounted(p: Extract<Program, { kind: "counted" | "counted-sum" 
 }
 export function supported(p: Program): boolean {
   if (p.kind === "streams") return true;
-  if (p.kind === "counted-sum") return (p.shrink === false || (p.shrink === true && p.fail_at === 0n)) && p.fail_at !== undefined && supportedCounted(p, 65n);
+  if (p.kind === "counted-sum") return (p.shrink === false || (p.shrink === true && (p.fail_at === 0n || (p.fail_at === 1n && p.hi <= 10n)))) && p.fail_at !== undefined && supportedCounted(p, 65n);
   if (p.kind === "counted")
     return supportedCounted(p, 65n);
   if (p.kind === "float") return true;
@@ -357,6 +357,10 @@ export function run({ seed, budget = 32, program }: Request) {
     { seed, testCases: budget, shrinkCounted: program.kind !== "counted-sum" || program.shrink === true },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
+      if (phase === "generate" && program.kind === "counted-sum" && program.shrink &&
+          program.fail_at === 1n && out.verdict === "fail" &&
+          (draws[1] !== 1n || (program.multiple_of ?? 1n) !== 1n))
+        throw Error("unsupported sum prefix");
       trace.push({
         phase,
         draws: out.verdict === "interrupted" && program.kind !== "streams"

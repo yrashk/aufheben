@@ -25,7 +25,7 @@ fn counted_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json
     let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
     let by_total = p.field("kind")?.as_str()? == "counted-sum"
     let shrink = !by_total || p.bool_or("shrink",false)?
-    if by_total && (!p.get_field("shrink")?.is_some() || !w.threshold || (shrink && w.low != 0)) { return BAD.clone() }
+    if by_total && (!p.get_field("shrink")?.is_some() || !w.threshold || (shrink && w.low != 0 && w.low != 1)) { return BAD.clone() }
     let result = g.check_packet(settings,by_total,shrink) { n => w.verdict(n) }
     let .Some(r) = result else { return BAD.clone() }
     sequence_report(r,false)

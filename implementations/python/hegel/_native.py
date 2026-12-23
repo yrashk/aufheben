@@ -720,6 +720,7 @@ class Run:
                 def diverges(k):
                     return second.get(k) != second.get(1)
 
+                minimum = 0
                 for prefix, extra, adopt in one_element(tape, hi, diverges):
                     trial, _, matched = attempt(prefix, "shrink", extra, adopt)
                     if len(trial.nodes) >= 2:
@@ -727,9 +728,19 @@ class Run:
                     if prefix[0] == 1 and not extra and (adopt or prefix[1] == 0):
                         if adopt and not matched and node_values(trial.nodes) == prefix:
                             return try_longer(hi, second)
+                        if (prefix == [1, 0] and not matched and tape[1] == 1
+                                and node_values(trial.nodes) == prefix):
+                            minimum = 1
+                            break
                         if not matched or node_values(trial.nodes) != prefix:
                             return None
-                final, outcome, _ = attempt([1, 0], "final")
+                if minimum:
+                    from .counted import sweep
+                    for prefix, extra, adopt in sweep(tape, 1, hi, hi, diverges, {(1, 1)}, minimum):
+                        trial, _, _ = attempt(prefix, "shrink", extra, adopt)
+                        if len(trial.nodes) >= 2:
+                            second[prefix[0]] = trial.nodes[1]["constraints"]
+                final, outcome, _ = attempt([1, minimum], "final")
                 return outcome.exception, blob(node_values(final.nodes))
             if (accept or xs == [0]) and (not failed or node_values(probe.nodes) != xs):
                 return None

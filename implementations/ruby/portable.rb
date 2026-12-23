@@ -121,8 +121,8 @@ module Portable
     fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid binary text characters float].include?(p[:kind])
     replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted counted-sum].include?(p[:kind]))
     by_total = p[:kind] == "counted-sum"
-    if !replay && by_total && (!p[:fail_at] || (p[:shrink] != false && !(p[:shrink] == true && p[:fail_at].zero?)))
-      raise NotImplementedError, "counted-sum requires a threshold and can only shrink from zero"
+    if !replay && by_total && (!p[:fail_at] || (p[:shrink] != false && !(p[:shrink] == true && (p[:fail_at].zero? || (p[:fail_at] == 1 && p[:hi] <= 10)))))
+      raise NotImplementedError, "counted-sum requires a threshold and can shrink to zero or one"
     end
     if replay
       blob = request.fetch(:blob)
@@ -173,6 +173,12 @@ module Portable
     error = engine.final&.error
     raise error if error && !error.is_a?(Failure)
     return encode({event: trace.fetch(0), blob: Hegel::Blob.encode(engine.final.tc.values)}) if replay
+    if by_total && p[:shrink] && p[:fail_at] == 1
+      first = trace.find { |e| e[:phase] == "generate" && e[:verdict] == "fail" }
+      if first && (first[:draws][1] != 1 || p.fetch(:multiple_of, 1) != 1 || p[:even_only])
+        raise NotImplementedError, "unsupported sum prefix"
+      end
+    end
     encode({trace: trace, result: result})
   end
 end

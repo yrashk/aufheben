@@ -254,8 +254,8 @@ function replay(p,encoded)
 end
 
 function runprogram(p,seed,budget)
-    if p["kind"] == "counted-sum" && (!haskey(p,"fail_at") || !(get(p,"shrink",nothing) === false || (get(p,"shrink",nothing) === true && p["fail_at"] == 0)))
-        throw(ArgumentError("counted-sum requires a threshold and can only shrink from zero"))
+    if p["kind"] == "counted-sum" && (!haskey(p,"fail_at") || !(get(p,"shrink",nothing) === false || (get(p,"shrink",nothing) === true && (p["fail_at"] == 0 || (p["fail_at"] == 1 && p["hi"] <= 10)))))
+        throw(ArgumentError("counted-sum requires a threshold and can shrink to zero or one"))
     end
     budget > 0 || throw(ArgumentError("invalid budget"))
     r = Stream(seed)

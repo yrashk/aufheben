@@ -430,8 +430,8 @@ def replay(p, encoded, *, fail_always=False):
 
 def run_program(program, seed, budget=32):
     if program["kind"] == "counted-sum" and program.get("shrink") is not False and not (
-            program.get("shrink") is True and program.get("fail_at") == 0):
-        raise ValueError("counted-sum requires shrink=false or shrink=true with fail_at=0")
+            program.get("shrink") is True and (program.get("fail_at") == 0 or (program.get("fail_at") == 1 and program["hi"] <= 10))):
+        raise ValueError("counted-sum requires shrink=false or shrink=true with an empty or unit minimum")
     if type(budget) is not int or budget < 1:
         raise ValueError("invalid test case budget")
     rng = Stream.seeded(seed)

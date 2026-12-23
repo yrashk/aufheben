@@ -33,6 +33,14 @@ class Conformance(unittest.TestCase):
                              [([1, 4], verdict), ([5, 2, 3, 0, 4, 5], verdict),
                               ([2], "interrupted")])
 
+    def test_first_reading_survives(self):
+        p = dict(kind="counted-sum", lo=0, hi=2, sized=False, fail_at=1, shrink=True)
+        for program, last in [(p, "fail"), (dict(p, fail_through=1), "pass")]:
+            trace, result = run_program(program, 42, 16)
+            self.assertEqual(result["draws"], [1, 1])
+            self.assertEqual([e["draws"] for e in trace if e.get("accepted")], [[1, 1]])
+            self.assertEqual(trace[-2]["verdict"], last)
+
     def test_code_length_limit(self):
         # Removing choices from seed 713414 still forces an eight-bit code
         # in the seven-bit DEFLATE header alphabet.

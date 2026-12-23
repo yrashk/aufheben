@@ -119,7 +119,11 @@ String _reducePacket({
   final n = initial.first;
   if (size > 0) {
     final retained = initial.sublist(1, size + 1);
-    final zeros = List.filled(size, 0);
+    if (byTotal && (size != 1 || retained.first != 1)) {
+      throw UnsupportedError('Only a leading unit can currently survive');
+    }
+    final base = byTotal ? 1 : 0;
+    final suffix = List.filled(size, base);
     final bound = limit(size);
     emit([0], 'shrink');
     final seen = <String>{initial.join(',')};
@@ -225,24 +229,24 @@ String _reducePacket({
       }
     }
 
-    final changed = retained.any((x) => x != 0);
+    final changed = retained.any((x) => x != base);
     for (var sweep = 0; sweep < (changed ? 2 : 1); sweep++) {
       for (final count in {size + 1, maximum}) {
         if (count <= size || count > maximum) continue;
         final child = TestCase._(parent.spawn());
         emit([
           count,
-          ...zeros,
+          ...suffix,
           ...List.generate(count - size, (_) => child.integer(0, limit(count))),
         ], 'shrink');
       }
-      elements([1, bound], reserve: true);
+      elements([min(base + 1, bound), bound], reserve: true);
       for (var retry = 0; retry < 6; retry++) {
         for (var delta = 1; delta <= 5; delta++) {
           final k = size + delta;
           if (k <= maximum) {
             if (k != size + 1 && k != maximum && (k != n || changed))
-              emit([k, ...zeros], 'shrink');
+              emit([k, ...suffix], 'shrink');
             if (limit(k) != bound) {
               for (var repair = 0; repair < 5; repair++) {
                 final child = TestCase._(parent.spawn());
@@ -255,10 +259,10 @@ String _reducePacket({
           }
           if (size >= 3 && delta < size) attempt(empty(size - delta));
         }
-        elements(Iterable.generate(min(bound, 5), (i) => i + 1));
+        elements(Iterable.generate(min(bound - base, 5), (i) => base + i + 1));
       }
     }
-    emit([size, ...zeros], 'final');
+    emit([size, ...suffix], 'final');
     return status;
   }
   // Coarse probes try each small choice. For a large leading count,
@@ -305,7 +309,7 @@ String _reducePacket({
 }
 
 /// Confirm the first qualifying total. Set [shrink] to explore shorter
-/// packets when zero is also a failure.
+/// packets when zero also fails or a leading one preserves the failure.
 /// The first entry in the observed tape is the count, excluded from the sum.
 String checkReadingTotal({
   required int maximum,
@@ -320,9 +324,12 @@ String checkReadingTotal({
 }) {
   final upper = failThrough ?? maximum * maximum;
   if (shrink) {
-    if (failAt != 0) throw UnsupportedError('Only zero minima are supported');
+    if (failAt != 0 && (failAt != 1 || multipleOf != 1 || maximum > 10)) {
+      throw UnsupportedError('Only zero and unit minima are supported');
+    }
     return _reducePacket(
       byTotal: true,
+      ignoreBelow: failAt,
       maximum: maximum,
       seed: seed,
       cases: cases,
