@@ -1,0 +1,37 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "72085c8170db2f82a4852c6f23a10c1c744945c1",
+  "sources": {
+    "blood-window.json": "cf7a326fdbf339ab51cd5b1b8cce0d2f7272658a22113bd189d164a89e519787",
+    "clever-window.json": "57a7a977777d077d47935b53b6d0a36e5fbd81ddb5fe577156cea8dbe68d8a2e",
+    "pair-window.json": "142bba7561e2b8ada06fb9cd4f25ab1a6f84599dcba355071abe9a83c4c2b8ae"
+  },
+  "workers": {
+    "cpp": {
+      "above_window": 96,
+      "changed": 96,
+      "replays": 96,
+      "skipped": 48
+    },
+    "fsharp": {
+      "above_window": 96,
+      "changed": 96,
+      "replays": 96,
+      "skipped": 48
+    },
+    "java": {
+      "above_window": 96,
+      "changed": 96,
+      "replays": 96,
+      "skipped": 48
+    },
+    "typescript": {
+      "above_window": 96,
+      "changed": 96,
+      "replays": 96,
+      "skipped": 48
+    }
+  }
+}

@@ -19947,38 +19947,119 @@
     ]
    },
    "seed": 8166725942107188887
+  },
+  {
+   "budget": 1,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305450062232868604"
+   ]
+  },
+  {
+   "budget": 3,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 6,
+    "fail_through": 8,
+    "hi": 16,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305450062232869123"
+   ]
+  },
+  {
+   "budget": 11,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 18,
+    "fail_through": 21,
+    "hi": 11,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305450062232868811"
+   ]
+  },
+  {
+   "budget": 9,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 21,
+    "fail_through": 21,
+    "hi": 11,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305450062232865055"
+   ]
+  },
+  {
+   "budget": 33,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 16,
+    "fail_through": 16,
+    "hi": 9,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305450062227312741"
+   ]
+  },
+  {
+   "budget": 11,
+   "family": "fixed-pair-window",
+   "program": {
+    "fail_at": 171,
+    "fail_through": 221,
+    "hi": 256,
+    "kind": "list",
+    "lo": 0,
+    "maximum": 2,
+    "minimum": 2
+   },
+   "seed": [
+    "integer",
+    "15305455032353237251"
+   ]
   }
  ],
  "libhegel": "0.53.8",
- "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
+ "revision": "ef8d1db8c65174fbecb2e72f74941b408267a2e8",
  "revisions": {
-  "blood": "3d65eb92fe676c7bfc85487f339580df21f8d45a",
-  "clever": "3d65eb92fe676c7bfc85487f339580df21f8d45a",
-  "clojure": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "clojure-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "cpp": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "cpp-adapted": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "csharp": "1f21fabfa017e7ec42b1914dc82f9845e352940d",
-  "elixir": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "elixir-adapted": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "erlang": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "fsharp": "1f21fabfa017e7ec42b1914dc82f9845e352940d",
-  "haskell": "b9273d027594c61e445d317672a1d6cb729d52e7",
-  "java": "729d39f7932079b838a2db867bc315c831e627ac",
-  "lean": "b9273d027594c61e445d317672a1d6cb729d52e7",
-  "nassersala": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "ocaml": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "ocaml-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "odin": "cda19da36ee82354ccf0767d03489d986090f61a",
-  "ruby": "f04ba2699343c08612b2cc954e51f1e425e45344",
-  "ruby-meganemura-adapted": "f04ba2699343c08612b2cc954e51f1e425e45344",
-  "rust": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "rust-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "sbcl": "a06006802731ba5157ebc40ea790412d2e61a737",
-  "semantical": "1c680257b4a791360a04822b2ff12b54a8432bde",
-  "typescript": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
-  "v": "3d65eb92fe676c7bfc85487f339580df21f8d45a",
-  "zig": "ff5550d24cac80b85308723358f5decc559093f5"
+  "blood": "d70b2dbcb8b590141950b0856ff1514f35fd9f5e",
+  "clever": "d70b2dbcb8b590141950b0856ff1514f35fd9f5e",
+  "cpp": "72085c8170db2f82a4852c6f23a10c1c744945c1",
+  "fsharp": "72085c8170db2f82a4852c6f23a10c1c744945c1",
+  "java": "72085c8170db2f82a4852c6f23a10c1c744945c1",
+  "typescript": "72085c8170db2f82a4852c6f23a10c1c744945c1"
  },
  "seed": 8019339572,
  "workers": {
@@ -20345,30 +20426,23 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -21295,30 +21369,23 @@
    },
    "fixed-pair-bytes": {
     "differences": 0,
-    "error": {
-     "index": 552,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-sum": {
     "differences": 0,
-    "error": {
-     "index": 546,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "fixed-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 570,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
    },
    "fixed-vector-copies": {
     "differences": 0,
@@ -22258,6 +22325,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -23096,6 +23168,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -23942,6 +24019,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -24780,6 +24862,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -25626,6 +25713,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -26464,6 +26556,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -27310,6 +27407,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -28148,6 +28250,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -28994,6 +29101,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -29832,6 +29944,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -30782,6 +30899,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -31624,6 +31746,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -32462,6 +32589,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -33412,6 +33544,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -34250,6 +34387,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -35096,6 +35238,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -35938,6 +36085,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -36776,6 +36928,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -37726,6 +37883,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -38564,6 +38726,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -39410,6 +39577,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -40248,6 +40420,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -41094,6 +41271,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -41932,6 +42114,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -42778,6 +42965,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -43616,6 +43808,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -44462,6 +44659,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -45300,6 +45502,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -46146,6 +46353,11 @@
     "errors": 0,
     "matched": 6
    },
+   "fixed-pair-window": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
    "fixed-vector-copies": {
     "differences": 0,
     "errors": 0,
@@ -46984,6 +47196,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6
@@ -47930,6 +48147,11 @@
     "matched": 6
    },
    "fixed-pair-wide": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 6
+   },
+   "fixed-pair-window": {
     "differences": 0,
     "errors": 0,
     "matched": 6

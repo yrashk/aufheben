@@ -3840,3 +3840,36 @@ replay. Blood and Clever remain unsupported for these checks. The
 [commands and sampling rules](properties/README.md#fixed-pair-order-after-sorting)
 cover fixed pairs with nonnegative integer elements and sum thresholds.
 General list predicates and arbitrary element types remain open.
+
+### Bounded fixed-pair failures and two more native reducers
+
+The [169-family matrix](properties/reports/matrix.json) keeps all 1,008
+previous inputs and appends six `fixed-pair-window` cases. All 33 paths
+were rerun. Of 33,462 program comparisons, 32,550 matched and 912
+returned errors. No completed trace differed. These finite results
+do not establish general conformance.
+
+| Native paths | Families matched per path | Inputs matched per path | Remaining ranked gaps |
+| --- | ---: | ---: | --- |
+| 27 paths | 169 | 1,014 | None in this sample |
+| Blood and Clever | 145 | 870 | 11 variable list, nine float, four address and UUID families |
+| Haskell, Lean, Odin and Zig | 143 | 858 | 26 stream families |
+
+Blood 0.0.19 and Clever 0.4.0 each passed [605 fixed-pair histories](properties/reports/new-pair-order-matrix.json),
+including F218, and [337 exact replays and changed predicates](properties/reports/new-pair-order-strict.json).
+Each standalone verifier still matched 607 frozen histories, 20,474
+callbacks and 198 replays with 132 generation skips. The frozen corpus
+does not measure the new fixed-pair reducer.
+
+The [initial 144-window comparison](properties/reports/window-peers-matrix.json)
+found two rejected program shapes and two incorrect predicates across
+31 paths. The [four repaired paths](properties/reports/window-fixed-matrix.json)
+and both new reducers matched all 144. The [29 paths](properties/reports/window-peers-strict.json)
+and [four fixes](properties/reports/window-fixed-strict.json) each passed
+96 exact replays plus 96 lower and 96 upper bound controls. See
+[commands and seeds](properties/README.md#closed-failure-intervals-on-integer-pairs).
+
+All [19 original bindings](baselines/README.md#generated-callback-comparisons)
+received the same six new ranked inputs. Their callback comparisons
+matched 77 of 114 runs and 45 of 57 replays. These totals include
+frontend and engine differences and are separate from native scores.

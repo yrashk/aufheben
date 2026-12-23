@@ -1,0 +1,92 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "72085c8170db2f82a4852c6f23a10c1c744945c1",
+  "sources": {
+    "blood-window.json": {
+      "count": 24,
+      "sha256": "cf7a326fdbf339ab51cd5b1b8cce0d2f7272658a22113bd189d164a89e519787",
+      "start": 96
+    },
+    "clever-window.json": {
+      "count": 24,
+      "sha256": "57a7a977777d077d47935b53b6d0a36e5fbd81ddb5fe577156cea8dbe68d8a2e",
+      "start": 120
+    },
+    "pair-window.json": {
+      "count": 96,
+      "sha256": "142bba7561e2b8ada06fb9cd4f25ab1a6f84599dcba355071abe9a83c4c2b8ae",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "fsharp": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "java": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "typescript": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

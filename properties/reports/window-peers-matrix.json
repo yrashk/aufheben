@@ -1,0 +1,695 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "ef8d1db8c65174fbecb2e72f74941b408267a2e8",
+  "sources": {
+    "blood-window.json": {
+      "count": 24,
+      "sha256": "cf7a326fdbf339ab51cd5b1b8cce0d2f7272658a22113bd189d164a89e519787",
+      "start": 96
+    },
+    "clever-window.json": {
+      "count": 24,
+      "sha256": "57a7a977777d077d47935b53b6d0a36e5fbd81ddb5fe577156cea8dbe68d8a2e",
+      "start": 120
+    },
+    "pair-window.json": {
+      "count": 96,
+      "sha256": "142bba7561e2b8ada06fb9cd4f25ab1a6f84599dcba355071abe9a83c4c2b8ae",
+      "start": 0
+    }
+  },
+  "workers": {
+    "clojure": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "clojure-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "cpp": {
+      "blood-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 96,
+          "message": "unsupported program"
+        },
+        "errors": 24,
+        "matched": 0
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "unsupported program"
+        },
+        "errors": 24,
+        "matched": 0
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported program"
+        },
+        "errors": 96,
+        "matched": 0
+      }
+    },
+    "cpp-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "csharp": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "erlang": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "fsharp": {
+      "blood-window.json": {
+        "difference": {
+          "call": 8,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "shrink:.verdict",
+          "field": ".verdict",
+          "index": 96,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 23,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-window.json": {
+        "difference": {
+          "call": 9,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "shrink:.verdict",
+          "field": ".verdict",
+          "index": 120,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 22,
+        "errors": 0,
+        "matched": 2
+      },
+      "pair-window.json": {
+        "difference": {
+          "call": 0,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "generate:.verdict",
+          "field": ".verdict",
+          "index": 0,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 87,
+        "errors": 0,
+        "matched": 9
+      }
+    },
+    "go": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "haskell": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "java": {
+      "blood-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 96,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 24,
+        "matched": 0
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 24,
+        "matched": 0
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "java.lang.IllegalArgumentException: Unsupported program"
+        },
+        "errors": 96,
+        "matched": 0
+      }
+    },
+    "julia": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "lean": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "nassersala": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "nim": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ocaml": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ocaml-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "odin": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python-frontend": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "racket": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust-adapted": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "sbcl": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "semantical": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "typescript": {
+      "blood-window.json": {
+        "difference": {
+          "call": 8,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "shrink:.verdict",
+          "field": ".verdict",
+          "index": 96,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 23,
+        "errors": 0,
+        "matched": 1
+      },
+      "clever-window.json": {
+        "difference": {
+          "call": 9,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "shrink:.verdict",
+          "field": ".verdict",
+          "index": 120,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 22,
+        "errors": 0,
+        "matched": 2
+      },
+      "pair-window.json": {
+        "difference": {
+          "call": 0,
+          "candidate": "fail",
+          "candidate_draws": [
+            [
+              1,
+              1
+            ]
+          ],
+          "category": "generate:.verdict",
+          "field": ".verdict",
+          "index": 0,
+          "rust": "pass",
+          "rust_draws": [
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        "differences": 87,
+        "errors": 0,
+        "matched": 9
+      }
+    },
+    "v": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "zig": {
+      "blood-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "clever-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 24
+      },
+      "pair-window.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

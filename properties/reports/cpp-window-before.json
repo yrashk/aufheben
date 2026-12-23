@@ -1,0 +1,104 @@
+{
+  "seed": 1452702,
+  "cases": 4,
+  "control": false,
+  "batches": [
+    {
+      "family": "fixed-pair-window",
+      "cases": 4,
+      "failures": 4,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "list",
+              "lo": 0,
+              "hi": 2,
+              "minimum": 2,
+              "maximum": 2,
+              "fail_at": 1,
+              "fail_through": 1
+            },
+            "seed": 15305450054214981734,
+            "budget": 1
+          },
+          "reduced": {
+            "program": {
+              "kind": "list",
+              "lo": 0,
+              "hi": 2,
+              "minimum": 2,
+              "maximum": 2,
+              "fail_at": 1,
+              "fail_through": 1
+            },
+            "seed": 15305450054214981734,
+            "budget": 1
+          },
+          "attempts": 1631,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          },
+          "occurrences": 4
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 1,
+            "fail_through": 1
+          },
+          "seed": 15305450054214981734,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 2,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 3,
+            "fail_through": 3
+          },
+          "seed": 15305450054214981529,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 7,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2,
+            "fail_through": 2
+          },
+          "seed": 15305450054214997617,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "list",
+            "lo": 0,
+            "hi": 5,
+            "minimum": 2,
+            "maximum": 2,
+            "fail_at": 2,
+            "fail_through": 3
+          },
+          "seed": 15305450054214981728,
+          "budget": 1
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

@@ -539,6 +539,52 @@ class CatalogTest(unittest.TestCase):
             for counts in strict['workers'].values():
                 self.assertEqual(counts, dict(changed=120, replays=120, skipped=85))
 
+    def test_pair_window_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(stem):
+            return json.loads((directory / (stem + '.json')).read_text())
+
+        initial = read('window-peers-matrix')
+        inputs, before = supplemental_data(initial, directory)
+        self.assertEqual(len(inputs), 144)
+        self.assertEqual(inputs[0]['program'], dict(kind='list', lo=0, hi=2,
+                         minimum=2, maximum=2, fail_at=1, fail_through=1))
+        self.assertEqual(inputs[0]['seed'], 15305450054214981733)
+        self.assertEqual(inputs[0]['budget'], 1)
+        unsupported = {'java', 'cpp'}
+        incorrect = {'fsharp', 'typescript'}
+        repaired = unsupported | incorrect
+        added = {'blood', 'clever'}
+        for key, row in before.items():
+            if key in unsupported:
+                self.assertEqual(row['errors'], 144)
+            elif key in incorrect:
+                self.assertEqual(row['differences'], 132)
+                witness = row['difference']
+                self.assertEqual(witness['rust_draws'], [[1, 1]])
+                self.assertEqual(witness['candidate_draws'], witness['rust_draws'])
+                self.assertEqual((witness['rust'], witness['candidate']), ('pass', 'fail'))
+            else:
+                self.assertEqual(row['matched'], 144, key)
+        self.assertEqual(before.keys() | added, read('matrix')['workers'].keys())
+        fixed = read('window-fixed-matrix')
+        self.assertEqual(fixed['sources'], initial['sources'])
+        _, rows = supplemental_data(fixed, directory)
+        self.assertEqual(rows.keys(), repaired)
+        for key, row in rows.items():
+            self.assertEqual(row['matched'], 144, key)
+        for name, keys in [('window-fixed', repaired),
+                           ('window-peers', (before.keys() - repaired) | added)]:
+            strict = read(name + '-strict')
+            self.assertEqual(strict['sources'], {k: v['sha256'] for k, v in initial['sources'].items()})
+            self.assertIs(strict['exact_blob'], True)
+            for field in ('hegeltest', 'libhegel'):
+                self.assertEqual(strict[field], initial[field])
+            self.assertEqual(strict['workers'], {
+                k: dict(replays=96, changed=96, above_window=96, skipped=48) for k in keys})
+
     def test_stream_port_evidence(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -558,6 +604,7 @@ class CatalogTest(unittest.TestCase):
                 ('count-mutations', 54, integer_paths),
                 ('v-counted', 1153, wide),
                 ('v-shapes', 720, wide),
+                ('new-pair-order', 605, {'blood', 'clever'}),
                 ('new-shapes', 1776, {'blood', 'clever', 'go', 'v', 'racket'}),
                 ('v-lists', 1086, wide | {'python'}),
                 ('v-address', 256, wide),
@@ -608,6 +655,7 @@ class CatalogTest(unittest.TestCase):
         for name, workers, replays, skipped in [
                 ('child-limits-expanded', expanded, 36, 0),
                 ('new-counted', {'blood', 'clever', 'v'}, 273, 213),
+                ('new-pair-order', {'blood', 'clever'}, 337, 268),
                 ('dotnet-pairs', dotnet, 435, 105),
                 ('paired-ports', four, 419, 121),
                 ('dotnet-streams', dotnet, 470, 104),
