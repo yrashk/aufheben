@@ -2,20 +2,28 @@
 
 ## Catch an inclusive endpoint
 
-Draw from 126 through 127. The assertion accepts 126 and deliberately excludes
-the other legal value.
+Does the generator include its upper endpoint? Start in
+`implementations/clojure`. Run `sh adapted/test.sh` once, then start
+`java -cp 'adapted/src:src:build/deps/*' clojure.main`. Putting
+`adapted/src` first selects the adapted macros.
 
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
-(h/test! {:seed 42 :test-cases 32}
-  (h/let [x (g/long 126 127)]
-    (assert (< x 127))))
+(def result
+  (h/test! {:seed 42 :test-cases 32}
+    (h/let [x (g/long 126 127)]
+      (assert (< x 127)))))
+(:passed? result)
+(-> result :failures first :draws)
 ```
 
 ### What to expect
 
-A draw of 127 raises an assertion error. Change `<` to `<=` to include the
-upper endpoint.
+The last two forms return `false` and `{"x" 127}`. The generator includes
+both endpoints. The runner captures the assertion error in the result map.
+
+Change `<` to `<=` and evaluate the forms again. Both inputs now pass,
+so you get `true` and `nil` respectively.
 
 ---
 
@@ -32,10 +40,6 @@ The first command checks both frontends, five selected upstream tests,
 the adapted classpath, passing and failing report capture, and exhaustion.
 The second runs the adapted verifier alone after dependency setup.
 Omit the fixture argument for JSON lines.
-
-For a REPL, start in `implementations/clojure` after the tests and run
-`java -cp 'adapted/src:src:build/deps/*' clojure.main`. The adapted sources
-must precede the shared sources.
 
 The native subset covers scalar draws, bounded and unique vectors, sets,
 filtering, tuples, alternatives, positional collections, selected settings,

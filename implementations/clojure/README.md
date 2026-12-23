@@ -2,8 +2,9 @@
 
 ## Find the first failing even number
 
-Reject odd numbers and assert that every remaining number is less than 17. The
-assertion is deliberately false.
+Which even number breaks the rule that every even byte is less than 17?
+Start in `implementations/clojure`. Run `./test.sh` once to fetch and verify
+the jars, then open a REPL with `java -cp 'src:build/deps/*' clojure.main`.
 
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
@@ -14,13 +15,17 @@ assertion is deliberately false.
       (assert (< x 17)))))
 (def failure (first (:failures (property {:seed 7 :test-cases 64}))))
 (:draws failure) ;; {"x" 18}
-(property {:reproduce-failure (:reproduce-blob failure)})
+(def replay (property {:reproduce-failure (:reproduce-blob failure)}))
+(-> replay :failures first :draws)
 ```
 
 ### What to expect
 
-The smallest failing even value is 18. Run the last form to reproduce the
-failure from its recorded choices.
+Both lookups return `{"x" 18}`. The runner discards 17 because it is odd,
+and 16 still passes. The second lookup comes from replaying the saved choices.
+
+Try removing `(h/assume! (even? x))` and evaluating the forms again.
+Now 17 is a legal input and the smallest failure.
 
 ---
 
