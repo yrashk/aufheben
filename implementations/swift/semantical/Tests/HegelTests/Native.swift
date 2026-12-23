@@ -131,3 +131,28 @@ func capturesExpectations() throws {
     }
     #expect(rows.count == 12 && rows.last == 1)
 }
+
+@Test func wideIntegerReplay() throws {
+    let edge = try #require(WideInteger("-170141183460469231731687303715884105729"))
+    let lo = try #require(WideInteger("-170141183460469231731687303715884105985"))
+    let hi = try #require(WideInteger("-170141183460469231731687303715884105727"))
+    let gen = Gen<WideInteger>.wideInteger(in:lo...hi)
+    let settings = Settings(testCases:100,seed:.fixed(6))
+    var values = [WideInteger]()
+    func test(_ tc: borrowing TestCase) throws {
+        let n = try tc.draw(gen)
+        values.append(n)
+        if n <= edge { throw Witness.threshold }
+    }
+    do {
+        try property(settings:settings,test)
+        Issue.record("Missing wide failure")
+    } catch let failure as PropertyFailure {
+        #expect(values.last == edge)
+        values.removeAll()
+        #expect(throws: PropertyFailure.self) {
+            try property(settings:settings,reproducing:[failure.blob],test)
+        }
+        #expect(values == [edge])
+    }
+}

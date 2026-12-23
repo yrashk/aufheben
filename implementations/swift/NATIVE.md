@@ -92,3 +92,16 @@ are local extensions. Both invoke the [native Swift engine](Sources/Aufheben/Eng
 for the leaf budget, span boundaries and retry choices. Each draws
 leaves through its own frontend. The shared checker converts the
 result to JSON after generation, without adding a mapping span.
+
+### Integer bounds beyond Int128
+
+[Nassersala](nassersala/Sources/Hegel/WideInteger.swift) and
+[Semantical](semantical/Sources/Hegel/WideInteger.swift) each add
+`Gen<WideInteger>.wideInteger(in:)` as a local extension. Both use
+the shared [Swift integer representation](Sources/Aufheben/WideInteger.swift).
+The [stream](Sources/Aufheben/Stream.swift) samples offsets around
+the nearest value to zero. The [runner](Sources/Aufheben/Engine.swift)
+translates narrow one-sided intervals before reduction and restores
+the exact value before each property call. The [codec](Sources/Aufheben/Tape.swift)
+uses minimal signed little-endian bytes. These additions leave both
+upstream fixed-width generator APIs intact.

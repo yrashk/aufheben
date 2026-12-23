@@ -232,6 +232,7 @@ struct Copies {
             guard !a.isEmpty, !b.isEmpty else { continue }
             switch (source[a.lowerBound],source[b.lowerBound]) {
             case let (.integer(_,x),.integer(_,y)) where x == y: break
+            case let (.wide(_,x),.wide(_,y)) where x == y: break
             case let (.boolean(_,x),.boolean(_,y)),
                  let (.continuation(_,x,_),.continuation(_,y,_)),
                  let (.boolean(_,x),.continuation(_,y,_)),
@@ -257,5 +258,57 @@ struct Copies {
         guard start else { return }
         groups = spans.repeated
         if !groups.isEmpty { source = nodes; remaining = 5 }
+    }
+}
+
+extension Stream {
+    /// The large-integer distribution uses a sampled bit width around
+    /// the closest value to zero, then a rejection draw within that width.
+    func wide(_ range: ClosedRange<WideInteger>) -> WideInteger {
+        let lo = range.lowerBound, hi = range.upperBound
+        if lo == hi { return lo }
+        if let a = lo.int128, let b = hi.int128 { return WideInteger(integer(a...b)) }
+        let zero = WideInteger(0), one = WideInteger(1)
+        let u = root.unit()
+        if u < weights[0] {
+            var endpoints = [lo,hi]
+            for x in [lo+one,hi-one] where !endpoints.contains(x) { endpoints.append(x) }
+            return endpoints[root.index(endpoints.count)]
+        }
+        let cut = weights[0]+weights[1]
+        if u < cut {
+            let pool = Self.common.map(WideInteger.init).filter(range.contains)
+            if !pool.isEmpty { return pool[root.index(pool.count)] }
+        }
+        if u < cut+weights[2] {
+            var pool = [WideInteger]()
+            for i in 1...min(128,(hi-lo).bitCount) {
+                let x = WideInteger.power(i)
+                if range.contains(-x) { pool.append(-x) }
+                if range.contains(x) { pool.append(x) }
+            }
+            if !pool.isEmpty { return pool.sorted()[root.index(pool.count)] }
+        }
+
+        let center = max(lo,min(zero,hi))
+        let below = center-lo, above = hi-center
+        let span = max(above,below)
+        let a = cdf(-0.5), b = cdf(min(span.approximateMagnitude,Double.greatestFiniteMagnitude)+0.5)
+        let size = inverse(a+root.unit()*(b-a))
+        let width = size < 1 ? 0 : min(span.bitCount,size.exponent+1)
+        var magnitude = zero
+        if width > 0 {
+            let floor = WideInteger.power(width-1)
+            let room = min(floor-one,span-floor)
+            let bits = room.bitCount
+            repeat {
+                var bytes = (0..<((bits+7)/8)).map { _ in UInt8(truncatingIfNeeded:root.word() >> 32) }
+                if bits%8 > 0 { bytes[bytes.count-1] &= (1 << (bits%8))-1 }
+                magnitude = WideInteger(magnitude:bytes)
+            } while magnitude > room
+            magnitude = magnitude + floor
+        }
+        if magnitude <= below && (magnitude > above || root.word() >> 63 == 1) { return center-magnitude }
+        return center+magnitude
     }
 }

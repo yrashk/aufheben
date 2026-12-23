@@ -2,12 +2,14 @@ public enum EngineError: Error { case invalidTape, invalidSettings, rejected, fi
 
 public enum Node: Equatable, Sendable {
     case integer(Int128, ClosedRange<Int128>)
+    case wide(WideInteger, ClosedRange<WideInteger>)
     case boolean(Bool, Double)
     case continuation(Bool, Double, forced: Bool)
 
     public var value: Value {
         switch self {
         case .integer(let n,_): .integer(n)
+        case .wide(let n,_): .exact(n)
         case .boolean(let b,_), .continuation(let b,_,_): .boolean(b)
         }
     }
@@ -198,6 +200,25 @@ public final class Draws {
         spans.single(.rawInteger, nodes.count)
         nodes.append(.integer(x,range))
         return x
+    }
+
+    public func wideInteger(_ range: ClosedRange<WideInteger>) throws -> WideInteger {
+        let center = max(range.lowerBound,min(WideInteger(0),range.upperBound))
+        let value: WideInteger
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if let n = tape[nodes.count].wideValue, range.contains(n) { value = n }
+            else if stream != nil {
+                let one = WideInteger(1)
+                value = center < range.upperBound ? center+one : center > range.lowerBound ? center-one : center
+            } else { throw EngineError.invalidTape }
+        } else {
+            value = stream?.wide(range) ?? center
+        }
+        if let integerLabel { spans.single(integerLabel,nodes.count) }
+        spans.single(.rawInteger,nodes.count)
+        nodes.append(.wide(value,range))
+        return value
     }
 
     public func boolean(_ p: Double = 0.5) throws -> Bool {
@@ -408,6 +429,21 @@ public func check(_ options: Options, observe: (Event) -> Void = { _ in },
                     }
                     return try reducer.run()
                 })
+            }
+            if options.shrink, trial.nodes.count == 1, case let .wide(x,r) = trial.nodes[0] {
+                // Translate a one-sided interval without losing its sign.
+                // The reducer works on distances from the nearest endpoint.
+                let lo = r.lowerBound, hi = r.upperBound
+                let shift = lo > WideInteger(0) ? lo-WideInteger(1) :
+                            hi < WideInteger(0) ? hi+WideInteger(1) : WideInteger(0)
+                if let a = (lo-shift).int128, let b = (hi-shift).int128, let n = (x-shift).int128 {
+                    tape[0] = .exact(try withoutActuallyEscaping(execute) { run in
+                        var reducer = Reducer(n,a...b) { value,eligible in
+                            try run(.shrink,[.exact(shift+WideInteger(value))],nil,eligible).origin == origin
+                        }
+                        return try shift + WideInteger(reducer.run())
+                    })
+                }
             }
             let final = try execute(.final,tape: tape)
             guard final.origin == origin else { throw EngineError.flaky }

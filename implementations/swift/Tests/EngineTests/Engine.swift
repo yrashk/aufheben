@@ -240,3 +240,49 @@ private enum Bug: Error { case threshold }
     }
     #expect(outer == nil)
 }
+
+@Test func arbitraryIntegerCodec() throws {
+    let one = WideInteger(1)
+    for n in [Int128.min, -129, -128, -1, 0, 1, 127, 128, Int128.max] {
+        let x = WideInteger(n)
+        #expect(x.int128 == n)
+        #expect(try Tape.decode(Tape.encode([.wide(x)])) == [.integer(n)])
+    }
+    for i in [127,128,129,255,256,257,511,512,935,1024] {
+        let x = WideInteger.power(i)
+        for n in [x-one,x,x+one,-x-one,-x,-x+one] {
+            #expect(WideInteger(n.description) == n)
+            #expect(WideInteger(signed:n.signed) == n)
+            #expect(n + (-n) == WideInteger(0))
+            #expect(try Tape.decode(Tape.encode([.exact(n)])) == [.exact(n)])
+        }
+    }
+    #expect(WideInteger.power(127).signed == [UInt8](repeating:0,count:15)+[128,0])
+    #expect((-WideInteger.power(127)-one).signed == [UInt8](repeating:255,count:15)+[127,255])
+    #expect((WideInteger.power(256)-one).isMultiple(of:UInt64.max))
+    #expect(WideInteger("1.0") == nil)
+    #expect(WideInteger("-") == nil)
+}
+
+@Test func wideThresholds() throws {
+    let anchor = WideInteger.power(512)
+    let failure = try check(.init(seed:93,budget:16)) { outer in
+        let threshold = anchor + WideInteger(try outer.integer(1...12))
+        var value = anchor
+        func property(_ tc: Draws) throws {
+            value = try tc.wideInteger(anchor...(anchor+WideInteger(256)))
+            if value >= threshold { throw Bug.threshold }
+        }
+        let failure = try #require(try check(.init(seed:123),property))
+        #expect(value == threshold)
+        let replay = Options(seed:0,reproduce:failure.blob)
+        #expect(try check(replay,property)?.blob == failure.blob)
+        #expect(try check(replay) { tc in
+            if try tc.wideInteger(anchor...(anchor+WideInteger(256))) > threshold { throw Bug.threshold }
+        } == nil)
+        #expect(throws: EngineError.invalidTape) {
+            try check(replay) { tc in _ = try tc.wideInteger((-anchor)...WideInteger(0)) }
+        }
+    }
+    #expect(failure == nil)
+}

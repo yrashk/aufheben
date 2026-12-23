@@ -5,6 +5,16 @@ public enum Value: Hashable, Sendable {
     case integer(Int128)
     case boolean(Bool)
     case clone([Value])
+    case wide(WideInteger)
+
+    static func exact(_ n: WideInteger) -> Value { n.int128.map(Value.integer) ?? .wide(n) }
+    var wideValue: WideInteger? {
+        switch self {
+        case .integer(let n): WideInteger(n)
+        case .wide(let n): n
+        default: nil
+        }
+    }
 }
 
 enum Tape {
@@ -21,6 +31,11 @@ enum Tape {
                 switch v {
                 case .clone(let children): raw.append(5); records(children)
                 case .boolean(let b): raw += [1,b ? 1 : 0]
+                case .wide(let n):
+                    let bytes = n.signed
+                    raw += [0,10]
+                    put(bytes.count)
+                    raw += bytes
                 case .integer(let n):
                     raw += [0,10]
                     let size = (128 - (n < 0 ? ~n : n).leadingZeroBitCount)/8 + 1
@@ -85,7 +100,14 @@ enum Tape {
                 if kind == 1 { values.append(.boolean(tag != 0)); continue }
                 guard kind == 0, tag <= 10 else { throw EngineError.invalidTape }
                 let size = tag == 10 ? try length() : 1 << (tag%5)
-                guard size <= 16, pos+size <= raw.count else { throw EngineError.invalidTape }
+                guard pos+size <= raw.count else { throw EngineError.invalidTape }
+                if size > 16 || (tag == 9 && raw[pos+size-1] >= 128) {
+                    var bytes = Array(raw[pos..<pos+size])
+                    if tag == 9 { bytes.append(0) }
+                    values.append(.exact(WideInteger(signed:bytes)))
+                    pos += size
+                    continue
+                }
                 let negative = (tag < 5 || tag == 10) && size > 0 && raw[pos+size-1] >= 128
                 var n: Int128 = negative ? -1 : 0
                 for b in raw[pos..<pos+size].reversed() { n = n << 8 | Int128(b) }

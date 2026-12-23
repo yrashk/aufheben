@@ -95,3 +95,19 @@ private enum Witness: Error { case threshold }
         #expect((1...7).contains(count))
     }
 }
+
+@Test func wideIntegerReplay() throws {
+    let edge = try #require(WideInteger("170141183460469231731687303715884105728"))
+    let lo = try #require(WideInteger("170141183460469231731687303715884105726"))
+    let hi = try #require(WideInteger("170141183460469231731687303715884105984"))
+    let gen = Gen<WideInteger>.wideInteger(in:lo...hi)
+    do {
+        try forAll(gen,seed:6) { n in
+            if n >= edge { throw Witness.threshold }
+        }
+        Issue.record("Missing wide failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        #expect(try replay(gen,blob:blob) == edge)
+    }
+}

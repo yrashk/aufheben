@@ -61,7 +61,7 @@ blob. Replay through `.hegel.reproducing(blob)` or the local extension
 `property(settings:reproducing:_:)`. The public `Generator` protocol,
 `Gen`, type erasure, maps, constants, choices, bounded and one-sided
 integer ranges, booleans and basic health checks are covered by selected
-tests. Integer endpoints must fit Int128. Only the discarding printer
+tests. The fixed-width generator accepts endpoints that fit Int128. Only the discarding printer
 is implemented. Full Swift Testing issue annotation, async properties,
 state-machine macros and rich generators remain open.
 
@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 17 | 643 | 22,250 | 198 | 96 |
-| Nassersala | 5 original + 6 local | 643 | 22,250 | 198 | 96 |
-| Semantical | 6 original + 7 local | 643 | 22,250 | 198 | 96 |
+| Shared engine | 19 | 643 | 22,250 | 198 | 96 |
+| Nassersala | 5 original + 7 local | 643 | 22,250 | 198 | 96 |
+| Semantical | 6 original + 8 local | 643 | 22,250 | 198 | 96 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -292,3 +292,41 @@ the branch function once to combine them. The [worker](Sources/Conformance/Harne
 builds nested integer trees. The native tests use addition to distinguish
 the first discarded leaf from the final pair during failure replay.
 These bounded binary trees do not cover arbitrary recursive shrinking.
+
+## Scalar integers beyond Int128
+
+Both frontends offer the following local extension through `import Hegel`.
+
+```swift
+let lo = WideInteger("170141183460469231731687303715884105727")!
+let hi = WideInteger("170141183460469231731687303715884105729")!
+let generator = Gen<WideInteger>.wideInteger(in: lo...hi)
+```
+
+Pass this generator to Nassersala’s `forAll` or Semantical’s `tc.draw`.
+Decimal input, comparison, generation and replay support arbitrarily
+large signed magnitudes subject to memory and tape limits. The sampled
+width distribution uses a floating-point CDF. Reduction translates
+one-sided intervals to signed distances before calling the Int128
+reducer. The worker restricts failure programs beyond Int128 to spans
+below Int128.max and divisors to UInt64 magnitudes. Wider reductions,
+wide collection elements and exact compression for bodies over 128
+bytes remain open.
+
+From `properties/`, with Swift 6.4.2 and the pinned oracle environment
+
+```bash
+n=../implementations/swift/nassersala/.build/debug/Check
+s=../implementations/swift/semantical/.build/debug/Check
+families=(--family integer-i128-seam --family i128-failure --family bigint
+          --family wide-offset-failure --family wide-residue
+          --family replay-block-width --family replay-block-pattern)
+python differential.py "${families[@]}" --seed 1451996 --vary-budget --cases 48 --out /tmp/sw199n.json --worker "$n"
+python differential.py "${families[@]}" --seed 1451997 --vary-budget --cases 48 --out /tmp/sw199s.json --worker "$s"
+python recheck.py /tmp/sw199{n,s}.json --replay-only --check-fixed --worker "$n" --worker "$s"
+```
+
+All 336 generated inputs per frontend matched. Both paths replayed all
+466 failing programs from the combined campaigns. Each also passed 466
+controls that changed the predicate while preserving the original tape.
+The other 206 programs had no failure to replay.

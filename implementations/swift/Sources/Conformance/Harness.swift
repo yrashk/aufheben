@@ -29,6 +29,16 @@ private enum JSON: Decodable, Equatable {
         if let a = list, a.count == 2, a[0].text == "integer", let s = a[1].text { return Int128(s) }
         return nil
     }
+    var wide: WideInteger? {
+        if let n = number { return WideInteger(n) }
+        if let a = list, a.count == 2, a[0].text == "integer", let s = a[1].text { return WideInteger(s) }
+        return nil
+    }
+    var usesWide: Bool { self["kind"].text == "integer" && (self["lo"].number == nil || self["hi"].number == nil) }
+    static func wire(_ n: WideInteger) -> JSON {
+        if let x = n.int128 { return .wire(x) }
+        return .array([.string("integer"),.string(n.description)])
+    }
     var double: Double? {
         if case .float(let x) = self { return x }
         return number.map(Double.init)
@@ -60,6 +70,10 @@ private enum JSON: Decodable, Equatable {
 
     static func choice(_ node: Node) -> JSON {
         switch node {
+        case .wide(let n,let r):
+            .object(["type":.string("integer"),"value":.wire(n),"was_forced":.bool(false),
+                     "constraints":.object(["min_value":.wire(r.lowerBound),"max_value":.wire(r.upperBound),
+                                            "shrink_towards":.int(0),"weights":.null])])
         case .integer(let n,let r):
             .object(["type":.string("integer"),"value":.wire(n),"was_forced":.bool(false),
                      "constraints":.object(["min_value":.wire(r.lowerBound),"max_value":.wire(r.upperBound),
@@ -89,11 +103,13 @@ public indirect enum IntegerTree: Sendable {
 public struct Harness {
     let tree: (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree
     let integer: (Draws, ClosedRange<Int128>) throws -> Int128
+    let wide: (Draws, ClosedRange<WideInteger>) throws -> WideInteger
     let boolean: (Draws, Double) throws -> Bool
     let bounds: ClosedRange<Int128>
 
     public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
                 integer: @escaping (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
+                wide: @escaping (Draws, ClosedRange<WideInteger>) throws -> WideInteger = { try $0.wideInteger($1) },
                 boolean: @escaping (Draws, Double) throws -> Bool = { try $0.boolean($1) },
                 tree: @escaping (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree = { tc,d,n,r in
                     try tc.binaryTree(depth:d,leaves:n,leaf:{ .leaf(try tc.integer(r)) },branch:IntegerTree.pair)
@@ -101,6 +117,7 @@ public struct Harness {
         self.tree = tree
         self.bounds = bounds
         self.integer = integer
+        self.wide = wide
         self.boolean = boolean
     }
 
@@ -132,6 +149,21 @@ public struct Harness {
                 }
             }
         case "integer","affine","dependent","filter","flatmap":
+            if p.usesWide {
+                guard let a = p["lo"].wide, let b = p["hi"].wide, a <= b else { throw Problem.unsupported }
+                for k in ["fail_at","fail_through"] where p[k] != .null && p[k].wide == nil {
+                    throw Problem.unsupported
+                }
+                if p["multiple_of"] != .null {
+                    guard let divisor = p["multiple_of"].number, divisor.magnitude <= UInt64.max else {
+                        throw Problem.unsupported
+                    }
+                }
+                if p["fail_at"] != .null && ((b-a).int128 == nil || (b-a).int128 == Int128.max) {
+                    throw Problem.unsupported
+                }
+                return
+            }
             guard let lo = p["lo"].number, let hi = p["hi"].number,
                   bounds.contains(lo), bounds.contains(hi), lo <= hi else { throw Problem.unsupported }
             if p["kind"].text == "filter", (p["divisor"].number ?? 0) <= 0 { throw Problem.malformed }
@@ -225,6 +257,7 @@ public struct Harness {
             }
         case "boolean","weighted": return .bool(try boolean(tc,p["p"].double ?? 0.5))
         default:
+            if p.usesWide { return .wire(try wide(tc,p["lo"].wide!...p["hi"].wide!)) }
             let x = try integer(tc,p["lo"].number!...p["hi"].number!)
             return .wire(x)
         }
@@ -280,7 +313,14 @@ public struct Harness {
                     return
                 }
                 let subject = p["kind"].text == "counted" ? value.list?.first : value
-                if let x = subject?.number {
+                if p.usesWide, let x = subject?.wide {
+                    if p["even_only"] == .bool(true) { try tc.assume(x.isMultiple(of:2)) }
+                    if let k = p["multiple_of"].number, k != 0 { try tc.assume(x.isMultiple(of:UInt64(k.magnitude))) }
+                    if let first = p["fail_at"].wide {
+                        if first <= x && x <= (p["fail_through"].wide ?? x) { throw Problem.counterexample }
+                        return
+                    }
+                } else if let x = subject?.number {
                     if p["even_only"] == .bool(true) { try tc.assume(x%2 == 0) }
                     if let k = p["multiple_of"].number, k != 0 && k != -1 { try tc.assume(x%k == 0) }
                     if let first = p["fail_at"].number {

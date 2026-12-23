@@ -11,6 +11,8 @@ try Harness(integer: { source,range in
         return try tc.draw(.wideInteger(in: range))
     }
     catch HegelError.stopTest { throw EngineError.invalidTape }
+},wide: { source,range in
+    try TestCase(source).draw(Gen<WideInteger>.wideInteger(in:range))
 },boolean: { source,p in
     do { return try TestCase(source).draw(.bool(probability:p)) }
     catch HegelError.stopTest { throw EngineError.invalidTape }
