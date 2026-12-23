@@ -69,3 +69,10 @@ keeps schema dispatch for basic elements and falls back to native callbacks
 for compound tuples and alternatives. The shared [collection helpers](lib/hegel/collections.ex)
 implement filtering with a three-attempt limit, distinct lists, position
 sampling and dictionaries. The worker normalizes set order for comparison.
+
+The [variable list reducer](lib/hegel/list_shrink.ex) tracks progress after each pass.
+Passes that shortened the list run first on the next sweep, followed
+by passes that improved values and then by idle passes. Ties retain
+their previous order. Moving a sum between positions has its own
+priority, separate from lowering two values together. Fixed pairs
+take a separate path because they have no continuation flags.

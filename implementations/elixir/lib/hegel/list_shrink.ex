@@ -36,7 +36,21 @@ defmodule Hegel.ListShrink do
 
       try do
         for i <- indices(xs), get(r, i) <= 10, do: replace(r, i, 0, :inspect)
-        sweep(r, :normal, [:delete, :duplicates])
+
+        sweep(r, [
+          &delete_pass/1,
+          &duplicates/1,
+          &simplify/1,
+          &reorder/1,
+          &chunks_pass/1,
+          &binary/1,
+          &bisect_pass/1,
+          &offset/1,
+          &transfer/1,
+          &lower_together/1,
+          &neighbors/1
+        ])
+
         tape(best(r))
       after
         Process.delete(r)
@@ -359,7 +373,7 @@ defmodule Hegel.ListShrink do
     {^r, :shortened} -> :ok
   end
 
-  defp redistribute(r) do
+  defp transfer(r) do
     n = length(best(r))
 
     repeat(r, fn ->
@@ -371,19 +385,24 @@ defmodule Hegel.ListShrink do
           do: bisect(0, get(r, i), fn x -> not two(r, i, x, j, total - x) end)
       end
     end)
+  end
 
+  defp lower_together(r) do
+    n = length(best(r))
     s = Process.get(r)
 
     if n > 1 and Enum.sum(s.best) > s.high do
       coordinated(r, n)
     else
-      if n > 1 and n < s.limit, do: attempt(r, Enum.take(best(r), n - 1))
-      for k <- 1..(length(best(r)) - 1)//1, do: attempt(r, Enum.take(best(r), k))
+      if n > 0 do
+        if n > 1 and n < s.limit, do: attempt(r, Enum.take(best(r), n - 1))
+        for k <- 1..(length(best(r)) - 1)//1, do: attempt(r, Enum.take(best(r), k))
 
-      for x <- targets(List.last(best(r))) do
-        lowered = List.replace_at(best(r), -1, x)
-        attempt(r, lowered)
-        partial(r, lowered)
+        for x <- targets(List.last(best(r))) do
+          lowered = List.replace_at(best(r), -1, x)
+          attempt(r, lowered)
+          partial(r, lowered)
+        end
       end
     end
   end
@@ -404,62 +423,31 @@ defmodule Hegel.ListShrink do
     end
   end
 
-  defp structural(r, pass) do
-    before = best(r)
-
-    case pass do
-      :delete -> repeat(r, fn -> delete(r, 0, if(Process.get(r).grouped, do: 2, else: 1)) end)
-      :duplicates -> duplicates(r)
-    end
-
-    score =
-      cond do
-        length(best(r)) < length(before) -> -1
-        best(r) == before -> 1
-        true -> 0
-      end
-
-    {score, pass}
+  defp delete_pass(r) do
+    repeat(r, fn -> delete(r, 0, if(Process.get(r).grouped, do: 2, else: 1)) end)
   end
 
-  defp sweep(r, early, passes) do
-    original = best(r)
-    if early == :first, do: binary(r)
-    # Keep successful structural passes first on the next sweep.
-    order =
-      passes
-      |> Enum.map(&structural(r, &1))
-      |> Enum.sort_by(&elem(&1, 0))
-      |> Enum.map(&elem(&1, 1))
-
-    if early == :after_delete, do: binary(r)
+  defp simplify(r) do
     low = Process.get(r).low
     if low > 0, do: attempt(r, List.duplicate(0, low))
     repeat(r, fn -> for i <- indices(best(r)), do: replace(r, i, 0) end)
+  end
 
-    if length(best(r)) > 1 do
-      attempt(r, Enum.sort(best(r)))
-      chunks(r)
-    end
+  defp reorder(r) do
+    if length(best(r)) > 1, do: attempt(r, Enum.sort(best(r)))
+  end
 
-    before = best(r)
-    if early == :normal, do: binary(r)
+  defp chunks_pass(r) do
+    if length(best(r)) > 1, do: chunks(r)
+  end
 
-    promote =
-      cond do
-        length(best(r)) <= 1 or best(r) == before -> :normal
-        length(best(r)) == length(original) -> :first
-        length(best(r)) == low -> :after_delete
-        true -> :normal
-      end
-
+  defp bisect_pass(r) do
     repeat(r, fn ->
       for i <- indices(best(r)), do: bisect(0, get(r, i), fn x -> not replace(r, i, x) end)
     end)
+  end
 
-    offset(r)
-    if best(r) != [], do: redistribute(r)
-
+  defp neighbors(r) do
     for i <- indices(best(r)) do
       replace(r, i, get(r, i) + 1, :probe)
       replace(r, i, Process.get(r).high, :probe)
@@ -473,7 +461,28 @@ defmodule Hegel.ListShrink do
       replace(r, i, get(r, i) + d, :inspect)
       replace(r, i, get(r, i) - d, :inspect)
     end
+  end
 
-    if best(r) != original, do: sweep(r, promote, order)
+  defp sweep(r, passes) do
+    original = best(r)
+    # Enum.sort_by is stable, preserving the previous order within each class.
+    order =
+      Enum.map(passes, fn pass ->
+        before = best(r)
+        pass.(r)
+
+        rank =
+          cond do
+            length(best(r)) < length(before) -> 0
+            best(r) != before -> 1
+            true -> 2
+          end
+
+        {rank, pass}
+      end)
+
+    if best(r) != original do
+      sweep(r, order |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1)))
+    end
   end
 end

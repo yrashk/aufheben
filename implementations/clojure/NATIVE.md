@@ -59,3 +59,10 @@ Both public macro paths use the [Clojure reducer](src/aufheben/shrink.clj)
 at 3a056b8. Its search follows the [TypeScript list algorithm](../typescript/src/list-shrink.ts)
 and reuses the Clojure scalar simplifier. Each proposal runs the property
 with a candidate tape. Only the verifier reads fixtures.
+
+The [variable list reducer](src/aufheben/shrink.clj) tracks progress after each pass.
+Passes that shortened the list run first on the next sweep, followed
+by passes that improved values and then by idle passes. Ties retain
+their previous order. Moving a sum between positions has its own
+priority, separate from lowering two values together. Fixed pairs
+take a separate path because they have no continuation flags.

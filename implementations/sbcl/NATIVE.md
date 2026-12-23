@@ -41,3 +41,10 @@ choice search follows `delete_between_repeats` in libhegel 0.53.8
 [Clojure reducer](../clojure/src/aufheben/shrink.clj). A candidate
 cut is tried once per pass. Different cuts can still exhaust the
 tape at the same point and must each produce an interruption.
+
+The [variable list reducer](list-shrink.lisp) tracks progress after each pass.
+Passes that shortened the list run first on the next sweep, followed
+by passes that improved values and then by idle passes. Ties retain
+their previous order. Moving a sum between positions has its own
+priority, separate from lowering two values together. Fixed pairs
+take a separate path because they have no continuation flags.

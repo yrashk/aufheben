@@ -254,16 +254,20 @@
               (recur (+ i k)))
             (recur (inc i))))))))
 
-(defn- redistribute [best hi high attempt raw]
-  (let [n (count @best) coordinated (> (reduce +' 0 @best) hi)
-        two (fn [i x j y] (and (<= y hi) (attempt (assoc @best i x j y))))
-        extend (fn [xs] (dotimes [_ 3] (raw (conj (pop (tape xs)) true))))]
+(defn- transfer [best hi attempt]
+  (let [n (count @best)
+        two (fn [i x j y] (and (<= y hi) (attempt (assoc @best i x j y))))]
     (stabilize (fn [] @best)
       (fn []
         (doseq [gap (range 1 (min n 8)) i (range (- n gap 1) -1 -1)]
           (let [j (+ i gap) total (+ (@best i) (@best j))]
-            (when (and (not (two i 0N j total)) coordinated)
-              (bisect 0N (@best i) #(not (two i % j (- total %)))))))))
+            (when (not (two i 0N j total))
+              (bisect 0N (@best i) #(not (two i % j (- total %)))))))))))
+
+(defn- lower-together [best hi high attempt raw]
+  (let [n (count @best) coordinated (> (reduce +' 0 @best) hi)
+        two (fn [i x j y] (and (<= y hi) (attempt (assoc @best i x j y))))
+        extend (fn [xs] (dotimes [_ 3] (raw (conj (pop (tape xs)) true))))]
     (when coordinated
       (doseq [i (range n) j (range (inc i) (min n (+ i 4)))]
         (let [x (@best i) y (@best j)]
@@ -401,32 +405,24 @@
                 (put i :inspect (+ (value i) d))
                 (put i :inspect (- (value i) d))))]
       (doseq [i (indices) :when (<= (value i) 10)] (put i :inspect 0N))
-      (loop [early false after-delete false groups-first false]
-        (let [original @best size (count original)
-              _ (when early (binary))
-              groups-next (if groups-first
-                            (do (duplicates) (delete) (= size (count @best)))
-                            (do (delete)
-                                (let [before @best]
-                                  (duplicates)
-                                  (and (= size (count @best)) (not= before @best)))))]
-          (when after-delete (binary))
-          (when (pos? low) (attempt (vec (repeat low 0N))))
-          (stabilize current #(doseq [i (indices)] (put i :reduce 0N)))
-          (when (> (count @best) 1)
-            (attempt (vec (sort @best)))
-            (chunk-probes best low high raw))
-          (let [before @best
-                _ (when-not (or early after-delete) (binary))
-                improved (not= before @best)
-                n (count @best)]
-            (stabilize current
-              (fn [] (doseq [i (indices)] (bisect 0N (value i) #(not (put i :reduce %))))))
-            (offset)
-            (when (seq @best) (redistribute best hi high attempt raw))
-            (probe)
-            (if (= original @best)
-              (tape @best)
-              (recur (and improved (= n size) (> n 1))
-                     (and improved (> size n) (= n low) (> low 1))
-                     groups-next))))))))
+      (let [simplify (fn []
+                       (when (pos? low) (attempt (vec (repeat low 0N))))
+                       (stabilize current #(doseq [i (indices)] (put i :reduce 0N))))
+            reorder #(when (> (count @best) 1) (attempt (vec (sort @best))))
+            chunks #(when (> (count @best) 1) (chunk-probes best low high raw))
+            halve #(stabilize current
+                     (fn [] (doseq [i (indices)] (bisect 0N (value i) (fn [v] (not (put i :reduce v)))))))
+            run (fn [pass]
+                  (let [before @best]
+                    (pass)
+                    (cond (< (count @best) (count before)) :shorter
+                          (not= before @best) :improved
+                          :else :idle)))]
+        ;; Keep the previous sweep's order within each progress class.
+        (loop [passes [delete duplicates simplify reorder chunks binary halve offset
+                       #(transfer best hi attempt)
+                       #(when (seq @best) (lower-together best hi high attempt raw)) probe]]
+          (let [{:keys [shorter improved idle]} (group-by run passes)]
+            (if (or shorter improved)
+              (recur (concat shorter improved idle))
+              (tape @best))))))))

@@ -248,3 +248,14 @@
         (is (= "interrupted" (:verdict e)))
         (is (false? (:accepted e)))
         (is (= [true 0 true 2 true] (mapv :value (:choice_nodes e))))))))
+
+(deftest priority-after-deletion
+  (let [events (atom [])
+        r (h/test! {:seed 1451900 :test-cases 3 :observe #(swap! events conj %)}
+            (h/let [xs (g/vector {:min-size 3 :max-size 5} (g/long 0 3))]
+              (assert (< (reduce + xs) 9))))]
+    (is (= {"xs" [3 3 3]} (get-in r [:failures 0 :draws])))
+    (is (= 198 (count @events)))
+    (is (true? (:accepted (@events 130))))
+    (is (= [[3 0 3] [3 1 3] [3 3 0] [3 3 1] [3 3 2] [1 1 1]]
+           (mapv (comp first :draws) (subvec @events 131 137))))))

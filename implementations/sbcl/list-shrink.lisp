@@ -57,6 +57,23 @@
                                   collect (if (<= i j (+ i k -1)) (when (oddp j) 0) x))))
               (incf i k)))))))
 
+(defun transfer-values (current hi attempt)
+  (let ((n (length (funcall current))))
+    (labels ((value (i) (nth i (funcall current)))
+             (two (i x j y)
+               (when (<= y hi)
+                 (let ((xs (copy-list (funcall current))))
+                   (setf (nth i xs) x (nth j xs) y)
+                   (funcall attempt xs)))))
+      ;; Move mass right, from the closest pairs outwards.
+      (loop for old = (funcall current) do
+        (loop for gap from 1 below (min n 8) do
+          (loop for i downfrom (- n gap 1) to 0 for j = (+ i gap)
+                for total = (+ (value i) (value j)) do
+                  (when (not (two i 0 j total))
+                    (bisect 0 (value i) (lambda (v) (not (two i v j (- total v))))))))
+        until (eq old (funcall current))))))
+
 (defun redistribute-vector (current hi maximum attempt raw)
   (let* ((n (length (funcall current)))
          (coordinated (> (reduce #'+ (funcall current)) hi)))
@@ -68,14 +85,6 @@
                    (funcall attempt xs))))
              (extend-cut (xs)
                (dotimes (k 3) (funcall raw (vector-tape xs t)))))
-      ;; Move mass right, from the closest pairs outwards.
-      (loop for old = (funcall current) do
-        (loop for gap from 1 below (min n 8) do
-          (loop for i downfrom (- n gap 1) to 0 for j = (+ i gap)
-                for total = (+ (value i) (value j)) do
-                  (when (and (not (two i 0 j total)) coordinated)
-                    (bisect 0 (value i) (lambda (v) (not (two i v j (- total v))))))))
-        until (eq old (funcall current)))
       (when coordinated
         (dotimes (i n)
           (loop for j from (1+ i) below (min n (+ i 4))
@@ -223,32 +232,30 @@
                (put i (+ (value i) d) :inspect)
                (put i (- (value i) d) :inspect)))))
       (loop for x in best for i from 0 when (<= x 10) do (put i 0 :inspect))
-      (loop with early = nil with after-delete = nil with groups-first = nil
-            for original = best for size = (length best) do
-        (when early (binary))
-        (if groups-first
-            (progn (duplicates) (delete-spans) (setf groups-first (= size (length best))))
-            (progn (delete-spans)
-                   (let ((before best))
-                     (duplicates)
-                     (setf groups-first (and (= size (length best)) (not (eq before best)))))))
-        (when after-delete (binary))
-        (when (plusp minimum) (attempt (make-list minimum :initial-element 0)))
-        (loop for old = best do
-          (dotimes (i (length best)) (put i 0))
-          until (eq old best))
-        (when (cdr best)
-          (attempt (sort (copy-list best) #'<))
-          (probe-vector-chunks #'current minimum maximum #'raw))
-        (let ((before best))
-          (unless (or early after-delete) (binary))
-          (setf early (and (= size (length best)) (cdr best) (not (eq before best)))
-                after-delete (and (> size minimum 1) (= minimum (length best)) (not (eq before best)))))
-        (loop for old = best do
-          (dotimes (i (length best))
-            (bisect 0 (value i) (lambda (v) (not (put i v)))))
-          until (eq old best))
-        (offset)
-        (when best (redistribute-vector #'current hi maximum #'attempt #'raw))
-        (probe)
-        (when (eq original best) (return (vector-tape best)))))))
+      (flet ((simplify ()
+               (when (plusp minimum) (attempt (make-list minimum :initial-element 0)))
+               (loop for old = best do
+                 (dotimes (i (length best)) (put i 0))
+                 until (eq old best)))
+             (reorder () (when (cdr best) (attempt (sort (copy-list best) #'<))))
+             (chunks () (when (cdr best) (probe-vector-chunks #'current minimum maximum #'raw)))
+             (halve ()
+               (loop for old = best do
+                 (dotimes (i (length best))
+                   (bisect 0 (value i) (lambda (v) (not (put i v)))))
+                 until (eq old best)))
+             (transfer () (transfer-values #'current hi #'attempt))
+             (lower-together ()
+               (when best (redistribute-vector #'current hi maximum #'attempt #'raw))))
+        (loop with passes = (list #'delete-spans #'duplicates #'simplify #'reorder #'chunks
+                                  #'binary #'halve #'offset #'transfer #'lower-together #'probe)
+              do (let (shorter improved idle)
+                   (dolist (pass passes)
+                     (let ((before best))
+                       (funcall pass)
+                       (cond ((< (length best) (length before)) (push pass shorter))
+                             ((not (equal best before)) (push pass improved))
+                             (t (push pass idle)))))
+                   (unless (or shorter improved) (return (vector-tape best)))
+                   ;; Preserve the last sweep's order within each progress class.
+                   (setf passes (nconc (nreverse shorter) (nreverse improved) (nreverse idle)))))))))

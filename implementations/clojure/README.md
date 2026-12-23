@@ -207,3 +207,12 @@ checks 88 generated programs and two reductions with three to five
 required integers. All 90 traces, independent failure replays and
 changed thresholds matched. The smallest examples include three
 identical interruptions before the engine finishes shrinking.
+
+### Shrink order after a deletion
+
+At seed 1451900 and budget 3, draw three to five integers between 0
+and 3 and fail if their sum reaches 9. The [native regression](test/aufheben/properties.clj)
+checks 198 callbacks. After accepting a deletion on callback 131,
+the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
+The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
+also cover fixed pairs and cases where optional elements are necessary.

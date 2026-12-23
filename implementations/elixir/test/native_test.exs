@@ -380,6 +380,28 @@ defmodule Hegel.NativeTest do
     end
   end
 
+  test "a deletion promotes individual probes ahead of joint lowering" do
+    g = Generators.list(Generators.integer(min_value: 0, max_value: 3), min_size: 3, max_size: 5)
+    body = fn tc -> if Enum.sum(TestCase.draw!(tc, g)) >= 9, do: raise("sum") end
+    observe = fn event -> send(self(), {:probe, event}) end
+
+    assert_raise Failure, fn ->
+      Hegel.test!(body, seed: 1_451_900, test_cases: 3, observe: observe, print_blob: false)
+    end
+
+    trace =
+      for _ <- 1..198 do
+        assert_received {:probe, event}
+        event
+      end
+
+    refute_received {:probe, _}
+    assert Enum.at(trace, 130).accepted
+
+    assert Enum.map(Enum.slice(trace, 131, 6), &hd(&1.draws)) ==
+             [[3, 0, 3], [3, 1, 3], [3, 3, 0], [3, 3, 1], [3, 3, 2], [1, 1, 1]]
+  end
+
   test "deleting at the minimum retries the same interrupted prefix" do
     for {seed, limit} <- [{728_034_928_049_165_770, 3}, {12_128_749_747_372_366_513, 10}] do
       bit = Generators.integer(min_value: 0, max_value: 1)

@@ -143,3 +143,12 @@ end, seed: 7)
 Use `Collections.select(xs, low, high, ordered: true)` to retain source
 order when sampling positions. Repeated values can survive when they
 occupy different positions. See the [cross-language checks](../../properties/README.md#nested-choices-and-branch-selectors).
+
+### Shrink order after a deletion
+
+At seed 1451900 and budget 3, draw three to five integers between 0
+and 3 and fail if their sum reaches 9. The [native regression](test/native_test.exs)
+checks 198 callbacks. After accepting a deletion on callback 131,
+the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
+The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
+also cover fixed pairs and cases where optional elements are necessary.

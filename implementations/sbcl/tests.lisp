@@ -206,4 +206,14 @@
         (assert (equal '(t 0 t 2 t)
                        (loop for x across (getf event :choice-nodes) collect (getf x :value))))))))
 
+(let ((g (vectors (integers 0 3) 3 5)) events)
+  (let* ((r (check (lambda () (when (>= (reduce #'+ (draw g)) 9) (fail)))
+                   :seed 1451900 :test-cases 3 :observe (lambda (e) (push e events))))
+         (trace (nreverse events)))
+    (assert (equalp (failure-values r) '(#(3 3 3))))
+    (assert (= 198 (length trace)))
+    (assert (getf (nth 130 trace) :accepted))
+    (assert (equalp '(#(3 0 3) #(3 1 3) #(3 3 0) #(3 3 1) #(3 3 2) #(1 1 1))
+                    (loop for e in (subseq trace 131 137) collect (aref (getf e :draws) 0))))))
+
 (format t "Native SBCL checks passed.~%")
