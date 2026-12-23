@@ -1017,7 +1017,8 @@ def dependent_history_law(data):
     Later runs of <a href="{BLOB}/properties/reports/c-dependent-wide.json">C</a>
     and <a href="{BLOB}/properties/reports/racket-dependent-wide.json">Racket</a>
     matched all 477. Lua still has errors outside signed 64-bit bounds.</p>
-    <p>{history_links('racket-dependent-history', 'Racket')}</p>
+    <p>{history_links('racket-dependent-history', 'Racket')}<br>
+    {history_links('kotlin-dependent-history', 'Kotlin')}</p>
     {supplemental_table('dependent-recheck', 'dependent-history-recheck.json', data, {
         'dependent-meetings.json': 'Generated intervals',
         'dependent-schedule.json': 'Seven budgets',
@@ -1204,10 +1205,10 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
-    extra = {'list-schedule': 'c', 'affine-history': 'lua', 'filtered-history': 'lua',
-             'dependent-history': 'racket', 'unsigned-history': 'racket',
-             'wide-interval-history': 'racket'}.get(slug)
-    if extra:
+    extras = {'list-schedule': ['c'], 'affine-history': ['lua'], 'filtered-history': ['lua'],
+              'dependent-history': ['racket', 'kotlin'], 'unsigned-history': ['racket'],
+              'wide-interval-history': ['racket']}
+    for extra in extras.get(slug, []):
         for batch, suffix in [(current, ''), (fresh, '-fresh')]:
             path = ROOT / f'properties/reports/{extra}-{slug}{suffix}.json'
             update = json.loads(path.read_text())
@@ -1657,6 +1658,37 @@ def count_comparison(data, stem, extra=None):
     <a href="{BLOB}/properties/reports/{stem}.json">First run</a> ·
     <a href="{BLOB}/properties/reports/{stem}-fresh.json">Fresh seed</a></p>
     {code}'''
+
+
+def packet_histories(data):
+    sections = []
+    for slug, title, count, distinct, steps, explanation in [
+        ('count-copy-history', 'Can a copied count change the length of a packet?', 6, 138,
+         [side+'_'+step for side in ('grow', 'trim')
+          for step in ('prefix', 'extended', 'sized', 'filtered', 'replay', 'repair')],
+         'At seed zero the tenth packet contains a count of two and readings 1 and 3. '
+         'The next count is three. The callback keeps both readings and draws 2. '
+         'A shorter count instead leaves an unused suffix. Check the consumed recording '
+         'under two thresholds. '
+         f'The <a href="{BLOB}/properties/reports/count-copy-history-limits.json">first fresh run</a> '
+         'exposed eight errors each in Java and Racket for counts above ten.'),
+        ('count-total-history', 'Which packet first reaches a new total?', 8, 75,
+         ['scan', 'stop', 'fail', 'replay', 'repair'],
+         'Choose a sum unseen in the first ten accepted packets. Stop one accepted case '
+         'early, then let exactly that total fail with shrinking disabled. Four confirmation '
+         'calls must precede the final callback. Dropping one changed all eight failure traces.')]:
+        matched, rows, code = history_results(data, slug, count, steps)
+        headers = ''.join(f'<th>{esc(step.replace("_", " "))}</th>' for step in steps)
+        sections.append(f'''<details class="prose" id="{slug}">
+        <summary>{title} · {matched} of {len(rows)} paths matched every step</summary>
+        <p>{explanation}</p>
+        <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+        <p>Each cell counts exact matches in {2*count} executions. The two batches include
+        {distinct} distinct requests per path outside the ranked matrix.</p>
+        <p>{history_links(slug, 'All six paths')} ·
+        <a href="{BLOB}/properties/reports/{slug}-control.json">Mutation results</a></p>
+        <details><summary>Read the executable law</summary>{code}</details></details>''')
+    return ''.join(sections)
 
 
 def count_schedule_law(data):
@@ -3350,6 +3382,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {packet_histories(data)}
     {count_schedule_law(data)}
     {count_empty_law(data)}
     {count_single_law(data)}

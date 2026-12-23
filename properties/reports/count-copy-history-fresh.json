@@ -1,0 +1,467 @@
+{
+  "seed": 1482167,
+  "examples": [
+    [
+      {
+        "hi": 3,
+        "seed": 0,
+        "budget": 12,
+        "divisor": 2
+      },
+      {
+        "hi": 12,
+        "seed": 388528,
+        "budget": 18,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 9,
+        "seed": 2,
+        "budget": 18,
+        "divisor": 2
+      },
+      {
+        "hi": 5,
+        "seed": 414037,
+        "budget": 21,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 6,
+        "seed": 8,
+        "budget": 20,
+        "divisor": 3
+      },
+      {
+        "hi": 11,
+        "seed": 1224428,
+        "budget": 20,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 7,
+        "seed": 111652,
+        "budget": 23,
+        "divisor": 2
+      },
+      {
+        "hi": 10,
+        "seed": 128,
+        "budget": 19,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 5,
+        "seed": 2232,
+        "budget": 15,
+        "divisor": 3
+      },
+      {
+        "hi": 3,
+        "seed": 155,
+        "budget": 21,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 3,
+        "seed": 8891,
+        "budget": 14,
+        "divisor": 3
+      },
+      {
+        "hi": 6,
+        "seed": 36401,
+        "budget": 14,
+        "divisor": 2
+      }
+    ]
+  ],
+  "sha256": "9274d9b02c349ddde9b2cb05cf75b44ea0b27af96daa7559058f22d767b818a5",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "java": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "fefccc27b79b372548934a2a519bfbc52656a956"
+}

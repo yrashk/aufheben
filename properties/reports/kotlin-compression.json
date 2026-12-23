@@ -1,0 +1,30 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "counts": {
+    "compression-edge": 40
+  },
+  "sha256": "1602234a77753dd6f1ca4b55781d3a3b0c1038185d7c059e1eff8ca290997f6c",
+  "revision": "9cb82c24666f45cf43dba2ff77c942b306aa03e9",
+  "workers": {
+    "kotlin": {
+      "compression-edge": {
+        "exact": 0,
+        "envelope": 0,
+        "event": 0,
+        "error": 40,
+        "first": {
+          "error": {
+            "index": 0,
+            "size": 47,
+            "input": "alternate",
+            "difference": {
+              "category": "replay:error",
+              "error": "For input string: \"877070952969557017738886815533073710243678523531069752499647417351536500882251186176000\""
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -5288,3 +5288,55 @@ python differential.py --vary-budget --cases 36 --seed 1481599 --family i128-fai
 python report_matrix.py reports/wide-offset-before.json reports/wide-residue-local.json \
   reports/c-distance-1481599.json --worker c ../implementations/c/build/worker --out /tmp/recheck.json
 ```
+
+### Copied counts, delayed failures and Kotlin recording bytes
+
+[Two supplemental laws](properties/README.md#copying-a-count) compare
+Kotlin/JVM 2.1.21, Java on OpenJDK 21.0.13, Lua 5.4.7, Racket CS 8.16
+and both native Python workers against hegeltest 0.6.1 and libhegel
+0.53.8. The first covers 138 distinct requests in 144 executions per
+path. The second covers 75 in 80. Keep both separate from ranked
+families and overlapping historical reports.
+
+| Path | Copy first seed before | Copy fresh before lifting limits | Copy after per seed | Late totals before | Late totals after per seed |
+|---|---:|---:|---:|---:|---:|
+| Kotlin | 33/72 | 72/72 | 72/72 | 40/40 | 40/40 |
+| Java | 72/72 | 64/72 | 72/72 | 20/40 | 40/40 |
+| Racket | 72/72 | 64/72 | 72/72 | 20/40 | 40/40 |
+| Lua | 72/72 | 72/72 | 72/72 | 32/40 | 40/40 |
+| Python native | 72/72 | 72/72 | 72/72 | 40/40 | 40/40 |
+| Python frontend | 72/72 | 72/72 | 72/72 | 40/40 | 40/40 |
+
+The fresh copy batch first ran after the Kotlin scheduler and writer
+repairs. Java and Racket retained generation errors for maxima 11 and 12.
+With shrinking off, both now accept maxima 0 through 65 and budgets
+above 24. Lua confirms the first failing sum on four decoded recordings.
+The same matrix now matches 202/1,020 in Kotlin (previously 184),
+411/1,020 in Lua and 1,020/1,020 each in Java and Racket. The remaining
+818 Kotlin and 609 Lua errors stay visible.
+
+Kotlin's [historical comparison](properties/reports/kotlin-count-recheck-before.json)
+improved from 187 to [365 matches in 372 executions](properties/reports/kotlin-count-recheck.json)
+with 323 distinct inputs. Seven dependent bounds exceed Long. The
+producer now decodes tagged unsigned seeds before invoking Hegel and
+preserves the tags in worker requests. The [fresh comparison](properties/reports/kotlin-copy-1482231.json)
+matched 192/192. Dependent histories moved from [50/70](properties/reports/kotlin-dependent-history-before.json)
+to [70/70](properties/reports/kotlin-dependent-history.json) and [70/70](properties/reports/kotlin-dependent-history-fresh.json).
+All 40 scalar compression probes [before](properties/reports/kotlin-compression-before.json)
+and [after](properties/reports/kotlin-compression.json) were rejected at
+integer parsing. They give no evidence about the compressor. Multivalue
+recordings in the two new laws exercise that path. Lists still account
+for 116 skipped standalone Kotlin programs.
+
+From properties after [worker setup](implementations/kotlin/MAINTENANCE.md), run
+
+```sh
+python report_matrix.py reports/count-schedule.json reports/count-schedule-fresh.json \
+  reports/total-schedule.json reports/total-schedule-fresh.json reports/dependent-schedule.json \
+  reports/count-mutations.json --worker kotlin 'sh ../implementations/kotlin/worker.sh' --out /tmp/recheck.json
+python differential.py --vary-budget --cases 32 --seed 1482231 --family dependent \
+  --family counted-draws --family sized-draws --family tuple-copies --family affine-copies \
+  --family product --out /tmp/copies.json --worker sh ../implementations/kotlin/worker.sh
+python recording_widths.py --compression-edges --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --out /tmp/compression.json
+```

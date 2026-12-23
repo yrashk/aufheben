@@ -2583,6 +2583,27 @@
       "title": "C still rejects the first intervals beyond 192 bits",
       "case": "Seed 8652082552265660323, budget one. Draw from 2¹⁹¹ + 1 through 2¹⁹¹ + 3 and fail at 2¹⁹¹ + 2.",
       "body": "**Open.** The [varied-budget campaign](properties/reports/c-distance-1481599.json) preserves two reductions. The second uses seed 5960738862816152546, extends the interval by one and filters for even values. The worker cannot represent either interval. These are input errors before shrinking begins."
+    },
+    {
+      "id": "F300",
+      "category": "Replay",
+      "title": "A copied count can consume more or fewer readings",
+      "case": "Seed 0 with count and readings in 0 through 3. Callback ten draws [2, 1, 3] and callback eleven draws [3, 1, 3, 2].",
+      "body": "Kotlin previously rejected long multi-choice schedules. It now draws a suffix for a longer proposal and saves only the consumed prefix when a count shrinks. [Disabling copying](properties/reports/count-copy-history-control.json) changes 35 traces. [Seven historical errors](properties/reports/kotlin-count-recheck.json) still exceed signed Long bounds."
+    },
+    {
+      "id": "F301",
+      "category": "Replay",
+      "title": "Equal recording payloads can have different compressed bytes",
+      "case": "Seed 898 with maximum 8. The eleventh packet has count seven and readings 7, 7, 4, 0, 3, 6, 3.",
+      "body": "The Kotlin JVM compressor preserved the values but changed the V1 envelope. The [recheck](properties/reports/count-copy-history.json) uses a native Kotlin writer for bodies through 8192 bytes. The [40 wider scalar probes](properties/reports/kotlin-compression.json) still exceed the integer domain and never reach compression."
+    },
+    {
+      "id": "F302",
+      "category": "Replay",
+      "title": "Packet totals still need confirmation when shrinking is off",
+      "case": "Seed 0, maximum 11, budget 32. Fail when the readings sum to at least one. Change the threshold to 122 and replay.",
+      "body": "The [earlier comparison](properties/reports/count-total-history-before.json) exposed worker limits at maximum ten and budget 24 in Java and Racket, and missing confirmations in Lua. All six paths match the [fresh histories](properties/reports/count-total-history-fresh.json). The [shortened confirmation control](properties/reports/count-total-history-control.json) changes every failure trace."
     }
   ]
 }

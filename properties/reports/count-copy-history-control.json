@@ -1,0 +1,357 @@
+{
+  "seed": 1482001,
+  "examples": [
+    [
+      {
+        "hi": 3,
+        "seed": 0,
+        "budget": 12,
+        "divisor": 2
+      },
+      {
+        "hi": 3,
+        "seed": 397,
+        "budget": 18,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 4,
+        "seed": 5934,
+        "budget": 15,
+        "divisor": 3
+      },
+      {
+        "hi": 8,
+        "seed": 1887,
+        "budget": 16,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 4,
+        "seed": 0,
+        "budget": 17,
+        "divisor": 3
+      },
+      {
+        "hi": 5,
+        "seed": 32,
+        "budget": 13,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 8,
+        "seed": 898,
+        "budget": 23,
+        "divisor": 3
+      },
+      {
+        "hi": 9,
+        "seed": 0,
+        "budget": 16,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 9,
+        "seed": 448098,
+        "budget": 15,
+        "divisor": 2
+      },
+      {
+        "hi": 4,
+        "seed": 4095,
+        "budget": 13,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 10,
+        "seed": 256,
+        "budget": 15,
+        "divisor": 2
+      },
+      {
+        "hi": 6,
+        "seed": 70826,
+        "budget": 20,
+        "divisor": 2
+      }
+    ]
+  ],
+  "sha256": "36f3d9449766b027c2251633e22e618e7ea1d232a4cfb8c5325e6534a1048982",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "kotlin-no-copy": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 3,
+            "candidate": 1,
+            "rust_draws": [
+              3,
+              1,
+              3,
+              2
+            ],
+            "candidate_draws": [
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 3,
+            "candidate": 1,
+            "rust_draws": [
+              3,
+              1,
+              1,
+              0
+            ],
+            "candidate_draws": [
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 1,
+          "generate:.choice_nodes": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 24,
+            "field": ".choice_nodes[0].value",
+            "rust": 0,
+            "candidate": 1,
+            "rust_draws": [
+              0
+            ],
+            "candidate_draws": [
+              1,
+              1
+            ]
+          }
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 11,
+            "field": ".choice_nodes[0].value",
+            "rust": 2,
+            "candidate": 3,
+            "rust_draws": [
+              2,
+              0,
+              0
+            ],
+            "candidate_draws": [
+              3,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 10,
+            "field": ".choice_nodes[0].value",
+            "rust": 3,
+            "candidate": 1,
+            "rust_draws": [
+              3,
+              0,
+              0,
+              0
+            ],
+            "candidate_draws": [
+              1,
+              0
+            ]
+          }
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "generate:.choice_nodes": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 14,
+            "field": ".choice_nodes[0].value",
+            "rust": 2,
+            "candidate": 3,
+            "rust_draws": [
+              2,
+              2,
+              2
+            ],
+            "candidate_draws": [
+              3,
+              0,
+              1,
+              0
+            ]
+          }
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin-jdk": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 4,
+          "replay:envelope": 2
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "replay:envelope",
+            "rust": "AXicbcrBCQAACALAoqho/4ET9JkPD8ExZB3VH0l0CVJaBxDrAIY=",
+            "candidate": "AXic42AAAi5GIMGOjWKBUFAlzBCKDcoDABDrAIY="
+          }
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 4,
+          "replay:envelope": 2
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "replay:envelope",
+            "rust": "AXicbcrBCQAACALAoqho/4ET9JkPD8ExZB3VH0l0CVJaBxDrAIY=",
+            "candidate": "AXic42AAAi5GIMGOjWKBUFAlzBCKDcoDABDrAIY="
+          }
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "9cb82c24666f45cf43dba2ff77c942b306aa03e9"
+}

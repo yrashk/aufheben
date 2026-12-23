@@ -20153,13 +20153,13 @@
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
-  "java": "e48d9aaf63022585b9cc6041ce1a841978768c78",
+  "java": "fefccc27b79b372548934a2a519bfbc52656a956",
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
-  "kotlin": "b371b7b7d0f69e45340c26198dc1642e0c788e97",
+  "kotlin": "9cb82c24666f45cf43dba2ff77c942b306aa03e9",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "61daae5c4d9d44ccb05765facfe2de472e83c4b9",
   "logtalk": "d1df63623beed46e121d53a88d9b38c3e101f7df",
-  "lua": "ae07798ae7448309b757e247c946bdbef818a76d",
+  "lua": "fefccc27b79b372548934a2a519bfbc52656a956",
   "nassersala": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "nim": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
@@ -20169,7 +20169,7 @@
   "prolog": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "python": "e48d9aaf63022585b9cc6041ce1a841978768c78",
   "python-frontend": "e48d9aaf63022585b9cc6041ce1a841978768c78",
-  "racket": "375b732cfff4fcc83e23b5d7d3e041d30a1e985b",
+  "racket": "fefccc27b79b372548934a2a519bfbc52656a956",
   "rattle": "0a7a645445d37bd3890f27dd668b67d6e6f4c2d7",
   "rust": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "rust-adapted": "1e1111589d38fc058952f9c9f9124dea05970aa7",
@@ -39704,12 +39704,8 @@
   "kotlin": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 652,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
@@ -40051,12 +40047,8 @@
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 668,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
@@ -40064,8 +40056,8 @@
      "index": 847,
      "message": "worker shrink schedule unsupported"
     },
-    "errors": 5,
-    "matched": 1
+    "errors": 4,
+    "matched": 2
    },
    "counted-exact-length": {
     "differences": 0,
@@ -40078,12 +40070,8 @@
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 781,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
@@ -40091,8 +40079,8 @@
      "index": 805,
      "message": "worker shrink schedule unsupported"
     },
-    "errors": 4,
-    "matched": 2
+    "errors": 3,
+    "matched": 3
    },
    "counted-five": {
     "differences": 0,
@@ -40142,11 +40130,11 @@
    "counted-six": {
     "differences": 0,
     "error": {
-     "index": 835,
-     "message": "mutation schedule unsupported"
+     "index": 839,
+     "message": "worker shrink schedule unsupported"
     },
-    "errors": 2,
-    "matched": 4
+    "errors": 1,
+    "matched": 5
    },
    "counted-ten": {
     "differences": 0,
@@ -40204,30 +40192,18 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 22,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 981,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 1,
-    "matched": 5
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 237,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "dependent-pool": {
     "differences": 0,
@@ -40235,8 +40211,8 @@
      "index": 985,
      "message": "For input string: \"18446744073709551351\""
     },
-    "errors": 3,
-    "matched": 3
+    "errors": 2,
+    "matched": 4
    },
    "dependent-span": {
     "differences": 0,
@@ -40758,12 +40734,8 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 61,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
@@ -41056,12 +41028,8 @@
    },
    "tuple-copies": {
     "differences": 0,
-    "error": {
-     "index": 866,
-     "message": "mutation schedule unsupported"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -45056,7 +45024,7 @@
     "differences": 0,
     "error": {
      "index": 924,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45070,7 +45038,7 @@
     "differences": 0,
     "error": {
      "index": 847,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45079,7 +45047,7 @@
     "differences": 0,
     "error": {
      "index": 931,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 3,
     "matched": 3
@@ -45093,7 +45061,7 @@
     "differences": 0,
     "error": {
      "index": 805,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 3,
     "matched": 3
@@ -45102,7 +45070,7 @@
     "differences": 0,
     "error": {
      "index": 829,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 5,
     "matched": 1
@@ -45111,7 +45079,7 @@
     "differences": 0,
     "error": {
      "index": 823,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 5,
     "matched": 1
@@ -45120,7 +45088,7 @@
     "differences": 0,
     "error": {
      "index": 853,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45129,7 +45097,7 @@
     "differences": 0,
     "error": {
      "index": 792,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45138,7 +45106,7 @@
     "differences": 0,
     "error": {
      "index": 841,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45147,7 +45115,7 @@
     "differences": 0,
     "error": {
      "index": 839,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 1,
     "matched": 5
@@ -45156,7 +45124,7 @@
     "differences": 0,
     "error": {
      "index": 859,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 5,
     "matched": 1
@@ -45165,7 +45133,7 @@
     "differences": 0,
     "error": {
      "index": 810,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45174,7 +45142,7 @@
     "differences": 0,
     "error": {
      "index": 816,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45183,7 +45151,7 @@
     "differences": 0,
     "error": {
      "index": 800,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45192,7 +45160,7 @@
     "differences": 0,
     "error": {
      "index": 786,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45318,7 +45286,7 @@
     "differences": 0,
     "error": {
      "index": 552,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45327,7 +45295,7 @@
     "differences": 0,
     "error": {
      "index": 546,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45341,7 +45309,7 @@
     "differences": 0,
     "error": {
      "index": 1008,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 3,
     "matched": 3
@@ -45764,7 +45732,7 @@
     "differences": 0,
     "error": {
      "index": 43,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 5,
     "matched": 1
@@ -45773,7 +45741,7 @@
     "differences": 0,
     "error": {
      "index": 495,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 2,
     "matched": 4
@@ -45782,7 +45750,7 @@
     "differences": 0,
     "error": {
      "index": 606,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45791,7 +45759,7 @@
     "differences": 0,
     "error": {
      "index": 600,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45800,7 +45768,7 @@
     "differences": 0,
     "error": {
      "index": 594,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45809,7 +45777,7 @@
     "differences": 0,
     "error": {
      "index": 409,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 4,
     "matched": 2
@@ -45818,7 +45786,7 @@
     "differences": 0,
     "error": {
      "index": 593,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 1,
     "matched": 5
@@ -45827,7 +45795,7 @@
     "differences": 0,
     "error": {
      "index": 422,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 2,
     "matched": 4
@@ -45836,7 +45804,7 @@
     "differences": 0,
     "error": {
      "index": 576,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45845,7 +45813,7 @@
     "differences": 0,
     "error": {
      "index": 300,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 6,
     "matched": 0
@@ -45854,7 +45822,7 @@
     "differences": 0,
     "error": {
      "index": 414,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 3,
     "matched": 3
@@ -45863,7 +45831,7 @@
     "differences": 0,
     "error": {
      "index": 1014,
-     "message": "implementations/lua/protocol.lua:141: shrink trace unsupported"
+     "message": "implementations/lua/protocol.lua:150: shrink trace unsupported"
     },
     "errors": 3,
     "matched": 3

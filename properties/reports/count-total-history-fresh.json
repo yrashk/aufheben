@@ -1,0 +1,285 @@
+{
+  "seed": 1482537,
+  "examples": [
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 10,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 101,
+        "shrink": false
+      },
+      "seed": 0,
+      "budget": 24,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 16,
+        "sized": false,
+        "multiple_of": 2,
+        "fail_at": 257,
+        "shrink": false
+      },
+      "seed": 1956,
+      "budget": 24,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 64,
+        "sized": true,
+        "multiple_of": 1,
+        "fail_at": 4097,
+        "shrink": false
+      },
+      "seed": 293,
+      "budget": 48,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 65,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 4226,
+        "shrink": false
+      },
+      "seed": 3050,
+      "budget": 25,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 12,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 145,
+        "shrink": false
+      },
+      "seed": 2028,
+      "budget": 24,
+      "index": 16
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 64,
+        "sized": false,
+        "multiple_of": 2,
+        "fail_at": 4097,
+        "shrink": false
+      },
+      "seed": 6805,
+      "budget": 25,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 32,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 1025,
+        "shrink": false
+      },
+      "seed": 6,
+      "budget": 25,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 65,
+        "sized": true,
+        "multiple_of": 2,
+        "fail_at": 4226,
+        "shrink": false
+      },
+      "seed": 2147483647,
+      "budget": 48,
+      "index": 12
+    }
+  ],
+  "sha256": "a998467e94390648b81756d6bb00a096d236767047759cd35b5a8a30f54cfbe7",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "java": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "fefccc27b79b372548934a2a519bfbc52656a956"
+}

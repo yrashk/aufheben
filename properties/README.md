@@ -8176,3 +8176,78 @@ cc -I. -O2 -ffp-contract=off -std=c11 worker.c build/mutant/hegel.c -ljson-c -lm
 cd ../../properties
 python distant_history.py --worker c-narrow-origin ../implementations/c/build/narrow-origin --out /tmp/narrow.json
 ```
+
+## Copying a count
+
+[Count copy histories](count_copy_history.py) and [late totals](count_total_history.py)
+extend the existing [count](count_schedule.py) and [sum](total_schedule.py)
+schedules. Both use the pinned [generation gate](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L716-L721),
+[copy attempts and cache](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3709)
+and [first failure check](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L2867-L2929).
+Both run with shrinking disabled. Each event must have exactly the
+declared number of readings and the constraints reconstructed from that
+count. A sum excludes the count itself. The observable copy witness is
+a changed count equal to an earlier reading, with every surviving reading
+unchanged. An extended packet must include a nonzero new reading. Values
+alone cannot identify the internal source of a copy. The disabled copy
+control checks which histories depend on that schedule.
+
+| Parent | Subset IDs | Observation |
+|---|---|---|
+| count-copy-history | grow_prefix, trim_prefix | Stop after ten valid cases. |
+| count-copy-history | grow_extended, trim_extended | Extend the budget and check the transition at callback eleven. |
+| count-copy-history | grow_sized, trim_sized | Divide the maximum by the new count, using one for an empty packet. |
+| count-copy-history | grow_filtered, trim_filtered | Reject some early totals, preserve the first ten choice traces and replace rejected cases. |
+| count-copy-history | grow_replay, trim_replay | Fail on the selected sum. A shortened packet must drop unread choices when written again. |
+| count-copy-history | grow_repair, trim_repair | Raise the threshold by one on the same input tape. |
+| count-total-history | scan, stop | Identify a new total after ten passes. Stop one valid case before its first occurrence. |
+| count-total-history | fail | Fail on exactly that sum and preserve the entire preceding history. Check four confirmations and a final recorded callback. |
+| count-total-history | replay, repair | Reproduce the first failure and then raise the threshold above every possible total. |
+
+Seeds 1482001 and 1482167 pair each growth campaign with a trimming
+campaign at the next seed. See [before](reports/count-copy-history-before.json),
+[after](reports/count-copy-history.json), [fresh limits](reports/count-copy-history-limits.json)
+and [repaired fresh](reports/count-copy-history-fresh.json). Late totals
+use 1482401 and 1482537. See [before](reports/count-total-history-before.json),
+[after](reports/count-total-history.json) and [fresh](reports/count-total-history-fresh.json).
+F300–F302 retain the witnesses. Use either script with the same six
+workers or run one subset as shown. Set GSON_JAR as in the Kotlin
+maintenance notes. Use the pinned Python environment for the producer.
+
+```sh
+python count_copy_history.py --seed 1482001 \
+  --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --worker kotlin 'sh ../implementations/kotlin/worker.sh' \
+  --worker racket 'racket ../implementations/racket/worker.rkt' \
+  --worker java 'sh ../implementations/java/worker.sh' --out /tmp/copy.json
+python count_total_history.py --seed 1482537 --subset fail \
+  --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/total.json
+python -m unittest test_count_histories
+```
+
+The [Kotlin controls](reports/count-copy-history-control.json) disable
+the five copy attempts or use the JVM compressor for every recording.
+The first changes 35 generated histories. The second changes four replay
+envelopes while preserving their decoded choices. The [Lua control](reports/count-total-history-control.json)
+omits one confirmation and changes all eight failure histories. The
+controls have no native score. Use temporary sources to reproduce them.
+
+```sh
+cd ../implementations/kotlin
+mkdir -p build/no-copy build/jdk
+sed 's/^        repeat(5) {$/        repeat(0) {/' Aufheben.kt >build/no-copy/Aufheben.kt
+sed '/if (raw.size() <= 8192) return/d' Aufheben.kt >build/jdk/Aufheben.kt
+for name in no-copy jdk; do
+  kotlinc "build/$name/Aufheben.kt" Worker.kt -cp "$GSON_JAR" -include-runtime -d "build/$name.jar"
+done
+cd ../../properties
+python count_copy_history.py --out /tmp/control.json \
+  --worker kotlin-no-copy "java -cp ../implementations/kotlin/build/no-copy.jar:$GSON_JAR aufheben.WorkerKt" \
+  --worker kotlin-jdk "java -cp ../implementations/kotlin/build/jdk.jar:$GSON_JAR aufheben.WorkerKt"
+dir=$(mktemp -d)
+cp ../implementations/lua/*.lua "$dir/"
+sed 's/for i = 1, 5 do/for i = 2, 5 do/' ../implementations/lua/protocol.lua >"$dir/protocol.lua"
+python count_total_history.py --worker lua-short "lua $dir/worker.lua" --out /tmp/short.json
+```
