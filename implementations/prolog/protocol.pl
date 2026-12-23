@@ -34,6 +34,7 @@ generator("ipv4",P,G) :-
 generator("ipv6",P,ipv6(Mixed)) :- Mixed=P.mixed.
 generator("uuid",P,uuid(Version,Nil)) :- Version=P.version, Nil=P.allow_nil.
 generator("float",P,floating(W,P)) :- W=P.width.
+generator("dependent",P,dependent(L,H)) :- L=P.lo, H=P.hi.
 generator("integer",P,integer(L,H)) :- L=P.lo, H=P.hi.
 generator("boolean",_,boolean(0.5)).
 generator("weighted",P,boolean(Q)) :- Q=P.p.
@@ -55,8 +56,10 @@ node(integer(L,H,X), _{type:integer, value:X, was_forced:false,
 node(boolean(P,X), _{type:boolean, value:X, was_forced:F, constraints:_{p:P}}) :-
     ( (P =:= 0 ; P =:= 1) -> F=true ; F=false ).
 
-event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:[Draw], choice_nodes:Nodes}) :-
-    ( Ns=[floating(_,_)] -> draw_hex(X,Draw) ; Draw=X ),
+event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:Draws, choice_nodes:Nodes}) :-
+    ( X=triple(A,B,C) -> Draws=[A,B,C]
+    ; Ns=[floating(_,_)] -> draw_hex(X,Draw), Draws=[Draw]
+    ; Draws=[X] ),
     ( V=reject(_) -> T=reject ; T=V ), maplist(node,Ns,Nodes).
 
 result(passed(_), _{status:pass}).

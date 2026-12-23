@@ -28,6 +28,26 @@ and the next draw is −1. Each callback receives a fresh child stream.
 Generators also include `boolean(P)`, `affine(G,A,B)`, `sample(Values)`
 and `pair(G,H)`. Pairs produce terms of the form `X-Y`.
 
+## Split a distance at a generated point
+
+`dependent(Low,High)` draws endpoints A and B in that interval, then
+chooses X between them, including either endpoint. The property receives
+`triple(A,B,X)`. Travelling via X should cover exactly the direct distance.
+
+```prolog
+split_distance(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
+ordered(triple(A,B,_)) :- A =< B.
+
+check_distance :-
+    check(dependent(-20,20),42,64,split_distance,passed(64)),
+    check(dependent(-20,20),42,12,ordered,counterexample(triple(12,-2,0))).
+```
+
+The distance property passes in either direction. The second check
+shows why the order matters. On callback three the endpoints are
+12 and −2, and the point is zero. All three values and their bounds
+can be arbitrary-size SWI integers.
+
 ## Nested products
 
 Tuples return nested lists. Every leaf draws from the same child stream.
@@ -116,8 +136,8 @@ swipl -q -s tests.pl -g verify -t halt -- ../../fixtures/*.json ../../fixtures/o
 ./worker.sh
 ```
 
-The [verifier](tests.pl) matched 337 frozen histories and 11,016 callbacks,
-skipping 402 histories. The JSON-lines worker supports scalar generation,
+The [verifier](tests.pl) matched 400 frozen histories and 12,912 callbacks,
+skipping 339 histories. The JSON-lines worker supports scalar generation,
 weighted Booleans, addresses, UUIDs, floats, filters and exhaustion.
 The ranked sample matched all 24 IP and UUID histories, including
 IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy

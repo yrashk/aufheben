@@ -36,6 +36,28 @@ in [properties.lgt](properties.lgt) include replay against a changed
 predicate. The `replay/3` message checks a value directly.
 A separate message handles single-float blobs.
 
+## Split a distance at a generated point
+
+`dependent(Low,High)` chooses A and B first, then a point X between
+them. A trip through X should cover the same distance as a direct trip.
+
+```logtalk
+:- object(split_distance).
+    :- public(holds/1).
+    holds(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
+:- end_object.
+
+:- object(distance_example).
+    :- public(run/0).
+    run :-
+        hegel::check(dependent(-20,20),42,64,split_distance,passed(64)).
+:- end_object.
+```
+
+Callback three gives `triple(12,-2,0)`. The direct distance is 14, and
+the two legs cover 12 and 2. The [object tests](properties.lgt) also
+use endpoints between −2¹⁶⁰ and 2¹⁶⁰.
+
 ## Nested Boolean properties
 
 A tuple sends a nested list to the property. This check fixes two Boolean

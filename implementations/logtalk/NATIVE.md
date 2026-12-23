@@ -27,3 +27,8 @@ The `float_blob/2` and `replay_float/3` messages use the shared
 [single-float codec](../prolog/float_tape.pl). The property can inspect
 the projected value after validation. The JSON worker also reports the
 raw choice and its exact payload.
+
+The `dependent(Low,High)` generator sends `triple(A,B,X)` to the
+property. The shared [product runner](../prolog/products.pl) updates
+the third interval after each endpoint copy. The Logtalk object checks
+the distance identity using the backend’s arbitrary-size integers.

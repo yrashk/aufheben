@@ -72,3 +72,18 @@ uncompressed envelope.
 Both workers matched all 36 [bounds probes](../../properties/float_bounds.py)
 and 66 [rounding probes](../../properties/float_rounding.py). The latter
 test both sides of binary32 midpoints and the transition to overflow.
+
+## Dependent integer draws
+
+The [product runner](products.pl) uses the same copy scheduler for
+tuples and dependent triples. It keeps each donor’s three intervals
+alongside its values. This lets the scheduler copy the third draw to
+an endpoint only when their bounds agree. Once a copy changes either
+endpoint, the third interval is computed again. An out-of-range final
+choice becomes the closest allowed integer to zero.
+
+For `dependent(-20,20)` with seed 42 and budget 12, callback ten draws
+16, 4 and 6. The next two callbacks copy one endpoint onto the other.
+The third interval collapses first to [4,4] and then to [16,16].
+The [regression tests](tests.pl) check these bounds and the decimal
+tags used for large values. On the wire the three draws are peers.

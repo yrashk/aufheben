@@ -1,8 +1,8 @@
-:- module(products, [tuple_run/6, tuple_draw/4]).
+:- module(products, [product_run/6, product_draw/4]).
 :- use_module(sampler).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
-:- meta_predicate tuple_run(+, +, +, 2, -, -).
+:- meta_predicate product_run(+, +, +, 2, -, -).
 
 % Compile a fixed product once. Leaves map the flat tape to callback fields.
 % Labels describe generator shapes, independently of individual bounds.
@@ -46,15 +46,34 @@ normalize(integer(L,H),V,X,integer(L,H,X)) :-
     ( between(L,H,V) -> X=V
     ; C is max(L,min(0,H)), (C < H -> X is C+1 ; X is max(L,C-1)) ).
 
-tuple_draw(G,X,Nodes,Child) :-
-    layout(G,_,0,_,_,Slots), fresh(Slots,Raw,Child,_),
-    maplist(normalize,Slots,Raw,Values,Nodes), phrase(project(G,X),Values).
+% A dependent callback has three top-level integer draws. Its structural
+% groups stay fixed. The concrete bounds of slot three belong to the
+% donor case and must be recomputed when a copy changes the endpoints.
+plan(dependent(L,H),Pairs,Slots) :-
+    Base=integer(L,H), members([Base,Base,Base],_,0,3,Pairs,Slots).
+plan(tuple(Parts),Pairs,Slots) :- layout(tuple(Parts),_,0,_,Pairs,Slots).
+
+product_draw(G,X,Nodes,Child) :-
+    plan(G,_,Slots), materialize(G,Slots,fresh,Child,X,_,Nodes,_).
+
+materialize(dependent(L,H),_,Prefix,Child,triple(A,B,X),[A,B,X],Nodes,Slots) :-
+    Base=integer(L,H),
+    ( Prefix=fresh -> choose(Base,A,Child,S1), choose(Base,B,S1,S2)
+    ; Prefix=[A,B,_] ),
+    Lo is min(A,B), Hi is max(A,B),
+    ( Prefix=fresh -> choose(integer(Lo,Hi),X,S2,_)
+    ; Prefix=[_,_,Y], ( between(Lo,Hi,Y) -> X=Y ; X is max(Lo,min(0,Hi)) ) ),
+    Slots=[Base,Base,integer(Lo,Hi)],
+    Nodes=[integer(L,H,A),integer(L,H,B),integer(Lo,Hi,X)].
+materialize(tuple(Parts),Slots,Prefix,Child,X,Values,Nodes,Slots) :-
+    ( Prefix=fresh -> fresh(Slots,Raw,Child,_) ; Raw=Prefix ),
+    maplist(normalize,Slots,Raw,Values,Nodes), phrase(project(tuple(Parts),X),Values).
 
 % Attempts consume parent words lazily. A successful copy spawns a child
 % before the next attempt, even if every choice is supplied by the copy.
-next(none,_,_,_,fresh,none,R,R).
-next(tries(0,_),_,_,_,fresh,none,R,R).
-next(tries(N,Source),Groups,Slots,Seen,Prefix,Pending,R0,R) :-
+next(none,_,_,fresh,none,R,R).
+next(tries(0,_,_),_,_,fresh,none,R,R).
+next(tries(N,Source,Slots),Groups,Seen,Prefix,Pending,R0,R) :-
     N>0, Left is N-1,
     sampler:pick(Groups,Group,R0,R1), length(Group,Size), Last is Size-1,
     sampler:index(Size,I,R1,R2), sampler:index(Last,J0,R2,R3),
@@ -70,23 +89,22 @@ next(tries(N,Source),Groups,Slots,Seen,Prefix,Pending,R0,R) :-
         append([Before,Copy,Middle,Copy,After],Candidate)
     ; R4=R3, Candidate=none ),
     ( Candidate \== none, \+ memberchk(Candidate,Seen) ->
-        Prefix=Candidate, Pending=tries(Left,Source), R=R4
-    ; next(tries(Left,Source),Groups,Slots,Seen,Prefix,Pending,R4,R) ).
+        Prefix=Candidate, Pending=tries(Left,Source,Slots), R=R4
+    ; next(tries(Left,Source,Slots),Groups,Seen,Prefix,Pending,R4,R) ).
 
-tuple_run(G,R0,Budget,Judge,Trace,Result) :-
-    layout(G,_,0,_,Pairs,Slots), groups(Pairs,Groups),
+product_run(G,R0,Budget,Judge,Trace,Result) :-
+    plan(G,Pairs,Slots), groups(Pairs,Groups),
     loop(plan(G,Slots,Groups,Judge,Budget),R0,none,[],0,Trace,Result).
 
 loop(Plan,R0,Pending,Seen,N,[trial(X,V,Nodes)|Trace],Result) :-
     Plan=plan(G,Slots,Groups,Judge,Budget),
-    next(Pending,Groups,Slots,Seen,Prefix,Remaining,R0,R1),
+    next(Pending,Groups,Seen,Prefix,Remaining,R0,R1),
     ( N=0, Budget>1 -> Child=simple, R=R1 ; spawn(R1,R,Child) ),
-    ( Prefix=fresh -> fresh(Slots,Raw,Child,_) ; Raw=Prefix ),
-    maplist(normalize,Slots,Raw,Values,Nodes), phrase(project(G,X),Values),
+    materialize(G,Slots,Prefix,Child,X,Values,Nodes,Bounds),
     once(call(Judge,X,V)), Count is N+1,
     ( V=fail -> Trace=[], Result=counterexample(X)
     ; V=pass, ( Count=Budget ; Slots=[] ) -> Trace=[], Result=passed(Count)
     ; V=pass,
-      ( Count >= 10, Prefix=fresh, Groups \= [] -> Next=tries(5,Values)
+      ( Count >= 10, Prefix=fresh, Groups \= [] -> Next=tries(5,Values,Bounds)
       ; Next=Remaining ),
       loop(Plan,R,Next,[Values|Seen],Count,Trace,Result) ).

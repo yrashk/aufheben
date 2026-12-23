@@ -36,6 +36,11 @@
     holds(X) :- X > 0, X < 1.
 :- end_object.
 
+:- object(split_distance).
+    :- public(holds/1).
+    holds(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -52,6 +57,9 @@
         hegel::replay_float(floating(64,Any), Blob, 1.0000000596046448),
         hegel::replay_float(floating(32,Any), Blob, 1.0),
         \+ hegel::replay_float(floating(32,Limited), Blob, _),
+        hegel::check(dependent(-20,20), 42, 64, split_distance, passed(64)),
+        High is 1<<160, Low is -High,
+        hegel::check(dependent(Low,High), 42, 24, split_distance, passed(24)),
         hegel::check(uuid(4,false), 42, 32, version_four, passed(32)),
         hegel::check(ipv4(4294967294,31), 42, 16, point_to_point, passed(16)),
         hegel::check(ipv6(false), 42, 16, packed_ipv6, passed(16)),

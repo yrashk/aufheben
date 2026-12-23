@@ -77,7 +77,28 @@ replay_tests :-
                        "AAEAAAACAAAAAAAAAAAA","AXicY2RgYGBiAIMP9gACSw=="]),
            \+ replay_float(floating(64,_{}),Bad,_)).
 
+split_distance(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
+ordered(triple(A,B,_)) :- A =< B.
+
+dependent_tests :-
+    G=dependent(-20,20),
+    check(G,42,64,split_distance,passed(64)),
+    check(G,42,12,ordered,counterexample(triple(12,-2,0))),
+    run(G,42,12,always_pass,Trace,passed(12)),
+    nth1(10,Trace,trial(triple(16,4,6),pass,[_,_,integer(4,16,6)])),
+    nth1(11,Trace,trial(triple(4,4,4),pass,[_,_,integer(4,4,4)])),
+    nth1(12,Trace,trial(triple(16,16,16),pass,[_,_,integer(16,16,16)])),
+    L is 1<<160, H is L+4, Y is L+1, number_string(Y,Decimal),
+    answer(_{seed:42,budget:2,program:_{kind:"dependent",lo:L,hi:H}},Reply),
+    protocol:encode(Reply,Wire), [_,Event]=Wire.trace,
+    Tag=["integer",Decimal], Event.draws=[Tag,Tag,Tag],
+    [_,_,Third]=Event.choice_nodes,
+    Third.constraints.min_value=Tag, Third.constraints.max_value=Tag,
+    Huge is 1<<1024, Negative is -Huge,
+    check(dependent(Negative,Huge),42,24,split_distance,passed(24)).
+
 tests :-
+    dependent_tests,
     replay_tests,
     float_tests,
     address_tests,

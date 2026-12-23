@@ -15,9 +15,9 @@ check(G,Seed,Budget,Property,Outcome) :-
 
 property(P,X,V) :- ( call(P,X) -> V=pass ; V=fail ).
 
-run(tuple(Parts),Seed,Budget,Judge,Trace,Result) :- !,
+run(G,Seed,Budget,Judge,Trace,Result) :- product(G), !,
     integer(Budget), Budget > 0, seed(Seed,R0),
-    tuple_run(tuple(Parts),R0,Budget,Judge,Trace,Result).
+    product_run(G,R0,Budget,Judge,Trace,Result).
 run(G,Seed,Budget,Judge,Trace,Result) :-
     integer(Budget), Budget > 0, seed(Seed,R0),
     ( Budget > 1 -> Start=simple ; Start=random ),
@@ -39,7 +39,10 @@ loop(Start,G,Judge,R0,Budget,Valid,Invalid,[trial(X,V,Nodes)|Rest],Result) :-
         ; loop(random,G,Judge,R,Budget,Valid,M,Rest,Result) )
     ).
 
-draw(tuple(Parts),X,Nodes,Child) :- !, tuple_draw(tuple(Parts),X,Nodes,Child).
+product(tuple(_)).
+product(dependent(_,_)).
+
+draw(G,X,Nodes,Child) :- product(G), !, product_draw(G,X,Nodes,Child).
 draw(G,X,Nodes,Child) :- generate(G,X,Nodes,Child,_).
 
 generate(constant(X),X,[],R,R).
