@@ -30,7 +30,9 @@ Lua's fixed-width integer operations.
 Run `lua implementations/lua/worker.lua` from the root. Errors identify
 unsupported requests, including searches requiring shrink traces.
 The comparison checks 15 programs at budgets 1, 2, 9 and 10 against the
-pinned engine. All 60 traces matched. It also checks four recorded integer
+pinned engine. All 60 traces matched. Two further regression searches check a probability
+near one at budget one and a dependent draw on the eleventh trial. Both
+matched, including the full-precision probability and unsigned seed. It also checks four recorded integer
 failures before and after raising the threshold. The eight replays matched
 the expected witnesses, verdicts and blobs. These checks cover scalar
 integers, Booleans, weighted Booleans, filters, rejection exhaustion,

@@ -2,6 +2,7 @@
 import json
 import subprocess
 import oracle
+import reference as ref
 
 integer = dict(kind="integer", lo=-128, hi=256)
 programs = [
@@ -31,6 +32,18 @@ def main():
                 expected = {k: reference[k] for k in ("result", "trace")}
                 assert json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True), (p, seed, budget, str(actual)[:300], str(expected)[:300])
                 tests += 1
+        # A single observation catches dkjson rounding even when the verdict
+        # is unchanged. The eleventh case exercises the repeated-choice pass.
+        for p, seed, budget in [
+            (dict(kind="weighted", p=1 - 2**-35), 0, 1),
+            (dict(kind="dependent", lo=-41, hi=-6), 15755411201416475423, 11),
+        ]:
+            run = oracle.record(p, seed, budget)
+            actual = send(program=p, seed=ref.encode(seed), budget=budget)
+            expected = {k: run[k] for k in ("result", "trace")}
+            assert len(run["trace"]) == budget
+            assert json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
+            tests += 1
         for threshold in (0, 1, 7, 37):
             p = dict(integer, fail_at=threshold)
             result = oracle.record(p, 23, 60)["result"]
