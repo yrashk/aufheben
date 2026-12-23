@@ -50,7 +50,7 @@
               do (when (and (>= k 8) (zerop (logand k (1- k)))) (setf step (floor k 2)))
                  (incf k step))))))
 
-(defun shrink-integer (lo hi first evaluate)
+(defun shrink-integer (lo hi first evaluate &optional (depth 0) interrupt)
   ;; Reduce signed distances, moving a successful pass to the front.
   (let* ((origin (max lo (min hi 0))) (sign (if (< hi 0) -1 1))
          (low (if (< hi 0) 0 (- lo origin))) (high (if (< hi 0) (- hi lo) (- hi origin)))
@@ -89,17 +89,31 @@
          (around ()
            (loop with anchor = best for k from 1 to 5
                  do (neighbor anchor k) (neighbor anchor (- k)))))
-      (loop with passes = (list (lambda () (attempt 0))
-                                (lambda () (when (minusp best) (attempt (- best))))
-                                #'simplify #'binary #'probe #'bounds :around)
-            for wins = nil for idle = nil do
-        (dolist (pass passes)
-          (let ((start best))
-            (if (eq pass :around) (around)
-                (loop for before = best do (funcall pass) until (= before best)))
-            (if (= start best) (push pass idle) (push pass wins))))
-        (unless wins (return))
-        (setf passes (append (nreverse wins) (nreverse idle))))
+      (labels ((leaf ()
+                 (loop with passes = (append (list (lambda () (attempt 0)))
+                                             (when (plusp depth)
+                                               (list (lambda () (funcall interrupt depth 9))))
+                                             (list (lambda () (when (minusp best) (attempt (- best))))
+                                                   #'simplify #'binary #'probe #'bounds :around))
+                       for wins = nil for idle = nil do
+                   (dolist (pass passes)
+                     (let ((start best))
+                       (if (eq pass :around) (around)
+                           (loop for before = best do (funcall pass) until (= before best)))
+                       (if (= start best) (push pass idle) (push pass wins))))
+                   (unless wins (return))
+                   (setf passes (append (nreverse wins) (nreverse idle)))))
+               (structural (level)
+                 (when (plusp level) (funcall interrupt level 9))
+                 (funcall interrupt (1+ level) 1))
+               (descend (level)
+                 (if (= level depth) (leaf)
+                     (let ((start best))
+                       (structural level)
+                       (loop for before = best do (descend (1+ level)) until (= before best))
+                       ;; A successful descent leads the next pass.
+                       (unless (= start best) (descend (1+ level)) (structural level))))))
+        (descend 0))
       (+ origin (* sign best)))))
 
 (defun shrink-pair (hi tape evaluate)
@@ -194,3 +208,23 @@
             (put i (- x d) :inspect)))
         until (eq original best))
       best)))
+
+
+(defun chain-tape (depth values)
+  (loop repeat depth do (setf values (list (cons :clone values))))
+  values)
+
+(defun shrink-child (nodes evaluate)
+  (loop for level from 0 for xs = nodes then (getf node :value)
+        for node = (elt xs 0)
+        do (unless (= (length xs) 1) (error "Expected one nested integer"))
+        until (equal "integer" (getf node :type))
+        do (assert (equal "clone" (getf node :type)))
+        finally
+          (let* ((bounds (getf node :constraints))
+                 (x (shrink-integer
+                     (getf bounds :min-value) (getf bounds :max-value) (getf node :value)
+                     (lambda (n eligible) (funcall evaluate (chain-tape level (list n)) eligible))
+                     level (lambda (depth count)
+                             (dotimes (i count) (funcall evaluate (chain-tape depth nil) nil))))))
+            (return (chain-tape level (list x))))))

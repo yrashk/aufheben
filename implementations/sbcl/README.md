@@ -235,13 +235,41 @@ the engine tries `[3, 0, 3]`. It reaches `[1, 1, 1]` five probes later.
 The [saved programs](../../properties/README.md#checking-list-callbacks-across-workers)
 also cover fixed pairs and cases where optional elements are necessary.
 
-### Unused clone records
+### Child streams
 
-The scalar decoder validates nested choice sequences through depth 100.
-A well-formed clone after the requested scalar is unused. A missing child
-invalidates the tape. The decoder retains a marker for each outer clone
-so it cannot silently substitute a subsequent scalar for a requested clone.
-Generating independent cloned streams remains open.
+Use `clone-stream` inside a property. An optional parent argument creates
+a grandchild. Pass the child as the second argument to `draw` for integer
+or Boolean choices. Each child expires when the callback returns.
+
+```lisp
+(flet ((property ()
+         (let ((child (clone-stream (clone-stream))))
+           (when (>= (draw (integers 0 32) child) 7) (fail)))))
+  (let ((result (check #'property :seed 7 :test-cases 100)))
+    (assert (equal '(7) (failure-values result)))
+    (replay #'property (failure-blob result))))
+```
+
+A nested integer shrinks through its enclosing streams. Use
+`:shrink nil` with `check` to reproduce a mixed failure without
+minimizing it. Replay validates nested records through depth 100 and
+keeps only the consumed prefix of each stream.
+
+From `properties/` under SBCL 2.5.2, hegeltest 0.6.1 and libhegel 0.53.8,
+the following run matched all 216 varied-budget histories. The prefix
+check passed 42 probes. Exact replay matched 807 failures and 807
+changed predicates, skipping 239 nonfailures.
+
+```bash
+worker=../implementations/sbcl/worker.sh
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --seed 1452595 --cases 24 --out /tmp/sbcl-streams.json --worker "$worker"
+python clone_prefix.py --out /tmp/sbcl-prefix.json --worker sbcl "$worker"
+python recheck.py reports/{v-streams,java-streams,java-streams-before,branch-blocks-before,branch-blocks,branch-probe}.json --replay-only --check-fixed --exact-blob --worker "$worker"
+```
 
 From `properties/`, the [boundary checks](../../properties/scalar_replay.py) matched all
 58 probes. Another 630 matched with `--cases 12` at the default seed.

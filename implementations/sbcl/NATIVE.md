@@ -117,3 +117,15 @@ excludes zero entirely. Also, SBCL 2.5.2 can read decimal `4.4e-323` as
 eight units of the smallest subnormal. The nearest value is nine units.
 The [protocol parser](json.lisp) rounds decimal subnormals directly to
 units of 2⁻¹⁰⁷⁴ using integer arithmetic.
+
+### Child streams
+
+`clone-stream` forks the parent RNG using four words and shares only
+the case distribution weights. Children have independent trial state,
+choice tapes and spans. The callback can alternate draws between live
+children. [engine.lisp](engine.lisp) captures these draws in callback
+order and freezes the nested records in creation order. The scalar
+shrinker descends through child boundaries and replays each interrupted
+candidate. The 300-byte encoder follows the same bounded match search
+as the Python implementation. Larger blocks and exceptional Huffman
+tables still use system zlib and may produce different bytes.

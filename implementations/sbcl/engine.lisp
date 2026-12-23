@@ -1,7 +1,7 @@
 (in-package #:aufheben)
 
 (defstruct failure blob values)
-(defstruct trial source tape mode nodes draws spans vector-bounds counted)
+(defstruct trial source tape mode nodes draws spans vector-bounds counted owner (depth 0) child-spans)
 (defvar *trial*)
 (defvar *exit*)
 
@@ -16,7 +16,12 @@
 
 (defun record-span (label &optional empty)
   (let ((i (length (trial-nodes *trial*))))
-    (pushnew (cons i (if empty i (1+ i))) (cdr (span-group label)) :test #'equal)))
+    (pushnew (cons i (if empty i (1+ i))) (cdr (span-group label)) :test #'equal)
+    (when (trial-owner *trial*)
+      (let ((id (ecase label
+                  (:integer "12151622342271564127") (:int "4292566895643532246")
+                  (:boolean "11831254163728645249") (:bool "14264759746430117512"))))
+        (push (vector id i i nil) (trial-child-spans *trial*))))))
 
 (defun grouped (label generator)
   ;; Register at entry so the parent precedes its children in the group order.
@@ -25,8 +30,18 @@
       (unwind-protect (funcall generator)
         (pushnew (cons start (length (trial-nodes *trial*))) (cdr group) :test #'equal)))))
 
-(defun draw (generator)
-  (let ((x (funcall generator)))
+(defun ensure-current (stream)
+  (unless (or (eq stream *trial*) (eq (trial-owner stream) *exit*))
+    (error "Child stream belongs to a different trial"))
+  stream)
+
+(defun draw (generator &optional (stream *trial*))
+  "Draw on the parent or a child. Keep callback order separate from tape order."
+  (let ((x (let ((*trial* (ensure-current stream))) (funcall generator))))
+    (when (trial-owner stream)
+      (let ((end (length (trial-nodes stream))))
+        (loop for span in (trial-child-spans stream) while (= (aref span 1) (aref span 2))
+              do (setf (aref span 2) end))))
     (push x (trial-draws *trial*))
     x))
 
@@ -41,6 +56,41 @@
           ((eq :shrink (trial-mode *trial*)) (throw *exit* :interrupted))
           ((eq :replay (trial-mode *trial*)) (error "Tape ended early"))
           (t (funcall sample (trial-source *trial*))))))
+
+(defun clone-stream (&optional (parent *trial*))
+  "Start an independent stream from PARENT. Its lifetime is one callback."
+  (ensure-current parent)
+  (when (>= (trial-depth parent) 100) (error "Clone nesting too deep"))
+  (let* ((*trial* parent)
+         (prefix (next-choice (lambda (x) (and (consp x) (eq (car x) :clone)))
+                              (constantly nil) (constantly nil)))
+         (source (trial-source parent))
+         ;; Clones reuse the case distributions without drawing new weights.
+         (stream (make-trial :owner *exit* :mode (trial-mode parent)
+                             :depth (1+ (trial-depth parent)) :tape (cdr prefix)
+                             :source (when source
+                                       (let ((copy (copy-source source)))
+                                         (setf (source-rng copy)
+                                               (coerce (loop repeat 4 collect (word (source-rng source))) 'vector))
+                                         copy)))))
+    (push (list :type "clone" :value stream :was-forced nil) (trial-nodes parent))
+    stream))
+
+(defun finish-nodes (trial)
+  ;; Freeze child records only after all interleaved draws have finished.
+  (loop for node in (nreverse (trial-nodes trial))
+        for x = (getf node :value)
+        collect (if (trial-p x)
+                    (list :type "clone" :value (coerce (finish-nodes x) 'vector)
+                          :was-forced nil :constraints
+                          (list :spans (coerce (nreverse (trial-child-spans x)) 'vector)))
+                    node)))
+
+(defun node-tape (nodes)
+  (map 'list (lambda (node)
+               (let ((x (getf node :value)))
+                 (if (equal "clone" (getf node :type)) (cons :clone (node-tape x)) x)))
+       nodes))
 
 (defun integer-choice (lo hi &optional dependent)
   (record-span :int)
@@ -178,7 +228,7 @@
          (a (car left)) (b (cdr left)) (c (car right)) (d (cdr right)))
     (when (and (< a b) (< c d)
                (equal (getf (nth a nodes) :constraints) (getf (nth c nodes) :constraints)))
-      (let* ((values (loop for node in nodes collect (getf node :value)))
+      (let* ((values (node-tape nodes))
              (prefix
                (if (<= d b)
                    (append (subseq values 0 c) (nthcdr a values))
@@ -194,7 +244,7 @@
          (verdict (catch *exit* (funcall property) :pass)))
     (when (and (not prefix-ok) (not (eq phase :generate)) (trial-tape *trial*)) (error "Unused tape"))
     (setf (trial-draws *trial*) (nreverse (trial-draws *trial*))
-          (trial-nodes *trial*) (nreverse (trial-nodes *trial*)))
+          (trial-nodes *trial*) (finish-nodes *trial*))
     (when observe
       (funcall observe
                (append (list :phase (string-downcase phase) :verdict (string-downcase verdict)
@@ -214,7 +264,7 @@
   ;; A shorter program consumes just its prefix, including the empty prefix.
   (multiple-value-bind (verdict final)
       (invoke property nil (decode-tape blob) :final observe nil t)
-    (let ((used (loop for node in (trial-nodes final) collect (getf node :value))))
+    (let ((used (node-tape (trial-nodes final))))
       (values (encode-tape used) verdict final))))
 
 (defun replay (property blob &key observe)
@@ -224,18 +274,20 @@
 
 (load (merge-pathnames "counted.lisp" *load-truename*))
 
-(defun shrink-failure (property trial observe root)
+(defun shrink-failure (property trial observe root shrink)
   (let* ((nodes (trial-nodes trial))
-         (tape (loop for node in nodes collect (getf node :value)))
+         (tape (node-tape nodes))
          (sizes (trial-vector-bounds trial))
          (element (getf (second nodes) :constraints))
          (x (car tape)) (bounds (getf (first nodes) :constraints))
          (lo (getf bounds :min-value)) (hi (getf bounds :max-value)))
-    (dotimes (i 5) (confirm property tape :unreported observe))
+    (dotimes (i (if shrink 5 4)) (confirm property tape :unreported observe))
     (flet ((evaluate (xs eligible)
              (eq :fail (invoke property nil xs :shrink observe eligible))))
       (let* ((best
                (cond
+                 ((not shrink) tape)
+                 ((and (consp x) (eq (car x) :clone)) (shrink-child nodes #'evaluate))
                  ((trial-counted trial) (shrink-counted property trial root observe))
                  ((and sizes (< (car sizes) (cdr sizes))
                        ;; A single integer vector consumes the entire tape.
@@ -264,7 +316,7 @@
              (final (confirm property best :final observe)))
         (make-failure :blob (encode-tape best) :values (trial-draws final))))))
 
-(defun check (property &key (seed 0) (test-cases 100) observe suppress-filter)
+(defun check (property &key (seed 0) (test-cases 100) observe suppress-filter (shrink t))
   "Run a nullary property. Use DRAW, ASSUME and FAIL in the callback."
   (check-type seed (unsigned-byte 64))
   (check-type test-cases (integer 1 *))
@@ -276,7 +328,7 @@
           for source = (unless (and (zerop (+ valid invalid)) (> test-cases 1)) (child root))
           do (multiple-value-bind (verdict trial) (invoke property source prefix :generate observe)
                (let ((nodes (trial-nodes trial)))
-                 (setf (gethash (loop for node in nodes collect (getf node :value)) seen) t)
+                 (setf (gethash (node-tape nodes) seen) t)
                  (ecase verdict
                    (:pass
                     (unless nodes (return :pass))
@@ -285,7 +337,7 @@
                       (setf groups (loop for entry in (reverse (trial-spans trial))
                                          when (cddr entry) collect (sort (copy-list (cdr entry)) #'< :key #'car))
                             previous nodes tries (if groups 5 0))))
-                   (:fail (return (shrink-failure property trial observe root)))
+                   (:fail (return (shrink-failure property trial observe root shrink)))
                    ((:reject :interrupted)
                     (incf invalid)
                     (when (and (not suppress-filter) (< valid 10) (>= invalid 50))

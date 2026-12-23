@@ -59,28 +59,31 @@
 
 (defun encode-tape (values)
   (let ((data (make-array 32 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
-    (flet ((emit (x &optional (n 1))
-             (dotimes (i n) (vector-push-extend (ldb (byte 8 (* i 8)) x) data))))
-      (emit (length values) 4)
-      (dolist (x values)
-        (etypecase x
-          (integer
-           (let ((size (1+ (floor (integer-length x) 8))))
-             (emit 0) (emit 10) (emit size 4) (emit x size)))
-          (double-float (emit 2) (emit (double-bits x) 8))
-          (boolean (emit 1) (emit (if x 1 0)))
-          ((vector (unsigned-byte 8))
-           (emit 3) (emit (length x) 4)
-           (loop for b across x do (emit b)))
-          (raw-text
-           (let ((words (raw-text-data x)))
-             (emit 4) (emit (/ (length words) 4) 4)
-             (loop for b across words do (emit b))))
-          (string
-           (emit 4) (emit (length x) 4)
-           (loop for c across x for n = (char-code c) do
-             (when (<= #xd800 n #xdfff) (error "Invalid scalar"))
-             (emit n 4)))))
+    (labels ((emit (x &optional (n 1))
+               (dotimes (i n) (vector-push-extend (ldb (byte 8 (* i 8)) x) data)))
+             (records (xs)
+               (emit (length xs) 4)
+               (dolist (x xs)
+                 (etypecase x
+                   (cons (assert (eq :clone (car x))) (emit 5) (records (cdr x)))
+                   (integer
+                    (let ((size (1+ (floor (integer-length x) 8))))
+                      (emit 0) (emit 10) (emit size 4) (emit x size)))
+                   (double-float (emit 2) (emit (double-bits x) 8))
+                   (boolean (emit 1) (emit (if x 1 0)))
+                   ((vector (unsigned-byte 8))
+                    (emit 3) (emit (length x) 4)
+                    (loop for b across x do (emit b)))
+                   (raw-text
+                    (let ((words (raw-text-data x)))
+                      (emit 4) (emit (/ (length words) 4) 4)
+                      (loop for b across words do (emit b))))
+                   (string
+                    (emit 4) (emit (length x) 4)
+                    (loop for c across x for n = (char-code c) do
+                      (when (<= #xd800 n #xdfff) (error "Invalid scalar"))
+                      (emit n 4)))))))
+      (records values)
       (let ((packed (short-deflate data)))
         (base64 (if (< (length packed) (length data))
                     (concatenate 'vector #(1) packed) (concatenate 'vector #(0) data)))))))
@@ -97,8 +100,7 @@
                  ;; Validate every declared nested choice, even after a
                  ;; consumed prefix. Keep its position distinct from scalars.
                  (5 (when (>= depth 100) (error "Clone nesting too deep"))
-                    (loop repeat (take 4) do (item (1+ depth)))
-                    :clone)
+                    (cons :clone (loop repeat (take 4) collect (item (1+ depth)))))
                  (3 (let ((n (take 4)))
                       (when (> n (- (length data) i)) (error "Truncated octets"))
                       (subseq data i (incf i n))))

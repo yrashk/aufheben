@@ -1,27 +1,48 @@
 (in-package #:aufheben)
 ;; Short RFC 1951 blocks matching miniz_oxide 0.8.9. See LICENSE.miniz.
-(defparameter *lengths* #(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131))
-(defparameter *distances* #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129))
+(defparameter *lengths* #(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258))
+(defparameter *distances* #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257))
 (defparameter *order* #(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15))
 
 (defun code-index (x table)
   (position-if (lambda (n) (<= n x)) table :from-end t))
 
 (defun tokenize (data)
-  (labels ((longest (i)
-             (let ((n 2) (d 0))
-               (loop for j downfrom (1- i) to 1
-                     for k = (loop for a from i below (length data) for b from j
-                                   while (= (aref data a) (aref data b)) count t)
-                     when (> k n) do (setf n k d (- i j)))
-               (values n d))))
-    (loop with i = 0 while (< i (length data))
-          collect (multiple-value-bind (n d) (longest i)
-                    (cond ((or (zerop d) (> (longest (1+ i)) n))
-                           (prog1 (list (aref data i) 0 0) (incf i)))
-                          (t (incf i n) (list (+ 257 (code-index n *lengths*)) n d))))
-            into tokens
-          finally (return (nconc tokens (list '(256 0 0)))))))
+  ;; A level-six miniz probe visits up to three preceding hash matches.
+  ;; A matching suffix ends the probe even if the full prefix is shorter.
+  (let* ((size (length data)) (prior (make-array size :initial-element 0))
+         (heads (make-hash-table)))
+    (loop for i from 1 below (- size 2)
+          for key = (logand 32767 (logxor (ash (aref data i) 10)
+                                         (ash (aref data (1+ i)) 5) (aref data (+ i 2))))
+          do (setf (aref prior i) (gethash key heads 0) (gethash key heads) i))
+    (labels ((longest (i &optional (n 2))
+               (let ((limit (min 258 (- size i))) (d 0) (j i))
+                 (when (> limit n)
+                   (loop repeat (if (< n 32) 43 11)
+                         when (loop repeat 3 do
+                                (setf j (aref prior j))
+                                (when (zerop j) (return-from longest (values n d)))
+                                thereis (and (= (aref data (+ i n -1)) (aref data (+ j n -1)))
+                                             (= (aref data (+ i n)) (aref data (+ j n)))))
+                           do (let ((k (loop for k below limit
+                                             while (= (aref data (+ i k)) (aref data (+ j k)))
+                                             count t)))
+                                (when (> k n)
+                                  (setf n k d (- i j))
+                                  (when (= n limit) (return))))))
+                 (values n d))))
+      (loop with i = 0 with tokens = nil while (< i size) do
+        (multiple-value-bind (n d) (longest i)
+          (loop while (and (plusp d) (< n 128)) do
+            (multiple-value-bind (longer offset) (longest (1+ i) n)
+              (when (zerop offset) (return))
+              (push (list (aref data i) 0 0) tokens)
+              (incf i)
+              (setf n longer d offset)))
+          (cond ((zerop d) (push (list (aref data i) 0 0) tokens) (incf i))
+                (t (push (list (+ 257 (code-index n *lengths*)) n d) tokens) (incf i n))))
+        finally (return (nreverse (cons '(256 0 0) tokens)))))))
 
 (defun widths (symbols minimum)
   (let* ((n (max minimum (1+ (reduce #'max symbols :initial-value 0))))
@@ -64,7 +85,7 @@
     (nreverse runs)))
 
 (defun short-deflate (data)
-  (when (> (length data) 147) (return-from short-deflate (codec data t)))
+  (when (> (length data) 300) (return-from short-deflate (codec data t)))
   (let ((out (make-array 32 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0))
         (pending 0) (offset 0) (items (tokenize data)) lit dist)
     (labels ((put (x n)
@@ -106,7 +127,7 @@
         (emit lit v)
         (when (plusp d)
           (let ((i (- v 257)) (j (code-index d *distances*)))
-            (put (- n (aref *lengths* i)) (max 0 (1- (floor i 4))))
+            (put (- n (aref *lengths* i)) (if (= i 28) 0 (max 0 (1- (floor i 4)))))
             (emit dist j)
             (put (- d (aref *distances* j)) (max 0 (1- (floor j 2)))))))
       (put 0 (mod (- offset) 8))
