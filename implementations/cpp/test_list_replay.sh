@@ -57,3 +57,13 @@ packet='{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":tr
 printf "$packet\n" 34 17 | "$worker" | grep -Fq '"draws":[2,1,33],"phase":"final","verdict":"fail"'
 printf "$packet\n" 35 17 | "$worker" | grep -Fq '"verdict":"pass"'
 printf "$packet\n" 34 3 | "$worker" | grep -Fq '"error":'
+
+# With no shrinking the same packet is confirmed four times.
+packet='{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":13%s}}'
+result=$(printf "$packet\n" ',"shrink":false,"multiple_of":13' | "$worker")
+test "$(printf '%s\n' "$result" | grep -o '"phase":"unreported"' | wc -l)" -eq 4
+printf '%s\n' "$result" | grep -Fq '"blob":"AXicY2EAAi5GIMEModhReMwABDgAQQ=="'
+printf "$packet\n" ',"shrink":false,"sized":true' | "$worker" | grep -Fq '"status":"pass"'
+for extra in '' ',"shrink":true'; do
+    printf "$packet\n" "$extra" | "$worker" | grep -Fq '"error":'
+done

@@ -274,5 +274,6 @@ word directly. The `floatBoundaries` law checks this case.
 
 The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
-count and unused suffix contribute nothing. Generation and shrinking by
-total remain open.
+count and unused suffix contribute nothing. With `shrink: false`,
+generation stops at the first failure. `Series.checkPacket` passes the total to the predicate and skips length reduction.
+Shrinking by total remains open.

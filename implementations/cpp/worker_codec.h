@@ -122,6 +122,13 @@ json counted_values(const engine::TestCase& tc) {
 }
 
 bool counted_supported(const json& p, bool replay = false) {
+    if (!replay && p.at("kind")=="counted-sum") {
+        auto hi = number(p.at("hi"));
+        if (!p.contains("shrink") || p.at("shrink")!=false || hi<1 || hi>10 ||
+            !p.contains("fail_at") || bound(p.at("fail_at"))<0 ||
+            (p.contains("fail_through") && bound(p.at("fail_through"))<bound(p.at("fail_at"))))
+            return false;
+    }
     return p.at("lo")==0 && number(p.at("hi")) <= (replay ? std::numeric_limits<size_t>::max() : 65) &&
            (!p.contains("multiple_of") || number(p.at("multiple_of"))>0);
 }

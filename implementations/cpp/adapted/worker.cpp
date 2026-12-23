@@ -142,7 +142,7 @@ void validate(const json& p, bool child = false, bool replay = false) {
     if (!child && kind=="ipv6" && p.size()==2 && p.at("mixed").is_boolean()) return;
     if (!child && kind=="uuid" && p.size()==3 && number(p.at("version"))<=5 &&
         (!p.at("allow_nil").get<bool>() || !number(p.at("version")))) return;
-    if (!child && (kind=="counted" || (replay && kind=="counted-sum")) && counted_supported(p,replay)) return;
+    if (!child && (kind=="counted" || kind=="counted-sum") && counted_supported(p,replay)) return;
     if (!child && collection_program(kind)) return;
     if (!child && kind=="tree" && p.size()==5) {
         validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
@@ -333,6 +333,10 @@ json execute(const json& request) {
         throw std::runtime_error("missing failure");
     }
     hegel::Settings settings{.test_cases=number(request.at("budget")),.seed=number(request.at("seed"))};
+    if (p.at("kind")=="counted-sum") {
+        if (settings.test_cases<1 || settings.test_cases>24) throw std::invalid_argument("invalid totals budget");
+        settings.shrink_counted = false;
+    }
     if (p.value("suppress_filter",false)) settings.suppress_health_check = {hegel::HealthCheck::FilterTooMuch};
     auto body = [&](engine::TestCase& state) {
         hegel::TestCase tc(state);

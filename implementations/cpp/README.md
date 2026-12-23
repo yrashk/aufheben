@@ -624,5 +624,21 @@ done
 
 Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
 34 is divisible by 17. Change the divisor to 3 and remove the `grep`
-pipeline to see the rejection error. The `counted-sum` program currently
-supports replay only.
+pipeline to see the rejection error.
+
+## Can the same packet trip the alarm?
+
+Set an alarm at 13 and give each reading a limit of 10. Then share
+the same limit across the whole packet. Use the same seed both times.
+
+```sh
+for shared in false true; do
+  printf '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"sized":%s,"fail_at":13,"shrink":false}}\n' "$shared" |
+    build/check | grep -o '"draws":\[[0-9,]*\]\|"status":"[a-z]*"' | awk '!seen[$0]++'
+done
+```
+
+The first run fails with `[3,7,3,3]`. The readings sum to exactly 13.
+With the shared limit each of three readings can reach at most 3.
+This time `[3,2,1,1]` passes. Set `shrink` to `false` explicitly to
+keep the first failure unchanged.

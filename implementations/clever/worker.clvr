@@ -393,7 +393,7 @@ fun generate(req: &JsonValue, defaultBudget: &String, original: &JsonValue): Byt
         return shapeResponse(p,original.get("program") ?: return null,seed,budget)
     }
     if (kind == "tree") { return treeResponse(p,seed,budget) }
-    if (kind == "counted") { return countResponse(p,seed,budget) }
+    if (kind == "counted" || kind == "counted-sum") { return countResponse(p,seed,budget,kind == "counted-sum") }
     if (kind == "streams") { return branchResponse(p,seed,budget,null) }
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
     val coin = kind == "boolean" || kind == "weighted"
@@ -4238,7 +4238,7 @@ enum CountPhase { Generate, Unreported, Shrink, Final }
 data CountTrial(val words: Buf<I64>, val phase: CountPhase, val failed: Bool?, val accepted: Bool)
 data CountReport(val trace: Buf<CountTrial>, val failure: Buf<I64>, val health: Bool, val exhausted: Bool)
 data CountSearch(val spec: Series, val rng: Stream, val trace: Buf<CountTrial>,
-                 val initial: Buf<I64>, val best: Buf<I64>, val history: Buf<Buf<I64>>)
+                 val initial: Buf<I64>, val best: Buf<I64>, val history: Buf<Buf<I64>>, val byTotal: Bool)
 
 fun Series.limit(&this, n: U64): I64 =
     if (this.shape == Shape.SizedCounted && n > 0) { this.hi/n.truncI64() } else { this.hi }
@@ -4287,7 +4287,12 @@ fun CountSearch.trial(&mut this, prefix: &Buf<I64>, extra: U64, minimal: Bool, p
         else if (prefix[i] > bound) { words.push(if (bound > 0) { 1i64 } else { 0i64 }) }
         else { words.push(prefix[i]) }
     }
-    val failed = if (words.len == length) { pred(n) } else { null }
+    var value = n
+    if (this.byTotal) {
+        value = 0
+        for (i in 1u64 until words.len) { value = value + words[i] }
+    }
+    val failed = if (words.len == length) { pred(value) } else { null }
     // Coarse alternatives may lower the minimum without an acceptance
     // flag on this callback.
     if (phase == CountPhase.Shrink && failed == true && countBefore(words,this.best)) {
@@ -4538,10 +4543,15 @@ fun CountSearch.sweep(&mut this, k: U64, pred: (I64) -> Bool?) {
 // The nullable predicate receives the length. A null verdict consumes
 // the whole tape but does not count toward the valid example budget.
 fun Series.checkCount(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64) -> Bool?): CountReport? {
+    this.checkPacket(seed,budget,suppress,false,pred)
+}
+
+// A total-dependent predicate cannot use a length-only reduction.
+fun Series.checkPacket(&this, seed: U64, budget: U64, suppress: Bool, byTotal: Bool, pred: (I64) -> Bool?): CountReport? {
     if (!this.counted() || this.lo != 0 || this.hi < 0 || this.hi > 1024 || budget < 1 || budget > 10000) {
         return null
     }
-    var d = CountSearch(this,stream(seed),Buf<CountTrial>(),Buf<I64>(),Buf<I64>(),Buf<Buf<I64>>())
+    var d = CountSearch(this,stream(seed),Buf<CountTrial>(),Buf<I64>(),Buf<I64>(),Buf<Buf<I64>>(),byTotal)
     var seen = hashSetOf<Bytes>()
     var copies = Copies(Buf<I64>(),0)
     var valid = 0u64
@@ -4554,10 +4564,11 @@ fun Series.checkCount(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64)
         seen.add(rowKey(words))
         if (failed == true) {
             d = d.copy(initial = words.share(),best = words.share())
-            for (i in 0u64 until 5u64) {
+            val checks = if (byTotal) { 4u64 } else { 5u64 }
+            for (i in 0u64 until checks) {
                 if (d.trial(words,0,false,CountPhase.Unreported,false,pred) != true) { return null }
             }
-            if (!d.reduce(pred)) { return null }
+            if (!byTotal && !d.reduce(pred)) { return null }
             val best = d.best.share()
             if (d.trial(best,0,false,CountPhase.Final,false,pred) != true) { return null }
             val result = CountReport(d.trace.share(),best,false,false)
@@ -4614,7 +4625,11 @@ fun Series.writeCount(&this, e: &CountTrial, out: &mut Buf<U8>) {
     out.push(125u8)
 }
 
-fun countResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
+fun countResponse(p: &JsonValue, seed: U64, budget: U64, byTotal: Bool): Bytes? {
+    if (byTotal) {
+        val mode = p.get("shrink") ?: return null
+        if (mode.asBool() != false || p.get("fail_at") == null) { return null }
+    }
     val lo = signed(token(p,"lo") ?: "") ?: return null
     val hi = signed(token(p,"hi") ?: "") ?: return null
     val shape = if (flag(p,"sized")) { Shape.SizedCounted } else { Shape.Counted }
@@ -4624,8 +4639,10 @@ fun countResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
     if (divisor <= 0) { return null }
     val threshold = p.get("fail_at") != null
     val start = listThreshold(token(p,"fail_at") ?: "0") ?: return null
-    val stop = listThreshold(token(p,"fail_through") ?: wire(hi)) ?: return null
-    val run = g.checkCount(seed,budget,flag(p,"suppress_filter")) { n ->
+    if (hi < 0 || hi > 1024) { return null }
+    val maximum = if (byTotal) { hi*hi } else { hi }
+    val stop = listThreshold(token(p,"fail_through") ?: wire(maximum)) ?: return null
+    val run = g.checkPacket(seed,budget,flag(p,"suppress_filter"),byTotal) { n ->
         if ((even && n%2 != 0) || n%divisor != 0) { null }
         else { threshold && n.toI128() >= start && n.toI128() <= stop }
     } ?: return null

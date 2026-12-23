@@ -195,4 +195,17 @@ in a wide accumulator. The leading count appears only in the output
 tape. Run [the replay tests](test_list_replay.sh) with either worker
 to check rejection and a raised threshold.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+Both workers set `Settings::shrink_counted` to `false` for the
+[shared native runner](include/hegel/hegel.h). The property receives
+four unreported confirmations and a final call using the original
+choices. Run [the replay script](test_list_replay.sh) with
+`build/check` or `build/adapted-worker` to exercise both paths.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

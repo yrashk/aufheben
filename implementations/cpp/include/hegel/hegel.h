@@ -29,6 +29,7 @@ struct Settings {
     uint64_t test_cases = 100;
     std::optional<uint64_t> seed = std::nullopt;
     std::vector<HealthCheck> suppress_health_check = {};
+    bool shrink_counted = true;
 };
 
 namespace detail {
@@ -1064,8 +1065,12 @@ inline void run(const std::function<void(TestCase&)>& body, Settings settings,
                     TestCase candidate(std::nullopt,&tape,nullptr,values.size()<=values.front());
                     return evaluate(candidate,phase,eligible)==Status::fail;
                 };
-                for (int i=0; i<5; ++i)
+                for (int i=0; i<(settings.shrink_counted ? 5 : 4); ++i)
                     if (!retry(xs,"unreported")) throw std::runtime_error("unstable failure");
+                if (!settings.shrink_counted) {
+                    if (!retry(xs,"final")) throw std::runtime_error("failure did not reproduce");
+                    std::rethrow_exception(failure);
+                }
                 CountedReducer<Stream> reducer(*config,root,[&](const Counts& values,bool eligible) {
                     return retry(values,"shrink",eligible);
                 });

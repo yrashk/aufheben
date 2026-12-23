@@ -30,7 +30,7 @@ bool composable(const json& p) {
 bool supported(const json& p) {
     auto& k = p.at("kind");
     if (k == "streams") return streams_supported(p);
-    if (k == "counted") return counted_supported(p);
+    if (k == "counted" || k == "counted-sum") return counted_supported(p);
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6u + p.contains("fail_through") && p.at("lo") == 0 &&
                (number(p.at("minimum")) < number(p.at("maximum")) ||
@@ -275,7 +275,9 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     struct Failure {};
     hegel::detail::Tape failure_choices;
     json output;
-    const bool counted = p.at("kind")=="counted";
+    const bool total = p.at("kind")=="counted-sum";
+    const bool counted = p.at("kind")=="counted" || total;
+    if (total && (budget<1 || budget>24)) throw std::invalid_argument("invalid totals budget");
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
     if (p.at("kind")=="tree") composed = compile(p);
@@ -347,6 +349,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json result = {{"status","pass"}};
     try {
         hegel::Settings settings{.test_cases=budget,.seed=seed};
+        settings.shrink_counted = !total;
         if (p.value("suppress_filter",false))
             settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
         hegel::detail::run(body,settings,observe);
@@ -380,7 +383,7 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
     if (kind == "streams") return stream_program(program,seed,budget);
-    if (kind == "counted" || kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
+    if (kind == "counted" || kind == "counted-sum" || kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
