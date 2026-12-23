@@ -59,8 +59,14 @@ pub const Recipe = struct {
     }
 
     // Sizes and scalar bounds constrain choices, not the generator's label.
+    fn spanKind(p: Recipe) Kind {
+        // Weight is a choice constraint. Both Boolean constructors share
+        // the generator span label, including when comparing tuple shapes.
+        return if (p.kind == .weighted) .boolean else p.kind;
+    }
+
     fn sameShape(a: Recipe, b: Recipe) bool {
-        if (a.kind != b.kind or a.parts.len != b.parts.len) return false;
+        if (a.spanKind() != b.spanKind() or a.parts.len != b.parts.len) return false;
         for (a.parts, b.parts) |x, y| if (!x.sameShape(y)) return false;
         return true;
     }
@@ -786,4 +792,27 @@ test "nested weighted flags record forced choices without consuming random words
     try std.testing.expectError(error.InvalidReplay, strict.draw(&recipe));
     const invalid = Recipe{ .kind = .weighted, .probability = std.math.nan(f64) };
     try std.testing.expectError(error.InvalidProgram, invalid.validate(0));
+}
+
+test "weighted and fair flags share a generator label at the first copy attempt" {
+    const Watch = struct {
+        fn observe(ctx: ?*anyopaque, event: Event) !void {
+            const n: *usize = @ptrCast(@alignCast(ctx.?));
+            n.* += 1;
+            if (n.* == 11) {
+                const fields = event.value.?.array;
+                try std.testing.expect(!fields[0].boolean);
+                try std.testing.expect(!fields[1].array[0].boolean);
+                try std.testing.expect(!fields[1].array[1].boolean);
+            }
+        }
+    };
+    const fair = Recipe{ .kind = .boolean };
+    const forced = Recipe{ .kind = .weighted, .probability = 0 };
+    const pair = Recipe{ .kind = .tuple, .parts = &.{ fair, fair } };
+    const nested = Recipe{ .kind = .tuple, .parts = &.{ forced, pair } };
+    var n: usize = 0;
+    const status = try check(std.testing.allocator, nested, .{ .seed = 0, .budget = 11, .context = &n, .observe = Watch.observe });
+    try std.testing.expectEqual(h.Status.pass, status);
+    try std.testing.expectEqual(11, n);
 }

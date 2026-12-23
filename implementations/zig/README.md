@@ -40,7 +40,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 56 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 57 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -100,8 +100,9 @@ compares the same pair of flags with and without this forced prefix,
 then checks that the next random words still agree.
 
 The worker matched all 192 histories across plain, forced, fair and
-weighted Boolean tuples with budgets through ten. This comparison does
-not exercise mutation after the tenth valid callback.
+weighted Boolean tuples with budgets through ten. It also matched all
+192 repetitions at budget 24, which exercise mutation after the tenth
+valid callback. See the [first copy regression](NATIVE.md#copy-candidates-in-weighted-tuples).
 
 ## Bounded lists
 
