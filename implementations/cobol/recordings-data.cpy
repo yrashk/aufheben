@@ -37,3 +37,4 @@
 01 rec-b pic x(4096).
 01 rec-order usage binary-long.
 01 rec-check pic x(4096).
+copy "deflate-data.cpy".

@@ -1,0 +1,589 @@
+include "lib/lira-x64.fi"
+include "lib/elf-obj.fi"
+
+; V1 single-block writer, following miniz_oxide 0.8.9. See LICENSE.miniz.
+; pack(zeroed scratch[50000], body, length, output[length+1])
+; Return envelope length or zero for raw. Keep the header, token choices,
+; Huffman tie order, checksum and size comparison inside Lira.
+; ctx offsets: 0 output, 8 bit cursor, 16 byte capacity, 24 token end,
+; 32/40 alphabet lengths, 48 header runs end, 56 code length count,
+; 64 code length permutation. Trees use 16 bytes per node:
+; frequency, width, canonical code, parent index (four bytes each).
+; Literals at 128, distances at 9344, length codes at 10368.
+; Joined widths at 11000. Tokens at 12000, header runs at 45000.
+obj.func "pack"
+    c.enter
+    jlt r2, 9, raw
+    jgt r2, 1024, raw
+    st [ctx + 0], r3
+    set r0, 24
+    st [ctx + 8], r0
+    st [ctx + 16], r2
+    set r0, 0x9c7801
+    st4 [r3 + 0], r0
+    mov s0, r1
+    mov s1, r2
+    mov s2, s0
+    add s1, s0
+    mov s3, ctx
+    add s3, 12000
+scan:
+    jge s2, s1, finish_tokens
+    set r0, 2
+    call match
+lazy:
+    jeq r1, 0, literal
+    jge r0, 128, copy
+    push r0
+    push r1
+    add s2, 1
+    call match
+    sub s2, 1
+    pop r3
+    pop r2
+    jne r1, 0, delay
+    mov r0, r2
+    mov r1, r3
+    jmp copy
+delay:
+    push r0
+    push r1
+    call emit_literal
+    pop r1
+    pop r0
+    jmp lazy
+literal:
+    call emit_literal
+    jmp scan
+emit_literal:
+    ld1 r0, [s2 + 0]
+    add s2, 1
+    set r1, 0
+    set r2, 0
+    jmp token
+copy:
+    add s2, r0
+    push r1
+    jeq r0, 258, longest
+    sub r0, 3
+    mov r1, r0
+    set r2, 0
+length_slot:
+    jlt r0, 8, length_ready
+    shr r0, 1
+    add r2, 1
+    jmp length_slot
+length_ready:
+    mov r3, r2
+    shl r3, 2
+    add r0, r3
+    add r0, 257
+    jmp put_length
+longest:
+    set r0, 285
+    set r1, 0
+    set r2, 0
+put_length:
+    call token
+    pop r0
+    sub r0, 1
+    mov r1, r0
+    set r2, 0
+distance_slot:
+    jlt r0, 4, distance_ready
+    shr r0, 1
+    add r2, 1
+    jmp distance_slot
+distance_ready:
+    add r0, r2
+    add r0, r2
+    add r0, 576
+    call token
+    jmp scan
+
+; r0 symbol (distance symbols offset by 576), r1 extra value, r2 bit count.
+token:
+    shl r0, 4
+    add r0, ctx
+    add r0, 128
+    ld4 r3, [r0 + 0]
+    add r3, 1
+    st4 [r0 + 0], r3
+    st [s3 + 0], r0
+    st4 [s3 + 8], r1
+    st4 [s3 + 12], r2
+    add s3, 16
+    return
+
+; r0 starting length, r1 distance. Scan backward over equal hashes.
+; Index zero terminates the chain. Check three candidates per probe.
+hash:
+    ld1 r5, [r3 + 0]
+    shl r5, 10
+    ld1 r6, [r3 + 1]
+    shl r6, 5
+    xor r5, r6
+    ld1 r6, [r3 + 2]
+    xor r5, r6
+    and r5, 32767
+    return
+match:
+    set r1, 0
+    mov r2, s1
+    sub r2, s2
+    jle r2, 258, bounded
+    set r2, 258
+bounded:
+    jle r2, r0, matched
+    mov r3, s2
+    call hash
+    mov s4, r5
+    set r4, 129
+    jlt r0, 32, search
+    set r4, 33
+search:
+    sub r3, 1
+    jle r3, s0, matched
+    call hash
+    jne r5, s4, search
+    add r3, r0
+    add s2, r0
+    ld1 r5, [r3 + -1]
+    ld1 r6, [s2 + -1]
+    jne r5, r6, suffix_checked
+    ld1 r5, [r3 + 0]
+    ld1 r6, [s2 + 0]
+suffix_checked:
+    sub r3, r0
+    sub s2, r0
+    jeq r5, r6, compare_bytes
+    sub r4, 1
+    jne r4, 0, search
+    return
+compare_bytes:
+    push r4
+    set r4, 0
+equal_prefix:
+    add r3, r4
+    ld1 r5, [r3 + 0]
+    sub r3, r4
+    add s2, r4
+    ld1 r6, [s2 + 0]
+    sub s2, r4
+    jne r5, r6, compared
+    add r4, 1
+    jlt r4, r2, equal_prefix
+compared:
+    jle r4, r0, unchanged
+    mov r0, r4
+    mov r1, s2
+    sub r1, r3
+unchanged:
+    pop r4
+    jeq r0, r2, matched
+    ; Round the remaining candidate budget down to the previous group.
+    set r5, 0
+round_group:
+    add r5, 3
+    jlt r5, r4, round_group
+    mov r4, r5
+    sub r4, 3
+    jne r4, 0, search
+matched:
+    return
+
+finish_tokens:
+    set r0, 256
+    set r1, 0
+    set r2, 0
+    call token
+    st [ctx + 24], s3
+    ; Adler-32 over uncompressed bytes.
+    set r0, 1
+    set r1, 0
+checksum:
+    ld1 r2, [s0 + 0]
+    add r0, r2
+    jlt r0, 65521, sum2
+    sub r0, 65521
+sum2:
+    add r1, r0
+    jlt r1, 65521, summed
+    sub r1, 65521
+summed:
+    add s0, 1
+    jlt s0, s1, checksum
+    st [ctx + 88], r0
+    st [ctx + 96], r1
+    ld r0, [ctx + 16]
+    jge r0, 48, dynamic
+    set r0, 3
+    set r1, 3
+    call bits
+    mov s0, ctx
+    add s0, 128
+    set s1, 288
+    set r0, 0
+fixed_width:
+    set r1, 8
+    jlt r0, 144, store_width
+    jge r0, 280, store_width
+    set r1, 9
+    jlt r0, 256, store_width
+    set r1, 7
+store_width:
+    st4 [s0 + 4], r1
+    add s0, 16
+    add r0, 1
+    jlt r0, 288, fixed_width
+    sub s0, 4608
+    call codes
+    mov s0, ctx
+    add s0, 9344
+    set s1, 32
+    set r0, 32
+    set r1, 5
+fixed_dist:
+    st4 [s0 + 4], r1
+    add s0, 16
+    sub r0, 1
+    jne r0, 0, fixed_dist
+    sub s0, 512
+    call codes
+    jmp body
+
+; s0 tree, s1 minimum size, s2 maximum size. Stable minimum pairs,
+; leaves before parents. Return s1 actual symbol count, r0 max width.
+tree:
+    mov r0, s2
+trim_tree:
+    jle r0, s1, trimmed
+    mov r1, r0
+    shl r1, 4
+    add r1, s0
+    ld4 r1, [r1 + -16]
+    jne r1, 0, trimmed
+    sub r0, 1
+    jmp trim_tree
+trimmed:
+    mov s1, r0
+    mov s2, r0
+    shl s2, 4
+    add s2, s0
+pair:
+    mov r0, s0
+    set r1, 0
+    set r2, 0
+    set r3, 65535
+    set r4, 65535
+find_pair:
+    ld4 r5, [r0 + 0]
+    jeq r5, 0, advance
+    jge r5, r4, advance
+    jge r5, r3, second
+    mov r4, r3
+    mov r2, r1
+    mov r1, r0
+    mov r3, r5
+    jmp advance
+second:
+    mov r2, r0
+    mov r4, r5
+advance:
+    add r0, 16
+    jlt r0, s2, find_pair
+    jeq r2, 0, depths
+    add r3, r4
+    st4 [s2 + 0], r3
+    set r3, 0
+    st4 [r1 + 0], r3
+    st4 [r2 + 0], r3
+    mov r3, s2
+    sub r3, s0
+    st4 [r1 + 12], r3
+    st4 [r2 + 12], r3
+    add s2, 16
+    jmp pair
+depths:
+    set s4, 0
+    set r0, 0
+depth:
+    mov r1, r0
+    shl r1, 4
+    add r1, s0
+    mov r2, r1
+    set r3, 0
+walk:
+    ld4 r2, [r2 + 12]
+    jeq r2, 0, root
+    add r2, s0
+    add r3, 1
+    jmp walk
+root:
+    jne r3, 0, depth_ready
+    ld4 r3, [r1 + 0]
+    jeq r3, 0, depth_ready
+    set r3, 1
+depth_ready:
+    st4 [r1 + 4], r3
+    jle r3, s4, depth_next
+    mov s4, r3
+depth_next:
+    add r0, 1
+    jlt r0, s1, depth
+    call codes
+    mov r0, s4
+    return
+
+codes:
+    set r0, 1
+    set r1, 0
+by_width:
+    mov r2, s0
+    mov r3, s1
+by_symbol:
+    ld4 r4, [r2 + 4]
+    jne r4, r0, skip_code
+    st4 [r2 + 8], r1
+    add r1, 1
+skip_code:
+    add r2, 16
+    sub r3, 1
+    jne r3, 0, by_symbol
+    shl r1, 1
+    add r0, 1
+    jle r0, 15, by_width
+    return
+
+dynamic:
+    mov s0, ctx
+    add s0, 128
+    set s1, 257
+    set s2, 286
+    call tree
+    jgt r0, 15, raw
+    st [ctx + 32], s1
+    mov s3, ctx
+    add s3, 11000
+    call widths
+    push s3
+    mov s0, ctx
+    add s0, 9344
+    set s1, 1
+    set s2, 20
+    call tree
+    pop s3
+    jgt r0, 15, raw
+    st [ctx + 40], s1
+    call widths
+    mov s1, s3
+    mov s0, ctx
+    add s0, 11000
+    mov s3, ctx
+    add s3, 45000
+run:
+    ld1 s2, [s0 + 0]
+    set s4, 0
+more:
+    add s4, 1
+    add s0, 1
+    jge s0, s1, counted
+    ld1 r0, [s0 + 0]
+    jeq r0, s2, more
+counted:
+    jeq s2, 0, repeats
+    call width_literal
+repeats:
+    jlt s4, 3, leftovers
+    mov r1, s4
+    jeq s2, 0, zeros
+    set r0, 16
+    set r2, 2
+    jle r1, 6, short_run
+    set r1, 6
+    jmp short_run
+zeros:
+    jgt r1, 10, many_zeros
+    set r0, 17
+    set r2, 3
+short_run:
+    sub s4, r1
+    sub r1, 3
+    jmp run_token
+many_zeros:
+    set r0, 18
+    set r2, 7
+    jle r1, 138, long_run
+    set r1, 138
+long_run:
+    sub s4, r1
+    sub r1, 11
+run_token:
+    add r0, 640
+    call token
+    jmp repeats
+width_literal:
+    mov r0, s2
+    add r0, 640
+    set r1, 0
+    set r2, 0
+    sub s4, 1
+    jmp token
+leftovers:
+    jeq s4, 0, next_run
+    call width_literal
+    jmp leftovers
+next_run:
+    jlt s0, s1, run
+    st [ctx + 48], s3
+    mov s0, ctx
+    add s0, 10368
+    set s1, 19
+    set s2, 19
+    call tree
+    jgt r0, 7, raw
+    ; RFC 1951 code length permutation, little endian.
+    set r0, 0x0609070800121110
+    st [ctx + 64], r0
+    set r0, 0x020d030c040b050a
+    st [ctx + 72], r0
+    set r0, 0x0f010e
+    st [ctx + 80], r0
+    set s1, 19
+trim_order:
+    jle s1, 4, header
+    mov r0, s1
+    sub r0, 1
+    call order_width
+    jne r0, 0, header
+    sub s1, 1
+    jmp trim_order
+order_width:
+    add r0, ctx
+    ld1 r0, [r0 + 64]
+    shl r0, 4
+    add r0, s0
+    ld4 r0, [r0 + 4]
+    return
+widths:
+    ld4 r0, [s0 + 4]
+    st1 [s3 + 0], r0
+    add s3, 1
+    add s0, 16
+    sub s1, 1
+    jne s1, 0, widths
+    return
+header:
+    set r0, 5
+    set r1, 3
+    call bits
+    ld r0, [ctx + 32]
+    sub r0, 257
+    set r1, 5
+    call bits
+    ld r0, [ctx + 40]
+    sub r0, 1
+    set r1, 5
+    call bits
+    mov r0, s1
+    sub r0, 4
+    set r1, 4
+    call bits
+    set s2, 0
+order_loop:
+    mov r0, s2
+    call order_width
+    set r1, 3
+    call bits
+    add s2, 1
+    jlt s2, s1, order_loop
+    mov s0, ctx
+    add s0, 45000
+    ld s1, [ctx + 48]
+    call write_tokens
+body:
+    mov s0, ctx
+    add s0, 12000
+    ld s1, [ctx + 24]
+    call write_tokens
+    ld r0, [ctx + 8]
+    add r0, 7
+    shr r0, 3
+    mov r2, r0
+    add r0, 4
+    ld r1, [ctx + 16]
+    jgt r0, r1, raw
+    ld r1, [ctx + 0]
+    add r1, r2
+    ld r2, [ctx + 96]
+    st1 [r1 + 1], r2
+    shr r2, 8
+    st1 [r1 + 0], r2
+    ld r2, [ctx + 88]
+    st1 [r1 + 3], r2
+    shr r2, 8
+    st1 [r1 + 2], r2
+    c.leave
+raw:
+    set r0, 0
+    c.leave
+
+write_tokens:
+    ld r0, [s0 + 0]
+    ld4 r1, [r0 + 4]
+    ld4 r0, [r0 + 8]
+    ; Canonical codes go most significant bit first.
+    mov r2, r1
+    set r3, 0
+reverse_code:
+    shl r3, 1
+    mov r4, r0
+    and r4, 1
+    or r3, r4
+    shr r0, 1
+    sub r2, 1
+    jgt r2, 0, reverse_code
+    mov r0, r3
+    call bits
+    ld4 r0, [s0 + 8]
+    ld4 r1, [s0 + 12]
+    call bits
+    add s0, 16
+    jlt s0, s1, write_tokens
+    return
+
+; Low r1 bits of r0, least significant bit first. Once full, keep the
+; cursor saturated so the caller always selects the raw representation.
+bits:
+    ld r2, [ctx + 8]
+    ld r3, [ctx + 0]
+    ld r4, [ctx + 16]
+    shl r4, 3
+bit_loop:
+    jeq r1, 0, bits_done
+    jge r2, r4, bits_done
+    mov r5, r2
+    shr r5, 3
+    add r5, r3
+    mov r6, r2
+    and r6, 7
+    jne r6, 0, partly_written
+    set r6, 0
+    st1 [r5 + 0], r6
+partly_written:
+    push r1
+    mov r1, r0
+    and r1, 1
+    shlv r1, r6
+    ld1 r6, [r5 + 0]
+    or r6, r1
+    st1 [r5 + 0], r6
+    pop r1
+    shr r0, 1
+    add r2, 1
+    sub r1, 1
+    jmp bit_loop
+bits_done:
+    st [ctx + 8], r2
+    return
+obj.end

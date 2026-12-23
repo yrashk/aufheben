@@ -51,3 +51,12 @@ spans and passes signed 32-bit scales and offsets. [Lira](worker.fi)
 writes the unmodified choice to the history before applying the formula
 in 64-bit registers. The device receives both values. The existing
 sampling limits apply to the input interval.
+
+[pack.fi](pack.fi) implements the short V1 writer in Lira. Its matching,
+code lengths, bit ordering and Adler-32 checksum follow the single-block
+algorithm in [miniz_oxide 0.8.9](LICENSE.miniz) via Aufheben's
+[Python port](../python/hegel/short_deflate.py). The C transport provides
+50,000 zeroed scratch bytes and the output buffer. It uses the raw envelope
+when Lira returns zero. This includes ties, bodies outside 9–1,024 bytes
+and Huffman trees exceeding the supported code lengths. The independent
+[test driver](pack_test.c) uses system zlib to read Lira's output.

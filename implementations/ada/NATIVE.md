@@ -45,3 +45,12 @@ signed strings. GNAT 14 limits big integers to 201 limbs. The typed
 `Replay_Integer` convenience API and affine maps retain that runtime limit. System
 zlib supplies only decompression and checksum validation. The tape limit
 is 1 MiB after decoding and the consumed integer can use up to 4,096 bytes.
+
+The [Ada writer](hegel-recordings-short_envelope.adb) follows the
+[Python encoder](../python/hegel/short_deflate.py) and miniz_oxide 0.8.9
+([license](LICENSE.miniz)). It searches three-byte hash chains with lazy
+lookahead, uses fixed Huffman codes for 9–47 body bytes and builds dynamic
+tables for 48–1,024. Ada computes the Adler-32 checksum and selects the
+compressed envelope only when it is shorter. Larger bodies and code
+tables beyond DEFLATE width limits stay raw, which can change the exact
+recording relative to Rust.

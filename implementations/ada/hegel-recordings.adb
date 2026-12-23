@@ -19,6 +19,8 @@ package body Hegel.Recordings is
       if not Ok then raise Constraint_Error; end if;
    end Require;
 
+   function Short_Envelope (Data : String) return String is separate;
+
    function Encode (Data : String) return Unbounded_String is
       Bits, N : Natural := 0;
       Text : Unbounded_String;
@@ -206,9 +208,9 @@ package body Hegel.Recordings is
          end loop;
          X := To_Unbounded_String (Decimal (Raw (1 .. N)));
          Require (not Less (To_String (X), Lower) and not Less (Upper, To_String (X)));
-         return (X, Encode (ASCII.NUL & ASCII.SOH & (1 .. 4 => ASCII.NUL)
+         return (X, Encode (Short_Envelope (ASCII.SOH & (1 .. 4 => ASCII.NUL)
                    & ASCII.LF & Character'Val (N mod 256) & Character'Val (N / 256)
-                   & ASCII.NUL & ASCII.NUL & Raw (1 .. N)));
+                   & ASCII.NUL & ASCII.NUL & Raw (1 .. N))));
       end;
    end Replay_Decimal;
 

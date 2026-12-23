@@ -71,8 +71,17 @@ dependent histories and 42 histories varying the callback budget.
 zlib-compressed V1 envelopes. It checks the length of each declared
 record, including unused records and nested clones. Legacy fixed-width
 tags preserve signedness. The arbitrary-width tag uses little-endian
-two’s complement. The encoder writes a raw envelope with just the
-consumed integer and the shortest signed representation.
+two’s complement. The encoder writes just the consumed integer in the
+shortest signed representation.
+
+`AufhebenShortDeflate` implements a single DEFLATE block in Pharo,
+following the [Python encoder](../python/hegel/short_deflate.py) and
+miniz_oxide 0.8.9 under [MIT](LICENSE.miniz). It searches matching triples
+with one-byte lookahead. Bodies of 9–47 bytes use fixed codes and bodies
+of 48–1,024 bytes use dynamic codes. The writer keeps raw bytes on ties,
+outside those sizes or when a Huffman code exceeds its width limit.
+These fallbacks can differ from the reference. The [native tests](Tests.st)
+compare complete recordings and decode both signs at the upper boundary.
 
 The worker checks the recorded value against the current input bounds
 before drawing. For an affine map, the trace includes the underlying

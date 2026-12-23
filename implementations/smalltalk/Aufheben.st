@@ -447,6 +447,215 @@ seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress o
     ^ Dictionary newFrom: {'status' -> 'pass'}
 ! !
 
+"Single-block DEFLATE for V1 recordings. Match selection, Huffman tie
+ order and length runs follow miniz_oxide 0.8.9 via the Python port.
+ See LICENSE.miniz and RFC 1951 sections 3.2-3.3."
+(Object << #AufhebenShortDeflate
+    slots: { #data. #prior. #output. #bits. #pending };
+    package: 'Aufheben') install!
+
+!AufhebenShortDeflate methodsFor: 'matches'!
+indexTriples
+    "The first byte is omitted, since zero is the chain terminator
+     in the reference's zero-based indexing."
+    | heads |
+    heads := Dictionary new.
+    prior := Array new: data size withAll: 0.
+    2 to: data size - 2 do: [:i | | key |
+        key := (((data at: i) << 10 bitXor: (data at: i + 1) << 5)
+            bitXor: (data at: i + 2)) bitAnd: 32767.
+        prior at: i put: (heads at: key ifAbsent: [0]).
+        heads at: key put: i]
+!
+matchAt: i longerThan: initial
+    "Each probe visits up to three candidates, stopping at the first
+     matching pair of bytes around the end of the current best match."
+    | length distance limit j probes |
+    length := initial.
+    distance := 0.
+    limit := 258 min: data size - i + 1.
+    limit <= length ifTrue: [^ {length. distance}].
+    j := i.
+    probes := initial < 32 ifTrue: [43] ifFalse: [11].
+    probes timesRepeat: [ | attempts found |
+        attempts := 0. found := false.
+        [attempts < 3 and: [found not]] whileTrue: [
+            j := prior at: j.
+            j = 0 ifTrue: [^ {length. distance}].
+            attempts := attempts + 1.
+            found := (data at: i + length - 1) = (data at: j + length - 1)
+                and: [(data at: i + length) = (data at: j + length)]].
+        found ifTrue: [ | n |
+            n := 0.
+            [n < limit and: [(data at: j + n) = (data at: i + n)]] whileTrue: [n := n + 1].
+            n > length ifTrue: [length := n. distance := i - j].
+            n = limit ifTrue: [^ {length. distance}]]].
+    ^ {length. distance}
+!
+tokens
+    "Literals have one symbol. Matches have a length and a distance."
+    | i stream |
+    self indexTriples.
+    stream := OrderedCollection new.
+    i := 1.
+    [i <= data size] whileTrue: [ | best next |
+        best := self matchAt: i longerThan: 2.
+        "Delay a match only when the next position gives a longer one."
+        [best second > 0 and: [best first < 128 and: [
+            next := self matchAt: i + 1 longerThan: best first.
+            next second > 0]]] whileTrue: [
+                stream add: {data at: i}.
+                i := i + 1.
+                best := next].
+        best second = 0
+            ifTrue: [
+                stream add: {data at: i}.
+                i := i + 1]
+            ifFalse: [
+                stream add: (self length: best first distance: best second).
+                i := i + best first]].
+    stream add: #(256).
+    ^ stream
+!
+length: n distance: d
+    | lengths distances a b |
+    lengths := #(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258).
+    distances := #(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769).
+    a := lengths findLast: [:base | base <= n].
+    b := distances findLast: [:base | base <= d].
+    ^ {256 + a. n - (lengths at: a). a = 29 ifTrue: [0] ifFalse: [a - 1 // 4 - 1 max: 0].
+        b - 1. d - (distances at: b). b - 1 // 2 - 1 max: 0}
+! !
+
+!AufhebenShortDeflate methodsFor: 'Huffman coding'!
+widths: symbols minimum: minimum
+    "Break ties first by symbol and then by creation order. Each node
+     contains its frequency, ordinal and the list of leaves it covers."
+    | counts widths nodes serial |
+    counts := Dictionary new.
+    symbols do: [:symbol | counts at: symbol put: (counts at: symbol ifAbsent: [0]) + 1].
+    serial := symbols inject: minimum into: [:size :symbol | size max: symbol + 1].
+    widths := ByteArray new: serial.
+    nodes := SortedCollection sortBlock: [:a :b |
+        a first = b first ifTrue: [a second < b second] ifFalse: [a first < b first]].
+    counts keysAndValuesDo: [:symbol :frequency | nodes add: {frequency. symbol. {symbol}}].
+    nodes size = 1 ifTrue: [widths at: nodes first second + 1 put: 1].
+    [nodes size > 1] whileTrue: [ | left right leaves |
+        left := nodes removeFirst.
+        right := nodes removeFirst.
+        leaves := left third , right third.
+        leaves do: [:v | widths at: v + 1 put: (widths at: v + 1) + 1].
+        nodes add: {left first + right first. serial. leaves}.
+        serial := serial + 1].
+    ^ widths
+!
+codes: widths
+    "Canonical codes run most significant bit first. Reverse once for
+     the little-endian bit writer."
+    | code table |
+    code := 0.
+    table := Array new: widths size.
+    1 to: widths max do: [:width |
+        code := code << 1.
+        widths withIndexDo: [:w :i |
+            w = width ifTrue: [ | reversed |
+                reversed := 0.
+                1 to: width do: [:k | reversed := (reversed << 1) + (code bitAt: k)].
+                table at: i put: {reversed. width}.
+                code := code + 1]]].
+    ^ table
+!
+runs: widths
+    | i packed |
+    packed := OrderedCollection new.
+    i := 1.
+    [i <= widths size] whileTrue: [ | first width n |
+        first := i.
+        width := widths at: i.
+        [i <= widths size and: [(widths at: i) = width]] whileTrue: [i := i + 1].
+        n := i - first.
+        width > 0 ifTrue: [packed add: {width. 0. 0}. n := n - 1].
+        [n >= 3] whileTrue: [ | k |
+            k := n min: (width = 0 ifTrue: [138] ifFalse: [6]).
+            packed add: (width > 0 ifTrue: [{16. k - 3. 2}]
+                ifFalse: [k <= 10 ifTrue: [{17. k - 3. 3}] ifFalse: [{18. k - 11. 7}]]).
+            n := n - k].
+        n timesRepeat: [packed add: {width. 0. 0}]].
+    ^ packed
+!
+header: literals distances: distances
+    | order packed widths codes count |
+    order := #(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15).
+    packed := self runs: literals , distances.
+    widths := self widths: (packed collect: #first) minimum: 19.
+    widths max > 7 ifTrue: [^ false].
+    count := (order findLast: [:v | (widths at: v + 1) > 0]) max: 4.
+    self put: 5 bits: 3;
+        put: literals size - 257 bits: 5;
+        put: distances size - 1 bits: 5;
+        put: count - 4 bits: 4.
+    1 to: count do: [:i | self put: (widths at: (order at: i) + 1) bits: 3].
+    codes := self codes: widths.
+    packed do: [:item |
+        self writeCode: (codes at: item first + 1);
+            put: item second bits: item third].
+    ^ true
+! !
+
+!AufhebenShortDeflate methodsFor: 'writing'!
+put: value bits: count
+    bits := bits + (value << pending).
+    pending := pending + count.
+    [pending >= 8] whileTrue: [
+        output nextPut: (bits bitAnd: 255).
+        pending := pending - 8.
+        bits := bits >> 8]
+!
+writeCode: pair
+    self put: pair first bits: pair second
+!
+finish
+    | a b |
+    pending > 0 ifTrue: [output nextPut: bits].
+    a := 1. b := 0.
+    data do: [:byte |
+        a := (a + byte) \\ 65521.
+        b := (b + a) \\ 65521].
+    output nextPut: b >> 8; nextPut: (b bitAnd: 255);
+        nextPut: a >> 8; nextPut: (a bitAnd: 255).
+    ^ output contents
+!
+compress: body
+    "Return a zlib stream or nil when the body is outside this encoder."
+    | items lit dist |
+    (body size between: 9 and: 1024) ifFalse: [^ nil].
+    data := body.
+    bits := pending := 0.
+    output := ByteArray new writeStream.
+    output nextPut: 120; nextPut: 156.
+    items := self tokens.
+    data size < 48
+        ifTrue: [
+            self put: 3 bits: 3.
+            lit := (ByteArray new: 144 withAll: 8), (ByteArray new: 112 withAll: 9),
+                (ByteArray new: 24 withAll: 7), (ByteArray new: 8 withAll: 8).
+            dist := ByteArray new: 32 withAll: 5]
+        ifFalse: [
+            lit := self widths: (items collect: #first) minimum: 257.
+            dist := self widths: ((items select: [:item | item size > 1]) collect: #fourth) minimum: 1.
+            ((lit max > 15 or: [dist max > 15]) or: [(self header: lit distances: dist) not])
+                ifTrue: [^ nil]].
+    lit := self codes: lit.
+    dist := self codes: dist.
+    items do: [:item |
+        self writeCode: (lit at: item first + 1).
+        item size > 1 ifTrue: [
+            self put: item second bits: item third;
+                writeCode: (dist at: item fourth + 1);
+                put: item fifth bits: item sixth]].
+    ^ self finish
+! !
+
 (Object << #AufhebenIntegerTape
     slots: { #bytes. #cursor };
     package: 'Aufheben') install!
@@ -475,8 +684,8 @@ decode: blob
     ^ self new read: raw
 !
 encode: value
-    "V1 raw envelope with one arbitrary-width signed integer in little-endian order."
-    | magnitude width buffer |
+    "V1 envelope with one arbitrary-width signed integer in little-endian order."
+    | magnitude width buffer packed |
     value isInteger ifFalse: [self error: 'Expected an integer'].
     magnitude := value negative ifTrue: [-1 - value] ifFalse: [value].
     width := magnitude highBit // 8 + 1.
@@ -486,6 +695,10 @@ encode: value
     1 to: width do: [:i | | byte |
         byte := magnitude byteAt: i.
         buffer at: 11 + i put: (value negative ifTrue: [255 - byte] ifFalse: [byte])].
+    buffer size <= 1025 ifTrue: [
+        packed := AufhebenShortDeflate new compress: buffer allButFirst.
+        (packed notNil and: [packed size < (buffer size - 1)]) ifTrue: [
+            ^ (#[1] , packed) base64Encoded]].
     ^ buffer base64Encoded
 ! !
 

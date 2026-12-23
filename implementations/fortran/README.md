@@ -70,6 +70,41 @@ Bounds and values use decimal strings so a recording can exceed the
 compiler’s integer range. After a successful call, `canonical` contains
 a new recording of just that value in the current signed format.
 
+## When does one byte matter?
+
+Take two positive integers whose recordings each occupy 47 bytes before
+compression. One starts with seven zero bytes in little-endian order.
+The other starts with eight. Both have enough repetition to compress,
+but the first saves no space after including the compression header and
+checksum. The second saves one byte.
+
+Try these calls in [the replay example](replay.f90), just before
+`end program`. Rebuild with `make build/replay` and run `build/replay`.
+
+```fortran
+  call replay_integer('AXicY2QAAi5VBjgwrTsuELnotUntMf6Iha+Ma47yhS94aVR9hDds/gtDRgDhgg35', &
+       '0',repeat('9',90),value,canonical,ok)
+  if(.not.ok)error stop 'tie rejected'
+  print '(a)',canonical
+  call replay_integer('AAEAAAAACiUAAAAAAAAAAAAAADV+xxBZous0fcYPWKHqM3zFDleg6TJ7xA1Wn+gB', &
+       '0',repeat('9',90),value,canonical,ok)
+  if(.not.ok)error stop 'saving rejected'
+  print '(a)',canonical
+```
+
+The first input was compressed. It comes back raw because a tie goes
+to the raw form. The second starts raw and comes back compressed. Both
+outputs take 64 Base64 characters. The final `=` on the second line is
+padding for the missing byte.
+
+```text
+AAEAAAAACiUAAAAAAAAAAAAANX7HEFmi6zR9xg9YoeozfMUOV6DpMnvEDVaf6DEB
+AXicY2QAAi5VBgQwrTsuELnotUntMf6Iha+Ma47yhS94aVR9hDds/gtGANOKDcg=
+```
+
+[The recording tests](recording_tests.f90) reopen both outputs and
+check that the integer and saved string survive a second replay.
+
 ## Running the example
 
 A test receives a mutable case. Each call to a generator advances only

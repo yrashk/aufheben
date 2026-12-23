@@ -95,6 +95,16 @@ V1 records, converts signed bytes to decimal groups of nine digits and
 returns just the consumed choice. System zlib decompresses the first stream.
 The current build uses the 64-bit Linux zlib ABI.
 
+[deflate.cpy](deflate.cpy) builds the outgoing recording entirely in
+COBOL with [bounded working storage](deflate-data.cpy). It follows
+[the Python encoder](../python/hegel/short_deflate.py) and miniz_oxide
+0.8.9 ([license](LICENSE.miniz)). The writer searches three-byte hash
+chains, tries a longer match one byte ahead, and emits a zlib stream
+with an Adler-32 checksum. It uses fixed codes for 9–47 bytes and dynamic
+codes for 48–1,024. It keeps the raw body on a tie, for larger bodies or
+if the Huffman widths exceed the format limits. These last two cases
+can differ from the Rust recording.
+
 The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
 1,536 bytes for the first integer, 4,096 characters per decimal bound
 and 100 nested clones. The JSON worker has a separate 32,767-character

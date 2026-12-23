@@ -144,3 +144,20 @@ Look at the final callback. The first and third choice nodes both hold
 `[261, -8, -248, 5]`. Change both scales to zero. The results become
 6 and 7 while those choice nodes still hold 51. The [product tests](products.sh)
 compare the tenth and eleventh callbacks.
+
+## What does the saved length include?
+
+[The writer](pack.fi) compares a compressed envelope, including its
+one-byte flag, with the raw body **without** its flag. Try two 47-byte
+bodies in [the direct test](pack_test.c).
+
+```sh
+make FIAT=/path/to/fiatasm test-pack
+```
+
+With seven low zero bytes the compressed body still takes 47 bytes.
+The writer returns zero to request raw storage. With eight zeros it
+takes 46 bytes, and the writer returns 47 including the flag. The test
+also opens compressed blocks with zlib and compares them with the input.
+Change the comparison at the end of `body` from `jgt` to `jge` to see
+the one-byte saving disappear. Restore it before rebuilding the worker.

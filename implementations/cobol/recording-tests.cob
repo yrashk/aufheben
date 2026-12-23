@@ -31,6 +31,29 @@ procedure division.
     move 'AAIAAAAACgEAAAAABQAAAAA=' to rec-blob
     perform rec-replay
     if rec-ok not = 1 or rec-value not = '0' stop run returning 8 end-if
+    *> The first body ties at 17 bytes. The second compresses from 18 to 17.
+    move 'AXicY2QAAi52BhhgBAAA6AAU' to rec-blob
+    perform rec-replay
+    if rec-ok not = 1 or rec-value not = '281474976710656'
+        or rec-canonical not = 'AAEAAAAACgcAAAAAAAAAAAAB'
+        stop run returning 9
+    end-if
+    move 'AAEAAAAACggAAAAAAAAAAAAAAQ==' to rec-blob
+    perform rec-replay
+    if rec-ok not = 1 or rec-value not = '72057594037927936'
+        or rec-canonical not = 'AXicY2QAAi4OBjhgBAABBwAV'
+        stop run returning 10
+    end-if
+    *> Dynamic Huffman table at 48 bytes, then a 999-byte match distance.
+    move all '9' to rec-high
+    move 'AAEAAAAACiYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ==' to rec-blob
+    perform rec-replay
+    if rec-ok not = 1 or rec-canonical not = 'AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz'
+        stop run returning 11
+    end-if
+    move 'AXic7dOxDQAABEXBJzpTm1pNKUaQfzucMaIcjCURkX9O8wYH1AIH' to rec-blob
+    perform rec-replay
+    if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 12 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

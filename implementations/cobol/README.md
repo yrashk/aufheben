@@ -84,6 +84,30 @@ zero. Check `rec-ok` before using either `rec-value` or `rec-canonical`.
 Try keeping the lower bound at `'-1'`. The second replay now succeeds
 because the interval includes its endpoints.
 
+## Which recording should I keep?
+
+Try the two values in [recording-tests.cob](recording-tests.cob). Both
+fit in the interval from 0 to 2⁵⁶. After `make test`, run the worker
+with one recording per line.
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":72057594037927936,"fail_at":0},"blob":"AXicY2QAAi52BhhgBAAA6AAU"}
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":72057594037927936,"fail_at":0},"blob":"AAEAAAAACggAAAAAAAAAAAAAAQ=="}
+JSON
+```
+
+| Draw | Raw bytes | Compressed bytes | Returned blob |
+| --- | ---: | ---: | --- |
+| 2⁴⁸ | 17 | 17 | `AAEAAAAACgcAAAAAAAAAAAAB` |
+| 2⁵⁶ | 18 | 17 | `AXicY2QAAi4OBjhgBAABBwAV` |
+
+The second number has one extra zero byte. That makes compression
+worthwhile. In your own COBOL program keep `rec-canonical` after a
+successful replay. It contains the shorter form and keeps raw bytes
+on a tie. Use the original `rec-blob` if you also need to preserve
+unused choices.
+
 ## Write an addition property
 
 Set the seed, budget and bounds in working storage. Each iteration

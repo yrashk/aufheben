@@ -100,3 +100,21 @@ groups of nine digits. Replay accepts up to 4,096 bytes per consumed value
 and 1 MiB of decoded data. The worker caps input lines at 131,071 characters.
 Affine replay uses signed 64-bit operands and 128-bit intermediate results.
 Generation and shrinking retain their existing limits.
+
+### Choosing the recording format
+
+[The Fortran writer](short_deflate.f90) follows the
+[Python port](../python/hegel/short_deflate.py) of miniz_oxide 0.8.9
+under [its MIT license](LICENSE.miniz). It builds a single DEFLATE
+block, using fixed Huffman codes for bodies of 9–47 bytes and dynamic
+codes for 48–1,024 bytes. It emits the compressed form only if the
+entire zlib stream is shorter. Ties, bodies outside this range and
+code lengths beyond the format limits fall back to raw bytes. These
+fallbacks can differ from the Rust encoder on longer or unusual inputs.
+
+The reader still uses system zlib. To compare the writer to the pinned
+reference after `make test`, run from `properties` in the oracle environment.
+
+```sh
+python recording_widths.py --compression-edges --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-edges.json
+```

@@ -187,8 +187,10 @@ rec-encode.
     move function char(rec-j + 1) to rec-envelope(8:1)
     move function char(rec-i + 1) to rec-envelope(9:1)
     move rec-bytes(1:rec-used) to rec-envelope(12:rec-used)
+    compute rec-size = rec-used + 11
+    if rec-size <= 1025 perform df-compress end-if
     move 0 to rec-acc rec-bits rec-pos
-    perform varying rec-i from 1 by 1 until rec-i > rec-used + 11
+    perform varying rec-i from 1 by 1 until rec-i > rec-size
         compute rec-acc = rec-acc * 256 + function ord(rec-envelope(rec-i:1)) - 1
         add 8 to rec-bits
         perform until rec-bits < 6
@@ -207,3 +209,5 @@ rec-encode.
     perform until function mod(rec-pos, 4) = 0
         add 1 to rec-pos move '=' to rec-canonical(rec-pos:1)
     end-perform.
+
+copy "deflate.cpy".

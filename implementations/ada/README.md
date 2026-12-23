@@ -58,6 +58,32 @@ bit in the checksum. Ada raises `Constraint_Error` before the property runs.
 You can also get that exception with an intact recording if the bounds
 exclude the saved value.
 
+## When does compression win?
+
+Replay two positive numbers. The second has the same set bit shifted
+eight places to the left. That adds one zero byte to the saved integer.
+
+| Value | Raw body | Compressed body | Ada saves |
+| --- | ---: | ---: | --- |
+| 2⁴⁸ | 17 bytes | 17 bytes | Raw |
+| 2⁵⁶ | 18 bytes | 17 bytes | Compressed |
+
+Try sending both recordings to the worker after building it. The first
+input is compressed and the second is raw.
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":72057594037927936,"fail_at":0},"blob":"AXicY2QAAi52BhhgBAAA6AAU"}
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":72057594037927936,"fail_at":0},"blob":"AAEAAAAACggAAAAAAAAAAAAAAQ=="}
+JSON
+```
+
+Look for `AAEAAAAACgcAAAAAAAAAAAAB` in the first reply and
+`AXicY2QAAi4OBjhgBAABBwAV` in the second. Ada rebuilds each recording
+from the choice it consumed. On a tie, it keeps the raw bytes. Compare
+the two `Check_Blob` calls in [the tests](tests.adb) to see the same
+rule through the Ada API.
+
 ## Build and check
 
 Tested with GNAT 14.2.0 on x86-64 Linux. Install the system zlib development

@@ -90,6 +90,22 @@ Aufheben seed: 0 cases: 12 draw: (AufhebenDependent from: base to: base + 127)
                 ifFalse: [self error: 'Signed round trip']]]].
 (AufhebenIntegerTape decode: 'AXicY2QAAi5BIMHHgApYAANpAC8=') = (base + 14)
     ifFalse: [self error: 'Compressed integer lost high bytes'].
+"Compare complete V1 recordings with hegeltest 0.6.1 / libhegel 0.53.8.
+ The first two cases straddle a tie. The next two straddle 48 bytes."
+#((48 'AAEAAAAACgcAAAAAAAAAAAAB')
+  (56 'AXicY2QAAi4OBjhgBAABBwAV')
+  (288 'AXicY2QAAi5VBuIAIwAH8AAy')
+  (296 'AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz')) do: [:pair |
+    (AufhebenIntegerTape encode: 1 << pair first) = pair second
+        ifFalse: [self error: 'Unexpected recording for bit ', pair first printString]].
+(1 << 111) + 1 in: [:marker | | positive |
+    positive := (marker << (999 * 8)) + marker.
+    {positive. -1 - positive}
+        with: #('AXic7dOxDQAABEXBJzpTm1pNKUaQfzucMaIcjCURkX9O8wYH1AIH'
+            'AXic7dM5DQAACAPAEjZM45qRZyRIID0PJxgWCmQtXkT0z2ne3K/yOg==')
+        do: [:x :expected |
+            (AufhebenIntegerTape encode: x) = expected ifFalse: [self error: 'Long-distance copy'].
+            (AufhebenIntegerTape decode: expected) = x ifFalse: [self error: 'Wrong sign']]].
 (AufhebenIntegerTape decode: 'AAEAAAAABf8=') = 255
     ifFalse: [self error: 'Unsigned byte sign extended'].
 program := Dictionary newFrom: {'kind' -> 'integer'. 'lo' -> -256. 'hi' -> 0.

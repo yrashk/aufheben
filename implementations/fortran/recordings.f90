@@ -1,4 +1,5 @@
 module recordings
+  use short_deflate, only: envelope
   use iso_c_binding, only: c_int,c_long,c_char
   use iso_fortran_env, only: int64
   implicit none
@@ -150,8 +151,8 @@ contains
     end do
     value=signed_text(bytes(:n))
     if(less(value,lo).or.less(hi,value))return
-    canonical=encode(achar(0)//achar(1)//repeat(achar(0),4)//achar(10)// &
-         achar(mod(n,256))//achar(n/256)//repeat(achar(0),2)//bytes(:n))
+    canonical=encode(envelope(achar(1)//repeat(achar(0),4)//achar(10)// &
+         achar(mod(n,256))//achar(n/256)//repeat(achar(0),2)//bytes(:n)))
     ok=.true.
   contains
     integer function take(k)

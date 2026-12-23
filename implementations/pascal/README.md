@@ -205,3 +205,19 @@ the last field, where the rule `3*x - 4` yields −19.
 Pass `'[@,#,@,@]'` to `GenerateProduct` with four integer sites.
 The visitor receives the raw integers. Apply each transformation inside
 the visitor. The worker checks that each arithmetic step fits `Int64`.
+
+## When does one byte matter?
+
+Open [CheckReplay](tests.pas) and compare its first two examples. Both
+integers take 37 bytes, plus ten bytes to describe the choice. One has
+seven low zero bytes. The other has eight.
+
+| Low zero bytes | Raw body | Compressed body | Saved form |
+| --- | ---: | ---: | --- |
+| 7 | 47 | 47 | Raw |
+| 8 | 47 | 46 | Compressed |
+
+The flag costs a byte either way. In a tie the writer keeps the raw body.
+Run `build/tests` to check both directions. The first example starts with
+compressed input and saves it raw. The second starts raw and saves it
+compressed. The test checks the complete Base64 string, including the flag.

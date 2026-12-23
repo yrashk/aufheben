@@ -15,7 +15,7 @@ function CompareInteger(const A, B: String): Integer;
 
 implementation
 
-uses Classes, Base64, ZStream;
+uses Classes, Base64, ZStream, ShortDeflate;
 
 const
   MaxTape = 1024 * 1024;
@@ -179,7 +179,7 @@ begin
   Result.Value := Decimal(Bytes);
   Require((CompareInteger(Lower, Result.Value) <= 0) and
           (CompareInteger(Result.Value, Upper) <= 0));
-  Header := #0#1#0#0#0#0#10 + Chr(N and 255) + Chr(N shr 8) + #0#0;
-  Result.Blob := EncodeStringBase64(Header + Bytes);
+  Header := #1#0#0#0#0#10 + Chr(N and 255) + Chr(N shr 8) + #0#0;
+  Result.Blob := EncodeStringBase64(Envelope(Header + Bytes));
 end;
 end.

@@ -1,3 +1,4 @@
+with Ada.Strings.Unbounded;
 with Hegel.Recordings;
 with Ada.Numerics.Big_Numbers.Big_Integers;
 with Hegel.Products; use Hegel.Products;
@@ -29,6 +30,12 @@ procedure Tests is
    procedure Check_Replay is
       use Hegel.Recordings;
       use Ada.Numerics.Big_Numbers.Big_Integers;
+      procedure Check_Blob (Value : Integer_Value; Input, Expected : String) is
+         Result : constant Recording := Replay_Integer (Input, Value, Value);
+      begin
+         pragma Assert (Result.Value = Value);
+         pragma Assert (Ada.Strings.Unbounded.To_String (Result.Blob) = Expected);
+      end Check_Blob;
       procedure Invalid (Blob : String; Lower : Integer_Value := -200) is
       begin
          declare
@@ -43,6 +50,21 @@ procedure Tests is
       pragma Assert (Replay_Integer ("AXicY2QAAi4mIFH/HwACZwGMWA==", -200, 200).Value = -129);
       pragma Assert (Replay_Integer ("AAEAAAAAChUAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
                                      2**160, 2**161).Value = 2**160 + 1);
+      --  A tie stays raw. One extra zero byte makes compression win.
+      Check_Blob (2**48, "AXicY2QAAi52BhhgBAAA6AAU", "AAEAAAAACgcAAAAAAAAAAAAB");
+      Check_Blob (2**56, "AAEAAAAACggAAAAAAAAAAAAAAQ==", "AXicY2QAAi4OBjhgBAABBwAV");
+      --  The code table switches from fixed to dynamic at 48 body bytes.
+      Check_Blob (2**288, "AAEAAAAACiUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB",
+                  "AXicY2QAAi5VBuIAIwAH8AAy");
+      Check_Blob (2**296, "AAEAAAAACiYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ==",
+                  "AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz");
+      --  A negative 1,024-byte recording with repeated markers 999 bytes apart.
+      declare
+         Saved : constant String := "AXic7dM5DQAACAPAEjZM45qRZyRIID0PJxgWCmQtXkT0z2ne3K/yOg==";
+         Result : constant Decimal_Recording := Replay_Decimal (Saved, "-1" & (1 .. 2500 => '0'), "-1");
+      begin
+         pragma Assert (Ada.Strings.Unbounded.To_String (Result.Blob) = Saved);
+      end;
       Invalid ("AXicY2QAAi4mIFH/HwACZwE=");
       Invalid ("AXicY2QAAi4mIFH/HwACZwGN");
       Invalid ("AXicY2QAAi4mIFH/HwACZwGM", -128);

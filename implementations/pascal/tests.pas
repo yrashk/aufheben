@@ -5,6 +5,8 @@ uses Hegel, Products, WideInts, IntegerTapes;
 
 procedure CheckReplay;
 const
+  Upper = '1' + '00000000000000000000000000000000000000000000000000' +
+                '00000000000000000000000000000000000000000000000000';
   Big = '1461501637330902918203684832716283019655932542977';
   procedure Invalid(const Blob, Lower, Upper: String);
   begin
@@ -16,6 +18,11 @@ const
     end;
   end;
 begin
+  { Two 47-byte bodies. One ties and the other saves just one byte. }
+  Assert(ReplayInteger('AXicY2QAAi5VBjgwrTsuELnotUntMf6Iha+Ma47yhS94aVR9hDds/gtDRgDhgg35',
+    '0', Upper).Blob = 'AAEAAAAACiUAAAAAAAAAAAAANX7HEFmi6zR9xg9YoeozfMUOV6DpMnvEDVaf6DEB');
+  Assert(ReplayInteger('AAEAAAAACiUAAAAAAAAAAAAAADV+xxBZous0fcYPWKHqM3zFDleg6TJ7xA1Wn+gB',
+    '0', Upper).Blob = 'AXicY2QAAi5VBgQwrTsuELnotUntMf6Iha+Ma47yhS94aVR9hDds/gtGANOKDcg=');
   Assert(ReplayInteger('AXicY2QAAi5RIMHIgAkYAQNlACM=', Big, Big).Value = Big);
   Assert(ReplayInteger('AXicY2QAAi4mIFH/HwACZwGM', '-200', '200').Blob = 'AAEAAAAACgIAAAB//w==');
   Assert(ReplayInteger('AAEAAAAACgIAAACAAA==', '128', '128').Value = '128');

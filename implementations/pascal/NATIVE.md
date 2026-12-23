@@ -42,3 +42,10 @@ then starts a child stream and restores forced choices. An out-of-range
 integer takes the first alternative to the shrink target, moving up
 when possible and down otherwise. Singleton ranges stay fixed. Five proposals
 may follow each fresh callback starting with the tenth.
+
+[ShortDeflate](shortdeflate.pas) follows the Python port of
+[miniz_oxide 0.8.9](LICENSE.miniz) in Object Pascal. It tries a single
+block for 9 through 1,024 bytes. A body under 48 bytes uses fixed codes.
+Longer bodies use dynamic tables. If a table exceeds its bit limit, or
+compression fails to save space, the writer returns the raw body. Exact
+compression beyond these limits remains open.

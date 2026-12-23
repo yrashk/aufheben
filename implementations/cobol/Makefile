@@ -4,7 +4,7 @@ COBC = cobc
 
 all: build/worker
 build/worker: tuple-data.cpy tuple-copy.cpy
-build/worker build/replay build/recording-tests: build/%: %.cob recordings-data.cpy recordings.cpy aufheben.cpy aufheben-data.cpy
+build/worker build/replay build/recording-tests: build/%: %.cob recordings-data.cpy recordings.cpy deflate-data.cpy deflate.cpy aufheben.cpy aufheben-data.cpy
 	mkdir -p build
 	$(COBC) -free -x -o $@ $< -lz
 

@@ -123,6 +123,7 @@ static void emit_number(int i) {
     mpz_out_str(stdout,10,slots[i]);
     if (tagged) fputs("\"]",stdout);
 }
+extern U pack(void *, const unsigned char *, U, unsigned char *);
 static int replay_request(Json *r, Json *p, const char *kind) {
     struct replay_devices devices={import_signed,compare_slots,project};
     struct workspace work;
@@ -169,8 +170,14 @@ static int replay_request(Json *r, Json *p, const char *kind) {
         memcpy(&width,work.tape+6,4);
         if (!width || width>INTEGER_LIMIT) { result=0; goto done; }
         unsigned char raw[11+INTEGER_LIMIT]={0}, encoded[5600];
-        memcpy(raw+1,work.tape,width+10);
-        EVP_EncodeBlock(encoded,raw,width+11);
+        U scratch[6250]={0};
+        U count=pack(scratch,work.tape,width+10,raw);
+        if (!count) {
+            raw[0]=0;
+            memcpy(raw+1,work.tape,width+10);
+            count=width+11;
+        }
+        EVP_EncodeBlock(encoded,raw,count);
         printf("{\"blob\":\"%s\",\"event\":{\"phase\":\"final\",\"verdict\":\"%s\",\"draws\":[",
                encoded,result==1?"pass":"fail");
         emit_number(3);

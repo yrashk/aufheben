@@ -73,6 +73,18 @@ def decimal_edges():
                                       seed=0, budget=1)
 
 
+def compression_edges():
+    # Hold signed width fixed. Grow a repeated prefix one byte at a time
+    # across the points where saving a compressed recording starts to pay.
+    for size, start in ((47, 5), (48, 18), (64, 17), (301, 35)):
+        for repeated in range(start, start + 5):
+            tail = bytes((73*i + 53) % 256 for i in range(size - 11 - repeated))
+            value = int.from_bytes(bytes(repeated) + tail + b'\x01', 'little')
+            for x in (value, ~value):
+                yield 'compression-edge', dict(program=dict(kind='integer', lo=x, hi=x, fail_at=x),
+                                               seed=0, budget=1)
+
+
 def signed_distances():
     # Repeating a marker ending in 0x80 requires an extra sign byte.
     # Its complement must end in 0xff. Both must survive compression.
@@ -93,6 +105,14 @@ def long_distances():
     for distance in (384, 385, 512, 513, 768, 769, 999):
         x = marker | (marker << (8*distance))
         yield 'distance', dict(program=dict(kind='integer', lo=x, hi=x, fail_at=x), seed=0, budget=1)
+
+
+def suite():
+    yield from inputs()
+    yield from long_distances()
+    yield from decimal_edges()
+    yield from signed_distances()
+    yield from compression_edges()
 
 
 def probes(rows=None):
@@ -148,13 +168,17 @@ if __name__ == '__main__':
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
     subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--suite', action='store_true')
     subset.add_argument('--distances', action='store_true')
     subset.add_argument('--signed-distances', action='store_true')
+    subset.add_argument('--compression-edges', action='store_true')
     subset.add_argument('--decimal', action='store_true')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    sample = (signed_distances() if args.signed_distances else
+    sample = (suite() if args.suite else
+              compression_edges() if args.compression_edges else
+              signed_distances() if args.signed_distances else
               long_distances() if args.distances else
               decimal_edges() if args.decimal else None)
     items = list(probes(sample))

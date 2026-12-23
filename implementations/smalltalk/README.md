@@ -119,6 +119,27 @@ The reply uses an uncompressed tape with minimal signed bytes. Inspect
 the same choice directly from a Playground with
 `AufhebenIntegerTape decode: 'AAEAAAAACgIAAAB//w=='`.
 
+## When does compression pay off?
+
+Try both powers of two in a Pharo Playground. Inspect the first byte of
+each saved recording. A zero means raw bytes and a one means zlib.
+
+```smalltalk
+#(48 56) collect: [:bit | | saved |
+    saved := AufhebenIntegerTape encode: 1 << bit.
+    saved base64Decoded first]
+```
+
+You get `#(0 1)`. For 2⁴⁸, both forms need 17 bytes before the envelope
+flag. A tie keeps the raw bytes. Shifting left another eight bits adds a
+zero byte to the raw body. The compressed form still takes 17 bytes and
+wins by one. To inspect the integers again, replace the last line with
+`AufhebenIntegerTape decode: saved]`.
+
+See the [runnable checks](Tests.st) for the exact strings, the switch to
+dynamic codes at 48 bytes and a 999-byte gap between the starts of two
+identical patterns.
+
 ## Running the port
 
 Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM

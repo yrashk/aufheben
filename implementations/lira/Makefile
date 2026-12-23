@@ -1,6 +1,6 @@
 FIAT ?= /tmp/fiatasm
 .PHONY: test
-build/worker: worker.c build/worker.o build/replay.o
+build/worker: worker.c build/worker.o build/replay.o build/pack.o
 	$(CC) -O2 -Wall -Wextra $^ -Wl,-z,noexecstack -lm -l:libjson-c.so.5 -lgmp -lz -lcrypto -o $@
 
 build/%.o: %.fi hegel.fi integer.fi
@@ -21,3 +21,8 @@ test-products: build/worker
 test-replay: build/replay.o replay_test.c
 	$(CC) -O2 -Wall -Wextra replay_test.c build/replay.o -Wl,-z,noexecstack -o build/replay_test
 	build/replay_test
+
+.PHONY: test-pack
+test-pack: build/pack.o pack_test.c
+	$(CC) -O2 -Wall -Wextra pack_test.c build/pack.o -Wl,-z,noexecstack -lz -o build/pack_test
+	build/pack_test
