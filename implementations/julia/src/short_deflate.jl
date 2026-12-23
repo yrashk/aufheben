@@ -2,8 +2,8 @@
 # See LICENSE.miniz and RFC 1951 §3.2. Symbols are zero-based.
 module ShortDeflate
 
-const LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]
-const DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+const LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+const DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]
 const ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
 
 function widths(symbols, minimum)
@@ -66,25 +66,52 @@ function runs(sizes)
     packed
 end
 
-function longest(data,i)
-    best,dist = 2,0
-    # Position one is the empty-chain sentinel in the reference matcher.
-    for j in i-1:-1:2
-        n = 0
-        while i+n<=length(data) && data[i+n]==data[j+n]
-            n += 1
+function longest(data,prior,i,minimum=2)
+    limit = min(258,length(data)-i+1)
+    best,dist = minimum,0
+    limit <= best && return best,dist
+    j = i
+    # A suffix hit consumes the rest of the three-probe group.
+    for _ in 1:(minimum<32 ? 43 : 11)
+        for _ in 1:3
+            j = prior[j]
+            j==0 && return best,dist
+            (data[i+best-1]==data[j+best-1] && data[i+best]==data[j+best]) || continue
+            n = 0
+            while n < limit && data[i+n]==data[j+n]
+                n += 1
+            end
+            if n>best
+                best,dist = n,i-j
+                best==limit && return best,dist
+            end
+            break
         end
-        n>best && ((best,dist)=(n,i-j))
     end
     best,dist
 end
 
 function compress(data)
+    prior = zeros(Int,length(data))
+    heads = Dict{Int,Int}()
+    # Position one corresponds to the reference's empty-chain sentinel.
+    for i in 2:length(data)-2
+        key = ((Int(data[i]) << 10) ⊻ (Int(data[i+1]) << 5) ⊻ Int(data[i+2])) & 32767
+        prior[i] = get(heads,key,0)
+        heads[key] = i
+    end
     items = NTuple{3,Int}[]
     i = 1
     while i<=length(data)
-        n,d = longest(data,i)
-        if d==0 || longest(data,i+1)[1]>n
+        n,d = longest(data,prior,i)
+        while d>0 && n<128
+            next,offset = longest(data,prior,i+1,n)
+            offset==0 && break
+            push!(items,(Int(data[i]),0,0))
+            i += 1
+            n,d = next,offset
+        end
+        if d==0
             push!(items,(Int(data[i]),0,0))
             i += 1
         else
@@ -133,7 +160,7 @@ function compress(data)
         emit(literals[v+1]...)
         if d>0
             j = v-256
-            emit(n-LENGTHS[j],max(0,(j-1)÷4-1))
+            emit(n-LENGTHS[j],j==29 ? 0 : max(0,(j-1)÷4-1))
             j = searchsortedlast(DISTANCES,d)
             emit(distances[j]...)
             emit(d-DISTANCES[j],max(0,(j-1)÷2-1))

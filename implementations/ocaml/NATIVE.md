@@ -27,9 +27,23 @@ paths are mapped and how to interpret the output.
 
 The [native writer](short_deflate.ml) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 147 bytes. Longer bodies and
+48 bytes and computes dynamic codes through 300 bytes. Longer bodies and
 exceptional code tables use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+The matcher searches groups of three candidates and checks for a
+longer match at the next byte through length 127. The native regression
+uses 291 zero bytes in a 300-byte tape body, exercising the length-258
+symbol with no extra bits. Both OCaml paths matched all 321 traces and
+failure blobs in the two reports, including the reduced witness.
+To repeat from `properties/` after building, run
+
+```bash
+base=../implementations/ocaml/_build/default
+python report_matrix.py reports/branch-blocks-before.json reports/branch-blocks.json \
+  --out /tmp/ocaml-blocks.json --worker ocaml "$base/check.exe" \
+  --worker ocaml-adapted "$base/adapted/check.exe"
+```
 
 ## OCaml adapted
 

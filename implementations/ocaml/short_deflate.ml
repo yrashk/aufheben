@@ -1,7 +1,7 @@
 (* Single-block V1 bodies following miniz_oxide 0.8.9 and RFC 1951.
    See LICENSE.miniz. *)
-let lengths = [|3;4;5;6;7;8;9;10;11;13;15;17;19;23;27;31;35;43;51;59;67;83;99;115;131|]
-let distances = [|1;2;3;4;5;7;9;13;17;25;33;49;65;97;129|]
+let lengths = [|3;4;5;6;7;8;9;10;11;13;15;17;19;23;27;31;35;43;51;59;67;83;99;115;131;163;195;227;258|]
+let distances = [|1;2;3;4;5;7;9;13;17;25;33;49;65;97;129;193;257|]
 let order = [|16;17;18;0;8;7;9;6;10;5;11;4;12;3;13;2;14;1;15|]
 let slot a x =
   let rec loop i = if a.(i) <= x then i else loop (i-1) in
@@ -54,26 +54,43 @@ let runs sizes =
   in loop 0
 
 let tokens data =
-  let longest i =
-    let best = ref (2,0) in
-    for j=i-1 downto 1 do
-      let k=ref 0 in
-      while i+ !k<String.length data && data.[i+ !k]=data.[j+ !k] do incr k done;
-      if !k>fst !best then best := (!k,i-j)
-    done;
-    !best
+  let size = String.length data in
+  let prior = Array.make size 0 and heads = Hashtbl.create size in
+  let byte i = Char.code data.[i] in
+  for i=1 to size-3 do
+    let key = ((byte i lsl 10) lxor (byte (i+1) lsl 5) lxor byte (i+2)) land 32767 in
+    prior.(i) <- Option.value (Hashtbl.find_opt heads key) ~default:0;
+    Hashtbl.replace heads key i
+  done;
+  let longest i minimum =
+    let limit = min 258 (size-i) in
+    (* A suffix hit consumes the rest of the three-probe group. *)
+    let rec search groups probes j best dist =
+      if best >= limit || groups = 0 then best,dist else
+      let j = prior.(j) in
+      if j=0 then best,dist
+      else if data.[i+best-1]=data.[j+best-1] && data.[i+best]=data.[j+best] then (
+        let n = ref 0 in
+        while !n<limit && data.[i+ !n]=data.[j+ !n] do incr n done;
+        if !n>best then search (groups-1) 3 j !n (i-j)
+        else search (groups-1) 3 j best dist)
+      else if probes=1 then search (groups-1) 3 j best dist
+      else search groups (probes-1) j best dist
+    in search (if minimum<32 then 43 else 11) 3 i minimum 0
   in
   let rec loop i =
-    if i=String.length data then [256,0,0] else
-    let n,d=longest i in
-    if d=0 || fst (longest (i+1))>n then (Char.code data.[i],0,0)::loop (i+1)
+    if i=size then [256,0,0] else emit i (longest i 2)
+  and emit i (n,d) =
+    if d=0 then (byte i,0,0)::loop (i+1) else
+    let next = if n<128 then longest (i+1) n else n,0 in
+    if snd next>0 then (byte i,0,0)::emit (i+1) next
     else (257+slot lengths n,n,d)::loop (i+n)
   in loop 0
 
 exception Long_code
 
 let pack data =
-  if String.length data>147 then None else
+  if String.length data>300 then None else
   try
     let out=Buffer.create 128 and pending=ref 0 and used=ref 0 in
     Buffer.add_string out "\x78\x9c";
@@ -114,7 +131,7 @@ let pack data =
       emit lc.(v) lit.(v);
       if d>0 then (
         let i=v-257 and j=slot distances d in
-        emit (n-lengths.(i)) (max 0 (i/4-1));
+        emit (n-lengths.(i)) (if i=28 then 0 else max 0 (i/4-1));
         emit dc.(j) dist.(j);
         emit (d-distances.(j)) (max 0 (j/2-1)))) items;
     if !used>0 then Buffer.add_uint8 out !pending;

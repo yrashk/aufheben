@@ -421,3 +421,10 @@ end
     check(x->startswith(x,"192.0.2."),ipv4(0xc0000200,24),seed=1452048)
     check(x->x[13]=='4' && x[17] in "89ab",uuids(version=4),seed=1452048)
 end
+
+@testset "300-byte block with a 258-byte match" begin
+    expected = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ=="
+    tape = [["bytes", A.base64encode(zeros(UInt8,291))]]
+    @test A.blob(tape) == expected
+    @test A.choices(expected) == tape
+end

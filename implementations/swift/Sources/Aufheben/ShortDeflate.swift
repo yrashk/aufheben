@@ -3,25 +3,51 @@
 import CZlib
 
 enum ShortDeflate {
-    private static let lengths = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]
-    private static let distances = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+    private static let lengths = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+    private static let distances = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]
     private static let order = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
     private typealias Token = (symbol: Int, length: Int, distance: Int)
 
     private static func tokens(_ data: [UInt8]) -> [Token] {
-        func match(_ i: Int) -> (Int,Int) {
-            var length = 2, distance = 0
-            for j in stride(from:i-1,through:1,by:-1) {
-                var n = 0
-                while i+n < data.count && data[i+n] == data[j+n] { n += 1 }
-                if n > length { length = n; distance = i-j }
+        var prior = Array(repeating:0,count:data.count)
+        var heads = [Int:Int]()
+        for i in data.indices where i > 0 && i+2 < data.count {
+            let key = ((Int(data[i]) << 10) ^ (Int(data[i+1]) << 5) ^ Int(data[i+2])) & 32767
+            prior[i] = heads.updateValue(i,forKey:key) ?? 0
+        }
+        func match(_ i: Int, _ minimum: Int = 2) -> (Int,Int) {
+            let limit = min(258,data.count-i)
+            var length = minimum, distance = 0, j = i
+            guard limit > length else { return (length,0) }
+            // The first matching suffix uses the rest of a group of three probes.
+            for _ in 0..<(minimum < 32 ? 43 : 11) {
+                for _ in 0..<3 {
+                    j = prior[j]
+                    if j == 0 { return (length,distance) }
+                    if data[i+length-1] != data[j+length-1] || data[i+length] != data[j+length] { continue }
+                    var n = 0
+                    while n < limit && data[i+n] == data[j+n] { n += 1 }
+                    if n > length {
+                        length = n
+                        distance = i-j
+                        if length == limit { return (length,distance) }
+                    }
+                    break
+                }
             }
             return (length,distance)
         }
         var i = 0, result = [Token]()
         while i < data.count {
-            let (n,d) = match(i)
-            if d == 0 || match(i+1).0 > n {
+            var (n,d) = match(i)
+            while d > 0 && n < 128 {
+                let next = match(i+1,n)
+                if next.1 == 0 { break }
+                result.append((Int(data[i]),0,0))
+                i += 1
+                (n,d) = next
+            }
+            if d == 0 {
                 result.append((Int(data[i]),0,0))
                 i += 1
             } else {
@@ -83,7 +109,7 @@ enum ShortDeflate {
     }
 
     static func encode(_ data: [UInt8]) -> [UInt8]? {
-        guard data.count <= 147 else { return nil }
+        guard data.count <= 300 else { return nil }
         var bytes: [UInt8] = [0x78,0x9c]
         var bits = 0, size = 0
         func emit(_ value: Int, _ width: Int) {
@@ -122,7 +148,7 @@ enum ShortDeflate {
             emit(literals[v],lit[v])
             if d > 0 {
                 let j = v-257, k = index(d)
-                emit(n-lengths[j],max(0,j/4-1))
+                emit(n-lengths[j],j == 28 ? 0 : max(0,j/4-1))
                 emit(offsets[k],dist[k])
                 emit(d-distances[k],max(0,k/2-1))
             }

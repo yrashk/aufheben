@@ -454,3 +454,10 @@ block addressReplay:
   let nilReplay = replayResponse(uuid,blob(@[%true,%0,%0]))
   doAssert choices(nilReplay["blob"].str) == @[%true]
   doAssert nilReplay["event"]["draws"] == %*["00000000000000000000000000000000"]
+
+# A 300-byte V1 body. The 258-byte match takes no extra length bits.
+block:
+  let expected = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ=="
+  let tape = @[%*["bytes",base64.encode(newString(291))]]
+  doAssert blob(tape) == expected
+  doAssert choices(expected) == tape

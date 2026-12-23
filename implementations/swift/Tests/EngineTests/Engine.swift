@@ -453,3 +453,11 @@ private enum Bug: Error { case threshold }
     }
     #expect(thresholds == nil)
 }
+
+// Pinned 300-byte V1 body. The 258-byte match takes no extra length bits.
+@Test func fullShortBlock() throws {
+    let blob = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ=="
+    let tape: [Value] = [.bytes(Array(repeating:0,count:291))]
+    #expect(Tape.encode(tape) == blob)
+    #expect(try Tape.decode(blob) == tape)
+}

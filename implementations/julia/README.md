@@ -100,10 +100,23 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 147 bytes use a native single-block encoder
+Short replay bodies up to 300 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
+
+The matcher searches groups of three candidates and checks for a
+longer match at the next byte through length 127. The native regression
+uses 291 zero bytes in a 300-byte tape body, exercising the length-258
+symbol with no extra bits. The Julia worker matched all 321 traces and
+failure blobs in the two reports, including the reduced witness.
+To repeat from `properties/` after building, run
+
+```bash
+python report_matrix.py reports/branch-blocks-before.json reports/branch-blocks.json \
+  --out /tmp/julia-blocks.json \
+  --worker julia 'julia --project=../implementations/julia ../implementations/julia/worker.jl'
+```
 
 ### Child streams
 

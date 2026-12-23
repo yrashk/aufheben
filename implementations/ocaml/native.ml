@@ -897,3 +897,14 @@ let () =
     invalid blob true)
     ["AAIAAAAAAAAEAQAAAADYAAA="; "AAIAAAAAAAAEAQAAAAAAEQA="; "AAIAAAAAAAAEAQAAAP////8="];
   invalid "AAIAAAAAAAAEAQAAAP///w==" false
+
+(* A 300-byte V1 body. The 258-byte match takes no extra length bits. *)
+let () =
+  let blob = "AXic7cABEQAAAMHAOVH07yiCAl6AI24rL0sAKQ==" in
+  let exception Block of string in
+  match run_hegel_test ~failure_blobs:[blob] (fun tc ->
+    let data = draw tc (binary ~min_size:291 ~max_size:291 ()) in
+    assert (data = Bytes.make 291 '\000');
+    raise (Block (failure_blob tc))) with
+  | exception Block saved -> assert (saved = blob)
+  | () -> failwith "lost long byte match"
