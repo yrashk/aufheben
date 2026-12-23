@@ -20,3 +20,13 @@ to binary64. The worker quotes number tokens before parsing and reads
 integer bounds and seeds directly from the decimal digits. In the
 outgoing trace, the minimum signed integer uses the tagged
 `["integer","-9223372036854775808"]` representation.
+
+**Scalar replay.** The local decoder accepts a signed integer encoded
+as a variable-length integer in two's complement or a legacy
+fixed-width signed or unsigned choice that fits `I64`. The worker checks
+declared trailing choices and unused child tapes through depth 100.
+The decoder bounds both compressed and plain payloads at 4 KiB.
+It validates the zlib header, stored and Huffman-coded DEFLATE blocks,
+and the Adler-32 trailer. The scalar Base64 codec avoids the 48-lane
+vector operations in Clever 0.4.0’s standard encoder, which GCC 14.2
+rejects. Reproduction compares the consumed tape after decompression.

@@ -324,6 +324,10 @@ fun boolNode(x: Bool, p: F64): String {
 fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val p = req.get("program") ?: return null
     val kind = token(p,"kind") ?: return null
+    if ((token(req,"op") ?: "run") == "replay") {
+        val blob = token(req,"blob") ?: return null
+        return replayEvent(p,blob)
+    }
     if ((token(req,"op") ?: "run") != "run" || p.get("fail_at") != null) { return null }
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
@@ -416,11 +420,12 @@ fun parse(line: &Bytes): JsonValue? {
     when (parsed) { is Ok -> parsed.value.valueOf(parsed.value.node()); is Err -> null }
 }
 
-data Totals(val runs: U64, val calls: U64, val skips: U64)
+data Totals(val runs: U64, val calls: U64, val skips: U64, val replays: U64)
 fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
     var runs = 0u64
     var calls = 0u64
     var skips = 0u64
+    var replays = 0u64
     for (arg in 0u64 until paths.len) {
         val path = paths[arg].share()
         val source = fs.readFile(path) ?: return null
@@ -430,6 +435,24 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
         val budget = token(settings,"test_cases") ?: return null
         for (i in 0u64 until entries.size()) {
             val run = entries.at(i) ?: return null
+            val program = run.get("program") ?: return null
+            val expected = run.get("result") ?: return null
+            val kind = token(program,"kind") ?: return null
+            val scalar = kind == "integer" || kind == "affine"
+            if (scalar && (token(expected,"status") ?: "") == "fail" &&
+                signed(token(program,"lo") ?: "") != null && signed(token(program,"hi") ?: "") != null) {
+                val blob = token(expected,"blob") ?: return null
+                val replay = replayEvent(program,blob) ?: return null
+                val checked = parse(replay) ?: return null
+                val event = checked.get("event") ?: return null
+                val trace = run.get("trace") ?: return null
+                if (trace.size() == 0) { return null }
+                val last = trace.at(trace.size()-1) ?: return null
+                if (!same(last,event,32)) { return null }
+                val outputBlob = token(checked,"blob") ?: return null
+                if (decodeInteger(blob) != decodeInteger(outputBlob)) { return null }
+                replays = replays+1
+            }
             val response = generate(run,budget)
             if (response == null) {
                 skips = skips+1
@@ -447,7 +470,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
             }
         }
     }
-    Totals(runs,calls,skips)
+    Totals(runs,calls,skips,replays)
 }
 
 fun main(io: Io): U8 {
@@ -455,7 +478,7 @@ fun main(io: Io): U8 {
         var paths = Buf<Bytes>()
         for (i in 0u64 until io.args.len()) { paths.push(io.args.bytes(i)) }
         val totals = verify(paths,io.fs) ?: return 1
-        io.out.println("${totals.runs} histories, ${totals.calls} callbacks, ${totals.skips} skipped")
+        io.out.println("${totals.runs} histories, ${totals.calls} callbacks, ${totals.replays} replays, ${totals.skips} skipped")
         return 0
     }
     var line = Bytes()
@@ -473,4 +496,375 @@ fun main(io: Io): U8 {
         } else { line.push(c.truncU8()) }
     }
     0u8
+}
+// RFC 1950 and 1951. Limit expanded tapes to 4 KiB, including unused
+// suffixes, and check backreferences before copying overlapping bytes.
+const TAPE_LIMIT: U64 = 4096
+data BitCursor(val pos: U64)
+
+fun BitCursor.take(&mut this, src: &Bytes, n: U64): U64? {
+    if (n > 16 || this.pos+n > src.len*8) { return null }
+    var value = 0u64
+    for (j in 0u64 until n) {
+        val i = this.pos+j
+        val bit = (src[i/8].toU64() >> (i%8)) & 1u64
+        value = value | (bit << j)
+    }
+    this = BitCursor(this.pos+n)
+    value
+}
+
+// Decode canonical Huffman codes in order of bit length. For such small
+// payloads scanning the alphabet avoids a full secondary lookup table.
+fun BitCursor.symbol(&mut this, src: &Bytes, widths: &Bytes): U64? {
+    var code = 0u64
+    var first = 0u64
+    for (width in 1u64 until 16u64) {
+        val next = this.take(src,1) ?: return null
+        code = code*2 + next
+        first = first*2
+        for (i in 0u64 until widths.len) {
+            if (widths[i].toU64() == width) {
+                if (code == first) { return i }
+                first = first+1
+            }
+        }
+    }
+    null
+}
+
+fun validTree(widths: &Bytes, requireFull: Bool): Bool {
+    var left = 1u64
+    var longest = 0u64
+    for (width in 1u64 until 16u64) {
+        left = left*2
+        for (i in 0u64 until widths.len) {
+            if (widths[i].toU64() == width) {
+                if (left == 0) { return false }
+                left = left-1
+                longest = width
+            }
+        }
+    }
+    left == 0 || (!requireFull && longest <= 1)
+}
+
+fun BitCursor.trees(&mut this, src: &Bytes, literals: &mut Buf<U8>, distances: &mut Buf<U8>): Bool {
+    val a = this.take(src,5) ?: return false
+    val b = this.take(src,5) ?: return false
+    val c = this.take(src,4) ?: return false
+    if (a > 29 || b > 29) { return false }
+    val order = [16u64,17u64,18u64,0u64,8u64,7u64,9u64,6u64,10u64,5u64,
+                 11u64,4u64,12u64,3u64,13u64,2u64,14u64,1u64,15u64]
+    var alphabet = Bytes.zeros(19)
+    for (i in 0u64 until c+4) {
+        val width = this.take(src,3) ?: return false
+        alphabet[order[i]] = width.truncU8()
+    }
+    if (!validTree(alphabet,true)) { return false }
+    val total = a+b+258
+    var widths = Bytes()
+    while (widths.len < total) decreases (total-widths.len) {
+        val symbol = this.symbol(src,alphabet) ?: return false
+        if (symbol < 16) {
+            widths.push(symbol.truncU8())
+        } else {
+            if (symbol == 16 && widths.len == 0) { return false }
+            val size = if (symbol == 16) { 2u64 } else if (symbol == 17) { 3u64 } else { 7u64 }
+            val extra = this.take(src,size) ?: return false
+            val n = extra + (if (symbol == 18) { 11u64 } else { 3u64 })
+            if (widths.len + n > total) { return false }
+            val value = if (symbol == 16) { widths[widths.len-1] } else { 0u8 }
+            for (j in 0u64 until n) { widths.push(value) }
+        }
+    }
+    literals.append(widths.sub(0,a+257))
+    distances.append(widths.sub(a+257,b+1))
+    literals[256] != 0u8 && validTree(literals,false) && validTree(distances,false)
+}
+
+fun BitCursor.block(&mut this, src: &Bytes, out: &mut Buf<U8>, kind: U64): Bool {
+    if (kind == 0) {
+        this = BitCursor(((this.pos+7)/8)*8)
+        val size = this.take(src,16) ?: return false
+        val inverseSize = this.take(src,16) ?: return false
+        if (size+inverseSize != 65535 || out.len+size > TAPE_LIMIT) { return false }
+        for (i in 0u64 until size) {
+            val byte = this.take(src,8) ?: return false
+            out.push(byte.truncU8())
+        }
+        return true
+    }
+    var literals = Bytes()
+    var distances = Bytes()
+    if (kind == 1) {
+        for (i in 0u64 until 288u64) {
+            literals.push(if (i < 144 || i >= 280) { 8u8 } else if (i < 256) { 9u8 } else { 7u8 })
+        }
+        for (i in 0u64 until 32u64) { distances.push(5u8) }
+    } else if (kind != 2 || !this.trees(src,literals,distances)) { return false }
+    for (item in 0u64 until TAPE_LIMIT+1) {
+        val sym = this.symbol(src,literals) ?: return false
+        if (sym == 256) { return true }
+        if (out.len >= TAPE_LIMIT || sym > 285) { return false }
+        if (sym < 256) {
+            out.push(sym.truncU8())
+        } else {
+            var n = sym-254
+            if (sym == 285) {
+                n = 258
+            } else if (sym >= 265) {
+                val bits = (sym-261)/4
+                val extra = this.take(src,bits) ?: return false
+                n = ((4u64+(sym-265)%4) << bits) + 3 + extra
+            }
+            val d = this.symbol(src,distances) ?: return false
+            if (d > 29) { return false }
+            var distance = d+1
+            if (d >= 4) {
+                val bits = d/2-1
+                val extra = this.take(src,bits) ?: return false
+                distance = ((2u64+d%2) << bits)+1+extra
+            }
+            if (distance > out.len || out.len+n > TAPE_LIMIT) { return false }
+            for (i in 0u64 until n) {
+                val byte = out[out.len-distance]
+                out.push(byte)
+            }
+        }
+    }
+    false
+}
+
+fun inflate(src: &Bytes): Bytes? {
+    if (src.len < 8 || src.len > 4096 || (src[0] & 15u8) != 8u8 ||
+        src[0] >= 128u8 || (src[1] & 32u8) != 0u8 ||
+        (src[0].toU64()*256 + src[1].toU64())%31 != 0) { return null }
+    var bits = BitCursor(16)
+    var out = Bytes()
+    for (i in 0u64 until src.len*8) {
+        val last = bits.take(src,1) ?: return null
+        val kind = bits.take(src,2) ?: return null
+        if (!bits.block(src,out,kind)) { return null }
+        if (last == 1) {
+            if ((bits.pos+7)/8 + 4 != src.len) { return null }
+            var a = 1u64
+            var b = 0u64
+            for (j in 0u64 until out.len) {
+                a = (a + out[j].toU64())%65521
+                b = (b + a)%65521
+            }
+            val expected = src.getBe32(src.len-4) ?: return null
+            if (expected.toU64() != (b << 16)+a) { return null }
+            return out
+        }
+    }
+    null
+}
+
+fun rawBlob(x: I64): String {
+    var out = Bytes.zeros(11)
+    out[1] = 1u8
+    out[6] = 10u8
+    var width = 8u64
+    for (i in 1u64 until 8u64) {
+        val bound = (1u64 << (i*8-1)).truncI64()
+        if (x >= -bound && x < bound) {
+            width = i
+            break
+        }
+    }
+    out[7] = width.truncU8()
+    for (i in 0u64 until width) {
+        out.push((x.truncU64() >> (8*i)).truncU8())
+    }
+    tapeEncode(out)
+}
+
+// All cursor movement is bounded by the decoded tape.
+data Tape(val at: U64)
+
+fun Tape.size(&mut this, src: &Bytes): U64? {
+    val n = src.getLe32(this.at) ?: return null
+    this = Tape(this.at+4)
+    n.toU64()
+}
+
+fun Tape.integerSize(&mut this, src: &Bytes): U64? {
+    if (this.at >= src.len) { return null }
+    val tag = src[this.at].toU64()
+    this = Tape(this.at+1)
+    if (tag == 10) { return this.size(src) }
+    if (tag > 10) { return null }
+    1u64 << (tag%5)
+}
+
+// Unused declared choices are still structurally checked. Undeclared
+// bytes after the last choice are ignored by the reference decoder.
+fun Tape.skip(&mut this, src: &Bytes, count: U64, depth: U64): Bool decreases (depth) {
+    if (count > src.len) { return false }
+    for (i in 0u64 until count) {
+        if (this.at >= src.len) { return false }
+        val tag = src[this.at]
+        this = Tape(this.at+1)
+        var n = 0u64
+        if (tag == 0u8) {
+            n = this.integerSize(src) ?: return false
+        } else if (tag == 1u8) {
+            n = 1
+        } else if (tag == 2u8) {
+            n = 8
+        } else if (tag == 3u8 || tag == 4u8) {
+            val length = this.size(src) ?: return false
+            n = if (tag == 3u8) { length } else { length*4 }
+        } else if (tag == 5u8 && depth > 0) {
+            val children = this.size(src) ?: return false
+            if (!this.skip(src,children,depth-1)) { return false }
+        } else { return false }
+        if (this.at+n > src.len) { return false }
+        this = Tape(this.at+n)
+    }
+    true
+}
+
+fun integerRecord(src: &Bytes): I64? {
+    if (src.len < 6 || src[4] != 0u8) { return null }
+    val count = src.getLe32(0) ?: return null
+    if (count == 0u32) { return null }
+    val signedTag = src[5] < 5u8 || src[5] == 10u8
+    var tape = Tape(5)
+    val n = tape.integerSize(src) ?: return null
+    val start = tape.at
+    if (start+n > src.len) { return null }
+    val negative = signedTag && n > 0 && src[start+n-1] >= 128u8
+    var value = if (negative) { 0xffffffffffffffffu64 } else { 0u64 }
+    for (i in 0u64 until n) {
+        val byte = src[start+n-i-1]
+        if (i+8 < n && byte != value.truncU8()) { return null }
+        value = (value << 8) | byte.toU64()
+    }
+    if ((value.truncI64() < 0) != negative) { return null }
+    tape = Tape(start+n)
+    if (!tape.skip(src,count.toU64()-1,100)) { return null }
+    value.truncI64()
+}
+
+fun decodeInteger(blob: &String): I64? {
+    if (blob.utf8.len > 5500) { return null }
+    val envelope = tapeDecode(blob.utf8) ?: return null
+    if (envelope.len < 2 || envelope.len > TAPE_LIMIT+1 || tapeEncode(envelope) != blob) { return null }
+    if (envelope[0] == 0u8) {
+        return integerRecord(envelope.sub(1,envelope.len-1))
+    }
+    if (envelope[0] == 1u8) {
+        val plain = inflate(envelope.sub(1,envelope.len-1)) ?: return null
+        return integerRecord(plain)
+    }
+    null
+}
+
+data Integers(val lo: I64, val hi: I64, val scale: I64, val offset: I64)
+data Draw(val choice: I64, val value: I64)
+
+fun Integers.inspect(&this, blob: &String): Draw? {
+    val x = decodeInteger(blob) ?: return null
+    if (x < this.lo || x > this.hi) { return null }
+    val y = x.toI128()*this.scale.toI128()+this.offset.toI128()
+    if (y < MIN.toI128() || y > MAX.toI128()) { return null }
+    Draw(x,y.truncI64())
+}
+
+fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
+    val draw = this.inspect(blob) ?: return false
+    fails(draw.value)
+}
+
+fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
+    val kind = token(p,"kind") ?: return null
+    if (kind != "integer" && kind != "affine") { return null }
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val scale = signed(token(p,"scale") ?: "1") ?: return null
+    val offset = signed(token(p,"offset") ?: "0") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    val start = signed(token(p,"fail_at") ?: "") ?: return null
+    val end = signed(token(p,"fail_through") ?: "9223372036854775807") ?: return null
+    if (divisor < 1) { return null }
+    val g = Integers(lo,hi,scale,offset)
+    val event = g.inspect(blob) ?: return null
+    val v = event.value
+    var verdict = "pass"
+    if ((flag(p,"even_only") && v%2 != 0) || v%divisor != 0) {
+        verdict = "reject"
+    } else if (v >= start && v <= end) {
+        verdict = "fail"
+    }
+    val node = intNode(event.choice,lo,hi)
+    val canonical = rawBlob(event.choice)
+    val response = "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[${wire(v)}],\"choice_nodes\":[$node]},\"blob\":\"$canonical\"}"
+    var bytes = Bytes()
+    bytes.append(response.utf8)
+    bytes
+}
+
+fun roundTrip(x: I64): Bool {
+    val actual = decodeInteger(rawBlob(x)) ?: return false
+    actual == x
+}
+law signedTape(x: I64): roundTrip(x)
+
+fun repaired(): Bool {
+    val g = Integers(0,20,2,1)
+    val blob = rawBlob(8)
+    g.replay(blob) { y -> y >= 17 } && !g.replay(blob) { y -> y >= 18 }
+}
+law affineReplay(): repaired()
+
+// The 0.4.0 std encoder uses 48-lane vectors, which GCC 14 rejects.
+// Scalar tapes are short, so use a portable byte-at-a-time codec.
+fun tapeEncode(src: &Bytes): String {
+    val alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    var out = Bytes()
+    var bits = 0u64
+    var n = 0u64
+    for (i in 0u64 until src.len) {
+        bits = (bits << 8) | src[i].toU64()
+        n = n+8
+        while (n >= 6) decreases (n) {
+            n = n-6
+            out.push(alphabet[(bits >> n) & 63u64])
+        }
+    }
+    if (n > 0) {
+        out.push(alphabet[(bits << (6-n)) & 63u64])
+        if (n == 2) { out.push(61u8) }
+        out.push(61u8)
+    }
+    String.fromUtf8(out) ?: ""
+}
+
+fun tapeDecode(src: &Bytes): Bytes? {
+    if (src.len%4 != 0) { return null }
+    var out = Bytes()
+    var bits = 0u64
+    var n = 0u64
+    for (i in 0u64 until src.len) {
+        val c = src[i].toU64()
+        var code = 0u64
+        if (c >= 65 && c <= 90) { code = c-65 }
+        else if (c >= 97 && c <= 122) { code = c-71 }
+        else if (c >= 48 && c <= 57) { code = c+4 }
+        else if (c == 43) { code = 62 }
+        else if (c == 47) { code = 63 }
+        else if (c == 61) { break }
+        else { return null }
+        bits = (bits << 6) | code
+        n = n+6
+        if (n >= 8) {
+            n = n-8
+            out.push((bits >> n).truncU8())
+        }
+    }
+    // The caller re-encodes to check padding, unused bits and exhaustion.
+    out
 }
