@@ -58,13 +58,10 @@ impl Big {
         }
         let mut bytes = Vec::new();
         for d in digits.bytes() {
-            if !d.is_ascii_digit() {
+            if d < b'0' || d > b'9' {
                 return None;
             }
-            let mut carry = d - b'0';
-            for slot in &mut bytes {
-                (*slot, carry) = aufheben::decimal_digit(*slot, carry);
-            }
+            let carry = aufheben::append_decimal(&mut bytes, d - b'0');
             if carry != 0 {
                 bytes.push(carry)
             }
@@ -116,14 +113,11 @@ impl Big {
             return b.plus(self);
         }
         let subtract = self.neg != b.neg;
-        let mut carry = u8::from(subtract);
-        let mut out = Vec::new();
-        for (i, &x) in self.bytes.iter().enumerate() {
-            let y = b.bytes.get(i).copied().unwrap_or(0);
-            let (digit, c) = aufheben::add_digit(x, if subtract { !y } else { y }, carry);
-            carry = c;
-            out.push(digit)
-        }
+        let mut out = self.bytes.clone();
+        let right = b.bytes.as_slice();
+        let digits = out.as_mut_slice();
+        assert!(right.len() <= digits.len());
+        let carry = aufheben::combine_limbs(digits, right, subtract);
         if !subtract {
             out.push(carry)
         }
@@ -139,23 +133,17 @@ impl Big {
         let digits: Vec<u8> = self.bytes.iter().rev().copied().collect();
         Some(aufheben::magnitude_mod(&digits, d)? == 0)
     }
-    fn complement(a: &mut [u8]) {
-        let mut c = 1;
-        for x in a {
-            (*x, c) = aufheben::add_digit(!*x, 0, c)
-        }
-    }
     pub fn decode(mut a: Vec<u8>, signed: bool) -> Self {
         let neg = signed && a.last().copied().unwrap_or(0) >= 128;
         if neg {
-            Self::complement(&mut a)
+            aufheben::complement(&mut a);
         }
         Self::new(neg, a)
     }
     pub fn encode(&self) -> Vec<u8> {
         let mut a = self.bytes.clone();
         if self.neg {
-            Self::complement(&mut a)
+            aufheben::complement(&mut a);
         }
         if a.is_empty() || (a.last().copied().unwrap_or(0) >= 128) != self.neg {
             a.push(if self.neg { 255 } else { 0 })
@@ -367,4 +355,28 @@ fn long_divisibility() {
     assert_eq!(edge.multiple(u64::MAX), Some(false));
     assert_eq!(Big::default().multiple(1), Some(true));
     assert_eq!(aufheben::magnitude_mod(&[1, 2], 257), Some(1));
+}
+
+#[test]
+fn whole_limb_chains() {
+    for n in [1, 2, 15, 16, 17, 128, 512] {
+        let mut a = vec![255; n];
+        let mut b = vec![1];
+        assert!(b.len() <= a.len());
+        assert_eq!(aufheben::combine_limbs(&mut a, &b, false), 1);
+        assert_eq!(a, vec![0; n]);
+        assert!(b.len() <= a.len());
+        assert_eq!(aufheben::combine_limbs(&mut a, &b, true), 0);
+        assert_eq!(a, vec![255; n]);
+        assert_eq!(aufheben::append_decimal(&mut a, 9), 9);
+        assert_eq!(a, vec![255; n]);
+        b.resize(n, 0);
+        assert_eq!(aufheben::complement(&mut a), 0);
+        assert_eq!(a, b);
+        assert_eq!(aufheben::complement(&mut a), 0);
+        assert_eq!(a, vec![255; n]);
+    }
+    let mut empty = [];
+    assert_eq!(aufheben::complement(&mut empty), 1);
+    assert_eq!(aufheben::append_decimal(&mut empty, 7), 7);
 }

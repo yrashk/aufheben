@@ -701,3 +701,32 @@ The native run matched 1,020 matrix inputs, 739 fixtures and 198 replays,
 1,429 numeric and branch cases and 768 float histories. The 32-case
 catalog run at seed 274517005 matched 5,440 histories and 1,936 replays.
 The manual checks, 298 site and integration tests and site build passed.
+
+## Whole-slice integer arithmetic
+
+For a little-endian slice the AnTT model defines its natural magnitude
+recursively as the low digit plus 256 times the tail. Its radix R is
+256 raised to the slice length. Each mutable loop proves a statement
+about the remaining slice that implies the result for the original slice.
+All lengths include zero. With input magnitude A, result B and carry c,
+the checked total functions establish these identities.
+
+| Operation | Checked postcondition |
+| --- | --- |
+| Append decimal digit d ≤ 9 | B + R c = 10 A + d and c ≤ 9 |
+| Add Y with at most as many limbs | B + R c = A + Y and c ≤ 1 |
+| Subtract Y | B + Y + R c = A + R, with c = 1 and B + Y = A when Y ≤ A |
+| Two's complement | B + A + R c = R and applying the model again restores the exact original bytes |
+
+The worker uses these routines for decimal parsing, signed arithmetic
+and the signed wire codec. AnTT checked the call preconditions. Forcing
+the initial subtraction carry to zero failed loop initialization. Native
+tests propagate carry and borrow through up to 512 bytes. The worker
+still trusts its sign dispatch, comparison of canonical magnitudes,
+allocation, byte extension and decimal printing. The contracts cover
+each slice operation, leaving composition into whole signed values open.
+
+The native build matched all 1,020 matrix inputs, 739 fixtures and 198
+replays, 1,429 supplemental cases and 6,800 fresh histories with 2,387
+replays at seed 27314283. Separate translation tests matched 80 scalar
+histories and 128 long tapes but exposed 80 unsupported dependent draws.

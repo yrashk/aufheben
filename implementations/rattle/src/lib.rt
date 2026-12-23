@@ -996,3 +996,66 @@ pub fn scalar_next(ticket: u8, before: u64, after: u64, repeat: bool) -> u8
     let remaining = (ticket - 1) % 7;
     if repeat { remaining + 8 } else { remaining + 7 }
 }
+
+#[total]
+pub fn append_decimal(bytes: &mut [u8], digit: u8) -> u8
+    requires { digit ≤ 9 }
+    ensures { bytes.new ≡ specs.scaled digit bytes.old }
+    ensures { result ≡ specs.overflow digit bytes.old }
+    ensures { specs.magnitude bytes.new + specs.radix bytes.old * result ≡ 10 * specs.magnitude bytes.old + digit }
+    ensures { result ≤ 9 }
+{
+    let mut carry = digit;
+    for slot in bytes {
+        let (val, next) = decimal_digit(*slot, carry);
+        *slot = val;
+        carry = next;
+    }
+    carry
+}
+
+#[total]
+pub fn complement(bytes: &mut [u8]) -> u8
+    ensures { result ≤ 1 }
+    ensures { specs.magnitude bytes.new + specs.magnitude bytes.old + specs.radix bytes.old * result ≡ specs.radix bytes.old }
+    ensures { bytes.new ≡ specs.negate 1 bytes.old }
+    ensures { specs.negate 1 bytes.new ≡ bytes.old }
+{
+    let mut carry = 1u8;
+    for limb in bytes {
+        let n = 255u16 - (*limb as u16) + carry as u16;
+        *limb = (n % 256) as u8;
+        carry = (n / 256) as u8;
+    }
+    carry
+}
+
+// Write the low limbs of x + y or x - y. In subtraction the returned
+// carry is one on no borrow. A shorter right operand is zero extended.
+#[total]
+pub fn combine_limbs(bytes: &mut [u8], right: &[u8], subtract: bool) -> u8
+    requires { length right.now ≤ length bytes.old }
+    ensures { result ≤ 1 }
+    ensures { specs.magnitude bytes.new < specs.radix bytes.old }
+    ensures { subtract ≡ true → specs.magnitude right.now ≤ specs.magnitude bytes.old → result ≡ 1 }
+    ensures { subtract ≡ true → specs.magnitude right.now ≤ specs.magnitude bytes.old → specs.magnitude bytes.new + specs.magnitude right.now ≡ specs.magnitude bytes.old }
+    ensures { subtract ≡ false → specs.magnitude bytes.new + specs.radix bytes.old * result ≡ specs.magnitude bytes.old + specs.magnitude right.now }
+    ensures { subtract ≡ true → specs.magnitude bytes.new + specs.magnitude right.now + specs.radix bytes.old * result ≡ specs.magnitude bytes.old + specs.radix bytes.old }
+{
+    let mut carry = if subtract { 1u8 } else { 0u8 };
+    let mut suffix = right;
+    for limb in bytes {
+        let mut y = 0u8;
+        if let [first, rest @ ..] = suffix {
+            y = *first;
+            suffix = rest;
+        }
+        if subtract { y = 255 - y; }
+        let (val, next) = add_digit(*limb, y, carry);
+        *limb = val;
+        carry = next;
+    }
+    // Split the two carry cases so the radix products normalize.
+    if carry == 0 { return 0; }
+    1
+}

@@ -3,9 +3,10 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from RattleGenerated.Prelude use max, ◌≤◌, ◌-◌
 from Rattle.aufheben.crate.given use threshold_minimum-given
-from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given, sweep_rank-given, sweep_order_law-given
-from Rattle.aufheben.specs use append_mod, residue, accumulate, ahead, hits
-from Prim.Native.Nat use ◌<◌, ◌+◌
+from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given, sweep_rank-given, sweep_order_law-given, append_decimal-given, complement-given, combine_limbs-given
+from Rattle.aufheben.specs use append_mod, residue, accumulate, ahead, hits, scaled, overflow, negate, magnitude, radix
+from Prim.Native.Nat use ◌<◌, ◌+◌, ◌*◌, ℕ
+from std.Bool use true, false
 from native.List use length
 from std.List use foldl
 from std.Path use ◌≡◌
@@ -49,4 +50,54 @@ sweep_order_law = record {
     (now.left + ahead now.a now.i now.at now.x-iterator ≡ ahead now.a now.i 0 now.priorities.now) ×
     (now.right + ahead now.b now.j now.at now.x-iterator ≡ ahead now.b now.j 0 now.priorities.now) ×
     (now.hits + hits now.a now.i now.at now.x-iterator ≡ hits now.a now.i 0 now.priorities.now);
+}
+
+abbrev pub append_decimal {𝓁} : append_decimal-given {𝓁, _}
+append_decimal = record {
+  loop-slot = λ now.
+    (now.carry ≤ 9) ×
+    (magnitude now.slot-iterator.rest.new + radix now.slot-iterator.rest.old * overflow now.carry now.slot-iterator.rest.old ≡
+      10 * magnitude now.slot-iterator.rest.old + now.carry →
+      magnitude now.args.bytes.new + radix now.args.bytes.old * overflow now.digit now.args.bytes.old ≡
+      10 * magnitude now.args.bytes.old + now.digit) ×
+    (overflow now.carry now.slot-iterator.rest.old ≡ overflow now.digit now.args.bytes.old) ×
+    (now.slot-iterator.rest.new ≡ scaled now.carry now.slot-iterator.rest.old →
+      now.args.bytes.new ≡ scaled now.digit now.args.bytes.old);
+}
+
+abbrev pub complement {𝓁} : complement-given {𝓁, _}
+complement = record {
+  loop-limb = λ now.
+    (now.carry ≤ 1) ×
+    ((c : ℕ) →
+      magnitude now.limb-iterator.rest.new + magnitude now.limb-iterator.rest.old + radix now.limb-iterator.rest.old * c + 1 ≡
+        radix now.limb-iterator.rest.old + now.carry →
+      magnitude now.args.bytes.new + magnitude now.args.bytes.old + radix now.args.bytes.old * c ≡ radix now.args.bytes.old) ×
+    (now.limb-iterator.rest.new ≡ negate now.carry now.limb-iterator.rest.old →
+      now.args.bytes.new ≡ negate 1 now.args.bytes.old) ×
+    (negate now.carry now.limb-iterator.rest.new ≡ now.limb-iterator.rest.old →
+      negate 1 now.args.bytes.new ≡ now.args.bytes.old);
+}
+
+abbrev pub combine_limbs {𝓁} : combine_limbs-given {𝓁, _}
+combine_limbs = record {
+  loop-limb = λ now.
+    (now.carry ≤ 1) ×
+    (magnitude now.limb-iterator.rest.new < radix now.limb-iterator.rest.old →
+      magnitude now.args.bytes.new < radix now.args.bytes.old) ×
+    (length now.suffix.now ≤ length now.limb-iterator.rest.old) ×
+    (now.subtract ≡ false → (c : ℕ) →
+      magnitude now.limb-iterator.rest.new + radix now.limb-iterator.rest.old * c ≡
+        magnitude now.limb-iterator.rest.old + magnitude now.suffix.now + now.carry →
+      magnitude now.args.bytes.new + radix now.args.bytes.old * c ≡
+        magnitude now.args.bytes.old + magnitude now.right.now) ×
+    (now.subtract ≡ true →
+      magnitude now.limb-iterator.rest.new + magnitude now.suffix.now + 1 ≡
+        magnitude now.limb-iterator.rest.old + radix now.limb-iterator.rest.old + now.carry →
+      magnitude now.args.bytes.new + magnitude now.right.now ≡
+        magnitude now.args.bytes.old + radix now.args.bytes.old) ×
+    (now.subtract ≡ true →
+      magnitude now.limb-iterator.rest.new + magnitude now.suffix.now + 1 ≡
+        magnitude now.limb-iterator.rest.old + now.carry →
+      magnitude now.args.bytes.new + magnitude now.right.now ≡ magnitude now.args.bytes.old);
 }

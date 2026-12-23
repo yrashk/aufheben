@@ -1,4 +1,4 @@
-from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌+◌
+from Prim.Native.Nat use ℕ, ◌%◌, ◌-◌, ◌/◌, ◌*◌, ◌+◌
 from std.List use List, foldl, [], ◌∷◌
 from std.Bool use cond
 from native.Bool use ltb, eqb
@@ -29,3 +29,25 @@ abbrev pub hits : ℕ → ℕ → ℕ → List ℕ → ℕ
 hits key pos i [] = 0
 hits key pos i (x ∷ xs) =
     cond (eqb x key) (cond (eqb i pos) 1 0) 0 + hits key pos (i + 1) xs
+
+-- Decimal digit append on a fixed number of little-endian limbs.
+abbrev pub scaled : ℕ → List ℕ → List ℕ
+scaled c [] = []
+scaled c (x ∷ xs) = ((10 * x + c) % 256) ∷ scaled ((10 * x + c) / 256) xs
+
+abbrev pub overflow : ℕ → List ℕ → ℕ
+overflow c [] = c
+overflow c (x ∷ xs) = overflow ((10 * x + c) / 256) xs
+
+-- Fixed-width two's complement, from low limb to high.
+abbrev pub negate : ℕ → List ℕ → List ℕ
+negate c [] = []
+negate c (x ∷ xs) = ((255 - x + c) % 256) ∷ negate ((255 - x + c) / 256) xs
+
+abbrev pub magnitude : List ℕ → ℕ
+magnitude [] = 0
+magnitude (x ∷ xs) = x + 256 * magnitude xs
+
+abbrev pub radix : List ℕ → ℕ
+radix [] = 1
+radix (x ∷ xs) = 256 * radix xs
