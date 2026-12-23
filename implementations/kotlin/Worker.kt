@@ -12,18 +12,26 @@ private fun JsonObject.long(name: String) = get(name).number().toLong()
 private fun JsonObject.flag(name: String) = get(name)?.asBoolean == true
 private fun JsonObject.kind() = get("kind").asString
 
-private fun Trial.draw(p: JsonObject): Any {
+private fun JsonObject.label(): String = when {
+    kind() == "weighted" -> "boolean"
+    has("parts") -> getAsJsonArray("parts").joinToString(",", kind()+"(", ")") { it.asJsonObject.label() }
+    else -> kind()
+}
+
+private fun Trial.draw(p: JsonObject): Any = span(p.label()) { generate(p) }
+
+private fun Trial.generate(p: JsonObject): Any {
     fun int() = integer(p.long("lo"), p.long("hi"))
     return when (p.kind()) {
-        "integer" -> int()
-        "boolean" -> boolean()
-        "weighted" -> boolean(p["p"].asDouble)
+        "integer" -> primitive(p.long("lo"), p.long("hi"))
+        "boolean" -> primitiveBoolean(0.5)
+        "weighted" -> primitiveBoolean(p["p"].asDouble)
         "affine" -> Math.addExact(Math.multiplyExact(int(), p.long("scale")), p.long("offset"))
         "constant" -> p["value"]
         "sample", "branch" -> {
             val sample = p.kind() == "sample"
             val xs = p[if (sample) "values" else "parts"].asJsonArray
-            val item = xs[integer(0, xs.size() - 1L).toInt()]
+            val item = xs[primitive(0, xs.size() - 1L).toInt()]
             if (sample) item else draw(item.asJsonObject)
         }
         "tuple" -> p["parts"].asJsonArray.map { draw(it.asJsonObject) }
@@ -83,20 +91,17 @@ internal fun respond(request: JsonObject): Any {
     require(op == "run")
     val budget = request["budget"].asInt
     require(budget in 1..10000)
-    val parent = Stream(request["seed"].number().toULong())
-    val trace = mutableListOf<Map<String, Any>>()
+    val schedule = Schedule(request["seed"].number().toULong(), budget)
+    val trace = mutableListOf<Map<String, Any?>>()
     var result = mapOf("status" to "pass")
     var passes = 0
     var rejects = 0
     while (passes < budget) {
-        val trial = Trial(if (trace.isEmpty() && budget > 1) null else parent.trial())
+        val trial = schedule.next()
         val event = trial.execute(p, false)
         trace += event
         when (event["verdict"]) {
-            "pass" -> {
-                passes++
-                require(passes < 10 || passes == budget || trial.choices.size < 2) { "mutation schedule unsupported" }
-            }
+            "pass" -> passes++
             "reject" -> {
                 rejects++
                 if (passes < 10 && rejects >= 50 && !p.flag("suppress_filter")) {
@@ -108,9 +113,25 @@ internal fun respond(request: JsonObject): Any {
                     break
                 }
             }
-            else -> error("worker shrink schedule unsupported")
+            else -> {
+                require(p.kind() == "counted-sum" && p.has("shrink") && !p.flag("shrink")) {
+                    "worker shrink schedule unsupported"
+                }
+                val blob = Recording.encode(trial.choices.map { it.value })
+                // Confirm by invoking the callback again on each decoded tape.
+                repeat(5) { index ->
+                    val replay = Trial(null, Recording.decode(blob))
+                    val final = replay.execute(p, true)
+                    check(final["verdict"] == "fail" && replay.choices == trial.choices)
+                    trace += if (index == 4) final else mapOf("phase" to "unreported",
+                        "draws" to final.getValue("draws"), "verdict" to "fail", "choice_nodes" to null)
+                }
+                return mapOf("trace" to trace, "result" to mapOf("status" to "fail",
+                    "draws" to event.getValue("draws"), "blob" to blob))
+            }
         }
         if (trial.choices.isEmpty()) break
+        schedule.finish(trial, event["verdict"] == "pass", passes)
     }
     return mapOf("trace" to trace, "result" to result)
 }

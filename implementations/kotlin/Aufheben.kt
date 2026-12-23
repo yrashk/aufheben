@@ -57,13 +57,15 @@ internal class Stream(private val state: LongArray) {
         gamma(4.0)
     }
 
-    private fun pick(values: List<Long>): Long {
-        fun product() = (word() ushr 32) * values.size
+    private fun pick(values: List<Long>): Long = values[index(values.size)]
+
+    fun index(size: Int): Int {
+        fun product() = (word() ushr 32) * size
         val bits = product()
         val low = bits and 0xffffffffL
-        val extra = if (low > 0x100000000L - values.size)
+        val extra = if (low > 0x100000000L - size)
             (low + (product() ushr 32)) ushr 32 else 0
-        return values[((bits ushr 32) + extra).toInt()]
+        return ((bits ushr 32) + extra).toInt()
     }
 
     private fun uniform(a: Long, b: Long): Long {
@@ -149,29 +151,116 @@ internal class Stream(private val state: LongArray) {
 
 internal data class Choice(val type: String, val value: Any, val constraints: Map<String, Any?>, val forced: Boolean = false)
 
-class Trial internal constructor(private val stream: Stream?, private val saved: List<Any>? = null) {
+internal data class Span(val start: Int, val end: Int)
+
+class Trial internal constructor(private val stream: Stream?, private val saved: List<Any>? = null,
+                                 private val proposal: List<Any>? = null) {
     internal val choices = mutableListOf<Choice>()
+    private val spans = linkedMapOf<String, MutableSet<Span>>()
+
+    internal fun <T> span(label: String, draw: () -> T): T {
+        if (saved != null || proposal != null) return draw()
+        val group = spans.getOrPut(label) { mutableSetOf() }
+        val start = choices.size
+        val result = draw()
+        group.add(Span(start, choices.size))
+        return result
+    }
+
     private fun next(): Any? = saved?.let {
         if (choices.size >= it.size) throw InvalidChoice("missing choice")
         it[choices.size]
-    }
+    } ?: proposal?.getOrNull(choices.size)
 
-    fun integer(lo: Long, hi: Long): Long {
+    fun integer(lo: Long, hi: Long): Long = span("integer") { primitive(lo, hi) }
+
+    internal fun primitive(lo: Long, hi: Long): Long = span("primitive-integer") {
         require(lo <= hi) { "empty interval" }
-        val x = next() ?: stream?.integer(lo, hi) ?: 0L.coerceIn(lo, hi)
-        if (x !is Long || x !in lo..hi) throw InvalidChoice("incompatible integer")
+        var x = next() ?: stream?.integer(lo, hi) ?: 0L.coerceIn(lo, hi)
+        if (x !is Long || x !in lo..hi) {
+            if (proposal == null) throw InvalidChoice("incompatible integer")
+            // A copied endpoint can change the range of a later draw.
+            x = when {
+                lo > 0 -> lo
+                hi < 0 -> hi
+                hi > 0 -> 1L
+                lo < 0 -> -1L
+                else -> 0L
+            }
+        }
         choices += Choice("integer", x, mapOf("min_value" to lo, "max_value" to hi,
             "shrink_towards" to 0, "weights" to null))
-        return x
+        x
     }
 
-    fun boolean(p: Double = 0.5): Boolean {
+    fun boolean(p: Double = 0.5): Boolean = span("boolean") { primitiveBoolean(p) }
+
+    internal fun primitiveBoolean(p: Double): Boolean = span("primitive-boolean") {
         require(p in 0.0..1.0)
         val forced = p == 0.0 || p == 1.0
-        val x = next() ?: if (forced) p == 1.0 else stream?.boolean(p) ?: false
+        val x = if (forced && proposal != null) p == 1.0 else
+            next() ?: if (forced) p == 1.0 else stream?.boolean(p) ?: false
         if (x !is Boolean || (forced && x != (p == 1.0))) throw InvalidChoice("incompatible boolean")
         choices += Choice("boolean", x, mapOf("p" to p), forced)
-        return x
+        x
+    }
+
+    // Proposals are lazy. Running a fresh suffix consumes a child stream
+    // before the parent chooses the next pair of spans.
+    internal fun copies(parent: Stream): Sequence<List<Any>> = sequence {
+        val groups = spans.values.filter { it.size > 1 }.map {
+            it.sortedWith(compareBy(Span::start, Span::end))
+        }
+        if (groups.isEmpty()) return@sequence
+        val tape = choices.map { it.value }
+        repeat(5) {
+            val group = groups[parent.index(groups.size)]
+            val i = parent.index(group.size)
+            val j = parent.index(group.size - 1).let { if (it >= i) it + 1 else it }
+            val a = group[minOf(i,j)]
+            val b = group[maxOf(i,j)]
+            if (a.start == a.end || b.start == b.end) return@repeat
+            val left = choices[a.start]
+            val right = choices[b.start]
+            if (left.type != right.type || left.constraints != right.constraints) return@repeat
+            if (b.end <= a.end) {
+                yield(tape.take(b.start) + tape.drop(a.start))
+            } else {
+                val donor = if (parent.boolean(0.5)) b else a
+                val part = tape.subList(donor.start, donor.end)
+                yield(tape.take(a.start) + part + tape.subList(a.end, b.start) + part + tape.drop(b.end))
+            }
+        }
+    }
+}
+
+internal class Schedule(seed: ULong, private val budget: Int) {
+    private val parent = Stream(seed)
+    private val seen = mutableSetOf<List<Any>>()
+    private var copies = emptySequence<List<Any>>().iterator()
+    private var initial = budget > 1
+    private var copying = false
+
+    fun next(): Trial {
+        if (initial) {
+            initial = false
+            return Trial(null)
+        }
+        while (copies.hasNext()) {
+            val prefix = copies.next()
+            if (prefix !in seen) {
+                copying = true
+                return Trial(parent.trial(), proposal = prefix)
+            }
+        }
+        copying = false
+        return Trial(parent.trial())
+    }
+
+    fun finish(trial: Trial, passed: Boolean, valid: Int) {
+        seen.add(trial.choices.map { it.value })
+        if (!copying && passed && valid in 10 until budget)
+            copies = trial.copies(parent).iterator()
     }
 }
 
@@ -191,6 +280,7 @@ internal object Recording {
             is Boolean -> { raw.write(1); raw.write(if (v) 1 else 0) }
             else -> error("unsupported choice")
         }
+        if (raw.size() <= 8192) return Base64.getEncoder().encodeToString(ShortDeflate().encode(raw.toByteArray()))
         val packed = ByteArrayOutputStream()
         DeflaterOutputStream(packed).use { raw.writeTo(it) }
         val payload = if (packed.size() < raw.size()) byteArrayOf(1) + packed.toByteArray()
@@ -313,10 +403,216 @@ private class InvalidChoice(reason: String) : IllegalArgumentException(reason)
 /** Return the first failure, optionally reduced. A true result accepts a trial. */
 fun forAll(seed: ULong, cases: Int = 100, shrink: Boolean = true, property: Trial.() -> Boolean): Failure? {
     require(cases > 0)
-    val parent = Stream(seed)
+    val schedule = Schedule(seed, cases)
     repeat(cases) {
-        val trial = Trial(if (it == 0 && cases > 1) null else parent.trial())
+        val trial = schedule.next()
         if (!trial.property()) return if (shrink) reduce(trial, property) else trial.failure()
+        schedule.finish(trial, true, it+1)
     }
     return null
+}
+
+// Single-block V1 encoder translated from Aufheben's Java ShortDeflate.
+// Follow miniz_oxide 0.8.9 match ordering and Huffman ties (LICENSE.miniz).
+private class ShortDeflate {
+    private val lengths = intArrayOf(3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258)
+    private val distances = intArrayOf(1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145)
+    private val order = intArrayOf(16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15)
+    private data class Token(val symbol: Int, val value: Int = 0, val extra: Int = 0)
+    private class Tree(val weight: Int, val id: Int, val left: Tree? = null, val right: Tree? = null)
+    private val out = ByteArrayOutputStream()
+    private var pending = 0
+    private var used = 0
+
+    private fun emit(x: Int, width: Int) {
+        pending = pending or (x shl used)
+        used += width
+        while (used >= 8) {
+            out.write(pending)
+            pending = pending ushr 8
+            used -= 8
+        }
+    }
+
+    private fun widths(counts: IntArray, minimum: Int, limit: Int): IntArray {
+        val queue = java.util.PriorityQueue(compareBy(Tree::weight, Tree::id))
+        val symbols = counts.indices.filter { counts[it] > 0 }
+        for (i in symbols) queue.add(Tree(counts[i], i))
+        var serial = counts.size
+        while (queue.size > 1) {
+            val a = queue.remove()
+            val b = queue.remove()
+            queue.add(Tree(a.weight+b.weight, serial++, a, b))
+        }
+        val sizes = IntArray(max(minimum, (symbols.lastOrNull() ?: -1)+1))
+        fun visit(node: Tree, depth: Int) {
+            if (node.left == null) sizes[node.id] = max(1, depth)
+            else {
+                visit(node.left, depth+1)
+                visit(node.right!!, depth+1)
+            }
+        }
+        if (queue.isNotEmpty()) visit(queue.remove(), 0)
+        if (sizes.none { it > limit }) return sizes
+        val histogram = IntArray(limit+1)
+        var occupied = 0
+        for (i in symbols) {
+            val w = min(limit, sizes[i])
+            histogram[w]++
+            occupied += 1 shl (limit-w)
+        }
+        repeat(occupied - (1 shl limit)) {
+            var w = limit-1
+            while (histogram[w] == 0) w--
+            histogram[limit]--
+            histogram[w]--
+            histogram[w+1] += 2
+        }
+        val sorted = symbols.sortedBy { counts[it] }.asReversed().iterator()
+        for (w in 1..limit) repeat(histogram[w]) { sizes[sorted.next()] = w }
+        return sizes
+    }
+
+    private fun codes(sizes: IntArray): IntArray {
+        val result = IntArray(sizes.size)
+        var next = 0
+        for (w in 1..15) {
+            next = next shl 1
+            for (i in sizes.indices) if (sizes[i] == w)
+                result[i] = Integer.reverse(next++) ushr (32-w)
+        }
+        return result
+    }
+
+    private fun header(lit: IntArray, dist: IntArray) {
+        val both = lit + dist
+        val runs = mutableListOf<Token>()
+        var i = 0
+        while (i < both.size) {
+            val w = both[i]
+            val start = i
+            while (i < both.size && both[i] == w) i++
+            var n = i-start
+            if (w > 0) {
+                runs.add(Token(w))
+                n--
+            }
+            while (n >= 3) {
+                val k = min(n, if (w > 0) 6 else 138)
+                runs.add(when {
+                    w > 0 -> Token(16,k-3,2)
+                    k <= 10 -> Token(17,k-3,3)
+                    else -> Token(18,k-11,7)
+                })
+                n -= k
+            }
+            repeat(n) { runs.add(Token(w)) }
+        }
+        val counts = IntArray(19)
+        for (t in runs) counts[t.symbol]++
+        val sizes = widths(counts,19,7)
+        val table = codes(sizes)
+        val n = max(4, order.indexOfLast { sizes[it] > 0 } + 1)
+        emit(5,3)
+        emit(lit.size-257,5)
+        emit(dist.size-1,5)
+        emit(n-4,4)
+        repeat(n) { emit(sizes[order[it]],3) }
+        for (t in runs) {
+            emit(table[t.symbol],sizes[t.symbol])
+            emit(t.value,t.extra)
+        }
+    }
+
+    private fun slot(table: IntArray, x: Int) = table.indexOfLast { it <= x }
+
+    private fun tokenize(raw: ByteArray): List<Token> {
+        val prior = IntArray(raw.size)
+        val heads = mutableMapOf<Int,Int>()
+        // Position zero is the end-of-chain marker, never a match.
+        fun byte(i: Int) = raw[i].toInt() and 255
+        for (i in 1 until raw.size-2) {
+            val key = ((byte(i) shl 10) xor (byte(i+1) shl 5) xor byte(i+2)) and 32767
+            prior[i] = heads.put(key,i) ?: 0
+        }
+        fun match(i: Int, initial: Int): Pair<Int,Int> {
+            val limit = min(258, raw.size-i)
+            var length = initial
+            var distance = 0
+            var j = i
+            repeat(if (length < 32) 43 else 11) {
+                if (length >= limit) return length to distance
+                for (probe in 1..3) {
+                    j = prior[j]
+                    if (j == 0) return length to distance
+                    if (raw[i+length-1] != raw[j+length-1] || raw[i+length] != raw[j+length]) continue
+                    var k = 0
+                    while (k < limit && raw[i+k] == raw[j+k]) k++
+                    if (k > length) {
+                        length = k
+                        distance = i-j
+                    }
+                    break
+                }
+            }
+            return length to distance
+        }
+        val items = mutableListOf<Token>()
+        var i = 0
+        while (i < raw.size) {
+            var best = match(i,2)
+            while (best.second != 0 && best.first < 128) {
+                val longer = match(i+1,best.first)
+                if (longer.second == 0) break
+                items.add(Token(byte(i++)))
+                best = longer
+            }
+            if (best.second == 0) items.add(Token(byte(i++)))
+            else {
+                items.add(Token(257+slot(lengths,best.first),best.first,best.second))
+                i += best.first
+            }
+        }
+        items.add(Token(256))
+        return items
+    }
+
+    fun encode(raw: ByteArray): ByteArray {
+        val items = tokenize(raw)
+        out.write(1)
+        out.write(120)
+        out.write(156)
+        val lit: IntArray
+        val dist: IntArray
+        if (raw.size < 48) {
+            emit(3,3)
+            lit = IntArray(288) { if (it < 144) 8 else if (it < 256) 9 else if (it < 280) 7 else 8 }
+            dist = IntArray(32) { 5 }
+        } else {
+            val symbols = IntArray(288)
+            val offsets = IntArray(32)
+            for (t in items) {
+                symbols[t.symbol]++
+                if (t.extra > 0) offsets[slot(distances,t.extra)]++
+            }
+            lit = widths(symbols,257,15)
+            dist = widths(offsets,1,15)
+            header(lit,dist)
+        }
+        val literals = codes(lit)
+        val offsets = codes(dist)
+        for (t in items) {
+            emit(literals[t.symbol],lit[t.symbol])
+            if (t.extra == 0) continue
+            val j = t.symbol-257
+            emit(t.value-lengths[j],if (j == 28) 0 else max(0,j/4-1))
+            val k = slot(distances,t.extra)
+            emit(offsets[k],dist[k])
+            emit(t.extra-distances[k],max(0,k/2-1))
+        }
+        if (used > 0) out.write(pending)
+        val checksum = java.util.zip.Adler32().apply { update(raw) }.value.toInt()
+        for (shift in 24 downTo 0 step 8) out.write(checksum ushr shift)
+        return if (out.size() <= raw.size) out.toByteArray() else byteArrayOf(0) + raw
+    }
 }

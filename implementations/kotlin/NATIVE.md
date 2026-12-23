@@ -11,3 +11,14 @@ See [the upstream notice](LICENSE.hegel). The JVM supplies arithmetic,
 Base64 and zlib. Gson belongs only to the JSON-lines adapter.
 
 See [maintenance notes](MAINTENANCE.md) for scope and commands.
+
+The public runner and worker share the Kotlin schedule. It follows the
+[pinned copy loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3708)
+and uses the [Lua port](../lua/hegel.lua) as a model for span labels.
+Proposals may draw a fresh suffix. Replay requires all consumed choices.
+
+The Kotlin short recording encoder translates the algorithm in the
+[Java port](../java/src/main/java/dev/hegel/ShortDeflate.java) for payloads
+up to 8192 bytes. It follows miniz_oxide 0.8.9, including the order of
+equal-weight Huffman nodes. See [LICENSE.miniz](LICENSE.miniz). No Java
+port classes are linked. Larger recordings use the JVM compressor.

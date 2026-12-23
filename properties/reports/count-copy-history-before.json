@@ -1,0 +1,528 @@
+{
+  "seed": 1482001,
+  "examples": [
+    [
+      {
+        "hi": 3,
+        "seed": 0,
+        "budget": 12,
+        "divisor": 2
+      },
+      {
+        "hi": 3,
+        "seed": 397,
+        "budget": 18,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 4,
+        "seed": 5934,
+        "budget": 15,
+        "divisor": 3
+      },
+      {
+        "hi": 8,
+        "seed": 1887,
+        "budget": 16,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 4,
+        "seed": 0,
+        "budget": 17,
+        "divisor": 3
+      },
+      {
+        "hi": 5,
+        "seed": 32,
+        "budget": 13,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 8,
+        "seed": 898,
+        "budget": 23,
+        "divisor": 3
+      },
+      {
+        "hi": 9,
+        "seed": 0,
+        "budget": 16,
+        "divisor": 3
+      }
+    ],
+    [
+      {
+        "hi": 9,
+        "seed": 448098,
+        "budget": 15,
+        "divisor": 2
+      },
+      {
+        "hi": 4,
+        "seed": 4095,
+        "budget": 13,
+        "divisor": 2
+      }
+    ],
+    [
+      {
+        "hi": 10,
+        "seed": 256,
+        "budget": 15,
+        "divisor": 2
+      },
+      {
+        "hi": 6,
+        "seed": 70826,
+        "budget": 20,
+        "divisor": 2
+      }
+    ]
+  ],
+  "sha256": "36f3d9449766b027c2251633e22e618e7ea1d232a4cfb8c5325e6534a1048982",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 1,
+          "worker": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 4,
+          "replay:envelope": 2
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "replay:envelope",
+            "rust": "AXicbcrBCQAACALAoqho/4ET9JkPD8ExZB3VH0l0CVJaBxDrAIY=",
+            "candidate": "AXic42AAAi5GIMGOjWKBUFAlzBCKDcoDABDrAIY="
+          }
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 4,
+          "replay:envelope": 2
+        },
+        "first": {
+          "index": 3,
+          "difference": {
+            "category": "replay:envelope",
+            "rust": "AXicbcrBCQAACALAoqho/4ET9JkPD8ExZB3VH0l0CVJaBxDrAIY=",
+            "candidate": "AXic42AAAi5GIMGOjWKBUFAlzBCKDcoDABDrAIY="
+          }
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "worker": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "mutation schedule unsupported"
+          }
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "java": {
+      "grow_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "grow_repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_prefix": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_extended": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_sized": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_filtered": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_replay": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "trim_repair": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    }
+  },
+  "revision": "9927481b628a9dff033abd82aebb245ceee6005f"
+}

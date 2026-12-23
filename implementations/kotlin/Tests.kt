@@ -31,5 +31,28 @@ fun main() {
         val b = integer(Long.MIN_VALUE, Long.MAX_VALUE)
         integer(minOf(a, b), maxOf(a, b)) in minOf(a, b)..maxOf(a, b)
     } == null)
+    fun packets(seed: ULong, hi: Long): List<List<Long>> {
+        val seen = mutableListOf<List<Long>>()
+        check(forAll(seed, cases = 12) {
+            val n = integer(0, hi)
+            seen.add(listOf(n) + List(n.toInt()) { integer(0, hi) })
+            true
+        } == null)
+        return seen
+    }
+    check(packets(0u, 3).drop(9) == listOf(listOf(2L,1L,3L), listOf(3L,1L,3L,2L), listOf(1L,1L)))
+    check(packets(397u, 3).drop(9) == listOf(listOf(2L,0L,1L), listOf(1L,0L), listOf(2L,0L,0L)))
+    fun smallPacket(limit: Long): Trial.() -> Boolean = {
+        val n = integer(0,8)
+        List(n.toInt()) { integer(0,8) }.sum() != limit
+    }
+    val extended = checkNotNull(forAll(898u, cases=11, shrink=false, property=smallPacket(30)))
+    check(extended.draws == listOf(7L,7L,7L,4L,0L,3L,6L,3L))
+    check(extended.blob == "AXicbcrBCQAACALAoqho/4ET9JkPD8ExZB3VH0l0CVJaBxDrAIY=")
+    check(replay(extended.blob, smallPacket(30)) == extended)
+    check(replay(extended.blob, smallPacket(31)) == null)
+    val stale = Recording.encode(listOf(1L,0L,1L))
+    check(replay(stale, smallPacket(0))?.blob == Recording.encode(listOf(1L,0L)))
+    check(runCatching { replay(Recording.encode(listOf(3L,1L,3L)), smallPacket(4)) }.isFailure)
     println("Kotlin checks passed")
 }

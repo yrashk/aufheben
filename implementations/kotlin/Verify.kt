@@ -46,7 +46,7 @@ fun main(args: Array<String>) {
                 changed.addProperty("hi", result["draws"].asJsonArray[0].asLong - 1)
                 check(runCatching { run(request) }.isFailure)
                 replayed++
-            } else if (kind in setOf("integer", "boolean") && !p.has("fail_at")) {
+            } else if (kind in setOf("integer", "boolean", "dependent") && !p.has("fail_at")) {
                 request.add("seed", item["seed"])
                 request.add("budget", corpus["settings"].asJsonObject["test_cases"])
                 val actual = run(request)

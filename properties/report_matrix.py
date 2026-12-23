@@ -8,7 +8,7 @@ import subprocess
 
 from differential import h, oracle, ref
 from matrix import check
-from recheck import cases
+from recheck import cases, restore_seed
 
 
 def prepare(paths):
@@ -23,7 +23,7 @@ def prepare(paths):
             raise ValueError(f"{path} uses a different oracle")
         start = len(examples)
         for _, case in cases(report, None):
-            case = dict(case, budget=case.get('budget', ref.OPTIONS['test_cases']))
+            case = dict(restore_seed(case), budget=case.get('budget', ref.OPTIONS['test_cases']))
             run = oracle.record(case['program'], case['seed'], case['budget'])
             expected = dict(trace=run['trace'], result=run['result'])
             examples.append((key, ref.encode(case), ref.encode(expected)))

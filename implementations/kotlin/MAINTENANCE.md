@@ -37,15 +37,11 @@ dependent intervals and counted draws. This is a limited comparison.
 The callback accepts a deterministic Boolean predicate and shrinks
 individual choices toward zero by bisection. The callback is synchronous.
 It propagates exceptions and does not coordinate suspension. Its reduction
-order can differ from libhegel. Random suffix repair, removing interior
-choices and joint reductions are open.
+order can differ from libhegel. Removing interior choices and joint reductions during shrinking are open.
 
-The worker explicitly rejects a discovered generation failure requiring
-a shrink schedule and potentially mutating multi-choice runs past ten
-accepted trials. Replay covers integer and Boolean choices with current
+The worker explicitly rejects a discovered failure requiring a shrink schedule. Replay covers integer and Boolean choices with current
 integer subtype 10, including compressed recordings. Other types and
-legacy integer subtypes remain open. JVM zlib can produce different
-compressed bytes. Signed integers use Long and seeds use ULong. Float
+legacy integer subtypes remain open. Above 8192 uncompressed bytes, JVM zlib can produce different compressed bytes. Signed integers use Long and seeds use ULong. Float
 generation, larger integers, general sequences and stateful testing remain
 outside the current API. No native rankings should be inferred from these
 manual checks.
@@ -62,3 +58,23 @@ The decoder validates declared records through clone depth 100. It skips
 bytes beyond the root count and canonicalizes consumed signed integers.
 Unsupported choices retain their positions and cannot satisfy a draw.
 Reading an unused clone does not provide a public clone generator.
+
+## Count changes after ten valid trials
+
+Kotlin/JVM 2.1.21, OpenJDK 21.0.13 and Gson 2.11.0. The native suite and
+the three examples passed. Both manual mistakes printed failures at [10]
+and [5]. Replaying AAEAAAAACgEAAAAF returned [5] before the delivery repair
+and Passed afterward. The callback regression also fails on the eleventh
+packet at seed 898, then passes on its recording after changing the sum.
+The verifier above now matches 290 full histories including the 58
+dependent runs and 116 final replays with controls. It skips 116 list
+programs. compare.py retained 150 exact traces.
+
+The worker now executes counted sums with shrink disabled, including four
+confirmations and a final replay. The copy scheduler handles scalar spans
+and the supported tuple and branch compositions. The public callback API
+has no general labelled-span or rejection interface. Tests cover a copied
+count that extends a packet and another that leaves unread choices. See
+[the generated histories](../../properties/README.md#copying-a-count).
+The historical recheck retains seven errors outside Long bounds. General
+list sampling, wider integers and exact failure reduction remain open.

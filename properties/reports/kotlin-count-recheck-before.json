@@ -1,0 +1,95 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "9927481b628a9dff033abd82aebb245ceee6005f",
+  "sources": {
+    "count-mutations.json": {
+      "count": 54,
+      "sha256": "909606ba5bb3e464cf0edc9b9acf24e45edd4b58ca2c5a49d1b3ea35217ac78d",
+      "start": 318
+    },
+    "count-schedule-fresh.json": {
+      "count": 66,
+      "sha256": "b18b905e90cf77ceca62ec13cab3d7656891eaf5bb9e7d6557f1ca70f2858276",
+      "start": 66
+    },
+    "count-schedule.json": {
+      "count": 66,
+      "sha256": "66893d55f67a5dcd3ac4492eaceae2c7f87a2cf989865c9929be66ef7d464408",
+      "start": 0
+    },
+    "dependent-schedule.json": {
+      "count": 42,
+      "sha256": "0e67c4db03e91948e1dcfe9d0788b02e2fec1bb2d5c207249c4fe1577ee67b52",
+      "start": 276
+    },
+    "total-schedule-fresh.json": {
+      "count": 72,
+      "sha256": "0f5fa2261bedbfe09e65a2cf00e645846481e14f8318d9452f3409ed50068c15",
+      "start": 204
+    },
+    "total-schedule.json": {
+      "count": 72,
+      "sha256": "7666877f7d7c2f408dc7f19e163839505c4ecd89b65c1414483d56e9c7ed1a40",
+      "start": 132
+    }
+  },
+  "workers": {
+    "kotlin": {
+      "count-mutations.json": {
+        "differences": 0,
+        "error": {
+          "index": 319,
+          "message": "mutation schedule unsupported"
+        },
+        "errors": 36,
+        "matched": 18
+      },
+      "count-schedule-fresh.json": {
+        "differences": 0,
+        "error": {
+          "index": 68,
+          "message": "mutation schedule unsupported"
+        },
+        "errors": 16,
+        "matched": 50
+      },
+      "count-schedule.json": {
+        "differences": 0,
+        "error": {
+          "index": 2,
+          "message": "mutation schedule unsupported"
+        },
+        "errors": 18,
+        "matched": 48
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "error": {
+          "index": 280,
+          "message": "mutation schedule unsupported"
+        },
+        "errors": 22,
+        "matched": 20
+      },
+      "total-schedule-fresh.json": {
+        "differences": 0,
+        "error": {
+          "index": 205,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 44,
+        "matched": 28
+      },
+      "total-schedule.json": {
+        "differences": 0,
+        "error": {
+          "index": 133,
+          "message": "worker shrink schedule unsupported"
+        },
+        "errors": 49,
+        "matched": 23
+      }
+    }
+  }
+}
