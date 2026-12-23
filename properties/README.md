@@ -7674,3 +7674,28 @@ consumed. The reference separately checks all four retries on a miss.
 
 Use `--subset` with any name above. The filtered control accompanies
 every subset. A missed control leaves negative probes untested.
+
+### Does an unread record have to be complete?
+
+Run the same mapped callback with a sign-extended integer and an unread
+nested group. The group contains a Boolean, an integer and two code points.
+The pinned [V1 decoder](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/database.rs#L382-L478)
+validates every declared record. Removing one byte prevents any callback.
+Decrementing the count leaves those damaged bytes outside the recording
+and restores both outcomes. The returned tape must contain only the
+consumed integer in canonical form.
+
+```sh
+python projection_replay.py --tails --seed 1473413 --worker c ../implementations/c/build/worker --out /tmp/tails.json
+python projection_replay.py --tails --seed 1473517 --subset short_child --worker c ../implementations/c/build/worker --out /tmp/short.json
+python -m unittest test_projection_replay
+```
+
+The six subsets are filtered, complete_child, complete_child_pass,
+short_child, undeclared_child and undeclared_child_pass. The archived
+before run used filtered as its control. C, Kotlin and Lua rejected both
+kinds of declared child, so their short_child responses alone cannot
+establish validation. The runner now requires complete_child to match
+before scoring short_child. The repeat and fresh batches passed both
+controls. Compare full histories across these runs. This extends the
+projection replay law without adding another rank or baseline search.

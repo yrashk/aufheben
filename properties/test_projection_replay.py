@@ -97,3 +97,28 @@ class ProjectionReplay(unittest.TestCase):
             for key, score in data['workers'].items():
                 self.assertEqual(score, dict(matched=10, groups=groups), key)
         self.assertEqual((len(rows), len(requests)), (19, 111))
+
+    def test_published_tails(self):
+        before = report('projection-tails-before')
+        self.assertEqual(before['workers'].keys(), report('projection-replay')['workers'].keys())
+        self.assertEqual(before['examples'], samples(1473413))
+        for key, result in before['workers'].items():
+            self.assertEqual(result['matched'], 0 if key in ('lua', 'c', 'kotlin') else 10)
+        rows, requests = set(), set()
+        for seed, suffix in [(1473413, ''), (1473517, '-fresh')]:
+            data = report('projection-tails' + suffix)
+            histories = samples(seed)
+            self.assertEqual(data['seed'], seed)
+            self.assertEqual(data['examples'], histories)
+            self.assertEqual(data['inputs'], inputs(histories))
+            self.assertEqual(data['workers'].keys(), before['workers'].keys())
+            for row in histories:
+                rows.add(row['digest'])
+                for _, req, _, _ in probes(row, tails):
+                    requests.add((tuple(sorted(req['program'].items())), req['blob']))
+            groups = {name: dict(matched=10, differences=0, untested=0)
+                      for name, *_ in tails(histories[0])}
+            self.assertEqual(len(groups), 6)
+            for key, score in data['workers'].items():
+                self.assertEqual(score, dict(matched=10, groups=groups), key)
+        self.assertEqual((len(rows), len(requests)), (19, 90))
