@@ -83,7 +83,7 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
         let response = handle(req)?
         let replay = std.json.Cursor.new(response)
         let actual_blob = replay.field("blob")?.as_str()?
-        if kind == "list" || kind == "counted" {
+        if kind == "list" {
             let .Some(expected) = payload(blob) else { assert false
                 return }
             assert payload(actual_blob) == Option.Some(expected)
@@ -95,7 +95,7 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
         total.replays = total.replays+1
     }
     // A replayed failing list does not establish generation or shrinking.
-    if kind == "counted" || (kind == "list" && p.get_field("fail_at")?.is_some()) {
+    if kind == "list" && p.get_field("fail_at")?.is_some() {
         total.skipped = total.skipped+1
         return
     }

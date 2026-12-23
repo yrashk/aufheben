@@ -204,8 +204,56 @@ With `sized: true` and a positive count, elements range from zero through
 consumed prefix. The count is limited to 1,024.
 
 See the [native replay tests](list_replay_tests.blood) for generated list
-round trips, repaired predicates, and rejected tapes. Counted generation,
-list shrinking and replay for other series kinds remain open.
+round trips, repaired predicates, and rejected tapes. List shrinking and
+replay for other series kinds remain open.
+
+## Generate and shrink counted sequences
+
+`Counted.check` takes a predicate on the count. The callback trace records
+that count followed by the generated elements. A sized sequence of three
+elements with a maximum count of ten gives each element a range of zero
+through three. Here the minimum failing count is three.
+
+```blood
+test "shrink a counted sequence to three elements" {
+    let g = Counted { low: 0, high: 10, sized: true }
+    let result = g.check(Settings { seed: 42, budget: 80 }) { count =>
+        if count >= 3 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    assert report.trace[report.trace.len()-1].draws == [3,0,0,0]
+}
+```
+
+[Native tests](counted_tests.blood) check all eleven possible minima for
+this maximum with and without dependent bounds. Generation starts at
+zero and supports maxima through 1,024. Shrinking a positive minimum
+currently requires a maximum of ten or less. With a higher maximum the
+reducer supports a failing count of zero.
+
+The difference between generation and replay matters at seed 4, budget
+11, maximum 2 and `sized: true`. Copying a 2 into the count of `[1,2]`
+tightens the bound to one. Generation repairs the element and draws a
+new one, yielding `[2,1,0]`. Replaying an explicit `[2,2,0]` fails
+validation.
+
+From `properties/`, regenerate the 216 fresh cases across 18 families
+and compare them with the two saved V campaigns.
+
+```bash
+w=../implementations/blood/worker
+families=()
+for f in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/v-counted.json"))["batches"]))'); do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --seed 1452661 --cases 12 --out /tmp/blood-count266.json --worker "$w"
+python report_matrix.py reports/{v-counted-before,v-counted}.json --worker blood "$w" --out /tmp/blood-counted-matrix.json
+python recheck.py /tmp/blood-count266.json reports/{v-counted-before,v-counted}.json --replay-only --check-fixed --exact-blob --worker "$w"
+```
 
 ## Differential checks
 

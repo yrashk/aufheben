@@ -1,0 +1,318 @@
+namespace hegel
+
+// The predicate observes the count. Every element is still a visible choice,
+// including partial prefixes when an attempted reduction exhausts the tape.
+pub struct CountEvent {
+    phase: Phase
+    verdict: Verdict
+    draws: Vec<i64>
+    choices: Vec<Choice>
+    accepted: bool = false
+    interrupted: bool = false
+}
+
+pub struct CountReport {
+    status: Status
+    trace: Vec<CountEvent>
+    blob: str = ""
+}
+
+struct CountSearch {
+    spec: Counted
+    root: Stream
+    trace: Vec<CountEvent>
+    initial: Vec<i64>
+    best: Vec<i64>
+    history: Vec<Vec<i64>>
+}
+
+fn Counted.limit(g: Counted, n: i64) -> i64 {
+    if g.sized && n > 0 { g.high/n } else { g.high }
+}
+
+fn count_zeros(n: i64) -> Vec<i64> {
+    let xs: Vec<i64> = [n]
+    for i in 0..n.to_u64() { xs.push(0) }
+    xs
+}
+
+fn changed(xs: Vec<i64>, i: u64, x: i64) -> Vec<i64> {
+    let values = xs.clone()
+    values[i] = x
+    values
+}
+
+fn count_prefix(xs: Vec<i64>, n: u64) -> Vec<i64> {
+    let values = Vec.new<i64>()
+    for i in 0..n { values.push(xs[i]) }
+    values
+}
+
+fn CountSearch.trial(mut d: CountSearch, prefix: Vec<i64>, extra: u64, minimal: bool, phase: Phase, eligible: bool, pred: i64 -> Verdict) -> u64 {
+    let child = d.root.child(minimal || extra == 0)
+    let n = if !prefix.is_empty() { prefix[0] } else { child.integer(0,d.spec.high) }
+    let bound = d.spec.limit(n)
+    let draws: Vec<i64> = [n]
+    let choices: Vec<Choice> = [Choice { value: n, high: d.spec.high }]
+    for i in 1..std.num.min(n.to_u64()+1,prefix.len()+extra) {
+        // A copied count may tighten element bounds. Only generated prefixes
+        // repair an invalid value. Explicit replay must reject it.
+        let x = if i >= prefix.len() { child.integer(0,bound) }
+            else if prefix[i] > bound { std.num.min(1i64,bound) } else { prefix[i] }
+        draws.push(x)
+        choices.push(Choice { value: x, high: bound })
+    }
+    let interrupted = draws.len() != n.to_u64()+1
+    let verdict = if interrupted { Verdict.Reject } else { pred(n) }
+    let index = d.trace.len()
+    d.trace.push(CountEvent { phase, verdict, draws, choices, interrupted, accepted: eligible && verdict == .Fail })
+    index
+}
+
+pub fn Counted.check(g: Counted, settings: Settings, pred: i64 -> Verdict) -> Option<CountReport> {
+    if g.low != 0 || g.high < 0 || g.high > 1024 || settings.budget == 0 { return .None }
+    let d = CountSearch { spec: g, root: Stream.new(settings.seed), trace: [], initial: [], best: [], history: [] }
+    let copies = Mutations { seen: [], source: [] }
+    let valid: u64 = 0
+    let rejected: u64 = 0
+    while valid < settings.budget {
+        let prefix = copies.prefix(mut d.root,.List,g.low,g.high,g.sized)
+        let minimal = d.trace.is_empty() && settings.budget > 1
+        let index = d.trial(prefix,1025,minimal,.Generate,false,pred)
+        let e = d.trace[index]
+        if e.verdict == .Fail {
+            d.initial = e.draws.clone()
+            d.best = e.draws.clone()
+            for i in 0..5 {
+                let again = d.trial(d.initial.clone(),0,false,.Unreported,false,pred)
+                if d.trace[again].verdict != .Fail { return .None }
+            }
+            if !d.reduce(pred) { return .None }
+            let final = d.trial(d.best.clone(),0,false,.Final,false,pred)
+            if d.trace[final].verdict != .Fail { return .None }
+            let blob = series_blob(d.trace[final].choices)
+            return .Some(CountReport { status: .Fail, trace: d.trace, blob })
+        }
+        copies.record(e.draws,e.verdict == .Pass && valid >= 9 && prefix.is_empty(),0)
+        if e.verdict == .Pass { valid = valid+1 }
+        else {
+            rejected = rejected+1
+            if valid < 10 && rejected >= 50 && !settings.suppress_filter {
+                return .Some(CountReport { status: .FilterTooMuch, trace: d.trace })
+            }
+            if rejected > 458+100*valid { break }
+        }
+    }
+    .Some(CountReport { status: if valid == 0 { .Unsatisfiable } else { .Pass }, trace: d.trace })
+}
+
+fn CountSearch.probe(mut d: CountSearch, xs: Vec<i64>, extra: u64, eligible: bool, pred: i64 -> Verdict) -> u64 {
+    let index = d.trial(xs,extra,false,.Shrink,eligible,pred)
+    let e = d.trace[index]
+    // Coarse alternatives can improve the best tape without an acceptance
+    // flag. A different count decides the order before any element does.
+    if e.verdict == .Fail {
+        for i in 0..e.draws.len() {
+            if e.draws[i] == d.best[i] { continue }
+            if e.draws[i] < d.best[i] { d.best = e.draws.clone() }
+            break
+        }
+    }
+    index
+}
+
+fn CountSearch.mark(mut d: CountSearch, xs: Vec<i64>) -> bool {
+    if d.history.contains(xs) { return false }
+    d.history.push(xs.clone())
+    true
+}
+
+fn CountSearch.attempt(mut d: CountSearch, xs: Vec<i64>, adopt: bool, pred: i64 -> Verdict) {
+    if d.mark(xs) { let _ = d.probe(xs,0,adopt,pred) }
+}
+
+fn count_repeated(xs: Vec<i64>, start: u64, value: i64) -> bool {
+    let found = false
+    for i in start..xs.len() {
+        if xs[i] != value { continue }
+        if found { return true }
+        found = true
+    }
+    false
+}
+
+fn replace_count_values(mut xs: Vec<i64>, start: u64, before: i64, after: i64) {
+    for i in start..xs.len() { if xs[i] == before { xs[i] = after } }
+}
+
+fn CountSearch.reduce(mut d: CountSearch, pred: i64 -> Verdict) -> bool {
+    let initial = d.initial.clone()
+    let n = initial[0]
+    let hi = d.spec.high
+    if n > 10 {
+        for i in 0..initial.len() {
+            if initial[i] > 0 && initial[i] <= 10 { let _ = d.probe(changed(initial,i,0),0,false,pred) }
+        }
+        let xs = initial.clone()
+        for v in initial {
+            if v == 0 || !count_repeated(xs,0,v) { continue }
+            if v == n { break }
+            replace_count_values(mut xs,0,v,0)
+            let _ = d.probe(xs,0,true,pred)
+        }
+    }
+    let zero = n == 0
+    if !zero {
+        let index = d.probe([0],0,n > 10,pred)
+        zero = d.trace[index].verdict == .Fail
+    }
+    if zero {
+        for round in 0..(if n > 10 { 2u64 } else { 1u64 }) {
+            if hi > 0 { let _ = d.probe([1],16,false,pred) }
+            if hi > 1 { let _ = d.probe([hi],16,false,pred) }
+            for i in 0..6 {
+                for k in 2..std.num.min(6u64,hi.to_u64()) {
+                    if k.to_i64() != n { let _ = d.probe([k.to_i64()],0,false,pred) }
+                }
+            }
+        }
+        return true
+    }
+    if hi > 10 { return false }
+    let k: i64 = 1
+    while k < n {
+        let prefix = count_prefix(initial,k.to_u64()+1)
+        prefix[0] = k
+        let _ = d.mark(prefix)
+        let index = d.probe(prefix,0,true,pred)
+        if d.trace[index].verdict == .Fail { break }
+        for i in 0..3 {
+            let j = d.probe([k],16,false,pred)
+            let _ = d.mark(d.trace[j].draws.clone())
+        }
+        k = k+1
+    }
+    let a = initial[1]
+    if k == 1 {
+        let _ = d.mark([1,a])
+        if a != 0 { let _ = d.probe([1,0],0,false,pred) }
+    } else if k == 2 {
+        let b = initial[2]
+        if a != 0 { let _ = d.probe([2,0,b],0,false,pred) }
+        if b != 0 { let _ = d.probe([2,a,0],0,false,pred) }
+        if a == 2 { d.attempt([1,1],false,pred) }
+        if a*b != 0 { let _ = d.probe([2,0,0],0,true,pred) }
+        let bound = d.spec.limit(2)
+        for v in [0i64,1,2,4,3,7,8,bound] {
+            if v <= bound { d.attempt([1,v],false,pred) }
+        }
+        let _ = d.mark([2,a,0])
+        let _ = d.mark([2,0,b])
+    } else { d.groups(k,pred) }
+    d.sweep(k,pred)
+    true
+}
+
+// Simplify repeated values as one group. If the count belongs to that
+// group, only the newly consumed prefix can appear in the observation.
+fn CountSearch.groups(mut d: CountSearch, k: i64, pred: i64 -> Verdict) {
+    let bound = d.spec.limit(k)
+    let _ = d.mark(d.initial.clone())
+    let xs = count_prefix(d.initial,k.to_u64()+1)
+    xs[0] = k
+    for i in 1..xs.len() { d.attempt(changed(xs,i,0),false,pred) }
+    loop {
+        let before = xs.clone()
+        for i in 0..before.len() {
+            let v = before[i]
+            if (i > 0 && v == k) || v == 0 || !count_repeated(xs,0,v) { continue }
+            if v == k {
+                for n in [k/2,k-2,k-1] {
+                    let prefix = count_prefix(xs,n.to_u64()+1)
+                    replace_count_values(mut prefix,0,k,n)
+                    d.attempt(prefix,false,pred)
+                }
+            }
+            if count_repeated(xs,1,v) {
+                replace_count_values(mut xs,1,v,0)
+                d.attempt(xs,true,pred)
+            }
+        }
+        if xs == before { break }
+    }
+    for i in 1..xs.len() {
+        xs[i] = 0
+        d.attempt(xs,true,pred)
+    }
+    for i in std.num.max(1i64,k-8).to_u64()..k.to_u64() {
+        let prefix = count_prefix(count_zeros(k-1),i+1)
+        let seen = false
+        for previous in d.history {
+            if previous.len() >= prefix.len() && count_prefix(previous,prefix.len()) == prefix {
+                seen = true
+                break
+            }
+        }
+        if !seen { d.attempt(prefix,false,pred) }
+    }
+    let masked = k-(1i64<<(width(k)-1))
+    for n in [1i64,masked,k/2,k/3,k/5,k/7,k/10,k-2,k-1] {
+        if n > 0 { d.attempt(count_zeros(n),false,pred) }
+    }
+    for i in 0..std.num.min(8u64,k.to_u64()) {
+        let n = k/2
+        while n < k {
+            if i == 0 { d.attempt(count_zeros(n),false,pred) }
+            else if i <= n.to_u64() && k-n <= bound {
+                d.attempt(changed(count_zeros(n),i,k-n),false,pred)
+            }
+            n = std.num.max(n+1,(k+n)/2)
+        }
+    }
+    for i in 1..std.num.min(4u64,k.to_u64()) {
+        for v in [2i64,4,3,7,8,bound] {
+            if v <= bound { d.attempt(changed(count_zeros(k-1),i,v),false,pred) }
+        }
+    }
+}
+
+fn CountSearch.elements(mut d: CountSearch, k: i64, values: Vec<i64>, extra: u64, pred: i64 -> Verdict) {
+    for i in 1..k.to_u64()+1 {
+        for v in values {
+            let xs = changed(count_zeros(k),i,v)
+            if d.mark(xs) { let _ = d.probe(xs,extra,false,pred) }
+        }
+    }
+}
+
+fn CountSearch.sweep(mut d: CountSearch, k: i64, pred: i64 -> Verdict) {
+    let hi = d.spec.high
+    let bound = d.spec.limit(k)
+    let improved = false
+    for i in 1..k.to_u64()+1 {
+        if d.initial[i] > 0 { improved = true }
+    }
+    let small = Vec.new<i64>()
+    for i in 0..std.num.min(5u64,bound.to_u64()) { small.push(i.to_i64()+1) }
+    for pass in 0..(if improved { 2u64 } else { 1u64 }) {
+        if k < hi { let _ = d.probe(changed(count_zeros(k),0,k+1),16,false,pred) }
+        if k+1 < hi { let _ = d.probe(changed(count_zeros(k),0,hi),16,false,pred) }
+        d.elements(k,[1,bound],16,pred)
+        for round in 0..6 {
+            for i in 1..6 {
+                let delta = i.to_i64()
+                let n = k+delta
+                if n <= hi {
+                    if delta > 1 && n != hi && (n != d.initial[0] || improved) {
+                        let _ = d.probe(changed(count_zeros(k),0,n),0,false,pred)
+                    }
+                    if d.spec.limit(n) != bound {
+                        for j in 0..5 { let _ = d.probe([n],k.to_u64(),false,pred) }
+                    }
+                }
+                if k >= 3 && k > delta { d.attempt(count_zeros(k-delta),false,pred) }
+            }
+            d.elements(k,small,0,pred)
+        }
+    }
+}

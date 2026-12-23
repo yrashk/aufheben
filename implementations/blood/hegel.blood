@@ -256,7 +256,7 @@ fn Mutations.record(mut m: Mutations, xs: Vec<i64>, fresh: bool, first: u64) {
     }
 }
 
-fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: SeriesKind, lo: i64, hi: i64) -> Vec<i64> {
+fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: SeriesKind, lo: i64, hi: i64, sized_count: bool = false) -> Vec<i64> {
     let first: u64 = if kind == .Flatmap { 1 } else { 0 }
     while m.remaining > 0 {
         m.remaining = m.remaining - 1
@@ -273,6 +273,8 @@ fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: SeriesKind, lo: i64, 
         let offset: u64 = if kind == .Dict { 1 } else { first }
         let i = offset+step*a
         let j = offset+step*(if b < a { b } else { b+1 })
+        // Count and elements can exchange values only when their bounds agree.
+        if sized_count && (i == 0 || j == 0) && m.source[0] > 1 { continue }
         if kind == .Dependent && (i == 2 || j == 2) {
             if lo != std.num.min(m.source[0],m.source[1]) || hi != std.num.max(m.source[0],m.source[1]) { continue }
         }

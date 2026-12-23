@@ -1,0 +1,82 @@
+namespace hegel
+
+test "copied count tightens element bounds only during generation" {
+    let g = Counted { low: 0, high: 2, sized: true }
+    let result = g.check(Settings { seed: 4, budget: 11 }) { n => Verdict.Pass }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace[9].draws == [1,2]
+    assert r.trace[10].draws == [2,1,0]
+    let blob = series_blob([Choice { value: 2 },Choice { value: 2 },Choice { value: 0 }])
+    let replay = g.inspect(blob) { xs => Verdict.Fail }
+    assert replay.is_none()
+}
+
+test "counted minima follow their dependent element bounds" {
+    for sized in [false,true] {
+        let g = Counted { low: 0, high: 10, sized }
+        for k in 0..11 {
+            let result = g.check(Settings { seed: 42, budget: 80 }) { n =>
+                if n >= k.to_i64() { Verdict.Fail } else { Verdict.Pass }
+            }
+            let .Some(r) = result else { assert false
+                return }
+            assert r.status == .Fail
+            let last = r.trace[r.trace.len()-1]
+            assert last.phase == .Final && last.draws == count_zeros(k.to_i64())
+            let partial: u64 = 0
+            for e in r.trace {
+                let count = e.draws[0]
+                assert e.interrupted == (e.draws.len() != count.to_u64()+1)
+                if e.interrupted { partial = partial+1 }
+                for i in 1..e.choices.len() {
+                    let node = e.choices[i]
+                    assert node.high == (if sized { 10/count } else { 10 })
+                    assert node.value >= 0 && node.value <= node.high
+                }
+            }
+            let replay = g.replay(r.blob) { xs =>
+                if xs[0] >= k.to_i64() { Verdict.Fail } else { Verdict.Pass }
+            }
+            let .Some(actual) = replay else { assert false
+                return }
+            assert actual.event.draws == last.draws
+            let changed = g.inspect(r.blob) { xs =>
+                if xs[0] > k.to_i64() { Verdict.Fail } else { Verdict.Pass }
+            }
+            let .Some(fixed) = changed else { assert false
+                return }
+            assert fixed.verdict == .Pass && fixed.event.draws == last.draws
+            if sized && k == 3 { assert r.trace.len() == 204 && partial == 168 }
+        }
+    }
+}
+
+test "counted continuation and filter exhaustion" {
+    let g = Counted { low: 0, high: 32, sized: true }
+    let failed = g.check(Settings { seed: 0, budget: 32 }) { n => Verdict.Fail }
+    let .Some(r) = failed else { assert false
+        return }
+    let partial = false
+    for event in r.trace {
+        if event.interrupted && event.draws.len() == 17 { partial = true }
+    }
+    assert partial
+    let rejected = g.check(Settings { seed: 0, budget: 32 }) { n => Verdict.Reject }
+    let .Some(bad) = rejected else { assert false
+        return }
+    assert bad.status == .FilterTooMuch && bad.trace.len() == 50
+}
+
+test "shrink a counted sequence to three elements" {
+    let g = Counted { low: 0, high: 10, sized: true }
+    let result = g.check(Settings { seed: 42, budget: 80 }) { count =>
+        if count >= 3 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    assert report.trace[report.trace.len()-1].draws == [3,0,0,0]
+}

@@ -14,7 +14,7 @@ pub fn series_blob(choices: Vec<Choice>) -> str {
             raw.push_byte(if node.value == 0 { 0 } else { 1 })
         } else { append_integer(mut raw,node.value) }
     }
-    envelope(raw.view_of())
+    scalar_envelope(raw.view_of())
 }
 
 // Validate every record up front, even when the predicate needs only a

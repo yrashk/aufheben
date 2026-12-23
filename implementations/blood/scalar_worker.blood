@@ -47,19 +47,23 @@ fn Window.verdict(w: Window, x: i64) -> Verdict {
     .Pass
 }
 
-fn scalar_run(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
-    let g = Integers {
-        low: integer(p.field("lo")?)?, high: integer(p.field("hi")?)?,
-        scale: p.i64_or("scale",1)?, offset: p.i64_or("offset",0)?,
-    }
+fn read_window(p: std.json.Cursor) -> Window fails { std.json.Bad } {
     let start = p.get_field("fail_at")?
     let end = p.get_field("fail_through")?
-    let w = Window {
+    Window {
         threshold: start.is_some(),
         low: if start is .Some(v) { integer(v)? } else { 0 },
         high: if end is .Some(v) { integer(v)? } else { 9223372036854775807 },
         even: p.bool_or("even_only",false)?, divisor: p.i64_or("multiple_of",1)?,
     }
+}
+
+fn scalar_run(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let g = Integers {
+        low: integer(p.field("lo")?)?, high: integer(p.field("hi")?)?,
+        scale: p.i64_or("scale",1)?, offset: p.i64_or("offset",0)?,
+    }
+    let w = read_window(p)?
     if w.divisor < 1 { return BAD.clone() }
     if op == "replay" && w.threshold {
         let event = g.inspect(req.field("blob")?.as_str()?) { x => w.verdict(x) }
