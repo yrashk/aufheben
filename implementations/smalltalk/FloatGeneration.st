@@ -241,9 +241,27 @@ wire: value
     ^ value
 !
 eventFor: p
-    | raw digits constraints node |
     self configure: p.
-    raw := self floatSample.
+    ^ self eventFrom: self floatSample
+!
+replay: blob program: p
+    | bytes word raw event |
+    self configure: p.
+    bytes := AufhebenIntegerTape payload: blob.
+    (bytes size >= 13 and: [(bytes unsignedLongAt: 1 bigEndian: false) > 0 and: [bytes fifth = 2]])
+        ifFalse: [self error: 'Expected a floating-point choice'].
+    AufhebenIntegerTape new read: bytes taking: 0.
+    word := 0.
+    13 to: 6 by: -1 do: [:i | word := (word << 8) + (bytes at: i)].
+    raw := Float fromIEEE64Bit: word.
+    (self valid: raw) ifFalse: [self error: 'Float outside current bounds'].
+    event := self eventFrom: raw.
+    event at: 'phase' put: 'final'; at: 'verdict' put: 'fail'.
+    ^ Dictionary newFrom: {'event' -> event.
+        'blob' -> (#[0 1 0 0 0 2], (bytes copyFrom: 6 to: 13)) base64Encoded}
+!
+eventFrom: raw
+    | digits constraints node |
     digits := ((self rounded: raw) asIEEE64BitWord printStringBase: 16) asLowercase.
     constraints := Dictionary newFrom: {'min_value' -> (self wire: low). 'max_value' -> (self wire: high).
         'allow_nan' -> allowNaN. 'allow_infinity' -> allowInfinity.

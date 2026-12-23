@@ -93,6 +93,7 @@ replayCounted: p blob: blob
 replay: request
     | p choice x lo hi sample verdict event |
     p := request at: 'program'.
+    (p at: 'kind') = 'float' ifTrue: [^ AufhebenFloatGeneration new replay: (request at: 'blob') program: p].
     (p at: 'kind') = 'counted' ifTrue: [^ self replayCounted: p blob: (request at: 'blob')].
     (p includesKey: 'fail_at') ifFalse: [self error: 'Missing replay predicate'].
     (p at: 'kind') = 'list' ifTrue: [^ self replayList: p blob: (request at: 'blob')].

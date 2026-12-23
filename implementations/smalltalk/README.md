@@ -270,6 +270,29 @@ first endpoint, so only −27 is possible for the third draw. The result
 is `#(-27 -27 -27)`. The next copy uses the original 7 for both
 endpoints and produces `#(7 7 7)`.
 
+## Why does a replay of one fail a limit of one?
+
+The saved number is exactly halfway between 1 and the next larger
+binary32 value. At width 32 the callback sees 1. The recording keeps
+the more precise number so that replay can check it against a new limit.
+
+Load [FloatGeneration.st](FloatGeneration.st) after [Aufheben.st](Aufheben.st).
+
+```smalltalk
+| program reply event |
+program := Dictionary newFrom: {'kind' -> 'float'. 'width' -> 32}.
+reply := AufhebenFloatGeneration new
+    replay: 'AAEAAAACAAAAEAAA8D8=' program: program.
+event := reply at: 'event'.
+{(event at: 'draws') first second.
+ ((event at: 'choice_nodes') first at: 'value') asIEEE64BitWord}
+```
+
+Expect the displayed bits `3ff0000000000000` and the original word
+`16r3FF0000010000000`. Add `program at: 'hi' put: 1.0.` before replay.
+The original value is slightly above one, so replay rejects it before
+the callback runs.
+
 ## Replay a recorded integer
 
 Run this in the implementation directory with the Pharo environment below.

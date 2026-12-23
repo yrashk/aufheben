@@ -23,3 +23,20 @@ mixed := false.
     raw ~= rounded ifTrue: [mixed := true]].
 mixed ifFalse: [self error: 'Rounding path never exercised'].
 Stdio stdout nextPutAll: '64 floating-point property seeds passed'; lf!
+
+| program blob reply event rejects |
+program := Dictionary newFrom: {'kind' -> 'float'. 'width' -> 32}.
+blob := 'AAEAAAACAAAAEAAA8D8='.
+reply := AufhebenFloatGeneration new replay: blob program: program.
+event := reply at: 'event'.
+(((event at: 'draws') first second = '3ff0000000000000') and: [
+    (((event at: 'choice_nodes') first at: 'value') asIEEE64BitWord = 16r3FF0000010000000)
+        and: [(reply at: 'blob') = blob]])
+    ifFalse: [self error: 'The public value rounds, the recording does not'].
+rejects := [:record |
+    ([AufhebenFloatGeneration new replay: record program: program. false]
+        on: Error do: [:error | true]) ifFalse: [self error: 'Invalid float accepted']].
+rejects value: 'AAAAAAACAAAAEAAA8D8='.
+rejects value: 'AAEAAAAACgEAAAAA'.
+program at: 'hi' put: 1.0.
+rejects value: blob!
