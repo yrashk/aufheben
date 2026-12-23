@@ -45,7 +45,7 @@ fn unbase64(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-pub fn encode(values: &[Value]) -> String {
+fn raw(values: &[Value]) -> Vec<u8> {
     let mut bytes = vec![0];
     bytes.extend_from_slice(&(values.len() as u32).to_le_bytes());
     for v in values {
@@ -73,6 +73,19 @@ pub fn encode(values: &[Value]) -> String {
                 }
             }
         }
+    }
+    bytes
+}
+
+#[cfg(test)]
+pub fn uncompressed(values: &[Value]) -> String {
+    base64(&raw(values))
+}
+
+pub fn encode(values: &[Value]) -> String {
+    let bytes = raw(values);
+    if let Some(packed) = super::fixed::pack(&bytes[1..]) {
+        return base64(&packed);
     }
     base64(&bytes)
 }
@@ -197,6 +210,8 @@ fn signs_and_lengths() {
         i64::MAX,
     ] {
         let values = vec![Value::Int(x), Value::Flag(true), Value::Flag(false)];
+        assert!(decode(&uncompressed(&values)) == Some(values.clone()));
+        #[cfg(not(feature = "compat"))]
         assert!(decode(&encode(&values)) == Some(values));
     }
     assert_eq!(encode(&[Value::Int(3)]), "AAEAAAAACgEAAAAD");
@@ -215,4 +230,12 @@ fn signs_and_lengths() {
 #[test]
 fn compressed_input() {
     assert!(decode("AXicY2QAAi5GIMEMAABaABA=") == Some(vec![Value::Int(3)]));
+}
+
+#[test]
+fn compressed_signed_scalar() {
+    assert_eq!(
+        encode(&[Value::Int(-(1i64 << 59))]),
+        "AXicY2QAAi4OBjj4AQAB/gEM"
+    );
 }

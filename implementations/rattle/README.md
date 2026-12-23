@@ -15,7 +15,7 @@ assert_eq!(runner.next_case().integer(-100, -1), Some(-22));
 The budget determines whether to start at the simplest example. With budget one, the first draw is already random and yields `-22`. Callers control the number of callbacks. Each later callback uses a new child stream. A case supports multiple draws.
 
 - `boolean(p)` accepts probabilities in the closed unit interval.
-- `integer(lo, hi)` samples signed 32-bit intervals. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 returns `None`. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks across these bounds.
+- `integer(lo, hi)` wraps `integer64(lo, hi)` for signed 32-bit callers. The worker uses signed 64-bit bounds. Narrow intervals use a combined landmark pool. Wider ones mix edges, two landmark pools and the inverse distribution using per-case gamma weights. A CDF gap under 1e-13 switches to a two-word uniform draw. Floating-point agreement and the mixture are empirical. Scalar shrinking uses signed 64-bit distances and unsigned 64-bit ranks for spans up to 4,294,967,295.
 - Invalid parameters yield `None`. Rejected and fixed draws consume no random words.
 
 ## What the contracts say
@@ -53,7 +53,7 @@ Separately, all eight native library tests and seven worker tests passed.
 The standalone verifier matched 477 of 739 frozen generation histories,
 skipped 262 and matched all 198 failure replays. The later [native matrix](../../properties/reports/matrix.json)
 at 285c778 records 260 matches, 760 unsupported responses and zero differing responses
-over 1,020 requests after expanding to 170 families. All six inputs matched in 37 families. The new native build passed 22 tests and checked 32 total declarations. It matched 479 frozen generation histories, skipped 260 and matched all 198 failure replays.
+over 1,020 requests after expanding to 170 families. All six inputs matched in 37 families. The new native build passed 23 tests and checked 32 total declarations. It matched 479 frozen generation histories, skipped 260 and matched all 198 failure replays.
 The [fresh native campaign](../../properties/reports/rattle-native.json)
 matched all 608 programs in 19 families. The native worker matched all
 12 earlier dependent cases and the reduced mutation witness as well.
@@ -83,7 +83,7 @@ The shared `compat-lib.sh` strips totality marks, requires and ensures clauses, 
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Open areas include compressed failure output, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
+Open areas include dynamic DEFLATE output, collection shrinking, wider numeric domains, floating-point choices, clones and general predicates.
 
 ## JSON-lines worker
 
@@ -145,7 +145,7 @@ The parsing, slot consumption and event comparisons have test evidence only.
 It accepts canonical base64 envelopes up to 1 MiB of text, with
 Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
 Integer and affine replay accept signed 64-bit bounds and checked affine
-results. Lists, dependent draws and generation retain narrower domains.
+results. Lists and dependent draws share the signed 64-bit sampler.
 Unused trailing fields can include floats, bytes, text and nested clones
 through depth 100. They are checked for framing and skipped. Requesting
 one of these unsupported kinds fails. As in the oracle, bytes beyond
@@ -154,15 +154,17 @@ the declared record count are ignored.
 Native builds decode zlib inputs up to 16 KiB compressed with the pinned
 [Rattle format library](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/format).
 Its theorem relates decoding to its AnTT model. The rustc harness omits
-this branch. All output envelopes remain raw. Larger tapes that Hegel
-would compress can therefore differ. The signed
+this branch. The local [fixed-block encoder](worker/src/fixed.rs) emits zlib
+when it shortens a tape under 48 bytes. Longer tapes remain raw and can
+differ from Hegel. The compatibility harness can emit compressed output
+but cannot decode it. The signed
 integer and Boolean contracts apply to the decoded choices only.
 Validation of framing, parsing and end-to-end replay still relies on tests.
 
 ## Scalar failures
 
 The worker also handles threshold and window failures, rejection by parity
-and divisibility, filter health checks and suppression on signed 32-bit integers
+and divisibility, filter health checks and suppression on signed 64-bit integers with bounded spans
 and affine maps. It records five unreported confirmations and the ordered
 shrink probes, including rejections and acceptance flags. The checked `wide_rank` doubles a 32-bit magnitude in 64 bits and assigns the positive sign the earlier position for nonzero distances. The rank and
 strict descent contracts in `src/lib.rt` cover local decisions. They do
@@ -187,8 +189,8 @@ python ../../properties/differential.py --control --seed 4160793309093709897 --c
 ## Contract scope and trust
 
 The `Distance` model is a natural number with a ghost bound of 255.
-Its constructor requires that bound. The quantile path now calls `project_integer`, checked
-for exact clamping on ordered signed 32-bit bounds and rejection of reversed
+Its constructor requires that bound. The quantile path calls `project_i64`, checked
+for exact clamping on ordered signed 64-bit bounds and rejection of reversed
 bounds. The separate unsigned `sample_interval` contract specifies the
 result using mathematical addition, including when the sum would overflow
 a machine word. The implementation compares the offset to the remaining
@@ -286,3 +288,21 @@ events and re-encoded envelopes, and rejected all 640 negative probes.
 The campaign compares legacy widths, sign extension, suffix handling,
 compressed input, truncation, type errors and out-of-range choices.
 It covers 32 generated programs and a directed zero case.
+
+
+## Signed generation
+
+The first wider native run differed on four matrix requests. The
+[first examples](witnesses/signed-before.json) show both causes. In a
+positive tail the inverse distribution missed by 32 at callback 12.
+The sampler now uses the positive-tail arithmetic from libm 0.2.16
+with its [license](LICENSE.libm) and SunPro notice. A separate failure
+at −2^59 had the right choice and the wrong envelope. The encoder now
+uses lazy matching and fixed Huffman codes on short tapes.
+
+After both fixes the native verifier matched 545 of 739 generation
+histories and all 198 failure replays. It skipped 194 histories. All
+1,042 valid scalar probes matched exactly and 640 invalid probes were
+rejected. AnTT checked 33 total declarations including signed projection.
+The floating-point operations, multiword product, random word consumption,
+compression decisions and full search schedule remain empirically tested.

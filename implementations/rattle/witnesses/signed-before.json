@@ -1,0 +1,55 @@
+[
+  {
+    "case": {
+      "budget": 32,
+      "family": "integer-tails",
+      "program": {
+        "hi": 1152921504606846979,
+        "kind": "integer",
+        "lo": 72057594037927934
+      },
+      "seed": [
+        "integer",
+        "16633418762892719438"
+      ]
+    },
+    "difference": {
+      "index": 297,
+      "category": "generate:.choice_nodes",
+      "call": 12,
+      "field": ".choice_nodes[0].value",
+      "rust": 208145950648348608,
+      "candidate": 208145950648348576,
+      "rust_draws": [
+        208145950648348608
+      ],
+      "candidate_draws": [
+        208145950648348576
+      ]
+    }
+  },
+  {
+    "case": {
+      "budget": 9,
+      "family": "integer-tag-window",
+      "program": {
+        "even_only": false,
+        "fail_at": -576460752303423727,
+        "fail_through": -576460752303423488,
+        "hi": -576460752303423487,
+        "kind": "integer",
+        "lo": -576460752303423743
+      },
+      "seed": [
+        "integer",
+        "9437406065157527337"
+      ]
+    },
+    "difference": {
+      "index": 626,
+      "category": "result.blob",
+      "rust": "AXicY2QAAi4OBjj4AQAB/gEM",
+      "candidate": "AAEAAAAACggAAAAAAAAAAAAA+A=="
+    }
+  }
+]

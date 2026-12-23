@@ -294,11 +294,13 @@ fn single(n: i64) -> Draw {
     }
 }
 
-pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i32) -> Option<String> {
+pub fn failure(p: &Json, trace: &mut Vec<String>, initial: i64) -> Option<String> {
     let lo = p.int("lo")?;
     let hi = p.int("hi")?;
-    let origin = i64::from(aufheben::simplest(lo, hi));
-    let (lo, hi, initial) = (i64::from(lo), i64::from(hi), i64::from(initial));
+    if hi.checked_sub(lo)? > u32::MAX as i64 {
+        return None;
+    }
+    let origin = aufheben::project_i64(lo, hi, 0)?;
     let sign = if hi < 0 { -1 } else { 1 };
     let best = (initial - origin) * sign;
     for _ in 0..5 {

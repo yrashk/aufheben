@@ -13,7 +13,38 @@ fn mix(seed: u64) -> u64 {
     second ^ (second >> 31)
 }
 
+// Each partial product fits in one word. Split the cross terms before
+// summation so that even the all-ones product retains every carry.
+fn multiply(a: u64, b: u64) -> (u64, u64) {
+    let mask = 0xffffffff;
+    let low = (a & mask) * (b & mask);
+    let left = (a >> 32) * (b & mask);
+    let right = (a & mask) * (b >> 32);
+    let middle = (left & mask) + (right & mask) + (low >> 32);
+    let high = (a >> 32) * (b >> 32) + (left >> 32) + (right >> 32) + (middle >> 32);
+    (high, (middle << 32) | (low & mask))
+}
+
 impl Words {
+    // Low word first. Keep both residual words for the rare correction.
+    fn product(&mut self, count: u64) -> (u64, u64, u64) {
+        let (carry, low) = multiply(self.next(), count);
+        let (top, high) = multiply(self.next(), count);
+        let sum = high.wrapping_add(carry);
+        (top + (sum < high) as u64, sum, low)
+    }
+
+    fn uniform(&mut self, count: u64) -> u64 {
+        let (index, high, low) = self.product(count);
+        if high == u64::MAX && low > count.wrapping_neg() {
+            let extra = self.product(count).0;
+            if low.wrapping_add(extra) < low {
+                return index + 1;
+            }
+        }
+        index
+    }
+
     fn next(&mut self) -> u64 {
         let [a, b, c, d] = self.s;
         let output = a.wrapping_add((a.wrapping_add(d)).rotate_left(23));
@@ -128,13 +159,13 @@ impl Runner {
     }
 }
 
-// Construct only the landmarks inside this interval. Use wider temporaries
-// for neighbours of 2^31, including the asymmetric signed endpoints.
-fn landmarks(lo: i32, hi: i32, large: bool) -> Vec<i32> {
+// Construct only the landmarks inside this interval. Include the asymmetric
+// endpoints explicitly because positive 2^63 does not fit.
+fn landmarks(lo: i64, hi: i64, large: bool) -> Vec<i64> {
     let mut pool = Vec::new();
     let mut add = |x: i64| {
-        if lo as i64 <= x && x <= hi as i64 {
-            pool.push(x as i32);
+        if lo <= x && x <= hi {
+            pool.push(x);
         }
     };
     if large {
@@ -144,16 +175,39 @@ fn landmarks(lo: i32, hi: i32, large: bool) -> Vec<i32> {
                 add(-y);
             }
         };
-        for bit in 16..=31 {
+        for bit in 16..=62 {
             neighbours(1i64 << bit);
         }
         // Powers of ten, factorials and primorials in the second pool.
         for x in [
-            100000, 1000000, 10000000, 100000000, 1000000000, 362880, 3628800, 39916800, 479001600,
+            100000,
+            1000000,
+            10000000,
+            100000000,
+            1000000000,
+            362880,
+            3628800,
+            39916800,
+            479001600,
             510510,
+            6469693230,
+            304250263527210,
         ] {
             neighbours(x);
         }
+        let mut decimal = 1000000000i64;
+        for _ in 10..=18 {
+            decimal *= 10;
+            neighbours(decimal);
+        }
+        let mut factorial = 479001600i64;
+        for k in 13..=20 {
+            factorial *= k;
+            neighbours(factorial);
+        }
+        add(i64::MIN);
+        add(i64::MIN + 1);
+        add(i64::MAX);
     } else {
         for x in -8..=8 {
             add(x);
@@ -164,7 +218,7 @@ fn landmarks(lo: i32, hi: i32, large: bool) -> Vec<i32> {
                 add(y);
             }
         }
-        for x in [-32768, 32767, -2147483648, 2147483647] {
+        for x in [-32768, 32767, -2147483648, 2147483647, i64::MIN, i64::MAX] {
             add(x);
         }
     }
@@ -190,6 +244,53 @@ fn cumulative(x: f64) -> f64 {
     }
 }
 
+/* origin: FreeBSD /usr/src/lib/msun/src/s_expm1.c */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ */
+
+// Positive integer quantile tails only. Adapted from libm 0.2.16
+// src/math/expm1.rs (see LICENSE.libm). Here 5 < input < 45, so k >= 2.
+fn tail_magnitude(input: f64) -> f64 {
+    const LN2_HI: f64 = 6.93147180369123816490e-01; /* 0x3fe62e42, 0xfee00000 */
+    const LN2_LO: f64 = 1.90821492927058770002e-10; /* 0x3dea39ef, 0x35793c76 */
+    const INVLN2: f64 = 1.44269504088896338700e+00; /* 0x3ff71547, 0x652b82fe */
+    /* Scaled Q's: Qn_here = 2**n * Qn_above, for R(2*z) where z = hxs = x*x/2: */
+    const Q1: f64 = -3.33333333333331316428e-02; /* BFA11111 111110F4 */
+    const Q2: f64 = 1.58730158725481460165e-03; /* 3F5A01A0 19FE5585 */
+    const Q3: f64 = -7.93650757867487942473e-05; /* BF14CE19 9EAADBB7 */
+    const Q4: f64 = 4.00821782732936239552e-06; /* 3ED0CFCA 86E65239 */
+    const Q5: f64 = -2.01099218183624371326e-07; /* BE8AFDB7 6E09C32D */
+
+    let k = (INVLN2 * input + 0.5) as i32;
+    let hi = input - k as f64 * LN2_HI;
+    let lo = k as f64 * LN2_LO;
+    let x = hi - lo;
+    let correction = (hi - x) - lo;
+    let half = 0.5 * x;
+    let z = x * half;
+    let r = 1.0 + z * (Q1 + z * (Q2 + z * (Q3 + z * (Q4 + z * Q5))));
+    let t = 3.0 - r * half;
+    let error = z * ((r - t) / (6.0 - x * t));
+    let e = (x * (error - correction) - correction) - z;
+    let scale = f64::from_bits(((1023 + k) as u64) << 52);
+    let inverse = f64::from_bits(((1023 - k) as u64) << 52);
+    if k > 56 {
+        (x - e + 1.0) * scale - 1.0
+    } else if k < 20 {
+        (x - e + (1.0 - inverse)) * scale
+    } else {
+        (x - (e + inverse) + 1.0) * scale
+    }
+}
+
 fn inverse(u: f64) -> f64 {
     if EDGE < u && u < EDGE + MASS {
         return -256.0 + 512.0 * ((u - EDGE) / MASS);
@@ -200,7 +301,7 @@ fn inverse(u: f64) -> f64 {
         RIGHT + (u - EDGE - MASS) / SCALE
     };
     let y = 13.0 * ((2.0 * p - 1.0) / (2.0 * p * (1.0 - p)).sqrt());
-    (y.abs() * 0.6931471805599453).exp_m1().copysign(y)
+    tail_magnitude(y.abs() * 0.6931471805599453).copysign(y)
 }
 
 impl Case {
@@ -215,6 +316,11 @@ impl Case {
     }
 
     pub fn integer(&mut self, lo: i32, hi: i32) -> Option<i32> {
+        let value = self.integer64(lo as i64, hi as i64)?;
+        i32::try_from(value).ok()
+    }
+
+    pub fn integer64(&mut self, lo: i64, hi: i64) -> Option<i64> {
         if lo > hi {
             return None;
         }
@@ -222,10 +328,11 @@ impl Case {
             return Some(lo);
         }
         if self.minimal {
-            return Some(crate::simplest(lo, hi));
+            return crate::project_i64(lo, hi, 0);
         }
         let u = self.words.fraction();
-        if hi as i64 - (lo as i64) < 256 {
+        let span = (hi as u64).wrapping_sub(lo as u64);
+        if span < 256 {
             let mut pool = landmarks(lo, hi, false);
             pool.extend(landmarks(lo, hi, true));
             pool.push(lo);
@@ -253,10 +360,11 @@ impl Case {
         let left = cumulative(lo as f64 - 0.5);
         let mass = cumulative(hi as f64 + 0.5) - left;
         if mass < 1e-13 {
-            return None;
+            let offset = self.words.uniform(span.checked_add(1)?);
+            return crate::replay_i64(lo, hi, lo.wrapping_add(offset as i64));
         }
-        let rounded = inverse(left + mass * self.words.fraction()).round() as i32;
-        crate::project_integer(lo, hi, rounded)
+        let rounded = inverse(left + mass * self.words.fraction()).round() as i64;
+        crate::project_i64(lo, hi, rounded)
     }
 }
 
@@ -305,5 +413,18 @@ impl Runner {
 
     pub fn copy_left(&mut self) -> bool {
         self.root.next() >> 63 != 0
+    }
+}
+
+#[test]
+fn uniform_product_carries() {
+    assert_eq!(multiply(u64::MAX, u64::MAX), (u64::MAX - 1, 1));
+    assert_eq!(multiply(1 << 63, 2), (1, 0));
+    assert_eq!(multiply(0xffffffff, 0xffffffff), (0, 0xfffffffe00000001));
+    let mut words = Words { s: [1, 2, 3, 4] };
+    for count in [1, 2, 255, 256, 65537, 1 << 63, u64::MAX] {
+        for _ in 0..512 {
+            assert!(words.uniform(count) < count);
+        }
     }
 }

@@ -50,7 +50,7 @@ impl Json {
         }
     }
 
-    pub fn int(&self, key: &str) -> Option<i32> {
+    pub fn int(&self, key: &str) -> Option<i64> {
         self.get(key)?.number()?.parse().ok()
     }
 

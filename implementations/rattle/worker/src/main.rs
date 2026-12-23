@@ -1,4 +1,5 @@
 mod blob;
+mod fixed;
 mod json;
 mod mutation;
 mod shrink;
@@ -25,25 +26,21 @@ fn integer_json(x: i64) -> String {
 }
 
 impl Draw {
-    fn integer(&mut self, lo: i32, hi: i32) -> Option<i32> {
+    fn integer(&mut self, lo: i64, hi: i64) -> Option<i64> {
         self.bounded(lo, hi, false)
     }
 
-    fn bounded(&mut self, lo: i32, hi: i32, dependent: bool) -> Option<i32> {
+    fn bounded(&mut self, lo: i64, hi: i64, dependent: bool) -> Option<i64> {
         let span = self.tape.start("raw.int");
         if lo > hi {
             return None;
         }
         let x = match self.prefix.get(self.tape.values.len()) {
-            Some(Value::Int(x)) if self.case.is_none() => {
-                aufheben::replay_integer(lo, hi, i32::try_from(*x).ok()?)?
-            }
+            Some(Value::Int(x)) if self.case.is_none() => aufheben::replay_i64(lo, hi, *x)?,
             _ if self.case.is_none() => return None,
-            Some(Value::Int(x)) if i64::from(lo) <= *x && *x <= i64::from(hi) => {
-                i32::try_from(*x).ok()?
-            }
+            Some(Value::Int(x)) if lo <= *x && *x <= hi => *x,
             Some(_) => {
-                let center = aufheben::simplest(lo, hi);
+                let center = aufheben::project_i64(lo, hi, 0)?;
                 if dependent {
                     center
                 } else if center < hi {
@@ -52,12 +49,13 @@ impl Draw {
                     center.saturating_sub(1).max(lo)
                 }
             }
-            None => self.case.as_mut()?.integer(lo, hi)?,
+            None => self.case.as_mut()?.integer64(lo, hi)?,
         };
-        self.tape.values.push(Value::Int(i64::from(x)));
+        self.tape.values.push(Value::Int(x));
         self.tape.bounds.push(Bounds::Int(lo, hi));
         self.tape.end(span);
-        self.nodes.push(format!(r#"{{"type":"integer","value":{x},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
+        let (lo, hi, value) = (integer_json(lo), integer_json(hi), integer_json(x));
+        self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
         Some(x)
     }
 
@@ -105,28 +103,6 @@ impl Draw {
                 self.tape.end(group);
                 Some(b.to_string())
             }
-            "integer" | "affine" if self.case.is_none() => {
-                let number = |k: &str| p.get(k)?.number()?.parse::<i64>().ok();
-                let lo = number("lo")?;
-                let hi = number("hi")?;
-                let Value::Int(raw) = *self.prefix.get(self.tape.values.len())? else {
-                    return None;
-                };
-                let x = aufheben::replay_i64(lo, hi, raw)?;
-                self.tape.values.push(Value::Int(x));
-                let minimum = integer_json(lo);
-                let maximum = integer_json(hi);
-                let value = integer_json(x);
-                self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{minimum},"max_value":{maximum},"weights":null,"shrink_towards":0}}}}"#));
-                if kind == "integer" {
-                    Some(value)
-                } else {
-                    Some(integer_json(
-                        x.checked_mul(number("scale")?)?
-                            .checked_add(number("offset")?)?,
-                    ))
-                }
-            }
             "integer"
                 if p.only(&[
                     "kind",
@@ -139,7 +115,7 @@ impl Draw {
                     "suppress_filter",
                 ]) =>
             {
-                Some(self.integer(p.int("lo")?, p.int("hi")?)?.to_string())
+                Some(integer_json(self.integer(p.int("lo")?, p.int("hi")?)?))
             }
             "affine"
                 if p.only(&[
@@ -158,18 +134,17 @@ impl Draw {
                 let group = self.tape.start("integer");
                 let x = self.integer(p.int("lo")?, p.int("hi")?)?;
                 self.tape.end(group);
-                Some(
+                Some(integer_json(
                     x.checked_mul(p.int("scale")?)?
-                        .checked_add(p.int("offset")?)?
-                        .to_string(),
-                )
+                        .checked_add(p.int("offset")?)?,
+                ))
             }
             "constant" => Some(p.get("value")?.encode()),
             "sample" | "branch" => {
                 let a = p
                     .get(if kind == "sample" { "values" } else { "parts" })?
                     .array()?;
-                let i = self.integer(0, i32::try_from(a.len()).ok()? - 1)?;
+                let i = self.integer(0, i64::try_from(a.len()).ok()? - 1)?;
                 let child = a.get(i as usize)?;
                 if kind == "sample" {
                     Some(child.encode())
@@ -223,7 +198,7 @@ impl Draw {
                         self.value(p.get("element")?)?
                     } else {
                         self.remaining = self.remaining.checked_sub(1)?;
-                        self.integer(p.int("lo")?, p.int("hi")?)?.to_string()
+                        integer_json(self.integer(p.int("lo")?, p.int("hi")?)?)
                     });
                 }
                 Some(format!("[{}]", values.join(",")))
@@ -239,7 +214,12 @@ impl Draw {
             let a = self.integer(lo, hi)?;
             let b = self.integer(lo, hi)?;
             let c = self.bounded(a.min(b), a.max(b), true)?;
-            Some(format!("[{a},{b},{c}]"))
+            Some(format!(
+                "[{},{},{}]",
+                integer_json(a),
+                integer_json(b),
+                integer_json(c)
+            ))
         } else {
             Some(format!("[{}]", self.value(p)?))
         }
@@ -292,7 +272,7 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
                 let [Value::Int(initial)] = draw.tape.values.as_slice() else {
                     return None;
                 };
-                result = shrink::failure(p, &mut trace, i32::try_from(*initial).ok()?)?;
+                result = shrink::failure(p, &mut trace, *initial)?;
                 break;
             }
             _ => {
@@ -469,7 +449,8 @@ fn replay_preserves_values_across_signed_boundaries() {
         ))
         .unwrap();
         let tape = blob::encode(&[Value::Int(x)]);
-        let event = replay(&program, blob::decode(&tape).unwrap()).unwrap();
+        let input = blob::uncompressed(&[Value::Int(x)]);
+        let event = replay(&program, blob::decode(&input).unwrap()).unwrap();
         let response = json::parse(&event).unwrap();
         assert_eq!(response.get("blob").unwrap().text(), Some(tape.as_str()));
         assert_eq!(
