@@ -391,7 +391,8 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
         const threshold = eq(try str(get(trace.raw, "kind")), "list") or p.kind == .counted or p.kind == .integer or p.kind == .affine;
         if (threshold and p.fail_at == null) return error.DidNotReproduce;
         if (p.fail_at == null) settings.property = alwaysFail;
-        const event = if (p.kind == .counted) try h.replayBlob(p, settings, blob) else try h.replayEvent(p, settings, blob);
+        const event = try h.replayEvent(p, settings, blob);
+        if (p.kind == .counted and event.verdict != .fail and event.verdict != .pass) return error.DidNotReproduce;
         var buf: tape.Buffer = undefined;
         try w.print(",\"blob\":\"{s}\"}}", .{h.encodeEvent(p, event, &buf)});
         return trace.out.items;

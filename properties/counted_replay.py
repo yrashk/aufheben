@@ -102,6 +102,12 @@ def variants(run):
     wrong = len(xs).to_bytes(4, "little") + b"\x01\x00" + body(xs[1:])[4:]
     yield "wrong-count-type", p, base64.b64encode(b"\0"+wrong).decode(), None
     if n:
+        # The count stays put. A lower upper threshold turns the failure
+        # into a pass, while an invalid last draw must stop replay.
+        yield "fixed-upper", dict(p, fail_at=0, fail_through=n-1), blob, None
+        limit = p["hi"] // n if p["sized"] else p["hi"]
+        yield "last-bound", p, raw(xs[:-1] + [limit]), xs[:-1] + [limit]
+        yield "last-outside", p, raw(xs[:-1] + [limit+1]), None
         wrong = body(xs[:-1])
         wrong = len(xs).to_bytes(4, "little") + wrong[4:] + b"\x01\x00"
         yield "wrong-element-type", p, base64.b64encode(b"\0"+wrong).decode(), None
@@ -131,12 +137,15 @@ def oracle_check(p, seed, blob, xs):
                 raise ValueError(("oracle", p, blob, xs, run))
 
 
-def check(response, p, xs):
+def check(response, p, xs, *, passing=False):
     if xs is None:
         if not isinstance(response.get("error"), str) or not response["error"]:
             raise ValueError(("accepted incompatible tape", response))
         return
-    diff = difference(expected(p, xs), response.get("event"))
+    event = expected(p, xs)
+    if passing:
+        event["verdict"] = "pass"
+    diff = difference(event, response.get("event"))
     if diff or payload(response["blob"]) != body(xs):
         raise ValueError(("incorrect event or consumed tape", diff, response))
 
@@ -183,7 +192,10 @@ def main():
             if not args.offline:
                 oracle_check(req["program"], 0, req["blob"], None)
             for worker in workers:
-                check(request(worker, req), req["program"], None)
+                try:
+                    check(request(worker, req), req["program"], None)
+                except ValueError as e:
+                    raise ValueError((worker.args, "removed predicate", req)) from e
             counts["removed-regression"] += 1
         for i, run in enumerate(data["runs"]):
             p = run["program"]
@@ -209,7 +221,10 @@ def main():
                 for worker in workers:
                     response = request(worker, dict(op="replay", program=p, blob=blob))
                     try:
-                        check(response, p, xs)
+                        # A changed threshold completes the original callback.
+                        # Missing predicates and incompatible tapes remain errors.
+                        passing = label in ("fixed", "fixed-upper")
+                        check(response, p, run["draws"] if passing else xs, passing=passing)
                         if not args.offline and xs is not None and response["blob"] not in checked:
                             oracle_check(p, run["seed"], response["blob"], xs)
                             checked.add(response["blob"])

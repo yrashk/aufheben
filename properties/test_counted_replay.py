@@ -139,6 +139,16 @@ class CountedReplay(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(response, p, None)
 
+    def test_fixed_requires_completed_count_and_exact_consumption(self):
+        p = dict(kind="counted", lo=0, hi=6, sized=True, fail_at=3)
+        xs = [2, 1, 3]
+        event = expected(p, xs)
+        check(dict(event=dict(event, verdict="pass"), blob=raw(xs)), p, xs, passing=True)
+        for response in [dict(error="did not reproduce"), dict(event=event, blob=raw(xs)),
+                         dict(event=dict(event, verdict="pass"), blob=raw(xs + [0]))]:
+            with self.assertRaises(ValueError):
+                check(response, p, xs, passing=True)
+
     def test_frozen_minima_and_controls(self):
         root = Path(__file__).parent / "reports"
         for name in ("counted-replay", "counted-replay-shrunk"):
@@ -153,6 +163,32 @@ class CountedReplay(unittest.TestCase):
                 labels = {k for k, _, _, _ in variants(run)}
                 self.assertTrue({"fixed", "removed", "truncated", "wrong-count-type"} <= labels)
                 oracle_check(p, run["seed"], run["blob"], run["draws"])
+
+    def test_positive_count_last_bound_and_upper_threshold(self):
+        p = dict(kind="counted", lo=0, hi=7, sized=True, fail_at=1)
+        xs = [2, 1, 2]
+        run = dict(program=p, draws=xs, blob=raw(xs))
+        edits = {label: (program, tape, value) for label, program, tape, value in variants(run)}
+        self.assertEqual(edits["last-bound"][2], [2, 1, 3])
+        self.assertEqual(edits["last-outside"][1], raw([2, 1, 4]))
+        self.assertEqual(edits["fixed-upper"][0], dict(p, fail_at=0, fail_through=1))
+        for label in ("fixed-upper", "last-bound", "last-outside"):
+            program, tape, value = edits[label]
+            oracle_check(program, 0, tape, value)
+
+    def test_counted_campaign_inputs(self):
+        from differential import SALT_ORDER, draw, h
+        root = Path(__file__).parent / "reports"
+        for name in ("sbcl-counted", "erlang-counted-before"):
+            report = json.loads((root / (name + ".json")).read_text())
+            for batch in report["batches"]:
+                family = batch["family"]
+                salt = (report["seed"] + SALT_ORDER.index(family) * 0x9e3779b97f4a7c15) % 2**64
+                inputs = []
+                h.run(lambda tc: inputs.append(draw(tc, family, salt, vary_budget=True)),
+                      seed=salt, test_cases=report["cases"], phases=[h.Phase.generate],
+                      database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
+                self.assertEqual(batch["inputs"], inputs)
 
     def test_minimum_can_come_from_cached_probe(self):
         import reference as ref

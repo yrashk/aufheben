@@ -144,7 +144,7 @@ def main():
                         failures += 1
                     if fixed:
                         response = request(worker, fixed)
-                        if args.replay_only or case["program"]["kind"] in ("list", "integer"):
+                        if args.replay_only or case["program"]["kind"] in ("list", "integer", "counted"):
                             # A decoder error must not count as successful predicate repair.
                             passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
                             invalid = replay_difference(passing, response)

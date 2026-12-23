@@ -161,7 +161,7 @@ module Portable
     rescue Hegel::ReproductionMismatch
       # The worker can inspect a changed predicate that now passes.
       # Engine#replay still requires a failure. Invalid tapes never set final.
-      raise unless replay && %w[list integer].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
+      raise unless replay && %w[list integer counted].include?(p[:kind]) && p[:fail_at] && engine.final&.verdict == "pass"
     end
     error = engine.final&.error
     raise error if error && !error.is_a?(Failure)

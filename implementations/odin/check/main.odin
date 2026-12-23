@@ -233,6 +233,9 @@ wide_program :: proc(p: j.Object) -> bool {
 
 supported :: proc(p: j.Object,replay:=false) -> bool {
     kind := p["kind"].(string) or_else ""
+    if replay && "fail_at" not_in p && (kind=="list" || kind=="counted" || kind=="integer" || kind=="affine") {
+        return false
+    }
     if kind=="list" || kind=="sequence" || kind=="unique" || kind=="set" || kind=="dict" || kind=="subsequence" {
         a,b := p["minimum"].(i64) or_else -1,p["maximum"].(i64) or_else -1
         if a<0 || b<a || b>1024 {return false}
@@ -260,7 +263,6 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         return true
     case "sequence": return supported(p["element"].(j.Object) or_else j.Object{})
     case "integer","affine","dependent","list","set","unique","filter","flatmap":
-        if kind=="list" && replay && "fail_at" not_in p {return false}
         if kind=="list" && !replay && "fail_at" in p {
             lo,hi := num(p["minimum"]),num(p["maximum"])
             if (lo==hi && lo!=2) ||

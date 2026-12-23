@@ -43,6 +43,8 @@ def replay_failure(p, encoded):
                 return
             if "fail_at" in p and p["fail_at"] <= total <= p.get("fail_through", total):
                 raise oracle.ref.Counterexample(draws, tc._handle.nodes)
+            if p["kind"] == "counted" and "fail_at" in p:
+                passing = dict(phase="final", verdict="pass", draws=draws, choice_nodes=tc._handle.nodes.copy())
             return
         value = tc.draw(gen)
         if p["kind"] not in ("tuple", "tree"):
