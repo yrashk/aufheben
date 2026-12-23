@@ -25,7 +25,10 @@ reduce(Root,Min,Max,Q,Grouped,H,Nodes,Test) ->
                          seen=#{Xs => true}}),
             try
                 [replace(R,I,0,inspect) || I <- indices(R),slot(R,I) =< 10],
-                sweep(R,normal,[fun delete/1, fun duplicates/1]),
+                sweep(R,[fun delete/1, fun duplicates/1, fun simplify/1,
+                         fun reorder/1, fun delete_blocks/1, fun binary_pass/1,
+                         fun bisect_values/1, fun offset/1, fun transfer/1,
+                         fun lower_together/1, fun neighbors/1]),
                 tape(best(R))
             after erase(R) end
     end.
@@ -286,17 +289,25 @@ bump(R,I,X,B) ->
             Try(High)
     end.
 
-redistribute(R) ->
+%% A sum-preserving transfer may succeed even when no pair of
+%% coordinates can be reduced together. Track the two passes separately.
+transfer(R) ->
     N = len(R),
-    #state{maximum=Max,high=High} = get(R),
-    repeat(R,fun() ->
+    N > 1 andalso repeat(R,fun() ->
         [begin
             J = I+Gap,
             Total = slot(R,I)+slot(R,J),
             Transfer = fun(X) -> two(R,I,X,J,Total-X) end,
             Transfer(0) orelse bisect_lower(0,slot(R,I),Transfer)
         end || Gap <- lists:seq(1,min(7,N-1)), I <- lists:seq(N-Gap-1,0,-1)]
-    end),
+    end).
+
+lower_together(R) ->
+    N = len(R),
+    #state{maximum=Max,high=High} = get(R),
+    N > 0 andalso lower_together(R,N,Max,High).
+
+lower_together(R,N,Max,High) ->
     case N > 1 andalso lists:sum(best(R)) > High of
         true -> coordinated(R,N);
         false ->
@@ -321,8 +332,9 @@ extend(R,Child,Acc,N,Remaining) ->
         false -> extend(R,Child,More,N+1,Remaining-1)
     end.
 
-%% Promote structural passes that shortened the list ahead of those
-%% that only changed elements. Preserve relative order on equal scores.
+%% Stable priorities from libhegel 0.53.8: a shorter tape takes
+%% precedence over a value improvement, then come the idle passes.
+%% Each tie keeps the order reached at the end of the previous sweep.
 score(R,F) ->
     Before = best(R),
     F(R),
@@ -332,30 +344,27 @@ score(R,F) ->
        true -> 0
     end.
 
-sweep(R,Early,Passes) ->
-    #state{minimum=Min,maximum=Max,high=High,best=Original} = get(R),
-    Early == first andalso binary_pass(R),
+sweep(R,Passes) ->
+    Original = best(R),
     Scored = [{score(R,F),F} || F <- Passes],
-    Early == after_delete andalso binary_pass(R),
+    Original /= best(R) andalso sweep(R,[F || {_,F} <- lists:keysort(1,Scored)]).
+
+simplify(R) ->
+    Min = (get(R))#state.minimum,
     Min > 0 andalso attempt(R,lists:duplicate(Min,0)),
-    repeat(R,fun() -> [replace(R,I,0,reduce) || I <- indices(R)] end),
-    len(R) > 1 andalso begin
-        attempt(R,lists:sort(best(R))),
-        chunks(R)
-    end,
-    Before = best(R),
-    Early == normal andalso binary_pass(R),
-    After = best(R),
-    Promote = if length(After) =< 1; Before == After -> normal;
-                 length(After) == length(Original) -> first;
-                 length(After) == Min -> after_delete;
-                 true -> normal
-              end,
+    repeat(R,fun() -> [replace(R,I,0,reduce) || I <- indices(R)] end).
+
+reorder(R) -> len(R) > 1 andalso attempt(R,lists:sort(best(R))).
+
+delete_blocks(R) -> len(R) > 1 andalso chunks(R).
+
+bisect_values(R) ->
     repeat(R,fun() ->
         [bisect_lower(0,slot(R,I),fun(M) -> replace(R,I,M,reduce) end) || I <- indices(R)]
-    end),
-    offset(R),
-    len(R) > 0 andalso redistribute(R),
+    end).
+
+neighbors(R) ->
+    #state{maximum=Max,high=High} = get(R),
     [begin replace(R,I,slot(R,I)+1,probe), replace(R,I,High,probe) end || I <- indices(R)],
     len(R) > 0 andalso len(R) < Max andalso with_child(R,fun(Child) ->
         extend(R,Child,lists:reverse(best(R)),len(R),8)
@@ -363,5 +372,4 @@ sweep(R,Early,Passes) ->
     [begin
         replace(R,I,slot(R,I)+D,inspect),
         replace(R,I,slot(R,I)-D,inspect)
-    end || I <- indices(R), D <- lists:seq(1,5)],
-    Original /= best(R) andalso sweep(R,Promote,[F || {_,F} <- lists:keysort(1,Scored)]).
+    end || I <- indices(R), D <- lists:seq(1,5)].

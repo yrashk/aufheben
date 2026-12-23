@@ -262,3 +262,32 @@ branch_replay_test() ->
     ?assertError({found,true},hegel:reproduce(Body,hegel_tape:encode([1,true]))),
     Bad = hegel_tape:encode([1,1]),
     ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Body,Bad)).
+
+list_pass_priority_test() ->
+    %% F163. A deletion changes the priority of later passes. Matching the
+    %% final sum alone would miss a different ordering of rejected probes.
+    G = hegel_gen:list(hegel_gen:integer(0,3),3,5),
+    Body = fun(TC) ->
+        Xs = hegel:draw(TC,G),
+        lists:sum(Xs) >= 9 andalso error({found,Xs})
+    end,
+    Ref = make_ref(),
+    Observe = fun(E) -> self() ! {Ref,E} end,
+    Options = (opts())#{seed => 1451900,test_cases => 3,observe => Observe},
+    #{failures := [#{reason := {found,[3,3,3]},blob := Blob}]} = hegel:run(Body,Options),
+    Rows = [receive {Ref,E} -> E after 100 -> error(missing_callback) end
+            || _ <- lists:seq(1,198)],
+    receive {Ref,_} -> error(extra_callback) after 0 -> ok end,
+    ?assertMatch(#{phase := shrink,accepted := true},lists:nth(131,Rows)),
+    ?assertEqual([[3,0,3],[3,1,3],[3,3,0],[3,3,1],[3,3,2],[1,1,1]],
+                 [Xs || #{draws := [Xs]} <- lists:sublist(Rows,132,6)]),
+    ?assertError({found,[3,3,3]},hegel:reproduce(Body,Blob)).
+
+list_replay_requires_threshold_test() ->
+    List = #{<<"kind">> => <<"list">>,<<"minimum">> => 1,<<"maximum">> => 3,
+             <<"lo">> => 0,<<"hi">> => 2},
+    Request = #{<<"op">> => <<"replay">>,<<"program">> => List,
+                <<"blob">> => hegel_tape:encode([true,1,false])},
+    ?assertError(missing_list_threshold,aufheben_check:run(Request)),
+    ?assertMatch(#{event := #{verdict := pass}},
+                 aufheben_check:run(Request#{<<"program">> := List#{<<"fail_at">> => 2}})).

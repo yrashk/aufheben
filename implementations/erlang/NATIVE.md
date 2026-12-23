@@ -45,9 +45,13 @@ The adapted list generator now draws a continuation before each element
 and at termination for variable sizes. Fixed-size lists skip length draws.
 The OTP engine validates forced continuation markers on explicit replay.
 
-The local [list reducer](src/hegel_list_shrink.erl) follows the OCaml search order.
-It operates on both logical elements and the alternating continuation
-and integer tape. Each run owns its candidate cache and random stream.
+The local [list reducer](src/hegel_list_shrink.erl) follows the stable
+pass ordering in libhegel 0.53.8, `src/native/shrinker/scheduling.rs`.
+Each sweep promotes passes that shortened the tape, followed by those
+that improved values. Ties retain the preceding order. Sum-preserving
+transfers and joint lowering compete separately. Each run owns its
+candidate cache and random stream. The worker requires a list threshold
+on replay and reports the consumed tape even when the threshold now passes.
 
 ## Structural generation and retries
 

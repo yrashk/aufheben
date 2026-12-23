@@ -34,7 +34,9 @@ exhaustion. Explicit seeds take precedence over HEGEL_SEED.
 
 Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
-All six upstream hegel_tests and twenty local tests passed. The local suite
+The seed test starts three fresh VMs. On a busy machine,
+`EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
+All six upstream hegel_tests and twenty-two local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 637 runs with 22,058 callbacks and 198 independent
@@ -122,6 +124,20 @@ exercise three to five required elements when one nonzero value suffices.
 Repeated windows distinguish continuation slots from integers even when
 both encode as 1. Larger minima, nested reductions and other predicates
 need additional checks.
+
+For the [F163 regression](https://yrashk.com/aufheben/findings.html#F163)
+the native test checks 198 callbacks, including the six probes following
+a deletion. From `properties/`, run
+
+```bash
+w=../implementations/erlang/worker.sh
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay --check-fixed --worker "$w"
+python list_replay.py --worker "$w"
+```
+
+The worker matched 112 generated programs, one reduction and one boundary
+witness with 55 replays and 55 changed predicates. All seven replay checks
+passed, including rejection of a request with no sum threshold.
 
 ## Nested and distinct collections
 

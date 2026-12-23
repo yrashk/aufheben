@@ -49,7 +49,12 @@ generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
     Replay = case maps:get(<<"op">>,Req,<<"run">>) of <<"run">> -> false; <<"replay">> -> true end,
-    (supported(P) orelse (Replay andalso maps:get(<<"kind">>,P) == <<"list">>)) orelse error(unsupported),
+    ListReplay = Replay andalso maps:get(<<"kind">>,P) == <<"list">>,
+    case ListReplay andalso not is_integer(maps:get(<<"fail_at">>,P,undefined)) of
+        true -> error(missing_list_threshold);
+        false -> ok
+    end,
+    (supported(P) orelse ListReplay) orelse error(unsupported),
     G = generator(P),
     Property = fun(TC) ->
         Draw = hegel:draw(TC,G),
