@@ -375,3 +375,34 @@ end
     @test length(nodes) == 11
     @test nodes[5]["value"] === true
 end
+
+@testset "IP and UUID fields replay exactly" begin
+    maxword = (Int128(1)<<64)-1
+    cases = [
+        (ipv4(), Any[0,50,95,246,57], "50.95.246.57"),
+        (ipv4(0xc0000200,24), Any[Int(0xc00002ff)], "192.0.2.255"),
+        (ipv6(mixed=true), Any[0,1,23,0], "255.255.255.255"),
+        (ipv6(), Any[1,18,(Int128(1)<<121)-1], "fd" * repeat("f",30)),
+        (ipv6(), Any[0,maxword,maxword], repeat("f",32)),
+        (uuids(version=4), Any[maxword,maxword], "ffffffffffff4fffbfffffffffffffff"),
+        (uuids(allow_nil=true), Any[true], repeat("0",32)),
+        (uuids(allow_nil=true), Any[false,0,0], repeat("0",31) * "1"),
+    ]
+    for (g,xs,expected) in cases
+        blob = A.blob(xs)
+        failure,nodes = A.replayfailure(!=(expected),g,blob,0)
+        @test failure.value == expected
+        @test exact([n["value"] for n in nodes], xs)
+        @test failure.blob == blob
+        @test_throws ArgumentError check(==(expected),g,reproduce=blob)
+        @test_throws ArgumentError check(_->false,g,reproduce=A.blob(xs[1:end-1]))
+    end
+    @test_throws ArgumentError ipv4(0xc0000201,24)
+    @test_throws ArgumentError uuids(version=4,allow_nil=true)
+    for (g,xs) in [(ipv4(),Any[true,1,0]), (ipv6(),Any[1,20,0]),
+                   (uuids(),Any[0,maxword+1]), (uuids(allow_nil=true),Any[1])]
+        @test_throws ArgumentError check(_->false,g,reproduce=A.blob(xs))
+    end
+    check(x->startswith(x,"192.0.2."),ipv4(0xc0000200,24),seed=1452048)
+    check(x->x[13]=='4' && x[17] in "89ab",uuids(version=4),seed=1452048)
+end

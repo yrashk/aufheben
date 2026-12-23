@@ -90,3 +90,27 @@ end
 export cloned
 """Run a generator in a fresh child stream, retaining its nested replay tape."""
 cloned(g::Generator) = Generator(tc->g.draw(clone!(tc)))
+
+export ipv4, ipv6, uuids
+
+"""Generate a dotted IPv4 address, optionally within a canonical network."""
+ipv4() = Generator(tc->draw!(tc,Object("kind"=>"ipv4")))
+function ipv4(base::Integer,prefix::Integer)
+    0 <= prefix <= 32 && 0 <= base <= typemax(UInt32) &&
+        iszero(Int(base) & ((1 << (32-Int(prefix)))-1)) || throw(ArgumentError("invalid IPv4 network"))
+    p = Object("kind"=>"ipv4","base"=>Int(base),"prefix"=>Int(prefix))
+    Generator(tc->draw!(tc,p))
+end
+
+"""Generate a 32-digit hexadecimal address, optionally mixed with dotted IPv4."""
+function ipv6(; mixed::Bool=false)
+    p = Object("kind"=>"ipv6","mixed"=>mixed)
+    Generator(tc->draw!(tc,p))
+end
+
+"""Generate UUID hex digits. Only unversioned draws can opt into the nil branch."""
+function uuids(; version::Integer=0, allow_nil::Bool=false)
+    0 <= version <= 5 && (!allow_nil || iszero(version)) || throw(ArgumentError("invalid UUID options"))
+    p = Object("kind"=>"uuid","version"=>Int(version),"allow_nil"=>allow_nil)
+    Generator(tc->draw!(tc,p))
+end

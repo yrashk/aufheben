@@ -22,18 +22,13 @@ const networks6 = Tuple{UInt128,Int}[
     (0xfe800000000000000000000000000000, 118),
 ]
 
+# Special IPv6 networks may have up to 121 host bits. Preserve the
+# unsigned landmark distribution when drawing a new field.
+hostsample!(rng,lo,hi) = canonical(sampleinteger!(rng,Int128(lo),Int128(hi),unsigned_diffuse))
+
 function host!(tc,n)
-    hi = (Int128(1) << n) - 1
-    x = if tc.rng === nothing
-        0
-    elseif n <= 64
-        integer!(tc.rng,0,hi)
-    else
-        sampleinteger!(tc.rng,Int128(0),hi,unsigned_diffuse)
-    end
-    canonical(v) = v <= typemax(Int) ? Int(v) : Int128(v)
-    push!(tc.nodes,intnode(0,canonical(hi),canonical(x)))
-    UInt128(x)
+    hi = canonical((Int128(1) << n) - 1)
+    UInt128(integerfield!(tc,0,hi,false,n <= 64 ? integer! : hostsample!))
 end
 
 function ipv6!(tc,p)
@@ -42,8 +37,7 @@ function ipv6!(tc,p)
     address = if iszero(host(1))
         (host(64) << 64) | host(64)
     else
-        idx = tc.rng === nothing ? 0 : integer!(tc.rng,0,length(networks6)-1)
-        push!(tc.nodes,intnode(0,length(networks6)-1,idx))
+        idx = integerfield!(tc,0,length(networks6)-1)
         base,n = networks6[idx+1]
         base | host(n)
     end

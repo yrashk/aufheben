@@ -172,3 +172,32 @@ Julia 1.11.9 matched 196 generated cases and four reductions on the
 first run, then 196 generated cases, one reduction and 19 witnesses
 on the second. All 267 failures passed independent replay and a
 changed predicate. These results describe the portable programs.
+
+## IP addresses and UUIDs
+
+Use `ipv4()` for dotted addresses or `ipv4(0xc0000200,24)` for the
+inclusive range 192.0.2.0 through 192.0.2.255. A subnet requires a
+canonical base. `ipv6()` and `uuids(version=4)` return 32 lowercase
+hex digits. `ipv6(mixed=true)` also draws dotted IPv4 addresses.
+UUID versions 1 through 5 set version and variant bits. Only the
+unversioned default can opt into the nil branch with `uuids(allow_nil=true)`.
+
+```julia
+using Aufheben
+
+check(ipv4(0xc0000200,24), seed=1452048) do ip
+    startswith(ip,"192.0.2.")
+end
+```
+
+The [native tests](test/runtests.jl) exercise failure reproduction,
+changed predicates, truncated tapes, mixed addresses and a 121-bit host
+offset. The following check from `properties/` matched 289 unshrunk failure
+tapes and both compression envelopes. General address shrinking remains
+open.
+
+```bash
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --worker julia 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
+  --out /tmp/julia-address-replay.json
+```

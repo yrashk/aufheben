@@ -37,3 +37,14 @@ A recorded retry can discard a completed tree. Replay consumes the retry
 flag even without a random source and retains the discarded choices in
 the trace. The regression tape first yields `-2`, then returns `[3, 0]`
 after all 11 choices. See the [replay checks](../../properties/README.md#recursive-failure-replay).
+
+### IP and UUID replay
+
+The [IPv4](src/ipv4.jl) and [IPv6](src/ipv6.jl) generators originally
+sampled components directly and used their minimum when no random stream
+was available. This bypassed the tape during replay. Both now use the
+[integer field reader](src/generation.jl) for network selection, octets,
+hosts and UUID words. Only a fresh draw invokes the sampler. The reader
+checks types and bounds before a field reaches a predicate, without
+opening a separate mutation span for each component. The [worker](worker.jl)
+routes these probes through the native failure check.

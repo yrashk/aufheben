@@ -11,11 +11,7 @@ const networks = Tuple{Int,Int}[
 ]
 
 function ipv4!(tc,p)
-    function integer(lo,hi)
-        v = tc.rng === nothing ? lo : integer!(tc.rng,lo,hi)
-        push!(tc.nodes,intnode(lo,hi,v))
-        v
-    end
+    integer(lo,hi) = integerfield!(tc,lo,hi)
     address = if haskey(p,"base")
         integer(p["base"],p["base"] + (1 << (32-p["prefix"]))-1)
     elseif integer(0,1) == 0

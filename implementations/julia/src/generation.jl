@@ -37,26 +37,27 @@ intnode(lo,hi,x) = Object("type"=>"integer","value"=>x,"was_forced"=>false,
 boolnode(q,x,forced) = Object("type"=>"boolean","value"=>x,"was_forced"=>forced,
     "constraints"=>Object("p"=>q))
 
-function int!(tc,lo,hi,dependent=false)
-    span(tc,"int") do
-        i = length(tc.nodes)+1
-        recordprimitive!(tc,"integer")
-        if i <= length(tc.prefix)
-            x = tc.prefix[i]
-            if !(x isa Union{Int,Int128,BigInt} && lo <= x <= hi)
-                tc.strict && throw(Interrupted())
-                x = clamp(0,lo,hi)
-                if !dependent && lo != hi
-                    x += x < hi ? 1 : -1
-                end
+# A field consumes exactly one choice, without a separate mutation span.
+function integerfield!(tc,lo,hi,dependent=false,samplefield=integer!)
+    i = length(tc.nodes)+1
+    recordprimitive!(tc,"integer")
+    if i <= length(tc.prefix)
+        x = tc.prefix[i]
+        if !(x isa Union{Int,Int128,BigInt} && lo <= x <= hi)
+            tc.strict && throw(Interrupted())
+            x = clamp(0,lo,hi)
+            if !dependent && lo != hi
+                x += x < hi ? 1 : -1
             end
-        else
-            x = integer!(tc.rng,lo,hi)
         end
-        push!(tc.nodes,intnode(lo,hi,x))
-        x
+    else
+        x = samplefield(tc.rng,lo,hi)
     end
+    push!(tc.nodes,intnode(lo,hi,x))
+    x
 end
+
+int!(tc,lo,hi,dependent=false) = span(()->integerfield!(tc,lo,hi,dependent),tc,"int")
 
 function flag!(tc,q,forced=nothing,collection=false)
     i = length(tc.nodes)+1
