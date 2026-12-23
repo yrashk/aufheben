@@ -10,7 +10,7 @@ module internal Recursion =
         let mutable active = true
         let arity () = (0.5+float children)/(0.25+float branches)
         let coin p =
-            tc.Span("bool",fun () -> tc.Boolean(p,(if p=0. then Some false else None),false))
+            tc.Span("bool",fun () -> if p=0. then tc.ForcedTreeStop(p) else tc.Boolean(p,None,false))
         let target = if limit>=2 && coin 0.75 then tc.TargetSize limit else 1
 
         let rec attempt index retries =
