@@ -33,3 +33,12 @@ public func element<A: Sendable>(of values: [A]) -> Gen<A> {
     precondition(!values.isEmpty, "element(of:) requires at least one value")
     return Gen { tc in try tc.source.sampled(values) }
 }
+
+/// A binary tree with the same result type for leaves and branches.
+public func binaryTree<A>(depth: Int, leaves: Int, leaf: Gen<A>,
+                          branch: @escaping @Sendable (A,A) -> A) -> Gen<A> {
+    Gen { tc in
+        try tc.source.binaryTree(depth:depth,leaves:leaves,
+                                 leaf:{ try tc.draw(leaf) },branch:branch)
+    }
+}

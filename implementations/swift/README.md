@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 17 | 637 | 22,058 | 198 | 102 |
-| Nassersala | 5 original + 5 local | 637 | 22,058 | 198 | 102 |
-| Semantical | 6 original + 6 local | 637 | 22,058 | 198 | 102 |
+| Shared engine | 17 | 643 | 22,250 | 198 | 96 |
+| Nassersala | 5 original + 6 local | 643 | 22,250 | 198 | 96 |
+| Semantical | 6 original + 7 local | 643 | 22,250 | 198 | 96 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -191,7 +191,7 @@ The target is the pinned 0.53.8 observable behavior. Generation includes
 copy attempts across repeated primitive and composite spans. Search reduces
 single integers, counted integer sequences and the integer arrays
 described above. It identifies failures by error type. General
-multi-choice shrinking, recursive and
+multi-choice shrinking, general recursive and
 stateful generation, floats, text, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
@@ -282,3 +282,13 @@ fixed-pair histories, including one reduction and 20 saved witnesses
 across the two sets. Each frontend reproduced all 88 failures, then
 returned the exact passing callback and consumed tape on all 88
 raised thresholds.
+
+### Binary trees
+
+Nassersala exposes a free `binaryTree(depth:leaves:leaf:branch:)`
+function and Semantical exposes the same arguments through
+`Generator.binaryTree`. Both draw two child values in order and call
+the branch function once to combine them. The [worker](Sources/Conformance/Harness.swift)
+builds nested integer trees. The native tests use addition to distinguish
+the first discarded leaf from the final pair during failure replay.
+These bounded binary trees do not cover arbitrary recursive shrinking.

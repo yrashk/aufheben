@@ -45,6 +45,7 @@ public struct Failure: Sendable {
     public let blob: String
 }
 
+private struct TreeOverflow: Error {}
 private struct ExhaustedFilter: Error {}
 
 public final class Draws {
@@ -200,6 +201,10 @@ public final class Draws {
     }
 
     public func boolean(_ p: Double = 0.5) throws -> Bool {
+        try flag(p,labeled:true)
+    }
+
+    private func flag(_ p: Double, labeled: Bool = false) throws -> Bool {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
         let x: Bool
         if let tape, stream == nil || nodes.count < tape.count {
@@ -214,10 +219,98 @@ public final class Draws {
         } else if let stream, p > 0 && p < 1 {
             x = stream.root.word() < UInt64(p * 18446744073709551616.0)
         } else { x = p == 1 }
-        spans.single(.boolean, nodes.count)
+        if labeled { spans.single(.boolean, nodes.count) }
         spans.single(.rawBoolean, nodes.count)
         nodes.append(.boolean(x,p))
         return x
+    }
+
+    private func treeTarget(_ limit: Int) throws -> Int {
+        let range = Int128(2)...Int128(limit)
+        let value: Int
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if case let .integer(n) = tape[nodes.count], range.contains(n) { value = Int(n) }
+            else if stream != nil { value = min(3,limit) }
+            else { throw EngineError.invalidTape }
+        } else if let stream {
+            let n = UInt64(limit-1)
+            var (high,low) = stream.root.word().multipliedFullWidth(by:n)
+            if low > 0 &- n && low &+ stream.root.word().multipliedFullWidth(by:n).high < low {
+                high += 1
+            }
+            value = 2 + Int(high)
+        } else { value = 2 }
+        spans.single(.rawInteger,nodes.count)
+        nodes.append(.integer(Int128(value),range))
+        return value
+    }
+
+    // The marker records a decision without sampling another random word.
+    private func treeRetry(_ proposed: Bool, forced: Bool) throws -> Bool {
+        let retry: Bool
+        if let tape, stream == nil || nodes.count < tape.count {
+            guard nodes.count < tape.count else { throw EngineError.invalidTape }
+            if stream != nil { retry = !forced && tape[nodes.count] != .boolean(false) }
+            else {
+                guard case .boolean(let b) = tape[nodes.count], !forced || !b
+                    else { throw EngineError.invalidTape }
+                retry = b
+            }
+        } else { retry = !forced && stream != nil && proposed }
+        spans.single(.rawBoolean,nodes.count)
+        nodes.append(.continuation(retry,0.5,forced:forced))
+        return retry
+    }
+
+    /// Both children share the leaf budget. The root spans all attempts.
+    public func binaryTree<T>(depth: Int, leaves: Int, leaf: () throws -> T,
+                              branch: (T,T) -> T) throws -> T {
+        guard depth >= 0 && leaves > 0 else { throw EngineError.invalidSettings }
+        return try grouped(.tree) {
+            let target = try leaves >= 2 && flag(0.75) ? treeTarget(leaves) : 1
+            var retries = 0
+            func grow(_ x: Double) -> Double { (1 - 0.95) + 1.9*x }
+            for attempt in 0..<9 {
+                let goal = Double(max(1,target >> attempt))
+                let tail = 1.0 / Double(3 + 2*attempt)
+                var low = (1-tail)/(1-2*tail), boundary = 0
+                while boundary < depth && grow(low) < goal {
+                    low = grow(low)
+                    boundary += 1
+                }
+                let middle = grow(low) <= goal ? 0.95 : low >= goal ? tail :
+                    tail + (0.95-tail)*((goal-low)/(grow(low)-low))
+                var used = 0
+                func subtree(_ level: Int) throws -> T {
+                    let p = level >= depth ? 0 : level < boundary ? 0.95 : level == boundary ? middle : tail
+                    if try flag(p) {
+                        return try grouped(.treePair) {
+                            let a = try grouped(.tree) { try subtree(level+1) }
+                            let b = try grouped(.tree) { try subtree(level+1) }
+                            return branch(a,b)
+                        }
+                    }
+                    guard used < leaves else { throw TreeOverflow() }
+                    used += 1
+                    return try leaf()
+                }
+                let value: T
+                do { value = try subtree(0) }
+                catch is TreeOverflow { continue }
+                var reachable = 1.0
+                if depth > 0 {
+                    for _ in 0...depth {
+                        if 2*reachable >= goal { break }
+                        reachable = grow(reachable)
+                    }
+                }
+                if try treeRetry(Double(used)*2 < goal && goal <= 2*reachable,forced:retries >= 2) {
+                    retries += 1
+                } else { return value }
+            }
+            throw ExhaustedFilter()
+        }
     }
 
     public func assume(_ condition: Bool) throws {

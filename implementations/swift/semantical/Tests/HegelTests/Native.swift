@@ -116,3 +116,18 @@ func capturesExpectations() throws {
         #expect(last == [0,0,2])
     }
 }
+
+@Test func treeRetry() throws {
+    let tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+    let settings = Settings(testCases:12,seed:.fixed(3812040369152456223))
+    var rows = [Int]()
+    try property(settings:settings,reproducing:[tape]) { tc in
+        rows.append(try tc.draw(.binaryTree(depth:2,leaves:11,leaf:.integers(in: -3...3),branch:+)))
+    }
+    #expect(rows == [3])
+    rows.removeAll()
+    try property(settings:settings) { tc in
+        rows.append(try tc.draw(.binaryTree(depth:1,leaves:127,leaf:.integers(in:1...1),branch:+)))
+    }
+    #expect(rows.count == 12 && rows.last == 1)
+}

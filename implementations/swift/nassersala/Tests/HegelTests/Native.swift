@@ -85,3 +85,13 @@ private enum Witness: Error { case threshold }
         #expect(try replay(recipe,blob:blob) == [0,0,2])
     }
 }
+
+@Test func treeRetry() throws {
+    let tree = binaryTree(depth:2,leaves:11,leaf:Gen<Int>.int(in: -3...3),branch:{ $0+$1 })
+    let tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+    #expect(try replay(tree,blob:tape) == 3)
+    try forAll(binaryTree(depth:5,leaves:7,leaf:Gen<Int>.int(in:1...1),branch:{ $0+$1 }),
+               testCases:100,seed:1451970) { count in
+        #expect((1...7).contains(count))
+    }
+}

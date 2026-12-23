@@ -186,6 +186,7 @@ final class Stream {
 }
 
 public enum SpanLabel: Hashable, Sendable {
+    case tree, treePair
     case rawInteger, integer, rawBoolean, boolean, sample, mapped, constant, attempt
     case tuple([SpanLabel]), branch([SpanLabel]), named(String)
     indirect case sequence(SpanLabel)

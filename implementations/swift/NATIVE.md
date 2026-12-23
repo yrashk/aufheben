@@ -83,3 +83,12 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py swift --diff`.
 The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+### Recursive binary generation
+
+The [Nassersala function](nassersala/Sources/Hegel/Collections.swift)
+and [Semantical factory](semantical/Sources/Hegel/Collections.swift)
+are local extensions. Both invoke the [native Swift engine](Sources/Aufheben/Engine.swift)
+for the leaf budget, span boundaries and retry choices. Each draws
+leaves through its own frontend. The shared checker converts the
+result to JSON after generation, without adding a mapping span.

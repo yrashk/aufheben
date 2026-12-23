@@ -74,14 +74,31 @@ private enum JSON: Decodable, Equatable {
     }
 }
 
+public indirect enum IntegerTree: Sendable {
+    case leaf(Int128)
+    case pair(IntegerTree,IntegerTree)
+
+    fileprivate var wire: JSON {
+        switch self {
+        case .leaf(let n): .wire(n)
+        case let .pair(a,b): .array([a.wire,b.wire])
+        }
+    }
+}
+
 public struct Harness {
+    let tree: (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree
     let integer: (Draws, ClosedRange<Int128>) throws -> Int128
     let boolean: (Draws, Double) throws -> Bool
     let bounds: ClosedRange<Int128>
 
     public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
                 integer: @escaping (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
-                boolean: @escaping (Draws, Double) throws -> Bool = { try $0.boolean($1) }) {
+                boolean: @escaping (Draws, Double) throws -> Bool = { try $0.boolean($1) },
+                tree: @escaping (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree = { tc,d,n,r in
+                    try tc.binaryTree(depth:d,leaves:n,leaf:{ .leaf(try tc.integer(r)) },branch:IntegerTree.pair)
+                }) {
+        self.tree = tree
         self.bounds = bounds
         self.integer = integer
         self.boolean = boolean
@@ -89,6 +106,11 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
+        case "tree":
+            guard let d = p["depth"].number, (0...1024).contains(d),
+                  let n = p["leaves"].number, (1...Int128(Int.max)).contains(n),
+                  let lo = p["lo"].number, let hi = p["hi"].number,
+                  lo <= hi, bounds.contains(lo), bounds.contains(hi) else { throw Problem.unsupported }
         case "constant":
             guard p["value"] != .null else { throw Problem.malformed }
         case "sample","permutation":
@@ -139,6 +161,9 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "tree":
+            return try tree(tc,Int(p["depth"].number!),Int(p["leaves"].number!),
+                            p["lo"].number!...p["hi"].number!).wire
         case "constant": return tc.grouped(.constant) { p["value"] }
         case "sample": return try tc.sampled(p["values"].list!,using:integer)
         case "filter":

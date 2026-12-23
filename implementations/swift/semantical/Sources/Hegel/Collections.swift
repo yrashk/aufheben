@@ -91,3 +91,15 @@ extension Generator {
         .init(values:Array(values),label:GeneratorLabel("hegel-swift.permutations<\(String(describing:Output.self))>"))
     }
 }
+
+extension Generator {
+    /// Both child draws share the root leaf budget.
+    public static func binaryTree<G: Generator>(depth: Int, leaves: Int, leaf: G,
+                                                branch: @escaping (G.Value,G.Value) -> G.Value)
+      -> Self where Self == Gen<G.Value> {
+        Gen(name:"binaryTree") { tc in
+            try tc.source.binaryTree(depth:depth,leaves:leaves,
+                                     leaf:{ try tc.draw(leaf) },branch:branch)
+        }
+    }
+}

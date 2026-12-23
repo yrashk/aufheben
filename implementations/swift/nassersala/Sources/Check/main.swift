@@ -14,4 +14,9 @@ try Harness(integer: { source,range in
 },boolean: { source,p in
     do { return try TestCase(source).draw(.bool(probability:p)) }
     catch HegelError.stopTest { throw EngineError.invalidTape }
+},tree: { source,depth,leaves,range in
+    let leaf = Gen<Int128>.wideInteger(in:range).map { IntegerTree.leaf($0) }
+    let gen = binaryTree(depth:depth,leaves:leaves,leaf:leaf,branch:{ .pair($0,$1) })
+    do { return try TestCase(source).draw(gen) }
+    catch HegelError.stopTest { throw EngineError.invalidTape }
 }).main()
