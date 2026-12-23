@@ -76,13 +76,17 @@ fn draws(e hegel.Event) string {
 }
 
 fn event(e hegel.Event) string {
+	return event_with_draws(e, draws(e))
+}
+
+fn event_with_draws(e hegel.Event, values string) string {
 	nodes := if e.phase == .unreported {
 		'null'
 	} else {
 		'[' + e.nodes.map(node(it)).join(',') + ']'
 	}
 	accepted := if e.phase == .shrink { ',"accepted":' + e.accepted.str() } else { '' }
-	return '{"phase":"' + e.phase.str() + '","verdict":"' + e.verdict.str() + '","draws":' + draws(e) + ',"choice_nodes":' + nodes + accepted + '}'
+	return '{"phase":"' + e.phase.str() + '","verdict":"' + e.verdict.str() + '","draws":' + values + ',"choice_nodes":' + nodes + accepted + '}'
 }
 
 fn response(r hegel.Report) string {
@@ -104,6 +108,9 @@ fn execute(req Object) !string {
 	budget := if 'budget' in req { req['budget']!.int() } else { 32 }
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
+	if op == 'replay' && kind in ['list', 'counted'] {
+		return replay_sequence(p, kind == 'counted', req['blob']!.str())!
+	}
 	if kind in ['binary', 'text', 'characters'] { return sized_run(s, p, kind, op, req)! }
 	if kind in ['boolean', 'weighted'] && op == 'run' {
 		prob := if kind == 'boolean' { 0.5 } else { p['p']!.f64() }
@@ -132,7 +139,9 @@ fn execute(req Object) !string {
 		return .pass
 	}
 	if op == 'replay' {
+		if !threshold { return error('missing failure predicate') }
 		e := g.inspect(req['blob']!.str(), predicate)!
+		if e.verdict !in [.fail, .pass] { return error('did not reproduce') }
 		return '{"event":' + event(e) + ',"blob":"' + hegel.encode(e.nodes)! + '"}'
 	}
 	return response(g.check(s, predicate)!)

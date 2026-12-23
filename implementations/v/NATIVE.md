@@ -23,3 +23,10 @@ when given a directory argument. No fixture is loaded in worker mode.
 
 See [the guide](README.md) for supported generators, compiler revision,
 measured results and remaining gaps.
+
+The [collection replay API](hegel/list_replay.v) reads integer list and
+counted tapes using the [native reader](hegel/tape.v). It checks every
+declared suffix before running the property. The [worker](list_replay.v)
+compares list sums and thresholds with V's standard big integers.
+The [native tests](hegel/list_replay_test.v) replay generated lists and
+check forced markers, changed predicates and count-dependent bounds.

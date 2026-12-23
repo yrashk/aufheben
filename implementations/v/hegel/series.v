@@ -65,12 +65,16 @@ fn (g Series) mutate(mut rng Stream, source Event) []i64 {
 	return values
 }
 
+fn (g Series) continuation_probability() f64 {
+	return 1 - 1 / (2 + math.min(f64(math.max(g.minimum, 5)), f64(g.maximum - g.minimum) / 2))
+}
+
 fn (g Series) event(mut rng Stream, minimal bool, prefix []i64) Event {
 	mut nodes := []Choice{}
 	mut xs := []i64{}
 	positional := g.kind in [.permutation, .subsequence, .dict]
 	variable := g.kind in [.list, .flags, .sample, .subsequence, .dict] && g.minimum != g.maximum
-	p := 1 - 1 / (2 + math.min(f64(math.max(g.minimum, 5)), f64(g.maximum - g.minimum) / 2))
+	p := g.continuation_probability()
 	mut remaining := []int{len: g.values.len, init: index}
 	mut count := match g.kind {
 		.filter, .dependent { 3 }

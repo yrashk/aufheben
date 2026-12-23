@@ -101,48 +101,73 @@ pub fn decode(blob string) ![]Choice {
 	return decode_choices(payload(blob)!)
 }
 
-fn decode_choices(data []u8) ![]Choice {
+// Read only the choices the callback needs. The remaining records
+// still have to be structurally complete, even if they use other tags.
+struct TapeReader {
+	data []u8
+mut:
+	pos int = 4
+	left int
+}
+
+fn reader(data []u8) !TapeReader {
 	count := binary.little_endian_u32(data)
-	if count > 1024 { return error('too many choices') }
-	mut nodes := []Choice{}
-	mut pos := 4
-	for _ in 0 .. int(count) {
-		if pos + 2 > data.len { return error('missing tag') }
-		tag, sub := data[pos], data[pos + 1]
-		pos += 2
-		if tag == 1 {
-			nodes << Choice{ flag: true, value: i64(sub != 0) }
-			continue
-		}
-		if tag != 0 || sub > 10 { return error('unsupported tag') }
-		mut size := u32(1) << (sub % 5)
-		if sub == 10 {
-			if pos + 4 > data.len { return error('missing length') }
-			size = binary.little_endian_u32(data[pos..])
-			pos += 4
-		}
-		if size > u32(data.len - pos) { return error('invalid integer') }
-		signed := sub < 5 || sub == 10
-		mut x := if size > 0 && signed && data[pos + int(size) - 1] >= 128 {
-			max_u64
-		} else {
-			u64(0)
-		}
-		// Wider encodings are valid only when the discarded high bytes
-		// are a genuine sign or zero extension of the low 64 bits.
-		for i := int(size) - 1; i >= 8; i-- {
-			if data[pos + i] != u8(x) { return error('integer overflow') }
-		}
-		if size > 8 && signed && (data[pos + 7] >= 128) != (x != 0) {
-			return error('integer sign overflow')
-		}
-		width := if size > 8 { 8 } else { int(size) }
-		for i := width - 1; i >= 0; i-- {
-			x = (x << 8) | u64(data[pos + i])
-		}
-		if !signed && i64(x) < 0 { return error('unsigned overflow') }
-		nodes << Choice{ value: i64(x) }
-		pos += int(size)
+	if count > u32((data.len - 4) / 2) { return error('invalid choice count') }
+	return TapeReader{ data: data, left: int(count) }
+}
+
+fn (r TapeReader) finish() ! {
+	mut pos := r.pos
+	for _ in 0 .. r.left { pos = record_end(r.data, pos, 0)! }
+}
+
+fn (mut r TapeReader) next() !Choice {
+	if r.left == 0 { return error('exhausted tape') }
+	r.left--
+	data := r.data
+	mut pos := r.pos
+	if pos + 2 > data.len { return error('missing tag') }
+	tag, sub := data[pos], data[pos + 1]
+	pos += 2
+	if tag == 1 {
+		r.pos = pos
+		return Choice{ flag: true, value: i64(sub != 0) }
 	}
+	if tag != 0 || sub > 10 { return error('unsupported tag') }
+	mut size := u32(1) << (sub % 5)
+	if sub == 10 {
+		if pos + 4 > data.len { return error('missing length') }
+		size = binary.little_endian_u32(data[pos..])
+		pos += 4
+	}
+	if size > u32(data.len - pos) { return error('invalid integer') }
+	signed := sub < 5 || sub == 10
+	mut x := if size > 0 && signed && data[pos + int(size) - 1] >= 128 {
+		max_u64
+	} else {
+		u64(0)
+	}
+	// Wider encodings are valid only when the discarded high bytes
+	// are a genuine sign or zero extension of the low 64 bits.
+	for i := int(size) - 1; i >= 8; i-- {
+		if data[pos + i] != u8(x) { return error('integer overflow') }
+	}
+	if size > 8 && signed && (data[pos + 7] >= 128) != (x != 0) {
+		return error('integer sign overflow')
+	}
+	width := if size > 8 { 8 } else { int(size) }
+	for i := width - 1; i >= 0; i-- {
+		x = (x << 8) | u64(data[pos + i])
+	}
+	if !signed && i64(x) < 0 { return error('unsigned overflow') }
+	r.pos = pos + int(size)
+	return Choice{ value: i64(x) }
+}
+
+fn decode_choices(data []u8) ![]Choice {
+	mut r := reader(data)!
+	if r.left > 1024 { return error('too many choices') }
+	mut nodes := []Choice{}
+	for r.left > 0 { nodes << r.next()! }
 	return nodes
 }

@@ -12,7 +12,7 @@ Run from `implementations/v` with that release's `v` on PATH.
 ```sh
 mkdir -p build
 v -cc tcc -o build/worker .
-v -cc tcc test hegel
+v -cc tcc test .
 build/worker ../../fixtures
 ```
 
@@ -138,3 +138,39 @@ changed both the probability of using the pool and the index within it.
 The corrected worker matched all 1,008 scalar histories at campaign seed
 1452321, including 747 independent failure replays and changed predicates.
 A second run at 1452351 matched 384 fresh boundary cases.
+
+## List and counted replay
+
+`Series.inspect_list` reads an integer list with at most 1,024 elements.
+A fixed length consumes one integer per element. A variable length also
+consumes a Boolean before each element and a final stop. The markers
+below the minimum and at the maximum are forced. The worker evaluates
+list sums with V's standard `math.big` so two signed 64-bit elements can
+cross a signed boundary without wrapping.
+
+`Counted.inspect` reads the count followed by up to 1,024 integers.
+With `sized: true`, each element is bounded by zero and the upper count
+limit divided by the actual count. The callback receives the count as
+the first value. Both inspection methods expose a passing verdict after
+a repair. `Series.replay_list` and `Counted.replay` require a failure.
+Re-encoding the event keeps only the consumed choices. These checks
+compare the decoded payload, so different compression is permitted.
+Counted generation and collection shrinking remain open.
+
+From `properties/` with the pinned oracle, run
+
+```bash
+w=../implementations/v/build/worker
+python list_replay.py --worker "$w" --ids v --record /tmp/v-list.json
+python pair_replay.py reports/fixed-pair-wide.json --worker "$w"
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,list-minima-seams,fixed-pair-wide,typescript-counted}.json \
+  --replay-only --check-fixed --worker "$w"
+```
+
+The list comparison passed 117 checks including 55 failures and their
+raised thresholds. The pair campaign checked 42 reproductions and 42
+negative controls. Counted campaigns passed 1,799 and 975 checks.
+The overlapping strict recheck tested 401 failures and 401 changed
+predicates. Another 244 programs had no failure tape.
