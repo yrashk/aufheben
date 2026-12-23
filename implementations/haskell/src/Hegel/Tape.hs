@@ -23,7 +23,7 @@ encode values = Base64.encode $ L.toStrict $
   if L.length packed < L.length raw then L.cons 1 packed else L.cons 0 raw
   where
     raw = runPut (putWord32le (fromIntegral (length values)) >> mapM_ item values)
-    packed = if L.length raw <= 147 then maybe (Z.compress raw) L.fromStrict (Short.pack (L.toStrict raw)) else Z.compress raw
+    packed = if L.length raw <= fromIntegral Short.maxSize then maybe (Z.compress raw) L.fromStrict (Short.pack (L.toStrict raw)) else Z.compress raw
     item (IEEE bits) = putWord8 2 >> putWord64le bits
     item (Bytes s) = putWord8 3 >> putWord32le (fromIntegral (B.length s)) >> putByteString s
     item (StringValue s) = putWord8 4 >> putWord32le (fromIntegral (T.length s)) >> putByteString (TE.encodeUtf32LE s)

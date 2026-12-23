@@ -144,12 +144,14 @@ fields lower upper second (a,b) probe cut = do
       offset = do
         flags <- readIORef changed
         (x,y) <- current
-        when (flags == (True,True) && x /= 0 && y /= 0) $
+        -- Keep the checkpoint until both nonzero coordinates participate.
+        -- They can improve on different passes of the same search.
+        when (flags == (True,True) && x /= 0 && y /= 0) $ do
           forM_ (if lo < 0 then [1,-1] else [1]) $ \factor -> search $ \k ->
             if k > min (abs x) (abs y) then pure False
             else let shiftBy v = factor*(v-k*signum v) in try (shiftBy x,shiftBy y)
-        writeIORef changed (False,False)
-        current >>= writeIORef checkpoint
+          writeIORef changed (False,False)
+          current >>= writeIORef checkpoint
       duplicates = do
         (x,y) <- current
         when (x == y && x /= 0) $ do

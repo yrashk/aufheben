@@ -27,6 +27,29 @@ main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
   describe "Cloned streams" $ do
     let opts = H.def{H.seed=Just (H.SeedFixed 1452554), H.testCases=Just 32}
+    it "keeps changes across passes until both integer fields can move" $ do
+      accepted <- newIORef []
+      let config = opts{H.seed=Just (H.SeedFixed 4692518261526596897),H.testCases=Just 33}
+          observe "shrink" [R.CloneNode [R.IntNode _ _ x,R.IntNode _ _ y] _] _ True =
+            modifyIORef' accepted ((x,y):)
+          observe _ _ _ _ = pure ()
+      H.Failures _ <- H.result <$> R.checkWith observe config (do
+        child <- H.clone
+        H.inChild child $ do
+          x <- H.forAll (G.integer (-30) 30)
+          y <- H.forAll (G.integer (-30) 30)
+          H.assert (x+y < 1 || x+y > 2) "window")
+      moves <- reverse <$> readIORef accepted
+      moves `shouldSatisfy` isSubsequenceOf [(-2,4),(-2,3),(-1,2)]
+    it "encodes lazy matches and wide child tapes byte for byte" $ do
+      let number = R.IntNode 0 (Bits.bit 1010)
+          child xs = R.CloneNode xs []
+          x = Bits.bit 480
+          y = Bits.bit 1007
+          wrapped = iterate (\xs -> [child xs]) [number y,number (y+1)] !! 4
+      R.consumedBlob [child [number x,number (x+1)]] `shouldBe` "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa"
+      R.consumedBlob (replicate 2 (child [number x])) `shouldBe` "AXicrcwxEQAACMPAlDsWPOHfFnhoM2T8Alo/ZvFSyjk/LgCf"
+      R.consumedBlob wrapped `shouldBe` "AXicxc6xEQAABMXQfHcaSzM6hcYEUrw6AlwXG4jkudoJ8VjRNe8CLg=="
     it "keeps sibling slots in creation order and evidence in draw order" $ do
       let first = R.CloneNode [R.IntNode 0 10 3] []
           second = R.CloneNode [R.BoolNode 0.5 True] []

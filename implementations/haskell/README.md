@@ -71,9 +71,9 @@ w=$(cabal list-bin exe:check)
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 739 runs,
 25,261 callbacks and 198 replays without skips, plus 24 clone runs,
-1,293 callbacks and 22 replays in the second directory. The 66 Hspec
+1,293 callbacks and 22 replays in the second directory. The 68 Hspec
 examples include all three unchanged BasicProperties tests, 12
-[Zizek floating-point examples](test/FloatProperties.hs) and 51 local tests. These cover child streams, nested threshold checks, typed bounds,
+[Zizek floating-point examples](test/FloatProperties.hs) and 53 local tests. These cover child streams, nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -512,3 +512,32 @@ replayed with exact blobs and rejected the changed predicates. The
 shortened-stream checks matched 42 of 42 cases. All 2,863 replay edits
 matched, including 140 rescheduled draws, 220 widened ranges, 220
 excluded values and 2,283 missing or mistyped choices.
+
+### Long child tapes and coordinated integer moves
+
+At `ecc85de`, 144 of 454 child-limit and compression cases matched.
+The writer switched to system zlib above 147 bytes. It also chose a
+different match in a 143-byte tape with two child values, 2^480 and
+2^480 + 1. The [native block writer](src/Hegel/ShortDeflate.hs) now
+uses bounded hash chains and lazy matching through 300 bytes, including
+the 258-byte match code. Exact bytes for longer tapes and uncommon code
+tables remain unverified.
+
+The same revision missed six of 256 signed pair windows. For example,
+seed 4692518261526596897, budget 33, two draws in −30…30 and failure on
+a sum of 1 or 2 reached `[-2, 3]` after `[-2, 4]`. The next oracle move
+was `[-1, 2]`. Clearing the change flags after each field led the worker
+to try `[0, 3]` instead. The reducer now retains changes until both
+coordinates participate. The native suite checks this sequence and
+exact 143-, 148- and 290-byte input encodings.
+
+Run from `properties/` with Bash and the same worker. The matrix matched
+all 710 inputs after these changes. Combining those inputs with the 624
+fresh cases matched all 1,334 programs, 1,043 exact failure replays and
+1,043 changed predicates.
+
+```bash
+blocks=(reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink,clone-pair-window}.json)
+python report_matrix.py "${blocks[@]}" --worker haskell "$w" --out /tmp/haskell-blocks.json
+python recheck.py "${blocks[@]}" /tmp/haskell-clones.json --worker "$w" --replay --check-fixed --exact-blob
+```

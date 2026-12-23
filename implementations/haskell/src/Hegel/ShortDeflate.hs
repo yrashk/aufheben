@@ -1,18 +1,18 @@
 -- Single-block V1 compression following miniz_oxide 0.8.9 (LICENSE.miniz).
-module Hegel.ShortDeflate (pack) where
+module Hegel.ShortDeflate (pack, maxSize) where
 
 import Data.Bits
 import Data.ByteString qualified as B
 import Data.IntMap.Strict qualified as M
-import Data.List (group, insert, sort)
+import Data.List (group, insert, mapAccumL, sort)
 import Data.Word
 
 type Token = (Int,Int,Int)
 type BitsLE = [Bool]
 
 lengths, distances, order :: [Int]
-lengths = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]
-distances = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+lengths = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+distances = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]
 order = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
 
 slot :: [Int] -> Int -> Int
@@ -58,18 +58,39 @@ runs = concatMap one . group
     copies 0 n = (18,min n 138-11,7) : copies 0 (n-138)
     copies w n = (16,min n 6-3,2) : copies w (n-6)
 
+-- Level six uses a chain of prior three-byte hashes. The two-byte
+-- suffix check can reject up to three candidates per probe. A candidate
+-- that survives the check consumes the rest of that probe.
 tokens :: B.ByteString -> [Token]
 tokens input = go 0
   where
     size = B.length input
-    common i j k | i+k<size && B.index input (i+k)==B.index input (j+k) = common i j (k+1)
-                 | otherwise = k
-    longest i = foldl choose (2,0) [i-1,i-2..1]
-      where choose acc@(n,_) j = let k = common i j 0 in if k>n then (k,i-j) else acc
-    go i | i==size = [(256,0,0)]
-         | d==0 || fst (longest (i+1))>n = (fromIntegral (B.index input i),0,0) : go (i+1)
-         | otherwise = (257+slot lengths n,n,d) : go (i+n)
-      where (n,d) = longest i
+    octet i = fromIntegral (B.index input i) :: Int
+    key i = (shiftL (octet i) 10 `xor` shiftL (octet (i+1)) 5 `xor` octet (i+2)) .&. 32767
+    link heads i = (M.insert (key i) i heads, (i,M.findWithDefault 0 (key i) heads))
+    prior = M.fromDistinctAscList (snd (mapAccumL link M.empty [1..size-3]))
+    match i start = search i (if start >= 32 then 11 else 43) (3::Int) (start,0)
+      where
+        limit = min 258 (size-i)
+        equal j k = B.index input (i+k) == B.index input (j+k)
+        common j k | k < limit && equal j k = common j (k+1)
+                   | otherwise = k
+        search prev budget left best@(n,_)
+          | budget <= (0::Int) || n >= limit || j == 0 = best
+          | equal j (n-1) && equal j n =
+              let m = common j 0 in search j (budget-1) 3 (if m>n then (m,i-j) else best)
+          | left == 1 = search j (budget-1) 3 best
+          | otherwise = search j budget (left-1) best
+          where j = M.findWithDefault 0 prev prior
+    go i | i == size = [(256,0,0)]
+         | otherwise = emit i (match i 2)
+    -- Lazy matching emits a literal only when the following position
+    -- has a longer match. At 128 bytes the first match wins immediately.
+    emit i (_,0) = (octet i,0,0) : go (i+1)
+    emit i (n,d)
+      | n < 128, next@(_,offset) <- match (i+1) n, offset /= 0 =
+          (octet i,0,0) : emit (i+1) next
+      | otherwise = (257+slot lengths n,n,d) : go (i+n)
 
 tables :: Int -> [Token] -> Maybe (BitsLE,[Int],[Int])
 tables size items
@@ -88,15 +109,18 @@ tables size items
           ++ little (n-4) 4 ++ concatMap (\w -> little w 3) (take n ordered)
           ++ concat [table v ++ little x w | (v,x,w) <- packed]
 
+maxSize :: Int
+maxSize = 300
+
 pack :: B.ByteString -> Maybe B.ByteString
-pack raw | B.length raw>147 = Nothing
+pack raw | B.length raw>maxSize = Nothing
 pack raw = do
     let items = tokens raw
     (header,lit,dist) <- tables (B.length raw) items
     let lc = codes lit
         dc = codes dist
         item (v,_,0) = lc v
-        item (v,n,d) = lc v ++ little (n-lengths!!i) (max 0 (div i 4-1))
+        item (v,n,d) = lc v ++ little (n-lengths!!i) (if i == 28 then 0 else max 0 (div i 4-1))
                      ++ dc j ++ little (d-distances!!j) (max 0 (div j 2-1))
           where i=v-257; j=slot distances d
         step (a,b) x = let c=(a+fromIntegral x) `mod` 65521 in (c,(b+c) `mod` 65521)
