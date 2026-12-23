@@ -5,7 +5,7 @@ import Std
 namespace Hegel.Internal.ShortDeflate
 
 private def lengths := #[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
-private def distances := #[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769]
+private def distances := #[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073]
 private def order := #[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]
 
 private def chains (src : ByteArray) : Array Nat := Id.run do
@@ -144,7 +144,7 @@ private def Bits.emit (b : Bits) (x n : Nat) : Bits :=
   ⟨b.value + (x <<< b.size), b.size+n⟩
 
 def compress (data : ByteArray) : Option ByteArray := do
-  guard (48 <= data.size && data.size <= 1024)
+  guard (48 <= data.size && data.size <= 4096)
   let items := tokens data
   let lit := widths (items.map Prod.fst) 257
   let dist := widths (items.filterMap fun (_,_,d) =>

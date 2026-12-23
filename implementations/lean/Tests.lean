@@ -47,6 +47,14 @@ private def wide : Property Unit := do
   assertThat (Internal.decode (Internal.encode values) == some values) "tape round trip"
 
 private def probes : IO Unit := do
+  let motif : Int := 91020243411355680035258945
+  let distant := motif + motif * 2^32400 + 2^32680
+  let saved := "AXic7dc5EQAgEATBvZQETfyffyvEIIGUqmkXbbrc9lKIKZfa+phLAAAAAADgFw+jtwNctQcW"
+  ensure (Internal.encode #[.integer distant] == saved) "copy across 4050 bytes"
+  ensure (Internal.decode saved == some #[.integer distant]) "read distant copy"
+  let edge : Int := 0x01000100010001000100
+  ensure (Internal.encode #[.integer (edge + edge * 2^8032 + 2^8112)] ==
+    "AXic7dOxDQAACAJBiZ3772orFUOYPxI2eJXNtl8ZgM/Sug4nCgER") "1025-byte recording"
   let signed : Array Int := #[-63, -1811, 6103, 428, 28664, -128, -2603, -2218, 32766, 417, -6769, 2983, -8, 12456, 27038, -2876, -371, 6469, 2019, -407, -29, -20379, -24741, 335, -981, -32768, 20419, -571, 17403, 8989, -3263]
   ensure (Internal.encode (signed.map Internal.Value.integer) ==
     "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=")

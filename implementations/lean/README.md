@@ -52,8 +52,8 @@ python differential.py --control --family integer --cases 16 --seed 372099174 --
 ```
 
 The checker reads JSON lines without file arguments. Frozen verification
-matched 643 runs, 22,250 callbacks and 198 actual failure replays, skipping
-96 unsupported runs. The six Lean reports matched 2,560 generated cases,
+matched 739 runs, 25,261 callbacks and 198 failure replays, with
+zero skipped runs. The six Lean reports matched 2,560 generated cases,
 one reduction, 464 independent replays and 464 changed thresholds. Historical reports matched on 4,928 generated and
 five reduced cases. The prefix campaign covers 64 raw, compressed and
 malformed inputs. The last command deliberately perturbs results and
@@ -143,8 +143,39 @@ integers. With `sized`, the element bound is the upper count divided by
 the positive length, rounded down. The reducer targets count predicates
 with positive minima through ten and empty minima tested through an
 upper count of 32. An explicit replay never fills missing choices.
-Short dynamic DEFLATE blocks (48–1,024 bytes before compression) follow
+Short dynamic DEFLATE blocks (48–4,096 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
+
+## Can a larger number take less space?
+
+Move the highest set bit of a positive integer up by one byte. Its raw
+recording grows by one byte. Its compressed recording gets **one byte
+smaller**. Try it with the internal codec after building the package.
+
+Save this as `Size.lean` and run `lake env lean Size.lean` in this directory.
+
+```lean
+import Hegel.Tape
+open Hegel.Internal
+
+def sample : Int := 0x01000100010001000100
+def recording (bit : Nat) : ByteArray :=
+  encodeRecords #[.integer (sample + sample * 2^8032 + 2^bit)]
+
+#eval [8104, 8112].map fun bit =>
+  let raw := recording bit
+  (raw.size, (ShortDeflate.compress raw).map ByteArray.size)
+```
+
+| Highest bit | Raw bytes | Compressed bytes |
+| ---: | ---: | ---: |
+| 8,104 | 1,024 | 39 |
+| 8,112 | 1,025 | 38 |
+
+Lean prints `[(1024, some 39), (1025, some 38)]`. The compressor chooses
+codes for each block from the frequencies of its symbols. An extra byte
+can change the codes used elsewhere in the block. These lengths exclude
+the format tag and Base64 wrapper.
 
 Why compare the entire recording? Two streams can decode to identical
 integers while encoding the compression header differently. The
