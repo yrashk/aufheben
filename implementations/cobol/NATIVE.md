@@ -53,3 +53,22 @@ It keeps the nesting delimiters in a draw plan and the leaf probabilities
 in a separate table. The ordinary Boolean paragraph runs once per leaf,
 keeping the same child stream across tuple boundaries. A nested regression
 with seed 3 checks that forced flags do not advance the suffix.
+
+## Boolean span copies
+
+[tuple-copy.cpy](tuple-copy.cpy) records spans in traversal order, using
+the bracketed plan as the shape key. Boolean leaves each participate in
+a generator group and a primitive group. Probabilities are checked on
+the leading choices of candidate spans. Beginning after ten valid
+callbacks, the parent stream attempts up to five copies per fresh case.
+The worker skips previously seen tapes and restores forced endpoints
+when consuming a proposal. The [native test driver](tuple-check.sh)
+compares callbacks 11 and 32 for three shapes in one worker process.
+
+The scheduler uses the same multiply-high index sampler as the integer
+generator. It follows the local [Prolog product implementation](../prolog/products.pl)
+and runs entirely in COBOL. It currently applies only to Boolean tuples.
+
+With hegeltest 0.6.1 and libhegel 0.53.8, the worker matched all 192
+copy histories at budget 24 and 96 flat, grouped and nested block
+histories at budgets 11 through 32.

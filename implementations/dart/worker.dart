@@ -29,26 +29,41 @@ Object Function(TestCase) compile(Map p) {
 
 Map run(Map r) {
   final p = r['program'] as Map;
-  if (r.containsKey('op') || (p['kind'] == 'tuple' && r['budget'] > 10)) {
-    throw UnsupportedError('generation without copy mutations only');
+  if (r.containsKey('op')) {
+    throw UnsupportedError('generation only');
   }
   final draw = compile(p);
   final seed = r['seed'];
   final trace = [];
-  check(
-    (tc) {
-      final value = draw(tc);
-      trace.add({
-        'draws': [value],
-        'verdict': 'pass',
-        'phase': 'generate',
-        'choice_nodes': tc.choices,
-      });
-      return true;
-    },
-    seed: seed is List ? BigInt.parse(seed[1]).toSigned(64).toInt() : seed,
-    cases: r['budget'],
-  );
+  final signedSeed = seed is List
+      ? BigInt.parse(seed[1]).toSigned(64).toInt()
+      : seed as int;
+  bool record(Object value, TestCase tc) {
+    trace.add({
+      'draws': [value],
+      'verdict': 'pass',
+      'phase': 'generate',
+      'choice_nodes': tc.choices,
+    });
+    return true;
+  }
+
+  if (p['kind'] == 'tuple' && r['budget'] > 10) {
+    Object shape(Map spec) => switch (spec['kind']) {
+      'tuple' => (spec['parts'] as List).cast<Map>().map(shape).toList(),
+      'boolean' => .5,
+      'weighted' => spec['p'] as num,
+      _ => throw UnsupportedError('only Boolean tuples support copies'),
+    };
+    checkBooleans(
+      shape(p) as List<Object>,
+      record,
+      seed: signedSeed,
+      cases: r['budget'],
+    );
+  } else {
+    check((tc) => record(draw(tc), tc), seed: signedSeed, cases: r['budget']);
+  }
   return {
     'trace': trace,
     'result': {'status': 'pass'},

@@ -39,12 +39,14 @@ copy "aufheben-data.cpy".
         03 frame-p pic x(48).
         03 has-parts usage binary-char.
         03 child-count usage binary-long.
+        03 frame-span usage binary-long.
 01 flags-in-draw.
     02 flag-item occurs 64 times.
         03 flag-probability pic 9v9(37) packed-decimal.
         03 flag-p-text pic x(48).
         03 flag-forced pic x(5).
         03 flag-value pic x(5).
+copy "tuple-data.cpy".
 procedure division.
     perform forever
         move spaces to input-line
@@ -130,7 +132,6 @@ request-case.
     end-if
     compute ah-budget = function numval(field-token)
     if boolean-case = 2
-        if ah-budget > 10 perform unsupported exit paragraph end-if
         perform run-tuple
         exit paragraph
     end-if
@@ -175,7 +176,7 @@ parse-probability.
 *> Compile the Boolean shape before emitting any JSON. Brackets and
 *> commas preserve nesting while each X addresses one flat tape entry.
 parse-tuple.
-    move 0 to parse-error depth-now plan-size item-count
+    move 0 to parse-error depth-now plan-size item-count span-count
     move 1 to pos-in-program
     unstring compact-line delimited by '"program":'
         into remaining-text with pointer pos-in-program
@@ -199,6 +200,11 @@ parse-tuple.
             if depth-now >= 32 move 1 to parse-error exit paragraph end-if
             add 1 to depth-now
             initialize frame(depth-now)
+            if span-count >= 2048 move 1 to parse-error exit paragraph end-if
+            add 1 to span-count
+            move span-count to frame-span(depth-now)
+            compute span-at(span-count) = plan-size + 1
+            compute span-first(span-count) = item-count + 1
             add 1 to pos-in-program
           when depth-now = 0
             move 1 to parse-error exit paragraph
@@ -228,6 +234,10 @@ parse-tuple.
             add 1 to pos-in-program
           when compact-line(pos-in-program:1) = '}'
             perform finish-part
+            if parse-error = 1 exit paragraph end-if
+            move frame-span(depth-now) to span-id
+            compute span-size(span-id) = plan-size - span-at(span-id) + 1
+            compute span-width(span-id) = item-count - span-first(span-id) + 1
             subtract 1 from depth-now
             if depth-now = 0 exit paragraph end-if
             add 1 to pos-in-program
@@ -260,19 +270,22 @@ finish-part.
     move forced-text to flag-forced(item-count)
     add 1 to plan-size move 'X' to draw-plan(plan-size:1).
 
+copy "tuple-copy.cpy".
+
 run-tuple.
     perform ah-start
+    perform compile-groups
     display '{"trace":[' with no advancing
     perform varying valid-count from 1 by 1 until valid-count > ah-budget
-        perform ah-next-case
+        perform tuple-next
         if valid-count > 1 display ',' with no advancing end-if
         display '{"phase":"generate","verdict":"pass","draws":[' with no advancing
         move 0 to item-at
         perform varying step-at from 1 by 1 until step-at > plan-size
             if draw-plan(step-at:1) = 'X'
                 add 1 to item-at
-                move flag-probability(item-at) to ah-probability
-                perform ah-draw-boolean
+                if current-tape(item-at:1) = '1' move 1 to ah-boolean
+                else move 0 to ah-boolean end-if
                 if ah-boolean = 1 move 'true' to flag-value(item-at)
                 else move 'false' to flag-value(item-at) end-if
                 display function trim(flag-value(item-at)) with no advancing

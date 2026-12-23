@@ -146,19 +146,24 @@ ah-draw-integer.
     perform ah-unit
     compute ah-threshold = ah-size / 100
     if ah-uniform < ah-threshold
-        perform ah-step
-        compute ah-x = ah-mixed / 4294967296
-        compute ah-k = ah-size * ah-x / 4294967296
-        compute ah-low = function mod(ah-size * ah-x, 4294967296)
-        if ah-low > 4294967296 - ah-size
-            perform ah-step
-            compute ah-x = ah-mixed / 4294967296
-            compute ah-y = ah-size * ah-x / 4294967296
-            if ah-low + ah-y >= 4294967296 add 1 to ah-k end-if
-        end-if
+        perform ah-random-index
         move ah-element(ah-k + 1) to ah-value
     else
         perform ah-unit
         compute ah-k = ah-uniform * (ah-max - ah-min + 1)
         compute ah-value = ah-min + ah-k
+    end-if.
+
+*> Draw an index from zero through ah-size minus one, with multiply-high
+*> correction for residues near the upper end of a 32-bit word.
+ah-random-index.
+    perform ah-step
+    compute ah-x = ah-mixed / 4294967296
+    compute ah-k = ah-size * ah-x / 4294967296
+    compute ah-low = function mod(ah-size * ah-x, 4294967296)
+    if ah-low > 4294967296 - ah-size
+        perform ah-step
+        compute ah-x = ah-mixed / 4294967296
+        compute ah-y = ah-size * ah-x / 4294967296
+        if ah-low + ah-y >= 4294967296 add 1 to ah-k end-if
     end-if.

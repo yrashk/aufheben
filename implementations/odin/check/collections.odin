@@ -9,6 +9,7 @@ import h "../hegel"
 // Structural labels identify compatible generators independent of bounds.
 shape :: proc(p: j.Object) -> h.Label {
     kind := p["kind"].(string)
+    if kind == "weighted" { kind = "boolean" }
     label := u64(0xcbf29ce484222325)
     for c in transmute([]byte)kind {label = (label ~ u64(c))*0x100000001b3}
     if kind=="tuple" || kind=="branch" {

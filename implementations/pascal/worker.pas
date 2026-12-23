@@ -1,6 +1,6 @@
 program Worker;
-{$mode objfpc}{$H+}
-uses SysUtils, fpjson, jsonparser, Hegel;
+{$mode objfpc}{$H+}{$modeswitch nestedprocvars}
+uses SysUtils, fpjson, jsonparser, Hegel, Products;
 
 type
   TTriple = array[0..2] of QWord;
@@ -15,41 +15,6 @@ begin
   end;
   if Value.JSONType <> jtNumber then raise EUnsupported.Create('not a number');
   Result := Value.AsString;
-end;
-
-{ Only the projected value is nested. A single case supplies the flat
-  choice tape in left-to-right order, including forced markers. }
-procedure DrawFlags(var TC: TCase; Part: TJSONObject; var Draws, Nodes: String; Depth: Integer);
-var
-  Kind, Forced, Flag, PText: String;
-  Children: TJSONArray;
-  I: Integer;
-  Probability: Double;
-begin
-  if Depth > 32 then raise EUnsupported.Create('tuple nesting');
-  Kind := Part.Strings['kind'];
-  if Kind = 'tuple' then begin
-    Children := Part.Arrays['parts'];
-    Draws := Draws + '[';
-    for I := 0 to Children.Count-1 do begin
-      if I > 0 then Draws := Draws + ',';
-      DrawFlags(TC,Children.Objects[I],Draws,Nodes,Depth+1);
-    end;
-    Draws := Draws + ']';
-  end else if (Kind = 'boolean') or (Kind = 'weighted') then begin
-    Probability := 0.5;
-    if Kind = 'weighted' then Probability := Part.Elements['p'].AsFloat;
-    PText := FloatToStrF(Probability,ffGeneral,17,0);
-    if (Probability = 0.0) or (Probability = 1.0) then begin
-      Forced := 'true';
-      PText := PText + '.0';
-    end else Forced := 'false';
-    if TC.DrawBoolean(Probability) then Flag := 'true' else Flag := 'false';
-    Draws := Draws + Flag;
-    if Nodes <> '' then Nodes := Nodes + ',';
-    Nodes := Nodes + '{"type":"boolean","constraints":{"p":'+PText+
-      '},"was_forced":'+Forced+',"value":'+Flag+'}';
-  end else raise EUnsupported.Create('tuple leaf');
 end;
 
 function Run(Input: TJSONObject): String;
@@ -152,9 +117,73 @@ var
     EmitTriple(T, True);
   end;
 
+  procedure FlagHistory;
+  var
+    Layout: String;
+    Probabilities: array of Double;
+    Constraints: array of String;
+    procedure CompileFlags(Part: TJSONObject; Depth: Integer);
+    var
+      Name, Forced, PText: String;
+      Children: TJSONArray;
+      I: Integer;
+      Probability: Double;
+    begin
+      if Depth > 32 then raise EUnsupported.Create('tuple nesting');
+      Name := Part.Strings['kind'];
+      if Name = 'tuple' then begin
+        Children := Part.Arrays['parts'];
+        Layout := Layout + '[';
+        for I := 0 to Children.Count-1 do begin
+          if I > 0 then Layout := Layout + ',';
+          CompileFlags(Children.Objects[I],Depth+1);
+        end;
+        Layout := Layout + ']';
+      end else if (Name = 'boolean') or (Name = 'weighted') then begin
+        Probability := 0.5;
+        if Name = 'weighted' then Probability := Part.Elements['p'].AsFloat;
+        PText := FloatToStrF(Probability,ffGeneral,17,0);
+        if (Probability = 0.0) or (Probability = 1.0) then begin
+          Forced := 'true';
+          PText := PText + '.0';
+        end else Forced := 'false';
+        Layout := Layout + '?';
+        I := Length(Probabilities);
+        SetLength(Probabilities,I+1);
+        SetLength(Constraints,I+1);
+        Probabilities[I] := Probability;
+        Constraints[I] := '{"type":"boolean","constraints":{"p":'+PText+
+                          '},"was_forced":'+Forced+',"value":';
+      end else raise EUnsupported.Create('tuple leaf');
+    end;
+
+    procedure Project(const Values: TFlags);
+    var
+      Draws, Nodes, Flag: String;
+      I, Slot: Integer;
+    begin
+      Draws := '';
+      Nodes := '';
+      Slot := 0;
+      for I := 1 to Length(Layout) do begin
+        if Layout[I] = '?' then begin
+          if Values[Slot] then Flag := 'true' else Flag := 'false';
+          Draws := Draws + Flag;
+          if Slot > 0 then Nodes := Nodes + ',';
+          Nodes := Nodes + Constraints[Slot] + Flag + '}';
+          Inc(Slot);
+        end else Draws := Draws + Layout[I];
+      end;
+      Emit(Draws,Nodes,False);
+    end;
+  begin
+    Layout := '';
+    CompileFlags(P,0);
+    Generate(R,Layout,Probabilities,Budget,@Project);
+  end;
+
 var
   I: Integer;
-  Draws, Nodes: String;
   Rejected: Boolean;
   Upper: String;
 begin
@@ -166,7 +195,6 @@ begin
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if (Kind = 'tuple') and (Budget > 10) then raise EUnsupported.Create('tuple mutation');
   if (Kind = 'integer') or (Kind = 'dependent') then begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
@@ -183,15 +211,11 @@ begin
   Trace := '';
   Status := '{"status":"pass"}';
   if Kind = 'dependent' then SetLength(History,Budget);
-  while Valid < Budget do begin
+  if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
+    FlagHistory
+  else while Valid < Budget do begin
     TC := R.NextCase;
-    if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then begin
-      Draws := '';
-      Nodes := '';
-      DrawFlags(TC,P,Draws,Nodes,0);
-      Emit(Draws,Nodes,False);
-      if Nodes = '' then Break;
-    end else if Kind = 'dependent' then begin
+    if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
       Current[1] := Draw(Lo,Hi);
       Current[2] := 0;

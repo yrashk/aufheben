@@ -33,3 +33,17 @@ case for all leaves. The reported draw follows that layout and the
 choice nodes remain flat. [Native tests](tests.f90) compare a nested
 product with and without a forced prefix, including the next integer
 draw to detect any change to the random stream.
+
+## Copying repeated Boolean spans
+
+The [scheduler](products.f90) groups spans by generator shape in order
+of first appearance, following [the Prolog model](../prolog/products.pl).
+The first probability must agree before selecting a donor. It compares
+the proposed tape with prior observations before restoring any forced
+fields. A copied callback still advances the parent by one child stream.
+
+The [test](tests.f90) at seed 1 and budget 12 draws two pairs, each
+starting with a fair flag. The second fields are forced false and true
+respectively. Callback ten returns `[[false,false],[true,true]]`.
+Copying the first pair at callback eleven yields
+`[[false,false],[false,true]]`, retaining the required last flag.

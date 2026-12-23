@@ -1,3 +1,4 @@
+with Hegel.Products; use Hegel.Products;
 with Hegel; use Hegel;
 with Hegel.Dependents; use Hegel.Dependents;
 with Ada.Text_IO; use Ada.Text_IO;
@@ -64,6 +65,27 @@ begin
    R := Start (15755400392279383411, 11);
    Generate (R, 0, 1, 11, Visit'Access);
    pragma Assert (Count = 11);
+   --  Copying a whole pair tests the first probability for compatibility
+   --  and restores the destination's forced second flag during execution.
+   declare
+      Calls : Natural := 0;
+      Expected : constant array (10 .. 16) of String (1 .. 4) :=
+        ["0001", "0001", "0001", "0001", "0011", "1001", "1011"];
+      procedure Record_Flags (T : Flags) is
+      begin
+         Calls := Calls+1;
+         pragma Assert (not T (2) and T (4));
+         if Calls >= 10 then
+            for K in T'Range loop
+               pragma Assert (T (K) = (Expected (Calls) (K) = '1'));
+            end loop;
+         end if;
+      end Record_Flags;
+   begin
+      R := Start (0, 16);
+      Generate (R, "[[?,?],[?,?]]", [0.5, 0.0, 0.5, 1.0], 16, Record_Flags'Access);
+      pragma Assert (Calls = 16);
+   end;
    --  The system expm1 can shift this inverse-CDF draw by one.
    R := Start (16633418754874828798, 64);
    for I in 1 .. 39 loop

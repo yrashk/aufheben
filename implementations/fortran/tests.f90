@@ -53,6 +53,18 @@ contains
        if(index(nodes,'"p":1.0},"was_forced":true,"value":true')==0)error stop 'missing forced true'
        if(prefixed%integer(-limit,limit)/=plain%integer(-limit,limit))error stop 'forced prefix advanced RNG'
     end do
+    ! The two pairs have the same span shape and leading constraint.
+    ! Copying the first pair must not overwrite the second forced flag.
+    call product%compile('{"kind":"tuple","parts":['// &
+         '{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":0.0}]},'// &
+         '{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":1.0}]}]}',ok,12)
+    if(.not.ok)error stop 'missing repeated spans'
+    call sequence%start(1_wide,12)
+    do k=1,12
+       call product%next_product(sequence,value,nodes)
+       if(k==10.and.value/='[[false,false],[true,true]]')error stop 'wrong copy source'
+       if(k>=11.and.value/='[[false,false],[false,true]]')error stop 'forced flag overwritten'
+    end do
     call product%compile('{"kind":"tuple","parts":[{"kind":"integer","lo":0,"hi":1}]}',ok)
     if(ok)error stop 'accepted non-Boolean leaf'
   end subroutine

@@ -75,11 +75,11 @@ nested pair of a fair flag and a flag with probability one quarter.
 The first flag gets its own forced choice node. It consumes no random
 word, so the pair matches the same two draws without the prefix.
 The worker supports nonempty tuples of up to 64 Boolean leaves, at
-most 32 levels deep, with budgets 1 through 10. Larger tuple budgets
-can trigger copy proposals and are currently unsupported.
+most 32 levels deep, with budgets 1 through 1,000. After the tenth
+passing case the scheduler can copy repeated spans of the same shape.
 
-From `properties/`, repeat the 192 matched histories with Bash.
+From `properties/`, repeat the 480 matched histories with Bash.
 
 ```bash
-python report_matrix.py reports/boolean-stream-{plain,forced,fair,weighted}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
+python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json reports/boolean-block-{flat,grouped,nested}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
 ```
