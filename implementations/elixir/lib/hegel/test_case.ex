@@ -266,11 +266,11 @@ defmodule Hegel.TestCase do
     tree_flag(tc, 0.5, forced, fn rng -> rng != nil and retry end)
   end
 
-  # Forced tree decisions occupy a slot even if the tape ends early.
-  # Its previous value or type cannot override the depth or retry limit.
-  defp tree_flag(tc, p, true, _) do
-    mark(tc, [:bool])
+  # Tree and collection limits decide the flag independently of the tape.
+  # Advance over one slot if present and record the canonical decision.
+  defp forced_flag(tc, p, value) do
     s = state(tc)
+    if s.position == s.limit, do: throw({:hegel, :stop_test})
 
     tape =
       case s.tape do
@@ -278,7 +278,12 @@ defmodule Hegel.TestCase do
         other -> other
       end
 
-    record(tc, s, tape, "boolean", %{p: p}, true, false)
+    record(tc, s, tape, "boolean", %{p: p}, true, value)
+  end
+
+  defp tree_flag(tc, p, true, _) do
+    mark(tc, [:bool])
+    forced_flag(tc, p, false)
   end
 
   defp tree_flag(tc, p, false, generate) do
@@ -319,6 +324,11 @@ defmodule Hegel.TestCase do
 
       low == high ->
         i < high
+
+      # Replay may supply a missing forced stop. A shrink probe must
+      # still interrupt at the end of its candidate.
+      (i < low or stop or i >= high) and state(tc).replay ->
+        forced_flag(tc, p, i < low)
 
       true ->
         required = i < low

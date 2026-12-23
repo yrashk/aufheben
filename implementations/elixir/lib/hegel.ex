@@ -107,6 +107,7 @@ defmodule Hegel do
 
     Process.put(ref, %{
       root: ref,
+      replay: phase in ["unreported", "final"],
       depth: 0,
       child_spans: [],
       nodes: [],

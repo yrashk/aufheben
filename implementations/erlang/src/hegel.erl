@@ -153,17 +153,23 @@ choice(TC,{tree_target,Max}) ->
     choose(TC,integer,#{min_value => 2,max_value => Max,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:tree_target(S,Max) end,
            fun(X) -> is_integer(X) andalso X >= 2 andalso X =< Max end);
-choice(TC,{tree_branch,P}) when P == 0 -> forced_tree_stop(TC,0.0);
+choice(TC,{tree_branch,P}) when P == 0 -> forced_flag(TC,boolean,0.0,false);
 choice(TC,{tree_branch,P}) -> choice(TC,{boolean,P});
-choice(TC,{tree_retry,_,true}) -> forced_tree_stop(TC,0.5);
+choice(TC,{tree_retry,_,true}) -> forced_flag(TC,boolean,0.5,false);
 choice(TC,{tree_retry,Retry,false}) ->
     choose(TC,boolean,#{p => 0.5},false,
            fun(S) -> S /= simple andalso Retry end,fun is_boolean/1);
 choice(TC,{continuation,P,Required,Stop}) ->
     Forced = Required orelse Stop,
-    choose(TC,continuation,#{p => P},Forced,
-           fun(S) -> Required orelse (not Stop andalso S /= simple andalso hegel_stream:continue_list(S,P)) end,
-           fun(X) -> is_boolean(X) andalso (not Forced orelse X == Required) end);
+    %% Final replay can supply a missing forced stop. A shrink probe
+    %% still interrupts when it reaches the end of its candidate.
+    case Forced andalso maps:get(phase,get(TC)) == final of
+        true -> forced_flag(TC,continuation,P,Required);
+        false ->
+            choose(TC,continuation,#{p => P},Forced,
+                   fun(S) -> Required orelse (not Stop andalso S /= simple andalso hegel_stream:continue_list(S,P)) end,
+                   fun(X) -> is_boolean(X) andalso (not Forced orelse X == Required) end)
+    end;
 choice(TC,{K,L,H}) when K == integer; K == dependent; K == raw_integer ->
     choose(TC,K,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
@@ -176,12 +182,12 @@ choice(TC,{K,P}) when K == boolean; K == raw_boolean ->
            fun(S) -> P == 1 orelse (not Forced andalso S /= simple andalso hegel_stream:coin(S,P)) end,
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == (P == 1)) end).
 
-%% A forced stop advances the tree tape by one slot if present. The
-%% sampler supplies false even when the recorded slot is absent or stale.
-forced_tree_stop(TC,P) ->
+%% Tree and collection limits determine the flag. Consume one slot if
+%% present, regardless of its type, and record the canonical decision.
+forced_flag(TC,Kind,P,Value) ->
     Source = maps:get(source,get(TC)),
     Next = case Source of [_|Rest] -> Rest; _ -> Source end,
-    record_choice(TC,boolean,#{p => P},true,false,Next).
+    record_choice(TC,Kind,#{p => P},true,Value,Next).
 
 choose(TC,Kind,C,Forced,Draw,Valid) ->
     #{source := Source} = State = get(TC),

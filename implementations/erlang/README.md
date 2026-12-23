@@ -101,6 +101,15 @@ continuation choices, including forced decisions at both limits.
 The worker can independently replay a list sum failure and report a
 passing callback when the threshold increases.
 
+During explicit replay, a forced continuation consumes one available
+slot of any type and records the decision required by the length bounds.
+For [F220](https://yrashk.com/aufheben/findings.html#F220), a list of one
+or two elements replays `[false, 1, false]` as `[1]` with canonical choices
+`[true, 1, false]`. A forced stop at the maximum can be absent. An optional
+decision still requires a Boolean slot, and a truncated shrink candidate
+still interrupts the callback. Native tests check seven slot types or values
+against each of three tape shapes, including an omitted maximum stop.
+
 ## Fixed integer pairs
 
 For a list of exactly two integers in the same range from zero to an

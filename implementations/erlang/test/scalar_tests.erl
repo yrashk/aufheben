@@ -122,7 +122,20 @@ bounded_list_test() ->
     lists:foreach(fun(Tape) ->
         Blob = hegel_tape:encode(Tape),
         ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Body,Blob))
-    end,[[false],[true,0,true,0,true,0,true],[true,0]]).
+    end,[[false],[true,0,1],[true,0],[false,2,false],[true,false,false]]).
+
+forced_continuation_test() ->
+    P = #{<<"kind">> => <<"list">>,<<"minimum">> => 1,<<"maximum">> => 2,
+          <<"lo">> => 0,<<"hi">> => 1,<<"fail_at">> => 1},
+    Request = #{<<"op">> => <<"replay">>,<<"program">> => P},
+    Short = hegel_tape:encode([true,1,false]),
+    Full = hegel_tape:encode([true,1,true,0,false]),
+    lists:foreach(fun(Slot) ->
+        lists:foreach(fun({Tape,Canonical}) ->
+            Result = aufheben_check:run(Request#{<<"blob">> => hegel_tape:encode(Tape)}),
+            ?assertMatch(#{event := #{verdict := fail},blob := Canonical},Result)
+        end,[{[Slot,1,false],Short},{[Slot,1,true,0],Full},{[Slot,1,true,0,Slot],Full}])
+    end,[false,true,7,1.0,{bytes,<<"x">>},{string,<<"x">>},{clone,[3]}]).
 
 fixed_empty_list_test() ->
     G = hegel_gen:list(hegel_gen:boolean(),0,0),
@@ -232,8 +245,10 @@ distinct_replay_test() ->
     ?assertError({found,[1]},hegel:reproduce(Body,Blob)),
     Fixed = fun(TC) -> [1] = hegel:draw(TC,G) end,
     ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Fixed,Blob)),
-    Bad = hegel_tape:encode(Attempts ++ [true,2,false]),
-    ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Body,Bad)).
+    lists:foreach(fun(Suffix) ->
+        Stale = hegel_tape:encode(Attempts ++ Suffix),
+        ?assertError({found,[1]},hegel:reproduce(Body,Stale))
+    end,[[],[true,2,false],[42]]).
 
 filtered_attempts_test() ->
     G = hegel_gen:filter(fun(N) -> N rem 2 /= 0 end,hegel_gen:integer(0,6)),

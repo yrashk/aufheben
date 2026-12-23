@@ -68,10 +68,11 @@ defmodule Hegel.NativeTest do
 
     assert :ok = Hegel.replay_blob!(fn tc -> assert [1] == TestCase.draw!(tc, g) end, tape)
 
-    for bad <- [prefix, prefix ++ [true, 2, false]] do
-      assert_raise EngineError, "incompatible failure blob", fn ->
-        Hegel.replay_blob!(body, Tape.encode(bad))
-      end
+    for stale <- [prefix, prefix ++ [true, 2, false], prefix ++ [42]] do
+      assert %Failure{blob: ^tape} =
+               assert_raise(Failure, fn ->
+                 Hegel.replay_blob!(body, Tape.encode(stale), print_blob: false)
+               end)
     end
   end
 
@@ -309,9 +310,29 @@ defmodule Hegel.NativeTest do
     body = fn tc -> TestCase.draw!(tc, g) end
     assert :ok = Hegel.replay_blob!(body, Tape.encode([true, 1, false]))
 
-    for tape <- [[false], [true, 0, true, 0, true, 0, true], [true, 0]] do
+    for tape <- [[false], [true, 0, 1], [true, 0], [false, 2, false], [true, false, false]] do
       assert_raise EngineError, "incompatible failure blob", fn ->
         Hegel.replay_blob!(body, Tape.encode(tape))
+      end
+    end
+  end
+
+  test "forced list flags consume stale slots, including the optional final tape slot" do
+    g = Generators.list(Generators.integer(min_value: 0, max_value: 1), min_size: 1, max_size: 2)
+    body = fn tc -> if Enum.sum(TestCase.draw!(tc, g)) >= 1, do: raise("sum") end
+    short = Tape.encode([true, 1, false])
+    full = Tape.encode([true, 1, true, 0, false])
+
+    for slot <- [false, true, 7, 1.0, {:bytes, "x"}, {:string, "x"}, {:clone, [3]}] do
+      for {tape, expected} <- [
+            {[slot, 1, false], short},
+            {[slot, 1, true, 0], full},
+            {[slot, 1, true, 0, slot], full}
+          ] do
+        assert %Failure{blob: ^expected} =
+                 assert_raise(Failure, ~r/sum/, fn ->
+                   Hegel.replay_blob!(body, Tape.encode(tape), print_blob: false)
+                 end)
       end
     end
   end
