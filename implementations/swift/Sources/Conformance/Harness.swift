@@ -68,8 +68,19 @@ private enum JSON: Decodable, Equatable {
         }
     }
 
+    static func bytes(_ value: [UInt8]) -> JSON {
+        .array([.string("bytes"),.string(Data(value).base64EncodedString())])
+    }
+
     static func choice(_ node: Node) -> JSON {
         switch node {
+        case .bytes(let data,let r):
+            .object(["type":.string("bytes"),"value":.bytes(data),"was_forced":.bool(false),
+                     "constraints":.object(["min_size":.int(Int64(r.lowerBound)),"max_size":.int(Int64(r.upperBound))])])
+        case .string(let xs,let r,let intervals):
+            .object(["type":.string("string"),"value":.string(String(decoding:xs,as:UTF32.self)),"was_forced":.bool(false),
+                     "constraints":.object(["min_size":.int(Int64(r.lowerBound)),"max_size":.int(Int64(r.upperBound)),
+                       "intervals":.array(intervals.map { .array([.int(Int64($0.lowerBound)),.int(Int64($0.upperBound))]) })])])
         case .wide(let n,let r):
             .object(["type":.string("integer"),"value":.wire(n),"was_forced":.bool(false),
                      "constraints":.object(["min_value":.wire(r.lowerBound),"max_value":.wire(r.upperBound),
@@ -101,6 +112,8 @@ public indirect enum IntegerTree: Sendable {
 }
 
 public struct Harness {
+    let bytes: (Draws, ClosedRange<Int>) throws -> [UInt8]
+    let text: (Draws, ClosedRange<Int>, ScalarDomain) throws -> String
     let address: (Draws, IPRange) throws -> IPAddress
     let uuid: (Draws, Int?, Bool) throws -> UUID
     let tree: (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree
@@ -110,6 +123,8 @@ public struct Harness {
     let bounds: ClosedRange<Int128>
 
     public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
+                bytes: @escaping (Draws, ClosedRange<Int>) throws -> [UInt8] = { try $0.bytes($1) },
+                text: @escaping (Draws, ClosedRange<Int>, ScalarDomain) throws -> String = { try $0.text($1,from:$2) },
                 address: @escaping (Draws, IPRange) throws -> IPAddress = { try $0.ipAddress($1) },
                 uuid: @escaping (Draws, Int?, Bool) throws -> UUID = { try $0.uuid(version: $1, allowNil: $2) },
                 integer: @escaping (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
@@ -118,6 +133,8 @@ public struct Harness {
                 tree: @escaping (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree = { tc,d,n,r in
                     try tc.binaryTree(depth:d,leaves:n,leaf:{ .leaf(try tc.integer(r)) },branch:IntegerTree.pair)
                 }) {
+        self.bytes = bytes
+        self.text = text
         self.address = address
         self.uuid = uuid
         self.tree = tree
@@ -129,6 +146,12 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
+        case "binary","text":
+            guard let a = p["minimum"].number, let b = p["maximum"].number,
+                  0 <= a, a <= b, b <= 1<<22 else { throw Problem.unsupported }
+        case "characters":
+            guard let a = p["min_codepoint"].number, let b = p["max_codepoint"].number,
+                  0 <= a, a <= b, b <= 0x10ffff, p["codec"].text != nil else { throw Problem.malformed }
         case "ipv4":
             if p["base"] != .null || p["prefix"] != .null {
                 guard let base = p["base"].number, UInt32(exactly:base) != nil,
@@ -210,6 +233,16 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "binary","text":
+            let size = Int(p["minimum"].number!)...Int(p["maximum"].number!)
+            if p["kind"].text == "binary" { return .bytes(try bytes(tc,size)) }
+            let domain = p["alphabet"].text.map { ScalarDomain(alphabet:$0) } ?? .unicode
+            return .string(try text(tc,size,domain))
+        case "characters":
+            let domain = try ScalarDomain(codec:p["codec"].text!,
+                range:UInt32(p["min_codepoint"].number!)...UInt32(p["max_codepoint"].number!),
+                include:p["include_characters"].text ?? "", exclude:p["exclude_characters"].text ?? "")
+            return .string(try text(tc,1...1,domain))
         case "ipv4","ipv6":
             let range: IPRange
             if p["kind"].text == "ipv6" { range = p["mixed"] == .bool(true) ? .mixed : .ipv6 }

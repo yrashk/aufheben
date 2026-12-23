@@ -312,3 +312,25 @@ private enum Bug: Error { case threshold }
         #expect(result == expected)
     }
 }
+
+@Test func sizedChoiceLaws() throws {
+    var events = [Event]()
+    let domain = try ScalarDomain(codec:"utf-8",range:0xd7fe...0xe001,include:"Z",exclude:"\u{e000}")
+    let result = try check(.init(seed:1452053,budget:128),observe:{ events.append($0) }) { tc in
+        let bytes = try tc.bytes(255...257)
+        #expect((255...257).contains(bytes.count))
+        let text = try tc.text(3...7,from:domain)
+        #expect((3...7).contains(text.unicodeScalars.count))
+        #expect(text.unicodeScalars.allSatisfy { [90,0xd7fe,0xd7ff,0xe001].contains($0.value) })
+        let empty = try tc.text(0...10,from:ScalarDomain(alphabet:""))
+        #expect(empty.isEmpty)
+    }
+    #expect(result == nil)
+    #expect(events.count == 128)
+    #expect(events.allSatisfy { $0.nodes.count == 2 })
+    #expect(events[0].nodes[0] == .bytes(Array(repeating:0,count:255),255...257))
+    #expect(events[0].nodes[1] == .string([90,90,90],3...7,[90...90,0xd7fe...0xd7ff,0xe001...0xe001]))
+    #expect(throws: EngineError.invalidSettings) {
+        try ScalarDomain(codec:"ascii",range:0...127,include:"🙂")
+    }
+}

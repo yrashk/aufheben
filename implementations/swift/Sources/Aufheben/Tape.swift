@@ -2,6 +2,8 @@ import Foundation
 import CZlib
 
 public enum Value: Hashable, Sendable {
+    case bytes([UInt8])
+    case string([UInt32])
     case integer(Int128)
     case boolean(Bool)
     case clone([Value])
@@ -29,6 +31,14 @@ enum Tape {
             put(values.count)
             for v in values {
                 switch v {
+                case .bytes(let bytes):
+                    raw.append(3)
+                    put(bytes.count)
+                    raw += bytes
+                case .string(let scalars):
+                    raw.append(4)
+                    put(scalars.count)
+                    for scalar in scalars { put(Int(scalar)) }
                 case .clone(let children): raw.append(5); records(children)
                 case .boolean(let b): raw += [1,b ? 1 : 0]
                 case .wide(let n):

@@ -184,3 +184,14 @@ func capturesExpectations() throws {
         #expect(id.uuid.6 >> 4 == 5 && id.uuid.8 >> 6 == 2)
     }
 }
+
+@Test(.hegel.seed(1452053).testCases(64).phases([.generate]))
+func sizedValues() throws {
+    try property { tc in
+        let value = try tc.draw(Gen<String>.text(in:3...5,from:ScalarDomain(alphabet:"\u{301}")))
+        let bytes = try tc.draw(Gen<[UInt8]>.bytes(in:0...10))
+        #expect((3...5).contains(value.unicodeScalars.count))
+        #expect(value.count == 1)
+        #expect(bytes.count <= 10)
+    }
+}

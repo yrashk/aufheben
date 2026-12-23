@@ -134,3 +134,12 @@ private enum Witness: Error { case threshold }
         }
     }
 }
+
+@Test func sizedValues() throws {
+    let text = Gen<String>.text(in:3...5,from:ScalarDomain(alphabet:"\u{301}"))
+    try forAll(zip(text,Gen<[UInt8]>.bytes(in:0...10)),testCases:64,seed:1452053) { pair in
+        #expect((3...5).contains(pair.0.unicodeScalars.count))
+        #expect(pair.0.count == 1)
+        #expect(pair.1.count <= 10)
+    }
+}

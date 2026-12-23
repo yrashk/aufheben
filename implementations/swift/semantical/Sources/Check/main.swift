@@ -2,7 +2,11 @@ import Foundation
 import Hegel
 import Conformance
 
-try Harness(address: { source,range in
+try Harness(bytes: { source,size in
+    try TestCase(source).draw(Gen<[UInt8]>.bytes(in:size))
+},text: { source,size,domain in
+    try TestCase(source).draw(Gen<String>.text(in:size,from:domain))
+},address: { source,range in
     try TestCase(source).draw(Gen<IPAddress>.ipAddress(range))
 },uuid: { source,version,allowNil in
     try TestCase(source).draw(Gen<UUID>.uuid(version: version, allowNil: allowNil))

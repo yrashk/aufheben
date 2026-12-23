@@ -1,6 +1,8 @@
 public enum EngineError: Error { case invalidTape, invalidSettings, rejected, filterTooMuch, unsatisfiable, flaky }
 
 public enum Node: Equatable, Sendable {
+    case bytes([UInt8], ClosedRange<Int>)
+    case string([UInt32], ClosedRange<Int>, [ClosedRange<UInt32>])
     case integer(Int128, ClosedRange<Int128>)
     case wide(WideInteger, ClosedRange<WideInteger>)
     case boolean(Bool, Double)
@@ -8,6 +10,8 @@ public enum Node: Equatable, Sendable {
 
     public var value: Value {
         switch self {
+        case .bytes(let data,_): .bytes(data)
+        case .string(let scalars,_,_): .string(scalars)
         case .integer(let n,_): .integer(n)
         case .wide(let n,_): .exact(n)
         case .boolean(let b,_), .continuation(let b,_,_): .boolean(b)
@@ -154,9 +158,9 @@ public final class Draws {
         return result
     }
 
-    private let tape: [Value]?
-    private let stream: Stream?
-    fileprivate var nodes = [Node]()
+    let tape: [Value]?
+    let stream: Stream?
+    var nodes = [Node]()
     fileprivate var counted: Counted?
     private var listCalls = 0
     private var listSpan: (size: ClosedRange<Int>, end: Int)?

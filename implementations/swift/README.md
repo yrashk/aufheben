@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 21 | 679 | 23,402 | 198 | 60 |
-| Nassersala | 5 original + 8 local | 679 | 23,402 | 198 | 60 |
-| Semantical | 6 original + 9 local | 679 | 23,402 | 198 | 60 |
+| Shared engine | 22 | 707 | 24,237 | 198 | 32 |
+| Nassersala | 5 original + 9 local | 707 | 24,237 | 198 | 32 |
+| Semantical | 6 original + 10 local | 707 | 24,237 | 198 | 32 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -192,7 +192,7 @@ copy attempts across repeated primitive and composite spans. Search reduces
 single integers, counted integer sequences and the integer arrays
 described above. It identifies failures by error type. General
 multi-choice shrinking, general recursive and
-stateful generation, floats, text, arbitrary dictionary generators,
+stateful generation, floats, general text shrinking, arbitrary dictionary generators,
 arbitrary precision, databases, target search and multiple failures remain
 open. Some settings are declarations only. Derandomization defaults to
 seed zero. The codec caps decoded data at 16 MiB and 2²⁰ choices.
@@ -390,3 +390,34 @@ Both frontends matched their 192 fresh cases each. The shared checker
 and both frontend checkers each matched all 1,158 entries across the
 five campaigns, including six reduced examples. The API tests replay
 combined address and UUID failures. General address shrinking is open.
+
+### Byte strings and scalar text
+
+Both Swift frontends provide the following generators.
+
+```swift
+let bytes = Gen<[UInt8]>.bytes(in: 1...32)
+let marks = Gen<String>.text(in: 1...5, from: ScalarDomain(alphabet: "a\u{301}🙂"))
+let restricted = try ScalarDomain(codec: "ascii", range: 32...126, exclude: "!")
+let token = Gen<String>.text(in: 4...8, from: restricted)
+```
+
+Text bounds count Unicode scalars. The default includes all scalars except
+surrogates. Explicit alphabets deduplicate code points. The character
+filter accepts ASCII, Latin-1 and UTF-8 bounds, inclusions and exclusions.
+The worker limits sized requests to 4,194,304 elements. Generation has
+been checked independently. Byte and string replay and shrinking remain open.
+
+From `properties/` with the pinned oracle and both checkers built, each
+frontend matched the 320 fresh cases in this comparison.
+
+```bash
+n=../implementations/swift/nassersala/.build/debug/Check
+s=../implementations/swift/semantical/.build/debug/Check
+families=()
+for f in binary byte-lengths byte-plateau alphabet alphabet-order text string-boundaries unicode unicode-seams character-filters; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452053 --vary-budget --out /tmp/sw205.json --worker "$n"
+python recheck.py /tmp/sw205.json --worker "$s"
+```
