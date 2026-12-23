@@ -6,6 +6,7 @@ mod json;
 mod leaves;
 mod mutation;
 mod shrink;
+mod sized;
 mod streams;
 mod tree;
 mod vector;
@@ -88,6 +89,7 @@ impl Draw {
         self.remaining = self.remaining.checked_sub(1)?;
         let kind = p.get("kind")?.text()?;
         match kind {
+            "binary" | "text" | "characters" => self.sized(p, kind),
             "boolean" | "weighted" => {
                 let prob = if kind == "boolean" {
                     0.5

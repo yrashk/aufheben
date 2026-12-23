@@ -49,3 +49,9 @@ The child serializer and evaluator run entirely inside Rattle.
 The [tree module](worker/src/tree.rs) adapts the probability profile from
 the [Aufheben Rust tree generator](../rust/src/tree.rs). Rattle records
 the raw flags, retries and spans and checks the integer target selection.
+
+The [scalar and binary worker](worker/src/sized.rs) uses Hegel's string
+landmarks and adapts the [Rust port's](../rust/src/sized.rs) alphabet
+construction. These ports share assumptions about interval boundaries.
+Native tests exercise non-BMP replay, invalid scalars, binary length
+mismatches and permutation coverage around alphabet sizes 256 and 257.
