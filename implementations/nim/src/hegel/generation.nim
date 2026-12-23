@@ -247,18 +247,36 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
       let limit = if p{"sized"}.getBool: hi div max(n, 1) else: hi
       draws.add(number(n))
       for i in 0..<n: draws.add(number(tc.intDraw(lo, limit)))
-    elif p["kind"].str == "dependent" and p["hi"].kind == JArray and p["hi"] != number(low(int)):
-      let lo = p["lo"].asSeed
-      let hi = p["hi"].asSeed
-      let a = tc.unsignedDraw(lo,hi)
-      let b = tc.unsignedDraw(lo,hi)
-      let x = tc.unsignedDraw(min(a,b),max(a,b))
-      for v in [a,b,x]: draws.add(unsigned(v))
     elif p["kind"].str == "dependent":
-      let a = tc.draw(%*{"kind":"integer", "lo":p["lo"], "hi":p["hi"]}).asInt
-      let b = tc.intDraw(p["lo"].asInt,p["hi"].asInt)
-      let x = tc.intDraw(min(a,b),max(a,b),true)
-      for v in [a,b,x]: draws.add(number(v))
+      let lo = p["lo"].asBig
+      let hi = p["hi"].asBig
+      if lo >= initBigInt(low(int)) and hi <= initBigInt(high(int)):
+        let a = tc.intDraw(p["lo"].asInt, p["hi"].asInt)
+        let b = tc.intDraw(p["lo"].asInt, p["hi"].asInt)
+        let x = tc.intDraw(min(a,b),max(a,b),true)
+        for v in [a,b,x]: draws.add(number(v))
+      elif lo >= initBigInt(0) and hi <= initBigInt(high(uint64)):
+        let a = tc.unsignedDraw(p["lo"].asSeed,p["hi"].asSeed)
+        let b = tc.unsignedDraw(p["lo"].asSeed,p["hi"].asSeed)
+        let x = tc.unsignedDraw(min(a,b),max(a,b))
+        for v in [a,b,x]: draws.add(unsigned(v))
+      else:
+        proc wideDraw(lower, upper: BigInt): BigInt =
+          tc.span("integer"):
+            tc.span("int"):
+              let i = tc.nodes.len
+              if i < tc.prefix.len:
+                result = tc.prefix[i].asBig
+                if result < lower or result > upper:
+                  if tc.strict: raise newException(ValueError,"incompatible integer")
+                  result = clamp(initBigInt(0),lower,upper)
+              else:
+                result = tc.rng.integer(lower,upper)
+              tc.nodes.add(intNode(lower,upper,result))
+        let a = wideDraw(lo,hi)
+        let b = wideDraw(lo,hi)
+        let x = wideDraw(min(a,b),max(a,b))
+        for v in [a,b,x]: draws.add(number(v))
     else: draws.add(tc.draw(p))
     status = verdict(p, draws)
   except Interrupted: status = "interrupted"

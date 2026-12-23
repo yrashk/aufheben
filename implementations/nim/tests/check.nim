@@ -488,3 +488,12 @@ block:
   let pair = %*{"kind":"tuple","parts":[{"kind":"weighted","p":0.0},{"kind":"boolean"}]}
   let run = generate(pair,seeded(2),11)
   doAssert run["trace"][10]["draws"] == %*[[false,true]]
+
+block translatedTriples:
+  for bits in [200, 500, 1153]:
+    let anchor = initBigInt(1) shl bits
+    let p = %*{"kind":"dependent", "lo":number(anchor), "hi":number(anchor+initBigInt(256))}
+    let trace = generate(p,seeded(688),31)["trace"]
+    for i, offsets in [[0,0,0],[132,210,184],[105,61,102]]:
+      for j, offset in offsets:
+        doAssert trace[i]["draws"][j].asBig == anchor + initBigInt(offset)

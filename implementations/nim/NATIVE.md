@@ -42,3 +42,11 @@ field readers now consume replay prefixes. Both share a raw integer
 operation that preserves the choice without marking a copyable span.
 The IPv6 and UUID paths use bigints to split wide fields into two limbs
 after checking the allowed number of bits.
+
+## Dependent integers beyond a machine word
+
+Two endpoints can each fit a different machine type. The worker selects
+a representation that holds the entire interval before drawing either
+endpoint. If neither signed nor unsigned 64-bit integers suffice, it
+uses Nim `BigInt` values for all three draws. The tests compare offsets
+from three different starting points, including 2¹¹⁵³.
