@@ -12,3 +12,8 @@ The [product runner](../prolog/products.pl) handles nested tuples in the
 shared engine. The loader routes property callbacks back through Logtalk's
 message dispatch. This lets the public API observe copy proposals in the
 same order as the JSON-lines endpoint.
+
+IP addresses and UUIDs use the shared [address grammar](../prolog/addresses.pl).
+[Object tests](properties.lgt) check both endpoints of a /31 network,
+UUID version and variant bits, and the first dotted address that fails
+a property expecting packed IPv6.

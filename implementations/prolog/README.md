@@ -45,6 +45,28 @@ The [product runner](products.pl) keeps the callback structure separate
 from the flat choice sequence. After ten valid cases it tries copying
 compatible spans. A copied integer is mapped again at its destination.
 
+## Check IP addresses and UUIDs
+
+The IPv4 generators return dotted strings. Use `ipv4` for arbitrary
+addresses or `ipv4(Base,Prefix)` for a network. The base must be an
+aligned unsigned 32-bit integer. Both endpoints are included.
+
+`ipv6(false)` returns 32 hexadecimal digits. With `ipv6(true)` a case can
+also produce an IPv4 string. `uuid(Version,AllowNil)` returns 32 hexadecimal
+digits too. Version 0 leaves the version and variant open. Versions 1
+through 5 set both fields. The property below checks the two nibbles
+that a version 4 UUID must have.
+
+```prolog
+version_four(X) :-
+    sub_string(X,12,1,19,"4"),
+    sub_string(X,16,1,15,Variant), sub_string("89ab",_,1,_,Variant).
+
+check_addresses :-
+    check(uuid(4,false),42,32,version_four,passed(32)),
+    check(ipv4(0xffffffff,32),42,12,=("255.255.255.255"),passed(12)).
+```
+
 ## Reproduce
 
 With SWI-Prolog 9.2.9 and its core packages, run from this directory.
@@ -55,11 +77,10 @@ swipl -q -s tests.pl -g verify -t halt -- ../../fixtures/*.json ../../fixtures/o
 ./worker.sh
 ```
 
-The [verifier](tests.pl) matched 269 frozen histories and 8,840 callbacks,
-skipping 470 histories. The JSON-lines worker supports scalar generation,
-weighted Booleans, filters and exhaustion. It matched 126 generated
-inputs from 21 ranked families including integer tails and tagged wide
-bounds. It also matched all 18 sampled product, affine-copy and tuple-copy
+The [verifier](tests.pl) matched 305 frozen histories and 9,992 callbacks,
+skipping 434 histories. The JSON-lines worker supports scalar generation,
+weighted Booleans, addresses, UUIDs, filters and exhaustion. The ranked sample matched all 24 IP and UUID histories, including
+IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy
 histories. The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. With each budget raised to 24, the same 192 histories
 matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.

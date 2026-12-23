@@ -55,6 +55,32 @@ endpoints and leaves the other choices free.
 :- end_object.
 ```
 
+## Check both ends of a network
+
+Use `ipv4(Base,Prefix)` with an aligned unsigned integer base. The final
+/31 network has exactly two possible addresses. The property handles both.
+
+```logtalk
+:- object(point_to_point).
+    :- public(holds/1).
+    holds("255.255.255.254").
+    holds("255.255.255.255").
+:- end_object.
+
+:- object(address_example).
+    :- public(run/0).
+    run :-
+        hegel::check(ipv4(4294967294,31),42,16,point_to_point,passed(16)).
+:- end_object.
+```
+
+`ipv4` draws arbitrary addresses. `ipv6(false)` yields 32 hexadecimal
+digits, while `ipv6(true)` can also yield dotted IPv4 strings. See
+[properties.lgt](properties.lgt) for the mixed-family counterexample and
+a check of the version and variant bits of `uuid(4,false)`. Version 0
+leaves both fields open. Versions 1 through 5 set them. Passing `true`
+as the second argument permits the nil UUID.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard
@@ -65,7 +91,7 @@ swipl -q -f none -s "$LOGTALKHOME/integration/logtalk_swi.pl" -s loader.pl -g te
 ./worker.sh
 ```
 
-The worker matched 126 inputs across 21 sampled generation families.
+The worker matched all 24 ranked IP address and UUID histories.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
 The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters

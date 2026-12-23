@@ -13,6 +13,24 @@
     holds([false,[true,_],_]).
 :- end_object.
 
+:- object(version_four).
+    :- public(holds/1).
+    holds(X) :-
+        {sub_string(X,12,1,19,"4"),
+         sub_string(X,16,1,15,Variant), sub_string("89ab",_,1,_,Variant)}.
+:- end_object.
+
+:- object(point_to_point).
+    :- public(holds/1).
+    holds("255.255.255.254").
+    holds("255.255.255.255").
+:- end_object.
+
+:- object(packed_ipv6).
+    :- public(holds/1).
+    holds(X) :- {string_length(X,32)}.
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -21,6 +39,10 @@
         Failed = counterexample(-1),
         Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),
         hegel::check(Nested, 42, 24, endpoints, passed(24)),
+        hegel::check(uuid(4,false), 42, 32, version_four, passed(32)),
+        hegel::check(ipv4(4294967294,31), 42, 16, point_to_point, passed(16)),
+        hegel::check(ipv6(false), 42, 16, packed_ipv6, passed(16)),
+        hegel::check(ipv6(true), 42, 16, packed_ipv6, counterexample("0.0.0.0")),
         hegel::replay(nonnegative, Failed, fail),
         hegel::replay(square, Failed, pass).
 :- end_object.
