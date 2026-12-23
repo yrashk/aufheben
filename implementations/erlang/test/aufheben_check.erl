@@ -19,6 +19,8 @@ generator(#{<<"kind">> := Kind,<<"lo">> := L,<<"hi">> := H})
     when Kind == <<"integer">>; Kind == <<"dependent">> -> hegel_gen:integer(L,H);
 generator(#{<<"kind">> := <<"affine">>,<<"scale">> := A,<<"offset">> := B}=P) ->
     hegel_gen:map(fun(X) -> X*A+B end,generator(P#{<<"kind">> := <<"integer">>}));
+generator(#{<<"kind">> := <<"tree">>,<<"depth">> := D,<<"leaves">> := M}=P) ->
+    hegel_gen:binary_tree(generator(P#{<<"kind">> := <<"integer">>}),D,M);
 generator(#{<<"kind">> := <<"list">>}=P) ->
     generator(P#{<<"kind">> := <<"sequence">>, <<"element">> => P#{<<"kind">> := <<"integer">>}});
 generator(#{<<"kind">> := <<"sequence">>,<<"minimum">> := A,<<"maximum">> := B,<<"element">> := Element}=P) ->
@@ -127,6 +129,7 @@ supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})
     when A < B -> true;
 supported(#{<<"kind">> := <<"list">>}=P) -> not maps:is_key(<<"fail_at">>,P);
+supported(#{<<"kind">> := <<"tree">>}=P) -> not maps:is_key(<<"fail_at">>,P);
 supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
     not maps:is_key(<<"fail_at">>,P) andalso supported(G);
 supported(#{<<"kind">> := K,<<"parts">> := Parts}) when K == <<"tuple">>; K == <<"branch">> ->

@@ -67,3 +67,18 @@ extensions. The algorithms follow the [Python engine](../python/hegel/engine.py)
 The [worker](test/aufheben_check.erl) uses `bind/2` for dependent flag
 lists and normalizes sets after the draw. Tests include shortened replay
 tapes, distinct attempts, repeated positions and a changed predicate.
+
+## Binary trees
+
+The [binary tree extension](src/hegel_tree.erl) uses the branching
+probabilities from the [Python engine](../python/hegel/recursion.py),
+specialized to an arity of two as in the [Rust port](../rust/src/tree.rs).
+The [generator](src/hegel_gen.erl) gives the root and its subtrees a
+shared mutation label. Pair construction and leaf draws have separate
+labels. Abandoned attempts retain their spans and choices. On the ninth
+unsuccessful attempt the engine interrupts the draw.
+
+The [stream](src/hegel_stream.erl) samples a uniform leaf target from
+a full 64-bit word. The [runner](src/hegel.erl) records the retry decision
+without consuming a random word. During generation, an invalid copied
+target is repaired within the new bounds. Explicit replay rejects it.

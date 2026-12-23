@@ -120,6 +120,16 @@ span(TC,Label,Run) ->
     put(TC,After#{spans := [{Id,Label,{Start,End}}|Spans]}),
     Value.
 
+%% The tree target and retry marker have ordinary integer/boolean spans,
+%% but the first uses a uniform word and the second consumes no randomness.
+choice(TC,{tree_target,Max}) ->
+    choose(TC,integer,#{min_value => 2,max_value => Max,shrink_towards => 0,weights => null},
+           false,fun(S) -> hegel_stream:tree_target(S,Max) end,
+           fun(X) -> is_integer(X) andalso X >= 2 andalso X =< Max end);
+choice(TC,{tree_retry,Retry,Forced}) ->
+    choose(TC,boolean,#{p => 0.5},Forced,
+           fun(S) -> S /= simple andalso not Forced andalso Retry end,
+           fun(X) -> is_boolean(X) andalso not (Forced andalso X) end);
 choice(TC,{continuation,P,Required,Stop}) ->
     Forced = Required orelse Stop,
     choose(TC,continuation,#{p => P},Forced,

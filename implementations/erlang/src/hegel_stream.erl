@@ -1,5 +1,5 @@
 -module(hegel_stream).
--export([root/1,copy_pair/3,child/2,close/1,coin/2,continue_list/2,integer/3,width/1]).
+-export([root/1,copy_pair/3,child/2,close/1,coin/2,tree_target/2,continue_list/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
 -define(BETA,0.09113995667949251).
@@ -47,6 +47,16 @@ gamma(R,K) ->
         end
     end.
 coin({R,_},P) -> word(R) < trunc(P*(1 bsl 64)).
+
+%% Multiply a full word by the interval size. The low half can require
+%% another word to resolve the carry, even for narrow ranges.
+tree_target(simple,_) -> 2;
+tree_target({R,_},Max) ->
+    N = Max-1,
+    X = word(R)*N,
+    Y = if X band ?M > (1 bsl 64)-N -> X+((N*word(R)) bsr 64);
+           true -> X end,
+    2+(Y bsr 64).
 
 %% Collection continuation uses the low byte, not the boolean sampler.
 continue_list({R,_},P) ->

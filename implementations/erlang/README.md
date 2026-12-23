@@ -36,11 +36,11 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and twenty-two local tests passed. The local suite
+All six upstream hegel_tests and twenty-six local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 637 runs with 22,058 callbacks and 198 independent
-replays. It skipped 102 unsupported runs.
+The verifier matched 643 runs with 22,250 callbacks and 198 independent
+replays. It skipped 96 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -178,3 +178,40 @@ All 480 fresh programs matched. The comparator detected 36 changes
 to mutation flags, rejected filter attempts and duplicate retries.
 With corruption disabled, all 1,188 generated cases and 13 reductions
 matched, including the F155, F156 and F158 regressions.
+
+## Binary trees
+
+`hegel_gen:binary_tree(Leaf, Depth, Leaves)` returns a generator whose
+internal nodes are `{Left, Right}` pairs. Leaves come from `Leaf`. Depth
+ranges from 0 through 64, and the leaf budget is a positive unsigned
+64-bit integer. At depth zero even the root must be a leaf.
+
+```erlang
+G = hegel_gen:binary_tree(hegel_gen:integer(-2,2),3,5),
+Fail = fun(TC) -> error({found,hegel:draw(TC,G)}) end,
+#{failures := [#{reason := {found,{{-2,{-2,2}},0}},blob := Tape}]} =
+    hegel:run(Fail,#{seed => 7,test_cases => 1,print_blob => false}),
+hegel:reproduce(Fail,Tape).  % raises {found,{{-2,{-2,2}},0}}
+```
+
+The [native tests](test/scalar_tests.erl) check 128 generated budgets,
+mutation after a retry, exact failure replay and rejection of incompatible
+choices. Tree failures retain the original tape. Tree-specific shrinking
+and general recursive combinators remain open.
+
+Run from `properties/` using the pinned oracle after building the worker.
+
+```bash
+w=../implementations/erlang/worker.sh
+python recheck.py reports/{trees,tree-budgets,java-tree-capacity,java-trees}.json --worker "$w"
+python differential.py --family tree --family tree-limits --family tree-budgets --family tree-capacity --vary-budget --seed 14519431 --cases 48 --out /tmp/erl194fresh.json --worker "$w"
+# Deliberate corruption. Expect a nonzero exit.
+python differential.py --control --family tree-budgets --cases 12 --budget 12 --seed 14519432 --out /tmp/erl194neg.json --worker "$w"
+python recheck.py /tmp/erl194neg.json --worker "$w"
+```
+
+All 604 saved and 192 fresh programs matched. The negative control changed
+a forced flag only inside an abandoned attempt. Ten of twelve programs
+exposed this difference. The reduction kept the final draw of 0 on both
+sides while changing the first choice of the fourth callback. With the
+control disabled, all twelve programs and the reduction matched.

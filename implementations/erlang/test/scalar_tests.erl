@@ -291,3 +291,57 @@ list_replay_requires_threshold_test() ->
     ?assertError(missing_list_threshold,aufheben_check:run(Request)),
     ?assertMatch(#{event := #{verdict := pass}},
                  aufheben_check:run(Request#{<<"program">> := List#{<<"fail_at">> => 2}})).
+
+binary_tree_mutation_test() ->
+    Tree = hegel_gen:binary_tree(hegel_gen:integer(-2,2),3,5),
+    Ref = make_ref(),
+    Observe = fun(Event) -> self() ! {Ref,Event} end,
+    ok = hegel:check(fun(TC) -> hegel:draw(TC,Tree) end,(opts())#{observe => Observe}),
+    Events = [receive {Ref,E} -> E after 0 -> error(missing_event) end || _ <- lists:seq(1,32)],
+    %% The copied prefix requests two retries. The next finish must stop.
+    #{draws := [-2],choice_nodes := Nodes} = lists:nth(11,Events),
+    ?assertEqual([true,4,false,2,true,false,0,true,false,-2,false],
+                 [V || #{value := V} <- Nodes]),
+    ?assertMatch(#{was_forced := true,constraints := #{p := 0.5}},lists:last(Nodes)),
+    ?assertMatch(#{draws := [{{-2,-2},-2}]},lists:last(Events)).
+
+binary_tree_replay_test() ->
+    Tree = hegel_gen:binary_tree(hegel_gen:integer(-2,2),3,5),
+    Property = fun(TC) -> error({found,hegel:draw(TC,Tree)}) end,
+    #{status := failed,failures := [#{blob := Blob,reason := {found,X}}]} =
+        hegel:run(Property,(opts())#{test_cases := 1}),
+    ?assertEqual({{-2,{-2,2}},0},X),
+    ?assertError({found,X},hegel:reproduce(Property,Blob)),
+    RetryPrefix = [true,4,false,2,true,false,0,true,false,-2],
+    ?assertError({found,-2},hegel:reproduce(Property,hegel_tape:encode(RetryPrefix++[false]))),
+    [begin
+        Bad = hegel_tape:encode(Tape),
+        ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(Property,Bad))
+     end || Tape <- [RetryPrefix,RetryPrefix++[true], [true,6,false,0,false],
+                     [false,true,true,true,true]]],
+    ok.
+
+binary_tree_leaf_budget_test() ->
+    Tree = hegel_gen:binary_tree(hegel_gen:integer(0,1),1,1),
+    Fail = fun(TC) -> error({found,hegel:draw(TC,Tree)}) end,
+    %% A second leaf exceeds the cap before its value or a retry flag is drawn.
+    Cut = [true,false,1,false],
+    Last = hegel_tape:encode(lists:append(lists:duplicate(8,Cut))++[false,0,false]),
+    ?assertError({found,0},hegel:reproduce(Fail,Last)),
+    Exhausted = hegel_tape:encode(lists:append(lists:duplicate(9,Cut))++[false,0,false]),
+    ?assertError({hegel_stale_reproduction,Exhausted},hegel:reproduce(Fail,Exhausted)).
+
+binary_tree_bounds_test() ->
+    ?HEGEL_CHECK(fun(TC) ->
+        Depth = hegel:draw(TC,hegel_gen:integer(0,9)),
+        Leaves = hegel:draw(TC,hegel_gen:integer(1,32)),
+        G = hegel_gen:binary_tree(hegel_gen:boolean(),Depth,Leaves),
+        {D,N} = tree_size(hegel:draw(TC,G)),
+        ?assert(D =< Depth andalso N =< Leaves)
+    end,(opts())#{test_cases := 128}).
+
+tree_size({A,B}) ->
+    {DA,NA} = tree_size(A),
+    {DB,NB} = tree_size(B),
+    {1+max(DA,DB),NA+NB};
+tree_size(X) when is_boolean(X) -> {0,1}.

@@ -2,7 +2,7 @@
 -export([boolean/0, boolean/1, integer/0, integer/2,
          dependent_integer/2, unique/3, permutation/1, subsequence/3, dict/4, shape/1,
          constant/1, sampled_from/1, one_of/1,
-         frequency/1, list/1, list/3, list/4, tuple/1, map/1, bind/2, map/2,
+         frequency/1, list/1, list/3, list/4, binary_tree/3, tuple/1, map/1, bind/2, map/2,
          filter/2, custom/2, sample/2, run/2, format/2]).
 -export_type([t/1]).
 
@@ -107,6 +107,13 @@ picks(TC,Left,N,Bounds,Kind,I,Acc) ->
             Pair = case Kind of {dict,G} -> {X,run(G,TC)}; _ -> Selected end,
             picks(TC,Before ++ After,N-1,Bounds,Kind,I+1,[Pair|Acc])
     end.
+
+%% Internal nodes are pairs. The leaf generator runs only after the
+%% recursion has reserved a leaf from the current attempt's budget.
+binary_tree(#gen{}=Leaf,Depth,Leaves)
+  when is_integer(Depth), Depth >= 0, Depth =< 64,
+       is_integer(Leaves), Leaves > 0, Leaves < 1 bsl 64 ->
+    labeled(tree,fun(TC) -> hegel_tree:draw(TC,Leaf,Depth,Leaves) end).
 
 tuple(Generators) when is_list(Generators) ->
     labeled({tuple,[G#gen.shape || G <- Generators]},
