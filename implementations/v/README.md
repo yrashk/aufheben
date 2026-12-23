@@ -126,3 +126,15 @@ of all declared trailing records, including nested clones up to depth
 64 bits. Unused text is length-checked as a sequence of 32-bit words.
 A text draw also checks Unicode scalar validity and the alphabet.
 Re-encoding a scalar replay emits only the consumed choice.
+
+## Narrow ranges crossing signed boundaries
+
+For spans below 256 the worker draws from a sorted pool of endpoints,
+special integers and nearby landmarks. An integer that appears in both
+source lists counts once. At seed `2391376802752943262`, budget one,
+the interval [2147483646, 2147483649] yielded 2147483647 before this
+fix and 2147483648 in the reference. The extra copy of 2147483647
+changed both the probability of using the pool and the index within it.
+The corrected worker matched all 1,008 scalar histories at campaign seed
+1452321, including 747 independent failure replays and changed predicates.
+A second run at 1452351 matched 384 fresh boundary cases.

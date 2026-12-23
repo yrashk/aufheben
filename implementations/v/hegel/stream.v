@@ -173,7 +173,9 @@ fn (mut s Stream) integer(lo i64, hi i64) i64 {
 		for xs in [special, diffuse] {
 			for x in xs {
 				if x >= hi { break }
-				if x > lo { pool << x }
+				// The narrow pool is a union. A signed boundary can also
+				// be a neighbor of a power of two in the diffuse set.
+				if x > lo && x !in pool { pool << x }
 			}
 		}
 		if u < math.min(0.5, 0.01 * pool.len) {

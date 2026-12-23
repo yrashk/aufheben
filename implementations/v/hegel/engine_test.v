@@ -73,3 +73,12 @@ fn test_sign_extension_and_unused_records() ! {
 		assert false
 	}
 }
+
+fn test_overlapping_integer_landmarks_count_once() ! {
+	positive := Integers{ low: 2147483562, high: 2147483689 }
+	p := positive.check(Settings{ seed: 2391376802753293397, budget: 32 }, fn (_ i64) Verdict { return .pass })!
+	assert p.trace[15].draws == [i64(2147483648)]
+	negative := Integers{ low: -2147483680, high: -2147483552 }
+	n := negative.check(Settings{ seed: 5082720492202755357, budget: 10 }, fn (_ i64) Verdict { return .pass })!
+	assert n.trace[1].draws == [i64(-2147483552)]
+}
