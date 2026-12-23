@@ -7014,7 +7014,7 @@ allowance. The reference writer produces the input, then the reference
 reader must accept it. We check the event, choice bounds, decoded tape
 and exact envelope separately.
 
-| Path | Last exact count tested | First refused count tested |
+| Path | Last exact count before expansion | First refusal before expansion |
 | --- | ---: | ---: |
 | Lira | 127 | 128 |
 | COBOL | 128 | 129 |
@@ -7022,7 +7022,9 @@ and exact envelope separately.
 | Dart, Free Pascal | 1,024 | None in this sample |
 
 Compare the [original](reports/count-capacity.json) and
-[current](reports/count-capacity-current.json) results. The 584th
+[intermediate](reports/count-capacity-current.json) results with the
+[expanded run](reports/count-capacity-expanded.json). All eight paths
+now match all ten sampled lengths, including 1,024. The 584th
 reading moved the body past 4,096 bytes. Both Dart and Free Pascal
 now compress up to 8,192 bytes. The native tests also repeat a group
 of 24 readings at a distance of 7,000 bytes.
@@ -7040,3 +7042,59 @@ python counted_replay.py reports/counted-replay-shrunk.json --worker "$w"
 python -m unittest test_list_prefix.ListPrefix.test_edited_count_controls \
   test_list_prefix.ListPrefix.test_counted_eight_reports
 ```
+
+### Do long recordings survive a change of limits?
+
+A one-byte reading of 127 becomes two bytes at 128 because the high bit
+would otherwise mark a negative number. [count_span.py](count_span.py)
+mixes both widths. Hegel selects a length, a repeated pattern, its
+starting position and how many readings need the extra byte. Five fixed
+cases cover count transitions and an 8,192-byte body. Five more come
+from each seed.
+
+Each recording goes through the same five steps.
+
+| Step | Change | Observable consequence |
+| --- | --- | --- |
+| Restore | Share a budget equal to count × largest reading | The largest reading fits exactly. Save the entire sequence. |
+| Raise | Fail only at a higher count | Pass with the same choices and bytes. |
+| Narrow | Subtract one from the shared budget | Stop at the first occurrence of the largest reading. |
+| Restart | Change the original count to one and keep all readings on the tape | Return only the count and first reading. |
+| Trim | Lower the maximum as far as both remaining choices allow | Reopen the worker’s own short recording. |
+
+The reference checks how far the callback progressed on every passing
+or interrupted attempt. An incompatible worker replay must return an
+error. We compare exact choice bounds and failure strings on completed
+attempts. If only the compression differs, the next step uses the
+worker’s bytes. A missing or incorrect payload leaves dependent steps
+untested until restart. Negative controls exercise all three outcomes.
+
+[count_distance.py](count_distance.py) applies these steps to two fixed
+recordings. The first and last reading are 65,600. They begin 5,579 or
+8,171 bytes apart. Their distance exercises DEFLATE codes 24 and 25.
+[Save the larger example in Python](../implementations/python/README.md#will-saving-the-same-readings-produce-the-same-bytes)
+or [Racket](../implementations/racket/README.md#will-saving-the-same-readings-produce-the-same-bytes).
+
+Run from `properties/` with the pinned oracle environment.
+
+```bash
+w='python -S ../implementations/python/worker.py'
+for seed in 8423231 8423232; do
+  python count_span.py --worker python "$w" --seed "$seed" --out "/tmp/span-$seed.json"
+done
+python count_distance.py --worker python "$w" --out /tmp/distance.json
+python -m unittest test_list_prefix.ListPrefix.test_count_span_controls \
+  test_list_prefix.ListPrefix.test_count_span_reports \
+  test_list_prefix.ListPrefix.test_count_capacity_expansion
+```
+
+The [eight new paths](reports/count-span-before.json) and
+[other 34 paths](reports/count-span-other.json) originally matched every
+step on four paths. Thirty had compression differences alone, seven
+refused valid recordings, and Pharo did both. Compare the [repeat](reports/count-span.json),
+[fresh seed](reports/count-span-fresh.json) and [distance witnesses](reports/count-distance.json).
+All 42 paths matched all three runs at 831279a. The two seeded batches
+share six cases, giving 14 distinct inputs. These comparisons contribute
+no ranking points.
+The eight recently added readers also passed the [original](reports/count-expanded-strict.json)
+and [reduced](reports/count-expanded-shrunk-strict.json) recording suites.

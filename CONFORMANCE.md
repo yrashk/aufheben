@@ -4673,3 +4673,19 @@ still reach six storage limits. At 0be65f2, Dart and Free Pascal matched
 all ten sampled lengths through 1,024, including the compression boundary
 at 584 readings (F270). The eight new paths still need counted generation
 and shrinking. The replay results do not cover those capabilities.
+
+### Long counted recordings
+
+At 7b75729 all eight paths from the earlier [capacity comparison](properties/README.md#how-many-readings-fit-in-a-recording)
+matched all ten lengths through 1,024 readings. We then varied the
+width of the readings and the distance between repeated values across
+all 42 paths. On the original batch four paths matched every step.
+Thirty differed only in compression. Seven refused valid recordings,
+and Pharo did both.
+
+At 831279a, all 42 matched the [five-step replay comparison](properties/README.md#do-long-recordings-survive-a-change-of-limits)
+on both seeds and both fixed distance witnesses. The two seeded batches
+share six of their ten cases. The tests include an 8,192-byte body
+and a repeated reading 8,171 bytes away. These results cover replay.
+They leave open longer recordings, arbitrary compression patterns and
+counted generation and shrinking in the eight newer paths.

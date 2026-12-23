@@ -1270,10 +1270,80 @@ def count_results(data, stem, script, steps, size, rerun=None):
     return matched, rows, code
 
 
+def count_span_law(data):
+    directory = ROOT / 'properties/reports'
+
+    def read(stem):
+        return json.loads((directory / (stem + '.json')).read_text())
+
+    baseline, other, current, fresh, distance = map(read, (
+        'count-span-before', 'count-span-other', 'count-span', 'count-span-fresh', 'count-distance'))
+    require(baseline['sha256'] == other['sha256'] == current['sha256']
+            and baseline['workers'].keys().isdisjoint(other['workers']), 'Mismatched original recordings')
+    earlier = {**baseline['workers'], **other['workers']}
+    labels, profiles = worker_labels(data), profile_links(data)
+    require(earlier.keys() == current['workers'].keys() == fresh['workers'].keys()
+            == distance['workers'].keys() <= labels.keys(), 'Incomplete long recording comparison')
+    steps = ('restore', 'raise', 'narrow', 'restart', 'trim')
+
+    def score(row, size):
+        groups = row['counts']
+        require(tuple(groups) == steps and all(sum(g.values()) == size for g in groups.values()),
+                'Missing long recording steps')
+        exact = sum(g.get('exact', 0) for g in groups.values())
+        issues = []
+        for name in steps:
+            for category, n in groups[name].items():
+                if category != 'exact':
+                    issues.append(f'{name} · {n} {category.removeprefix("replay:")}')
+        note = '<br><small>' + '<br>'.join(map(esc, issues)) + '</small>' if issues else ''
+        return (f'<td>{exact} / {size * len(steps)}{note}</td>', not issues)
+
+    rows, original, matched = [], 0, 0
+    for key in sorted(earlier, key=labels.get):
+        cells, complete = zip(*(score(group[key], size) for group, size in (
+            (earlier, 10), (current['workers'], 10), (fresh['workers'], 10), (distance['workers'], 2))))
+        original += complete[0]
+        matched += all(complete[1:])
+        name = worker_link(labels[key], key, profiles)
+        rows.append(f'<tr><th>{name}</th>{"".join(cells)}</tr>')
+    code = ''
+    for filename in ('count_span.py', 'count_distance.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        code += ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                        for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="count-span">
+    <summary>Do long recordings survive a change of limits? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Two meters save the same number of readings. One keeps returning 127.
+    The other sometimes returns 128. Each 128 needs an extra byte to keep its sign.
+    That difference can push a recording past the writer’s compression limit.
+    Try saving 1,024 readings in
+    <a href="implementation-python.html#guide-will-saving-the-same-readings-produce-the-same-bytes">Python</a>
+    or <a href="implementation-racket.html#guide-will-saving-the-same-readings-produce-the-same-bytes">Racket</a>.</p>
+    <ol><li><b>Restore</b> a plain recording. Compare its readings, bounds and compressed bytes.</li>
+    <li><b>Raise</b> the failure threshold. A passing replay should return the same bytes.</li>
+    <li><b>Narrow</b> the shared maximum by one. The largest reading no longer fits.</li>
+    <li><b>Restart</b> with the original readings and a count of one. Keep only the first reading.</li>
+    <li><b>Trim</b> the maximum to fit that reading and reopen the two saved choices.</li></ol>
+    <details><summary>Compare paths · {original} matched the original batch before repairs</summary>
+    <p>Each cell counts matching steps. An envelope difference means the choices match but the
+    bytes differ. An error means the worker refused a valid replay. Missing recordings leave
+    dependent steps untested. The last column repeats a value after 5,579 or 8,171 bytes.
+    The batches overlap and add no ranking points.</p>
+    <table><thead><tr><th>Path</th><th>Before</th><th>Same inputs</th><th>Fresh seed</th>
+    <th>Distant repeats</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/count-span-before.json">First eight paths</a> ·
+    <a href="{BLOB}/properties/reports/count-span-other.json">Other paths</a> ·
+    <a href="{BLOB}/properties/reports/count-span.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/count-span-fresh.json">Fresh seed</a> ·
+    <a href="{BLOB}/properties/reports/count-distance.json">Distant repeats</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>'''
+
+
 def count_edit_law(data):
     steps = ('restore', 'lower', 'restart', 'extend', 'fit', 'share')
     matched, rows, code = count_results(data, 'count-edit', 'count_edit.py', steps, 16)
-    capacity = json.loads((ROOT / 'properties/reports/count-capacity-current.json').read_text())
+    capacity = json.loads((ROOT / 'properties/reports/count-capacity-expanded.json').read_text())
     sizes = [req['program']['fail_at'] for req in capacity['requests']]
     labels, profiles = worker_labels(data), profile_links(data)
     results = {'exact': '✓', 'replay:error': 'Error', 'replay:envelope': 'Bytes'}
@@ -1314,7 +1384,8 @@ def count_edit_law(data):
     <table><thead><tr><th>Path</th>{''.join(f'<th>{n}</th>' for n in sizes)}</tr></thead>
     <tbody>{''.join(limits)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/count-capacity.json">Before compression changes</a> ·
-    <a href="{BLOB}/properties/reports/count-capacity-current.json">Current results</a></p></details>
+    <a href="{BLOB}/properties/reports/count-capacity-current.json">After Dart and Pascal</a> ·
+    <a href="{BLOB}/properties/reports/count-capacity-expanded.json">After six more updates</a></p></details>
     <details><summary>Read the executable checks</summary>{code}</details></details>'''
 
 
@@ -2356,6 +2427,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}
     {count_chain_law(data)}

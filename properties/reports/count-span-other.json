@@ -1,0 +1,1224 @@
+{
+  "seed": 8423231,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d4b317cb12ca86b41e56de5277c0b054d0370b14",
+  "sha256": "3852cecb903c4145b717e33e572951ee6cb35d63b8f5ea0a1a8a8facb7a0fc3a",
+  "workers": {
+    "racket": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "python-frontend": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "ruby": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "julia": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "clojure": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "clojure-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "typescript": {
+      "counts": {
+        "restore": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "raise": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            584,
+            60,
+            [
+              127,
+              9,
+              2
+            ],
+            9
+          ],
+          "restore"
+        ]
+      }
+    },
+    "sbcl": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "csharp": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "fsharp": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "haskell": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "lean": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "nassersala": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "semantical": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "blood": {
+      "counts": {
+        "restore": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "raise": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            584,
+            60,
+            [
+              127,
+              9,
+              2
+            ],
+            9
+          ],
+          "restore"
+        ]
+      }
+    },
+    "odin": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "go": {
+      "counts": {
+        "restore": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "raise": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            584,
+            60,
+            [
+              127,
+              9,
+              2
+            ],
+            9
+          ],
+          "restore"
+        ]
+      }
+    },
+    "zig": {
+      "counts": {
+        "restore": {
+          "exact": 1,
+          "replay:error": 9
+        },
+        "raise": {
+          "exact": 1,
+          "untested": 9
+        },
+        "narrow": {
+          "exact": 1,
+          "untested": 9
+        },
+        "restart": {
+          "exact": 9,
+          "replay:error": 1
+        },
+        "trim": {
+          "exact": 9,
+          "untested": 1
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            128,
+            2,
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          "restore"
+        ]
+      }
+    },
+    "nim": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "erlang": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "elixir": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "elixir-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "ocaml": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "ocaml-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "v": {
+      "counts": {
+        "restore": {
+          "exact": 8,
+          "replay:envelope": 2
+        },
+        "raise": {
+          "exact": 8,
+          "replay:envelope": 2
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            701,
+            15,
+            [
+              109,
+              64,
+              30,
+              37,
+              64,
+              16,
+              84,
+              31
+            ],
+            206
+          ],
+          "restore"
+        ]
+      }
+    },
+    "cpp": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "cpp-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "rust": {
+      "counts": {
+        "restore": {
+          "exact": 10
+        },
+        "raise": {
+          "exact": 10
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {}
+    },
+    "rust-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 10
+        },
+        "raise": {
+          "exact": 10
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {}
+    },
+    "java": {
+      "counts": {
+        "restore": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "raise": {
+          "exact": 7,
+          "replay:envelope": 3
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    },
+    "clever": {
+      "counts": {
+        "restore": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "raise": {
+          "exact": 6,
+          "replay:envelope": 4
+        },
+        "narrow": {
+          "exact": 10
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            584,
+            60,
+            [
+              127,
+              9,
+              2
+            ],
+            9
+          ],
+          "restore"
+        ]
+      }
+    },
+    "smalltalk": {
+      "counts": {
+        "restore": {
+          "exact": 6,
+          "replay:envelope": 3,
+          "replay:error": 1
+        },
+        "raise": {
+          "exact": 6,
+          "replay:envelope": 3,
+          "untested": 1
+        },
+        "narrow": {
+          "exact": 9,
+          "untested": 1
+        },
+        "restart": {
+          "exact": 10
+        },
+        "trim": {
+          "exact": 10
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          [
+            584,
+            60,
+            [
+              127,
+              9,
+              2
+            ],
+            9
+          ],
+          "restore"
+        ],
+        "replay:error": [
+          [
+            1024,
+            1012,
+            [
+              1,
+              5,
+              3
+            ],
+            11
+          ],
+          "restore"
+        ]
+      }
+    }
+  }
+}

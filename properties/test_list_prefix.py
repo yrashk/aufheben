@@ -946,3 +946,104 @@ class ListPrefix(TestCase):
                     else:
                         expected[str(n)] = 'exact'
                 self.assertEqual(result, expected)
+
+    def test_count_span_controls(self):
+        from copy import deepcopy
+        from count_span import chain, examples
+        from counted_replay import raw
+        from marker_chain import compare
+
+        steps = chain(*examples(8423231)[0])
+        xs = steps[0][2]['trace'][0]['draws']
+        self.assertEqual(xs[0], 127)
+        self.assertEqual(payload(steps[3][1]['blob']), body([1] + xs[1:]))
+        self.assertEqual(payload(steps[4][1]['blob']), body([1, xs[1]]))
+        self.assertEqual(steps[0][2]['result'], steps[1][2]['result'])
+        with self.assertRaises(ValueError):
+            chain(128, 0, [1, 2], 0)
+
+        def run(mutation):
+            pending = iter(deepcopy(steps))
+
+            def send(req):
+                name, original, target = next(pending)
+                if mutation == 'bytes' and name == 'raise':
+                    self.assertEqual(req['blob'], raw(xs))
+                else:
+                    self.assertEqual(req, original)
+                if name == 'narrow':
+                    return {} if mutation == 'accept' else {'error': 'out of range'}
+                blob = target['result']['blob']
+                event = target['trace'][0]
+                if mutation == 'bytes' and name == 'restore':
+                    blob = raw(xs)
+                if mutation == 'stale' and name == 'restart':
+                    blob = req['blob']
+                if mutation == 'limit' and name == 'trim':
+                    event['choice_nodes'][1]['constraints']['max_value'] += 1
+                return dict(event=event, blob=blob)
+
+            return compare([(127, steps)], send)['counts']
+
+        self.assertEqual(run(None), {step: {'exact': 1} for step, _, _ in steps})
+        self.assertEqual(run('bytes')['restore'], {'replay:envelope': 1})
+        self.assertEqual(run('bytes')['raise'], {'exact': 1})
+        self.assertEqual(run('stale')['restart'], {'replay:tape': 1})
+        self.assertEqual(run('stale')['trim'], {'untested': 1})
+        self.assertEqual(run('limit')['trim'], {'replay:event': 1})
+        self.assertEqual(run('accept')['narrow'], {'accepted-missing': 1})
+
+    def test_count_capacity_expansion(self):
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        old, current = [read('count-capacity-' + version) for version in ('current', 'expanded')]
+        self.assertEqual(old['requests'], current['requests'])
+        self.assertEqual(old['workers'].keys(), current['workers'].keys())
+        for result in current['workers'].values():
+            self.assertEqual(result, {str(req['program']['fail_at']): 'exact' for req in current['requests']})
+        for suffix in ('', '-shrunk'):
+            before = read('count-eight' + suffix + '-strict')
+            after = read('count-expanded' + suffix + '-strict')
+            for key in ('sources', 'workers', 'hegeltest', 'libhegel'):
+                self.assertEqual(before[key], after[key])
+
+    def test_count_span_reports(self):
+        from collections import Counter
+        import count_distance
+        import count_span
+
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        first, other = read('count-span-before'), read('count-span-other')
+        self.assertTrue(first['workers'].keys().isdisjoint(other['workers']))
+        previous = {**first['workers'], **other['workers']}
+        self.assertEqual(previous.keys(), read('count-edit')['workers'].keys())
+        self.assertEqual(Counter(tuple(sorted(row['first'])) for row in previous.values()),
+                         {(): 4, ('replay:envelope',): 30, ('replay:error',): 7,
+                          ('replay:envelope', 'replay:error'): 1})
+        seen = set()
+        for seed, name in [(8423231, 'count-span'), (8423232, 'count-span-fresh'), (0, 'count-distance')]:
+            rows, digest = (count_span if seed else count_distance).campaign(seed)
+            report = read(name)
+            self.assertEqual((report['seed'], report['sha256']), (seed, digest))
+            if name == 'count-span':
+                for old in (first, other):
+                    self.assertEqual((old['seed'], old['sha256']), (seed, digest))
+            sizes = [len(payload(steps[0][1]['blob'])) for _, steps in rows]
+            self.assertEqual(max(sizes), 8192)
+            if seed:
+                self.assertEqual(len(rows), 10)
+                seen.update(steps[0][1]['blob'] for _, steps in rows)
+            else:
+                self.assertEqual(sizes, [5600, 8192])
+                for (n, distance), steps in rows:
+                    data = payload(steps[0][1]['blob'])
+                    self.assertEqual(data[12:21], data[12+distance:])
+                    self.assertEqual(len(steps[0][2]['trace'][0]['draws']), n+1)
+            self.assertEqual(report['workers'].keys(), previous.keys())
+            for key, result in report['workers'].items():
+                self.assertEqual(result['counts'], {step: {'exact': len(rows)}
+                                 for step, _, _ in rows[0][1]}, key)
+        self.assertEqual(len(seen), 14)

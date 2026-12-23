@@ -1571,11 +1571,18 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         self.assertIn('id="count-capacity"', pages['properties.html'])
         self.assertIn('id="F270"', pages['findings.html'])
+        self.assertIn('id="F271"', pages['findings.html'])
+        self.assertIn('4 matched the original batch before repairs', pages['properties.html'])
+        for lang in ('python', 'racket'):
+            target = f'implementation-{lang}.html'
+            anchor = 'guide-will-saving-the-same-readings-produce-the-same-bytes'
+            self.assertIn(f'{target}#{anchor}', pages['properties.html'])
+            self.assertIn(f'id="{anchor}"', pages[target])
         for lang, title in [('dart', 'can-one-extra-reading-change-the-first-two'),
                             ('lira', 'why-does-a-third-reading-invalidate-the-second')]:
             path = f'implementation-{lang}.html'
