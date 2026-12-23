@@ -37,6 +37,8 @@ class Counterexample(Exception):
 
 def compile_generator(p):
     kind = p["kind"]
+    if kind == "weighted":
+        return g.weighted_booleans(p["p"])
     if kind == "integer":
         return g.integers(p["lo"], p["hi"])
     if kind == "boolean":

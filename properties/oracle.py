@@ -204,10 +204,12 @@ def scalar_fields(parts, nodes):
             continue
         node = next(choices)
         x = node["value"]
-        if kind == "boolean":
-            if type(x) is not bool:
+        if kind in ("boolean", "weighted"):
+            q = p["p"] if kind == "weighted" else 0.5
+            forced = q in (0., 1.)
+            if type(x) is not bool or (forced and x != bool(q)):
                 raise ValueError("incorrect scalar boolean")
-            expected = dict(type="boolean", value=x, was_forced=False, constraints=dict(p=0.5))
+            expected = dict(type="boolean", value=x, was_forced=forced, constraints=dict(p=q))
         else:
             if isinstance(x, list) and len(x) == 2 and x[0] == "integer":
                 x = int(x[1])
