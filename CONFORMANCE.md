@@ -2832,3 +2832,21 @@ exposed the same three differences on every worker at this revision.
 Two came from 48 fresh programs and one is a reduction. All 30 workers
 matched the other 46 histories. The ranked sample misses this scheduling
 problem. None of these finite samples establish general conformance.
+
+## Post-deletion pass order at 1af9d12
+
+The [original run](https://github.com/yrashk/aufheben/blob/3865469/properties/reports/list-multiple-high-matrix.json)
+preserves the pre-fix results. The [new run](properties/reports/list-multiple-high-matrix.json)
+uses the same inputs. Go 1.26.12 and Racket 8.16 each match all 49.
+Each matched 840 cases in a wider recheck and another 40 fresh programs.
+Together those checks include 612 replays and 612 changed predicates per
+path. Both still match 1,002 of 1,002 ranked cases. The 49 harder
+histories remain outside the ranking.
+
+Go's native tests and Racket's standalone checks passed the shared
+739-run corpus with 25,261 callbacks and 198 failure replays. Racket's
+script also compared 24 clone runs with 1,293 callbacks and 22 replays.
+See [commands and versions](properties/README.md#list-order-checks-after-the-scheduler-change).
+
+The remaining 28 paths each matched 46 of 49 histories. They still
+diverge on the same two generated cases and one reduced witness.

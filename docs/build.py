@@ -683,7 +683,10 @@ def supplemental_table(key, filename, data):
     labels = {k: worker_link(label, k, links) for k, label in worker_labels(data).items()}
     require(workers.keys() <= labels.keys(), 'Unknown supplemental worker')
     sample = dict(inputs=inputs, count=len(inputs), workers={k: {key: v} for k, v in workers.items()})
-    return matrix(key, labels, sample, sample_kind='saved examples including reductions')
+    revision = report['revision']
+    evidence = (f'<p>Tested at <a href="{REPO}/commit/{revision}"><code>{revision[:7]}</code></a>'
+                f' · <a href="{BLOB}/properties/reports/{filename}">View JSON report</a></p>')
+    return evidence + matrix(key, labels, sample, sample_kind='saved examples including reductions')
 
 
 def findings():

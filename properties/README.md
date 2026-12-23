@@ -3081,3 +3081,25 @@ The generator shrinks by discrepancy category. The older worker hit
 the 300-second limit after 1,596 attempts. The generated programs are
 reproducible, but timing can change the reduction. Recheck the retained
 input to compare the same callbacks across builds.
+
+### List order checks after the scheduler change
+
+From `properties/` with Go 1.26.12, Racket 8.16 and the 528 sum
+inputs in `/tmp/sf187.json` generated above, run
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go test ./... && CGO_ENABLED=0 go build -o /tmp/go190 ./cmd/worker)
+sh ../implementations/racket/test.sh
+r='racket ../implementations/racket/worker.rkt'
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/sf187.json --replay --check-fixed --worker /tmp/go190 --worker "$r"
+python list_minima.py --multiple --cases 40 --seed 1451903 --out /tmp/after190.json --worker /tmp/go190
+python recheck.py /tmp/after190.json --replay --check-fixed --worker /tmp/go190 --worker "$r"
+python matrix.py --out /tmp/m190c.json --worker go /tmp/go190 --worker racket "$r"
+```
+
+The combined recheck matched 816 generated cases, five reductions
+and 19 witnesses, with 576 independent replays and 576 predicate
+changes on each path. The next 40 fresh cases matched as well,
+including 36 replays and 36 predicate changes per worker.
+To repeat the 30-path run above, replace `/tmp/go187` in the worker
+array with the current binary before constructing `args`.
