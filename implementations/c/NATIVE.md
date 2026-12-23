@@ -31,7 +31,7 @@ in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
 inflation routines are needed from the system library.
 
 The list marker allowance adds 65 Boolean slots to the 64 ordinary
-choices. The result buffer now holds 2060 base64 characters and a
+choices. The result buffer now holds 2740 base64 characters and a
 terminator for the largest raw recording. Rebuild C callers because
 the size of `ah_result` has changed.
 
@@ -43,7 +43,7 @@ This implements the single-draw spans of the pinned
 [mutation loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L3613-L3680).
 
 The unsigned scalar and list calls share the C sampler, tape and cache
-with signed draws. Internal signed 128-bit storage preserves the order of
+with signed draws. Internal storage of at least 128 signed bits preserves the order of
 all 64-bit choices. Positive values above INT64_MAX use a zero sign byte.
 The [pinned integer sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1102)
 selects between endpoint, curated, diffuse and distribution draws.
@@ -52,5 +52,14 @@ The 128-bit sampler multiplies two unsigned 128-bit operands using
 four partial products. The inverse distribution uses the SunPro
 polynomial from the [C++ port](../cpp/include/hegel/integers.h) translated
 into C. See [the permission notice](LICENSE.expm1). The V1 writer uses
-minimal signed bytes through 16 bytes per integer. Rebuild all C callers
+minimal signed bytes through 24 bytes per integer. Rebuild all C callers
 for the enlarged result structure.
+
+On targets with 192-bit C bit-precise integers, [big.inc](big.inc)
+implements the [pinned large-integer sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1104-L1256).
+The bounds select the sampler for each draw, including a dependent draw
+back inside signed 128 bits. The bit width comes from the distribution
+around the clamped target. Masked random bytes fill the remaining bits.
+Compilers without this extension retain the 128-bit path. All builds
+reserve space for 64 integer records of 30 bytes each, 65 two-byte markers
+and five bytes of framing before base64 encoding.

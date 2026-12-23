@@ -188,3 +188,20 @@ coordinate reduction for those larger domains. Exact wide shrink
 schedules, arbitrary-size integers and weighted integers remain open.
 The result buffer now holds 2060 base64 characters and a terminator.
 Recompile callers before using this version.
+
+## Crossing signed 128 bits
+
+GCC 14.2.0 x86-64, C11 with _BitInt extensions and -ffp-contract=off.
+The commands above passed, including 348 generation runs and 174 final
+replays with zero skips. The sanitizer run and a build of tests.c with
+-U__BITINT_MAXWIDTH__ passed. The latter tests the 128-bit fallback only.
+The edition 2 mirror and pages tasks passed. Both suggested mistakes exited
+one, at column zero and one row. Replaying AAEAAAAACgEAAAAB returned one
+before repair and zero after repair.
+
+The public ah_int192 regression generates a failure at 2¹²⁷, replays
+it and passes after raising the threshold. Separate checks cover the
+two signed 192-bit extrema, a long recording and an invalid choice.
+The worker still excludes wide generation with failure thresholds.
+Arbitrary precision and exact wide reduction remain open. Rebuild callers
+for the enlarged ah_result (2740 base64 characters plus terminator).

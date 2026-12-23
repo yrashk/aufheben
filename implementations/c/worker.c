@@ -8,7 +8,7 @@
 #include <string.h>
 
 typedef json_object json;
-typedef __int128 wide;
+
 typedef struct {
     wide lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
@@ -34,7 +34,7 @@ static bool number(json *x, wide *out) {
     bool negative = *s == '-';
     if (negative) s++;
     if (!*s) return false;
-    __uint128_t value = 0, limit = ((__uint128_t)1 << 127) - !negative;
+    uwide value = 0, limit = ((uwide)1 << (AH_BITS-1)) - !negative;
     for (; *s; s++) {
         unsigned digit = *s - '0';
         if (digit > 9 || value > (limit-digit)/10) return false;
@@ -49,9 +49,9 @@ static void integer(wide x) {
         printf("%" PRId64, (int64_t)x);
         return;
     }
-    char buffer[41], *s = buffer + sizeof buffer;
+    char buffer[60], *s = buffer + sizeof buffer;
     *--s = 0;
-    __uint128_t magnitude = x < 0 ? -(__uint128_t)x : (__uint128_t)x;
+    uwide magnitude = x < 0 ? -(uwide)x : (uwide)x;
     do {
         *--s = '0' + magnitude%10;
         magnitude /= 10;
@@ -68,7 +68,11 @@ static bool rejected(const program *p) {
 
 static wide sample(ah_case *tc, wide lo, wide hi) {
     if (lo < INT64_MIN || hi > UINT64_MAX || (hi > INT64_MAX && lo < 0))
+#if AH_BITS > 128
+        return ah_int192(tc,lo,hi);
+#else
         return ah_int128(tc,lo,hi);
+#endif
     if (hi > INT64_MAX) return ah_uint(tc,lo,hi);
     return ah_int(tc,lo,hi);
 }

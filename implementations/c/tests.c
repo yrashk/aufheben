@@ -280,7 +280,47 @@ static void wide_tests(void) {
     assert(value == -(__int128)2668435765442430156 * 10 - 8);
 }
 
+#if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
+static bool seams(ah_case *tc, void *ctx) {
+    ah_i192 edge = (ah_i192)1 << 127;
+    ah_i192 x = ah_int192(tc,edge-1,edge);
+    return x < *(ah_i192 *)ctx;
+}
+
+static bool extremes(ah_case *tc, void *ctx) {
+    ah_i192 hi = (ah_i192)(~(unsigned _BitInt(192))0 >> 1);
+    ah_i192 a = ah_int192(tc,-hi-1,hi);
+    ah_i192 b = ah_int192(tc,-hi-1,hi);
+    return !ctx || a != -hi-1 || b != hi;
+}
+
+static bool long_tape(ah_case *tc, void *ctx) {
+    ah_i192 x = (ah_i192)1 << 190;
+    for (int i=0; i<64; i++) assert(ah_int192(tc,x+i,x+i) == x+i);
+    return ctx != NULL;
+}
+
+static void cardinality_tests(void) {
+    ah_i192 edge = (ah_i192)1 << 127;
+    ah_result r = ah_check(seams,&edge,0,100);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,"AXicY2QAAi5BBgzQwAAAA3cAnQ=="));
+    assert(ah_replay(seams,&edge,r.blob).status == AH_FAIL);
+    edge++;
+    assert(ah_replay(seams,&edge,r.blob).status == AH_PASS);
+    assert(ah_check(extremes,NULL,0,300).status == AH_PASS);
+    const char *tape = "AXicdcmxDQAACAIw4ugFfqufqwkrdG3gZcEa7mp9RiMYLw==";
+    r = ah_replay(extremes,&edge,tape);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,tape));
+    assert(ah_replay(seams,&edge,"AXicY2QAAi5JBpyggQEABUcApQ==").status == AH_INVALID);
+    r = ah_check(long_tape,NULL,0,1);
+    assert(r.status == AH_FAIL && ah_replay(long_tape,&edge,r.blob).status == AH_PASS);
+}
+#endif
+
 int main(void) {
+#if defined(__BITINT_MAXWIDTH__) && __BITINT_MAXWIDTH__ >= 192
+    cardinality_tests();
+#endif
     wide_tests();
     unsigned_tests();
     dependent_tests();

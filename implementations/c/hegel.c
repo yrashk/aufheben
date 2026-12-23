@@ -9,7 +9,7 @@
 typedef uint64_t u64;
 typedef int64_t i64;
 typedef struct { u64 s[4]; } stream;
-typedef __int128 wide; /* Includes all signed and unsigned 64-bit choices. */
+
 typedef struct { bool flag; wide value, lo, hi; bool unsupported; } choice;
 struct ah_case {
     stream rng;
@@ -177,11 +177,42 @@ static __uint128_t product(stream *s, __uint128_t n, __uint128_t *remainder) {
     return high + (cross1 >> 64) + (cross2 >> 64) + (middle >> 64);
 }
 
+static double quantile(stream *s, double lo, double hi, bool *uniform) {
+    double z = log2(257) / 13;
+    double density = .35355339059327423 * pow(1 + z*z/2, -1.5) / (13*257*log(2));
+    double alpha = 1 / (512*density + (1 - (outer(256) - outer(-256))));
+    double beta = alpha*density*512, edge = alpha*outer(-256);
+    double a = cdf((double)lo - .5, alpha, beta, edge);
+    double b = cdf((double)hi + .5, alpha, beta, edge);
+    if (uniform && b - a < 1e-13) {
+        *uniform = true;
+        return 0;
+    }
+    double x = a + unit(s)*(b-a);
+    double value;
+    if (x > edge && x < edge + beta)
+        value = -256 + 512*((x-edge)/beta);
+    else {
+        double q = x > edge ? outer(256)+(x-edge-beta)/alpha : x/alpha;
+        double y = 13*((2*q-1)/sqrt(2*q*(1-q)));
+        value = copysign(tail(fabs(y)*log(2)), y);
+    }
+    return round(value);
+}
+
+#if AH_BITS > 128
+#include "big.inc"
+#endif
+
 static wide sample_int(ah_case *tc, wide lo, wide hi) {
     if (tc->simple || lo == hi) return lo > 0 ? lo : hi < 0 ? hi : 0;
     stream *s = &tc->rng;
     pool p = {.lo=lo, .hi=hi};
     double x = unit(s);
+#if AH_BITS > 128
+    wide edge = (wide)1 << 127;
+    if (lo < -edge || hi >= edge) return big_sample(tc,lo,hi,x);
+#endif
     __uint128_t width = (__uint128_t)hi - (__uint128_t)lo;
     if (width < 256) {
         add(&p, lo); add(&p, hi); special(&p); diffuse(&p);
@@ -200,29 +231,15 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
             }
         }
     }
-    double z = log2(257) / 13;
-    double density = .35355339059327423 * pow(1 + z*z/2, -1.5) / (13*257*log(2));
-    double alpha = 1 / (512*density + (1 - (outer(256) - outer(-256))));
-    double beta = alpha*density*512, edge = alpha*outer(-256);
-    double a = cdf((double)lo - .5, alpha, beta, edge);
-    double b = cdf((double)hi + .5, alpha, beta, edge);
-    if (b - a < 1e-13) {
+    bool uniform = false;
+    double value = quantile(s, (double)lo, (double)hi, &uniform);
+    if (uniform) {
         __uint128_t rem, next;
         __uint128_t n = width + 1;
         __uint128_t top = product(s, n, &rem);
         if (rem > -(__uint128_t)n && product(s, n, &next) > ~rem) top++;
-        return (wide)((__uint128_t)lo + top);
+        return (__int128)((__uint128_t)lo + top);
     }
-    x = a + unit(s)*(b-a);
-    double value;
-    if (x > edge && x < edge + beta)
-        value = -256 + 512*((x-edge)/beta);
-    else {
-        double q = x > edge ? outer(256)+(x-edge-beta)/alpha : x/alpha;
-        double y = 13*((2*q-1)/sqrt(2*q*(1-q)));
-        value = copysign(tail(fabs(y)*log(2)), y);
-    }
-    value = round(value);
     if (value >= 0x1p127) return hi;
     if (value <= -0x1p127) return lo;
     return (wide)value < lo ? lo : (wide)value > hi ? hi : (wide)value;
@@ -263,7 +280,13 @@ u64 ah_uint(ah_case *tc, u64 lo, u64 hi) {
     return draw(tc, false, lo, hi, 0);
 }
 
-wide ah_int128(ah_case *tc, wide lo, wide hi) {
+#if AH_BITS > 128
+wide ah_int192(ah_case *tc, wide lo, wide hi) {
+    return draw(tc, false, lo, hi, 0);
+}
+#endif
+
+__int128 ah_int128(ah_case *tc, __int128 lo, __int128 hi) {
     return draw(tc, false, lo, hi, 0);
 }
 
@@ -280,7 +303,7 @@ static const char digits[] =
 #include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
-    unsigned char data[1543] = {0, tc->used};
+    unsigned char data[2055] = {0, tc->used};
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
@@ -291,8 +314,8 @@ static void encode(const ah_case *tc, char *out) {
             data[n++] = 10;
             unsigned pos = n;
             n += 4;
-            __uint128_t bits = c.value;
-            for (int j = 0; j < 16; j++, bits >>= 8) data[n++] = bits;
+            uwide bits = c.value;
+            for (int j = 0; j < AH_BITS/8; j++, bits >>= 8) data[n++] = bits;
             while (n > pos + 5 &&
                    ((data[n-1] == 0 && data[n-2] < 128) ||
                     (data[n-1] == 255 && data[n-2] >= 128))) data[--n] = 0;
@@ -350,13 +373,13 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
             } else size = 1u << (code % 5);
             if (size > r->left) return false;
             bool negative = (code < 5 || code == 10) && size && r->data[size-1] >= 128;
-            __uint128_t value = negative ? ~(__uint128_t)0 : 0;
+            uwide value = negative ? ~(uwide)0 : 0;
             bool fits = true;
             for (unsigned j = size; j; j--) {
-                if (j > 16 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
+                if (j > AH_BITS/8 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
                 value = (value << 8) | r->data[j-1];
             }
-            if (fits && (value >> 127) == negative) item = (choice){.value=(wide)value};
+            if (fits && (value >> (AH_BITS-1)) == negative) item = (choice){.value=(wide)value};
         } else if (tag == 1) {
             if (!r->left) return false;
             item = (choice){.flag=true, .value=*r->data != 0};
@@ -381,9 +404,9 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
 
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
-    unsigned char raw[1545], plain[1542];
+    unsigned char raw[2055], plain[2054];
     size_t len = strlen(blob);
-    if (len < 4 || len % 4 || len > 2060) return false;
+    if (len < 4 || len % 4 || len > 2740) return false;
     unsigned n = 0, bits = 0, buf = 0;
     size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
     for (size_t i = 0; i < len - pad; i++) {

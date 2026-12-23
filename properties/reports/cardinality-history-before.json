@@ -1,0 +1,359 @@
+{
+  "seed": 1481001,
+  "examples": [
+    {
+      "count": 2,
+      "below": 1,
+      "seed": 0,
+      "budget": 10
+    },
+    {
+      "count": 3,
+      "below": 1,
+      "seed": 413835,
+      "budget": 23
+    },
+    {
+      "count": 127,
+      "below": 1,
+      "seed": 455244206,
+      "budget": 24
+    },
+    {
+      "count": 256,
+      "below": 128,
+      "seed": 256,
+      "budget": 13
+    },
+    {
+      "count": 129,
+      "below": 64,
+      "seed": 4351307,
+      "budget": 14
+    },
+    {
+      "count": 128,
+      "below": 64,
+      "seed": 6190,
+      "budget": 10
+    },
+    {
+      "count": 65535,
+      "below": 1,
+      "seed": 27051982,
+      "budget": 24
+    },
+    {
+      "count": 127,
+      "below": 63,
+      "seed": 432,
+      "budget": 20
+    },
+    {
+      "count": 680564733841876926926749214863536422911,
+      "below": 1,
+      "seed": 3091989,
+      "budget": 20
+    },
+    {
+      "count": 257,
+      "below": 128,
+      "seed": 234,
+      "budget": 14
+    },
+    {
+      "count": 3,
+      "below": 2,
+      "seed": 510510,
+      "budget": 15
+    },
+    {
+      "count": 680564733841876926926749214863536422913,
+      "below": 1,
+      "seed": 1790,
+      "budget": 22
+    }
+  ],
+  "sha256": "3a16c57c8fbf67ee06df4a45ba67e274c2b98460281edc16bba8837f461ae2e8",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:67: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "python": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "python-frontend": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "c": {
+      "positive": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative": {
+        "counts": {
+          "worker": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "replay:error": 12
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          }
+        }
+      }
+    },
+    "java": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    },
+    "racket": {
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "d92ab73f4c87c97c38f480dcc77759324a25cadb"
+}
