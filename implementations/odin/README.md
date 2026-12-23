@@ -211,15 +211,20 @@ generation and replay can cross zero. Shrinking outside i128 currently
 covers one-sided ranges with a distance of at most 2^128 − 1 between
 endpoints. Wide divisibility checks accept positive i64 divisors.
 
-From `properties/`, these checks matched 576 programs, 263 failure
-replays and 263 changed predicates. The bigint family includes bounds
-near 2¹⁰²⁴.
+From `properties/`, these checks matched 768 programs, 455 failure
+replays and 455 changed predicates. The bigint family includes bounds
+near 2¹⁰²⁴. The two replay block families cover 192 failures with varying
+byte widths and repeated patterns. Generation checks exact blob strings.
+Strict replay checks decoded tape bytes and requires a passing event for
+each changed predicate. It skipped the 25 programs without a failure.
 
 ```bash
 w=../implementations/odin/build/check
 python differential.py --family signed-cardinality --family bigint --family integer-i128-seam --seed 1451990 --cases 96 --vary-budget --out /tmp/odin-wide.json --worker "$w"
 python differential.py --family i128-failure --family wide-offset-failure --family wide-residue --seed 1451990 --cases 96 --vary-budget --out /tmp/odin-offsets.json --worker "$w"
-python recheck.py /tmp/odin-wide.json /tmp/odin-offsets.json --worker "$w" --replay --check-fixed
+python differential.py --family replay-block-width --family replay-block-pattern --seed 1451990 --cases 96 --vary-budget --out /tmp/odin-blocks.json --worker "$w"
+python recheck.py /tmp/odin-wide.json /tmp/odin-offsets.json /tmp/odin-blocks.json --worker "$w" --replay --check-fixed
+python recheck.py /tmp/odin-offsets.json /tmp/odin-blocks.json --worker "$w" --replay-only --check-fixed
 ```
 
 ## Scope
