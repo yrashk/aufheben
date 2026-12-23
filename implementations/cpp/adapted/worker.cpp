@@ -212,8 +212,16 @@ Handle compile(const json& p) {
     if (kind=="tree") {
         auto leaf=compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
         return gs::recursive(leaf,[](auto child) {
-            // Project directly. A map span would change later mutation proposals.
-            return project(gs::tuples(child,child));
+            // Preserve the tuple span. Implicit JSON conversion treats a pair
+            // of tagged integers as key/value entries and drops one leaf.
+            auto pair=gs::tuples(child,child);
+            return Handle(new WireGenerator(pair.label(),[pair](const hegel::TestCase& tc) {
+                auto [left,right]=pair.do_draw(tc);
+                auto result=json::array();
+                result.push_back(std::move(left));
+                result.push_back(std::move(right));
+                return result;
+            }));
         },{number(p.at("depth")),number(p.at("leaves"))});
     }
     if (kind=="sequence") {

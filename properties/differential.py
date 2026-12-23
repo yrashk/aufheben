@@ -1146,7 +1146,10 @@ class Campaign:
             if self.control and p["kind"] == "tree":
                 # Only corrupt a discarded attempt, preserving the entire successful suffix.
                 def width(tree):
-                    return 1 + sum(map(width, tree)) if isinstance(tree, list) else 2
+                    # The wire format also uses pairs for lossless integer leaves.
+                    if not isinstance(tree, list) or tree[0] == "integer":
+                        return 2
+                    return 1 + sum(map(width, tree))
                 for event in actual.get("trace", []):
                     nodes = event["choice_nodes"]
                     offset = 0 if p["leaves"] == 1 else 1 + int(nodes[0]["value"])

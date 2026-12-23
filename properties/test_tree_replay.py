@@ -13,7 +13,7 @@ REPORTS = Path(__file__).parent / "reports"
 class RecursiveCampaign(unittest.TestCase):
     def test_regenerate_inputs(self):
         for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values", "ocaml-trees", "ocaml-root-before",
-                     "haskell-trees", "swift-trees"):
+                     "haskell-trees", "swift-trees", "lean-trees", "odin-trees", "zig-trees"):
             report = json.loads((REPORTS / (name + ".json")).read_text())
             for batch in report["batches"]:
                 family = batch["family"]
@@ -23,6 +23,36 @@ class RecursiveCampaign(unittest.TestCase):
                       seed=salt, test_cases=report["cases"], phases=[h.Phase.generate],
                       database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
                 self.assertEqual(batch["inputs"], inputs)
+
+    def test_integer_tree_inputs_and_shrunk_controls(self):
+        import tree_integers
+        for name in ("cpp-tree-integers-before", "tree-integers-control"):
+            report = json.loads((REPORTS / (name + ".json")).read_text())
+            batch, = report["batches"]
+            inputs = []
+            h.run(lambda tc: inputs.append(tree_integers.draw(tc, report["seed"])),
+                  seed=report["seed"], test_cases=report["cases"], phases=[h.Phase.generate],
+                  database=None, print_blob=False, suppress_health_check=[h.HealthCheck.too_slow])
+            self.assertEqual(inputs, batch["inputs"])
+            finding, = batch["findings"]
+            case = finding["reduced"]
+            run = oracle.record(case["program"], case["seed"], case["budget"])
+            response = ref.encode(dict(trace=run["trace"], result=run["result"]))
+            diff = finding["difference"]
+            event = response["trace"][diff["call"]]
+            minimum = ["integer", str(-(2**63))]
+            if report["control"]:
+                self.assertEqual(event["draws"], [minimum])
+                with patch("differential.request", return_value=response):
+                    self.assertEqual(Campaign(None, control=True).check(case), diff)
+                self.assertEqual(diff["rust_draws"], diff["candidate_draws"])
+            else:
+                self.assertEqual(event["draws"], [[minimum, minimum]])
+                self.assertEqual(diff["candidate"], {"integer": minimum[1]})
+                oracle.validate_tree(case["program"], event, fresh=True, encoded=True)
+                with self.assertRaisesRegex(ValueError, "tree choices disagree"):
+                    oracle.validate_tree(case["program"], dict(event, draws=diff["candidate_draws"]),
+                                         fresh=True, encoded=True)
 
     def test_forced_replay_decisions(self):
         import tree_markers as markers

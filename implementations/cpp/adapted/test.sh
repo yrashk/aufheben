@@ -37,3 +37,8 @@ sh test_tree_replay.sh build/adapted-worker
 tree='{"program":{"kind":"tree","depth":2,"leaves":1,"lo":0,"hi":0},"seed":["integer","15998078693349660343"],"budget":12}'
 printf '%s\n' "$tree" | build/adapted-worker |
     grep -Eq '"p":0\.2\}[^]]*\],"draws":\[0\],"phase":"generate","verdict":"pass"\}\]\}$'
+
+# F170. Two tagged integer leaves must not become a one-key JSON object.
+leaf='["integer","-9223372036854775808"]'
+printf '{"program":{"kind":"tree","depth":1,"leaves":2,"lo":%s,"hi":%s},"seed":1451980,"budget":8}\n' "$leaf" "$leaf" |
+    build/adapted-worker | grep -Fq "\"draws\":[[$leaf,$leaf]]"

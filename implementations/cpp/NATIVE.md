@@ -119,3 +119,11 @@ C++ additions. Each implements the adapted generator interface and draws
 through the same native sampler as the standalone frontend. The worker
 uses these handles for character filters, text, bytes, IP addresses and
 UUIDs. The verifier now checks every frozen run without a skip list.
+
+### Tagged leaves in recursive trees
+
+The [adapted worker](adapted/worker.cpp) creates the JSON array for a
+pair explicitly. Automatic conversion of two tagged integer leaves
+can construct an object and discard a duplicate key. The regression
+uses the signed 64-bit minimum in both positions. It keeps the upstream
+tuple label and introduces no map span. See the [reduced witness](../../properties/reports/cpp-tree-integers-before.json).

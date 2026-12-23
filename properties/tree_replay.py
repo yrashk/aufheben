@@ -2,6 +2,7 @@
 import argparse
 import base64
 from contextlib import ExitStack
+import hashlib
 import json
 from pathlib import Path
 import shlex
@@ -23,7 +24,7 @@ def probes(report):
         # Generate one random draw, irrespective of the original campaign budget.
         item = dict(program=p, seed=case["seed"])
         event, blob = reference(item)
-        validate_tree(p, dict(event, verdict="pass"), fresh=True)
+        validate_tree(p, dict(event, verdict="pass"), fresh=True, encoded=True)
         replayed, _ = reference(item, blob)
         if difference(event["draws"], replayed["draws"]):
             raise ValueError(("reference replay", case))
@@ -51,25 +52,42 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--worker", action="append", required=True)
+    parser.add_argument("--record", type=Path, help="write a report only after every worker passes")
+    parser.add_argument("--ids", nargs="+", help="worker IDs in the same order as --worker")
     args = parser.parse_args()
-    total = 0
+    if args.record:
+        if args.record.resolve() == args.report.resolve():
+            parser.error("refusing to overwrite replay inputs")
+        if not args.ids or len(args.ids) != len(args.worker) or len(set(args.ids)) != len(args.worker):
+            parser.error("recording requires one distinct ID per worker")
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    elif args.ids:
+        parser.error("--ids requires --record")
+    raw = args.report.read_bytes()
+    total = forced = 0
     with ExitStack() as stack:
         workers = [stack.enter_context(subprocess.Popen(shlex.split(cmd), stdin=subprocess.PIPE,
                                                         stdout=subprocess.PIPE, text=True))
                    for cmd in args.worker]
-        for item in probes(json.loads(args.report.read_text())):
+        for item in probes(json.loads(raw)):
             for worker in workers:
                 try:
                     verify(worker, item)
                 except ValueError as e:
                     raise ValueError(worker.args, str(e)) from e
             total += 1
+            forced += int(item["event"]["choice_nodes"][-1]["was_forced"])
         for worker in workers:
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError(worker.args)
     if not total:
         parser.error("no cases")
+    if args.record:
+        report = dict(revision=revision, hegeltest=h.__version__, libhegel=h._native.version(),
+                      source=args.report.name, sha256=hashlib.sha256(raw).hexdigest(),
+                      programs=total, forced_stops=forced, workers={name: total for name in args.ids})
+        args.record.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(total, "tree programs per worker,", len(workers), "workers")
 
 

@@ -254,7 +254,7 @@ def tree_needs_retry(depth, goal, leaves):
     return False
 
 
-def validate_tree(p, event, *, fresh=False):
+def validate_tree(p, event, *, fresh=False, encoded=False):
     """Read every depth-first attempt, including prefixes abandoned at the leaf cap."""
     nodes = iter(event["choice_nodes"])
 
@@ -310,6 +310,8 @@ def validate_tree(p, event, *, fresh=False):
         break
     else:
         expected, verdict = [], "interrupted"
+    if encoded:
+        expected = ref.encode(expected)
     if list(nodes) or event["verdict"] != verdict or difference(expected, event["draws"]):
         raise ValueError("tree choices disagree with result")
 
