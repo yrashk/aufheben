@@ -12,3 +12,7 @@ build/%.o: %.fi hegel.fi
 test: build/test.o worker.c
 	$(CC) -O2 -DSELF_TEST worker.c build/test.o -Wl,-z,noexecstack -lm -o build/test
 	build/test
+
+.PHONY: test-products
+test-products: build/worker
+	sh products.sh
