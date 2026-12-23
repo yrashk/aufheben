@@ -35,6 +35,13 @@ internal sealed class Stream64(ulong a, ulong b, ulong c, ulong d)
     }
 
     public Stream64 Spawn() => new(Word(), Word(), Word(), Word());
+    internal Stream64 Child()
+    {
+        var child = Spawn();
+        child.weights = weights;
+        FloatWeights.CopyTo(child.FloatWeights, 0);
+        return child;
+    }
     public double Unit() => (Word() >> 11) / 9007199254740992.0;
     public int Index(int n)
     {

@@ -52,9 +52,33 @@ internal static class Tests
         Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(6, true), replay));
     }
 
+    static void ChildStreams()
+    {
+        static void Threshold(TestCase tc, int limit)
+        {
+            var child = tc.Clone().Clone();
+            if (child.Draw(Generators.BigIntegers().Min(0).Max(100)) >= limit)
+                throw new InvalidOperationException();
+        }
+        for (ulong seed = 0; seed < 8; seed++)
+        {
+            var failure = Property.Run(tc => Threshold(tc, 17),
+                new Settings { Seed = seed, TestCases = 80 }).Failures.Single();
+            Require((BigInteger)failure.Draws.Values.Single()! == 17);
+            var replay = new Settings { ReproduceFailure = [failure.ReproduceBlob] };
+            Require(Property.Run(tc => Threshold(tc, 17), replay).Failures.Count == 1);
+            Throws<DidNotReproduceException>(() => Property.Run(tc => Threshold(tc, 18), replay));
+            Throws<DidNotReproduceException>(() => Property.Run(tc => tc.Clone().Draw(Generators.Booleans()), replay));
+        }
+        var x = BigInteger.One << 480;
+        Require(Blob.Encode([new Blob.CloneRecord([x,x+1])]) ==
+            "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa");
+    }
+
     public static int Run()
     {
         Counted();
+        ChildStreams();
         const string tape = "AXicY2QAAi5BBgzQwAAAA3cAnQ==";
         var request = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"integer","lo":0,"hi":["integer","170141183460469231731687303715884105728"],"fail_at":1,"fail_through":1}}

@@ -2,8 +2,8 @@ namespace Hegel;
 
 // Single-block V1 writer following miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 internal sealed class ShortDeflate {
-    private static readonly int[] lengths = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131};
-    private static readonly int[] distances = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129};
+    private static readonly int[] lengths = {3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258};
+    private static readonly int[] distances = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257};
     private static readonly int[] order = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
     private readonly record struct Token(int symbol, int value, int extra) {}
     private record Tree(int weight, int serial, Tree? left, Tree? right) {}
@@ -110,26 +110,47 @@ internal sealed class ShortDeflate {
 
     // raw[0] is the envelope tag. Offset zero of the body is the empty chain.
     internal static byte[]? Pack(byte[] raw) {
-        if (raw.Length>148) return null;
+        if (raw.Length>301) return null;
         return new ShortDeflate().encode(raw);
     }
 
     private byte[]? encode(byte[] raw) {
-        int[] best=new int[raw.Length+1], back=new int[raw.Length];
-        for (int i=1; i<raw.Length; i++) {
-            best[i]=2;
-            for (int j=i-1; j>1; j--) {
-                int k=0;
-                while (i+k<raw.Length && raw[i+k]==raw[j+k]) k++;
-                if (k>best[i]) { best[i]=k; back[i]=i-j; }
+        int[] prior = new int[raw.Length];
+        var heads = new Dictionary<int,int>();
+        for (int i=2; i+2<raw.Length; i++) {
+            int hash = (raw[i]<<10 ^ raw[i+1]<<5 ^ raw[i+2]) & 32767;
+            prior[i] = heads.GetValueOrDefault(hash);
+            heads[hash] = i;
+        }
+        // A suffix match spends the whole probe, even for a short match.
+        (int,int) Match(int i, int n) {
+            int limit = Math.Min(258, raw.Length-i), d=0, j=i;
+            for (int probes=n<32 ? 43 : 11; probes>0 && n<limit; probes--) {
+                for (int k=0; k<3; k++) {
+                    j = prior[j];
+                    if (j==0) return (n,d);
+                    if (raw[i+n-1]!=raw[j+n-1] || raw[i+n]!=raw[j+n]) continue;
+                    int len=0;
+                    while (len<limit && raw[i+len]==raw[j+len]) len++;
+                    if (len>n) { n=len; d=i-j; }
+                    break;
+                }
             }
+            return (n,d);
         }
         var items=new List<Token>();
         for (int i=1; i<raw.Length;) {
-            if (back[i]==0 || best[i+1]>best[i]) items.Add(new Token(raw[i++]&255,0,0));
+            var (n,d)=Match(i,2);
+            while (d>0 && n<128) {
+                var next=Match(i+1,n);
+                if (next.Item2==0) break;
+                items.Add(new Token(raw[i++],0,0));
+                (n,d)=next;
+            }
+            if (d==0) items.Add(new Token(raw[i++],0,0));
             else {
-                items.Add(new Token(257+slot(lengths,best[i]),best[i],back[i]));
-                i+=best[i];
+                items.Add(new Token(257+slot(lengths,n),n,d));
+                i+=n;
             }
         }
         items.Add(new Token(256,0,0));
@@ -155,7 +176,7 @@ internal sealed class ShortDeflate {
             emit(literals[t.symbol],lit[t.symbol]);
             if (t.extra==0) continue;
             int j=t.symbol-257;
-            emit(t.value-lengths[j],Math.Max(0,j/4-1));
+            emit(t.value-lengths[j],j==28 ? 0 : Math.Max(0,j/4-1));
             j=slot(distances,t.extra);
             emit(offsets[j],dist[j]);
             emit(t.extra-distances[j],Math.Max(0,j/2-1));

@@ -57,7 +57,7 @@ internal sealed class ByteCodec : JsonConverter<byte[]>
 internal sealed class Counterexample : Exception;
 internal static class Program
 {
-    static readonly JsonSerializerOptions Options = new() { Converters = { new IntegerCodec(), new DoubleCodec(), new ByteCodec() } };
+    static readonly JsonSerializerOptions Options = new() { MaxDepth = 512, Converters = { new IntegerCodec(), new DoubleCodec(), new ByteCodec() } };
     static I Number(J? n) => n is JsonArray a && (string?)a[0] == "integer" ? I.Parse((string)a[1]!) : I.Parse(n!.ToString());
     static Generator<object> Box<T>(Generator<T> gen) => new(gen.Label, tc => gen.Generate(tc)!);
 
@@ -159,10 +159,31 @@ internal static class Program
             throw new ArgumentException("List replay requires a sum predicate");
         bool counted = kind == "counted";
         if (counted && Number(p["lo"]) != 0) throw new ArgumentException("Expected lower bound zero");
-        var gen = counted ? null : Compile(p);
+        var gen = counted || kind == "streams" ? null : Compile(p);
+        I Streams(TestCase tc)
+        {
+            List<TestCase> sources = [tc];
+            I total = 0;
+            foreach (var item in p["steps"]!.AsArray())
+            {
+                var a = item!.AsArray();
+                var source = sources[(int)a[1]!];
+                switch ((string)a[0]!)
+                {
+                    case "clone": sources.Add(source.Clone()); break;
+                    case "boolean": if (source.Draw(Generators.Booleans())) total++; break;
+                    case "int":
+                        total += source.Draw(new BigIntegerGenerator(Number(a.Count == 4 ? a[2] : p["lo"]),
+                            Number(a.Count == 4 ? a[3] : p["hi"])));
+                        break;
+                    default: throw new ArgumentException("Unknown child operation");
+                }
+            }
+            return total;
+        }
         void Body(TestCase tc)
         {
-            object draw = counted
+            object draw = kind == "streams" ? Streams(tc) : counted
                 ? (I)tc.DrawCounted((int)Number(p["hi"]), (bool?)p["sized"] == true).Count
                 : tc.Draw(gen!);
             if (mixedReplay) throw new Counterexample();
@@ -183,6 +204,7 @@ internal static class Program
         {
             Seed = standalone ? 0UL : (ulong)Number(request["seed"]),
             TestCases = budget,
+            Shrink = kind != "streams" || (bool?)p["shrink"] == true,
             SuppressHealthCheck = (bool?)p["suppress_filter"] == true ? HealthCheck.FilterTooMuch : HealthCheck.None,
             ReproduceFailure = blob == null ? [] : [blob]
         };
@@ -208,7 +230,7 @@ internal static class Program
             // The public API signals a vanished failure after observing the callback.
             // A decoder error has no completed callback and must still propagate.
             try { engine.Run(); }
-            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine" or "counted") && p["fail_at"] != null &&
+            catch (DidNotReproduceException) when ((kind is "list" or "integer" or "affine" or "counted" or "streams") && p["fail_at"] != null &&
                 trace.Count == 1 &&
                 Equals(trace[0]["verdict"], "pass")) { }
             return JsonSerializer.SerializeToNode(new { @event = trace.Single(), blob = encoded }, Options)!;
@@ -290,7 +312,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float" or "list" or "integer" or "affine" or "counted" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "ipv4" or "ipv6" or "uuid" or "binary" or "text" or "characters" or "float" or "list" or "integer" or "affine" or "counted" or "streams" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

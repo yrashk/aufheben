@@ -8,10 +8,27 @@ internal static class Blob
         using var bytes = new MemoryStream();
         using var writer = new BinaryWriter(bytes);
         writer.Write((byte)0);
+        Write(writer, values);
+        if (compress && bytes.Length-1 <= (64 << 20))
+        {
+            if (bytes.Length <= 301 && ShortDeflate.Pack(bytes.ToArray()) is byte[] block)
+                return Convert.ToBase64String(block);
+            using var packed = new MemoryStream();
+            packed.WriteByte(1);
+            using (var z = new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionLevel.Optimal, true))
+                z.Write(bytes.GetBuffer(), 1, (int)bytes.Length-1);
+            if (packed.Length < bytes.Length) return Convert.ToBase64String(packed.ToArray());
+        }
+        return Convert.ToBase64String(bytes.ToArray());
+    }
+
+    static void Write(BinaryWriter writer, object[] values)
+    {
         writer.Write(values.Length);
         foreach (var x in values)
         {
-            if (x is bool b) { writer.Write((byte)1); writer.Write(b); }
+            if (x is CloneRecord branch) { writer.Write((byte)5); Write(writer, branch.Children); }
+            else if (x is bool b) { writer.Write((byte)1); writer.Write(b); }
             else if (x is double d) { writer.Write((byte)2); writer.Write(d); }
             else if (x is byte[] binary)
             {
@@ -32,17 +49,6 @@ internal static class Blob
                 writer.Write(data.Length); writer.Write(data);
             }
         }
-        if (compress && bytes.Length-1 <= (64 << 20))
-        {
-            if (bytes.Length <= 148 && ShortDeflate.Pack(bytes.ToArray()) is byte[] block)
-                return Convert.ToBase64String(block);
-            using var packed = new MemoryStream();
-            packed.WriteByte(1);
-            using (var z = new System.IO.Compression.ZLibStream(packed, System.IO.Compression.CompressionLevel.Optimal, true))
-                z.Write(bytes.GetBuffer(), 1, (int)bytes.Length-1);
-            if (packed.Length < bytes.Length) return Convert.ToBase64String(packed.ToArray());
-        }
-        return Convert.ToBase64String(bytes.ToArray());
     }
 
     public static object[] Decode(string blob)
@@ -100,7 +106,7 @@ internal static class Blob
         return Records(r, bytes.Length, 0);
     }
 
-    private sealed record CloneRecord(object[] Children);
+    internal sealed record CloneRecord(object[] Children);
     // A complete tape may have an unused text suffix outside the scalar domain.
     // Keep it distinct from a string so Sized<string> rejects any attempt to draw it.
     private sealed record NonScalarText;

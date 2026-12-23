@@ -71,7 +71,7 @@ internal static class Scalar
     static I Rank(I x) => 2 * I.Abs(x) - (x > 0 ? 1 : 0);
     static I Unrank(I x) => x.IsEven ? -(x / 2) : (x + 1) / 2;
 
-    public static I Reduce(I initial, Bounds bounds, Func<I, bool, bool> evaluate)
+    public static I Reduce(I initial, Bounds bounds, Func<I, bool, bool> evaluate, int depth = 0, Action<int>? cut = null)
     {
         bool reflected = bounds.max_value < 0;
         I origin = I.Clamp(0, bounds.min_value, bounds.max_value);
@@ -127,22 +127,46 @@ internal static class Scalar
             () => { Neighbor(1, best); Replace(hi > -lo ? hi : lo, true); },
             Mutate
         ];
-        while (true)
+        if (depth > 0) passes.Insert(1, () => Delete(depth));
+        void Delete(int level)
         {
-            List<Action> improved = [], idle = [];
-            foreach (var pass in passes)
+            if (level > 0) for (int i=0; i<9; i++) cut!(level);
+        }
+        void Descend(int level)
+        {
+            if (level == depth) { Leaf(); return; }
+            Delete(level);
+            cut!(level + 1);
+            I start = best, old;
+            do { old = best; Descend(level + 1); } while (old != best);
+            if (start == best) return;
+            Descend(level + 1);
+            Delete(level);
+            cut!(level + 1);
+        }
+        Descend(0);
+        return Restore(best);
+
+        void Leaf()
+        {
+            var order = passes;
+            while (true)
             {
-                I before = best, previous;
-                do
+                List<Action> improved = [], idle = [];
+                foreach (var pass in order)
                 {
-                    previous = best;
-                    pass();
-                } while (pass != Mutate && previous != best);
-                (best == before ? idle : improved).Add(pass);
+                    I before = best, previous;
+                    do
+                    {
+                        previous = best;
+                        pass();
+                    } while (pass != Mutate && previous != best);
+                    (best == before ? idle : improved).Add(pass);
+                }
+                if (improved.Count == 0) return;
+                improved.AddRange(idle);
+                order = improved;
             }
-            if (improved.Count == 0) return Restore(best);
-            improved.AddRange(idle);
-            passes = improved;
         }
     }
 }

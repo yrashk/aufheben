@@ -8,6 +8,7 @@ public sealed record Settings
 {
     readonly long count = 100;
     public long TestCases { get => count; init => count = value > 0 ? value : throw new ArgumentOutOfRangeException(nameof(TestCases)); }
+    public bool Shrink { get; init; } = true;
     public ulong? Seed { get; init; }
     public HealthCheck SuppressHealthCheck { get; init; }
     public IReadOnlyList<string> ReproduceFailure { get; init; } = [];
@@ -76,7 +77,19 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 n.constraints is Bounds bounds && bounds.min_value.IsZero).All(x => x);
         var counted = failure.Case.Counted;
         if (counted.HasValue && tape.Length != 1 + (int)(I)tape[0]) counted = null;
-        if (counted.HasValue || pair || list || (tape.Length == 1 && tape[0] is I))
+        var leaf = failure.Case;
+        while (leaf.OnlyChild != null) leaf = leaf.OnlyChild;
+        bool scalar = leaf.Nodes.Count == 1 && leaf.Nodes[0].value is I;
+        if (tape.Any(x => x is Blob.CloneRecord) && (!settings.Shrink || !scalar))
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var check = Invoke(null, tape);
+                observe?.Invoke(check, "unreported", null);
+                if (check.Error == null) throw new DidNotReproduceException("Unstable failure");
+            }
+        }
+        else if (settings.Shrink && (counted.HasValue || pair || list || scalar))
         {
             for (int i = 0; i < 5; i++)
             {
@@ -84,7 +97,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 observe?.Invoke(check, "unreported", null);
                 if (check.Error == null) throw new DidNotReproduceException("Unstable failure");
             }
-            var bounds = (Bounds)failure.Case.Nodes[list ? 1 : 0].constraints;
+            var bounds = (Bounds)leaf.Nodes[list ? 1 : 0].constraints;
             bool Evaluate(object[] choices, bool eligible, bool partial)
             {
                 var candidate = Invoke(null, choices, partial);
@@ -99,9 +112,18 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
                 tape = new ListReducer(tape.OfType<I>().ToArray(), failure.Case.ListMinimum, failure.Case.ListLimit, bounds.max_value, stream, Evaluate).Run();
             else
             {
-                bool coarse = bounds.min_value == 0 && (I)tape[0] <= 10;
-                tape = [Scalar.Reduce((I)tape[0], bounds, (x, eligible) =>
-                    Evaluate([x], eligible && !(coarse && x == 0), false))];
+                static object[] Wrap(int depth, object[] values)
+                {
+                    while (depth-- > 0) values = [new Blob.CloneRecord(values)];
+                    return values;
+                }
+                I initial = (I)leaf.Nodes[0].value;
+                int depth = leaf.Depth;
+                bool coarse = depth == 0 && bounds.min_value == 0 && initial <= 10;
+                I best = Scalar.Reduce(initial, bounds, (x, eligible) =>
+                    Evaluate(Wrap(depth, [x]), eligible && !(coarse && x == 0), false),
+                    depth, level => Evaluate(Wrap(level, []), false, true));
+                tape = Wrap(depth, [best]);
             }
         }
         return Replay(Blob.Encode(tape));

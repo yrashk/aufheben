@@ -16,16 +16,38 @@ public sealed partial class TestCase
     readonly Dictionary<string, List<(int Start, int End)>> spans = [];
     internal readonly List<Node> Nodes = [];
     internal readonly Dictionary<string, object?> Draws = [];
-    internal object[] Values => Nodes.Select(n => n.value).ToArray();
+    readonly Dictionary<int,TestCase> children = [];
+    readonly List<object[]> childSpans = [];
+    readonly TestCase? parent;
+    internal int Depth => parent is null ? 0 : 1 + parent.Depth;
+    internal TestCase? OnlyChild => Nodes.Count == 1 ? children.GetValueOrDefault(0) : null;
+    internal object[] Values => Nodes.Select((node, i) => children.TryGetValue(i, out var child)
+        ? new Blob.CloneRecord(child.Values) : node.value).ToArray();
+
+    // A child owns its cursor, yet its observations appear in the original
+    // clone slot and its public draws are reported in callback order.
+    public TestCase Clone()
+    {
+        Check();
+        if (Depth >= 100) throw new HegelException("Clone depth exceeded");
+        var record = Nodes.Count < prefix.Length ? prefix[Nodes.Count] as Blob.CloneRecord : null;
+        if (strict && record == null) throw new DidNotReproduceException("Expected child stream");
+        var child = new TestCase(rng?.Child(), record?.Children, this);
+        children[Nodes.Count] = child;
+        Nodes.Add(new("clone", child.Nodes, false, new { spans = child.childSpans }));
+        return child;
+    }
     internal bool Closed;
     internal int ListMinimum, ListLimit;
-    internal TestCase(Stream64? rng, object[]? prefix)
+    internal TestCase(Stream64? rng, object[]? prefix, TestCase? parent = null)
     {
-        this.rng = rng?.Parameters();
+        this.rng = parent == null ? rng?.Parameters() : rng;
+        this.parent = parent;
+        if (parent != null) Draws = parent.Draws;
         strict = prefix != null && rng == null;
         this.prefix = prefix ?? [];
     }
-    void Check() { if (Closed) throw new HegelException("Test case is closed"); }
+    void Check() { parent?.Check(); if (Closed) throw new HegelException("Test case is closed"); }
     public T Draw<T>(Generator<T> generator, string? label = null)
     {
         Check();
@@ -42,8 +64,20 @@ public sealed partial class TestCase
         if (!spans.TryGetValue(label, out var group)) spans[label] = group = [];
         int slot = group.Count, start = Nodes.Count;
         group.Add(default);
+        string? tag = parent == null ? null : label switch
+        {
+            "integer" => "12151622342271564127", "int" => "4292566895643532246",
+            "boolean" => "11831254163728645249", "bool" => "14264759746430117512",
+            _ => null
+        };
+        int childSlot = childSpans.Count;
+        if (tag != null) childSpans.Add([tag, start, start, false]);
         try { return body(); }
-        finally { group[slot] = (start, Nodes.Count); }
+        finally
+        {
+            group[slot] = (start, Nodes.Count);
+            if (tag != null) childSpans[childSlot][2] = Nodes.Count;
+        }
     }
 
     internal I Integer(I lo, I hi, bool dependent = false) => Span("int", () => RawInteger(lo,hi,dependent));
