@@ -5861,3 +5861,33 @@ The [first 35 paths](reports/mixed-block-matrix.json) and
 [seven more](reports/mixed-block-new.json) split the first comparison.
 The [second comparison](reports/mixed-next-matrix.json) uses fresh inputs.
 The tests regenerate both sets and reject replacing the unit step by a clamp.
+
+### Supplemental Rattle comparisons
+
+At b73a1aa the native worker matched the [Boolean stream and block](reports/boolean-rattle.json)
+inputs and both [initial](reports/mixed-block-rattle.json) and
+[fresh](reports/mixed-next-rattle.json) mixed layouts. The website checks
+the ordered inputs against the historical samples before showing the
+Rattle rows. These supplemental tables do not affect the ranked sample.
+
+```bash
+worker=../implementations/rattle/bazel-bin/worker/worker
+python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json \
+  reports/boolean-{block,long}-{flat,grouped,nested}.json --worker rattle "$worker" --out /tmp/boolean-rattle.json
+for group in block next; do
+  python report_matrix.py reports/mixed-"$group"-{positive,negative,reversed,nested}.json \
+    --worker rattle "$worker" --out "/tmp/mixed-$group-rattle.json"
+done
+```
+
+The first native V1 decoder pass at cc4340b differed on 570 of 584
+inputs. The single Boolean tape `AAEAAAABAg==` uses byte 2 for true.
+The decoder also rejected valid first streams with trailing bytes.
+After 04fbb5e all 584 matched. The [worker notes](../implementations/rattle/README.md#v1-boolean-replay)
+give the remaining suffix limit. This command regenerates the inputs.
+
+```sh
+python decoder_campaign.py --seed 5611006 --cases 16 --worker "$worker"
+python integer_decoder.py --seed 5611006 --cases 16 --worker "$worker"
+python mixed_campaign.py --seed 5611006 --cases 16 --worker "$worker"
+```

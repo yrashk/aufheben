@@ -1,0 +1,51 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b73a1aa651d8120ccc7fc432d0d0baf906ebc992",
+  "sources": {
+    "mixed-block-negative.json": {
+      "count": 32,
+      "sha256": "58ba7e4d7cf9d72e16acf8fb8c5a037941ac5995e6faf6cbad02e2a67b13b386",
+      "start": 32
+    },
+    "mixed-block-nested.json": {
+      "count": 32,
+      "sha256": "29078aae846e5ef85ff969af5ec997e4dc3d40a191ffc032fecbf1ff3944196e",
+      "start": 96
+    },
+    "mixed-block-positive.json": {
+      "count": 32,
+      "sha256": "ec2b318108df9513dbf0927670a0b349193a2156fa72acc4dae236a29cd524e0",
+      "start": 0
+    },
+    "mixed-block-reversed.json": {
+      "count": 32,
+      "sha256": "8ac5c9d47c31a6df22f58010edd1326b4716a84e7e8a4696ea254c51837ca839",
+      "start": 64
+    }
+  },
+  "workers": {
+    "rattle": {
+      "mixed-block-negative.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-nested.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-positive.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "mixed-block-reversed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      }
+    }
+  }
+}

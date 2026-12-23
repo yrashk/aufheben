@@ -667,10 +667,16 @@ def mixed_block_law(data):
     require(cases == repeated and first.keys().isdisjoint(added),
             'Mixed block groups must partition the same sample')
     require(first.keys() | added.keys() == final.keys(), 'Mixed block recheck changed workers')
+    native_cases, native = read('block-rattle', 'Rattle')
+    native_fresh, native_final = read('next-rattle', 'Rattle fresh')
+    require(native_cases == cases and native_fresh == fresh and
+            native.keys() == native_final.keys() == {'rattle'} and 'rattle' not in final,
+            'Different Rattle mixed block sample')
     labels = worker_labels(data)
     profiles = profile_links(data)
     tables = []
-    for name, inputs, results in [('mixed-block', cases, first | added), ('mixed-next', fresh, final)]:
+    for name, inputs, results in [('mixed-block', cases, first | added | native),
+                                  ('mixed-next', fresh, final | native_final)]:
         require(results.keys() <= labels.keys(), 'Unknown mixed block worker')
         sample = dict(inputs=inputs, count=len(inputs), workers={k: {name: v} for k,v in results.items()})
         names = {k: worker_link(v, k, profiles) for k,v in labels.items()}
@@ -722,8 +728,11 @@ def boolean_stream_law(data):
     rechecked, fixed = load('block-recheck', 'Block and stream repairs')
     require(inputs + blocks == rechecked and first.keys() | fixed.keys() == paths.keys(),
             'Different repeated Boolean blocks')
-    _, fresh = load('long-matrix', 'Fresh blocks')
+    long_cases, fresh = load('long-matrix', 'Fresh blocks')
     require(fresh.keys() == paths.keys(), 'Incomplete long Boolean runs')
+    native_cases, native = load('rattle', 'Rattle streams and blocks')
+    require(native_cases == rechecked + long_cases and native.keys() == {'rattle'} and
+            'rattle' not in paths, 'Different Rattle Boolean samples')
     rows = []
     variants = ('plain', 'forced', 'fair', 'weighted')
     shapes = ('flat', 'grouped', 'nested')
@@ -764,7 +773,7 @@ def boolean_stream_law(data):
     <p>Each block schedule runs flat, grouped and nested versions.
     The first two columns cover 192 histories each, the third covers 96,
     and the last adds 48 fresh histories. Reruns replace only the measured
-    subsets. Rattle was outside this comparison. These checks do not affect rank.</p>
+    subsets. Rattle ran the same four groups separately. These checks do not affect rank.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Implementation</th>
     <th>1–10 cases</th><th>24 cases</th><th>Blocks · 11–32</th><th>Fresh · 33–64</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
     <p>{' · '.join(reports)}</p>{code}</details>"""
