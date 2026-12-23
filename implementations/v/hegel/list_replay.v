@@ -23,13 +23,21 @@ pub fn (g Series) inspect_list(blob string, property ListProperty) !Event {
 	p := g.continuation_probability()
 	for i in 0 .. g.maximum + 1 {
 		if g.minimum != g.maximum {
-			marker := r.next()!
-			more := marker.value != 0
 			forced := i < g.minimum || i == g.maximum
-			if !marker.flag || (forced && more != (i < g.maximum)) {
-				return error('incompatible continuation')
+			mut more := i < g.maximum
+			if forced {
+				// A forced slot only occupies a position. Skip its entire
+				// record, even if the supplied tag is a nested stream.
+				if r.left > 0 {
+					r.pos = record_end(r.data, r.pos, 0)!
+					r.left--
+				}
+			} else {
+				marker := r.next()!
+				if !marker.flag { return error('incompatible continuation') }
+				more = marker.value != 0
 			}
-			nodes << Choice{ flag: true, value: marker.value, p: p, forced: forced }
+			nodes << Choice{ flag: true, value: i64(more), p: p, forced: forced }
 			if !more { break }
 		} else if i == g.maximum {
 			break

@@ -36,6 +36,11 @@ declared suffix before running the property. The [worker](list_replay.v)
 compares list sums and thresholds with V's standard big integers.
 The [native tests](hegel/list_replay_test.v) replay generated lists and
 check forced markers, changed predicates and count-dependent bounds.
+For F220 the reader advances over a supplied forced slot using the
+record length, so an integer, byte string or nested stream consumes
+exactly one slot. The list bounds determine the canonical marker.
+A forced final stop may be omitted. Missing ordinary markers and
+malformed records remain invalid.
 
 **Unsigned choices.** The V sampler shares a generic integer distribution
 across signed and unsigned domains, following [Go's sampler](../go/stream.go).

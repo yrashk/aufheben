@@ -161,12 +161,16 @@
              ;; Structural choices use a low byte and have no mutation spans.
              (let* ((required (< i minimum))
                     (forced (or required stop (= i maximum)))
-                    (x (next-choice
-                        (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y required))))
-                        (lambda (source)
-                          (or required (and source (not forced)
-                                            (>= (logand 255 (word (source-rng source))) cutoff))))
-                        (lambda () (not (or stop (= i maximum)))))))
+                    ;; Replay consumes a forced slot regardless of its
+                    ;; type. At maximum length even an absent stop is valid.
+                    (x (if (and forced (eq :replay (trial-mode *trial*)))
+                           (progn (pop (trial-tape *trial*)) required)
+                           (next-choice
+                            (lambda (y) (and (typep y 'boolean) (or (not forced) (eq y required))))
+                            (lambda (source)
+                              (or required (and source (not forced)
+                                                (>= (logand 255 (word (source-rng source))) cutoff))))
+                            (lambda () (not (or stop (= i maximum))))))))
                (push (list :type "boolean" :value x :was-forced forced :constraints (list :p p))
                      (trial-nodes *trial*))
                x))))))

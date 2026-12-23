@@ -49,6 +49,14 @@ their previous order. Moving a sum between positions has its own
 priority, separate from lowering two values together. Fixed pairs
 take a separate path because they have no continuation flags.
 
+For F220, [the engine](engine.lisp) reconstructs required continuation
+flags during explicit replay. A present record consumes one slot even
+when it has a different type. Reaching the maximum or exhausting
+duplicate retries forces a stop, including on a tape with no final
+record. A non-forced decision still requires a Boolean. The
+[native tests](tests.lisp) compare the consumed tape with the canonical
+one and check missing and out-of-range elements.
+
 ## Recursive generators
 
 The [binary tree generator](tree.lisp) follows the [Python depth and leaf

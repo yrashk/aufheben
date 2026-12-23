@@ -89,9 +89,16 @@
 
 (let ((g (vectors (integers 0 5) 1 2)))
   (flet ((property () (draw g) (fail)))
-    (assert (equalp '(#(3 4)) (failure-values (replay #'property (encode-tape '(t 3 t 4 nil))))))
-    ;; Invalid, missing and wrongly typed continuations must fail strict replay.
-    (dolist (tape '((nil) (t 3) (t 3 t 4 t) (t 3 0)))
+    (let ((expected (encode-tape '(t 3 t 4 nil))))
+      (dolist (first '(t nil 99 (:clone t nil) "text"))
+        (dolist (suffix '(() (nil) (t) (99) ((:clone nil))))
+          (let* ((tape (list* first 3 t 4 suffix))
+                 (result (replay #'property (encode-tape tape))))
+            (assert (equalp '(#(3 4)) (failure-values result)))
+            (assert (equal expected (failure-blob result)))))))
+    ;; Optional markers remain mandatory Booleans. Element bounds and
+    ;; types apply even after the forced start consumes a stale record.
+    (dolist (tape '((nil) (t 3) (t 3 0) (nil 6 nil) (99 t nil)))
       (assert (rejects (lambda () (replay #'property (encode-tape tape))))))))
 
 (let ((g (vectors (one-of (list (booleans) (integers 1 4))) 2 5)) (count 0))
@@ -122,11 +129,12 @@
 (let ((g (vectors (integers 0 2) 1 2 :unique t))
       (prefix '(t 1 t 1 t 1 t 1 t 1)))
   (flet ((property () (draw g) (fail)))
-    (let* ((blob (encode-tape (append prefix '(nil)))) (r (replay #'property blob)))
-      (assert (equalp '(#(1)) (failure-values r)))
-      (assert (equal blob (failure-blob r))))
-    (dolist (bad (list prefix (append prefix '(t 2 nil))))
-      (assert (rejects (lambda () (replay #'property (encode-tape bad))))))))
+    ;; Duplicate exhaustion forces a stop just like reaching maximum size.
+    (let ((blob (encode-tape (append prefix '(nil)))))
+      (dolist (suffix '(nil (nil) (t 2 nil)))
+        (let ((r (replay #'property (encode-tape (append prefix suffix)))))
+          (assert (equalp '(#(1)) (failure-values r)))
+          (assert (equal blob (failure-blob r))))))))
 
 (let ((g (filtered #'oddp (integers 0 6))))
   (flet ((property () (draw g) (fail)))

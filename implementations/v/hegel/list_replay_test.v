@@ -56,13 +56,38 @@ fn test_list_stop_at_maximum_and_fixed_prefix() ! {
 	n := Choice{ value: 9 }
 	e := g.replay_list(encode([more, n, stop])!, sum9)!
 	assert e.nodes[2].forced
-	for bad in [[more, n, more], [more, n], [more, more, stop]] {
+	for tape in [[more, n, more], [more, n], [more, n, n]] {
+		assert g.replay_list(encode(tape)!, sum9)!.nodes == e.nodes
+	}
+	for bad in [[more, more, stop], [n, n, stop], [more]] {
 		if _ := g.inspect_list(encode(bad)!, sum9) {
 			assert false
 		}
 	}
 	fixed := Series{ kind: .list, minimum: 1, maximum: 1, low: 0, high: 9 }
 	assert fixed.replay_list(encode([n, n])!, sum9)!.draws == [i64(9)]
+}
+
+fn test_forced_list_start_and_nested_records() ! {
+	g := Series{ kind: .list, minimum: 1, maximum: 2, low: 0, high: 9 }
+	more := Choice{ flag: true, value: 1 }
+	stop := Choice{ flag: true }
+	n := Choice{ value: 9 }
+	expected := g.replay_list(encode([more, n, more, n, stop])!, sum9)!
+	for start in [stop, n, more] {
+		assert g.replay_list(encode([start, n, more, n])!, sum9)!.nodes == expected.nodes
+	}
+	// Clone with one Boolean, integer, ordinary continuation, integer, bytes.
+	raw := [u8(5), 0, 0, 0, 5, 1, 0, 0, 0, 1, 0, 0, 0, 9, 1, 1, 0, 0, 9, 3, 1, 0, 0, 0, 65]
+	assert g.replay_list(encode_envelope(raw)!, sum9)!.nodes == expected.nodes
+	if _ := g.inspect_list(encode_envelope(raw[..raw.len - 1])!, sum9) {
+		assert false
+	}
+	for bad in [[stop, n], [stop, n, n], [n, more, stop], [n, Choice{ value: 10 }, stop]] {
+		if _ := g.inspect_list(encode(bad)!, sum9) {
+			assert false
+		}
+	}
 }
 
 fn test_counted_recomputes_suffix_bounds() ! {
