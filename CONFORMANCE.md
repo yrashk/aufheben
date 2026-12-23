@@ -3963,7 +3963,7 @@ varied-budget programs. At 888666c signed 64-bit generation and short
 failure compression raised the Rattle sample to 335 matches with 685
 unsupported requests and zero differing responses. All 240 fresh
 [signed programs](properties/reports/rattle-signed.json) and all 255
-[interval edits](properties/reports/rattle-interval.json) across four
+[interval edits](properties/reports/rattle-interval-four.json) across four
 program shapes matched.
 
 The earlier merged sample at d4900ab covered 34 paths and 34,680
@@ -3983,6 +3983,13 @@ sample to 88 of 170 complete families, 539 exact matches and 481
 unsupported requests. The [vector campaign](properties/reports/rattle-vectors.json)
 matched 256 fresh histories. Native verification matched 609 of 739
 generation histories and 198 of 198 failure replays.
+
+At df26c66, Rattle matched 656 of 1,020 matrix programs and all six
+inputs in 107 of 170 families. There were 364 unsupported requests and
+no differing responses. The [stream comparisons](properties/README.md#rattle-stream-reductions)
+matched 368 fresh cases. The [full interval comparison](properties/reports/rattle-interval.json)
+matched all 490 edits across seven shapes. The depth check has an AnTT contract.
+Clone scheduling, ownership and complete shrink traces have test evidence.
 
 ### Six initial generator comparisons
 

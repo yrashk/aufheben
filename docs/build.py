@@ -651,7 +651,7 @@ def interval_law(ranked):
             'Wrong interval replay cohort')
     native = json.loads((directory / 'rattle-interval.json').read_text())
     require(native['workers'].keys() == {'rattle'} and
-            native['inputs'].keys() == native['workers']['rattle'].keys() and
+            native['inputs'].keys() == native['workers']['rattle'].keys() == data['inputs'].keys() and
             all(data['inputs'].get(k) == v for k,v in native['inputs'].items()) and
             all(data[k] == native[k] for k in ('seed', 'cases', 'hegeltest', 'libhegel')),
             'Different native Rattle inputs')
@@ -700,7 +700,7 @@ def interval_law(ranked):
     <p>{exercised} of {generated} generated programs produced a failure tape.
     Each tape supplies five probes. These checks are separate from the rankings.
     The Rattle compatibility build uses Rust and skips contract checking.
-    The <a href="{BLOB}/properties/reports/rattle-interval.json">native Rattle run</a> covers four subsets.</p>
+    The <a href="{BLOB}/properties/reports/rattle-interval.json">native Rattle run</a> covers all seven subsets.</p>
     <div style="overflow-x:auto"><table><thead><tr><th>Subset</th><th>Tapes / inputs</th>
     <th>Probes per path</th><th>Original 33 paths passing all</th><th>Native Rattle</th><th>Rattle compatibility matches</th>
     </tr></thead><tbody>{''.join(rows)}</tbody></table></div>

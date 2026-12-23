@@ -5501,7 +5501,7 @@ The [Rattle compatibility build](reports/interval-compat.json) compiled
 with rustc 1.100.1 matched 185 and returned errors on 305. This run
 omits native contract checks and is excluded from rankings.
 
-At 888666c the [native Rattle build](reports/rattle-interval.json) matched
+At 888666c the [native Rattle build](reports/rattle-interval-four.json) matched
 all 255 edits for the four scalar, affine and list shapes selected below.
 Counted and clone shapes were outside this run. The separate
 [signed campaign](reports/rattle-signed.json) matched all 240 programs.
@@ -5628,3 +5628,33 @@ python report_matrix.py reports/boolean-{decision,endpoints,fair}.json \
 
 The two generated directories use the same filenames. The second set
 has a `-fresh` suffix in the repository to keep both sets addressable.
+
+### Rattle stream reductions
+
+The native [stream comparison](reports/rattle-streams.json) at 43ec678
+matched 128 fresh programs. The [leaf and sibling campaign](reports/rattle-leaves.json)
+at df26c66 matched 240 more including interrupted probes and accepted
+reductions. Reproduce with the pinned oracle and the native worker.
+
+```sh
+worker=../implementations/rattle/bazel-bin/worker/worker
+python differential.py --seed 32266773355 --cases 32 --vary-budget \
+  --family clone-streams --family clone-failures --family clone-idle-chain \
+  --family clone-interleaved --out /tmp/rattle-streams.json --worker "$worker"
+python differential.py --seed 120491718815 --cases 16 --vary-budget \
+  --family clone-shrink --family clone-window --family clone-siblings \
+  --family clone-sibling-window --family clone-pair --family clone-pair-nested \
+  --family clone-pair-positive --family clone-pair-negative --family clone-pair-window \
+  --family clone-pair-above --family clone-pair-below --family clone-pair-limits \
+  --family clone-sibling-bounds --family clone-pair-limit-window --family clone-pair-transfer \
+  --out /tmp/rattle-leaves.json --worker "$worker"
+```
+
+At df26c66 the [native Rattle comparison](reports/rattle-interval.json)
+matched all 490 edits over all seven interval shapes, including exact
+choice nodes, final verdicts and blob strings. Reproduce with
+
+```sh
+python interval_replay.py --worker rattle ../implementations/rattle/bazel-bin/worker/worker \
+  --out /tmp/rattle-interval.json
+```
