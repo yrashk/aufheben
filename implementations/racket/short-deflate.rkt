@@ -5,7 +5,7 @@
 ;; RFC 1951 single-block encoding. Match miniz_oxide 0.8.9's block
 ;; threshold, lazy matching, leaf priority and repeat codes (LICENSE.miniz).
 (define lengths '#(3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258))
-(define distances '#(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073))
+(define distances '#(1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257 385 513 769 1025 1537 2049 3073 4097 6145))
 (define order '(16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15))
 (define (slot bases n)
   (for/last ([(b i) (in-indexed bases)] #:break (> b n)) i))
@@ -119,7 +119,7 @@
   (reverse out))
 
 (define (short-deflate bs)
-  (unless (<= (bytes-length bs) 4096) (error 'short-deflate "oversize block"))
+  (unless (<= (bytes-length bs) 8192) (error 'short-deflate "oversize block"))
   (define bits 0)
   (define size 0)
   (define (emit v w)

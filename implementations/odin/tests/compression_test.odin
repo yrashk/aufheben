@@ -81,5 +81,9 @@ distant_block :: proc(t:^testing.T) {
     raw,ok:=h.decode_envelope(saved)
     testing.expect(t,ok && len(raw)==4096)
     testing.expect(t,base64.encode(h.short_block(raw))==saved)
-    testing.expect(t,h.short_block(make([]byte,4097))==nil)
+    distant :: "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"
+    large,valid:=h.decode_envelope(distant)
+    testing.expect(t,valid && len(large)==8192)
+    testing.expect(t,base64.encode(h.short_block(large))==distant)
+    testing.expect(t,h.short_block(make([]byte,8193))==nil)
 }

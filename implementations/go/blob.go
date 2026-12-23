@@ -114,7 +114,7 @@ func blob(tape []any) (string, error) {
 	}
 	if len(b)-1 <= 64<<20 {
 		var packed []byte
-		if len(b)-1 <= 4096 {
+		if len(b)-1 <= 8192 {
 			packed = shortDeflate(b[1:])
 		}
 		if packed == nil {

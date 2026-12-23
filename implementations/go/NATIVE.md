@@ -26,7 +26,7 @@ paths are mapped and how to interpret the output.
 ## Short replay blocks
 
 The native encoder follows [miniz_oxide 0.8.9](LICENSE.miniz) for
-single-block replay bodies up to 4,096 bytes. Header codes use at most seven bits.
+single-block replay bodies up to 8,192 bytes. Header codes use at most seven bits.
 Longer tapes fall back to zlib and may differ in compressed bytes.
 
 ## Counted draws

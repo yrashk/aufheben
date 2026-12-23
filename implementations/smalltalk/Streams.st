@@ -35,7 +35,7 @@ finishBranches
 encodeNodes: nodes
     | raw packed |
     raw := ByteArray streamContents: [:out | self write: nodes on: out].
-    raw size <= 4096 ifTrue: [
+    raw size <= 8192 ifTrue: [
         packed := AufhebenShortDeflate new compress: raw.
         (packed notNil and: [packed size < raw size])
             ifTrue: [^ (#[1], packed) base64Encoded]].

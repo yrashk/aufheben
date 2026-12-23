@@ -953,3 +953,20 @@ let () =
   match replay 65 with
   | exception Did_not_reproduce -> ()
   | () -> failwith "accepted an excluded last choice"
+
+(* The two repeated values sit 5,579 and 8,171 bytes apart.
+   The second body fills exactly 8,192 bytes. *)
+let () =
+  let exception Saved of string in
+  let check n blob =
+    match run_hegel_test ~failure_blobs:[blob] (fun tc ->
+      let readings = draw tc (counted ~maximum:65600 ~sized:false ()) in
+      assert (List.length readings = n);
+      List.iteri (fun i x ->
+        let expected = if i=0 || i=n-1 then 65600 else if i<=14 then 1 else 128 in
+        assert (x = expected)) readings;
+      raise (Saved (failure_blob tc))) with
+    | exception Saved saved -> assert (saved = blob)
+    | () -> failwith "lost counted recording" in
+  check 700 "AXic7dihFcAgFAPAQN2fqqN1sHa3wnssgMCdycXF5+tJasbbU9fwTku1Uc4yJ5+QJEmSJEmSJHddV+4PBiB47Q==";
+  check 1024 "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4"

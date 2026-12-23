@@ -572,7 +572,7 @@ At `ecc85de`, 144 of 454 child-limit and compression cases matched.
 The writer switched to system zlib above 147 bytes. It also chose a
 different match in a 143-byte tape with two child values, 2^480 and
 2^480 + 1. The [native block writer](src/Hegel/ShortDeflate.hs) now
-uses bounded hash chains and lazy matching through 4,096 bytes, including
+uses bounded hash chains and lazy matching through 8,192 bytes, including
 the 258-byte match code. The [signed-list regression](test/Spec.hs) checks
 the complete recording when the code length alphabet hits its seven-bit
 limit. Exact bytes for longer tapes remain unverified.

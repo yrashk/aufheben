@@ -23,6 +23,11 @@
   (unless (and (equal? (failure-blob (list x)) encoded)
                (equal? (blob-choices encoded) (list x)))
     (error 'wide-replay "unexpected long-distance match")))
+;; The first reading repeats after 8,171 bytes, at the end of an 8 KiB body.
+(let ([xs (append '(1024 65600) (make-list 14 1) (make-list 1008 128) '(65600))])
+  (unless (equal? (failure-blob xs) "AXic7dmxDYBADANAB77KVIzG6ASJDdB31/jceQDXStLHRFb6HK5Uuqbs5Z28Q5IkSZIkSZIkSZIk//hd/Q91qyi4")
+    (error 'counted "long-distance encoding changed")))
+
 (define (property name gen proc)
   (check-property gen proc)
   (printf "~a passed\n" name))

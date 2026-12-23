@@ -287,6 +287,18 @@ returns `[1; 33]`. The [replay example](native.ml) catches
 Lower the maximum to 65 and the two elements can each use at most
 `floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
 
+### Can a long recording round-trip unchanged?
+
+The [native example](native.ml) replays 1,024 readings. Both the first
+and last are 65,600. Use `draw tc (Generators.counted ~maximum:65600 ~sized:false ())`
+to allow each reading to reach the maximum independently.
+
+The uncompressed recording occupies exactly 8,192 bytes. The writer
+can refer back 8,171 bytes to the first reading. The test checks
+every value and then compares the new recording byte for byte with
+the original. Larger recordings use a fallback compressor and may
+differ in their encoded bytes.
+
 Both workers matched all 432 cases from the SBCL and Rust campaigns
 in the [counted checks](../../properties/README.md#counted-draws-and-replay).
 The 64 shrink histories, 975 shrunk tape checks and 1,799 unshrunk tape

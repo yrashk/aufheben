@@ -128,7 +128,7 @@ key, a chain links earlier occurrences. The search checks up to three
 predecessors per group, spending the group once a candidate passes
 the suffix test. A longer match at the next byte can delay a match
 shorter than 128 bytes. The writer uses fixed Huffman codes below
-48 bytes and dynamic codes through 4,096 bytes. The 258-byte match has
+48 bytes and dynamic codes through 8,192 bytes. The 258-byte match has
 its own length code with no extra bits.
 
 The [header regression](tests/compression_test.odin) for F258 needs a

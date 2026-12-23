@@ -92,7 +92,7 @@ after restoring an omitted stop. List generation remains open.
 following the [Python encoder](../python/hegel/short_deflate.py) and
 miniz_oxide 0.8.9 under [MIT](LICENSE.miniz). It searches matching triples
 with one-byte lookahead. Bodies of 9–47 bytes use fixed codes and bodies
-of 48–4,096 bytes use dynamic codes. The writer keeps raw bytes on ties
+of 48–8,192 bytes use dynamic codes. The writer keeps raw bytes on ties
 and outside those sizes. Longer tapes can differ from the reference.
 
 Header codes can use at most seven bits. The writer redistributes any

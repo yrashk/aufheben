@@ -27,9 +27,14 @@ paths are mapped and how to interpret the output.
 
 The [native writer](short_deflate.ml) follows the single-block encoding of
 miniz_oxide 0.8.9 ([license](LICENSE.miniz)). It uses fixed codes below
-48 bytes and computes dynamic codes through 4,096 bytes. Header codes stop
+48 bytes and computes dynamic codes through 8,192 bytes. Header codes stop
 at seven bits. Longer bodies use the existing compressor. Exact output there
 is still unverified. See the [patterned replay checks](../../properties/README.md#patterned-replay-bodies).
+
+The [counted replay tests](native.ml) repeat 65,600 at distances
+5,579 and 8,171 bytes. Both frontends check the readings and the
+exact recording, exercising DEFLATE distance symbols 24 and 25.
+The second recording fills the entire 8,192-byte block.
 
 The matcher searches groups of three candidates and checks for a
 longer match at the next byte through length 127. The native regression
