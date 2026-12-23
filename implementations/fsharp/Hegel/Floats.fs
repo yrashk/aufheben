@@ -35,12 +35,12 @@ module internal Floats =
         if (any && allowNan) || (both && allowInfinity) ||
            ofBits (toBits lower)<>lower || ofBits (toBits upper)<>upper then
             invalidArg "bounds" "Incompatible float bounds"
-        let admits = lower<normal && upper > -normal
-        if not admits && opts.Subnormal=Some true then invalidArg "bounds" "Subnormals excluded"
-        let snm = if defaultArg opts.Subnormal admits then tiny else normal
         let neighbor x = if not narrow && x=0. && Double.IsNegative(x) then 0. else next x
         let lo = if opts.OpenLow then next lower else lower
         let hi = if opts.OpenHigh then -(next -upper) else upper
+        let admits = lo<normal && hi > -normal
+        if not admits && opts.Subnormal=Some true then invalidArg "bounds" "Subnormals excluded"
+        let snm = if defaultArg opts.Subnormal admits then tiny else normal
         let simplestPositive a b =
             if ceil a <= b then ceil a
             else

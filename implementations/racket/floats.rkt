@@ -22,8 +22,13 @@
   (define (power n) (exact->inexact (expt 2 n)))
   (define normal (power (- 1 e)))
   (define tiny (power (- 1 e m)))
-  (define low (exact->inexact (hash-ref p 'lo -inf.0)))
-  (define high (exact->inexact (hash-ref p 'hi +inf.0)))
+  ;; Open endpoints step over both zeros, unlike the endpoint pool.
+  (define (next-up x)
+    (if (zero? x) tiny (real-of (+ (bits x size) (if (negative? x) -1 1)) size)))
+  (define a (exact->inexact (hash-ref p 'lo -inf.0)))
+  (define b (exact->inexact (hash-ref p 'hi +inf.0)))
+  (define low (if (hash-ref p 'lo_open #f) (next-up a) a))
+  (define high (if (hash-ref p 'hi_open #f) (- (next-up (- b))) b))
   (define open? (and (infinite? low) (infinite? high)))
   (define snm (if (and (< low normal) (> high (- normal))) tiny normal))
   ;; Clear low fraction bits while staying in the highest eligible exponent.

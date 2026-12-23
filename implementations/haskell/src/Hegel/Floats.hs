@@ -88,7 +88,7 @@ floating width lower upper excludeLow excludeHigh nanOK infinityOK
     hi | excludeHigh = -next (-b)
        | not (allowNan || allowInf) && b == inf = largest
        | otherwise = b
-    snm = if a < normal && b > -normal then tiny else normal
+    snm = if lo < normal && hi > -normal then tiny else normal
     simplest | lo > 0 = positive (max lo snm) hi
              | hi < 0 = -positive (max (-hi) snm) (-lo)
              | hi == 0 = hi

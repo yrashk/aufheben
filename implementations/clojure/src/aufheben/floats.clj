@@ -28,7 +28,7 @@
         finite (and (not nan) (not inf))
         lo (if (and finite (= lower ##-Inf)) (- largest) lower)
         hi (if (and finite (= upper ##Inf)) largest upper)
-        snm (if (and (< a normal) (> b (- normal))) tiny normal)]
+        snm (if (and (< lo normal) (> hi (- normal))) tiny normal)]
     (when (or (pos? (Double/compare lo hi))
               (and nan (or (Double/isFinite a) (Double/isFinite b)))
               (and inf (Double/isFinite a) (Double/isFinite b))

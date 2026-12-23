@@ -69,7 +69,8 @@ internal static class Program
         switch (kind)
         {
             case "float":
-                var spec = new FloatSpec(new FloatOptions((int)p["width"]! == 32, (double?)p["lo"], (double?)p["hi"]));
+                var spec = new FloatSpec(new FloatOptions((int)p["width"]! == 32, (double?)p["lo"], (double?)p["hi"],
+                    OpenMin: (bool?)p["lo_open"] ?? false, OpenMax: (bool?)p["hi_open"] ?? false));
                 return new("float", tc =>
                 {
                     double x = tc.Floating(spec);

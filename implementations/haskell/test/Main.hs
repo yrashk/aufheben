@@ -157,7 +157,8 @@ generator p = case kind p of
           Just (J.String "-0.0") -> Just (-0.0)
           _ -> get p k Nothing
         draw x = json ["f64",T.justifyRight 16 '0' (T.pack (showHex (castDoubleToWord64 x) ""))]
-    in draw <$> G.floating (get p "width" 64) (bound "lo") (bound "hi") False False True True
+    in draw <$> G.floating (get p "width" 64) (bound "lo") (bound "hi")
+                  (get p "lo_open" False) (get p "hi_open" False) True True
   "binary" -> json . bytesValue <$> G.binary lo hi
   "text" -> json <$> G.text (get p "alphabet" Nothing) lo hi
   "characters" ->

@@ -16,7 +16,7 @@ type Program =
       include_characters: string;
       exclude_characters: string;
     }
-  | { kind: "float"; lo?: number; hi?: number; width: 32 | 64 }
+  | { kind: "float"; lo_open?: boolean; hi_open?: boolean; lo?: number; hi?: number; width: 32 | 64 }
   | {
       kind: "binary" | "text";
       minimum: number;
@@ -91,8 +91,8 @@ function compile(p: Program): gs.Generator<unknown> {
     case "float": {
       const gen = gs.floats({
         width: p.width,
-        minValue: p.lo === undefined ? undefined : Number(p.lo),
-        maxValue: p.hi === undefined ? undefined : Number(p.hi),
+        [p.lo_open ? "minValueExclusive" : "minValue"]: p.lo === undefined ? undefined : Number(p.lo),
+        [p.hi_open ? "maxValueExclusive" : "maxValue"]: p.hi === undefined ? undefined : Number(p.hi),
       });
       return {
         doDraw(tc) {

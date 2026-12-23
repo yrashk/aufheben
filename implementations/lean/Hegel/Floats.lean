@@ -243,7 +243,7 @@ structure FloatConfig where
 
 /-- The adjacent representable value in the given width (32 or 64), toward `+∞` or `-∞`.
 Infinities and NaN are returned unchanged. -/
-private def floatStep (width : Nat) (up : Bool) (x : Float) : Float :=
+def floatStep (width : Nat) (up : Bool) (x : Float) : Float :=
   if x.isNaN || x.isInf then x
   else if width == 32 then
     let f := x.toFloat32

@@ -27,12 +27,22 @@ MAX64 = real(0x7fefffffffffffff)
 MAX32 = real(0x7f7fffff, True)
 
 
+def next_up(x, narrow):
+    if x == 0:
+        return real(1, narrow)
+    return real(bits(x, narrow) + (-1 if x < 0 else 1), narrow)
+
+
 def draw_float(case, p):
     r = case.r
     narrow = p["width"] == 32
     e, m, largest = (127, 23, MAX32) if narrow else (1023, 52, MAX64)
     normal, tiny = 2.0**(1-e), 2.0**(1-e-m)
     low, high = float(p.get("lo", -inf)), float(p.get("hi", inf))
+    if p.get("lo_open"):
+        low = next_up(low, narrow)
+    if p.get("hi_open"):
+        high = -next_up(-high, narrow)
     allow_nan = p.get("allow_nan", low == -inf and high == inf)
     allow_infinity = p.get("allow_infinity", low == -inf or high == inf)
     snm = p.get("snm", tiny if low < normal and high > -normal else normal)

@@ -120,6 +120,8 @@ private def scalar (p : Json) : Option (Gen Json) := do
     let width ← (getVal p "width").getNat?.toOption
     let lo ← if getVal p "lo" == .null then some (-Floats.inf) else readFloat (getVal p "lo")
     let hi ← if getVal p "hi" == .null then some Floats.inf else readFloat (getVal p "hi")
+    let lo := if flag p "lo_open" then Gen.floatStep width true lo else lo
+    let hi := if flag p "hi_open" then Gen.floatStep width false hi else hi
     let _ ← Floats.domain width lo hi
     return floatDraw <$> Gen.floatBits lo hi width
   | "boolean" => return toJson <$> Gen.bool

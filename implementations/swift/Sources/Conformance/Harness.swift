@@ -281,8 +281,13 @@ public struct Harness {
             let domain = p["alphabet"].text.map { ScalarDomain(alphabet:$0) } ?? .unicode
             return .string(try text(tc,size,domain))
         case "float":
-            let bounds = (p["lo"].double ?? -Double.infinity)...(p["hi"].double ?? Double.infinity)
-            let value = try floating(tc,Int(p["width"].number!),bounds)
+            let width = Int(p["width"].number!)
+            var lo = p["lo"].double ?? -Double.infinity
+            var hi = p["hi"].double ?? Double.infinity
+            if p["lo_open"] == .bool(true) { lo = width == 32 ? Double(Float(lo).nextUp) : lo.nextUp }
+            if p["hi_open"] == .bool(true) { hi = width == 32 ? Double(Float(hi).nextDown) : hi.nextDown }
+            guard lo <= hi else { throw Problem.malformed }
+            let value = try floating(tc,width,lo...hi)
             return .array([.string("f64"),.string(String(format:"%016llx",value.bitPattern))])
         case "characters":
             let domain = try ScalarDomain(codec:p["codec"].text!,

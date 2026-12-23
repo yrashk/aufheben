@@ -22,6 +22,8 @@
            (integers (field program "lo") (field program "hi")))
           ((equal kind "float")
            (let ((gen (floats :width (field program "width")
+                              :exclude-min (field program "lo_open")
+                              :exclude-max (field program "hi_open")
                               :min (field program "lo" sb-ext:double-float-negative-infinity)
                               :max (field program "hi" sb-ext:double-float-positive-infinity))))
              (lambda () (vector "f64" (string-downcase (format nil "~16,'0x" (double-bits (funcall gen))))))))

@@ -20,9 +20,9 @@
     (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N)) ["integer" (str x)]
     :else x))
 
-(defn- generator [{:keys [kind p lo hi width scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil alphabet codec min_codepoint max_codepoint include_characters exclude_characters]}]
+(defn- generator [{:keys [kind p lo hi lo_open hi_open width scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil alphabet codec min_codepoint max_codepoint include_characters exclude_characters]}]
   (case kind
-    "float" (g/floating width {:min lo :max hi})
+    "float" (g/floating width {:min lo :max hi :exclude-min? lo_open :exclude-max? hi_open})
     "binary" (g/binary {:min-size minimum :max-size maximum})
     "text" (g/text {:min-size minimum :max-size maximum :alphabet alphabet})
     "characters" (g/characters {:minimum min_codepoint :maximum max_codepoint :codec codec

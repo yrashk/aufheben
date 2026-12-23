@@ -75,11 +75,11 @@ internal sealed class FloatSpec
         hi = opts.Max ?? double.PositiveInfinity;
         if ((nan && any) || (infinity && both) || Real(Bits(lo)) != lo || Real(Bits(hi)) != hi)
             throw new ArgumentException("Incompatible float bounds");
+        if (opts.OpenMin) lo = Next(lo);
+        if (opts.OpenMax) hi = -Next(-hi);
         bool admits = lo < normal && hi > -normal;
         if (!admits && opts.Subnormal == true) throw new ArgumentException("Bounds exclude subnormals");
         snm = (opts.Subnormal ?? admits) ? tiny : normal;
-        if (opts.OpenMin) lo = Next(lo);
-        if (opts.OpenMax) hi = -Next(-hi);
         static double SimplestPositive(double a, double b)
         {
             if (Math.Ceiling(a) <= b) return Math.Ceiling(a);

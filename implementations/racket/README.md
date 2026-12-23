@@ -128,8 +128,19 @@ reader rejects noncanonical integer tags.
 
 ## Floating-point generation
 
-The standalone float programs use width 32 or 64 and either no endpoints
-or two small integer endpoints. The raw choice is binary64. A width-32 draw
+Choose width 32 or 64. Bounds are inclusive by default. Set `lo_open`
+or `hi_open` to move one representable step inward at that width.
+Try this from the package directory.
+
+```sh
+echo '{"program":{"kind":"float","width":32,"lo":-0.0,"lo_open":true,"hi":1.401298464324817e-45},"seed":42,"budget":1}' | racket worker.rkt
+```
+
+Only the smallest positive binary32 number fits. Both zero signs are
+excluded. Look for `36a0000000000000` in the callback, the binary64
+encoding of that number.
+
+The raw choice is binary64. A width-32 draw
 can return a different value after narrowing, including remapping finite
 overflow into the binary32 range. The engine records both representations.
 Use `compare.rkt` on `../../fixtures/oracle/floats.json` for exact replay.

@@ -59,12 +59,12 @@ module Hegel
       [@lo, @hi].each do |x|
         raise Error, "unrepresentable float bound" if x.nan? || real(bits(x, @narrow), @narrow) != x
       end
-      admits = @lo < @normal && @hi > -@normal
-      raise Error, "bounds exclude all subnormal values" if allow_subnormal && !admits
-      @snm = (allow_subnormal.nil? ? admits : allow_subnormal) ? @tiny : @normal
       raise Error, "empty float interval" if (exclude_min && @lo == INF) || (exclude_max && @hi == -INF)
       @lo = successor(@lo) if exclude_min
       @hi = -successor(-@hi) if exclude_max
+      admits = @lo < @normal && @hi > -@normal
+      raise Error, "bounds exclude all subnormal values" if allow_subnormal && !admits
+      @snm = (allow_subnormal.nil? ? admits : allow_subnormal) ? @tiny : @normal
       if @lo > @hi || (@lo.zero? && @hi.zero? && bits(@lo) < bits(@hi))
         raise Error, "max_value < min_value"
       end

@@ -68,7 +68,9 @@ let rec private compile (p:JsonNode) : Generator<obj> =
     | "float" ->
         let bound (key:string) = if isNull p[key] then None else Some (p[key].GetValue<float>())
         let opts = Floats.defaults (size "width"=32)
-        let draw = Floats.create {opts with Low=bound "lo";High=bound "hi"}
+        let excluded (key:string) = not (isNull p[key]) && p[key].GetValue<bool>()
+        let draw = Floats.create {opts with Low=bound "lo"; High=bound "hi";
+                                            OpenLow=excluded "lo_open"; OpenHigh=excluded "hi_open"}
         Generator("float",fun tc ->
             let value = BitConverter.DoubleToUInt64Bits(draw tc)
             box [|"f64";value.ToString("x16")|])

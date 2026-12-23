@@ -75,15 +75,39 @@ export function distribution(options: FloatOptions) {
   const allowInfinity = options?.allowInfinity ?? (!hasMin || !hasMax);
 
   const normal = width === 32 ? 2 ** -126 : 2 ** -1022;
-  const allowSubnormal = options?.allowSubnormal ?? subnormalDefault(min, max, normal);
+  if (width !== 32 && width !== 64) throw RangeError("unsupported float width: " + width);
+  const narrow = width === 32,
+    e = narrow ? 127 : 1023,
+    m = narrow ? 23 : 52;
+  const tiny = 2 ** (1 - e - m),
+    largest = narrow ? real(0x7f7fffffn, true) : Number.MAX_VALUE;
+  function successor(x: number) {
+    if (!x) return tiny;
+    if (x === Infinity) return x;
+    return real(bits(x, narrow) + (x < 0 ? -1n : 1n), narrow);
+  }
+  for (const [name, x] of [
+    ["min_value", min],
+    ["max_value", max],
+  ] as const) {
+    if (x !== undefined && (Number.isNaN(x) || (narrow && Math.fround(x) !== x)))
+      throw RangeError(
+        name + " (" + x + ") cannot be exactly represented as a float of width " + width,
+      );
+  }
+  const low = excludeMin ? successor(min!) : (min ?? -Infinity);
+  const high = excludeMax ? -successor(-max!) : (max ?? Infinity);
+  if (low > high || (Object.is(low, 0) && Object.is(high, -0)) || (min === Infinity && excludeMin) || (max === -Infinity && excludeMax))
+    throw RangeError("empty float interval");
+  const allowSubnormal = options?.allowSubnormal ?? subnormalDefault(low, high, normal);
   if (allowSubnormal) {
-    if (min !== undefined && min >= normal) {
+    if (low >= normal) {
       throw new Error(
         `allowSubnormal is true, but ${excludeMin ? "minValueExclusive" : "minValue"} excludes ` +
           `all values below the smallest positive normal ${normal}`,
       );
     }
-    if (max !== undefined && max <= -normal) {
+    if (high <= -normal) {
       throw new Error(
         `allowSubnormal is true, but ${excludeMax ? "maxValueExclusive" : "maxValue"} excludes ` +
           `all values above the smallest negative normal ${-normal}`,
@@ -118,31 +142,7 @@ export function distribution(options: FloatOptions) {
     schema["max_value"] = max;
     schema["exclude_max"] = excludeMax;
   }
-  if (width !== 32 && width !== 64) throw RangeError("unsupported float width: " + width);
-  const narrow = width === 32,
-    e = narrow ? 127 : 1023,
-    m = narrow ? 23 : 52;
-  const tiny = 2 ** (1 - e - m),
-    largest = narrow ? real(0x7f7fffffn, true) : Number.MAX_VALUE;
   const snm = allowSubnormal ? tiny : normal;
-  function successor(x: number) {
-    if (!x) return tiny;
-    if (x === Infinity) return x;
-    return real(bits(x, narrow) + (x < 0 ? -1n : 1n), narrow);
-  }
-  for (const [name, x] of [
-    ["min_value", min],
-    ["max_value", max],
-  ] as const) {
-    if (x !== undefined && (Number.isNaN(x) || (narrow && Math.fround(x) !== x)))
-      throw RangeError(
-        name + " (" + x + ") cannot be exactly represented as a float of width " + width,
-      );
-  }
-  const low = excludeMin ? successor(min!) : (min ?? -Infinity);
-  const high = excludeMax ? -successor(-max!) : (max ?? Infinity);
-  if (low > high || (Object.is(low, 0) && Object.is(high, -0)) || (min === Infinity && excludeMin) || (max === -Infinity && excludeMax))
-    throw RangeError("empty float interval");
   function simplestPositive(a: number, b: number) {
     if (Math.ceil(a) <= b) return Math.ceil(a);
     const l = bits(a);

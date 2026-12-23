@@ -13,14 +13,22 @@
                  finally (return (bits-double n))))))
 
 (defun floats (&key (width 64) (min sb-ext:double-float-negative-infinity)
-                                (max sb-ext:double-float-positive-infinity))
+                                (max sb-ext:double-float-positive-infinity) exclude-min exclude-max)
   "Generate a double float, projected to WIDTH bits of precision and widened.
 Preserve the original binary64 choice on the tape, including NaN payloads."
   (check-type width (member 32 64))
   (let* ((small (= width 32)) (m (if small 23 52)) (e (if small 127 1023))
          (normal (scale-float 1d0 (- 1 e))) (tiny (scale-float 1d0 (- 1 e m)))
          (largest (if small (float most-positive-single-float 1d0) most-positive-double-float))
-         (low (float min 1d0)) (high (float max 1d0))
+         (step-up (lambda (x)
+                    (cond ((zerop x) tiny)
+                          (small
+                           (float (sb-kernel:make-single-float
+                                    (+ (sb-kernel:single-float-bits (float x 1f0))
+                                       (if (minusp x) -1 1))) 1d0))
+                          (t (bits-double (+ (double-bits x) (if (minusp x) -1 1)))))))
+         (low (if exclude-min (funcall step-up (float min 1d0)) (float min 1d0)))
+         (high (if exclude-max (- (funcall step-up (- (float max 1d0)))) (float max 1d0)))
          (nan (and (eql low sb-ext:double-float-negative-infinity)
                    (eql high sb-ext:double-float-positive-infinity)))
          (inf (or (sb-ext:float-infinity-p low) (sb-ext:float-infinity-p high)))

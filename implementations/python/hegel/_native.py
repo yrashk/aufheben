@@ -10,7 +10,7 @@ from .engine import Case
 from .wire import node_values
 from .characters import intervals
 from .render import Printer
-from .floats import bits, real, draw_float, MAX32
+from .floats import next_up, real, draw_float, MAX32
 from .randomness import MASK
 
 
@@ -259,14 +259,10 @@ class TestCase(Case):
     def generate_float(self, width, min_value, max_value, allow_nan, allow_infinity,
                        exclude_min, exclude_max, smallest_nonzero_magnitude):
         narrow = width == 32
-        def successor(x):
-            if x == 0:
-                return real(1, narrow)
-            return real(bits(x, narrow) + (-1 if x < 0 else 1), narrow)
         if exclude_min:
-            min_value = successor(min_value)
+            min_value = next_up(min_value, narrow)
         if exclude_max:
-            max_value = -successor(-max_value)
+            max_value = -next_up(-max_value, narrow)
         if narrow and not allow_infinity:
             min_value, max_value = max(min_value, -MAX32), min(max_value, MAX32)
         return draw_float(self, dict(width=width, lo=min_value, hi=max_value, allow_nan=allow_nan,
