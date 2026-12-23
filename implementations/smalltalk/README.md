@@ -122,6 +122,70 @@ Aufheben seed: 42 cases: 64 draw: draw
 Expect `nil`. The repeated A and the extra zero each count once.
 Remove the slash from the check to see a one-character counterexample.
 
+## Share a budget between readings
+
+Suppose a sensor can spend twelve units per cycle. The first draw says
+how many readings to take. If it asks for three, each reading may use
+up to four units. What if it asks for five? Integer division leaves
+two units per reading and two units unused.
+
+Load the files in [run.sh](run.sh) in order. The count is the first
+entry in the array. Sum the remaining entries to check the budget.
+
+```smalltalk
+Aufheben seed: 42 cases: 16
+    draw: (AufhebenCounted upTo: 12 sized: true)
+    check: [:xs |
+        xs first = (xs size - 1) and: [
+            (xs allButFirst inject: 0 into: [:sum :x | sum + x]) <= 12]]
+```
+
+Expect `nil`. The empty case is `#(0)`. The second case is
+`#(3 1 2 4)`, three readings using seven units. Change `sized: true`
+to `sized: false` to give each reading its own limit of twelve.
+Now the total can exceed the budget.
+
+## When is a reading a count?
+
+Read the same four saved choices twice. First treat them as a list,
+then use the first value as a count.
+
+```smalltalk
+| saved p result |
+saved := AufhebenIntegerTape encodeAll: #(2 1 5 10).
+p := Dictionary newFrom: {
+    'kind' -> 'counted'. 'lo' -> 0. 'hi' -> 10.
+    'sized' -> true. 'fail_at' -> 2}.
+result := AufhebenProtocol replayCounted: p blob: saved.
+{AufhebenIntegerTape decode: saved taking: 4.
+ (result at: 'event') at: 'draws'.
+ AufhebenIntegerTape decode: (result at: 'blob') taking: 3}
+```
+
+Expect `#(#(2 1 5 10) #(2 1 5) #(2 1 5))`. The two readings are
+one and five. Ten disappears from the new recording because the
+callback never asked for it. Change the budget to nine and the second
+reading becomes invalid. The largest allowed value is now four.
+
+## Give a child its own stream
+
+Use a branch when one part of a generator needs a variable number of
+draws without changing what the parent will draw next.
+
+```smalltalk
+| root child |
+root := (AufhebenStream seed: 42) child.
+child := root branch.
+{child integerFrom: 0 to: 12.
+ child boolean: 0.5.
+ root integerFrom: 0 to: 12}
+```
+
+Expect `#(2 false 6)`. Insert `child integerFrom: 0 to: 12.` just
+before the opening brace. The child advances. The parent's final
+reading stays at six. Creating the branch itself consumes four random
+words from this parent.
+
 ## Draw several values
 
 Use `sample boolean: 0.25` for a biased Boolean. Calling a stream several

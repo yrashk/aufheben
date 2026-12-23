@@ -143,3 +143,21 @@ addition, exclusion, codec bound and surrogate boundary, then merges
 adjacent intervals. The generator uses the same stream as single-character
 text. [The tests](CharacterTests.st) also compare the next random word.
 The supported codecs are ASCII, Latin-1 and UTF-8.
+
+## Counts and branches
+
+[Counted.st](Counted.st) reads one length followed by that many public
+integer draws. Its reducer handles predicates on the count with lower
+domain bound zero and maximum up to ten, plus zero minima at larger
+bounds. The [replay adapter](Protocol.st) uses the recorded count to
+recompute each element's bounds. Its integer reader takes up to 1,024
+choices, including the count. A changed predicate can pass. A missing
+predicate cannot reproduce a failure.
+
+[Streams.st](Streams.st) stores child choices inside their parent.
+[ClonePairs.st](ClonePairs.st) reduces two integers in one branch.
+[Siblings.st](Siblings.st) reduces two branches in creation order,
+even when the callback reads them in reverse. All three use Pharo's
+own stream and recording code. The span identifiers follow the pinned
+Python frontend. These reducers specialize in the tested schedules
+and predicates. Arbitrary nested callback programs remain open.

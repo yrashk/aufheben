@@ -70,6 +70,7 @@ replayCounted: p blob: blob
     "The count is itself a choice. Recompute the suffix domain from it
     before recording any values, even if the original program was unsized."
     | low high n values stream verdict lower upper |
+    (p includesKey: 'fail_at') ifFalse: [self error: 'Missing count predicate'].
     low := p at: 'lo'. high := p at: 'hi'.
     n := AufhebenIntegerTape decode: blob.
     ((n between: low and: high) and: [n >= 0])
@@ -92,8 +93,8 @@ replayCounted: p blob: blob
 replay: request
     | p choice x lo hi sample verdict event |
     p := request at: 'program'.
-    (p includesKey: 'fail_at') ifFalse: [self error: 'Missing replay predicate'].
     (p at: 'kind') = 'counted' ifTrue: [^ self replayCounted: p blob: (request at: 'blob')].
+    (p includesKey: 'fail_at') ifFalse: [self error: 'Missing replay predicate'].
     (p at: 'kind') = 'list' ifTrue: [^ self replayList: p blob: (request at: 'blob')].
     (#('integer' 'affine') includes: (p at: 'kind'))
         ifFalse: [self error: 'Expected scalar integer'].
@@ -166,4 +167,13 @@ serve
                 output nextPutAll: reply utf8Encoded; lf; flush.
                 buffer := ByteArray new writeStream]
             ifFalse: [buffer nextPut: byte]]
+! !
+
+!AufhebenStreams methodsFor: 'running'!
+shrinkHistory: trace
+    ((shape at: 'steps') beginsWith: #(('clone' 0) ('clone' 0))) ifTrue: [
+        ^ AufhebenSiblings new reduceTrace: trace program: shape judge: [:xs | self verdict: xs]].
+    (trace last at: 'draws') size = 2 ifTrue: [
+        ^ AufhebenClonePairs new reduceTrace: trace judge: [:xs | self verdict: xs]].
+    ^ AufhebenChildShrink new reduceTrace: trace judge: [:x | self verdict: {x}]
 ! !

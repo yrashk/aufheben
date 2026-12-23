@@ -285,7 +285,7 @@ runSeed: seed cases: budget
                 'draws' -> draws. 'choice_nodes' -> nodes})].
     (result at: 'status') = 'fail' ifTrue: [
         result := (shape at: 'shrink' ifAbsent: [false])
-            ifTrue: [AufhebenChildShrink new reduceTrace: trace judge: [:x | self verdict: {x}]]
+            ifTrue: [self shrinkHistory: trace]
             ifFalse: [self confirm: trace]].
     ^ Dictionary newFrom: {'trace' -> trace asArray. 'result' -> result}
 !
