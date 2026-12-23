@@ -18,6 +18,16 @@ pub fn integer_blob(x: i64) -> str {
     for i in 0..size {
         bytes.push_byte(((x.to_u64() >> (i*8)) & 255).to_u8())
     }
+    if size > 1 {
+        let raw = bytes.view_range(1,bytes.len())
+        let packed = std.compress.deflate.deflate_zlib_level(raw,6)
+        if packed.len() < raw.len {
+            let envelope = std.bytes.Bytes.new()
+            envelope.push_byte(1)
+            for b in packed { envelope.push_byte(b) }
+            return std.enc.base64_str(envelope,.Standard)
+        }
+    }
     std.enc.base64_str(bytes, .Standard)
 }
 

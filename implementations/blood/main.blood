@@ -34,21 +34,7 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let p = req.field("program")?
     let kind = p.field("kind")?.as_str()?
     let op = req.str_or("op","run")?
-    if op == "replay" && kind == "integer" {
-        let lower = integer(p.field("lo")?)?
-        let upper = integer(p.field("hi")?)?
-        let at = integer(p.field("fail_at")?)?
-        let through = p.i64_or("fail_through",upper)?
-        let even = p.bool_or("even_only",false)?
-        let m = p.i64_or("multiple_of",1)?
-        if m < 1 { return BAD.clone() }
-        let value = reproduce(req.field("blob")?.as_str()?,lower,upper) { v => true }
-        let .Some(x) = value else { return "{\"error\":\"did not reproduce\"}" }
-        let verdict = if (even && x % 2 != 0) || x % m != 0 { "reject" }
-                      else if x >= at && x <= through { "fail" }
-                      else { "pass" }
-        return "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[${int_wire(x)}],\"choice_nodes\":[${int_node(x,lower,upper)}]},\"blob\":\"${integer_blob(x)}\"}"
-    }
+    if kind == "integer" || kind == "affine" { return scalar_run(req,p,op)? }
     if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
     let c = req.field("seed")?
     let seed = c.as_u64() ?? parse_seed(c)?
@@ -57,7 +43,7 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let root = Stream.new(seed)
     let probability = p.f64_or("p",0.5)?
     if probability < 0.0 || probability > 1.0 { return BAD.clone() }
-    let scalar = kind == "integer" || kind == "dependent" || kind == "filter" || kind == "flatmap"
+    let scalar = kind == "dependent" || kind == "filter" || kind == "flatmap"
     let lo: i64 = if scalar { integer(p.field("lo")?)? } else { 0 }
     let hi: i64 = if scalar { integer(p.field("hi")?)? } else { 0 }
     let multiple = p.i64_or("multiple_of",1)?

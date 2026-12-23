@@ -51,3 +51,51 @@ test "worker reports repaired predicate as pass, preserving the failure tape" {
     assert replay.field("event")?.field("verdict")?.as_str()? == "pass"
     assert replay.field("event")?.field("draws")?.index(0)?.as_i64()? == 3
 }
+
+fn even_threshold(x: i64) -> Verdict {
+    if x%2 != 0 { return .Reject }
+    if x >= 17 { return .Fail }
+    .Pass
+}
+
+test "shrink an even failure and reject a repaired property" {
+    let g = Integers { low: 0, high: 255 }
+    let result = g.check(Settings { seed: 42, budget: 128 },even_threshold)
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    let last = r.trace[r.trace.len()-1]
+    assert last.phase == .Final && last.draw == 18
+    assert g.replay(r.blob,even_threshold).is_some()
+    let repaired = g.replay(r.blob) { x => Verdict.Pass }
+    assert repaired.is_none()
+}
+
+test "affine tapes store the raw minimum and replay the mapped value" (seed: u64, mut random: std.Tape) {
+    let base = random.pick(256).to_i64()+1
+    let g = Integers { low: base, high: base+60, scale: -2, offset: 1 }
+    let result = g.check(Settings { seed, budget: 1 }) { x => Verdict.Fail }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    assert r.blob == integer_blob(base)
+    let replay = g.replay(r.blob) { x => if x == 1-2*base { Verdict.Fail } else { Verdict.Pass } }
+    let .Some(e) = replay else { assert false
+        return }
+    assert e.choice == base && e.draw == 1-2*base
+    assert e.verdict == .Fail && e.phase == .Final
+}
+
+test "invalid projections return no report" {
+    let g = Integers { low: 0, high: 9223372036854775807, scale: 2 }
+    let result = g.check(Settings { seed: 123 }) { x => Verdict.Pass }
+    assert result.is_none()
+}
+
+test "scalar tapes compress when the signed payload has enough repeated bytes" {
+    let x: i64 = 1 << 62
+    let blob = "AXicY2QAAi4OBjhwAAABRgBU"
+    assert integer_blob(x) == blob
+    let decoded = reproduce(blob,x,x) { y => y == x }
+    assert decoded == Option.Some(x)
+}

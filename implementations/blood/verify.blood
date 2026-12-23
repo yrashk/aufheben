@@ -58,29 +58,25 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
     let p = run.field("program")?
     let kind = p.field("kind")?.as_str()?
     if kind != "boolean" && kind != "weighted" {
-        if !(kind == "integer" || kind == "filter" || kind == "flatmap" || kind == "dependent") || !fits(p)? {
+        if !(kind == "integer" || kind == "affine" || kind == "filter" || kind == "flatmap" || kind == "dependent") || !fits(p)? {
             total.skipped = total.skipped+1
             return
         }
     }
     let trace = run.field("trace")?
     let result = run.field("result")?
-    if p.get_field("fail_at")?.is_some() {
-        total.skipped = total.skipped+1
-        if kind == "integer" && result.str_or("status","")? == "fail" {
-            let program = std.text.from_utf8_slice(p.raw()?)?
-            let blob = result.field("blob")?.as_str()?
-            let req = "{\"op\":\"replay\",\"program\":$program,\"blob\":\"$blob\"}"
-            let response = handle(req)?
-            let replay = std.json.Cursor.new(response)
-            assert replay.field("blob")?.as_str()? == blob
-            let n: u64 = 0
-            let scan = trace
-            while scan.next_elem()? is .Some(event) { n = n+1 }
-            assert same(trace.index(n-1)?,replay.field("event")?)?
-            total.replays = total.replays+1
-        }
-        return
+    if result.str_or("status","")? == "fail" {
+        let program = std.text.from_utf8_slice(p.raw()?)?
+        let blob = result.field("blob")?.as_str()?
+        let req = "{\"op\":\"replay\",\"program\":$program,\"blob\":\"$blob\"}"
+        let response = handle(req)?
+        let replay = std.json.Cursor.new(response)
+        assert replay.field("blob")?.as_str()? == blob
+        let n: u64 = 0
+        let scan = trace
+        while scan.next_elem()? is .Some(event) { n = n+1 }
+        assert same(trace.index(n-1)?,replay.field("event")?)?
+        total.replays = total.replays+1
     }
     let response = handle(std.text.from_utf8_slice(run.raw()?)?)?
     let actual = std.json.Cursor.new(response)

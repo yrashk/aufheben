@@ -1,0 +1,308 @@
+namespace hegel
+
+@derive(Eq, Copy)
+pub enum Verdict { Pass, Reject, Fail }
+
+@derive(Eq, Copy)
+pub enum Phase { Generate, Unreported, Shrink, Final }
+
+@derive(Copy)
+pub struct Integers { low: i64, high: i64, scale: i64 = 1, offset: i64 = 0 }
+
+@derive(Copy)
+pub struct Settings { seed: u64, budget: u64 = 100, suppress_filter: bool = false }
+
+@derive(Copy)
+pub struct Event {
+    phase: Phase
+    verdict: Verdict
+    choice: i64
+    draw: i64
+    accepted: bool
+}
+
+@derive(Eq, Copy)
+pub enum Status { Pass, Fail, Unsatisfiable, FilterTooMuch }
+
+pub struct Report {
+    status: Status
+    trace: Vec<Event>
+    blob: str
+}
+
+// Affine generators shrink the raw choice. Validate both endpoints before
+// applying the map so an intermediate product cannot trap on user input.
+fn Integers.valid(g: Integers) -> bool {
+    if g.low > g.high { return false }
+    for x in [g.low,g.high] {
+        let .Ok(y) = try x.checked_mul(g.scale) else { return false }
+        if (try y.checked_add(g.offset)) is .Err(_) { return false }
+    }
+    true
+}
+
+fn Integers.event(g: Integers, x: i64, phase: Phase, candidate: bool, pred: i64 -> Verdict) -> Event {
+    let draw = x*g.scale+g.offset
+    let verdict = pred(draw)
+    Event { phase, verdict, choice: x, draw, accepted: candidate && verdict == .Fail }
+}
+
+/// Inspect the callback even if a changed predicate no longer fails.
+pub fn Integers.inspect(g: Integers, blob: str, pred: i64 -> Verdict) -> Option<Event> {
+    if !g.valid() { return .None }
+    let .Some(x) = reproduce(blob, g.low, g.high) { v => true } else { return .None }
+    .Some(g.event(x, .Final, false, pred))
+}
+
+pub fn Integers.replay(g: Integers, blob: str, pred: i64 -> Verdict) -> Option<Event> {
+    let .Some(event) = g.inspect(blob,pred) else { return .None }
+    if event.verdict != .Fail { return .None }
+    .Some(event)
+}
+
+struct Reducer {
+    gen: Integers
+    low: i64
+    high: i64
+    origin: i64
+    sign: i64
+    coarse: bool
+    best: i64
+    seen: Map<i64,bool>
+    trace: Vec<Event>
+}
+
+fn rank(x: i64) -> u64 {
+    2*x.abs().to_u64() - (if x > 0 { 1 } else { 0 })
+}
+
+fn Reducer.probe(mut r: Reducer, x: i64, lower: bool, pred: i64 -> Verdict) -> bool {
+    if r.seen.lookup(x) is .Some(failed) { return failed }
+    let eligible = lower && !(r.coarse && x == 0)
+    let e = r.gen.event(r.origin + r.sign*x,.Shrink,eligible,pred)
+    r.trace.push(e)
+    let failed = e.verdict == .Fail
+    r.seen.insert(x,failed)
+    failed
+}
+
+fn Reducer.attempt(mut r: Reducer, x: i64, inspect: bool, pred: i64 -> Verdict) -> bool {
+    if x == r.best { return true }
+    if x < r.low || x > r.high { return false }
+    let lower = rank(x) < rank(r.best)
+    if !lower && !inspect { return false }
+    if r.probe(x,lower,pred) && lower {
+        r.best = x
+        return true
+    }
+    false
+}
+
+fn Reducer.magnitude(mut r: Reducer, x: i64, pred: i64 -> Verdict) -> bool {
+    r.attempt(x,false,pred) || (x > 0 && r.attempt(-x,false,pred))
+}
+
+fn Reducer.neighbor(mut r: Reducer, x: i64, delta: i64, pred: i64 -> Verdict) {
+    let paired = std.num.min(-r.low,r.high)
+    let pos = if x.abs() <= paired { rank(x).to_i64() } else { x.abs()+paired }
+    let j = pos+delta
+    if j < 0 || j > r.high-r.low { return }
+    let y = if j > 2*paired {
+        if r.high > -r.low { j-paired } else { paired-j }
+    } else if j%2 == 1 { j/2+1 } else { -(j/2) }
+    let _ = r.attempt(y,true,pred)
+}
+
+fn Reducer.binary(mut r: Reducer, pred: i64 -> Verdict) {
+    if r.sign < 0 { return }
+    let left: i64 = 0
+    let right = r.best
+    while right-left > 1 {
+        let mid = left+(right-left)/2
+        if r.attempt(mid,false,pred) { right = mid } else { left = mid }
+    }
+}
+
+@derive(Copy)
+enum Step { Mask, Shift, Pair, Single }
+
+fn width(x: i64) -> i64 { 64-x.to_u64().leading_zeros().to_i64() }
+
+fn Reducer.try_step(mut r: Reducer, mode: Step, x: i64, k: i64, pred: i64 -> Verdict) -> bool {
+    match mode {
+        .Mask => k < width(x) && r.magnitude(x & ((1i64 << (width(x)-k))-1),pred),
+        .Shift => k < 128 && r.magnitude(if k >= 63 { 0 } else { x >> k },pred),
+        .Pair => k <= x/2 && r.magnitude(x-2*k,pred),
+        .Single => k <= x && r.magnitude(x-k,pred),
+    }
+}
+
+fn Reducer.search(mut r: Reducer, mode: Step, pred: i64 -> Verdict) {
+    let x = r.best.abs()
+    let k: i64 = 1
+    while r.try_step(mode,x,k,pred) {
+        if k > 4611686018427387903 { return }
+        k = if k < 5 { k+1 } else { 2*k }
+    }
+    if k <= 5 { return }
+    let a = k/2
+    while k-a > 1 {
+        let mid = a+(k-a)/2
+        if r.try_step(mode,x,mid,pred) { a = mid } else { k = mid }
+    }
+}
+
+fn strip(n: i64, d: i64) -> i64 {
+    let v = n
+    while v > 0 && v%d == 0 { v = v/d }
+    v
+}
+
+fn Reducer.simplify(mut r: Reducer, pred: i64 -> Verdict) {
+    let _ = r.magnitude(0,pred)
+    let _ = r.magnitude(1,pred)
+    r.search(.Mask,pred)
+    let x = r.best.abs()
+    if width(x) > 8 {
+        let _ = r.magnitude(x >> (width(x)-8),pred)
+        let _ = r.magnitude(x & 255,pred)
+    }
+    while r.best != 0 {
+        let before = r.best.abs()
+        r.search(.Shift,pred)
+        for d in [3i64,5,7,10] {
+            if r.best.abs() >= d { let _ = r.magnitude(r.best.abs()/d,pred) }
+        }
+        let n = r.best.abs()
+        let d: i64 = 2
+        while d <= 1000 && d*d <= n {
+            let q = strip(n,d)
+            if d > 7 && q < n { let _ = r.magnitude(r.best.abs()/d,pred) }
+            n = q
+            d = d+1
+        }
+        if n > 7 { let _ = r.magnitude(r.best.abs()/n,pred) }
+        for base in [10i64,2] {
+            let m = r.best.abs()
+            if m == 0 { break }
+            let power = m/strip(m,base)
+            if power > 1 && power < m { let _ = r.magnitude(power,pred) }
+        }
+        r.search(.Pair,pred)
+        r.search(.Single,pred)
+        if before == r.best.abs() { break }
+    }
+    let size = width(r.best.abs())
+    if size > 8 {
+        let step: i64 = 1
+        let k: i64 = 2
+        while k < size {
+            if r.attempt(r.best / (1i64 << (size-k)),false,pred) { break }
+            if k >= 8 && (k & (k-1)) == 0 { step = k/2 }
+            k = k+step
+        }
+    }
+}
+
+@derive(Copy, Eq)
+enum Pass { Zero, Positive, Simplify, Binary, Adjacent, Bounds, Neighbors }
+
+fn Reducer.run_pass(mut r: Reducer, pass: Pass, pred: i64 -> Verdict) {
+    let x = r.best
+    match pass {
+        .Zero => { let _ = r.attempt(0,false,pred) },
+        .Positive => { if x < 0 { let _ = r.attempt(-x,false,pred) } },
+        .Simplify => r.simplify(pred),
+        .Binary => r.binary(pred),
+        .Adjacent => {
+            r.binary(pred)
+            if x != 0 && r.best == x {
+                let _ = r.probe(if x > 0 { x-1 } else { x+1 },false,pred)
+            }
+        },
+        .Bounds => {
+            r.neighbor(x,1,pred)
+            let _ = r.attempt(if r.high > -r.low { r.high } else { r.low },true,pred)
+        },
+        .Neighbors => {
+            for i in 1..6 {
+                r.neighbor(x,i.to_i64(),pred)
+                r.neighbor(x,-i.to_i64(),pred)
+            }
+        },
+    }
+}
+
+// A successful pass rises to the front of the next sweep. Keep the original
+// relative order within the successful and idle groups.
+fn Reducer.minimize(mut r: Reducer, pred: i64 -> Verdict) -> i64 {
+    let order: Vec<Pass> = [.Zero,.Positive,.Simplify,.Binary,.Adjacent,.Bounds,.Neighbors]
+    r.seen.insert(r.best,true)
+    loop {
+        let improved = Vec.new<Pass>()
+        let idle = Vec.new<Pass>()
+        for pass in order {
+            let start = r.best
+            loop {
+                let before = r.best
+                r.run_pass(pass,pred)
+                if r.best == before || pass == .Neighbors { break }
+            }
+            if start != r.best { improved.push(pass) } else { idle.push(pass) }
+        }
+        if improved.is_empty() { break }
+        for p in idle { improved.push(p) }
+        order = improved
+    }
+    r.origin+r.sign*r.best
+}
+
+pub fn Integers.check(g: Integers, settings: Settings, pred: i64 -> Verdict) -> Option<Report> {
+    if !g.valid() || settings.budget == 0 { return .None }
+    let trace = Vec.new<Event>()
+    let root = Stream.new(settings.seed)
+    let valid: u64 = 0
+    let invalid: u64 = 0
+    let status = Status.Pass
+    while valid < settings.budget {
+        let s = root.child(settings.budget > 1 && valid+invalid == 0)
+        let x = s.integer(g.low,g.high)
+        let event = g.event(x,.Generate,false,pred)
+        trace.push(event)
+        if event.verdict == .Fail {
+            if g.high.to_u64().wrapping_sub(g.low.to_u64()) > 9223372036854775802 { return .None }
+            for i in 0..5 {
+                let confirm = g.event(x,.Unreported,false,pred)
+                if confirm.verdict != .Fail { return .None }
+                trace.push(confirm)
+            }
+            let origin = std.num.clamp(0i64,g.low,g.high)
+            let sign: i64 = if g.high < 0 { -1 } else { 1 }
+            let reducer = Reducer {
+                gen: g, origin, sign, best: sign*(x-origin),
+                low: if sign < 0 { 0 } else { g.low-origin },
+                high: if sign < 0 { g.high-g.low } else { g.high-origin },
+                coarse: g.low == 0 && x <= 10, seen: Map.new<i64,bool>(), trace,
+            }
+            let best = reducer.minimize(pred)
+            let final = g.event(best,.Final,false,pred)
+            if final.verdict != .Fail { return .None }
+            reducer.trace.push(final)
+            return .Some(Report { status: .Fail, trace: reducer.trace, blob: integer_blob(best) })
+        }
+        if event.verdict == .Pass {
+            valid = valid+1
+        } else {
+            invalid = invalid+1
+            if !settings.suppress_filter && valid < 10 && invalid >= 50 {
+                status = .FilterTooMuch
+                break
+            }
+            if invalid > 458 + 100*valid {
+                if valid == 0 { status = .Unsatisfiable }
+                break
+            }
+        }
+    }
+    .Some(Report { status, trace, blob: "" })
+}
