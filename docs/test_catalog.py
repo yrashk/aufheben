@@ -308,6 +308,21 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 674)
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
 
+    def test_additional_float_paths(self):
+        from build import expanded_float_summary, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        cohorts = [('float-five-matrix.json', 5300, {'odin', 'erlang', 'elixir', 'elixir-adapted', 'sbcl'}),
+                   ('float-final-matrix.json', 5878, {'haskell', 'lean'})]
+        for filename, size, expected in cohorts:
+            report = json.loads((directory / filename).read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), expected)
+            self.assertTrue(all(row['matched'] == size for row in workers.values()))
+            summary = expanded_float_summary(directory, filename)
+            self.assertIn('864 replay probes', summary)
+            self.assertIn('36 changed-bound checks', summary)
+
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
         directory = DOCS.parent / 'properties/reports'

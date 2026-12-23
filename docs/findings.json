@@ -1416,6 +1416,62 @@
         "float-endpoints.json": "Singleton binary64 domains",
         "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions"
       }
+    },
+    {
+      "id": "F186",
+      "category": "Replay",
+      "title": "Negative zero slipped into a strictly positive range",
+      "case": "A range starting at 1 should never produce either zero. A signed-zero special case allowed the SBCL sampler to bypass the lower bound.",
+      "body": "**Reduced program.** Inspect callback 28, counting from one.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":32,\"lo\":1,\"hi\":101},\"seed\":1270680123051786844,\"budget\":31}\n```\n\nThe reference recorded `27.125427359723616` before conversion to binary32. The first SBCL sampler recorded `-0.0`. The sign of zero matters when the interval touches zero. It cannot put zero inside this interval.\n\n**Two separate bugs.** The [first run](properties/reports/sbcl-zero-before.json) had 45 discrepancies across 288 programs. Checking both endpoints for zero left eight disagreements in the same programs, traced to the decimal conversion in F185. The [corrected run](properties/reports/sbcl-floats.json) matched all 288. The table deliberately repeats earlier inputs to include every reduction.\n\n**Scope.** Odin, SBCL, Erlang and both Elixir paths ran these histories. On the BEAM, non-finite bit patterns require a tagged representation. The worker opts in to that representation. The ordinary public defaults still produce finite floats. Standalone replay uses unconditional failures without general float shrinking.",
+      "matrix": "float-five-matrix.json",
+      "expanded_float_replay": true,
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs",
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions",
+        "sbcl-zero-before.json": "SBCL first run and nine reductions",
+        "odin-floats.json": "Fresh Odin programs",
+        "erlang-floats.json": "Fresh Erlang programs",
+        "elixir-floats.json": "Fresh Elixir programs"
+      }
+    },
+    {
+      "id": "F187",
+      "category": "Replay",
+      "title": "A NaN can replay with the wrong sign and payload",
+      "case": "A Lean conversion preserved the fact that a value was NaN but replaced its exact bits. Even 864 successful standalone probes missed this.",
+      "body": "**Reduced input.** Generate 31 unbounded binary64 draws and inspect draw 22.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":64},\"seed\":[\"integer\",\"12671394942374985337\"],\"budget\":31}\n```\n\n| Implementation | Widened draw bits |\n| --- | --- |\n| Rust reference | `fff8fb17b83583a0` |\n| First Lean worker | `7ff8000000000000` |\n| Corrected Lean worker | `fff8fb17b83583a0` |\n\n**Why the discrepancy matters.** Both values are NaNs. They differ in sign and in the extra bits that distinguish NaNs, called the payload. A check such as `isNaN` misses both changes. The Lean worker now keeps the raw 64-bit word across conversions that can canonicalize NaNs.\n\n**How it surfaced.** Four of 288 [generated histories](properties/reports/lean-nan-before.json) exposed the issue. Direct injection also exposed it in eight boundary cases. The [rerun](properties/reports/lean-floats.json) matched all 288. The table adds the Lean inputs, their two reductions and 288 fresh Haskell inputs to F186. These are the last two of the 30 measured paths to cover all nine sampled float families. General float shrinking and other untested behavior remain open.",
+      "matrix": "float-final-matrix.json",
+      "expanded_float_replay": true,
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions",
+        "clojure-floats.json": "Fresh Clojure programs",
+        "swift-floats.json": "Fresh Swift programs",
+        "zig-floats.json": "Fresh Zig programs",
+        "ocaml-floats.json": "Fresh OCaml programs",
+        "float-endpoints.json": "Singleton binary64 domains",
+        "sbcl-decimal-before.json": "SBCL decimal inputs and two reductions",
+        "sbcl-zero-before.json": "SBCL first run and nine reductions",
+        "odin-floats.json": "Fresh Odin programs",
+        "erlang-floats.json": "Fresh Erlang programs",
+        "elixir-floats.json": "Fresh Elixir programs",
+        "haskell-floats.json": "Fresh Haskell programs",
+        "lean-nan-before.json": "Lean inputs and two NaN reductions"
+      }
     }
   ]
 }

@@ -3368,3 +3368,21 @@ Swift paths. Zig rejected a two-field float and Boolean tuple. At a9ec221
 it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/README.md#mixed-primitive-tuples).
 The [decimal endpoint check](properties/README.md#binary64-endpoint-sweep)
 also includes SBCL and the two reductions from its decimal parser bug.
+
+### Nine float families on all 30 measured paths
+
+At cda19da, Odin, Erlang, SBCL and both Elixir workers each matched
+[5,300 histories](properties/reports/float-five-matrix.json). At b9273d0,
+Lean and Haskell each matched [5,878 histories](properties/reports/float-final-matrix.json).
+Each of these seven paths also passed 864 independent replay probes,
+36 changed-bound pairs and the 739 frozen histories with 198 failure
+replays. The [campaign commands](properties/README.md#completing-the-nine-sampled-float-families)
+identify the input sets. F186 and F187 describe signed-zero and NaN
+regressions, including the reduced cases.
+
+All 30 paths now match the nine sampled float families. The ranked
+sample has 26,808 matches and 3,432 errors or unsupported cases, with
+no returned trace differences. Eight paths matched 168 families and
+22 matched 142. The remaining 26 families in this snapshot exercise
+cloned streams. This is a finite sample. General float shrinking,
+the full public APIs and unmeasured behaviors remain open.

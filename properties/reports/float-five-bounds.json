@@ -1,0 +1,1736 @@
+{
+  "examples": [
+    {
+      "blob": "AAEAAAACAAAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 0.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/0000000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/8000000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9218868437227405312
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/7ff0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18442240474082181120"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/fff0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA+H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9221120237041090851
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff8000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/7ff8000000000123",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA+P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18444492273895866659"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff8000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/fff8000000000123",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA8H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9218868437227405603
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff0000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/7ff0000000000123",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA8P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18442240474082181411"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff0000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/fff0000000000123",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////738=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.7976931348623157e+308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "47efffffe0000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/7fefffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////7/8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.7976931348623157e+308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "47efffffe0000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/ffefffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAoDY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "36a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/36a0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAoLY=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.401298464324817e-45,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b6a0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/b6a0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAwP//Dzg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.1754942106924411e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "380fffffc0000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/380fffffc0000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAwP//D7g=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.1754942106924411e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b80fffffc0000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/b80fffffc0000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEDg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/3810000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAELg=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.1754943508222875e-38,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "b810000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/b810000000000000",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": 1.0000000000000002,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 32
+      },
+      "name": "32/3ff0000000000001",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 1.401298464324817e-45
+            },
+            "type": "float",
+            "value": -1.0000000000000002,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 32
+      },
+      "name": "32/bff0000000000001",
+      "program": {
+        "kind": "float",
+        "width": 32
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 0.0,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/0000000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "9223372036854775808"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/8000000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9218868437227405312
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/7ff0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAA8P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18442240474082181120"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff0000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/fff0000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA+H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9221120237041090851
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff8000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/7ff8000000000123",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA+P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18444492273895866659"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff8000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/fff8000000000123",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA8H8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              9218868437227405603
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7ff0000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/7ff0000000000123",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACIwEAAAAA8P8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": [
+              "float",
+              [
+                "integer",
+                "18442240474082181411"
+              ]
+            ],
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "fff0000000000123"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/fff0000000000123",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////738=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 1.7976931348623157e+308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "7fefffffffffffff"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/7fefffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////7/8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -1.7976931348623157e+308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "ffefffffffffffff"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/ffefffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/0000000000000001",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAAAIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -5e-324,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8000000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/8000000000000001",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////DwA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 2.225073858507201e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "000fffffffffffff"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/000fffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAAC////////D4A=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -2.225073858507201e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "800fffffffffffff"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/800fffffffffffff",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEAA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "0010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/0010000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAAAAAAAAEIA=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -2.2250738585072014e-308,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "8010000000000000"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/8010000000000000",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAA8D8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": 1.0000000000000002,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "3ff0000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "hi": -0.0,
+        "kind": "float",
+        "width": 64
+      },
+      "name": "64/3ff0000000000001",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    },
+    {
+      "blob": "AAEAAAACAQAAAAAA8L8=",
+      "event": {
+        "choice_nodes": [
+          {
+            "constraints": {
+              "allow_infinity": true,
+              "allow_nan": true,
+              "max_value": [
+                "float",
+                9218868437227405312
+              ],
+              "min_value": [
+                "float",
+                [
+                  "integer",
+                  "18442240474082181120"
+                ]
+              ],
+              "smallest_nonzero_magnitude": 5e-324
+            },
+            "type": "float",
+            "value": -1.0000000000000002,
+            "was_forced": false
+          }
+        ],
+        "draws": [
+          [
+            "f64",
+            "bff0000000000001"
+          ]
+        ],
+        "phase": "final",
+        "verdict": "fail"
+      },
+      "excluded": {
+        "kind": "float",
+        "lo": 0.0,
+        "width": 64
+      },
+      "name": "64/bff0000000000001",
+      "program": {
+        "kind": "float",
+        "width": 64
+      }
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cda19da36ee82354ccf0767d03489d986090f61a",
+  "workers": {
+    "elixir": {},
+    "elixir-adapted": {},
+    "erlang": {},
+    "odin": {},
+    "sbcl": {}
+  }
+}

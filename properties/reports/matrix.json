@@ -19957,20 +19957,20 @@
   "cpp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "cpp-adapted": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
   "csharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "elixir": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "elixir-adapted": "68b535c04e4885abdbef24228d13b6f345be39c6",
-  "erlang": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "elixir": "cda19da36ee82354ccf0767d03489d986090f61a",
+  "elixir-adapted": "cda19da36ee82354ccf0767d03489d986090f61a",
+  "erlang": "cda19da36ee82354ccf0767d03489d986090f61a",
   "fsharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "haskell": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "haskell": "b9273d027594c61e445d317672a1d6cb729d52e7",
   "java": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
-  "lean": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "lean": "b9273d027594c61e445d317672a1d6cb729d52e7",
   "nassersala": "ff5550d24cac80b85308723358f5decc559093f5",
   "ocaml": "ff5550d24cac80b85308723358f5decc559093f5",
   "ocaml-adapted": "ff5550d24cac80b85308723358f5decc559093f5",
-  "odin": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "odin": "cda19da36ee82354ccf0767d03489d986090f61a",
   "rust": "b66a736a36294f97b38509d1a2e1f2c9b4c2b88f",
   "rust-adapted": "b66a736a36294f97b38509d1a2e1f2c9b4c2b88f",
-  "sbcl": "68b535c04e4885abdbef24228d13b6f345be39c6",
+  "sbcl": "cda19da36ee82354ccf0767d03489d986090f61a",
   "semantical": "ff5550d24cac80b85308723358f5decc559093f5",
   "typescript": "afd7135670cb810057cb73e408cec610f891df43",
   "zig": "ff5550d24cac80b85308723358f5decc559093f5"
@@ -25204,84 +25204,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -26186,84 +26150,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -27168,84 +27096,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -29938,84 +29830,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "user error (unsupported program)"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -32708,84 +32564,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -37370,84 +37190,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -44454,84 +44238,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "Unsupported generator float"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,

@@ -27,3 +27,14 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(first['reduced']['budget'], 1)
         self.assertEqual(first['reduced']['program']['hi'], 9 * 2.**-1074)
         self.assertEqual(first['difference']['candidate'], 8 * 2.**-1074)
+
+    def test_same_inputs_through_both_sbcl_fixes(self):
+        directory = Path(__file__).parent / 'reports'
+        def campaign(name):
+            report = json.loads((directory / f'sbcl-{name}.json').read_text())
+            return report['batches']
+        original = campaign('zero-before')
+        for name, failures in [('zero-before', 45), ('decimal-before', 8), ('floats', 0)]:
+            batches = campaign(name)
+            self.assertEqual(sum(b['failures'] for b in batches), failures)
+            self.assertEqual([b['inputs'] for b in original], [b['inputs'] for b in batches])

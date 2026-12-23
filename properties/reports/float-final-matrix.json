@@ -1,0 +1,283 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b9273d027594c61e445d317672a1d6cb729d52e7",
+  "sources": {
+    "clojure-floats.json": {
+      "count": 432,
+      "sha256": "b54be40c0e3c716df7e157ad5c607f25216aa15e66e001d440e621e1ef6b29eb",
+      "start": 2169
+    },
+    "elixir-floats.json": {
+      "count": 288,
+      "sha256": "deb1e8b9932b58a5a9bf77d525b708dbb5ee49e5a7d08c4f3673c1581b0ff580",
+      "start": 4724
+    },
+    "erlang-floats.json": {
+      "count": 288,
+      "sha256": "56ec99c9ad0ce7d437ef7b913f5ed130822e380340d9e1c19d6345ed8d44bfe3",
+      "start": 5012
+    },
+    "float-endpoints.json": {
+      "count": 384,
+      "sha256": "d05827f938f42f8fe81c9bdb7c235436153c453211b4954526373e2ce4d7d281",
+      "start": 4052
+    },
+    "float-rank-before.json": {
+      "count": 130,
+      "sha256": "67769849743bee4865d3bed0d13df5b1db315bb147fc7c209a76a56a4a36ae4d",
+      "start": 1440
+    },
+    "float-zero-before.json": {
+      "count": 17,
+      "sha256": "0c76ea525be5412f464de4ccd0f7cb33da0c81268f1a59ea35949658481728f1",
+      "start": 1570
+    },
+    "float-zero-neighbor.json": {
+      "count": 193,
+      "sha256": "b9f8e7a37644ade2a20d5d75bda24cc8879ab683603429fcffffc3075158e3c8",
+      "start": 1587
+    },
+    "haskell-floats.json": {
+      "count": 288,
+      "sha256": "0e290d8c816ec612c910ed4c837d455db73d613352119655d1d44bfe0da36df9",
+      "start": 5300
+    },
+    "java-floats-before.json": {
+      "count": 389,
+      "sha256": "488f1043fcba432818a1b61eb58ea4e2dd920110f6b4f6d0416144ae34ef6d04",
+      "start": 1780
+    },
+    "lean-nan-before.json": {
+      "count": 290,
+      "sha256": "9cc4eb2babbb67c3e7537f9491cf91509dcebb0d2d926a6be56dfe3e2d5e70e2",
+      "start": 5588
+    },
+    "ocaml-floats.json": {
+      "count": 288,
+      "sha256": "0023d487d8013c895be536f22c65d445e6f14483a9a9f55111cfa9f51d657218",
+      "start": 3177
+    },
+    "odin-floats.json": {
+      "count": 288,
+      "sha256": "8deffba9cb989b287e190543ab5c7519f9baa1de1cec1f7cda3327f84fbc4f7b",
+      "start": 4436
+    },
+    "rust-adapted-floats.json": {
+      "count": 576,
+      "sha256": "4cb69ff8971a34f5302b429707a0a2cf461cf04dffbc6b2f279afc95b7893330",
+      "start": 864
+    },
+    "rust-floats.json": {
+      "count": 864,
+      "sha256": "fc5e4d59981dd6c19ab5102f8531825abdfd57b63f81e26f686893628b7bca68",
+      "start": 0
+    },
+    "sbcl-decimal-before.json": {
+      "count": 290,
+      "sha256": "22ef8c3562b7d8904b3ee9539ab4ef1fcdfe3809b966d8510e2ff1b9147d0496",
+      "start": 3762
+    },
+    "sbcl-zero-before.json": {
+      "count": 297,
+      "sha256": "216dd492061e117869a57a60215e46a2acf1d67d69f827336f58056f08fce139",
+      "start": 3465
+    },
+    "swift-floats.json": {
+      "count": 288,
+      "sha256": "01ae5cf2ccd6ae643cb1a3817f8662c793dac0a3ccb0b8bd7580253a0d82d669",
+      "start": 2889
+    },
+    "zig-floats.json": {
+      "count": 288,
+      "sha256": "891406e3e347a7a30bcd24ebf72299ed68e9397ab8fed0965b660724487cc73a",
+      "start": 2601
+    }
+  },
+  "workers": {
+    "haskell": {
+      "clojure-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "elixir-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "haskell-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "lean-nan-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "ocaml-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "odin-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "sbcl-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 297
+      },
+      "swift-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "zig-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    },
+    "lean": {
+      "clojure-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 432
+      },
+      "elixir-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "haskell-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "lean-nan-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "ocaml-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "odin-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      },
+      "sbcl-decimal-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 290
+      },
+      "sbcl-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 297
+      },
+      "swift-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "zig-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      }
+    }
+  }
+}

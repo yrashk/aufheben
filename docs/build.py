@@ -732,17 +732,22 @@ def strict_replay_summary(directory, matrix_name, filename, family=None):
             'failure tape.</p>')
 
 
-def expanded_float_summary(directory):
+def expanded_float_summary(directory, filename='float-expanded-matrix.json'):
+    require(re.fullmatch(r'float-[a-z]+-matrix\.json', filename), 'Invalid float matrix name')
+    group = filename.removesuffix('-matrix.json')
+
     def read(name):
         return json.loads((directory / name).read_text())
 
-    generation = read('float-expanded-matrix.json')
-    previous = read('float-joint-matrix.json')
-    replay = read('float-expanded-replay.json')
-    bounds = read('float-expanded-bounds.json')
-    old = previous['workers'].keys()
-    added = generation['workers'].keys() - old
-    require(old < generation['workers'].keys() and added == replay['workers'].keys() == bounds['workers'].keys(),
+    generation = read(filename)
+    replay = read(f'{group}-replay.json')
+    bounds = read(f'{group}-bounds.json')
+    added = generation['workers'].keys()
+    if group == 'float-expanded':
+        old = read('float-joint-matrix.json')['workers'].keys()
+        require(old < added, 'Missing historical float paths')
+        added = added - old
+    require(added == replay['workers'].keys() == bounds['workers'].keys(),
             'Incomplete expansion of float coverage')
     require(all(report[key] == generation[key] for report in (replay, bounds)
                 for key in ('revision', 'hegeltest', 'libhegel')), 'Different expanded float revision or oracle')
@@ -753,8 +758,8 @@ def expanded_float_summary(directory):
     require(bounds['examples'] == read('float-bounds-replay.json')['examples'] and
             all(row == {} for row in bounds['workers'].values()), 'Different float boundary probes')
     return (f'<p>Each of the {len(added)} additional paths passed '
-            f'<a href="{BLOB}/properties/reports/float-expanded-replay.json">{source["count"]} replay probes</a> '
-            f'and <a href="{BLOB}/properties/reports/float-expanded-bounds.json">'
+            f'<a href="{BLOB}/properties/reports/{group}-replay.json">{source["count"]} replay probes</a> '
+            f'and <a href="{BLOB}/properties/reports/{group}-bounds.json">'
             f'{len(bounds["examples"])} changed-bound checks</a>.</p>')
 
 
@@ -969,8 +974,7 @@ def findings():
             extra = strict_replay_summary(ROOT / 'properties/reports', e['matrix'], e['strict_replay'],
                                           e.get('replay_family')) + extra
         if e.get('expanded_float_replay'):
-            require(e['matrix'] == 'float-expanded-matrix.json', 'Wrong expanded float report')
-            extra = expanded_float_summary(ROOT / 'properties/reports') + extra
+            extra = expanded_float_summary(ROOT / 'properties/reports', e['matrix']) + extra
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
         if e.get('float_replay'):

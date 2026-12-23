@@ -4025,3 +4025,55 @@ python report_matrix.py reports/{float-endpoints,sbcl-decimal-before}.json \
   --worker sbcl ../implementations/sbcl/worker.sh
 python -m unittest test_float_endpoints
 ```
+
+### Completing the nine sampled float families
+
+After the [23-path comparison](#extending-the-floating-point-comparison-to-23-paths),
+the [next five paths](reports/float-five-matrix.json) each ran 5,300
+histories. These include the SBCL input sequences before each fix, with
+nine and two reductions respectively. The final SBCL campaign reruns the
+same 288 programs. The [Haskell and Lean comparison](reports/float-final-matrix.json)
+adds 288 new Haskell inputs and 288 Lean inputs with two reductions.
+The [Lean rerun](reports/lean-floats.json) preserves the same seeds and
+budgets. Repeated inputs count as executions, not independent evidence.
+
+Continue with the worker arrays and versions above. The six generated
+campaigns used the following worker IDs and seeds, each with 32 cases
+per family. Each file holds 288 histories.
+
+```bash
+five=()
+last=()
+for i in "${!ids[@]}"; do
+  id=${ids[i]}
+  command=${cmds[2*i+1]}
+  case "$id" in
+    sbcl) seed=1452091 ;;
+    elixir) seed=1452092 ;;
+    erlang) seed=1452093 ;;
+    odin) seed=1452094 ;;
+    haskell) seed=1452096 ;;
+    lean) seed=1452097 ;;
+    elixir-adapted) five+=(--worker "$id" "$command"); continue ;;
+    *) continue ;;
+  esac
+  python differential.py "${fams[@]}" --cases 32 --seed "$seed" --vary-budget \
+    --out "/tmp/$id-floats.json" --worker "$command"
+  case "$id" in
+    lean|haskell) last+=(--worker "$id" "$command") ;;
+    *) five+=(--worker "$id" "$command") ;;
+  esac
+done
+histories=("${floatcases[@]}" "${fresh[@]}" reports/{sbcl-zero-before,sbcl-decimal-before,float-endpoints,odin-floats,elixir-floats,erlang-floats}.json)
+for group in five final; do
+  selected=("${five[@]}")
+  if [[ $group == final ]]; then
+    selected=("${last[@]}")
+    histories+=(reports/{haskell-floats,lean-nan-before}.json)
+  fi
+  python report_matrix.py "${histories[@]}" --out "/tmp/float-$group-matrix.json" "${selected[@]}"
+  python address_replay.py reports/rust-floats.json --jobs 2 --out "/tmp/float-$group-replay.json" "${selected[@]}"
+  python float_bounds.py --out "/tmp/float-$group-bounds.json" "${selected[@]}"
+  python matrix.py --out "/tmp/ranked-$group.json" "${selected[@]}"
+done
+```
