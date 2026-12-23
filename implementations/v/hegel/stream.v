@@ -8,6 +8,7 @@ struct Stream {
 mut:
 	state   [4]u64
 	weights [4]f64
+	floats  [17]f64
 }
 
 fn root(seed u64) Stream {
@@ -62,15 +63,18 @@ fn (mut s Stream) spawn_case() Stream {
 	}
 	for i in 0 .. 4 { next.weights[i] /= sum }
 	// The reference prepares the float distribution even in integer-only tests.
+	sum = 0
 	for i in 0 .. 17 {
-		next.gamma(if i == 16 {
+		next.floats[i] = next.gamma(if i == 16 {
 			4.0
 		} else if i >= 9 && i <= 13 {
 			0.125
 		} else {
 			0.25
 		})
+		sum += next.floats[i]
 	}
+	for i in 0 .. 17 { next.floats[i] /= sum }
 	return next
 }
 

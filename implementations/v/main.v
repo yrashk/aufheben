@@ -26,6 +26,12 @@ fn protect_numbers(input string) string {
 			for i < input.len && (input[i].is_digit() || input[i] in [u8(45), 43, 46, 69, 101]) {
 				i++
 			}
+			if input[start..i].contains_any('.eE') {
+				out << u8(34)
+				out << decimal_token(input[start..i]).bytes()
+				out << u8(34)
+				continue
+			}
 			if i - start >= 16 { out << u8(34) }
 			out << input[start..i].bytes()
 			if i - start >= 16 { out << u8(34) }
@@ -109,6 +115,7 @@ fn execute(req Object) !string {
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
 	if op == 'run' && kind in ['ipv4', 'ipv6', 'uuid'] { return address_run(s, p, kind)! }
+	if op in ['run', 'replay'] && kind == 'float' { return float_run(s, p, req, op)! }
 	if kind == 'streams' { return branch_request(s,p,req,op)! }
 	if op == 'run' && 'fail_at' !in p && kind in ['branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }

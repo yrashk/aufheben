@@ -21,29 +21,34 @@ def probes():
                     0x7fefffffffffffff, 0xffefffffffffffff]
         for x in (tiny, normal-tiny, normal, math.nextafter(1., 2.)):
             patterns.extend(int.from_bytes(struct.pack(">d", y), "big") for y in (x, -x))
-        for bits in patterns:
-            x, = struct.unpack(">d", bits.to_bytes(8, "big"))
-            blob = base64.b64encode(struct.pack("<BIBQ", 0, 1, 2, bits)).decode()
-            p = dict(kind="float", width=width)
-            replayed, _ = reference(dict(program=p, seed=0), blob)
-            # Direct reproduction exposes the public value but no observation.
-            # Reconstruct the node from the injected bits and requested domain.
-            value = ["float", bits] if not math.isfinite(x) or bits == 1 << 63 else x
-            constraints = dict(min_value=["float", 0xfff0000000000000],
-                               max_value=["float", 0x7ff0000000000000],
-                               allow_nan=True, allow_infinity=True, smallest_nonzero_magnitude=tiny)
-            node = dict(type="float", value=value, was_forced=False, constraints=constraints)
-            event = dict(replayed, phase="final", choice_nodes=encode([node]))
-            validate_float(p, dict(event, phase="generate", verdict="pass"), payload(blob))
-            excluded = dict(p, lo=0.) if bits >> 63 else dict(p, hi=-0.)
-            with redirect_stderr(io.StringIO()):
-                try:
-                    reference(dict(program=excluded, seed=0), blob)
-                except h.errors.DidNotReproduce:
-                    pass
-                else:
-                    raise ValueError(("reference accepted excluded choice", bits, excluded))
-            yield dict(name=f"{width}/{bits:016x}", program=p, blob=blob, excluded=excluded, event=event)
+        yield from pattern_probes(width, patterns)
+
+
+def pattern_probes(width, patterns):
+    tiny = 2.**(-149 if width == 32 else -1074)
+    for bits in patterns:
+        x, = struct.unpack(">d", bits.to_bytes(8, "big"))
+        blob = base64.b64encode(struct.pack("<BIBQ", 0, 1, 2, bits)).decode()
+        p = dict(kind="float", width=width)
+        replayed, _ = reference(dict(program=p, seed=0), blob)
+        # Direct reproduction exposes the public value but no observation.
+        # Reconstruct the node from the injected bits and requested domain.
+        value = ["float", bits] if not math.isfinite(x) or bits == 1 << 63 else x
+        constraints = dict(min_value=["float", 0xfff0000000000000],
+                           max_value=["float", 0x7ff0000000000000],
+                           allow_nan=True, allow_infinity=True, smallest_nonzero_magnitude=tiny)
+        node = dict(type="float", value=value, was_forced=False, constraints=constraints)
+        event = dict(replayed, phase="final", choice_nodes=encode([node]))
+        validate_float(p, dict(event, phase="generate", verdict="pass"), payload(blob))
+        excluded = dict(p, lo=0.) if bits >> 63 else dict(p, hi=-0.)
+        with redirect_stderr(io.StringIO()):
+            try:
+                reference(dict(program=excluded, seed=0), blob)
+            except h.errors.DidNotReproduce:
+                pass
+            else:
+                raise ValueError(("reference accepted excluded choice", bits, excluded))
+        yield dict(name=f"{width}/{bits:016x}", program=p, blob=blob, excluded=excluded, event=event)
 
 
 def verify(worker, item):

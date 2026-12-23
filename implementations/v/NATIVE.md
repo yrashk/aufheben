@@ -99,3 +99,12 @@ transcribed via the [IPv4](../python/hegel/ipv4.py) and
 retains the two original UUID words before setting version and variant
 bits. [Native tests](hegel/address_test.v) compare masked and unmasked
 traces and check the optional nil branch, mixed addresses and a /32.
+
+**Floating-point generation and replay.** The [sampler](hegel/floats.v)
+follows the distribution and width rules in the [independent Python
+port](../python/hegel/floats.py). Each V child stream now retains the
+17 weights it already sampled. Choice tapes store binary64 words.
+Binary32 overflow uses the raw significand to select a finite value.
+The [worker](floats.v) uses the platform C library's decimal conversion
+and V's shortest decimal formatting. [Native tests](hegel/floats_test.v)
+cover domains, changed bounds, NaN payloads and replay across seeds.

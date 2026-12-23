@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 637 frozen runs, 21,434 callbacks
-and 198 independent failure replays. Of the 102 runs skipped for
+the directory argument it matched 669 frozen runs, 22,458 callbacks
+and 198 independent failure replays. Of the 70 runs skipped for
 generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
@@ -118,7 +118,7 @@ envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series and nested shapes support generation and copy attempts.
-Ordinary list shrinking, recursive trees, floating draws, wider shrink
+Ordinary list shrinking, recursive trees, float shrinking, wider shrink
 spans and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
@@ -370,3 +370,24 @@ fn main() {
 Use `kind: .ipv6, mixed: true` for both IP versions. IPv4 results are
 dotted decimal strings. IPv6 and UUID results are 32 hexadecimal digits.
 These generators currently support generation only.
+
+## Floating-point choices
+
+Keep the raw binary64 choice when replaying a binary32 property. The
+public value may have rounded or overflowed to a different finite value.
+
+```v
+import hegel
+import math.bits
+
+fn main() {
+    domain := hegel.Floats{width: 32}.domain()!
+    for trial in domain.generate(hegel.Settings{seed: 1, budget: 64})! {
+        blob := domain.blob(trial.raw)!
+        again, _ := domain.replay(blob)!
+        assert bits.f64_bits(again.value) == bits.f64_bits(trial.value)
+    }
+}
+```
+
+Comparing bits distinguishes the signed zeros and preserves NaN payloads.
