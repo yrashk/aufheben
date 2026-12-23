@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 46 tests passed, including selected upstream tests and native
+All 47 tests passed, including selected upstream tests and native
 regressions. The verifier compared 637 runs with 22,058 callbacks and
 replayed 198 blobs. It skipped 102 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -106,6 +106,22 @@ one, lists of three to four integers from zero to two repeat the same
 five-choice prefix three times while shrinking a sum of at least one.
 The native tests also check a second redistribution pass at seed
 4347296510 and generate thresholds with Odin itself.
+
+At seed 1451900 and budget three, deletion leaves three threes. The
+next probe lowers only the middle element. The native regression checks
+the next six probes and the total of 198 calls. The worker requires a
+threshold for list replay and reports the consumed choices even when
+raising that threshold makes the callback pass.
+
+```bash
+# From properties/
+w=../implementations/odin/build/check
+python list_replay.py --worker "$w"
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --worker "$w" --replay --check-fixed
+```
+
+All seven focused checks passed. The 114 histories matched, including
+55 independent replays and 55 changed predicates.
 
 To check the sum programs from the properties directory in Bash, run
 

@@ -28,7 +28,10 @@ scalar simplifier and follows the [Zig pair algorithm](../zig/src/shrink.zig).
 [list_shrink.odin](hegel/list_shrink.odin) implements the variable-length
 sum passes in Odin following the [TypeScript reducer](../typescript/src/list-shrink.ts).
 It uses the same native scalar simplifier, case runner and choice stream as
-the rest of this package.
+the rest of this package. After each sweep the reducer prioritizes passes
+that shortened the list, then passes that improved values, then idle
+passes. Ties keep their previous order. Transferring values between
+positions and lowering them together run as separate passes.
 The [checker](check/collections.odin) composes the native primitives for
 nested programs and sampling by position. No foreign engine runs these draws.
 

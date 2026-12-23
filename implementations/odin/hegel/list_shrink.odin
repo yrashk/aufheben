@@ -257,6 +257,7 @@ list_repeat_cuts :: proc(s:^List_Search,ts:[]i128) {
 }
 
 list_chunks :: proc(s:^List_Search) {
+    if len(s.best)<2 {return}
     ts := list_slots(s.best)
     n := len(ts)
     for k:=5;k>0;k-=1 {
@@ -338,9 +339,7 @@ list_coordinated :: proc(s:^List_Search) {
     }
 }
 
-list_redistribute :: proc(s:^List_Search) {
-    sum: i128
-    for x in s.best {sum+=x}
+list_transfer :: proc(s:^List_Search) {
     n := len(s.best)
     for {
         before := s.improvements
@@ -348,7 +347,7 @@ list_redistribute :: proc(s:^List_Search) {
             for i:=n-gap-1;i>=0;i-=1 {
                 j := i+gap
                 total := s.best[i]+s.best[j]
-                if list_two(s,i,0,j,total) || sum<=s.high {continue}
+                if list_two(s,i,0,j,total) {continue}
                 left,right := i128(0),s.best[i]
                 for right-left>1 {
                     mid := (left+right)/2
@@ -358,6 +357,13 @@ list_redistribute :: proc(s:^List_Search) {
         }
         if before==s.improvements {break}
     }
+}
+
+list_lower_together :: proc(s:^List_Search) {
+    n := len(s.best)
+    if n==0 {return}
+    sum: i128
+    for x in s.best {sum+=x}
     if sum>s.high {list_coordinated(s);return}
     if n>1 && n<s.bounds.hi {list_attempt(s,s.best[:n-1])}
     for k:=1;k<len(s.best);k+=1 {list_attempt(s,s.best[:k])}
@@ -402,6 +408,37 @@ list_probes :: proc(s:^List_Search) {
     }
 }
 
+list_zero :: proc(s:^List_Search) {
+    if s.bounds.lo>0 {list_attempt(s,make([]i128,s.bounds.lo))}
+    for {
+        prior := s.improvements
+        for i in 0..<len(s.best) {list_put(s,i,0)}
+        if s.improvements==prior {break}
+    }
+}
+
+list_reorder :: proc(s:^List_Search) {
+    if len(s.best)>1 {
+        sorted := slice.clone(s.best)
+        slice.sort(sorted)
+        list_attempt(s,sorted)
+    }
+}
+
+list_bisect :: proc(s:^List_Search) {
+    for {
+        prior := s.improvements
+        for i in 0..<len(s.best) {
+            a,b := i128(0),s.best[i]
+            for b-a>1 {
+                mid := (a+b)/2
+                if list_put(s,i,mid) {b=mid} else {a=mid}
+            }
+        }
+        if s.improvements==prior {break}
+    }
+}
+
 reduce_list :: proc(e:^Engine,root:^Root,bounds:Collection_State,nodes:[]Node) -> []Value {
     xs := make([]i128,len(nodes)/2)
     for &x,i in xs {x=nodes[2*i+1].value.x}
@@ -409,51 +446,25 @@ reduce_list :: proc(e:^Engine,root:^Root,bounds:Collection_State,nodes:[]Node) -
                      best=xs,checkpoint=xs,changed=make([]bool,len(xs))}
     s.seen[list_key(xs)]=true
     for x,i in xs {if x<=10 {list_put(&s,i,0,.Inspect)}}
-    early,after_delete,groups_first := false,false,false
+    passes := [?]proc(s:^List_Search){
+        list_delete,list_duplicates,list_zero,list_reorder,list_chunks,
+        list_simplify,list_bisect,list_offset,list_transfer,list_lower_together,list_probes,
+    }
+    // Stable insertion keeps the previous order within each progress class.
     for {
-        start,size := s.improvements,len(s.best)
-        if early {list_simplify(&s)}
-        if groups_first {
-            list_duplicates(&s)
-            list_delete(&s)
-            if len(s.best)<size {groups_first=false}
-        } else {
-            list_delete(&s)
-            groups := s.improvements
-            list_duplicates(&s)
-            groups_first=size==len(s.best) && s.improvements!=groups
-        }
-        if after_delete {list_simplify(&s)}
-        if bounds.lo>0 {list_attempt(&s,make([]i128,bounds.lo))}
-        for {
-            prior := s.improvements
-            for i in 0..<len(s.best) {list_put(&s,i,0)}
-            if s.improvements==prior {break}
-        }
-        if len(s.best)>1 {
-            sorted := slice.clone(s.best)
-            slice.sort(sorted)
-            list_attempt(&s,sorted)
-            list_chunks(&s)
-        }
-        before := s.improvements
-        if !early && !after_delete {list_simplify(&s)}
-        after_delete=size>len(s.best) && len(s.best)==bounds.lo && bounds.lo>1 && before!=s.improvements
-        early=size==len(s.best) && size>1 && before!=s.improvements
-        for {
-            prior := s.improvements
-            for i in 0..<len(s.best) {
-                a,b := i128(0),s.best[i]
-                for b-a>1 {
-                    mid := (a+b)/2
-                    if list_put(&s,i,mid) {b=mid} else {a=mid}
-                }
+        start := s.improvements
+        priorities: [len(passes)]int
+        for step,i in passes {
+            before,size := s.improvements,len(s.best)
+            step(&s)
+            priority := len(s.best)<size ? 0 : (before!=s.improvements ? 1 : 2)
+            j := i
+            for j>0 && priorities[j-1]>priority {
+                passes[j],priorities[j]=passes[j-1],priorities[j-1]
+                j-=1
             }
-            if s.improvements==prior {break}
+            passes[j],priorities[j]=step,priority
         }
-        list_offset(&s)
-        if len(s.best)>0 {list_redistribute(&s)}
-        list_probes(&s)
         if start==s.improvements {return list_tape(s.best)}
     }
 }

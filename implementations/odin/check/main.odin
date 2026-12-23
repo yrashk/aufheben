@@ -201,6 +201,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         return true
     case "sequence": return supported(p["element"].(j.Object) or_else j.Object{})
     case "integer","affine","dependent","list","set","unique","filter","flatmap":
+        if kind=="list" && replay && "fail_at" not_in p {return false}
         if kind=="list" && !replay && "fail_at" in p {
             lo,hi := num(p["minimum"]),num(p["maximum"])
             if (lo==hi && lo!=2) ||

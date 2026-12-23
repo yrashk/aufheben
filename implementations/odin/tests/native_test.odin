@@ -367,3 +367,28 @@ variable_list_thresholds :: proc(t:^testing.T) {
         h.expect(tc,changed.status==.Passed)
     },quiet(32))
 }
+
+@(test)
+list_pass_order_after_deletion :: proc(t:^testing.T) {
+    Audit :: struct {calls:int,deleted:bool,probes:[6][3]i128}
+    observe :: proc(data:rawptr,phase:string,nodes:[]h.Node,verdict:h.Outcome_Kind,accepted:bool) {
+        a := (^Audit)(data)
+        if a.calls==130 {a.deleted=accepted && len(nodes)==7}
+        if a.calls>=131 && a.calls<=136 && len(nodes)==7 {
+            for i in 0..<3 {a.probes[a.calls-131][i]=nodes[2*i+1].value.x}
+        }
+        a.calls+=1
+    }
+    audit: Audit
+    r := h.run(proc(tc:^h.Test_Case) {
+        xs := h.draw(tc,h.lists(h.integers(int,0,3),3,5))
+        total := 0
+        for x in xs {total+=x}
+        if total>=9 {h.fail(tc,"sum")}
+    },{seed=1451900,test_cases=3,observe=observe,observer_data=&audit})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Failed)
+    testing.expect_value(t,audit.calls,198)
+    testing.expect(t,audit.deleted)
+    testing.expect_value(t,audit.probes,[6][3]i128{{3,0,3},{3,1,3},{3,3,0},{3,3,1},{3,3,2},{1,1,1}})
+}
