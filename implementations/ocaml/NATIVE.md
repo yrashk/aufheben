@@ -98,3 +98,13 @@ The adapted frontend retains the pinned OCaml `ip_addresses` combinator
 and three tests, with local primitives, synchronous assertions and direct
 printer checks. The independent frontend uses its own generator functions.
 Both expose the same local IPv4 prefix and UUID extensions.
+
+## Byte strings and scalar text
+
+The [OCaml sampler](sized.ml) uses geometric length sampling, a
+restricted scalar subset and an ordered [constant pool](string_pool.ml)
+from Hegel GLOBAL_CONSTANTS_STRINGS under [MIT](LICENSE.hegel).
+The adapted frontend wraps these draws in printable generator records.
+The worker encodes byte strings with Base64 and emits text intervals
+as scalar endpoints. The native tests verify surrogate exclusion,
+combining marks, immutable observations and empty alphabets.

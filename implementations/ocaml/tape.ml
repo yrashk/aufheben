@@ -1,4 +1,5 @@
 type value = Flag of bool | Number of Z.t | Clone of value list
+  | Bytes of string | Text of string
 
 let limit = 16 lsl 20
 let transform run input =
@@ -22,6 +23,11 @@ let encode values =
   let rec records values =
     count (List.length values);
     List.iter (function
+      | Bytes s ->
+        Buffer.add_uint8 buf 3; count (String.length s); Buffer.add_string buf s
+      | Text s ->
+        let xs = Sized.scalars s in
+        Buffer.add_uint8 buf 4; count (List.length xs); List.iter count xs
       | Clone xs -> Buffer.add_uint8 buf 5; records xs
       | Flag b -> Buffer.add_uint8 buf 1; Buffer.add_uint8 buf (Bool.to_int b)
       | Number x ->

@@ -13,6 +13,8 @@ module Settings = struct
 end
 
 type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+  | Bytes of int * int * string
+  | Text of int * int * (int * int) list * string
 type phase = Generate | Unreported | Shrink | Final
 type test_case = {
   phase : phase;
@@ -42,6 +44,8 @@ let choices tc = List.rev tc.nodes
 let values tc =
   List.rev_map (function
     | Continuation (_,v,_) | Boolean (_,v) -> Tape.Flag v
+    | Bytes (_,_,s) -> Tape.Bytes s
+    | Text (_,_,_,s) -> Tape.Text s
     | Integer (_,_,v) -> Tape.Number v) tc.nodes
 let failure_blob tc = Tape.encode (values tc)
 
@@ -226,6 +230,45 @@ module Generators = struct
     | None -> one_of [v4;v6]
 
   let ipv4_network prefix tc = Addresses.ipv4_network (address_integer tc) prefix
+
+  let sizes a b =
+    if a<0 || b<a || b>1 lsl 22 then raise (Usage_error "invalid size bounds")
+
+  let binary ?(min_size=0) ?(max_size=if min_size>100 then min_size+100 else 100) () =
+    sizes min_size max_size;
+    let sample = Sized.binary min_size max_size in
+    fun tc ->
+      ensure_open tc;
+      if tc.tape <> None && tc.phase <> Generate then raise Did_not_reproduce;
+      let s = sample tc.rng in
+      tc.nodes <- Bytes (min_size,max_size,s) :: tc.nodes;
+      tc.position <- tc.position+1;
+      Bytes.of_string s
+
+  let strings ranges a b =
+    sizes a b;
+    if ranges=[] then (
+      if a>0 then raise (Usage_error "empty alphabet");
+      fun tc -> ensure_open tc; "")
+    else
+      let sample = Sized.text ranges a b in
+      fun tc ->
+        ensure_open tc;
+        if tc.tape <> None && tc.phase <> Generate then raise Did_not_reproduce;
+        let s = sample tc.rng in
+        tc.nodes <- Text (a,b,ranges,s) :: tc.nodes;
+        tc.position <- tc.position+1;
+        s
+
+  let text ?alphabet ?(min_size=0) ?(max_size=if min_size>100 then min_size+100 else 100) () =
+    let ranges = Option.fold ~none:Sized.all ~some:Sized.alphabet alphabet in
+    strings ranges min_size max_size
+
+  let characters ?(codec="utf-8") ?(min_codepoint=0) ?(max_codepoint=0x10ffff)
+      ?(include_characters="") ?(exclude_characters="") () =
+    let ranges = Sized.filtered codec min_codepoint max_codepoint include_characters exclude_characters in
+    let gen = strings ranges 1 1 in
+    fun tc -> Uchar.utf_decode_uchar (String.get_utf_8_uchar (gen tc) 0)
 
   let uuids ?version ?(allow_nil=false) () =
     if Option.fold ~none:false ~some:(fun v -> v<1 || v>5) version then

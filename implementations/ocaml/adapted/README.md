@@ -21,8 +21,8 @@ _build/default/adapted/check.exe ../../fixtures
 The tests run six upstream primitive examples and the shared native
 regressions through both frontends. The adaptation also runs six upstream
 combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 679 runs, 23,402 callbacks and 198 failure
-replays. It skipped 60 runs.
+The frozen verifier matched 707 runs, 24,237 callbacks and 198 failure
+replays. It skipped 32 runs.
 
 ## Scope
 
@@ -62,3 +62,7 @@ The [address generators](../README.md#ip-addresses-and-uuids) use
 ipaddr 5.6.2. The adapted `ip_addresses` keeps the upstream version
 selector, mixed-family `one_of` and printer. `ipv4_network` and `uuids`
 are local extensions with adapted printers.
+
+The local [byte and text generators](../README.md#byte-strings-and-scalar-text)
+retain printable generator records. The character printer labels a scalar
+by its code point. Byte and text bounds have separate units.

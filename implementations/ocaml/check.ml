@@ -11,8 +11,15 @@ let encode n =
   if Z.numbits n >= 64 then `List [`String "integer"; `String (Z.to_string n)]
   else if Z.fits_int n then `Int (Z.to_int n) else `Intlit (Z.to_string n)
 
+let bytes s = `List [`String "bytes"; `String (Base64.encode_string s)]
+
 let node choice =
   let kind,value,forced,constraints = match choice with
+    | Bytes (a,b,s) ->
+      "bytes",bytes s,false,["min_size",`Int a;"max_size",`Int b]
+    | Text (a,b,ranges,s) ->
+      let intervals = List.map (fun (l,h) -> `List [`Int l;`Int h]) ranges in
+      "string",`String s,false,["min_size",`Int a;"max_size",`Int b;"intervals",`List intervals]
     | Continuation (p,x,f) -> "boolean", `Bool x, f, ["p",`Float p]
     | Boolean (p,x) -> "boolean", `Bool x, p=0. || p=1., ["p",`Float p]
     | Integer (lo,hi,x) ->
@@ -38,6 +45,21 @@ let rec scalar tc p =
 and generate tc p =
   let field = get p in
   match field "kind" with
+  | `String "binary" ->
+    let gen = Generators.binary ~min_size:(to_int (field "minimum")) ~max_size:(to_int (field "maximum")) () in
+    bytes (Bytes.to_string (draw tc gen))
+  | `String "text" ->
+    let gen = Generators.text ?alphabet:(to_string_option (field "alphabet"))
+      ~min_size:(to_int (field "minimum")) ~max_size:(to_int (field "maximum")) () in
+    `String (draw tc gen)
+  | `String "characters" ->
+    let gen = Generators.characters ~codec:(to_string (field "codec"))
+      ~min_codepoint:(to_int (field "min_codepoint")) ~max_codepoint:(to_int (field "max_codepoint"))
+      ~include_characters:(to_string (field "include_characters"))
+      ~exclude_characters:(to_string (field "exclude_characters")) () in
+    let buf = Buffer.create 4 in
+    Buffer.add_utf_8_uchar buf (draw tc gen);
+    `String (Buffer.contents buf)
   | `String "tree" ->
     let ints = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let leaf = Generators.composite (fun tc -> encode (draw tc ints)) in
@@ -219,7 +241,7 @@ let verify path =
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
-        | `String ("list"|"constant"|"sample"|"tree"|"ipv4"|"ipv6"|"uuid") -> true
+        | `String ("list"|"constant"|"sample"|"tree"|"ipv4"|"ipv6"|"uuid"|"binary"|"text"|"characters") -> true
         | `String ("set"|"unique"|"filter"|"flatmap"|"dict"|"permutation"|"subsequence") -> true
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))

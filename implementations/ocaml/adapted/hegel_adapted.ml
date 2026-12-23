@@ -13,6 +13,19 @@ module Hegel = struct
       let gen = Engine.Generators.ipv4_network prefix in
       printable (leaf_core ~name:"ipv4_network" ~draw:(fun tc -> Engine.draw tc gen))
         (fun ip -> Sexp.Atom (Ipaddr.to_string ip))
+    let binary ?min_size ?max_size () =
+      let gen = Engine.Generators.binary ?min_size ?max_size () in
+      printable (leaf_core ~name:"binary" ~draw:(fun tc -> Engine.draw tc gen))
+        (fun bytes -> Sexp.Atom (Bytes.to_string bytes))
+    let text ?alphabet ?min_size ?max_size () =
+      let gen = Engine.Generators.text ?alphabet ?min_size ?max_size () in
+      printable (leaf_core ~name:"text" ~draw:(fun tc -> Engine.draw tc gen))
+        (fun s -> Sexp.Atom s)
+    let characters ?codec ?min_codepoint ?max_codepoint ?include_characters ?exclude_characters () =
+      let gen = Engine.Generators.characters ?codec ?min_codepoint ?max_codepoint
+          ?include_characters ?exclude_characters () in
+      printable (leaf_core ~name:"characters" ~draw:(fun tc -> Engine.draw tc gen))
+        (fun u -> Sexp.Atom (Printf.sprintf "U+%04X" (Uchar.to_int u)))
     let uuids ?version ?allow_nil () =
       let gen = Engine.Generators.uuids ?version ?allow_nil () in
       printable (leaf_core ~name:"uuid" ~draw:(fun tc -> Engine.draw tc gen))

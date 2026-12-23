@@ -650,3 +650,41 @@ let () =
   match run_hegel_test ~failure_blobs:[blob] (property '5') with
   | exception Did_not_reproduce -> ()
   | () -> failwith "changed UUID predicate failed"
+
+(* Mutable byte results are detached from the recorded choice. Character
+   bounds count scalar values regardless of the number of UTF-8 bytes. *)
+let () =
+  let settings = Settings.create ~test_cases:128 ~seed:1452057 () in
+  let data = binary ~min_size:255 ~max_size:257 () in
+  let marks = text ~alphabet:"\u{301}\u{301}" ~min_size:3 ~max_size:5 () in
+  let domain = characters ~min_codepoint:0xd7fe ~max_codepoint:0xe001
+      ~include_characters:"Z" ~exclude_characters:"\u{e000}" () in
+  let events = ref 0 in
+  run_hegel_test ~settings (fun tc ->
+    incr events;
+    let b = draw tc data in
+    let seen = Bytes.to_string b in
+    assert (255 <= String.length seen && String.length seen <= 257);
+    Bytes.set b 0 (if seen.[0]='a' then 'b' else 'a');
+    let s = draw tc marks in
+    assert (List.mem s ["\u{301}\u{301}\u{301}"; "\u{301}\u{301}\u{301}\u{301}";
+                        "\u{301}\u{301}\u{301}\u{301}\u{301}"]);
+    let u = Uchar.to_int (draw tc domain) in
+    assert (List.mem u [90;0xd7fe;0xd7ff;0xe001]);
+    assert (draw tc (text ~alphabet:"" ()) = "");
+    match choices tc with
+    | [Bytes (255,257,raw);Text (3,5,[(0x301,0x301)],value);
+       Text (1,1,[(90,90);(0xd7fe,0xd7ff);(0xe001,0xe001)],_)] ->
+      assert (seen=raw && value=s)
+    | _ -> failwith "unexpected sized choices");
+  assert (!events=128);
+  match text ~alphabet:"" ~min_size:1 () with
+  | exception Usage_error _ -> ()
+  | _ -> failwith "nonempty text from empty alphabet"
+
+let () =
+  run_hegel_test ~settings:(Settings.create ~test_cases:4 ~seed:205 ()) (fun tc ->
+    let n = Bytes.length (draw tc (binary ~min_size:101 ())) in
+    assert (101<=n && n<=201);
+    let n = String.length (draw tc (text ~alphabet:"A" ~min_size:101 ())) in
+    assert (101<=n && n<=201))

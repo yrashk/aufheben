@@ -171,8 +171,8 @@ index. This lets subsequences retain repeated values and dictionaries
 draw each Boolean before picking another key. The dictionary worker
 requires distinct string keys. General nested shrinking remains open.
 
-Both frozen verifiers matched 679 runs, 23,402 callbacks and 198 failure
-replays. They skipped 60 unsupported runs. The [native tests](native.ml)
+Both frozen verifiers matched 707 runs, 24,237 callbacks and 198 failure
+replays. They skipped 32 unsupported runs. The [native tests](native.ml)
 include the F158 mutation regression, filter exhaustion, position sampling
 and a distinct list replayed with a changed predicate.
 
@@ -302,4 +302,36 @@ oc=../implementations/ocaml/_build/default
 opts=(--family ipv4 --family ipv4-boundaries --family ipv6 --family uuid --cases 48 --vary-budget)
 python differential.py "${opts[@]}" --seed 1452037 --out /tmp/oc1452037.json --worker "$oc/check.exe"
 python differential.py "${opts[@]}" --seed 1452038 --out /tmp/oc1452038.json --worker "$oc/adapted/check.exe"
+```
+
+### Byte strings and scalar text
+
+```ocaml
+open Hegel.Generators
+
+let packet = binary ~min_size:255 ~max_size:257 ()
+let token = text ~alphabet:"0Za\u{301}🙂" ~min_size:1 ~max_size:8 ()
+let printable = characters ~codec:"ascii" ~min_codepoint:32 ~exclude_characters:"!" ()
+```
+
+`binary` returns mutable bytes and keeps an immutable copy in the
+choice record. `text` returns UTF-8 with lengths measured in Unicode
+scalars. `characters` returns one `Uchar.t` from an interval with optional
+inclusions and exclusions. Supported codecs are ASCII, Latin-1 and
+UTF-8. The maximum size defaults to 100 or the minimum plus 100 when
+the minimum exceeds 100. The implementation limits lengths to 2²².
+General byte and text replay and shrinking remain open.
+
+From `properties/` after rebuilding both workers, each path matched
+320 fresh programs and 877 historical ones.
+
+```bash
+w=../implementations/ocaml/_build/default
+families=()
+for f in binary byte-lengths byte-plateau alphabet alphabet-order text string-boundaries unicode unicode-seams character-filters; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 32 --seed 1452057 --vary-budget --out /tmp/oc205.json --worker "$w/check.exe"
+python recheck.py reports/{unicode-index,unicode-seams,unicode,cpp-bytes}.json /tmp/oc205.json \
+  --worker "$w/check.exe" --worker "$w/adapted/check.exe"
 ```

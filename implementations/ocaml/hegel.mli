@@ -8,6 +8,8 @@ type test_case
 type printable
 type ('a, 'p) generator
 type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+  | Bytes of int * int * string
+  | Text of int * int * (int * int) list * string
 type phase = Generate | Unreported | Shrink | Final
 exception Unstable_failure
 exception Usage_error of string
@@ -33,6 +35,10 @@ module Generators : sig
     branch:('a -> 'a -> 'a) -> ('a, printable) generator
   val ip_addresses : ?version:[ `V4 | `V6 ] -> unit -> (Ipaddr.t, printable) generator
   val ipv4_network : Ipaddr.V4.Prefix.t -> (Ipaddr.t, printable) generator
+  val binary : ?min_size:int -> ?max_size:int -> unit -> (bytes, printable) generator
+  val text : ?alphabet:string -> ?min_size:int -> ?max_size:int -> unit -> (string, printable) generator
+  val characters : ?codec:string -> ?min_codepoint:int -> ?max_codepoint:int ->
+    ?include_characters:string -> ?exclude_characters:string -> unit -> (Uchar.t, printable) generator
   val uuids : ?version:int -> ?allow_nil:bool -> unit -> (string, printable) generator
   val booleans : ?p:float -> unit -> (bool, printable) generator
   val integers : ?min_value:int -> ?max_value:int -> unit -> (int, printable) generator

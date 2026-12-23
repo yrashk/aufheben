@@ -9,7 +9,7 @@
  (name check)
  (modules check)
  (flags (:standard -open Hegel_adapted))
- (libraries ipaddr hegel_adapted yojson zarith))
+ (libraries ipaddr hegel_adapted yojson zarith base64))
 (tests
  (names native test_generators_combinators)
  (modules native test_generators_combinators)
