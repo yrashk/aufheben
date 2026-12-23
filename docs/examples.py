@@ -91,6 +91,13 @@ def audit():
                 errors.append('Unregistered lesson ' + title)
                 continue
             current.append(topic)
+            filename = guide.get('files', {}).get(topic)
+            source = path.parent / (filename or '')
+            blocks = [t.content for t in MarkdownIt().parse(body)
+                      if t.type == 'fence' and t.info.strip() == guide['language']]
+            if (not source.is_file() or source.parent != path.parent or
+                    blocks != [source.read_text().rstrip() + '\n']):
+                errors.append('Synchronize runnable file for ' + title)
             errors.extend(title + ' / ' + issue for issue in inspect(body, topic, guide['language']))
         if any(legacy.values()) or not current + pending or Counter(current) != Counter(expected.values()):
             errors.append('Missing or repeated lessons')

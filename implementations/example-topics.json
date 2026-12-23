@@ -3,7 +3,8 @@
     "receipt-prefix": "Determine which prices a stored count consumes.",
     "shorter-packet": "Shrink the count without losing a failure.",
     "fresh-suffix": "Recover a failure when removing readings changes the total.",
-    "dependent-index": "Construct an in-bounds index from a generated length."
+    "dependent-index": "Construct an in-bounds index from a generated length.",
+    "tree-leaves": "Check a shared leaf budget on arbitrarily shaped binary trees."
   },
   "guides": {
     "ada": {
@@ -156,10 +157,14 @@
       "topics": {}
     },
     "elixir/adapted": {
-      "pending": [
-        "Binary trees"
-      ],
-      "topics": {}
+      "pending": [],
+      "language": "elixir",
+      "topics": {
+        "Do both branches share the same leaf budget?": "tree-leaves"
+      },
+      "files": {
+        "tree-leaves": "leaves.exs"
+      }
     },
     "erlang": {
       "pending": [
@@ -226,6 +231,11 @@
         "Which prices belong to the receipt?": "receipt-prefix",
         "Can a packet lose two readings?": "shorter-packet",
         "Why replace a reading when shrinking a packet?": "fresh-suffix"
+      },
+      "files": {
+        "receipt-prefix": "receipt.jl",
+        "shorter-packet": "packet.jl",
+        "fresh-suffix": "quiet.jl"
       }
     },
     "lean": {
@@ -381,22 +391,34 @@
       "topics": {}
     },
     "ruby": {
-      "pending": [
-        "Which prices belong to the receipt?"
-      ],
-      "topics": {}
+      "pending": [],
+      "language": "ruby",
+      "topics": {
+        "Which prices belong to the receipt?": "receipt-prefix"
+      },
+      "files": {
+        "receipt-prefix": "receipt.rb"
+      }
     },
     "ruby/hiasinho": {
-      "pending": [
-        "Load one dice game at a time"
-      ],
-      "topics": {}
+      "pending": [],
+      "language": "ruby",
+      "topics": {
+        "How do you generate a valid index?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "index.rb"
+      }
     },
     "ruby/meganemura": {
-      "pending": [
-        "Load one dice game at a time"
-      ],
-      "topics": {}
+      "pending": [],
+      "language": "ruby",
+      "topics": {
+        "How do you generate a valid index?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "index.rb"
+      }
     },
     "rust": {
       "pending": [
@@ -514,6 +536,9 @@
       "language": "clojure",
       "topics": {
         "How do you generate a valid index?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "index.clj"
       }
     },
     "ruby/meganemura-adapted": {
@@ -521,6 +546,9 @@
       "language": "ruby",
       "topics": {
         "How do you generate a valid index?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "index.rb"
       }
     },
     "c": {
@@ -528,6 +556,9 @@
       "pending": [],
       "topics": {
         "Does moving forward keep an index inside a circular buffer?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "index.c"
       }
     },
     "lua": {
@@ -535,6 +566,9 @@
       "pending": [],
       "topics": {
         "Can you reverse a position twice?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "mirror.lua"
       }
     },
     "kotlin": {
@@ -542,6 +576,9 @@
       "pending": [],
       "topics": {
         "Where does the first item land after reversal?": "dependent-index"
+      },
+      "files": {
+        "dependent-index": "Positions.kt"
       }
     }
   }

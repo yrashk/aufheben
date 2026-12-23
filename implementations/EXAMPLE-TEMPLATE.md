@@ -36,7 +36,7 @@ the result is correct. Label intentionally false conjectures.
 Blocks: native
 
 Name the file. Give one complete runnable example with imports, entry point
-and public property invocation. Prefer the checked-in example verbatim.
+and public property invocation. Use the checked-in file verbatim, including comments.
 If setup differs from the manual, say exactly how.
 
 ### Run it
@@ -75,7 +75,8 @@ that lets the reader check their reasoning.
 
 Keep transcripts of internal comparisons, revisions, test commands and known
 implementation gaps in MAINTENANCE.md. Register the ID in example-topics.json
-with its learning objective. Run `python docs/examples.py --json` to see the
+with its learning objective. Map each topic to its runnable file under
+`files` in the corresponding guide entry. Run `python docs/examples.py --json` to see the
 remaining migrations. The legacy list preserves existing headings during
 conversion. Remove a heading only when its replacement is registered in
 the same API. Never add a new example to that list. When revising this

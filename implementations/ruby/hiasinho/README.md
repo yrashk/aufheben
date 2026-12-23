@@ -8,6 +8,7 @@ than twelve?
 ## Set up
 
 Use Ruby 3 with the local library on the load path. Start at the repository root.
+Use a fresh Ruby process when switching APIs. Both packages load as `hegel`.
 
 ```sh
 cd implementations/ruby/hiasinho

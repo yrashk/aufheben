@@ -1,22 +1,58 @@
 # More examples
 
-## Binary trees
+## Do both branches share the same leaf budget?
 
-The local `Generators.tree/2` extension delegates to the same BEAM
-engine as the independent Elixir frontend. See the [generator example
-and comparisons](../MAINTENANCE.md#binary-trees). The shared tests
-include failure replay and rejection of malformed tree tapes.
+<!-- example:tree-leaves:2 -->
 
-### Counted integer draws
+### Motivation
 
-Try the [receipt example](../EXAMPLES.md#sum-the-two-prices) to replay a sum check.
+If a tree builder gives each branch its own quota, a small request can produce a surprisingly large result.
 
-The adaptation runs the shared [counted draw helper](../MAINTENANCE.md#counted-integer-draws)
-through this project's own `Hegel.Generators.integer/1`. The count and
-each element are separate calls. The shared reducer reruns the property
-for shorter sequences, generated continuations and changes to duplicate
-elements. See the linked guide for supported predicates and test commands.
+### The property
 
-The adapted frontend also exposes the [local IP and UUID generators](../MAINTENANCE.md#ip-addresses-and-uuids)
-through Hegel.Generators. It loads the shared native code with its
-own generator struct and runs the same three address tests.
+Every generated tree must have one to five leaves. Count terminal values independently by adding the counts of both children. The depth limit alone would allow eight leaves.
+
+### Implementation
+
+Open [leaves.exs](leaves.exs) after completing setup in the manual.
+
+```elixir
+alias Hegel.{Generators, TestCase}
+
+defmodule Leaves do
+  def count({left, right}), do: count(left) + count(right)
+  def count(n) when is_integer(n), do: 1
+end
+
+leaf = Generators.integer(min_value: -2, max_value: 2)
+# The two subtrees share one budget, even when their depths differ.
+tree = Generators.tree(leaf, max_depth: 3, max_leaves: 5)
+
+property = fn tc ->
+  value = TestCase.draw!(tc, tree)
+  unless Leaves.count(value) in 1..5, do: raise("wrong leaf count")
+end
+
+:ok = Hegel.test!(property, seed: 0, test_cases: 64)
+IO.puts("64 trees passed")
+```
+
+### Run it
+
+```sh
+mix run leaves.exs
+```
+
+Expect `64 trees passed`. A single integer is also a valid tree.
+
+### Break it
+
+Replace `1..5` with `1..4` and run again. Expect `wrong leaf count` for `{{{2, -2}, 1}, {0, -2}}`. Restore the range.
+
+### Understand the result
+
+The left side has three leaves and the right side has two. The repeated value −2 counts twice because it occupies two positions. Together the branches exactly use the budget.
+
+### Explore further
+
+Set the maximum depth to zero. What is the strongest leaf-count assertion you can make now?
