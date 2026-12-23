@@ -440,7 +440,7 @@ module internal Engine =
             let reduced =
                 match leaf with
                 | _ when not settings.Shrink ->
-                    if Array.exists (function Clone _ -> true | _ -> false) tape then confirm 4
+                    confirm 4
                     tape
                 | _ when outcome.Case.Counted.IsSome ->
                     let xs = tape |> Array.choose (function Number n -> Some n | _ -> None)

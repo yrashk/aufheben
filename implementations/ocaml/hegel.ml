@@ -431,7 +431,7 @@ let clone_reducer stream tc evaluate =
     | _ -> values tc in
   descend 0 tc
 
-let run_hegel_test ?(shrink_clones=true) ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
+let run_hegel_test ?(shrink_counted=true) ?(shrink_clones=true) ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   let make ?(eligible=false) phase rng tape =
     { rng; tape; nodes=[]; spans=[]; position=0; collection=None; counted=None; depth=0; closed=ref false; phase; eligible }
   in
@@ -530,6 +530,8 @@ let run_hegel_test ?(shrink_clones=true) ?(settings=Settings.create ()) ?(failur
             minimize ~checks:(if shrink_clones then 5 else 4) Fun.id (values tc)
               (if shrink_clones then clone_reducer root tc else fun _ -> values tc)
           else match tc.counted with
+          | Some _ when not shrink_counted ->
+            minimize ~checks:4 Fun.id (values tc) (fun _ -> values tc)
           | Some (maximum,sized) ->
             let initial = List.map (function
               | Integer (_,_,x) -> Z.to_int x

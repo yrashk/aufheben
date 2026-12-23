@@ -217,7 +217,7 @@ let run req =
     | _ -> invalid_arg "unsupported operation"
   in
   let by_total = field "kind" = `String "counted-sum" in
-  if by_total && not replay then invalid_arg "counted totals require replay";
+
   let counted = by_total || field "kind" = `String "counted" in
   let source = if by_total then
       `Assoc (("kind", `String "counted") :: List.remove_assoc "kind" (to_assoc (get req "program")))
@@ -278,11 +278,14 @@ let run req =
   in
   let seed = if replay then 0L else Z.to_int64_unsigned (num (get req "seed")) in
   let test_cases = Option.value ~default:32 (to_int_option (get req "budget")) in
+  if by_total && not replay && (field "shrink" <> `Bool false || field "fail_at" = `Null ||
+     to_int (field "hi") < 1 || to_int (field "hi") > 10 || test_cases < 1 || test_cases > 24)
+  then invalid_arg "unsupported total schedule";
   let settings = Settings.with_seed64 ~test_cases
     ~suppress_filter:(field "suppress_filter" = `Bool true) seed in
   let failure_blobs = if replay then [to_string (get req "blob")] else [] in
   let result fields = `Assoc ["trace",`List (List.rev !history); "result",`Assoc fields] in
-  match run_hegel_test ~shrink_clones:(field "shrink" = `Bool true) ~settings ~failure_blobs body with
+  match run_hegel_test ~shrink_counted:(not by_total) ~shrink_clones:(field "shrink" = `Bool true) ~settings ~failure_blobs body with
   | () -> result ["status",`String "pass"]
   | exception Filter_too_much ->
     result ["status",`String "health_check"; "check",`String "filter_too_much"]

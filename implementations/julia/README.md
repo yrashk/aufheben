@@ -259,3 +259,26 @@ event["verdict"]    # "fail"
 
 The leading 2 selects the next two prices. They total seven. Change
 `rule["fail_at"]` to 8 and replay the same tape. The check passes.
+
+## Can a shared limit silence the alarm?
+
+A meter sends up to ten readings and raises an alarm if they add up
+to 13 or more. Run the same seed twice after building the worker.
+
+```sh
+julia --project=. worker.jl <<'END'
+{"program":{"kind":"counted-sum","lo":0,"hi":10,"sized":false,"fail_at":13,"shrink":false},"seed":275,"budget":1}
+{"program":{"kind":"counted-sum","lo":0,"hi":10,"sized":true,"fail_at":13,"shrink":false},"seed":275,"budget":1}
+END
+```
+
+The first number in each tape tells you how many readings to expect.
+
+| Limit | First tape | Total | Result |
+| --- | --- | ---: | --- |
+| Ten per reading | `[3, 7, 3, 3]` | 13 | Fail |
+| Ten shared | `[3, 2, 1, 1]` | 4 | Pass |
+
+Sharing gives each reading at most three units. Lower `fail_at` to
+four to see both packets trigger the alarm. With shrinking off, the
+runner keeps the packet that first triggered it.

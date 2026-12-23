@@ -271,7 +271,6 @@ public struct Harness {
         case "weighted":
             guard let prob = p["p"].double, (0...1).contains(prob) else { throw Problem.malformed }
         case "counted","counted-sum":
-            guard replay || p["kind"].text == "counted" else { throw Problem.unsupported }
             guard p["lo"].number == 0, let hi = p["hi"].number, hi >= 0,
                   Int(exactly: hi) != nil, replay || hi <= 1024 else {
                 throw Problem.malformed
@@ -417,8 +416,15 @@ public struct Harness {
               let seed = UInt64(exactly: request["seed"].number ?? 0),
               let count = Int(exactly: request["budget"].number ?? Int128(budget)),
               !replay || request["blob"].text != nil else { throw Problem.malformed }
+        let byTotal = p["kind"].text == "counted-sum"
+        if byTotal && !replay {
+            guard p["shrink"] == .bool(false), p["fail_at"].number != nil,
+                  (1...10).contains(p["hi"].number!), (1...24).contains(count) else {
+                throw Problem.unsupported
+            }
+        }
         let opts = Options(seed: seed,budget: count,suppressFilter: p["suppress_filter"] == .bool(true),
-                           shrink: p["kind"].text != "streams" || p["shrink"] == .bool(true),
+                           shrink: !byTotal && (p["kind"].text != "streams" || p["shrink"] == .bool(true)),
                            reproduce: replay ? request["blob"].text : nil)
         var events = [JSON](), draws = JSON.null
         var replayBlob: String?
@@ -470,7 +476,6 @@ public struct Harness {
                     return
                 }
                 let value = try draw(p,tc)
-                let byTotal = p["kind"].text == "counted-sum"
                 draws = byTotal || p["kind"].text == "counted" || p["kind"].text == "dependent" ? value : .array([value])
                 if p["kind"].text == "list", let threshold = p["fail_at"].number {
                     var sum: Int128 = 0

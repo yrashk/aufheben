@@ -114,7 +114,7 @@ shape p = kind p <> case kind p of
 -- appear as one child of a portable tuple or sequence.
 countedProgram :: Bool -> J.Object -> Bool
 countedProgram replay p =
-  (kind p == "counted" || (replay && kind p == "counted-sum")) && num p "lo" == 0 &&
+  (kind p == "counted" || kind p == "counted-sum") && num p "lo" == 0 &&
   num p "hi" >= 0 && num p "hi" <= (if replay then toInteger (maxBound :: Int) else 65) &&
   (not (KM.member "multiple_of" p) || num p "multiple_of" > 0)
 
@@ -254,10 +254,15 @@ run req = do
   let p = get req "program" KM.empty
       n = num p
       replay = get req "op" ("run"::T.Text) == "replay"
-      s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
-                H.phases=if kind p == "streams" && not (get p "shrink" False) then Just [H.Generate] else Nothing,
+      budget = get req "budget" 32
+      byTotal = kind p == "counted-sum"
+      s = H.def{H.testCases=Just budget,H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
+                H.phases=if byTotal || (kind p == "streams" && not (get p "shrink" False)) then Just [H.Generate] else Nothing,
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
   when (replay && kind p `elem` ["list","integer","affine","counted","counted-sum"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
+  when (byTotal && not replay &&
+        (KM.lookup "shrink" p /= Just (J.Bool False) || not (KM.member "fail_at" p) ||
+         n "hi" < 1 || n "hi" > 10 || budget < 1 || budget > 24)) (fail "unsupported total schedule")
   let counted = countedProgram replay p
   unless (counted || supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""

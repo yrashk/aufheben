@@ -35,6 +35,12 @@ Use `.package(path: "implementations/swift/semantical")` and
 
 See the [shared guide](../README.md) for package tests and replay limits.
 
+## Why does sharing the limit change the result?
+
+Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
+with `.build/debug/Check` from here. With shrinking disabled,
+the first failing packet keeps all three readings, 7, 3 and 3.
+
 ## Does the count belong in the total?
 
 Use `.build/debug/Check` from this directory for the

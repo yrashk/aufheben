@@ -153,12 +153,15 @@ let run (request:JsonNode) (budget:int) replay =
     let mixedReplay = List.contains kind ["tuple";"tree";"ipv4";"ipv6";"uuid";"binary";"text";"characters";"float"] && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
     let countedKind = kind="counted" || kind="counted-sum"
-    if kind="counted-sum" && not standalone then invalidArg "program" "Counted totals require replay"
+    if kind="counted-sum" && not standalone &&
+       (isNull p["shrink"] || flag "shrink" || isNull p["fail_at"] ||
+        budget<1 || budget>24 || num "hi"<1I || num "hi">10I) then
+        invalidArg "program" "Unsupported total schedule"
     if standalone && (kind="list" || countedKind || kind="streams") && isNull p["fail_at"] then
         invalidArg "program" "Replay requires a predicate"
     let seed = if standalone then 0UL else uint64 (number request["seed"])
     let settings = Settings(Seed=Nullable(seed),TestCases=int64 budget,
-                            Shrink=(kind<>"streams" || flag "shrink"), SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
+                            Shrink=(kind<>"counted-sum" && (kind<>"streams" || flag "shrink")), SuppressFilter=flag "suppress_filter",ReproduceFailure=Option.toArray replay)
     let body : TestCase -> unit =
         match kind with
         | "streams" ->
@@ -586,6 +589,12 @@ let tests () =
     for high in [66; Int32.MaxValue] do
         try replay pairBlob (countedPair high); failwith "Missed pair"
         with Counterexample -> ()
+    let meter = JsonNode.Parse("""{"seed":275,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}}""")
+    let trip = run meter 1 None
+    require (trip["trace"].AsArray().Count = 6 && (trip["result"]["draws"]).ToJsonString() = "[3,7,3,3]")
+    meter["program"]["sized"] <- JsonValue.Create(true)
+    let shared = run meter 1 None
+    require (string (shared["result"]["status"]) = "pass")
     let total = JsonNode.Parse("""{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"fail_at":34,"fail_through":34,"multiple_of":17}}""")
     let replayed = run total 1 (Some pairBlob)
     require (string (replayed["event"]["verdict"]) = "fail")

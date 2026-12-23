@@ -105,6 +105,12 @@ The [shared verification commands](../README.md#floating-point) exercise
 the adapted draw and standalone failure replay. Binary64 is the default.
 The optional binary32 projection is a local extension.
 
+## Why does sharing the limit change the result?
+
+Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
+with `../_build/default/adapted/check.exe` from here. With shrinking disabled,
+the first failing packet keeps all three readings, 7, 3 and 3.
+
 ## Does the count belong in the total?
 
 Use `../_build/default/adapted/check.exe` from this directory for the

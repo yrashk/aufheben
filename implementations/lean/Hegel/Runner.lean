@@ -142,7 +142,7 @@ private def finish (name : String) (prop : Property Unit) (opts : Settings)
   let origin := initial.result.origin
   let flaky : Report := {name, outcome := .nondeterministic, message := "Flaky"}
   let branching := initial.nodes.any fun n => n matches .clone ..
-  let confirmations := if branching && !opts.phases.contains .shrink then 4 else 5
+  let confirmations := if !opts.phases.contains .shrink then 4 else 5
   for _ in [:confirmations] do
     let e ← execute prop opts "unreported" observe none (some tape)
     if e.result.replayReason origin |>.isSome then return flaky

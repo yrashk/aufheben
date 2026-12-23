@@ -84,10 +84,20 @@ interrupted deletions, coordinated offsets and sum-preserving transfers.
 Java keeps the absolute values as `BigInteger` and searches signed
 distances through 2⁶⁰. The property runs on every uncached trial.
 
+## Generate by total
+
+The [meter example](README.md#why-does-sharing-the-limit-change-the-result)
+uses `counted-sum` with explicit `shrink: false`, `lo: 0`, a maximum
+from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
+optionally `fail_through` for an inclusive window. The `multiple_of`
+filter checks the sum before applying that window. The first failure
+gets four unreported confirmations and a final observation with the
+original choices. The worker does not yet shrink failing totals.
+
 ## Replay by total
 
 The [total example](README.md#does-the-count-belong-in-the-total) uses
-`counted-sum` for replay only. The count still controls the number of
+`counted-sum` to replay a saved packet. The count still controls the number of
 readings and any shared bound. Filters and inclusive failure thresholds
 use the sum of the consumed readings. The [native checks](src/test/java/dev/hegel/NativeTest.java)
 exercise replay with a sum predicate.

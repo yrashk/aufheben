@@ -60,6 +60,13 @@ internal static class Tests
             }, pair);
             Require(result.Failures.Single().Exception is InvalidOperationException);
         }
+        var meter = System.Text.Json.Nodes.JsonNode.Parse("""
+            {"seed":275,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}}
+            """)!;
+        var trip = Program.Run(meter, 1);
+        Require(trip["trace"]!.AsArray().Count == 6 && trip["result"]!["draws"]!.ToJsonString() == "[3,7,3,3]");
+        meter["program"]!["sized"] = true;
+        Require((string?)Program.Run(meter, 1)["result"]!["status"] == "pass");
         var total = System.Text.Json.Nodes.JsonNode.Parse("""
             {"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,
              "fail_at":34,"fail_through":34,"multiple_of":17}}

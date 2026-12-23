@@ -32,6 +32,22 @@ class NativeTest {
         assertThrows(DidNotReproduceException.class,() -> Hegel.run(tc -> tc.drawCounted(6,true),replay));
     }
 
+    @Test void firstTotalSurvivesFourConfirmations() {
+        var p = JsonParser.parseString("""
+            {"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}
+            """).getAsJsonObject();
+        var run = Check.run(p,275,1);
+        assertEquals("[3,7,3,3]",run.getAsJsonObject("result").get("draws").toString());
+        var trace = run.getAsJsonArray("trace");
+        assertEquals(6,trace.size());
+        for (int i=1;i<=4;i++)
+            assertEquals("unreported",trace.get(i).getAsJsonObject().get("phase").getAsString());
+        p.addProperty("sized",true);
+        assertEquals("pass",Check.run(p,275,1).getAsJsonObject("result").get("status").getAsString());
+        p.remove("shrink");
+        assertThrows(IllegalArgumentException.class, () -> Check.run(p,275,1));
+    }
+
     @Test void countedSumSkipsLengthAndUnusedSuffix() {
         var p = JsonParser.parseString("""
             {"kind":"counted-sum","lo":0,"hi":8,"sized":true,"fail_at":7,"fail_through":7,"multiple_of":7}

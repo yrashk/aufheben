@@ -208,6 +208,19 @@ private def probes : IO Unit := do
   ensure ((← replay spare byTotal).status == .passed && (← last.get) == [7])
     "the count and spare reading must stay outside the total"
 
+  let meter (shared : Bool) : Property Unit := do
+    let xs ← draw (Gen.countedIntegers 10 shared)
+    last.set xs.toList
+    assertThat ((xs.extract 1 xs.size).foldl (· + ·) 0 < 13) "total"
+  let opts : Settings := {seed := some 275, maxExamples := 1, phases := #[.generate]}
+  let history ← IO.mkRef (#[] : Array String)
+  let found ← checkObserved "meter" (meter false) opts (fun e => history.modify (·.push e.phase))
+  ensure ((← last.get) == [3,7,3,3] && found.failures.size == 1 &&
+    (← history.get) == #["generate","unreported","unreported","unreported","unreported","final"])
+    "wrong unshrunk total history"
+  ensure ((← check "meter" (meter true) opts).isSuccess && (← last.get) == [3,2,1,1])
+    "shared limit did not repair total"
+
   let wide : Property Unit := do
     let xs ← draw (Gen.countedIntegers 2147483647 true)
     last.set xs.toList

@@ -941,6 +941,21 @@ let () =
   | exception Saved saved -> assert (saved = blob)
   | () -> failwith "lost signed list"
 
+let () =
+  let exception Tripped of int list in
+  let history = ref [] in
+  let meter sized =
+    let settings = Settings.with_seed64 ~test_cases:1 275L in
+    run_hegel_test ~settings ~shrink_counted:false (fun tc ->
+      let readings = draw tc (counted ~maximum:10 ~sized ()) in
+      history := phase tc :: !history;
+      if List.fold_left (+) 0 readings >= 13 then raise (Tripped readings)) in
+  (match meter false with
+   | exception Tripped [7;3;3] -> ()
+   | () -> failwith "missed unshrunk total");
+  assert (List.rev !history = [Generate;Unreported;Unreported;Unreported;Unreported;Final]);
+  meter true
+
 (* Only the two readings contribute to the total. *)
 let () =
   let exception Saved of string in

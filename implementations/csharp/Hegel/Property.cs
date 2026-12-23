@@ -82,7 +82,7 @@ internal sealed class Engine(Action<TestCase> body, Settings settings, Action<Ou
         bool scalar = leaf.Nodes.Count == 1 && leaf.Nodes[0].value is I;
         bool childPair = ChildReducer.IsPair(leaf);
         bool siblings = ChildReducer.IsSiblings(failure.Case);
-        if (tape.Any(x => x is Blob.CloneRecord) && (!settings.Shrink || !(scalar || childPair || siblings)))
+        if (!settings.Shrink || (tape.Any(x => x is Blob.CloneRecord) && !(scalar || childPair || siblings)))
         {
             for (int i = 0; i < 4; i++)
             {

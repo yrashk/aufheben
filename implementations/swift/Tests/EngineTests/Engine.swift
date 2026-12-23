@@ -115,6 +115,21 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func totalWithoutShrinking() throws {
+    let opts = Options(seed: 275,budget: 1,shrink: false)
+    var events = [Event]()
+    let trip = try check(opts,observe: { events.append($0) }) { tc in
+        let packet = try tc.countedIntegers(upTo: 10)
+        if packet.dropFirst().reduce(0, +) >= 13 { throw Bug.threshold }
+    }
+    #expect(trip?.blob == "AXicY2EAAi5GIMEModhReMwABDgAQQ==")
+    #expect(events.map(\.phase) == [.generate,.unreported,.unreported,.unreported,.unreported,.final])
+    #expect(try check(opts) { tc in
+        let packet = try tc.countedIntegers(upTo: 10, sized: true)
+        if packet.dropFirst().reduce(0, +) >= 13 { throw Bug.threshold }
+    } == nil)
+}
+
 @Test func countedTotalSkipsLengthAndSpareReading() throws {
     let saved = Options(seed: 0,reproduce: "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg==")
     let found = try check(saved) { tc in

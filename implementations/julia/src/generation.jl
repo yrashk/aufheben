@@ -254,7 +254,9 @@ function replay(p,encoded)
 end
 
 function runprogram(p,seed,budget)
-    p["kind"] == "counted-sum" && throw(ArgumentError("counted-sum requires replay"))
+    if p["kind"] == "counted-sum" && (get(p,"shrink",true) !== false || !haskey(p,"fail_at"))
+        throw(ArgumentError("counted-sum requires a threshold and shrink=false"))
+    end
     budget > 0 || throw(ArgumentError("invalid budget"))
     r = Stream(seed)
     seen,trace = Set{Any}(),Object[]
@@ -291,7 +293,7 @@ function runprogram(p,seed,budget)
         end
     end
     if outcome["status"] == "fail"
-        outcome = p["kind"] == "streams" ? finishstreams!(p,trace,r) :
+        outcome = p["kind"] in ("streams", "counted-sum") ? finishstreams!(p,trace,r) :
                   p["kind"] == "counted" ? shrink_counted!(p,trace,r) : shrink!(p,trace,r)
     end
     Object("trace"=>trace,"result"=>outcome)

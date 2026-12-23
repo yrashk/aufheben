@@ -261,7 +261,7 @@ private def generator (p : Json) (replaying := false) : Option (Gen Json) := do
       let b ← Gen.int lo hi
       let c ← Gen.int (min a b) (max a b)
       return .arr #[wire a, wire b, wire c]
-  if text p "kind" == "counted" || (replaying && text p "kind" == "counted-sum") then
+  if ["counted", "counted-sum"].contains (text p "kind") then
     let hi ← number (getVal p "hi")
     guard (number (getVal p "lo") == some 0 && hi >= 0 && (hi <= 1024 || replaying && hi < 2^63))
     return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
@@ -339,8 +339,13 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   unless ["","run","replay"].contains op do return err "unsupported operation"
   let seed := ((number (getVal req "seed")).getD 0).toNat
   let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget
+  let byTotal := text p "kind" == "counted-sum"
+  if byTotal && op != "replay" then
+    let some hi := number (getVal p "hi") | return err "missing maximum"
+    unless getVal p "shrink" == .bool false && hi >= 1 && hi <= 10 && budget >= 1 && budget <= 24 &&
+        (number (getVal p "fail_at")).isSome do return err "unsupported total schedule"
   let settings : Settings := {
-    phases := if branching && !flag p "shrink" then #[.generate] else ({} : Settings).phases
+    phases := if byTotal || (branching && !flag p "shrink") then #[.generate] else ({} : Settings).phases
     seed := some seed.toUInt64, maxExamples := budget.toUInt64
     suppressHealthCheck := if flag p "suppress_filter" then #[.filterTooMuch] else #[] }
   let events ← IO.mkRef #[]

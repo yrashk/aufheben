@@ -492,3 +492,12 @@ end
     @test A.replay(merge(p, Dict("fail_at"=>8)), tape)["verdict"] == "pass"
     @test A.replay(merge(p, Dict("multiple_of"=>2)), tape)["verdict"] == "reject"
 end
+
+@testset "Keep the first failing packet" begin
+    p = Dict{String,Any}("kind"=>"counted-sum", "lo"=>0, "hi"=>10, "shrink"=>false, "fail_at"=>13)
+    run = A.runprogram(p, 275, 1)
+    @test run["result"]["draws"] == [3, 7, 3, 3]
+    @test [e["phase"] for e in run["trace"]] == ["generate"; fill("unreported", 4); "final"]
+    p["sized"] = true
+    @test A.runprogram(p, 275, 1)["result"]["status"] == "pass"
+end

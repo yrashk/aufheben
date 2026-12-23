@@ -62,6 +62,6 @@ val clone : test_case -> test_case
 val spans : test_case -> (string * int * int) list
 val choices : test_case -> choice list
 val failure_blob : test_case -> string
-val run_hegel_test : ?shrink_clones:bool -> ?settings:Settings.t -> ?failure_blobs:string list -> (test_case -> unit) -> unit
+val run_hegel_test : ?shrink_counted:bool -> ?shrink_clones:bool -> ?settings:Settings.t -> ?failure_blobs:string list -> (test_case -> unit) -> unit
 val phase : test_case -> phase
 val eligible : test_case -> bool

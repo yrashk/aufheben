@@ -596,6 +596,25 @@ python report_matrix.py "${blocks[@]}" --worker haskell "$w" --out /tmp/haskell-
 python recheck.py "${blocks[@]}" /tmp/haskell-clones.json --worker "$w" --replay --check-fixed --exact-blob
 ```
 
+## Why does sharing the limit change the result?
+
+A meter trips at a total of 13. Keep the seed and budget fixed and
+change only how the meter divides a limit of 10 between readings.
+
+```sh
+"$(cabal list-bin exe:check)" <<'EOF'
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}}
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"sized":true,"fail_at":13}}
+EOF
+```
+
+Both runs draw a count of three. The first draws **7, 3, 3** and trips
+the meter. With shrinking disabled, four confirmations and the final
+event retain the same readings. Sharing the limit caps each reading at
+`floor(10 / 3) = 3`. The second run draws **2, 1, 1** and passes.
+
+To retain the first failure in a native test, set `H.phases = Just [H.Generate]`.
+
 ## Does the count belong in the total?
 
 The saved choices are `[2, 3, 4, 8]`. Read the first number as an

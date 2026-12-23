@@ -235,6 +235,18 @@ main = hspec $ do
       take 1 examples `shouldBe` [(1,1)]
       any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
+    it "confirms the first failing total without shrinking" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 275), H.testCases=Just 1, H.phases=Just [H.Generate]}
+          meter shared = do
+            xs <- H.forAll (G.counted 10 shared)
+            H.assert (sum xs < 13) "total"
+      calls <- newIORef []
+      let observe phase _ _ _ = modifyIORef' calls (phase:)
+      H.Failures fs <- H.result <$> R.checkWith observe opts (meter False)
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[7,3,3]"]
+      reverse <$> readIORef calls `shouldReturn` ["generate","unreported","unreported","unreported","unreported","final"]
+      H.check_ opts (meter True)
     it "sums only the readings consumed by the replay" $ do
       let blob = "AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="
       H.Failures fs <- H.result <$> R.replayBlob (\_ _ _ _ -> pure ()) blob (do

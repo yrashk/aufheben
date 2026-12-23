@@ -68,10 +68,10 @@ public final class Hegel {
                 throw e;
             } catch (RuntimeException | AssertionError failure) {
                 observer.record(tc,"generate",CaseOutcome.INTERESTING,false);
-                if (tc.choices.stream().anyMatch(TestCase.Branch.class::isInstance)) {
+                if (!settings.shrink || tc.choices.stream().anyMatch(TestCase.Branch.class::isInstance)) {
                     var leaf = tc;
                     int depth = 0;
-                    while (tc.reduceBranches() && leaf.choices.size()==1 &&
+                    while (settings.shrink && tc.reduceBranches() && leaf.choices.size()==1 &&
                             leaf.choices.getFirst() instanceof TestCase.Branch branch) {
                         depth++;
                         leaf = branch.child();
@@ -83,7 +83,7 @@ public final class Hegel {
                             leaf.choices.getLast() instanceof TestCase.IntegerChoice b &&
                             BranchPairShrink.supports(a,b))
                         return new BranchPairShrink(a,b,depth,body,observer,failure,valid,invalid).run();
-                    if (tc.reduceBranches() && SiblingShrink.supports(tc))
+                    if (settings.shrink && tc.reduceBranches() && SiblingShrink.supports(tc))
                         return new SiblingShrink(tc,body,observer,failure,valid,invalid).run();
                     var trials = new ShrinkTrials(body,observer,failure,valid,invalid) {};
                     var values = Mutations.values(tc);
