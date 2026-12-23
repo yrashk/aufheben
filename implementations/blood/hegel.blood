@@ -260,11 +260,19 @@ fn Mutations.prefix(mut m: Mutations, mut r: Stream, kind: SeriesKind, lo: i64, 
     let first: u64 = if kind == .Flatmap { 1 } else { 0 }
     while m.remaining > 0 {
         m.remaining = m.remaining - 1
-        let n = m.source.len() - first
-        let _ = r.index(if kind == .Filter { 3 } else { 2 })
-        let i = first + r.index(n)
-        let k = first + r.index(n-1)
-        let j = if k < i { k } else { k+1 }
+        let positional = kind == .Permutation || kind == .Subsequence
+        let labels: u64 = if positional { 1 } else if kind == .Filter || kind == .Dict { 3 } else { 2 }
+        let label = r.index(labels)
+        let step: u64 = if kind == .Dict { 2 } else { 1 }
+        let n = (m.source.len()-first)/step
+        let a = r.index(n)
+        let b = r.index(n-1)
+        // Different positional keys always have different remaining bounds.
+        // Dictionary value slots still share their Boolean domain.
+        if positional || (kind == .Dict && label == 0) { continue }
+        let offset: u64 = if kind == .Dict { 1 } else { first }
+        let i = offset+step*a
+        let j = offset+step*(if b < a { b } else { b+1 })
         if kind == .Dependent && (i == 2 || j == 2) {
             if lo != std.num.min(m.source[0],m.source[1]) || hi != std.num.max(m.source[0],m.source[1]) { continue }
         }

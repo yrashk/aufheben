@@ -121,7 +121,7 @@ Blood's built-in property runner supplies seeds and test domains through `std.Ta
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the six seeded properties on Blood’s test VM.
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the seven seeded properties on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 
@@ -129,7 +129,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, nested lists and maps, cloned streams and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, nested lists and arbitrary map values, cloned streams and database support remain open.
 
 ## Generate dependent values and sequences
 
@@ -146,6 +146,17 @@ the third choice still respects both endpoints after a previous draw is copied.
   including forced decisions. Boolean values use 0 and 1 in the native
   vector. The worker turns them into JSON Booleans. It also maps sampled
   indices to the corresponding palette entries.
+- `.Permutation` and `.Subsequence` sample from `population` positions
+  without replacement. For example, both copies of `"a"` survive a
+  permutation of `["a", "a", "b"]`. The tape records each choice in the
+  remaining pool. Native draws return original indices, sorted into input
+  order for subsequences.
+- `.Dict` alternates distinct key positions and Boolean values. The worker
+  expects unique string keys. It stops requesting choices when the pool
+  runs out, even if the generator normally adds a continuation marker.
+
+Population sizes are limited to 1,024. For subsequences and dictionaries
+set `minimum` and `maximum` within the population size.
 
 These generators support generation only. Failure shrinking and replay
 remain limited to the domains described above.
@@ -213,6 +224,18 @@ python differential.py "${families[@]}" --cases 32 --seed 1452141 --vary-budget 
   --out /tmp/blood214.json --worker ../implementations/blood/worker
 ```
 
+The positional generators matched 320 further varied-budget programs,
+including repeated input values and dictionaries at full capacity.
+Rechecking the 448 earlier series inputs also produced zero differences.
+
+```bash
+python differential.py --family permutation --family subsequence \
+  --family repeated-populations --family dict --family dict-capacity \
+  --cases 64 --seed 1452151 --vary-budget --out /tmp/blood215.json \
+  --worker ../implementations/blood/worker
+python recheck.py /tmp/blood214.json --worker ../implementations/blood/worker
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 563 of 739 histories, comprising 19,174 callbacks, and independently verified 134 failure blobs and final events. It skipped 176 histories. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 572 of 739 histories, comprising 19,462 callbacks, and independently verified 134 failure blobs and final events. It skipped 167 histories. The skipped histories do not count as generation matches.

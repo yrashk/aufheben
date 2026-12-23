@@ -79,3 +79,54 @@ test "flatmap length controls the flag count and empty lists exhaust immediately
     let invalid = Series { kind: .Flatmap, low: -1, high: 1 }
     assert invalid.generate(Settings { seed: 42 }).is_none()
 }
+
+test "sampling without replacement preserves positions and subsequence order" (seed: u64, mut random: std.Tape) {
+    let population = random.pick(9)
+    for kind in [SeriesKind.Permutation,SeriesKind.Subsequence,SeriesKind.Dict] {
+        let spec = Series { kind, population, maximum: population }
+        let .Some(report) = spec.generate(Settings { seed, budget: 12 }) else {
+            assert false
+            return
+        }
+        let stride: u64 = if kind == .Dict { 2 } else { 1 }
+        for event in report.trace {
+            let seen = Vec.new<i64>()
+            for j in 0..event.draws.len() {
+                let value = event.draws[j]
+                if j%stride == 0 {
+                    assert value >= 0 && value.to_u64() < population
+                    assert !seen.contains(value)
+                    if kind == .Subsequence && j > 0 { assert event.draws[j-1] < value }
+                    seen.push(value)
+                } else {
+                    assert value == 0 || value == 1
+                }
+            }
+            if kind == .Permutation { assert seen.len() == population }
+            if kind != .Permutation && seen.len() == population {
+                // Population exhaustion needs no extra false continuation.
+                assert event.choices.len() == population*(stride+1)
+            }
+        }
+    }
+}
+
+test "equal values at distinct positions survive a permutation" {
+    let response = handle("{\"program\":{\"kind\":\"permutation\",\"values\":[\"a\",\"a\",\"b\"]},\"seed\":1,\"budget\":2}")?
+    let event = std.json.Cursor.new(response).field("trace")?.index(0)?
+    let draw = event.field("draws")?.index(0)?
+    assert draw.index(0)?.as_str()? == "a"
+    assert draw.index(1)?.as_str()? == "a"
+    assert draw.index(2)?.as_str()? == "b"
+    let nodes = event.field("choice_nodes")?
+    for i in 0..3 {
+        assert nodes.index(i)?.field("constraints")?.field("max_value")?.as_u64()? == 2-i
+    }
+}
+
+test "dictionary keys must be unique and lengths must fit the population" {
+    let spec = Series { kind: .Dict, population: 2, minimum: 1, maximum: 3 }
+    assert spec.generate(Settings { seed: 1 }).is_none()
+    let response = handle("{\"program\":{\"kind\":\"dict\",\"values\":[\"a\",\"a\"],\"minimum\":1,\"maximum\":2},\"seed\":1}")?
+    assert response == BAD
+}
