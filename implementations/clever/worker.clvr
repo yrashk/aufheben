@@ -798,14 +798,14 @@ fun inflate(src: &Bytes): Bytes? {
         val kind = bits.take(src,2) ?: return null
         if (!bits.block(src,out,kind)) { return null }
         if (last == 1) {
-            if ((bits.pos+7)/8 + 4 != src.len) { return null }
+            if ((bits.pos+7)/8 + 4 > src.len) { return null }
             var a = 1u64
             var b = 0u64
             for (j in 0u64 until out.len) {
                 a = (a + out[j].toU64())%65521
                 b = (b + a)%65521
             }
-            val expected = src.getBe32(src.len-4) ?: return null
+            val expected = src.getBe32((bits.pos+7)/8) ?: return null
             if (expected.toU64() != (b << 16)+a) { return null }
             return out
         }

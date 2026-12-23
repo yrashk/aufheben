@@ -25,6 +25,6 @@ payload(1,Body,Limit,Bytes) :-
 % Read one extra byte to detect overlong streams without expanding them.
 inflate(In,Limit,Bytes) :-
     Cap is Limit+1,
-    setup_call_cleanup(zopen(In,Z,[format(deflate),close_parent(false)]),
+    setup_call_cleanup(zopen(In,Z,[format(deflate),multi_part(false),close_parent(false)]),
         read_string(Z,Cap,Payload),close(Z)),
-    get_code(In,-1), string_length(Payload,N), N=<Limit, string_codes(Payload,Bytes).
+    string_length(Payload,N), N=<Limit, string_codes(Payload,Bytes).

@@ -73,7 +73,7 @@ class _Tape {
   if (bytes.isEmpty) throw const FormatException('Missing tape envelope');
   final raw = switch (bytes.first) {
     0 => Uint8List.sublistView(bytes, 1),
-    1 => Uint8List.fromList(zlib.decode(bytes.sublist(1))),
+    1 => inflateRecording(bytes.sublist(1)),
     _ => throw const FormatException('Unknown tape envelope'),
   };
   final tape = _Tape(ByteData.sublistView(raw));
@@ -96,4 +96,17 @@ class _Tape {
   if (x < low || x > high) throw ArgumentError('Integer outside replay domain');
   final tc = TestCase._(null);
   return (tc._wide(low, high, x), tc);
+}
+
+/// Dart may return output before seeing the entire zlib checksum. A complete
+/// stream ignores either suffix. A missing checksum cannot match both.
+Uint8List inflateRecording(List<int> input) {
+  final output = zlib.decode(input);
+  for (final byte in [0, 255]) {
+    final checked = zlib.decode([...input, ...List.filled(8, byte)]);
+    if (checked.length != output.length) {
+      throw const FormatException('Incomplete compressed recording');
+    }
+  }
+  return Uint8List.fromList(output);
 }

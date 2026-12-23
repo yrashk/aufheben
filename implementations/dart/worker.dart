@@ -66,7 +66,7 @@ Map replay(Map p, String blob) {
   final bytes = base64Decode(blob);
   final tape = switch (bytes.first) {
     0 => bytes.sublist(1),
-    1 => zlib.decode(bytes.sublist(1)),
+    1 => inflateRecording(bytes.sublist(1)),
     _ => throw FormatException('Unknown envelope'),
   };
   final data = ByteData.sublistView(Uint8List.fromList(tape));

@@ -31,9 +31,37 @@ X` to see why zero alone would miss a bug.
 
 ---
 
+## Read a saved counterexample
+
+A temperature alarm went off below −100. Run [replay.adb](replay.adb)
+with `./build.sh && build/replay` to find the exact reading that triggered it.
+
+```ada
+with Ada.Numerics.Big_Numbers.Big_Integers; use Ada.Numerics.Big_Numbers.Big_Integers;
+with Ada.Text_IO; use Ada.Text_IO;
+with Hegel.Recordings; use Hegel.Recordings;
+
+procedure Replay is
+   Saved : constant String := "AXicY2QAAi4mIFH/HwACZwGM";
+   Reading : constant Recording := Replay_Integer (Saved, -200, 200);
+begin
+   Put_Line (To_String (Reading.Value));
+   Put_Line (Boolean'Image (Reading.Value < -100));
+end Replay;
+```
+
+You should see `-129` and `TRUE`. Change the threshold to −150 and rebuild.
+The reading stays the same and the alarm turns off.
+
+Now change the final character of `Saved` from `M` to `N`. That flips a single
+bit in the checksum. Ada raises `Constraint_Error` before the property runs.
+You can also get that exception with an intact recording if the bounds
+exclude the saved value.
+
 ## Build and check
 
-Tested with GNAT 14.2.0 on x86-64 Linux. From this directory run
+Tested with GNAT 14.2.0 on x86-64 Linux. Install the system zlib development
+package for replay (on Debian, `zlib1g-dev`). From this directory run
 
 ```sh
 ./build.sh

@@ -27,7 +27,7 @@ fn payload(blob: str) -> Option<Vec<u8>> {
     if bytes[0] == 0 {
         for b in raw { plain.push(b) }
     } else if bytes[0] == 1 {
-        plain = std.compress.deflate.inflate_zlib(raw,std.compress.deflate.Options { max_out: MAX_TAPE_BYTES }) ?? []
+        let _ = std.compress.deflate.inflate_zlib_consumed_into(raw, std.compress.deflate.Options { max_out: MAX_TAPE_BYTES }, mut plain) ?? return .None
     } else { return .None }
     if plain.len() < 4 || plain.len() > MAX_TAPE_BYTES { return .None }
     .Some(plain)

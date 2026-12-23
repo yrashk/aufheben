@@ -3,6 +3,25 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  final low = BigInt.from(-200);
+  final high = BigInt.from(200);
+  final (first, _) = replayInteger(
+    'AXicY2QAAi4mIFH/HwACZwGMeJxjZAACLkYQCQAAVwAN',
+    low,
+    high,
+  );
+  if (first != BigInt.from(-129)) throw StateError('expected first stream');
+  for (final damaged in [
+    'AXicY2QAAi4mIFH/HwACZwE=',
+    'AXicY2QAAi4mIFH/HwACZwGN',
+  ]) {
+    try {
+      replayInteger(damaged, low, high);
+      throw StateError('accepted incomplete or incorrect checksum');
+    } on FormatException {
+      // No callback can consume this recording.
+    }
+  }
   final affine = run({
     'op': 'replay',
     'program': {

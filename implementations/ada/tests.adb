@@ -1,3 +1,5 @@
+with Hegel.Recordings;
+with Ada.Numerics.Big_Numbers.Big_Integers;
 with Hegel.Products; use Hegel.Products;
 with Hegel; use Hegel;
 with Hegel.Dependents; use Hegel.Dependents;
@@ -24,7 +26,29 @@ procedure Tests is
    end Stable;
    function Only_False (C : in out Test_Case) return Boolean is (not Draw_Boolean (C));
    Result : Outcome;
+   procedure Check_Replay is
+      use Hegel.Recordings;
+      use Ada.Numerics.Big_Numbers.Big_Integers;
+      procedure Invalid (Blob : String; Lower : Integer_Value := -200) is
+      begin
+         declare
+            Unexpected : constant Recording := Replay_Integer (Blob, Lower, 200);
+         begin
+            raise Program_Error with To_String (Unexpected.Value);
+         end;
+      exception
+         when Constraint_Error => null;
+      end Invalid;
+   begin
+      pragma Assert (Replay_Integer ("AXicY2QAAi4mIFH/HwACZwGMWA==", -200, 200).Value = -129);
+      pragma Assert (Replay_Integer ("AAEAAAAAChUAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+                                     2**160, 2**161).Value = 2**160 + 1);
+      Invalid ("AXicY2QAAi4mIFH/HwACZwE=");
+      Invalid ("AXicY2QAAi4mIFH/HwACZwGN");
+      Invalid ("AXicY2QAAi4mIFH/HwACZwGM", -128);
+   end Check_Replay;
 begin
+   Check_Replay;
    for V of Values loop
       TC := Next_Case (R);
       pragma Assert (Draw_Integer (TC, -100, -1) = V);

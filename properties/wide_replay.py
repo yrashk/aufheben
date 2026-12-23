@@ -43,7 +43,21 @@ def suffixes(raw):
     yield 'undeclared_child', raw + child[:-1], 'fail'
 
 
-def probes(case, suffix=False):
+def streams(raw):
+    first = zlib.compress(raw)
+    # The second stream holds a different integer, so using it is observable.
+    second = zlib.compress(tape(0))
+    for name, data, outcome in [
+        ('original', first, 'fail'),
+        ('extra_byte', first + b'X', 'fail'),
+        ('second_stream', first + second, 'fail'),
+        ('missing_checksum', first[:-1], None),
+        ('wrong_checksum', first[:-1] + bytes([first[-1] ^ 1]), None),
+    ]:
+        yield name, base64.b64encode(b'\1' + data).decode(), outcome
+
+
+def probes(case, suffix=False, compressed_stream=False):
     seed = case['seed']
     p = dict(case['program'], fail_at=case['program']['lo'])
     run = ref.record(p, seed, budget=1, phases=(ref.h.Phase.generate,))
@@ -72,15 +86,17 @@ def probes(case, suffix=False):
             for compressed in (False, True):
                 name = label + ('_compressed' if compressed else '_raw')
                 variants.append((name, same, envelope(body, compressed), outcome))
+    if compressed_stream:
+        variants = [(name, same, encoded, outcome) for name, encoded, outcome in streams(raw)]
     for name, program, encoded, verdict in variants:
-        if name == 'truncated' or name.startswith('short_child'):
+        if verdict is None and name not in ('exclude_low', 'exclude_high'):
             with redirect_stderr(io.StringIO()):
                 try:
                     ref.record(program, seed, encoded)
                 except ref.h.InvalidArgument:
                     pass
                 else:
-                    raise ValueError('reference accepted truncated record')
+                    raise ValueError('reference accepted malformed recording')
         else:
             oracle_check(program, seed, encoded, [x] if verdict == 'fail' else None)
         req = dict(op='replay', program=ref.encode(program), blob=encoded)
@@ -136,7 +152,9 @@ def measure(command, examples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
-    parser.add_argument('--suffix', action='store_true', help='check declared and trailing nested records')
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument('--streams', action='store_true', help='check zlib checksum and stream boundaries')
+    subset.add_argument('--suffix', action='store_true', help='check declared and trailing nested records')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     commands = dict(args.worker)
@@ -154,7 +172,7 @@ def main():
             raise ValueError('different oracle')
         report['sources'][path.name] = dict(start=len(examples), count=len(source['examples']),
                                           sha256=hashlib.sha256(data).hexdigest())
-        examples.extend(list(probes(row['case'], args.suffix)) for row in source['examples'])
+        examples.extend(list(probes(row['case'], args.suffix, args.streams)) for row in source['examples'])
     with ThreadPoolExecutor(max_workers=3) as pool:
         tasks = {key: pool.submit(measure, cmd, examples) for key, cmd in commands.items()}
         for key, task in tasks.items():

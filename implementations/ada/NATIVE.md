@@ -13,9 +13,9 @@ a replay blob. `Hegel.Dependents.Generate` specializes copying to the
 three-draw dependent interval. Arbitrary user callbacks do not receive
 structural mutations. The scalar sampler accepts signed 128-bit bounds.
 It uses unsigned arithmetic for the interval width and a two-word product
-when both floating-point endpoints coincide. Wider numbers, general
+when both floating-point endpoints coincide. Wider generation, general
 composite generators, failing worker predicates,
-standalone corpus verification and replay remain open. The wire reader
+standalone corpus verification and multi-draw replay remain open. The wire reader
 handles the generated protocol's ASCII keys and decimal integers.
 
 The inverse-CDF tail uses the [SunPro reduction](LICENSE.expm1) to keep
@@ -36,3 +36,10 @@ then starts a child stream and restores forced choices. An out-of-range
 integer takes the first alternative to the shrink target, moving up
 when possible and down otherwise. Singleton ranges stay fixed. Five proposals
 may follow each fresh callback starting with the tenth.
+
+[Hegel.Recordings](hegel-recordings.adb) reads a single integer from a V1
+recording and validates the remaining declared records through 100 nested
+clones. The worker can apply an affine map while retaining the raw choice.
+Ada 2022 big integers handle the signed value and the comparisons. System
+zlib supplies only decompression and checksum validation. The tape limit
+is 1 MiB after decoding and the consumed integer can use up to 4,096 bytes.

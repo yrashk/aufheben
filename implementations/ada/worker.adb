@@ -1,3 +1,6 @@
+with Ada.Numerics.Big_Numbers.Big_Integers;
+with Ada.Strings.Fixed;
+with Hegel.Recordings;
 with Ada.Containers.Vectors;
 with Hegel.Products; use Hegel.Products;
 with Hegel.Dependents; use Hegel.Dependents;
@@ -93,6 +96,53 @@ procedure Worker is
       end;
    end Product_History;
 
+   function Replay (Line : String) return String is
+      use Ada.Numerics.Big_Numbers.Big_Integers;
+      P : constant String := Wire.Field (Line, "program");
+      Kind : constant String := Unquote (Wire.Field (P, "kind"));
+      function Read (Name : String) return Big_Integer is
+         Text : constant String := Wire.Field (P, Name);
+      begin
+         if Text (Text'First) = '[' then
+            for I in Text'Range loop
+               if Text (I) = ',' then
+                  return From_String (Unquote (Ada.Strings.Fixed.Trim
+                    (Text (I+1 .. Text'Last-1), Ada.Strings.Both)));
+               end if;
+            end loop;
+         end if;
+         return From_String (Text);
+      end Read;
+      function Encoded (X : Big_Integer) return String is
+         Text : constant String := Ada.Strings.Fixed.Trim
+           (Ada.Numerics.Big_Numbers.Big_Integers.To_String (X), Ada.Strings.Both);
+      begin
+         return (if X <= -2**63 or X >= 2**63 then "[""integer"",""" & Text & """]" else Text);
+      end Encoded;
+      A : constant Big_Integer := Read ("lo");
+      B : constant Big_Integer := Read ("hi");
+      Choice : constant Hegel.Recordings.Recording :=
+        Hegel.Recordings.Replay_Integer (Unquote (Wire.Field (Line, "blob")), A, B);
+      X : constant Big_Integer := Choice.Value;
+      Value : constant Big_Integer :=
+        (if Kind = "affine" then X * Read ("scale") + Read ("offset") else X);
+      Failed : constant Boolean :=
+        Wire.Field (P, "fail_at") /= "" and then Read ("fail_at") <= Value
+        and then (Wire.Field (P, "fail_through") = "" or else Value <= Read ("fail_through"));
+   begin
+      if (Kind /= "integer" and Kind /= "affine") or Wire.Field (P, "even_only") /= ""
+        or Wire.Field (P, "multiple_of") /= "" or Wire.Field (P, "weights") /= ""
+        or Wire.Field (P, "shrink_towards") /= ""
+      then
+         raise Unsupported;
+      end if;
+      return "{""blob"":""" & To_String (Choice.Blob) & """,""event"":{""phase"":""final"","
+        & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[" & Encoded (Value)
+        & "],""choice_nodes"":[{""type"":""integer"",""value"":" & Encoded (X)
+        & ",""was_forced"":false,""constraints"":{""min_value"":" & Encoded (A)
+        & ",""max_value"":" & Encoded (B) & ",""weights"":null,""shrink_towards"":0}}]}}";
+   end Replay;
+
    function Run (Line : String) return String is
       P : constant String := Wire.Field (Line, "program");
       Kind : constant String := Unquote (Wire.Field (P, "kind"));
@@ -120,7 +170,7 @@ procedure Worker is
            & "],""phase"":""generate"",""verdict"":""pass""}");
       end Dependent;
    begin
-      if Wire.Field (Line, "op") = """replay""" or Wire.Field (P, "fail_at") /= "" or
+      if Wire.Field (P, "fail_at") /= "" or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
          Kind /= "tuple" and Kind /= "dependent")
       then
@@ -163,7 +213,7 @@ begin
       declare
          Line : constant String := Get_Line;
       begin
-         Put_Line (Run (Line));
+         Put_Line (if Wire.Field (Line, "op") = """replay""" then Replay (Line) else Run (Line));
       exception
          when Unsupported | Constraint_Error => Put_Line ("{""error"":""unsupported Ada program""}");
       end;

@@ -3,6 +3,8 @@ module hegel
 import encoding.base64
 import encoding.binary
 import compress.zlib
+import compress.deflate
+import hash.adler32
 import math.bits
 import math.big
 
@@ -48,7 +50,7 @@ fn payload(blob string) ![]u8 {
 	if envelope.len < 2 || envelope[0] > 1 || base64.encode(envelope) != blob {
 		return error('invalid envelope')
 	}
-	data := if envelope[0] == 1 { zlib.decompress(envelope[1..])! } else { envelope[1..].clone() }
+	data := if envelope[0] == 1 { first_stream(envelope[1..])! } else { envelope[1..].clone() }
 	if data.len < 4 || data.len > max_tape_bytes { return error('invalid payload') }
 	return data
 }
@@ -177,4 +179,16 @@ fn decode_choices(data []u8) ![]Choice {
 	mut nodes := []Choice{}
 	for r.left > 0 { nodes << r.next()! }
 	return nodes
+}
+
+// The checksum follows the first DEFLATE block sequence, even if another
+// stream follows it. Bound inflation before allocating the entire tape.
+fn first_stream(data []u8) ![]u8 {
+	header := deflate.validate_zlib_header(data)!
+	res := deflate.decompress_raw_bounded(data[header.payload_start..], max_tape_bytes)!
+	end := header.payload_start + res.consumed
+	if end + 4 > data.len || adler32.sum(res.decoded) != binary.big_endian_u32_at(data, end) {
+		return error('missing or incorrect tape checksum')
+	}
+	return res.decoded
 }
