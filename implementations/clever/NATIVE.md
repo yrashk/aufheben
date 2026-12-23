@@ -105,6 +105,19 @@ outside the reachable range retain their sign and order relative
 to every possible sum. The decoder validates unused declared records
 before the writer emits the consumed prefix.
 
+**Fixed pairs.** Clever specializes the shared child-stream pair
+reducer at depth zero using [V's list schedule](../v/hegel/list_shrink.v)
+and [SBCL's pair searches](../sbcl/shrink.lisp) as references. Sorting
+and the two deletion probes run in separate passes. When sorting
+improves the pair, its priority can rise on the next sweep while the
+deletions stay in place. A complete cached prefix suppresses a partial
+deletion. Otherwise both deletions report the surviving integer and
+interrupt before returning a list. Initial inspections and negative
+neighbor probes cache verdicts without accepting them. Later adoption
+of a cached failure spends one of 500 improvements without repeating
+the callback. The final check decodes the serialized pair before
+applying the predicate again.
+
 **Count generation and reduction.** The scheduler follows
 [the V counted engine](../v/hegel/counted.v). Clever uses its own
 `Series` copy logic and `Case` generator. The count is an ordinary integer

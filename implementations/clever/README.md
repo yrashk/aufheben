@@ -153,8 +153,8 @@ to the current directory tree. The worker requests a 256 MiB heap
 limit for the largest frozen input. It matched 607 histories and 20,474
 callbacks, skipping 132 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
-choices. These include 64 list failures. Generating and shrinking those
-list failures is still unsupported. The native self-test checks ordering, signed tape round trips
+choices. These include 64 list failures. General variable-length
+list shrinking remains open. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
 ## Limits
@@ -172,11 +172,11 @@ corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
-The scalar, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
+The scalar, fixed-pair, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
-integer bounds. The worker accepts string populations. Collection
-failure shrinking, shrinking text and bytes,
+integer bounds. The worker accepts string populations. Shrinking collections other than fixed pairs and counted sequences,
+shrinking text and bytes,
 and state machines remain open.
 
 Gamma sampling
@@ -286,6 +286,40 @@ python differential.py --family i128-failure --family wide-residue \
 history=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before}.json)
 python report_matrix.py "${history[@]}" --worker clever "$w" --out /tmp/clever-wide-history.json
 python recheck.py "${history[@]}" --replay-only --check-fixed --exact-blob --worker "$w"
+```
+
+## Shrink a fixed pair
+
+Use `Series(Shape.Numbers,0,hi,2,2,1).checkPair(seed,budget,pred)`.
+The predicate receives two `Whole` values and returns true on failure.
+The worker tests the sum against `fail_at` and an optional inclusive
+`fail_through`. This path accepts nonnegative integer pairs with a
+common upper bound through 2⁶² − 1. Filtering is unsupported.
+
+The `fixedPairOrder` law runs in `./worker --self-test`. With seed
+8802065995614469676, three callbacks and bounds 0 through 9, the first
+sum at least seven is 6 + 5. Sorting gives [5, 6]. The accepted paths
+then reach [1, 6] and [0, 7]. The law checks the probe at trace index
+33, replays the minimized tape, and raises the threshold to eight to
+check that the same choices now pass. An upper bound of ten excludes
+the initial sum of eleven. A separate seed checks that an inspected
+failure can become the minimum without an accepted callback.
+
+From `properties/`, the following comparison matched all 205 histories,
+including nine checks around the 500-improvement cap. A fresh campaign
+also matched 24 programs with two inclusive thresholds. Together these
+runs produced 136 failures. Every replay matched the exact blob and
+every changed predicate matched the oracle. The remaining 93 programs
+produced no failure to replay.
+
+```bash
+worker=../implementations/clever/worker
+cases=(reports/{pair-order,pair-order-seams,pair-order-fresh,pair-cache,pair-limit}.json)
+python report_matrix.py "${cases[@]}" --worker clever "$worker" --out /tmp/clever-fixed-pairs.json
+python differential.py --family fixed-pair-window --vary-budget --cases 24 \
+  --seed 1452706 --out /tmp/clever-window270.json --worker "$worker"
+python recheck.py "${cases[@]}" /tmp/clever-window270.json --replay-only --check-fixed \
+  --exact-blob --worker "$worker" --record /tmp/clever-fixed-strict.json --ids clever
 ```
 
 ## Replay an integer list
