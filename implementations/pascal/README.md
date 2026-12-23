@@ -50,7 +50,7 @@ The tests check deterministic draws, budget one, singleton entropy, a
 512-case range property and an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` supports Boolean and bounded
 integer generation, filters and dependent triples. In the 170-family
-sample it matched 138 inputs, including 22 complete families.
+sample it matched 139 inputs, including 22 complete families.
 
 The first varied-budget run found two errors in large negative draws.
 At seed 16633418754874828672 and budget three, the last result was
@@ -82,3 +82,21 @@ even the smallest positive binary64 value, consume one word.
 The worker matched all 30 ranked weighted histories and all 128
 supplemental probes. The latter cover adjacent probabilities across the
 decision boundary, forced endpoints and agreement with a fair Boolean.
+
+## Nested Boolean tuples
+
+With seed 3 and budget one, the first two fair draws are false and true.
+The forced endpoints between them add choices without advancing the stream.
+Run this example from the implementation directory.
+
+```sh
+build/worker <<'JSON'
+{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}
+JSON
+```
+
+The callback receives `[false, [true, false, true]]`. Its four choice nodes
+appear in draw order. The worker matched 192 supplemental histories
+across plain, forced, fair and weighted insertions. Tuple generation
+supports Boolean leaves with budgets through ten and nesting depth up to 32.
+Copy proposals after the tenth callback remain open for tuples.

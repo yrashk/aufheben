@@ -45,7 +45,7 @@ an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` accepts Boolean, integer, divisibility
 filter and dependent triple generation programs. It emits the callback
 history including choice constraints and supports lossless tagged numbers.
-In the 170-family sample it matched 138 inputs, including 22 complete
+In the 170-family sample it matched 139 inputs, including 22 complete
 families. A fresh comparison from the repository's properties directory
 matched 204 histories with hegeltest 0.6.1 and libhegel 0.53.8.
 
@@ -69,3 +69,21 @@ even the smallest positive binary64 value, consume one word.
 The worker matched all 30 ranked weighted histories and all 128
 supplemental probes. The latter cover adjacent probabilities across the
 decision boundary, forced endpoints and agreement with a fair Boolean.
+
+## Nested Boolean tuples
+
+With seed 3 and budget one, the first two fair draws are false and true.
+The forced endpoints between them add choices without advancing the stream.
+Run this example from the implementation directory.
+
+```sh
+build/worker <<'JSON'
+{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}
+JSON
+```
+
+The callback receives `[false, [true, false, true]]`. Its four choice nodes
+appear in draw order. The worker matched 192 supplemental histories
+across plain, forced, fair and weighted insertions. Tuple generation
+supports Boolean leaves with budgets through ten and nesting depth up to 32.
+Copy proposals after the tenth callback remain open for tuples.

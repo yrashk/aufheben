@@ -17,6 +17,41 @@ begin
   Result := Value.AsString;
 end;
 
+{ Only the projected value is nested. A single case supplies the flat
+  choice tape in left-to-right order, including forced markers. }
+procedure DrawFlags(var TC: TCase; Part: TJSONObject; var Draws, Nodes: String; Depth: Integer);
+var
+  Kind, Forced, Flag, PText: String;
+  Children: TJSONArray;
+  I: Integer;
+  Probability: Double;
+begin
+  if Depth > 32 then raise EUnsupported.Create('tuple nesting');
+  Kind := Part.Strings['kind'];
+  if Kind = 'tuple' then begin
+    Children := Part.Arrays['parts'];
+    Draws := Draws + '[';
+    for I := 0 to Children.Count-1 do begin
+      if I > 0 then Draws := Draws + ',';
+      DrawFlags(TC,Children.Objects[I],Draws,Nodes,Depth+1);
+    end;
+    Draws := Draws + ']';
+  end else if (Kind = 'boolean') or (Kind = 'weighted') then begin
+    Probability := 0.5;
+    if Kind = 'weighted' then Probability := Part.Elements['p'].AsFloat;
+    PText := FloatToStrF(Probability,ffGeneral,17,0);
+    if (Probability = 0.0) or (Probability = 1.0) then begin
+      Forced := 'true';
+      PText := PText + '.0';
+    end else Forced := 'false';
+    if TC.DrawBoolean(Probability) then Flag := 'true' else Flag := 'false';
+    Draws := Draws + Flag;
+    if Nodes <> '' then Nodes := Nodes + ',';
+    Nodes := Nodes + '{"type":"boolean","constraints":{"p":'+PText+
+      '},"was_forced":'+Forced+',"value":'+Flag+'}';
+  end else raise EUnsupported.Create('tuple leaf');
+end;
+
 function Run(Input: TJSONObject): String;
 var
   P: TJSONObject;
@@ -119,28 +154,20 @@ var
 
 var
   I: Integer;
-  Flag, Forced, PText: String;
-  Probability: Double;
+  Draws, Nodes: String;
   Rejected: Boolean;
   Upper: String;
 begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
   if (Input.Get('op','') = 'replay') or (P.Find('fail_at') <> nil)
-     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'dependent'))
+     or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'dependent'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if (Kind = 'boolean') or (Kind = 'weighted') then begin
-    Probability := 0.5;
-    if Kind = 'weighted' then Probability := P.Elements['p'].AsFloat;
-    PText := FloatToStrF(Probability,ffGeneral,17,0);
-    if (Probability = 0.0) or (Probability = 1.0) then begin
-      Forced := 'true';
-      PText := PText + '.0';
-    end else Forced := 'false';
-  end else begin
+  if (Kind = 'tuple') and (Budget > 10) then raise EUnsupported.Create('tuple mutation');
+  if (Kind = 'integer') or (Kind = 'dependent') then begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
     if Signed then Mask := QWord(1) shl 63 else Mask := 0;
@@ -158,9 +185,12 @@ begin
   if Kind = 'dependent' then SetLength(History,Budget);
   while Valid < Budget do begin
     TC := R.NextCase;
-    if (Kind = 'boolean') or (Kind = 'weighted') then begin
-      if TC.DrawBoolean(Probability) then Flag := 'true' else Flag := 'false';
-      Emit(Flag, '{"type":"boolean","constraints":{"p":'+PText+'},"was_forced":'+Forced+',"value":'+Flag+'}',False);
+    if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then begin
+      Draws := '';
+      Nodes := '';
+      DrawFlags(TC,P,Draws,Nodes,0);
+      Emit(Draws,Nodes,False);
+      if Nodes = '' then Break;
     end else if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
       Current[1] := Draw(Lo,Hi);
