@@ -360,7 +360,10 @@ include("../worker.jl")
     @test_throws ArgumentError replay_response(merge(p,A.Object("even_only"=>true)),original)
     @test_throws ArgumentError replay_response(delete!(p,"fail_at"),original)
     scalar = A.Object("kind"=>"integer","lo"=>0,"hi"=>3,"fail_at"=>3)
-    @test_throws ArgumentError replay_response(scalar,A.blob(Any[2]))
+    result = replay_response(scalar,A.blob(Any[2,1]))
+    @test result["event"]["verdict"] == "pass"
+    @test result["blob"] == A.blob(Any[2])
+    @test_throws ArgumentError replay_response(scalar,A.blob(Any[4]))
 end
 
 @testset "Tree replay follows a recorded retry" begin

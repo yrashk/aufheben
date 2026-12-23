@@ -167,8 +167,8 @@ func ExecuteProgram(line []byte) (out []byte) {
 				tc.Fail()
 			}
 		})
-		passingList := err == nil && p["kind"] == "list" && p["fail_at"] != nil && status == "pass"
-		if (!failed(err) && !passingList) || !tc.matchesReplay(tape) {
+		passingReplay := err == nil && (p["kind"] == "list" || p["kind"] == "integer") && p["fail_at"] != nil && status == "pass"
+		if (!failed(err) && !passingReplay) || !tc.matchesReplay(tape) {
 			panic(errDidNotReproduce)
 		}
 		encoded, e := blob(tc.tape())

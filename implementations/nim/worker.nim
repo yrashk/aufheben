@@ -7,10 +7,10 @@ proc replayResponse*(p: JsonNode, encoded: string): JsonNode =
   case kind
   of "streams", "list", "integer", "affine", "counted":
     let e = tc.event(p,"final")
-    # A changed list threshold may turn a saved failure into a pass.
+    # A changed threshold may turn a saved failure into a pass.
     # Keep the callback and validate the consumed prefix in both cases.
-    let passingList = kind == "list" and p.hasKey("fail_at") and e["verdict"].str == "pass"
-    if e["verdict"].str != "fail" and not passingList:
+    let passingReplay = kind in ["list", "integer"] and p.hasKey("fail_at") and e["verdict"].str == "pass"
+    if e["verdict"].str != "fail" and not passingReplay:
       raise newException(ValueError,"did not reproduce")
     result = %*{"event":e,"blob":tc.checkedTape}
   of "tuple", "tree":

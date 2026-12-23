@@ -210,8 +210,11 @@ class NativeTest < Minitest::Test
       end
     end
     scalar = {kind: "integer", lo: 0, hi: 3, fail_at: 3}
+    result = Portable.run(req.merge(program: scalar, blob: Hegel::Blob.encode([2, 1])))
+    assert_equal "pass", result[:event][:verdict]
+    assert_equal [2], Hegel::Blob.decode(result[:blob])
     assert_raises(Hegel::ReproductionMismatch) do
-      Portable.run(req.merge(program: scalar, blob: Hegel::Blob.encode([2])))
+      Portable.run(req.merge(program: scalar, blob: Hegel::Blob.encode([4])))
     end
   end
 

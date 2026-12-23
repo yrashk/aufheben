@@ -229,7 +229,11 @@ block listThresholdReplay:
   p.delete("even_only")
   p.delete("fail_at")
   mustReject(p,encoded)
-  mustReject(%*{"kind":"integer","lo":0,"hi":3,"fail_at":2},blob(@[%1]))
+  let scalar = %*{"kind":"integer","lo":0,"hi":3,"fail_at":2}
+  let passed = replayResponse(scalar,blob(@[%1,%3]))
+  doAssert passed["event"]["verdict"].str == "pass"
+  doAssert passed["blob"].str == blob(@[%1])
+  mustReject(scalar,blob(@[%4]))
 
 block repeatedRedistribution:
   let p = %*{"kind":"list","lo":0,"hi":2,"minimum":5,"maximum":7,"fail_at":4}

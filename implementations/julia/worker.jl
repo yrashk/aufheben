@@ -3,10 +3,10 @@ using Aufheben, JSON
 function replay_response(p,encoded)
     tc = Aufheben.replaycase(encoded)
     event = Aufheben.event!(tc,p,"final")
-    # A changed list threshold can pass. Return its actual callback, but
+    # A changed threshold can pass. Return its actual callback, but
     # keep a missing predicate or a rejected draw as a replay error.
-    passed_list = p["kind"] == "list" && haskey(p,"fail_at") && event["verdict"] == "pass"
-    event["verdict"] == "fail" || passed_list || throw(ArgumentError("did not reproduce"))
+    passed_replay = p["kind"] in ("list", "integer") && haskey(p,"fail_at") && event["verdict"] == "pass"
+    event["verdict"] == "fail" || passed_replay || throw(ArgumentError("did not reproduce"))
     Dict("event"=>event,"blob"=>Aufheben.finishreplay(tc))
 end
 

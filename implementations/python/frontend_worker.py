@@ -50,7 +50,7 @@ def replay_failure(p, encoded):
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
                 return
             if "fail_at" not in p or not p["fail_at"] <= total <= p.get("fail_through", total):
-                if p["kind"] == "list" and "fail_at" in p:
+                if p["kind"] in ("list", "integer") and "fail_at" in p:
                     passing = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
                                    choice_nodes=tc._handle.nodes.copy())
                 return
