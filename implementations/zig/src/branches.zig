@@ -327,3 +327,10 @@ test "siblings have independent replay cursors and suffixes" {
         try testing.expectError(error.InvalidReplay, extra.replay(opts, blob, &reencoded));
     }
 }
+
+test "recursive records share limited match chains across wide integers" {
+    const x = @as(i1096, 1) << 480;
+    const p = try Plan.init(&.{ .{ .op = .clone }, .{ .op = .int, .source = 1, .lo = x, .hi = x }, .{ .op = .int, .source = 1, .lo = x + 1, .hi = x + 1 } });
+    var buf: tape.Buffer = undefined;
+    try testing.expectEqualStrings("AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa", p.encode(&.{ x, x + 1 }, &buf));
+}
