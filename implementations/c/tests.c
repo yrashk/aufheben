@@ -251,7 +251,37 @@ static void unsigned_tests(void) {
     assert(r.status == AH_FAIL && !strcmp(r.blob,full));
 }
 
+static bool wide_interval(ah_case *tc, void *ctx) {
+    __int128 hi = (__int128)((~(__uint128_t)0) >> 1);
+    __int128 a = ah_int128(tc,-hi-1,hi);
+    __int128 b = ah_int128(tc,-hi-1,hi);
+    __int128 x = ah_int128(tc,a < b ? a : b,a < b ? b : a);
+    if (!ctx) return (a <= x && x <= b) || (b <= x && x <= a);
+    assert(a == -hi-1 && b == hi);
+    return x < *(__int128 *)ctx;
+}
+
+static bool tail_value(ah_case *tc, void *ctx) {
+    __int128 word = (__int128)1 << 64;
+    *(__int128 *)ctx = ah_int128(tc,-2*word,-word-1);
+    return true;
+}
+
+static void wide_tests(void) {
+    assert(ah_check(wide_interval,NULL,13,200).status == AH_PASS);
+    __int128 threshold = (__int128)1 << 100;
+    const char *tape = "AXicZcpBCgAABETRKTul5sbcHGWFt/x9QVPiiam5OdTOyALOQBBP";
+    ah_result r = ah_replay(wide_interval,&threshold,tape);
+    assert(r.status == AH_FAIL && !strcmp(r.blob,tape));
+    threshold++;
+    assert(ah_replay(wide_interval,&threshold,tape).status == AH_PASS);
+    __int128 value;
+    assert(ah_check(tail_value,&value,UINT64_C(6746062367690146711),1).status == AH_PASS);
+    assert(value == -(__int128)2668435765442430156 * 10 - 8);
+}
+
 int main(void) {
+    wide_tests();
     unsigned_tests();
     dependent_tests();
     list_tests();

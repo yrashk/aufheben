@@ -31,7 +31,7 @@ in C. See the [miniz notice](LICENSE.miniz). Only zlib checksum and
 inflation routines are needed from the system library.
 
 The list marker allowance adds 65 Boolean slots to the 64 ordinary
-choices. The result buffer now holds 1460 base64 characters and a
+choices. The result buffer now holds 2060 base64 characters and a
 terminator for the largest raw recording. Rebuild C callers because
 the size of `ah_result` has changed.
 
@@ -47,3 +47,10 @@ with signed draws. Internal signed 128-bit storage preserves the order of
 all 64-bit choices. Positive values above INT64_MAX use a zero sign byte.
 The [pinned integer sampler](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1042-L1102)
 selects between endpoint, curated, diffuse and distribution draws.
+
+The 128-bit sampler multiplies two unsigned 128-bit operands using
+four partial products. The inverse distribution uses the SunPro
+polynomial from the [C++ port](../cpp/include/hegel/integers.h) translated
+into C. See [the permission notice](LICENSE.expm1). The V1 writer uses
+minimal signed bytes through 16 bytes per integer. Rebuild all C callers
+for the enlarged result structure.

@@ -1,0 +1,71 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b068744510d59c79d48014b5294a434df191087f",
+  "sources": {
+    "fortran-rounding.json": {
+      "count": 97,
+      "sha256": "fe2c218a4a9e190f4dcbe09624b5448d2056a404dc62122796e75c4fd2d856cb",
+      "start": 0
+    },
+    "whole-word-intervals.json": {
+      "count": 96,
+      "sha256": "ee96a164fda90dacde960bef8cd7d0276acd771562b685c7c8456e960eb06ab8",
+      "start": 97
+    }
+  },
+  "workers": {
+    "c": {
+      "fortran-rounding.json": {
+        "difference": {
+          "call": 0,
+          "candidate": "-26684357654424297472",
+          "candidate_draws": [
+            [
+              "integer",
+              "-26684357654424297472"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[1]",
+          "index": 0,
+          "rust": "-26684357654424301568",
+          "rust_draws": [
+            [
+              "integer",
+              "-26684357654424301568"
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 95
+      },
+      "whole-word-intervals.json": {
+        "difference": {
+          "call": 14,
+          "candidate": "-25896504526037348352",
+          "candidate_draws": [
+            [
+              "integer",
+              "-25896504526037348352"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[1]",
+          "index": 125,
+          "rust": "-25896504526037352448",
+          "rust_draws": [
+            [
+              "integer",
+              "-25896504526037352448"
+            ]
+          ]
+        },
+        "differences": 1,
+        "errors": 0,
+        "matched": 95
+      }
+    }
+  }
+}

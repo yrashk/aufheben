@@ -31,20 +31,33 @@ static const char *decimal(json *x) {
 
 static bool number(json *x, wide *out) {
     const char *s = decimal(x);
-    char *end;
-    errno = 0;
-    if (*s == '-') *out = strtoll(s, &end, 10);
-    else {
-        if (*s < '0' || *s > '9') return false;
-        *out = strtoull(s, &end, 10);
+    bool negative = *s == '-';
+    if (negative) s++;
+    if (!*s) return false;
+    __uint128_t value = 0, limit = ((__uint128_t)1 << 127) - !negative;
+    for (; *s; s++) {
+        unsigned digit = *s - '0';
+        if (digit > 9 || value > (limit-digit)/10) return false;
+        value = 10*value + digit;
     }
-    return *s && !*end && !errno;
+    *out = (wide)(negative ? -value : value);
+    return true;
 }
 
 static void integer(wide x) {
-    if (x > INT64_MAX) printf("[\"integer\",\"%" PRIu64 "\"]", (uint64_t)x);
-    else if (x == INT64_MIN) printf("[\"integer\",\"%" PRId64 "\"]", (int64_t)x);
-    else printf("%" PRId64, (int64_t)x);
+    if (x > INT64_MIN && x <= INT64_MAX) {
+        printf("%" PRId64, (int64_t)x);
+        return;
+    }
+    char buffer[41], *s = buffer + sizeof buffer;
+    *--s = 0;
+    __uint128_t magnitude = x < 0 ? -(__uint128_t)x : (__uint128_t)x;
+    do {
+        *--s = '0' + magnitude%10;
+        magnitude /= 10;
+    } while (magnitude);
+    if (x < 0) *--s = '-';
+    printf("[\"integer\",\"%s\"]", s);
 }
 
 static const char *flag(bool x) { return x ? "true" : "false"; }
@@ -54,6 +67,8 @@ static bool rejected(const program *p) {
 }
 
 static wide sample(ah_case *tc, wide lo, wide hi) {
+    if (lo < INT64_MIN || hi > UINT64_MAX || (hi > INT64_MAX && lo < 0))
+        return ah_int128(tc,lo,hi);
     if (hi > INT64_MAX) return ah_uint(tc,lo,hi);
     return ah_int(tc,lo,hi);
 }
@@ -83,7 +98,7 @@ static bool evaluate(ah_case *tc, void *ctx) {
         p->value = p->raw * p->scale + p->offset;
     }
     if (rejected(p)) return ah_reject(tc);
-    return p->value < p->floor || p->value > p->ceiling;
+    return !p->threshold || p->value < p->floor || (p->bounded && p->value > p->ceiling);
 }
 
 static void integer_node(const program *p, wide value) {
@@ -220,13 +235,16 @@ static bool request(json *input) {
         if (fields != 3) return false;
         if (!number(json_object_object_get(obj, "lo"), &p.lo) ||
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
-        if (p.hi > INT64_MAX && p.lo < 0) return false;
-        if (p.scale > INT64_MAX || p.offset > INT64_MAX) return false;
-        // Both extrema of an affine map occur at endpoints, even for negative scales.
-        __int128 left = (__int128)p.lo * p.scale + p.offset;
-        __int128 right = (__int128)p.hi * p.scale + p.offset;
-        if (left < INT64_MIN || left > UINT64_MAX || right < INT64_MIN || right > UINT64_MAX)
-            return false;
+        if (p.list && (p.lo < INT64_MIN || p.hi > UINT64_MAX ||
+                       (p.hi > INT64_MAX && p.lo < 0))) return false;
+        if (!op && p.threshold && (p.lo < INT64_MIN || p.hi > UINT64_MAX)) return false;
+        if (affine) {
+            wide left, right;
+            if (__builtin_mul_overflow(p.lo,p.scale,&left) ||
+                __builtin_mul_overflow(p.hi,p.scale,&right) ||
+                __builtin_add_overflow(left,p.offset,&left) ||
+                __builtin_add_overflow(right,p.offset,&right)) return false;
+        }
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");

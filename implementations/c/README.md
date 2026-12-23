@@ -73,6 +73,10 @@ allowance of 65 continuation markers per case.
 For nonnegative values through `UINT64_MAX`, use `ah_uint(tc, 0, UINT64_MAX)`
 or pass a `uint64_t` array to `ah_uint_list`. Keep both bounds unsigned.
 
+Use `ah_int128(tc, lo, hi)` for signed 128-bit endpoints. It returns a
+`__int128` value. For bounds beyond the 64-bit range the runner simplifies
+a failure by moving toward zero and bisecting the interval.
+
 ## Test a function
 
 A page holds ten rows. Whatever rounding rule [examples/pages.c](examples/pages.c) uses,

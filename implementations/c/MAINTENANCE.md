@@ -172,3 +172,19 @@ tests check a filtered minimum of 2⁶³, change its threshold, reject a
 signed reinterpretation and replay 64 copies of UINT64_MAX. See the
 [unsigned histories](../../properties/README.md#unsigned-and-wide-intervals).
 List elements must fit a single signed or unsigned 64-bit domain.
+
+## Signed 128-bit intervals
+
+GCC 14.2.0 on Debian x86-64 passed make test, the verifier (348
+generation runs, 174 final replays, zero skipped) and the sanitizer
+command with -ffp-contract=off. Both edition 2 tasks passed and both
+mistakes returned one with the same witnesses as above. The pages
+recording failed before repair and passed after. The wide tests cover
+the two signed extrema, replay at 2¹⁰⁰ and the reduced rounding case.
+The JSON worker supports signed 128-bit scalar and dependent generation
+and replay. Failure searches outside the signed and unsigned 64-bit
+range are still unsupported by the worker. The public runner uses
+coordinate reduction for those larger domains. Exact wide shrink
+schedules, arbitrary-size integers and weighted integers remain open.
+The result buffer now holds 2060 base64 characters and a terminator.
+Recompile callers before using this version.

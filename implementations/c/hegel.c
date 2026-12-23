@@ -119,7 +119,8 @@ static void around(pool *p, wide v) {
 }
 
 static void diffuse(pool *p) {
-    for (int j = 16; j <= 64; j++) around(p, (wide)1 << j);
+    for (int j = 16; j <= 65; j++) around(p, (wide)1 << j);
+    around(p, (wide)3258915847719004473 * 10);
     around(p, 510510); around(p, 6469693230); around(p, 304250263527210);
     wide fact = 1;
     for (int i = 1; i <= 20; i++) {
@@ -129,6 +130,26 @@ static void diffuse(pool *p) {
     for (wide v = 100000; v < INT64_MAX / 10; v *= 10) around(p, v);
     around(p, INT64_C(1000000000000000000));
     around(p, (wide)1000000000000000000 * 10);
+}
+
+/* SunPro range reduction and polynomial for positive inverse-CDF tails.
+   Follow ../cpp/include/hegel/integers.h. See LICENSE.expm1. */
+static double tail(double v) {
+    static const double coeffs[] = {
+        -2.0109921818362437e-7, 4.008217827329362e-6,
+        -7.936507578674879e-5, 0.0015873015872548146,
+        -0.03333333333333313, 1.0
+    };
+    int k = (int)nearbyint(v * 1.4426950408889634);
+    double hi = v - k * 0.6931471803691238, lo = k * 1.9082149292705877e-10;
+    double x = hi - lo, c = hi - x - lo, h = 0.5*x*x, poly = 0;
+    for (unsigned i=0; i<sizeof coeffs/sizeof *coeffs; i++) poly = coeffs[i] + h*poly;
+    double t = 3 - poly*0.5*x;
+    double e = x * (h*((poly-t)/(6-x*t))-c) - c - h;
+    double scale = ldexp(1.0,k);
+    if (k > 56) return (x-e+1)*scale-1;
+    if (k < 20) return (x-e+(1-1/scale))*scale;
+    return (x-(e+1/scale)+1)*scale;
 }
 
 static double outer(double x) {
@@ -144,11 +165,16 @@ static double cdf(double x, double alpha, double beta, double edge) {
 
 /* Multiply the two-word random input by the interval cardinality.
    If the discarded remainder is close to a carry, draw another product. */
-static u64 product(stream *s, u64 n, __uint128_t *remainder) {
-    __uint128_t low = (__uint128_t)word(s) * n;
-    __uint128_t high = (__uint128_t)word(s) * n + (low >> 64);
-    *remainder = (high << 64) | (u64)low;
-    return high >> 64;
+static __uint128_t product(stream *s, __uint128_t n, __uint128_t *remainder) {
+    // Low word first, as in the pinned u128 random draw. Form the four
+    // 64-by-64 products without losing the carry through the middle limb.
+    __uint128_t a = word(s);
+    __uint128_t b = word(s);
+    __uint128_t low = a * (u64)n, high = b * (n >> 64);
+    __uint128_t cross1 = a * (n >> 64), cross2 = b * (u64)n;
+    __uint128_t middle = (low >> 64) + (u64)cross1 + (u64)cross2;
+    *remainder = (middle << 64) | (u64)low;
+    return high + (cross1 >> 64) + (cross2 >> 64) + (middle >> 64);
 }
 
 static wide sample_int(ah_case *tc, wide lo, wide hi) {
@@ -156,7 +182,7 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
     stream *s = &tc->rng;
     pool p = {.lo=lo, .hi=hi};
     double x = unit(s);
-    u64 width = (u64)hi - (u64)lo;
+    __uint128_t width = (__uint128_t)hi - (__uint128_t)lo;
     if (width < 256) {
         add(&p, lo); add(&p, hi); special(&p); diffuse(&p);
         if (x < fmin(.5, .01*p.n)) return p.items[index_of(s, p.n)];
@@ -182,10 +208,10 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
     double b = cdf((double)hi + .5, alpha, beta, edge);
     if (b - a < 1e-13) {
         __uint128_t rem, next;
-        u64 n = width + 1;
-        u64 top = product(s, n, &rem);
+        __uint128_t n = width + 1;
+        __uint128_t top = product(s, n, &rem);
         if (rem > -(__uint128_t)n && product(s, n, &next) > ~rem) top++;
-        return lo + (wide)top;
+        return (wide)((__uint128_t)lo + top);
     }
     x = a + unit(s)*(b-a);
     double value;
@@ -194,11 +220,11 @@ static wide sample_int(ah_case *tc, wide lo, wide hi) {
     else {
         double q = x > edge ? outer(256)+(x-edge-beta)/alpha : x/alpha;
         double y = 13*((2*q-1)/sqrt(2*q*(1-q)));
-        value = copysign(expm1(fabs(y)*log(2)), y);
+        value = copysign(tail(fabs(y)*log(2)), y);
     }
     value = round(value);
-    if (value >= 0x1p64) return hi;
-    if (value <= -0x1p63) return lo;
+    if (value >= 0x1p127) return hi;
+    if (value <= -0x1p127) return lo;
     return (wide)value < lo ? lo : (wide)value > hi ? hi : (wide)value;
 }
 
@@ -237,6 +263,10 @@ u64 ah_uint(ah_case *tc, u64 lo, u64 hi) {
     return draw(tc, false, lo, hi, 0);
 }
 
+wide ah_int128(ah_case *tc, wide lo, wide hi) {
+    return draw(tc, false, lo, hi, 0);
+}
+
 bool ah_bool(ah_case *tc, double p) {
     return draw(tc, true, p == 1, p != 0, p);
 }
@@ -250,7 +280,7 @@ static const char digits[] =
 #include "short_deflate.inc"
 
 static void encode(const ah_case *tc, char *out) {
-    unsigned char data[1095] = {0, tc->used};
+    unsigned char data[1543] = {0, tc->used};
     unsigned n = 5;
     for (unsigned i = 0; i < tc->used; i++) {
         choice c = tc->tape[i];
@@ -261,10 +291,8 @@ static void encode(const ah_case *tc, char *out) {
             data[n++] = 10;
             unsigned pos = n;
             n += 4;
-            u64 bits = c.value;
-            for (int j = 0; j < 8; j++, bits >>= 8) data[n++] = bits;
-            // Positive values with bit 63 set need a ninth sign byte.
-            if (c.value > INT64_MAX) data[n++] = 0;
+            __uint128_t bits = c.value;
+            for (int j = 0; j < 16; j++, bits >>= 8) data[n++] = bits;
             while (n > pos + 5 &&
                    ((data[n-1] == 0 && data[n-2] < 128) ||
                     (data[n-1] == 255 && data[n-2] >= 128))) data[--n] = 0;
@@ -322,14 +350,13 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
             } else size = 1u << (code % 5);
             if (size > r->left) return false;
             bool negative = (code < 5 || code == 10) && size && r->data[size-1] >= 128;
-            u64 value = negative ? UINT64_MAX : 0;
+            __uint128_t value = negative ? ~(__uint128_t)0 : 0;
             bool fits = true;
             for (unsigned j = size; j; j--) {
-                if (j > 8 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
+                if (j > 16 && r->data[j-1] != (negative ? 255 : 0)) fits = false;
                 value = (value << 8) | r->data[j-1];
             }
-            if (fits && (!negative || (value >> 63)))
-                item = (choice){.value=negative ? (wide)value - ((wide)1 << 64) : (wide)value};
+            if (fits && (value >> 127) == negative) item = (choice){.value=(wide)value};
         } else if (tag == 1) {
             if (!r->left) return false;
             item = (choice){.flag=true, .value=*r->data != 0};
@@ -354,9 +381,9 @@ static bool read_list(reader *r, ah_case *tc, unsigned depth) {
 
 static bool decode(ah_case *tc, const char *blob) {
     if (!blob) return false;
-    unsigned char raw[1095], plain[1094];
+    unsigned char raw[1545], plain[1542];
     size_t len = strlen(blob);
-    if (len < 4 || len % 4 || len > 1460) return false;
+    if (len < 4 || len % 4 || len > 2060) return false;
     unsigned n = 0, bits = 0, buf = 0;
     size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
     for (size_t i = 0; i < len - pad; i++) {
@@ -494,7 +521,9 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
             attempts = 5;
         }
         if (!pass) {
-            if (tc.used == 1 && !tc.tape[0].flag) {
+            // The rank reducer requires headroom for signed distances.
+            if (tc.used == 1 && !tc.tape[0].flag &&
+                tc.tape[0].lo >= INT64_MIN && tc.tape[0].hi <= UINT64_MAX) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
             } else {
                 reduce(&tc, property, ctx);
