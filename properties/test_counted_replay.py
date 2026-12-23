@@ -6,6 +6,29 @@ from counted_replay import check, expected, oracle_check, raw, validate_history,
 
 
 class CountedReplay(unittest.TestCase):
+    def test_copied_count_revalidates_elements(self):
+        from count_mutations import cases
+        from differential import oracle
+        folder = Path(__file__).parent / 'reports'
+        report = json.loads((folder / 'count-mutations.json').read_text())
+        self.assertEqual(report['examples'], [dict(case=c) for c in cases()])
+        for case in cases():
+            p = case['program']
+            run = oracle.record(p, case['seed'], case['budget'])
+            validate_history(p, run)
+            one, x = run['trace'][9]['draws']
+            self.assertEqual(one, 1)
+            self.assertGreater(x*x, p['hi'])
+            if case['budget'] < 11:
+                continue
+            draws = run['trace'][10]['draws']
+            self.assertEqual(draws[:2], [x, 1 if p['sized'] else x])
+            if case['budget'] == 11:
+                # The old value is legal in the fixed-width control alone.
+                stale = [x, x] + draws[2:]
+                oracle_check(dict(p, fail_at=0), case['seed'], raw(stale),
+                             None if p['sized'] else stale)
+
     def test_counted_continuation_control(self):
         from copy import deepcopy
         from differential import oracle, compare, shorten_counted_continuation

@@ -13,7 +13,7 @@ class PrefixReplay(unittest.TestCase):
         self.assertEqual(sum('extra' in case for case in examples), 12)
         self.assertEqual([case['draws'] for case in examples[:5]],
                          [[], [9], [9, True], [9, True], [9, True, -1]])
-        for suffix in ('-before', '', '-new'):
+        for suffix in ('-before', '', '-new', '-dotnet'):
             path = Path(__file__).parent / 'reports' / f'clone-prefix{suffix}.json'
             report = json.loads(path.read_text())
             self.assertEqual(report['hegeltest'], h.__version__)

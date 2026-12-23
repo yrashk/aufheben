@@ -1,0 +1,167 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "052594afc63951bac71220162244cdb16a2cb180",
+  "sources": {
+    "branch-blocks-before.json": {
+      "count": 129,
+      "sha256": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+      "start": 252
+    },
+    "branch-blocks.json": {
+      "count": 192,
+      "sha256": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+      "start": 381
+    },
+    "branch-probe.json": {
+      "count": 1,
+      "sha256": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+      "start": 573
+    },
+    "csharp-streams.json": {
+      "count": 108,
+      "sha256": "22da373d1afafa6659f91d103812c90d5bddaece4c67957d36641a2cbbc557fb",
+      "start": 0
+    },
+    "fsharp-streams.json": {
+      "count": 108,
+      "sha256": "19ab57465b8102dc3a060732e62f577b3095f6609e96303c004b97b021e85c3d",
+      "start": 108
+    },
+    "stream-mutations.json": {
+      "count": 36,
+      "sha256": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60",
+      "start": 216
+    }
+  },
+  "workers": {
+    "csharp": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "csharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "fsharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "fsharp": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "csharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "fsharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "go": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "csharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "fsharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    },
+    "racket": {
+      "branch-blocks-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 129
+      },
+      "branch-blocks.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "branch-probe.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 1
+      },
+      "csharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "fsharp-streams.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 108
+      },
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      }
+    }
+  }
+}

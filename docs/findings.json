@@ -1139,7 +1139,11 @@
       "category": "Generation",
       "title": "An increased count can invalidate an earlier choice",
       "case": "Draw a count from 0 through 2, then that many integers up to 2 divided by the count. Use seed 8409404243177466070 and budget 31.",
-      "body": "**Generation and explicit replay handle stale choices differently.** After drawing `[1, 2]`, copying 2 into the count leaves an element of 2 where the new maximum is 1.\n\n| Operation | Rust reference | Initial Zig worker |\n| --- | --- | --- |\n| Mutate the count during generation | Emits `[2, 1, 0]` on callback 27 | Stops with InvalidReplay |\n| Replay a tape containing `[2, 2, 0]` | Rejects the invalid element | Also rejects it |\n\nThe Zig runner applied the replay check during generation. Falling back to zero also produced the wrong trace. Zig now repairs the element to 1 and draws the missing suffix. The [campaign](properties/reports/zig-counted-before.json) retains both reduced examples. The [native tests](implementations/zig/src/hegel.zig) exercise both paths."
+      "body": "**Generation and explicit replay handle stale choices differently.** After drawing `[1, 2]`, copying 2 into the count leaves an element of 2 where the new maximum is 1.\n\n| Operation | Rust reference | Initial Zig worker |\n| --- | --- | --- |\n| Mutate the count during generation | Emits `[2, 1, 0]` on callback 27 | Stops with InvalidReplay |\n| Replay a tape containing `[2, 2, 0]` | Rejects the invalid element | Also rejects it |\n\nThe Zig runner applied the replay check during generation. Falling back to zero also produced the wrong trace. Zig now repairs the element to 1 and draws the missing suffix. The [campaign](properties/reports/zig-counted-before.json) retains both reduced examples. The [native tests](implementations/zig/src/hegel.zig) exercise both paths.\n\n**V reached the same boundary.** With seed 4 and a budget of 11, callback ten draws `[1, 2]`. With a fixed element bound, Rust produces `[2, 2, 1]` next. With a count-dependent bound, it produces `[2, 1, 0]`. The copied 2 is outside the new range of 0 to 1. The [initial V campaign](properties/reports/v-counted-before.json) retained that invalid choice on three inputs. The [rerun](properties/reports/v-counted-matrix.json) includes a reduction and 720 fresh programs.\n\nThe comparison below covers nine upper bounds. It pairs fixed and varying bounds at budgets 10, 11 and 12 to show when the copy occurs. Each path matched all 54 cases.",
+      "matrix": "count-mutations-matrix.json",
+      "campaigns": {
+        "count-mutations.json": "Fixed and varying element bounds at the first copy attempt"
+      }
     },
     {
       "id": "F163",
@@ -1779,6 +1783,17 @@
       "matrix": "child-limits-matrix.json",
       "campaigns": {
         "child-limits.json": "One fixed zero and a second range ending at 1, 7 or 128"
+      }
+    },
+    {
+      "id": "F215",
+      "category": "Shrinking",
+      "title": "A paired child failure can bypass shrinking",
+      "case": "The first C# and F# stream implementations reproduced two zeros but skipped the attempts that established the minimum.",
+      "body": "Use seed **0**, budget **1** and one child. Draw zero, then an integer in 0 through 1. Fail whenever their sum is at least zero.\n\n| History | Rust | Initial C# and F# |\n| --- | --- | --- |\n| First failure | [0, 0] | [0, 0] |\n| Sixth callback | Unreported, no choice nodes | Final, with child choices |\n| Rejected [0, 1] probe | Present | Missing |\n\nThe first reducer handled one integer per chain. With two draws it followed the path for runs with shrinking disabled. The final blob alone could not reveal the missing work. These are separate native implementations. The original upstream bindings were untouched. See [the first comparison](properties/reports/dotnet-pairs-before-matrix.json) and the [same cases on other paths](properties/reports/child-limits-matrix.json).",
+      "matrix": "dotnet-pairs-before-matrix.json",
+      "campaigns": {
+        "child-limits.json": "One fixed zero and one varying integer before paired reduction"
       }
     }
   ]

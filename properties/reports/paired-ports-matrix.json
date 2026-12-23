@@ -1,0 +1,139 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "398becf864e906047f0c8b0033199f5fe150af55",
+  "sources": {
+    "blood-pairs.json": {
+      "count": 204,
+      "sha256": "6a0b9d05d63d97521f46f79b0f5e03b46ded717158f3d412d7b390f332a62174",
+      "start": 0
+    },
+    "branch-blocks-shrink.json": {
+      "count": 96,
+      "sha256": "c5e8ec9f42d282792ce2dbe04652fc156eea3110b6b97dc3d77987c6013d000d",
+      "start": 444
+    },
+    "child-limits.json": {
+      "count": 36,
+      "sha256": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790",
+      "start": 408
+    },
+    "clever-pairs.json": {
+      "count": 204,
+      "sha256": "f09c9bde041f4f2e08e12fccd36d928694d136ae3d87ebba66b56918a77618d3",
+      "start": 204
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clever-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      }
+    },
+    "clever": {
+      "blood-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clever-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      }
+    },
+    "racket": {
+      "blood-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clever-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      }
+    },
+    "sbcl": {
+      "blood-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clever-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      }
+    },
+    "v": {
+      "blood-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      },
+      "branch-blocks-shrink.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "child-limits.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "clever-pairs.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 204
+      }
+    }
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "7a6066debf622243bb6a4fd892a415441420b317",
+  "sources": {
+    "child-limits.json": {
+      "count": 36,
+      "sha256": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790",
+      "start": 0
+    }
+  },
+  "workers": {
+    "csharp": {
+      "child-limits.json": {
+        "difference": {
+          "call": 5,
+          "candidate": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    1,
+                    2,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    1,
+                    2,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "candidate_draws": [
+            0,
+            0
+          ],
+          "category": "unreported:.choice_nodes",
+          "field": ".choice_nodes",
+          "index": 0,
+          "rust": null,
+          "rust_draws": [
+            0,
+            0
+          ]
+        },
+        "differences": 36,
+        "errors": 0,
+        "matched": 0
+      }
+    },
+    "fsharp": {
+      "child-limits.json": {
+        "difference": {
+          "call": 5,
+          "candidate": [
+            {
+              "constraints": {
+                "spans": [
+                  [
+                    "12151622342271564127",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    0,
+                    1,
+                    false
+                  ],
+                  [
+                    "12151622342271564127",
+                    1,
+                    2,
+                    false
+                  ],
+                  [
+                    "4292566895643532246",
+                    1,
+                    2,
+                    false
+                  ]
+                ]
+              },
+              "type": "clone",
+              "value": [
+                {
+                  "constraints": {
+                    "max_value": 0,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ],
+              "was_forced": false
+            }
+          ],
+          "candidate_draws": [
+            0,
+            0
+          ],
+          "category": "unreported:.choice_nodes",
+          "field": ".choice_nodes",
+          "index": 0,
+          "rust": null,
+          "rust_draws": [
+            0,
+            0
+          ]
+        },
+        "differences": 36,
+        "errors": 0,
+        "matched": 0
+      }
+    }
+  }
+}

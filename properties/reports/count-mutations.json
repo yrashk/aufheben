@@ -1,0 +1,654 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": true
+        },
+        "seed": 4,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": true
+        },
+        "seed": 4,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": true
+        },
+        "seed": 4,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": false
+        },
+        "seed": 4,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": false
+        },
+        "seed": 4,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 2,
+          "sized": false
+        },
+        "seed": 4,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 3,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": true
+        },
+        "seed": 11,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 4,
+          "sized": false
+        },
+        "seed": 11,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 5,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 7,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": true
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 8,
+          "sized": false
+        },
+        "seed": 12,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": true
+        },
+        "seed": 34,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": true
+        },
+        "seed": 34,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": true
+        },
+        "seed": 34,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": false
+        },
+        "seed": 34,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": false
+        },
+        "seed": 34,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 10,
+          "sized": false
+        },
+        "seed": 34,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": true
+        },
+        "seed": 22,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": true
+        },
+        "seed": 22,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": true
+        },
+        "seed": 22,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": false
+        },
+        "seed": 22,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": false
+        },
+        "seed": 22,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 16,
+          "sized": false
+        },
+        "seed": 22,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": true
+        },
+        "seed": 64,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": true
+        },
+        "seed": 64,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": true
+        },
+        "seed": 64,
+        "budget": 12
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": false
+        },
+        "seed": 64,
+        "budget": 10
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": false
+        },
+        "seed": 64,
+        "budget": 11
+      }
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 32,
+          "sized": false
+        },
+        "seed": 64,
+        "budget": 12
+      }
+    }
+  ]
+}

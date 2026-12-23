@@ -1,0 +1,67 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "7a6066debf622243bb6a4fd892a415441420b317",
+  "sources": {
+    "v-shapes-long.json": {
+      "count": 384,
+      "sha256": "079fec10686f76443555e4a7429b60bdf82595cc3541b78059ca7820e3bf35fc",
+      "start": 336
+    },
+    "v-shapes.json": {
+      "count": 336,
+      "sha256": "17f9622238561d25dd079cb5297cc119a5f43774a908bb6ebaaf75de6f72f796",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "racket": {
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "sbcl": {
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    },
+    "v": {
+      "v-shapes-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-shapes.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 336
+      }
+    }
+  }
+}

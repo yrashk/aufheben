@@ -1,0 +1,67 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "860dff1d3daa6e74955539464077ee8f47d3536e",
+  "sources": {
+    "v-counted-before.json": {
+      "count": 433,
+      "sha256": "c996186ee6e53189b2e4d85e8942437416070096fe6a41cdb177225075722f7f",
+      "start": 0
+    },
+    "v-counted.json": {
+      "count": 720,
+      "sha256": "efa6c8a734c9600dbb04764cef1288b8f268b8a3175d46ac6f30fdaecac14b2f",
+      "start": 433
+    }
+  },
+  "workers": {
+    "go": {
+      "v-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 433
+      },
+      "v-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 720
+      }
+    },
+    "racket": {
+      "v-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 433
+      },
+      "v-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 720
+      }
+    },
+    "sbcl": {
+      "v-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 433
+      },
+      "v-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 720
+      }
+    },
+    "v": {
+      "v-counted-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 433
+      },
+      "v-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 720
+      }
+    }
+  }
+}

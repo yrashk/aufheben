@@ -3675,3 +3675,31 @@ establish complete equivalence.
 
 [Commands and versions](properties/README.md#child-stream-campaigns-for-blood-clever-sbcl-and-v)
 include separate seeds for each port and the original reduced discrepancy.
+
+### Paired reduction and structured choices
+
+At 7a6066d Blood and Clever each completed 105 ranked families (630
+matches), V 137 (822 matches) and C# and F# 151 (930 matches each).
+The remaining ranked requests returned 378 errors each for Blood and
+Clever and 186 for V. The two .NET paths each diverged on 78 histories.
+[F215](docs/findings.json) records how their initial stream implementations
+skipped shrinking for paired failures.
+
+| Comparison | Paths | Matches per path | Exact replay and changed predicate per replay path |
+| --- | --- | ---: | ---: |
+| [Two child draws](properties/reports/paired-ports-matrix.json) | Blood, Clever, V, SBCL, Racket | 540 | [419, excluding Racket](properties/reports/paired-ports-strict.json) |
+| [Stream schedules](properties/reports/dotnet-streams-matrix.json) | C#, F#, Racket, Go | 574 | [470 for C# and F#](properties/reports/dotnet-streams-strict.json) |
+| [Counted sequences](properties/reports/v-counted-matrix.json) | V, SBCL, Go, Racket | 1,153 | [747, excluding Go](properties/reports/v-counted-strict.json) |
+| [Composition and uniqueness](properties/reports/v-shapes-matrix.json) | V, SBCL, Go, Racket | 720 | Generation only |
+
+Strict replay skipped 121, 104 and 406 nonfailures respectively. Both
+.NET workers also passed [42 prefix checks](properties/reports/clone-prefix-dotnet.json).
+The first V counted run had three invalid copied elements. The comparison
+includes its reduction, the original programs and 720 fresh programs.
+[All 31 counted paths](properties/reports/count-mutations-matrix.json)
+matched at budgets 10, 11 and 12 on nine pairs of fixed and varying
+bounds. V's standalone verifier now covers 601 histories, 20,282 callbacks
+and 198 replays, with 138 histories still skipped. V collection shrinking
+outside counted sequences remains open.
+
+See [commands and campaign seeds](properties/README.md#paired-children-counted-draws-and-composition).

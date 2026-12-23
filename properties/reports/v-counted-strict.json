@@ -1,0 +1,27 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "860dff1d3daa6e74955539464077ee8f47d3536e",
+  "sources": {
+    "v-counted-before.json": "c996186ee6e53189b2e4d85e8942437416070096fe6a41cdb177225075722f7f",
+    "v-counted.json": "efa6c8a734c9600dbb04764cef1288b8f268b8a3175d46ac6f30fdaecac14b2f"
+  },
+  "workers": {
+    "racket": {
+      "changed": 747,
+      "replays": 747,
+      "skipped": 406
+    },
+    "sbcl": {
+      "changed": 747,
+      "replays": 747,
+      "skipped": 406
+    },
+    "v": {
+      "changed": 747,
+      "replays": 747,
+      "skipped": 406
+    }
+  }
+}

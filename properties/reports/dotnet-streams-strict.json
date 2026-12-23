@@ -1,0 +1,26 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "052594afc63951bac71220162244cdb16a2cb180",
+  "sources": {
+    "branch-blocks-before.json": "59cfd0341a592ff18fc5e31bfe7f3c022a9d304a80fa457076ee2f707ef33910",
+    "branch-blocks.json": "826001ea623c079bf3e5744b0136481384509daece5cf05c030a2de41a4aa3c3",
+    "branch-probe.json": "29fc5f00f1f9ff8e3d46f1c871b4749ab2668268e16ca515f38b6a2631c99770",
+    "csharp-streams.json": "22da373d1afafa6659f91d103812c90d5bddaece4c67957d36641a2cbbc557fb",
+    "fsharp-streams.json": "19ab57465b8102dc3a060732e62f577b3095f6609e96303c004b97b021e85c3d",
+    "stream-mutations.json": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60"
+  },
+  "workers": {
+    "csharp": {
+      "changed": 470,
+      "replays": 470,
+      "skipped": 104
+    },
+    "fsharp": {
+      "changed": 470,
+      "replays": 470,
+      "skipped": 104
+    }
+  }
+}

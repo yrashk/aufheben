@@ -454,7 +454,16 @@ class CatalogTest(unittest.TestCase):
         four = {'blood', 'clever', 'sbcl', 'v'}
         self.assertEqual(read('clone-prefix-new')['workers'].keys(), four)
         paired = set(read('clone-prefix')['workers']) | {'v', 'sbcl'}
+        dotnet = {'csharp', 'fsharp'}
+        self.assertEqual(read('clone-prefix-dotnet')['workers'].keys(), dotnet)
+        integer_paths = paired | dotnet | {'odin', 'lean', 'haskell', 'zig'}
+        wide = {'go', 'sbcl', 'v', 'racket'}
         for name, size, cohort in [
+                ('count-mutations', 54, integer_paths),
+                ('v-counted', 1153, wide),
+                ('v-shapes', 720, wide),
+                ('paired-ports', 540, four | {'racket'}),
+                ('dotnet-streams', 574, dotnet | {'racket', 'go'}),
                 ('child-limits', 36, paired),
                 ('new-streams', 1294, four | {'racket'}),
                 ('expanded-pairs', 844, {'v', 'sbcl', 'go', 'racket'})]:
@@ -464,17 +473,29 @@ class CatalogTest(unittest.TestCase):
             for key, row in workers.items():
                 self.assertEqual(row['matched'], size, key)
 
+        inputs, before = supplemental_data(read('dotnet-pairs-before-matrix'), directory)
+        self.assertEqual(len(inputs), 36)
+        self.assertEqual(before.keys(), dotnet)
+        for row in before.values():
+            self.assertEqual(row['differences'], 36)
+            self.assertEqual(row['difference']['call'], 5)
+            self.assertEqual(row['difference']['category'], 'unreported:.choice_nodes')
+
         for name, workers, replays, skipped in [
+                ('paired-ports', four, 419, 121),
+                ('dotnet-streams', dotnet, 470, 104),
+                ('v-counted', {'v', 'sbcl', 'racket'}, 747, 406),
                 ('new-streams', four, 974, 320),
                 ('v-pairs', {'v', 'racket', 'go'}, 488, 152),
                 ('sbcl-pairs', {'sbcl', 'v', 'racket'}, 237, 63)]:
             strict = read(name + '-strict')
             self.assertIs(strict['exact_blob'], True)
-            matrix = read('new-streams-matrix' if name == 'new-streams' else 'expanded-pairs-matrix')
+            paired_run = name in ('v-pairs', 'sbcl-pairs')
+            matrix = read('expanded-pairs-matrix' if paired_run else name + '-matrix')
             for key in ('hegeltest', 'libhegel'):
                 self.assertEqual(strict[key], matrix[key])
             sources = matrix['sources']
-            names = sources if name == 'new-streams' else [name + '.json', 'branch-blocks-shrink.json']
+            names = [name + '.json', 'branch-blocks-shrink.json'] if paired_run else sources
             self.assertEqual(strict['sources'], {k: sources[k]['sha256'] for k in names})
             self.assertEqual(sum(sources[k]['count'] for k in names), replays + skipped)
             self.assertEqual(strict['workers'], {

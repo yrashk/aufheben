@@ -19952,17 +19952,17 @@
  "libhegel": "0.53.8",
  "revision": "b029e119107ee0edaa009e91614a1e4c0ce2b7e2",
  "revisions": {
-  "blood": "a06006802731ba5157ebc40ea790412d2e61a737",
-  "clever": "a06006802731ba5157ebc40ea790412d2e61a737",
+  "blood": "7a6066debf622243bb6a4fd892a415441420b317",
+  "clever": "7a6066debf622243bb6a4fd892a415441420b317",
   "clojure": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "clojure-adapted": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "cpp": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
   "cpp-adapted": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "csharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
+  "csharp": "7a6066debf622243bb6a4fd892a415441420b317",
   "elixir": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
   "elixir-adapted": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
   "erlang": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
-  "fsharp": "1e3a5e4c567e36bd397a989c9067cd2f4d765d21",
+  "fsharp": "7a6066debf622243bb6a4fd892a415441420b317",
   "haskell": "b9273d027594c61e445d317672a1d6cb729d52e7",
   "java": "729d39f7932079b838a2db867bc315c831e627ac",
   "lean": "b9273d027594c61e445d317672a1d6cb729d52e7",
@@ -19975,7 +19975,7 @@
   "sbcl": "a06006802731ba5157ebc40ea790412d2e61a737",
   "semantical": "1c680257b4a791360a04822b2ff12b54a8432bde",
   "typescript": "03c8e9fff24a779216972ccff0e2234a674fbe1d",
-  "v": "a06006802731ba5157ebc40ea790412d2e61a737",
+  "v": "7a6066debf622243bb6a4fd892a415441420b317",
   "zig": "ff5550d24cac80b85308723358f5decc559093f5"
  },
  "seed": 8019339572,
@@ -20080,111 +20080,63 @@
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limit-window": {
     "differences": 0,
-    "error": {
-     "index": 919,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 727,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-transfer": {
     "differences": 0,
-    "error": {
-     "index": 954,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
@@ -20193,48 +20145,28 @@
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-offsets": {
     "differences": 0,
-    "error": {
-     "index": 912,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-seams": {
     "differences": 0,
-    "error": {
-     "index": 950,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,
@@ -21242,111 +21174,63 @@
    },
    "clone-pair": {
     "differences": 0,
-    "error": {
-     "index": 714,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-above": {
     "differences": 0,
-    "error": {
-     "index": 744,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-below": {
     "differences": 0,
-    "error": {
-     "index": 750,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limit-window": {
     "differences": 0,
-    "error": {
-     "index": 919,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-limits": {
     "differences": 0,
-    "error": {
-     "index": 762,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-negative": {
     "differences": 0,
-    "error": {
-     "index": 732,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-nested": {
     "differences": 0,
-    "error": {
-     "index": 720,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-positive": {
     "differences": 0,
-    "error": {
-     "index": 727,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-primitive": {
     "differences": 0,
-    "error": {
-     "index": 774,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-transfer": {
     "differences": 0,
-    "error": {
-     "index": 954,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-wide": {
     "differences": 0,
-    "error": {
-     "index": 756,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair-window": {
     "differences": 0,
-    "error": {
-     "index": 738,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-shrink": {
     "differences": 0,
@@ -21355,48 +21239,28 @@
    },
    "clone-sibling-bounds": {
     "differences": 0,
-    "error": {
-     "index": 768,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 2,
-    "matched": 4
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-offsets": {
     "differences": 0,
-    "error": {
-     "index": 912,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 5,
-    "matched": 1
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-seams": {
     "differences": 0,
-    "error": {
-     "index": 950,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-window": {
     "differences": 0,
-    "error": {
-     "index": 708,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "clone-siblings": {
     "differences": 0,
-    "error": {
-     "index": 702,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-streams": {
     "differences": 0,
@@ -25735,237 +25599,1496 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 714,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-above": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 1,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      1,
+      1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 744,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      1,
+      1
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-below": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": -1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -1,
+      -1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 750,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      -1,
+      -1
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-limit-window": {
-    "differences": 0,
-    "error": {
-     "index": 918,
-     "message": "streams"
+    "difference": {
+     "call": 12,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": []
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "spans": []
+         },
+         "type": "clone",
+         "value": [
+          {
+           "constraints": {
+            "spans": [
+             [
+              "12151622342271564127",
+              0,
+              1,
+              false
+             ],
+             [
+              "4292566895643532246",
+              0,
+              1,
+              false
+             ],
+             [
+              "12151622342271564127",
+              1,
+              2,
+              false
+             ],
+             [
+              "4292566895643532246",
+              1,
+              2,
+              false
+             ]
+            ]
+           },
+           "type": "clone",
+           "value": [
+            {
+             "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+             },
+             "type": "integer",
+             "value": 0,
+             "was_forced": false
+            },
+            {
+             "constraints": {
+              "max_value": 63,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+             },
+             "type": "integer",
+             "value": 63,
+             "was_forced": false
+            }
+           ],
+           "was_forced": false
+          }
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      63
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 919,
+     "rust": null,
+     "rust_draws": [
+      0,
+      63
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-limits": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 762,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-negative": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      -1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 732,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      -1
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
    },
    "clone-pair-nested": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": []
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "spans": [
+           [
+            "12151622342271564127",
+            0,
+            1,
+            false
+           ],
+           [
+            "4292566895643532246",
+            0,
+            1,
+            false
+           ],
+           [
+            "12151622342271564127",
+            1,
+            2,
+            false
+           ],
+           [
+            "4292566895643532246",
+            1,
+            2,
+            false
+           ]
+          ]
+         },
+         "type": "clone",
+         "value": [
+          {
+           "constraints": {
+            "max_value": 0,
+            "min_value": 0,
+            "shrink_towards": 0,
+            "weights": null
+           },
+           "type": "integer",
+           "value": 0,
+           "was_forced": false
+          },
+          {
+           "constraints": {
+            "max_value": 0,
+            "min_value": 0,
+            "shrink_towards": 0,
+            "weights": null
+           },
+           "type": "integer",
+           "value": 0,
+           "was_forced": false
+          }
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 720,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-pair-positive": {
-    "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "streams"
+    "difference": {
+     "call": 6,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 23,
+          "min_value": -23,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 23,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 23,
+          "min_value": -23,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 8,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      23,
+      8
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 727,
+     "rust": null,
+     "rust_draws": [
+      23,
+      8
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-primitive": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "min_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "-170141183460469231731687303715884105728"
+         ],
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "min_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "-170141183460469231731687303715884105728"
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 774,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-transfer": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 129,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 63,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      63,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 954,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      63,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-wide": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      9007199254740992,
+      9007199254740992
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 756,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      9007199254740992,
+      9007199254740992
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-pair-window": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 738,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 768,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
    },
    "clone-sibling-offsets": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -9007199254740992,
+          "min_value": -9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -9007199254740992,
+      9007199254740992
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 912,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      -9007199254740992,
+      9007199254740992
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-sibling-seams": {
-    "differences": 0,
-    "error": {
-     "index": 948,
-     "message": "streams"
+    "difference": {
+     "call": 6,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -9223372036854775750,
+          "min_value": [
+           "integer",
+           "-9223372036854775887"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -9223372036854775754,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "9223372036854775921"
+          ],
+          "min_value": 9223372036854775736,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "9223372036854775875"
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -9223372036854775754,
+      [
+       "integer",
+       "9223372036854775875"
+      ]
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 950,
+     "rust": null,
+     "rust_draws": [
+      -9223372036854775754,
+      [
+       "integer",
+       "9223372036854775875"
+      ]
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 3,
+    "errors": 0,
+    "matched": 3
    },
    "clone-sibling-window": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 708,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 3,
+    "errors": 0,
+    "matched": 3
    },
    "clone-siblings": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 702,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -29207,237 +30330,1496 @@
    },
    "clone-cancellation": {
     "differences": 0,
-    "error": {
-     "index": 870,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-failures": {
     "differences": 0,
-    "error": {
-     "index": 684,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-idle-chain": {
     "differences": 0,
-    "error": {
-     "index": 936,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-interleaved": {
     "differences": 0,
-    "error": {
-     "index": 900,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-offset-window": {
     "differences": 0,
-    "error": {
-     "index": 906,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-pair": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 714,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-above": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 1,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      1,
+      1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 744,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      1,
+      1
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-below": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": -1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -1,
+      -1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 750,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      -1,
+      -1
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-limit-window": {
-    "differences": 0,
-    "error": {
-     "index": 918,
-     "message": "streams"
+    "difference": {
+     "call": 12,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": []
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "spans": []
+         },
+         "type": "clone",
+         "value": [
+          {
+           "constraints": {
+            "spans": [
+             [
+              "12151622342271564127",
+              0,
+              1,
+              false
+             ],
+             [
+              "4292566895643532246",
+              0,
+              1,
+              false
+             ],
+             [
+              "12151622342271564127",
+              1,
+              2,
+              false
+             ],
+             [
+              "4292566895643532246",
+              1,
+              2,
+              false
+             ]
+            ]
+           },
+           "type": "clone",
+           "value": [
+            {
+             "constraints": {
+              "max_value": 0,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+             },
+             "type": "integer",
+             "value": 0,
+             "was_forced": false
+            },
+            {
+             "constraints": {
+              "max_value": 63,
+              "min_value": 0,
+              "shrink_towards": 0,
+              "weights": null
+             },
+             "type": "integer",
+             "value": 63,
+             "was_forced": false
+            }
+           ],
+           "was_forced": false
+          }
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      63
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 919,
+     "rust": null,
+     "rust_draws": [
+      0,
+      63
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-limits": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 762,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-negative": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -1,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      -1
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 732,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      -1
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
    },
    "clone-pair-nested": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": []
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "spans": [
+           [
+            "12151622342271564127",
+            0,
+            1,
+            false
+           ],
+           [
+            "4292566895643532246",
+            0,
+            1,
+            false
+           ],
+           [
+            "12151622342271564127",
+            1,
+            2,
+            false
+           ],
+           [
+            "4292566895643532246",
+            1,
+            2,
+            false
+           ]
+          ]
+         },
+         "type": "clone",
+         "value": [
+          {
+           "constraints": {
+            "max_value": 0,
+            "min_value": 0,
+            "shrink_towards": 0,
+            "weights": null
+           },
+           "type": "integer",
+           "value": 0,
+           "was_forced": false
+          },
+          {
+           "constraints": {
+            "max_value": 0,
+            "min_value": 0,
+            "shrink_towards": 0,
+            "weights": null
+           },
+           "type": "integer",
+           "value": 0,
+           "was_forced": false
+          }
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 720,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-pair-positive": {
-    "differences": 0,
-    "error": {
-     "index": 726,
-     "message": "streams"
+    "difference": {
+     "call": 6,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 23,
+          "min_value": -23,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 23,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 23,
+          "min_value": -23,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 8,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      23,
+      8
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 727,
+     "rust": null,
+     "rust_draws": [
+      23,
+      8
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 4,
+    "errors": 0,
+    "matched": 2
    },
    "clone-pair-primitive": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "min_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "-170141183460469231731687303715884105728"
+         ],
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "min_value": [
+           "integer",
+           "-170141183460469231731687303715884105728"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "-170141183460469231731687303715884105728"
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 774,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ],
+      [
+       "integer",
+       "-170141183460469231731687303715884105728"
+      ]
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-transfer": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 129,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 63,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      63,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 954,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      63,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-pair-wide": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      9007199254740992,
+      9007199254740992
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 756,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      9007199254740992,
+      9007199254740992
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-pair-window": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ],
+         [
+          "12151622342271564127",
+          1,
+          2,
+          false
+         ],
+         [
+          "4292566895643532246",
+          1,
+          2,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        },
+        {
+         "constraints": {
+          "max_value": 1,
+          "min_value": -1,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 738,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-shrink": {
     "differences": 0,
-    "error": {
-     "index": 690,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-sibling-bounds": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 768,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 2,
+    "errors": 0,
+    "matched": 4
    },
    "clone-sibling-offsets": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 9007199254740992,
+          "min_value": 9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -9007199254740992,
+          "min_value": -9007199254740992,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -9007199254740992,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -9007199254740992,
+      9007199254740992
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 912,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      -9007199254740992,
+      9007199254740992
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 5,
+    "errors": 0,
+    "matched": 1
    },
    "clone-sibling-seams": {
-    "differences": 0,
-    "error": {
-     "index": 948,
-     "message": "streams"
+    "difference": {
+     "call": 6,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": -9223372036854775750,
+          "min_value": [
+           "integer",
+           "-9223372036854775887"
+          ],
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": -9223372036854775754,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": [
+           "integer",
+           "9223372036854775921"
+          ],
+          "min_value": 9223372036854775736,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": [
+          "integer",
+          "9223372036854775875"
+         ],
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      -9223372036854775754,
+      [
+       "integer",
+       "9223372036854775875"
+      ]
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
+     "index": 950,
+     "rust": null,
+     "rust_draws": [
+      -9223372036854775754,
+      [
+       "integer",
+       "9223372036854775875"
+      ]
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 3,
+    "errors": 0,
+    "matched": 3
    },
    "clone-sibling-window": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 708,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
-    "matched": 0
+    "differences": 3,
+    "errors": 0,
+    "matched": 3
    },
    "clone-siblings": {
-    "differences": 0,
-    "error": {
+    "difference": {
+     "call": 5,
+     "candidate": [
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      },
+      {
+       "constraints": {
+        "spans": [
+         [
+          "12151622342271564127",
+          0,
+          1,
+          false
+         ],
+         [
+          "4292566895643532246",
+          0,
+          1,
+          false
+         ]
+        ]
+       },
+       "type": "clone",
+       "value": [
+        {
+         "constraints": {
+          "max_value": 0,
+          "min_value": 0,
+          "shrink_towards": 0,
+          "weights": null
+         },
+         "type": "integer",
+         "value": 0,
+         "was_forced": false
+        }
+       ],
+       "was_forced": false
+      }
+     ],
+     "candidate_draws": [
+      0,
+      0
+     ],
+     "category": "unreported:.choice_nodes",
+     "field": ".choice_nodes",
      "index": 702,
-     "message": "streams"
+     "rust": null,
+     "rust_draws": [
+      0,
+      0
+     ]
     },
-    "errors": 6,
+    "differences": 6,
+    "errors": 0,
     "matched": 0
    },
    "clone-streams": {
     "differences": 0,
-    "error": {
-     "index": 678,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-unsigned-seam": {
     "differences": 0,
-    "error": {
-     "index": 942,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "clone-window": {
     "differences": 0,
-    "error": {
-     "index": 696,
-     "message": "streams"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-continuation": {
     "differences": 0,
@@ -47245,21 +49627,13 @@
   "v": {
    "affine-copies": {
     "differences": 0,
-    "error": {
-     "index": 648,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alias-branches": {
     "differences": 0,
-    "error": {
-     "index": 276,
-     "message": "unsupported element"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "alphabet": {
     "differences": 0,
@@ -47293,12 +49667,8 @@
    },
    "branch": {
     "differences": 0,
-    "error": {
-     "index": 66,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "byte-lengths": {
     "differences": 0,
@@ -47447,156 +49817,88 @@
    },
    "counted-continuation": {
     "differences": 0,
-    "error": {
-     "index": 924,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-draws": {
     "differences": 0,
-    "error": {
-     "index": 666,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-eight": {
     "differences": 0,
-    "error": {
-     "index": 846,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-exact-length": {
     "differences": 0,
-    "error": {
-     "index": 930,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter": {
     "differences": 0,
-    "error": {
-     "index": 780,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-filter-window": {
     "differences": 0,
-    "error": {
-     "index": 804,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-five": {
     "differences": 0,
-    "error": {
-     "index": 828,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-four": {
     "differences": 0,
-    "error": {
-     "index": 822,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-nine": {
     "differences": 0,
-    "error": {
-     "index": 852,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-one": {
     "differences": 0,
-    "error": {
-     "index": 792,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-seven": {
     "differences": 0,
-    "error": {
-     "index": 840,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-six": {
     "differences": 0,
-    "error": {
-     "index": 834,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-ten": {
     "differences": 0,
-    "error": {
-     "index": 858,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three": {
     "differences": 0,
-    "error": {
-     "index": 810,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-three-wide": {
     "differences": 0,
-    "error": {
-     "index": 816,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-two": {
     "differences": 0,
-    "error": {
-     "index": 798,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "counted-zero": {
     "differences": 0,
-    "error": {
-     "index": 786,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "crossing-window": {
     "differences": 0,
@@ -47930,12 +50232,8 @@
    },
    "mixed-records": {
     "differences": 0,
-    "error": {
-     "index": 456,
-     "message": "unsupported element"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "negative-window": {
     "differences": 0,
@@ -47944,30 +50242,18 @@
    },
    "nested": {
     "differences": 0,
-    "error": {
-     "index": 78,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-alias-paths": {
     "differences": 0,
-    "error": {
-     "index": 966,
-     "message": "unsupported element"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "nested-limits": {
     "differences": 0,
-    "error": {
-     "index": 504,
-     "message": "unsupported element"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "offset-threshold": {
     "differences": 0,
@@ -48006,21 +50292,13 @@
    },
    "product": {
     "differences": 0,
-    "error": {
-     "index": 60,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "records": {
     "differences": 0,
-    "error": {
-     "index": 72,
-     "message": "unsupported element"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "repeated-populations": {
     "differences": 0,
@@ -48039,12 +50317,8 @@
    },
    "set": {
     "differences": 0,
-    "error": {
-     "index": 138,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "shifted-divisible": {
     "differences": 0,
@@ -48073,12 +50347,8 @@
    },
    "sized-draws": {
     "differences": 0,
-    "error": {
-     "index": 672,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "sparse": {
     "differences": 0,
@@ -48247,12 +50517,8 @@
    },
    "tuple-copies": {
     "differences": 0,
-    "error": {
-     "index": 864,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unicode": {
     "differences": 0,
@@ -48266,30 +50532,18 @@
    },
    "unique": {
     "differences": 0,
-    "error": {
-     "index": 132,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-precision": {
     "differences": 0,
-    "error": {
-     "index": 960,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unique-pressure": {
     "differences": 0,
-    "error": {
-     "index": 402,
-     "message": "unsupported program"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "unsigned-threshold": {
     "differences": 0,

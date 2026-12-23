@@ -4857,3 +4857,57 @@ the order, the depth and the seed. The property fails for every pair.
 A worker that only reproduces the minimal failure can miss a rejected
 attempt. The [original SBCL case](reports/sbcl-pair-before.json) retains
 the failing seed and the manual reduction to zero.
+
+### Paired children, counted draws and composition
+
+These commands use the workers and family arrays from the previous section.
+Build the two .NET workers in Release configuration first. Keep worker
+arguments last for `differential.py`. The initial V campaign has a saved
+reduction that a corrected worker cannot generate again.
+
+```bash
+cs="dotnet $b/csharp/Check/bin/Release/net8.0/Check.dll"
+fs="dotnet $b/fsharp/Check/bin/Release/net8.0/Check.dll"
+net=(--worker csharp "$cs" --worker fsharp "$fs")
+python differential.py "${pairs[@]}" --vary-budget --cases 12 --seed 1452611 --out /tmp/blood-pairs.json --worker "$bl"
+python differential.py "${pairs[@]}" --vary-budget --cases 12 --seed 1452612 --out /tmp/clever-pairs.json --worker "$cl"
+python differential.py "${nine[@]}" --vary-budget --cases 12 --seed 1452613 --out /tmp/csharp-streams.json --worker dotnet "$b/csharp/Check/bin/Release/net8.0/Check.dll"
+python differential.py "${nine[@]}" --vary-budget --cases 12 --seed 1452614 --out /tmp/fsharp-streams.json --worker dotnet "$b/fsharp/Check/bin/Release/net8.0/Check.dll"
+
+peers=(reports/{blood-pairs,clever-pairs,child-limits,branch-blocks-shrink}.json)
+python report_matrix.py "${peers[@]}" "${four[@]}" --worker racket "$rk" --out /tmp/paired-ports-matrix.json
+python recheck.py "${peers[@]}" --replay-only --check-fixed --exact-blob --worker "$bl" --worker "$cl" \
+  --worker "$sb" --worker "$v" --record /tmp/paired-ports-strict.json --ids blood clever sbcl v
+managed=(reports/{csharp-streams,fsharp-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json)
+python clone_prefix.py "${net[@]}" --out /tmp/clone-prefix-dotnet.json
+python report_matrix.py "${managed[@]}" "${net[@]}" --worker racket "$rk" --worker go "$go" --out /tmp/dotnet-streams-matrix.json
+python recheck.py "${managed[@]}" --replay-only --check-fixed --exact-blob --worker "$cs" --worker "$fs" \
+  --record /tmp/dotnet-streams-strict.json --ids csharp fsharp
+python report_matrix.py reports/child-limits.json "${net[@]}" --out /tmp/dotnet-limits.json
+
+counts=()
+for f in counted-{draws,filter,filter-window,zero,one,two,three,three-wide,four,five,six,seven,eight,nine,ten,exact-length,continuation} sized-draws; do
+  counts+=(--family "$f")
+done
+python differential.py "${counts[@]}" --vary-budget --cases 24 --seed 1452615 --out /tmp/first-counted.json --worker "$v"
+python differential.py "${counts[@]}" --vary-budget --cases 40 --seed 1452616 --out /tmp/v-counted.json --worker "$v"
+wide=("${duo[@]}" --worker racket "$rk" --worker go "$go")
+python report_matrix.py reports/{v-counted-before,v-counted}.json "${wide[@]}" --out /tmp/v-counted-matrix.json
+python recheck.py reports/{v-counted-before,v-counted}.json --replay-only --check-fixed --exact-blob \
+  --worker "$v" --worker "$sb" --worker "$rk" --record /tmp/v-counted-strict.json --ids v sbcl racket
+python count_mutations.py
+python report_matrix.py reports/count-mutations.json "${wide[@]}" --out /tmp/count-mutations-matrix.json
+
+shapes=()
+for f in product branch records mixed-records nested nested-limits tuple-copies affine-copies nested-alias-paths alias-branches unique set unique-precision unique-pressure; do
+  shapes+=(--family "$f")
+done
+python differential.py "${shapes[@]}" --vary-budget --cases 24 --seed 1452621 --out /tmp/v-shapes.json --worker "$v"
+python differential.py "${shapes[@]}" --family palette --family flags --budget 48 --cases 24 --seed 1452622 --out /tmp/v-shapes-long.json --worker "$v"
+python report_matrix.py reports/{v-shapes,v-shapes-long}.json "${wide[@]}" --out /tmp/v-shapes-matrix.json
+```
+
+For the full [copy comparison](reports/count-mutations-matrix.json)
+use the 31 worker IDs from that report. The short command checks four.
+The [standalone test](test_counted_replay.py) also checks the Rust
+replay verdict on tapes with the original element after a count change.
