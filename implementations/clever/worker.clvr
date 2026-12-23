@@ -946,7 +946,7 @@ fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     if (kind == "tree") { return treeReplay(p,blob) }
     if (kind == "streams") { return branchResponse(p,0,1,blob.share()) }
     if (sizedKind(kind)) { return sizedReplay(p,kind,blob) }
-    if (kind == "list" || kind == "counted") { return replaySequence(p,kind,blob) }
+    if (kind == "list" || kind == "counted" || kind == "counted-sum") { return replaySequence(p,kind,blob) }
     if (kind == "integer" && (signed(token(p,"lo") ?: "") == null ||
                               signed(token(p,"hi") ?: "") == null)) { return wideReplay(p,blob) }
     if (kind != "integer" && kind != "affine") { return null }
@@ -2192,7 +2192,7 @@ fun replaySequence(p: &JsonValue, kind: &String, blob: &String): Bytes? {
     val start = listThreshold(token(p,"fail_at") ?: "") ?: return null
     val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
     if (divisor < 1) { return null }
-    val counted = kind == "counted"
+    val counted = kind == "counted" || kind == "counted-sum"
     var shape = Shape.Numbers
     var minimum = 0u64
     var maximum = 0u64
@@ -2205,9 +2205,10 @@ fun replaySequence(p: &JsonValue, kind: &String, blob: &String): Bytes? {
     val g = Series(shape,lo,hi,minimum,maximum,1)
     val row = g.inspectList(blob) ?: return null
     var value = 0i128
-    if (counted) { value = row.words[0].toI128() }
+    if (kind == "counted") { value = row.words[0].toI128() }
     else {
-        for (i in 0u64 until row.words.len) { value = value+row.words[i].toI128() }
+        val offset = if (counted) { 1u64 } else { 0u64 }
+        for (i in offset until row.words.len) { value = value+row.words[i].toI128() }
     }
     if ((flag(p,"even_only") && value%2 != 0) || value%divisor.toI128() != 0) { return null }
     var failed = value >= start

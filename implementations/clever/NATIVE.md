@@ -269,3 +269,10 @@ the word `7fff257d70174927`. Passing it through a Clever floating-point
 value produced the canonical NaN `7ff8000000000000`. The sampler now
 assembles the sign, exponent and payload in a `U64` and writes that
 word directly. The `floatBoundaries` law checks this case.
+
+### Replay by total
+
+The `counted-sum` replay path reuses the counted reader. Divisibility and
+both failure bounds apply to the consumed readings’ sum. The leading
+count and unused suffix contribute nothing. Generation and shrinking by
+total remain open.
