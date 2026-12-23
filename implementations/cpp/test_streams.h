@@ -54,4 +54,17 @@ void test_streams(Encode encode) {
         if (++calls==11) assert(x==15 && a==80 && b==80);
     },{.test_cases=20,.seed=1});
     assert(calls==20);
+
+    // A Boolean before the first integer must participate in mutations too.
+    calls = 0;
+    hegel::test([&](hegel::TestCase& tc) {
+        auto&& child = tc.branch();
+        auto gen = gs::big_integers(0,100);
+        bool a = tc.draw(gs::booleans());
+        auto x = tc.draw(gen);
+        bool b = tc.draw(gs::booleans());
+        auto y = child.draw(gen);
+        if (++calls==11) assert(a && x==51 && b && y==15);
+    },{.test_cases=20,.seed=1});
+    assert(calls==20);
 }

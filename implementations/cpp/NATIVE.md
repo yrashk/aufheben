@@ -155,3 +155,13 @@ interrupted prefixes separately from cached scalar candidates. The
 failure, explicit reproduction, a changed predicate and a parent mutation.
 The worker projects the pinned Python span IDs for primitive and public
 draws. Those IDs apply only to portable observations.
+
+A mixed parent schedule must register both the primitive and generator
+groups before choosing mutation candidates. With seed 1 and a budget of
+20, create a child, draw Boolean, integer and Boolean on the parent,
+then an integer on the child. Both integer ranges are 0 through 100.
+On callback 11 the oracle and the adapted API produced
+`[true, 51, true, 15]`. The independent API previously returned
+`[true, 40, true, 11]` because it skipped the first Boolean label
+before opening any integer spans. The shared test now checks the full
+draw order on both APIs.

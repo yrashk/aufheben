@@ -496,8 +496,8 @@ for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,wind
 done
 cpp=../implementations/cpp/build/check
 adapted=../implementations/cpp/build/adapted-worker
-python differential.py "${families[@]}" --seed 145253811 --cases 24 --vary-budget --out /tmp/cpp254-streams.json --worker "$cpp"
+python differential.py "${families[@]}" --seed 145253811 --cases 24 --vary-budget --out /tmp/cpp255-streams.json --worker "$cpp"
 python differential.py "${families[@]}" --seed 145253812 --cases 24 --vary-budget --out /tmp/adapted254-streams.json --worker "$adapted"
-python recheck.py /tmp/{cpp254,adapted254}-streams.json --replay --check-fixed --worker "$cpp" --worker "$adapted"
+python recheck.py /tmp/{cpp255,adapted254}-streams.json --replay --check-fixed --worker "$cpp" --worker "$adapted"
 python clone_prefix.py --worker cpp "$cpp" --worker cpp-adapted "$adapted" --out /tmp/cpp-prefix.json
 ```
