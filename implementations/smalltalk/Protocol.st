@@ -1,6 +1,13 @@
 (Object << #AufhebenProtocol package: 'Aufheben') install!
 
 !AufhebenProtocol class methodsFor: 'portable traces'!
+normalize: x
+    "STON reads some exponent-only JSON numbers as exact fractions.
+    The observation protocol uses binary64 for noninteger numbers."
+    (x isKindOf: Fraction) ifTrue: [^ x asFloat].
+    (x isArray or: [x isDictionary]) ifTrue: [^ x collect: [:v | self normalize: v]].
+    ^ x
+!
 encode: x
     (x isInteger and: [x abs >= (1 << 63)]) ifTrue: [^ {'integer'. x printString}].
     (x isArray or: [x isDictionary]) ifTrue: [^ x collect: [:v | self encode: v]].
@@ -12,30 +19,16 @@ decode: x
     (x isArray or: [x isDictionary]) ifTrue: [^ x collect: [:v | self decode: v]].
     ^ x
 !
-productShape: p
-    | kind parts |
-    kind := p at: 'kind'.
-    kind = 'boolean' ifTrue: [^ 0.5].
-    kind = 'weighted' ifTrue: [^ p at: 'p'].
-    (#('integer' 'affine') includes: kind) ifTrue: [
-        | lo hi scale offset |
-        lo := p at: 'lo'. hi := p at: 'hi'.
-        (lo isInteger and: [hi isInteger and: [lo <= hi]])
-            ifFalse: [self error: 'Unsupported integer interval'].
-        kind = 'integer' ifTrue: [^ lo to: hi].
-        scale := p at: 'scale'. offset := p at: 'offset'.
-        ^ (lo to: hi) -> [:x | x * scale + offset]].
-    kind = 'tuple' ifFalse: [self error: 'Unsupported tuple leaf'].
-    parts := p at: 'parts'.
-    (parts isArray and: [parts notEmpty]) ifFalse: [self error: 'Expected tuple fields'].
-    ^ parts collect: [:part | self productShape: part]
-!
 generator: p
     | kind |
     kind := p at: 'kind'.
+    kind = 'tree' ifTrue: [^ AufhebenTree program: p].
     kind = 'dependent' ifTrue: [
         ^ AufhebenDependent from: (p at: 'lo') to: (p at: 'hi')].
-    kind = 'tuple' ifTrue: [^ AufhebenProduct fields: (self productShape: p)].
+    (#('tuple' 'branch' 'list' 'sequence') includes: kind)
+        ifTrue: [^ AufhebenListGeneration program: p].
+    (#('set' 'unique' 'dict' 'subsequence' 'permutation' 'filter' 'flatmap') includes: kind)
+        ifTrue: [^ AufhebenCollections program: p].
     kind = 'integer' ifTrue: [
         ^ [:case | case integerFrom: (p at: 'lo') to: (p at: 'hi')]].
     kind = 'affine' ifTrue: [
@@ -103,7 +96,14 @@ answer: request
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.
-    (p includesKey: 'fail_at') ifTrue: [self error: 'Shrinking unsupported'].
+    (p at: 'kind') = 'float' ifTrue: [^ AufhebenFloatGeneration answer: request].
+    (#('binary' 'ipv4' 'ipv6' 'uuid' 'text') includes: (p at: 'kind'))
+        ifTrue: [^ AufhebenByteGeneration answer: request].
+    (p includesKey: 'fail_at') ifTrue: [
+        (#('integer' 'affine') includes: (p at: 'kind'))
+            ifTrue: [^ AufhebenScalarShrink answer: request].
+        (p at: 'kind') = 'list' ifTrue: [^ AufhebenListShrink answer: request].
+        self error: 'Shrinking unsupported'].
     budget := request at: 'budget' ifAbsent: [32].
     dependent := (p at: 'kind') = 'dependent'.
     trace := OrderedCollection new.
@@ -112,12 +112,13 @@ answer: request
         cases: budget
         draw: (self generator: p)
         judge: [:x |
+            x == #interrupted ifTrue: [#interrupted] ifFalse: [
             (((p at: 'even_only' ifAbsent: [false]) and: [x odd]) or: [
                 (p includesKey: 'multiple_of') and: [(x rem: (p at: 'multiple_of')) ~= 0]])
-                ifTrue: [#reject] ifFalse: [#pass]]
+                ifTrue: [#reject] ifFalse: [#pass]]]
         suppressFilter: (p at: 'suppress_filter' ifAbsent: [false])
         observe: [:x :verdict :nodes |
-            trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> (dependent ifTrue: [x] ifFalse: [{x}]).
+            trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> (verdict = #interrupted ifTrue: [#()] ifFalse: [dependent ifTrue: [x] ifFalse: [{x}]]).
                 'choice_nodes' -> nodes. 'verdict' -> verdict asString})].
     ^ Dictionary newFrom: {'trace' -> trace asArray. 'result' -> result}
 !

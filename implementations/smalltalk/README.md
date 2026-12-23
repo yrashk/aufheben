@@ -5,7 +5,7 @@
 Load [Aufheben.st](Aufheben.st) into Pharo and evaluate the expression in a Playground. The
 first block supplies a number and the second tests its square.
 
-[Running the port](#running-the-port)
+[Change units](#shrink-a-reading-after-changing-units) · [Reduce a list](#why-would-a-shrinker-make-a-number-bigger) · [Run the tests](#running-the-port)
 
 ```smalltalk
 | result |
@@ -19,6 +19,61 @@ result := Aufheben
 
 Inspect `result`. A passing run returns `nil`. Replace the check with `x * x >
 0` to get zero back as a counterexample.
+
+## Shrink a reading after changing units
+
+Imagine a sensor that reports `7 − 2x` for a raw reading `x`. You suspect
+the display can reach −13 or below. Which reading first breaks the limit?
+Which one is simplest to reproduce?
+
+Load [ScalarShrink.st](ScalarShrink.st) after [Aufheben.st](Aufheben.st).
+Evaluate the whole block and inspect the last expression.
+
+```smalltalk
+| check response |
+check := [:budget |
+    AufhebenScalarShrink seed: 42 cases: budget from: -100 to: 100
+        map: [:x | 7 - (2 * x)]
+        judge: [:v | v <= -13 ifTrue: [#fail] ifFalse: [#pass]]
+        suppressFilter: false].
+response := check value: 3.
+response at: 'result'
+```
+
+| Draw | Raw reading | Display | Outcome |
+| --- | ---: | ---: | --- |
+| 1 | 0 | 7 | Pass |
+| 2 | −51 | 109 | Pass |
+| 3 | 61 | −115 | Fail |
+
+Try `check value: 2`. The run ends one reading too early. With three
+draws the shrinker gets to work. It accepts −51, −19, −15 and finally
+**−13**. Replace the last expression with this one to see what was saved.
+
+```smalltalk
+AufhebenIntegerTape decode: ((response at: 'result') at: 'blob')
+```
+
+You get **10**. The tape stores the raw choice, so you can change the
+calibration or the limit and try the same reading again.
+
+## Why would a shrinker make a number bigger?
+
+Load [ListShrink.st](ListShrink.st) after the files above. Claim that
+every list of up to six digits adds up to less than seven.
+
+```smalltalk
+| response |
+response := AufhebenListShrink seed: 42 cases: 32 upTo: 9 maximum: 6
+    check: [:xs | (xs inject: 0 into: [:sum :x | sum + x]) < 7].
+((response at: 'trace') select: [:event | event at: 'accepted' ifAbsent: [false]])
+    collect: [:event | (event at: 'draws') first]
+```
+
+The first failure is `#(4 4 2 6 0 5)`. Inspect the last three accepted
+changes. At `#(2 5)` deleting either digit makes the property pass.
+Moving two units to the right gives `#(0 7)`. Now the zero can go.
+The single digit **7** tells you exactly where the claim breaks.
 
 ---
 
@@ -194,18 +249,19 @@ Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM
 and `PHARO_IMAGE` to the image. In this directory run
 
 ```sh
-"$PHARO" "$PHARO_IMAGE" st --no-source --quit Aufheben.st Protocol.st Tests.st Verify.st
+./test.sh
 ./worker.sh
 ```
 
-The [verifier](Verify.st) matched 327 frozen histories and 10,575 callbacks
-with 412 histories skipped. The [worker](Protocol.st) covers dependent triples,
-weighted Booleans, landmark and wide integer sampling, filters, health
-checks and exhaustion. The public property runner returns unshrunk
-examples. Replay covers scalar integers, their affine maps and integer lists.
-General shrinking,
-failure recording, arbitrary block mutation and other compound generation
-traces remain open.
+The [test script](test.sh) runs the examples and the [verifier](Verify.st).
+Expect 739 histories, 25,261 callbacks, 198 failure replays and zero skips.
+The [worker](worker.sh) waits for one JSON request per line. Press Ctrl-D
+to finish. See [run.sh](run.sh) for the module load order.
+
+The basic block runner returns the first failure. Use the shrinkers
+above for integer intervals, linear maps and variable-length lists of
+digits starting at zero. Fixed-length and signed list shrinking and
+arbitrary changes to a generator during shrinking are still open.
 
 ## How far back can a recording copy?
 

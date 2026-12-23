@@ -340,10 +340,15 @@ resetSchedule
 ! !
 
 !AufhebenProduct methodsFor: 'copy scheduling'!
-observe: nodes after: count copied: copied
+remember: nodes
     | values |
     values := nodes collect: [:node | node at: 'value'].
     seen add: values.
+    ^ values
+!
+observe: nodes after: count copied: copied
+    | values |
+    values := self remember: nodes.
     (count >= 10 and: [copied not and: [groups notEmpty]]) ifTrue: [
         "Capture the donor's bounds once. A copied callback may have
          different bounds and must not change subsequent proposals."
@@ -424,6 +429,10 @@ seed: seed cases: budget draw: generator check: property
     ^ result at: 'counterexample' ifAbsent: [nil]
 !
 seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress observe: observe
+    ^ self seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress
+        observe: observe onFailure: [:stream | ]
+!
+seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress observe: observe onFailure: onFailure
     | stream valid invalid child verdict value copies prefix |
     (budget isInteger and: [budget > 0]) ifFalse: [self error: 'Budget must be positive'].
     stream := AufhebenStream seed: seed.
@@ -436,16 +445,20 @@ seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress o
             ifTrue: [AufhebenStream new]
             ifFalse: [stream child].
         prefix ifNotNil: [child productPrefix: prefix].
-        value := generator value: child.
+        value := (copies ifNil: [generator]) value: child.
         verdict := judge value: value.
         observe value: value value: verdict value: child nodes.
         verdict = #fail ifTrue: [
+            onFailure value: stream.
             ^ Dictionary newFrom: {'status' -> 'fail'. 'counterexample' -> value}].
         verdict = #pass
             ifTrue: [
                 valid := valid + 1.
+                child nodes ifEmpty: [^ Dictionary newFrom: {'status' -> 'pass'}].
                 copies ifNotNil: [copies observe: child nodes after: valid copied: prefix notNil]]
             ifFalse: [
+                "Interrupted prefixes rule out duplicate proposals but never become donors."
+                copies ifNotNil: [copies remember: child nodes].
                 invalid := invalid + 1.
                 (valid < 10 and: [invalid >= 50 and: [suppress not]]) ifTrue: [
                     ^ Dictionary newFrom: {'status' -> 'health_check'. 'check' -> 'filter_too_much'}].

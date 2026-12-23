@@ -20,8 +20,8 @@ integer arithmetic.
 
 ## Nested Boolean products
 
-The [protocol adapter](Protocol.st) translates each tuple into a nested
-array of fields for `AufhebenProduct`. The result keeps the nested array
+The [adapter](Protocol.st) uses [a variable-length scheduler](ListGeneration.st)
+for tuples and lists. `AufhebenProduct` also exposes fixed products directly. The result keeps the nested array
 shape and the observations retain individual leaves in draw order.
 [Tests](Tests.st) compare 32 streams with and without a forced prefix,
 including the next random word and the exact constraints. The worker
@@ -112,3 +112,20 @@ An interval associated with a mapping block adds a map span around the integer g
 primitive choice. Copy scheduling and duplicate detection use the raw
 integer. The destination applies its own mapping to that integer. The
 worker matched 48 varied-budget `affine-copies` histories at seed 1473073.
+
+## What the verifier checks
+
+[Verify.st](Verify.st) compares the full callback sequence and result,
+then runs each saved failure through replay and compares the returned
+recording. It converts fractional JSON inputs to binary64 because STON
+can read a subnormal such as `5e-324` as a Fraction. Integer choices stay
+exact. [Tree.st](Tree.st) covers binary trees. [Collections.st](Collections.st)
+handles retries and dependent collections. An interrupted retry still
+consumes a choice prefix. [CollectionTests.st](CollectionTests.st) checks
+the next callback when that prefix occurs again.
+
+[ScalarShrink.st](ScalarShrink.st) searches in the original integer
+domain. [ListShrink.st](ListShrink.st) specializes in sum thresholds
+with a zero lower bound, a positive upper bound and variable length.
+[ListShrinkTests.st](ListShrinkTests.st) checks both partial deletions
+at the required minimum and exhaustion of the continuation budget.
