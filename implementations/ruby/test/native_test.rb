@@ -59,7 +59,10 @@ class NativeTest < Minitest::Test
 
   def test_short_blocks
     assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
-    (0..128).each do |n|
+    assert_equal "eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==", [Hegel::ShortDeflate.encode("\0".b * 300)].pack("m0")
+    distant = "!ABCDEFGHIJK".b + "\0" * 277 + "ABCDEFGHIJK"
+    assert_equal "eJzt0EcRADAIALBaqRT28u+HL3dYIBLyAYlFzSPrnW38NK2BBiY=", [Hegel::ShortDeflate.encode(distant)].pack("m0")
+    ((0..128).to_a + [147, 148, 193, 257, 258, 259, 300]).each do |n|
       [1,3,7,19,37,71].each do |period|
         raw = Array.new(n) { |i| i%period*131+254 }.pack("C*")
         assert_equal raw, Zlib::Inflate.inflate(Hegel::ShortDeflate.encode(raw))

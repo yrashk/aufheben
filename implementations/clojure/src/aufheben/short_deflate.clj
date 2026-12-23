@@ -2,8 +2,8 @@
 (ns aufheben.short-deflate
   (:import [java.util.zip Adler32]))
 
-(def ^:private lengths [3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115,131])
-(def ^:private distances [1 2 3 4 5 7 9 13 17 25 33 49 65 97,129])
+(def ^:private lengths [3 4 5 6 7 8 9 10 11 13 15 17 19 23 27 31 35 43 51 59 67 83 99 115 131 163 195 227 258])
+(def ^:private distances [1 2 3 4 5 7 9 13 17 25 33 49 65 97 129 193 257])
 (def ^:private order [16 17 18 0 8 7 9 6 10 5 11 4 12 3 13 2 14 1 15])
 
 (defn- widths [symbols minimum]
@@ -42,22 +42,42 @@
 
 (defn- slot [table x] (dec (count (take-while #(<= % x) table))))
 
-(defn- longest [data i]
-  (reduce (fn [[best _ :as acc] j]
-            (let [n (loop [k 0]
-                      (if (and (< (+ i k) (count data)) (= (data (+ i k)) (data (+ j k))))
+(defn- chain [data]
+  (loop [i 1 heads {} prior [0]]
+    (if (>= (+ i 2) (count data))
+      prior
+      (let [key (bit-and 32767 (bit-xor (bit-shift-left (data i) 10)
+                                       (bit-shift-left (data (inc i)) 5)
+                                       (data (+ i 2))))]
+        (recur (inc i) (assoc heads key i) (conj prior (heads key 0)))))))
+
+(defn- longest [data prior i start]
+  ;; Three suffix misses or one hit exhaust a miniz probe group.
+  (let [limit (min 258 (- (count data) i))]
+    (loop [j i best start distance 0 groups (if (< start 32) 43 11) left 3]
+      (if (or (>= best limit) (zero? groups) (zero? (prior j)))
+        [best distance]
+        (let [p (prior j)]
+          (cond
+            (and (= (data (+ i best -1)) (data (+ p best -1)))
+                 (= (data (+ i best)) (data (+ p best))))
+            (let [k (loop [k 0]
+                      (if (and (< k limit) (= (data (+ i k)) (data (+ p k))))
                         (recur (inc k)) k))]
-              (if (> n best) [n (- i j)] acc)))
-          [2 0] (range (dec i) 0 -1)))
+              (recur p (max k best) (if (> k best) (- i p) distance) (dec groups) 3))
+            (= left 1) (recur p best distance (dec groups) 3)
+            :else (recur p best distance groups (dec left))))))))
 
 (defn- tokens [data]
-  (loop [i 0 result []]
-    (if (= i (count data))
-      (conj result [256 0 0])
-      (let [[n d] (longest data i)]
-        (if (or (zero? d) (> (first (longest data (inc i))) n))
-          (recur (inc i) (conj result [(data i) 0 0]))
-          (recur (+ i n) (conj result [(+ 257 (slot lengths n)) n d])))))))
+  (let [prior (chain data)]
+    (loop [i 0 result [] pending nil]
+      (if (= i (count data))
+        (conj result [256 0 0])
+        (let [[n d] (or pending (longest data prior i 2))
+              next-match (when (and (pos? d) (< n 128)) (longest data prior (inc i) n))]
+          (if (or (zero? d) (and next-match (pos? (second next-match))))
+            (recur (inc i) (conj result [(data i) 0 0]) next-match)
+            (recur (+ i n) (conj result [(+ 257 (slot lengths n)) n d]) nil)))))))
 
 (defn- tables [size items]
   (if (< size 48)
@@ -78,11 +98,11 @@
 (defn- item [lit dist [v n d]]
   (if (zero? d) (lit v)
       (let [i (- v 257) j (slot distances d)]
-        (concat (lit v) (little (- n (lengths i)) (max 0 (dec (quot i 4))))
+        (concat (lit v) (little (- n (lengths i)) (if (= i 28) 0 (max 0 (dec (quot i 4)))))
                 (dist j) (little (- d (distances j)) (max 0 (dec (quot j 2))))))))
 
 (defn pack [^bytes raw]
-  (when (<= (alength raw) 147)
+  (when (<= (alength raw) 300)
     (let [items (tokens (mapv #(bit-and 255 %) raw))]
       (when-let [[header lit dist] (tables (alength raw) items)]
         (let [bits (concat header (mapcat (partial item (codes lit) (codes dist)) items))

@@ -69,12 +69,17 @@ cleanup_test() ->
     ?assertEqual([second,first],[receive {R,X} -> X after 0 -> missing end || _ <- [1,2]]).
 
 short_block_test() ->
+    ?assertEqual(<<"eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==">>,
+                 base64:encode(hegel_short_deflate:pack(<<0:2400>>))),
+    Distant = <<"!ABCDEFGHIJK",0:2216,"ABCDEFGHIJK">>,
+    ?assertEqual(<<"eJzt0EcRADAIALBaqRT28u+HL3dYIBLyAYlFzSPrnW38NK2BBiY=">>,
+                 base64:encode(hegel_short_deflate:pack(Distant))),
     ?assertEqual(<<"AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==">>,
                  hegel_tape:encode([(1 bsl 511)+2])),
     [begin
         Raw = << <<((I rem P)*131+254):8>> || I <- lists:seq(1,N) >>,
         ?assertEqual(Raw,zlib:uncompress(hegel_short_deflate:pack(Raw)))
-     end || N <- lists:seq(0,128), P <- [1,3,7,19,37,71]],
+     end || N <- lists:seq(0,128) ++ [147,148,193,257,258,259,300], P <- [1,3,7,19,37,71]],
     ok.
 
 boolean_pair_mutation_test() ->

@@ -5,8 +5,8 @@ require "zlib"
 module Hegel
   module ShortDeflate
     module_function
-    LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131].freeze
-    DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129].freeze
+    LENGTHS = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258].freeze
+    DISTANCES = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257].freeze
     ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15].freeze
 
     def widths(symbols, minimum)
@@ -57,24 +57,53 @@ module Hegel
       packed
     end
 
-    def longest(data, i)
-      length, distance = 2, 0
-      (i-1).downto(1) do |j|
+    def chain(data)
+      heads = Hash.new(0)
+      prior = Array.new(data.length, 0)
+      1.upto(data.length-3) do |i|
+        key = ((data[i] << 10) ^ (data[i+1] << 5) ^ data[i+2]) & 32767
+        prior[i] = heads[key]
+        heads[key] = i
+      end
+      prior
+    end
+
+    def longest(data, prior, i, length = 2)
+      limit = [258, data.length-i].min
+      distance = 0
+      j = i
+      # A two-byte suffix hit uses the remainder of the probe group.
+      (length < 32 ? 43 : 11).times do
+        break if length >= limit
+        hit = 3.times.any? do
+          j = prior[j]
+          return [length, distance] if j.zero?
+          data[i+length-1] == data[j+length-1] && data[i+length] == data[j+length]
+        end
+        next unless hit
         k = 0
-        k += 1 while i+k < data.length && data[i+k] == data[j+k]
+        k += 1 while k < limit && data[i+k] == data[j+k]
         length, distance = k, i-j if k > length
       end
       [length,distance]
     end
 
     def encode(raw)
-      return Zlib::Deflate.deflate(raw, 6) if raw.bytesize > 147
+      return Zlib::Deflate.deflate(raw, 6) if raw.bytesize > 300
       data = raw.bytes
+      prior = chain(data)
       items = []
       i = 0
       while i < data.length
-        n,d = longest(data,i)
-        if d.zero? || longest(data,i+1).first > n
+        n,d = longest(data,prior,i)
+        while d > 0 && n < 128
+          longer,offset = longest(data,prior,i+1,n)
+          break if offset.zero?
+          items << [data[i],0,0]
+          i += 1
+          n,d = longer,offset
+        end
+        if d.zero?
           items << [data[i],0,0]
           i += 1
         else
@@ -122,7 +151,7 @@ module Hegel
         next if d.zero?
         i = v-257
         j = DISTANCES.rindex { |base| base <= d }
-        emit.call(n-LENGTHS[i],[0,i/4-1].max)
+        emit.call(n-LENGTHS[i],i == 28 ? 0 : [0,i/4-1].max)
         emit.call(*offsets[j])
         emit.call(d-DISTANCES[j],[0,j/2-1].max)
       end

@@ -1,13 +1,13 @@
 %% Short V1 bodies follow miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 -module(hegel_short_deflate).
 -export([pack/1]).
--define(LENGTHS,[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]).
--define(DISTANCES,[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]).
+-define(LENGTHS,[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]).
+-define(DISTANCES,[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]).
 -define(ORDER,[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]).
 
-pack(B) when byte_size(B)>147 -> zlib:compress(B);
+pack(B) when byte_size(B)>300 -> zlib:compress(B);
 pack(B) ->
-    Items = tokens(B,0),
+    Items = tokens(B,chain(B,1,#{},#{}),0),
     try
         {Header,Lit,Dist} = header(byte_size(B),Items),
         LC = codes(Lit),
@@ -23,19 +23,41 @@ reverse(X,N) -> lists:foldl(fun(I,A) -> 2*A+((X bsr I) band 1) end,0,lists:seq(0
 little(X,N) -> <<(reverse(X,N)):N>>.
 slot(X,Table) -> length(lists:takewhile(fun(V) -> V=<X end,Table))-1.
 
-longest(B,I) ->
-    lists:foldl(fun(J,{Best,_}=Acc) ->
-        K = binary:longest_common_prefix([binary:part(B,I,byte_size(B)-I),
-                                          binary:part(B,J,byte_size(B)-J)]),
-        if K>Best -> {K,I-J}; true -> Acc end
-    end,{2,0},lists:seq(max(0,I-1),1,-1)).
+chain(B,I,_,Links) when I+2 >= byte_size(B) -> Links;
+chain(B,I,Heads,Links) ->
+    Key = ((binary:at(B,I) bsl 10) bxor (binary:at(B,I+1) bsl 5) bxor binary:at(B,I+2)) band 32767,
+    chain(B,I+1,Heads#{Key => I},Links#{I => maps:get(Key,Heads,0)}).
 
-tokens(B,I) when I==byte_size(B) -> [{256,0,0}];
-tokens(B,I) ->
-    {N,D} = longest(B,I),
-    case D==0 orelse element(1,longest(B,I+1))>N of
-        true -> [{binary:at(B,I),0,0}|tokens(B,I+1)];
-        false -> [{257+slot(N,?LENGTHS),N,D}|tokens(B,I+N)]
+longest(B,Links,I,Start) ->
+    Limit = min(258,byte_size(B)-I),
+    Groups = if Start < 32 -> 43; true -> 11 end,
+    probe(B,Links,I,I,Limit,Groups,3,Start,0).
+
+%% Each probe group ends on a two-byte suffix hit or three misses.
+probe(_,_,_,_,Limit,Groups,_,N,D) when N >= Limit; Groups == 0 -> {N,D};
+probe(B,Links,I,J,Limit,Groups,Left,N,D) ->
+    case maps:get(J,Links,0) of
+        0 -> {N,D};
+        P ->
+            case binary:part(B,I+N-1,2) == binary:part(B,P+N-1,2) of
+                true ->
+                    K = binary:longest_common_prefix([binary:part(B,I,Limit),binary:part(B,P,Limit)]),
+                    Dist = if K > N -> I-P; true -> D end,
+                    probe(B,Links,I,P,Limit,Groups-1,3,max(N,K),Dist);
+                false when Left == 1 -> probe(B,Links,I,P,Limit,Groups-1,3,N,D);
+                false -> probe(B,Links,I,P,Limit,Groups,Left-1,N,D)
+            end
+    end.
+
+tokens(B,_,I) when I == byte_size(B) -> [{256,0,0}];
+tokens(B,Links,I) -> token(B,Links,I,longest(B,Links,I,2)).
+
+token(B,Links,I,{_,0}) -> [{binary:at(B,I),0,0}|tokens(B,Links,I+1)];
+token(B,Links,I,{N,D}) ->
+    case N < 128 andalso longest(B,Links,I+1,N) of
+        {_,Offset}=Next when Offset > 0 ->
+            [{binary:at(B,I),0,0}|token(B,Links,I+1,Next)];
+        _ -> [{257+slot(N,?LENGTHS),N,D}|tokens(B,Links,I+N)]
     end.
 
 widths(Symbols,Min) ->
@@ -91,5 +113,5 @@ header(_,Items) ->
 item({V,_,0},Lit,_) -> maps:get(V,Lit);
 item({V,N,D},Lit,Dist) ->
     I=V-257, J=slot(D,?DISTANCES),
-    [maps:get(V,Lit),little(N-lists:nth(I+1,?LENGTHS),max(0,I div 4-1)),
+    [maps:get(V,Lit),little(N-lists:nth(I+1,?LENGTHS),if I == 28 -> 0; true -> max(0,I div 4-1) end),
      maps:get(J,Dist),little(D-lists:nth(J+1,?DISTANCES),max(0,J div 2-1))].

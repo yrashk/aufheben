@@ -28,15 +28,19 @@ defmodule Hegel.ShortDeflate do
     83,
     99,
     115,
-    131
+    131,
+    163,
+    195,
+    227,
+    258
   ]
-  @distances [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129]
+  @distances [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257]
   @order [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]
 
-  def pack(data) when byte_size(data) > 147, do: :zlib.compress(data)
+  def pack(data) when byte_size(data) > 300, do: :zlib.compress(data)
 
   def pack(data) do
-    items = tokens(data, 0)
+    items = tokens(data, chain(data), 0)
     {header, lit, dist} = header(byte_size(data), items)
     l = codes(lit)
     d = codes(dist)
@@ -52,24 +56,64 @@ defmodule Hegel.ShortDeflate do
   defp little(x, n), do: <<reverse(x, n)::size(n)>>
   defp slot(table, x), do: length(Enum.take_while(table, &(&1 <= x))) - 1
 
-  defp longest(data, i) do
-    suffix = binary_part(data, i, byte_size(data) - i)
+  defp chain(data) do
+    {_, links} =
+      Enum.reduce(1..(byte_size(data) - 3)//1, {%{}, %{}}, fn i, {heads, links} ->
+        <<a, b, c>> = binary_part(data, i, 3)
+        key = band(bxor(bxor(a <<< 10, b <<< 5), c), 32767)
+        {Map.put(heads, key, i), Map.put(links, i, Map.get(heads, key, 0))}
+      end)
 
-    Enum.reduce((i - 1)..1//-1, {2, 0}, fn j, {best, _} = acc ->
-      k = :binary.longest_common_prefix([suffix, binary_part(data, j, byte_size(data) - j)])
-      if k > best, do: {k, i - j}, else: acc
-    end)
+    links
   end
 
-  defp tokens(data, i) when byte_size(data) == i, do: [{256, 0, 0}]
+  defp longest(data, links, i, start) do
+    limit = min(258, byte_size(data) - i)
+    groups = if start < 32, do: 43, else: 11
+    probe(data, links, i, i, limit, groups, 3, start, 0)
+  end
 
-  defp tokens(data, i) do
-    {n, d} = longest(data, i)
+  # Each probe group ends on a two-byte suffix hit or three misses.
+  defp probe(_, _, _, _, limit, groups, _, n, d) when n >= limit or groups == 0, do: {n, d}
 
-    if d == 0 or elem(longest(data, i + 1), 0) > n do
-      [{:binary.at(data, i), 0, 0} | tokens(data, i + 1)]
-    else
-      [{257 + slot(@lengths, n), n, d} | tokens(data, i + n)]
+  defp probe(data, links, i, j, limit, groups, left, n, d) do
+    p = Map.get(links, j, 0)
+
+    cond do
+      p == 0 ->
+        {n, d}
+
+      binary_part(data, i + n - 1, 2) == binary_part(data, p + n - 1, 2) ->
+        k =
+          :binary.longest_common_prefix([
+            binary_part(data, i, limit),
+            binary_part(data, p, limit)
+          ])
+
+        dist = if k > n, do: i - p, else: d
+        probe(data, links, i, p, limit, groups - 1, 3, max(n, k), dist)
+
+      left == 1 ->
+        probe(data, links, i, p, limit, groups - 1, 3, n, d)
+
+      true ->
+        probe(data, links, i, p, limit, groups, left - 1, n, d)
+    end
+  end
+
+  defp tokens(data, _, i) when byte_size(data) == i, do: [{256, 0, 0}]
+  defp tokens(data, links, i), do: token(data, links, i, longest(data, links, i, 2))
+
+  defp token(data, links, i, {_, 0}),
+    do: [{:binary.at(data, i), 0, 0} | tokens(data, links, i + 1)]
+
+  defp token(data, links, i, {n, d}) do
+    case n < 128 && longest(data, links, i + 1, n) do
+      {_, offset} = next when offset > 0 ->
+        [{:binary.at(data, i), 0, 0} | token(data, links, i + 1, next)]
+
+      _ ->
+        [{257 + slot(@lengths, n), n, d} | tokens(data, links, i + n)]
     end
   end
 
@@ -151,7 +195,7 @@ defmodule Hegel.ShortDeflate do
 
     [
       lit[v],
-      little(n - Enum.at(@lengths, i), max(0, div(i, 4) - 1)),
+      little(n - Enum.at(@lengths, i), if(i == 28, do: 0, else: max(0, div(i, 4) - 1))),
       dist[j],
       little(d - Enum.at(@distances, j), max(0, div(j, 2) - 1))
     ]

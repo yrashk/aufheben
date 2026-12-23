@@ -183,7 +183,16 @@ defmodule Hegel.NativeTest do
   test "short compressed replay bodies" do
     assert Tape.encode([(1 <<< 511) + 2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
 
-    for n <- 0..128, period <- [1, 3, 7, 19, 37, 71] do
+    assert Base.encode64(Hegel.ShortDeflate.pack(<<0::2400>>)) ==
+             "eJztwIEAAAAAgKD9qVcY4GCVASwAAQ=="
+
+    distant = <<"!ABCDEFGHIJK", 0::2216, "ABCDEFGHIJK">>
+
+    assert Base.encode64(Hegel.ShortDeflate.pack(distant)) ==
+             "eJzt0EcRADAIALBaqRT28u+HL3dYIBLyAYlFzSPrnW38NK2BBiY="
+
+    for n <- Enum.to_list(0..128) ++ [147, 148, 193, 257, 258, 259, 300],
+        period <- [1, 3, 7, 19, 37, 71] do
       data = for i <- 1..n//1, into: <<>>, do: <<rem(i, period) * 131 + 254>>
       assert :zlib.uncompress(Hegel.ShortDeflate.pack(data)) == data
     end

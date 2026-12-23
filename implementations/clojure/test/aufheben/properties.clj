@@ -2,12 +2,18 @@
   (:require [hegel-clj.core :as h]
             [hegel-clj.generator :as g]
             [aufheben.tape :as tape]
+            [aufheben.short-deflate :as block]
             [clojure.test :refer [deftest is run-tests]]))
 
 (deftest short-blocks
   (is (= "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
          (tape/encode [(+ 2N (.shiftLeft java.math.BigInteger/ONE 511))])))
-  (doseq [n (range 1 119)]
+  (let [encode #(.encodeToString (java.util.Base64/getEncoder) (block/pack %))
+        distant (concat (.getBytes "!ABCDEFGHIJK" "US-ASCII") (repeat 277 0)
+                        (.getBytes "ABCDEFGHIJK" "US-ASCII"))]
+    (is (= "eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==" (encode (byte-array 300))))
+    (is (= "eJzt0EcRADAIALBaqRT28u+HL3dYIBLyAYlFzSPrnW38NK2BBiY=" (encode (byte-array distant)))))
+  (doseq [n (concat (range 1 119) [147 148 193 257 258 259 300])]
     (let [v (.shiftLeft java.math.BigInteger/ONE (* 8 (dec n)))]
       (is (= [v] (tape/decode (tape/encode [v])))))))
 
