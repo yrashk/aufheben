@@ -20,3 +20,23 @@ END { if (NR != 3) exit 1 }'
 {"seed":1465921,"budget":32,"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":0.0}]}]},{"kind":"tuple","parts":[{"kind":"weighted","p":0.5},{"kind":"tuple","parts":[{"kind":"weighted","p":0.0}]}]}]}}
 {"seed":1465921,"budget":32,"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":0.0}]},{"kind":"tuple","parts":[{"kind":"weighted","p":0.5},{"kind":"weighted","p":0.0}]}]}}
 JSON
+
+# Copying a block first checks only the leading choice's constraints.
+# A copied 35 is outside both destination intervals. Reversing the
+# fields instead prevents a whole-block copy across those intervals.
+build/worker <<'JSON' | awk -F'"draws":' '
+NR == 1 {
+    if (NF != 12 || index($11, "[[[false,35],[true,67]]],") != 1 ||
+        index($12, "[[[false,35],[false,66]]],") != 1) exit 1
+}
+NR == 2 {
+    if (NF != 12 || index($12, "[[[false,[35,true]],[false,[-66,true]]]],") != 1) exit 1
+}
+NR == 3 {
+    if (NF != 12 || index($12, "[[[34,false],[-65,false]]],") != 1) exit 1
+}
+END { if (NR != 3) exit 1 }'
+{"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"integer","lo":33,"hi":36}]},{"kind":"tuple","parts":[{"kind":"weighted","p":0.5},{"kind":"integer","lo":65,"hi":68}]}]},"seed":1467011,"budget":11}
+{"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"integer","lo":33,"hi":36},{"kind":"weighted","p":0.5}]}]},{"kind":"tuple","parts":[{"kind":"weighted","p":0.5},{"kind":"tuple","parts":[{"kind":"integer","lo":-68,"hi":-65},{"kind":"boolean"}]}]}]},"seed":1467011,"budget":11}
+{"program":{"kind":"tuple","parts":[{"kind":"tuple","parts":[{"kind":"integer","lo":33,"hi":36},{"kind":"boolean"}]},{"kind":"tuple","parts":[{"kind":"integer","lo":-68,"hi":-65},{"kind":"weighted","p":0.5}]}]},"seed":1467011,"budget":11}
+JSON
