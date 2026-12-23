@@ -184,3 +184,17 @@ container seccomp profile. Equivalence to the model is unverified. Resource
 exhaustion can abort even a total function. No IO or whole-worker
 termination theorem is claimed. Differential evidence separately trusts
 the pinned oracle, serialized observations, harness and comparator.
+
+## CI compiler reuse
+
+[Check Rattle](../../.github/workflows/rattle.yml) runs [ci.sh](ci.sh) on
+Linux x86-64 with AVX2. It fetches the exact upstream source revision and
+the [unofficial compiler prerelease](https://github.com/yrashk/aufheben/releases/tag/rattle-3237c149-linux-x86_64).
+The script pins SHA-256 for Bazelisk, the archive and the extracted
+executable. Only the compiler is reused. No prechecked library proofs
+are packaged. The workflow checks tests and the linked program, compares
+all supported fixture runs, and enforces lower bounds on matched histories
+and exact replays. The script passed on a clean source checkout in the
+build pod. A checksum establishes artifact identity, with the release
+builder and compiler remaining trusted. To reproduce the source build,
+follow the upstream bootstrap above and compare the executable digest.
