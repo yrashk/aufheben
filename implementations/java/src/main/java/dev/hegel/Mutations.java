@@ -26,6 +26,7 @@ final class Mutations {
 
     static List<Object> values(TestCase tc) {
         return tc.choices.stream().map(n -> (Object)switch (n) {
+            case Branch b -> new ChildValues(values(b.child()));
             case FloatChoice f -> Long.valueOf(f.bits());
             case TextChoice t -> t.value();
             case ByteChoice b -> b.data().duplicate();

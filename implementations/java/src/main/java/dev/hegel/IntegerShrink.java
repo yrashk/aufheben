@@ -16,10 +16,19 @@ final class IntegerShrink {
     private final boolean reflected;
     private final Map<BigInteger,Boolean> seen = new HashMap<>();
     private BigInteger best;
+    private final int depth;
+    private final ShrinkTrials nested;
     private long valid, invalid, interesting = 1;
 
     IntegerShrink(Consumer<TestCase> body, Hegel.Observer observer, Throwable failure,
                   IntegerChoice initial, long valid, long invalid) {
+        this(body,observer,failure,initial,valid,invalid,0);
+    }
+
+    IntegerShrink(Consumer<TestCase> body, Hegel.Observer observer, Throwable failure,
+                  IntegerChoice initial, long valid, long invalid, int depth) {
+        this.depth = depth;
+        this.nested = depth==0 ? null : new ShrinkTrials(body,observer,failure,valid,invalid) {};
         this.body = body;
         this.observer = observer;
         this.original = failure;
@@ -39,6 +48,10 @@ final class IntegerShrink {
 
     private Trial evaluate(BigInteger x, String phase, boolean eligible) {
         BigInteger value = reflected ? origin.subtract(x) : origin.add(x);
+        if (depth>0) {
+            var trial = nested.evaluate(wrap(List.of(value),depth),phase,eligible);
+            return new Trial(trial.tc(),trial.failure());
+        }
         var tc = new TestCase(null,null,List.of(value));
         Throwable failure = null;
         CaseOutcome outcome;
@@ -61,7 +74,7 @@ final class IntegerShrink {
         return new Trial(tc,failure);
     }
 
-    private RunStatistics stats() { return new RunStatistics(valid,invalid,0,interesting); }
+    private RunStatistics stats() { return depth>0 ? nested.stats() : new RunStatistics(valid,invalid,0,interesting); }
 
     private RunReport flaky() {
         return new RunReport(RunStatus.ERROR,stats(),"Integer failure changed during replay",
@@ -80,7 +93,7 @@ final class IntegerShrink {
         boolean better = rank(x).compareTo(rank(best))<0;
         if (!better && mode==Mode.REDUCE) return false;
         boolean eligible = better && mode!=Mode.INSPECT;
-        boolean coarse = initial.lo().signum()==0 && initial.value().compareTo(BigInteger.TEN)<=0 && x.signum()==0;
+        boolean coarse = depth==0 && initial.lo().signum()==0 && initial.value().compareTo(BigInteger.TEN)<=0 && x.signum()==0;
         boolean fails = seen.computeIfAbsent(x, v -> evaluate(v,"shrink",eligible && !coarse).failure()!=null);
         if (!eligible || !fails) return false;
         best = x;
@@ -166,6 +179,35 @@ final class IntegerShrink {
 
     RunReport run() {
         for (int i=0; i<5; i++) if (evaluate(best,"unreported",false).failure()==null) return flaky();
+        descend(0);
+        var last = evaluate(best,"final",false);
+        if (last.failure()==null) return flaky();
+        return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));
+    }
+
+    private static List<Object> wrap(List<Object> values, int levels) {
+        for (int i=0;i<levels;i++) values = List.of(new TestCase.ChildValues(values));
+        return values;
+    }
+
+    private void deleteChild(int level) {
+        // The individual deletion and eight chunk sizes all interrupt a
+        // singleton. Interrupted callback prefixes are never cached.
+        if (level>0) for (int i=0;i<9;i++)
+            nested.evaluate(wrap(List.of(),level),"shrink",false);
+    }
+
+    private void descend(int level) {
+        if (level==depth) {
+            scalar();
+            return;
+        }
+        schedule(List.of(() -> deleteChild(level),
+            () -> nested.evaluate(wrap(List.of(),level+1),"shrink",false),
+            () -> descend(level+1)),null);
+    }
+
+    private void scalar() {
         Runnable bisect = () -> {
             BigInteger a = ZERO, b = reflected ? ZERO : best;
             while (b.subtract(a).compareTo(ONE)>0) {
@@ -183,7 +225,7 @@ final class IntegerShrink {
         };
         // Bind deletion and individual minimization bisect independently.
         List<Runnable> passes = List.of(
-            () -> replace(ZERO,Mode.REDUCE),
+            () -> replace(ZERO,Mode.REDUCE), () -> deleteChild(depth),
             () -> { if (best.signum()<0) replace(best.negate(),Mode.REDUCE); },
             () -> minimize(() -> best.abs(),this::lower,
                        x -> replace(best.signum()<0 ? x.negate() : x,Mode.REDUCE)),
@@ -195,6 +237,10 @@ final class IntegerShrink {
                 neighbor(1,best);
                 replace(lo.negate().compareTo(hi)>=0 ? lo : hi,Mode.PROBE);
             }, mutate);
+        schedule(passes,mutate);
+    }
+
+    private void schedule(List<Runnable> passes, Runnable mutate) {
         while (true) {
             var improved = new ArrayList<Runnable>();
             var idle = new ArrayList<Runnable>();
@@ -210,8 +256,5 @@ final class IntegerShrink {
             improved.addAll(idle);
             passes = improved;
         }
-        var last = evaluate(best,"final",false);
-        if (last.failure()==null) return flaky();
-        return Hegel.failed(last.tc(),last.failure(),stats(),Tape.encode(last.tc().choices));
     }
 }

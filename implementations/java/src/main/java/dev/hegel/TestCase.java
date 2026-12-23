@@ -7,6 +7,9 @@ import java.util.function.Supplier;
 
 public final class TestCase {
     sealed interface Node {}
+    record Branch(TestCase child) implements Node {}
+    record ChildValues(List<Object> values) {}
+    private final int depth;
     record IntegerChoice(BigInteger lo, BigInteger hi, BigInteger value) implements Node {}
     record FloatChoice(int width, double low, double high, boolean nan, boolean infinity,
                        double minimum, long bits) implements Node {}
@@ -26,8 +29,8 @@ public final class TestCase {
     private final Stream rng;
     private final Tape tape;
     final List<Node> choices = new ArrayList<>();
-    final Map<String,Object> draws = new LinkedHashMap<>();
-    final List<String> output = new ArrayList<>();
+    final Map<String,Object> draws;
+    final List<String> output;
     private final Deque<Integer> active = new ArrayDeque<>();
     final List<Span> spans = new ArrayList<>();
 
@@ -55,10 +58,34 @@ public final class TestCase {
     }
 
     TestCase(Stream rng, Tape tape, List<Object> prefix) {
+        this(rng,tape,prefix,null);
+    }
+
+    private TestCase(Stream rng, Tape tape, List<Object> prefix, TestCase parent) {
+        depth = parent == null ? 0 : parent.depth+1;
+        draws = parent == null ? new LinkedHashMap<>() : parent.draws;
+        output = parent == null ? new ArrayList<>() : parent.output;
+        strict = parent != null && parent.strict;
         this.prefix = prefix==null ? List.of() : prefix;
         this.rng = rng;
         this.tape = tape;
     }
+
+    /** Split off a child stream. Draws share the callback log in execution order. */
+    public TestCase branch() {
+        if (depth>=100) throw new InvalidArgument("Clone depth exceeds 100");
+        var proposal = proposed();
+        if (proposal!=null && !(proposal instanceof ChildValues)) throw new Overrun();
+        var child = new TestCase(rng==null ? null : rng.branch(),
+            tape==null ? null : tape.branch(depth),
+            proposal instanceof ChildValues c ? c.values() : null,this);
+        choices.add(new Branch(child));
+        return child;
+    }
+
+    private boolean reduceBranches = true;
+    public void disableBranchShrinking() { reduceBranches = false; }
+    boolean reduceBranches() { return reduceBranches; }
 
     int countMaximum = -1;
     boolean sizedCount;

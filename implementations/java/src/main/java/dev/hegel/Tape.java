@@ -109,6 +109,24 @@ final class Tape {
         return value;
     }
 
+    private Tape(ByteBuffer body, int count) {
+        data = body;
+        this.count = count;
+    }
+
+    // A parent may resume before the child consumes any choices. Reserve
+    // the entire subtree now, and give its reader an independent cursor.
+    Tape branch(int depth) {
+        if (count--<=0 || data.remaining()<5 || data.get()!=5)
+            throw new DidNotReproduceException("Expected clone");
+        int size = data.getInt();
+        var cursor = data.slice().order(ByteOrder.LITTLE_ENDIAN);
+        var scanner = new Tape(cursor,size);
+        scanner.finish(depth+1);
+        data.position(data.position()+cursor.position());
+        return new Tape(cursor.flip(),size);
+    }
+
     void finish() {
         finish(0);
     }
@@ -156,9 +174,18 @@ final class Tape {
     static String encode(List<? extends TestCase.Node> choices) {
         var out = new ByteArrayOutputStream();
         out.write(0);
+        writeChoices(out,choices);
+        return compress(out.toByteArray());
+    }
+
+    private static void writeChoices(ByteArrayOutputStream out, List<? extends TestCase.Node> choices) {
         writeInt(out,choices.size());
         for (var node : choices) {
             switch (node) {
+                case TestCase.Branch c -> {
+                    out.write(5);
+                    writeChoices(out,c.child().choices);
+                }
                 case TestCase.FloatChoice c -> {
                     out.write(2);
                     writeInt(out,(int)c.bits());
@@ -189,7 +216,9 @@ final class Tape {
                 }
             }
         }
-        byte[] raw = out.toByteArray();
+    }
+
+    private static String compress(byte[] raw) {
         byte[] block = ShortDeflate.pack(raw);
         if (block != null) return Base64.getEncoder().encodeToString(block);
         Deflater z = new Deflater(6);
