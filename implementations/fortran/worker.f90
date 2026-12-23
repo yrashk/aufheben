@@ -197,7 +197,7 @@ contains
     character(*),intent(in)::s
     character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,floor,ceiling,verdict
     logical::ok,failed
-    integer(wide)::x,scale,offset
+    integer(wide)::x,scale,offset,divisor
     json='{"error":"invalid or unsupported replay"}'
     p=field(s,'program','')
     kind=field(p,'kind','')
@@ -212,8 +212,8 @@ contains
        return
     end if
     if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
-    if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
     if(kind=='"list"')then
+       if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
        json=list_event(p,blob(2:len(blob)-1),lo,hi)
        return
     end if
@@ -230,6 +230,14 @@ contains
        offset=number(field(p,'offset',''),ok)
        if(.not.ok.or.offset< -2_wide**63.or.offset>=2_wide**63)return
        value=digits(decimal(x*scale+offset))
+    end if
+    if(field(p,'multiple_of','')/=''.or.field(p,'even_only','false')=='true')then
+       divisor=number(field(p,'multiple_of','1'),ok)
+       if(.not.ok.or.divisor<=0)return
+       x=number(value,ok)
+       if(.not.ok)return
+       if(mod(x,divisor)/=0)return
+       if(field(p,'even_only','false')=='true'.and.mod(x,2_wide)/=0)return
     end if
     floor=digits(field(p,'fail_at',''))
     ceiling=digits(field(p,'fail_through',value))

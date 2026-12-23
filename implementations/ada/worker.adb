@@ -271,14 +271,23 @@ procedure Worker is
          when Storage_Error => raise Unsupported;
       end Project;
       Value : constant String := Project;
+      Divisor : constant Big_Integer :=
+        (if Wire.Field (P, "multiple_of") = "" then To_Big_Integer (1)
+         else From_String (Read ("multiple_of")));
       Failed : constant Boolean :=
         Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
         and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
    begin
       if Wire.Field (P, "fail_at") = "" or (Kind /= "integer" and Kind /= "affine")
-        or Wire.Field (P, "even_only") /= ""
-        or Wire.Field (P, "multiple_of") /= "" or Wire.Field (P, "weights") /= ""
+        or Wire.Field (P, "weights") /= ""
         or Wire.Field (P, "shrink_towards") /= ""
+      then
+         raise Unsupported;
+      end if;
+      if Divisor <= To_Big_Integer (0)
+        or else From_String (Value) rem Divisor /= To_Big_Integer (0)
+        or else (Wire.Field (P, "even_only") = "true" and then
+                 From_String (Value) rem To_Big_Integer (2) /= To_Big_Integer (0))
       then
          raise Unsupported;
       end if;

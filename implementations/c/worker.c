@@ -9,7 +9,7 @@
 
 typedef json_object json;
 typedef struct {
-    int64_t lo, hi, divisor, scale, offset;
+    int64_t lo, hi, divisor, scale, offset, floor, ceiling, raw, value;
     double p;
     bool integer, first, even;
 } program;
@@ -41,31 +41,44 @@ static void integer(int64_t x) {
 
 static const char *flag(bool x) { return x ? "true" : "false"; }
 
-static bool observe(ah_case *tc, void *ctx) {
+static bool rejected(const program *p) {
+    return (p->even && p->value % 2) || (p->divisor && p->value % p->divisor);
+}
+
+static bool evaluate(ah_case *tc, void *ctx) {
     program *p = ctx;
-    if (!p->first) putchar(',');
-    p->first = false;
-    int64_t raw = p->integer ? ah_int(tc, p->lo, p->hi) : 0;
-    // Map the callback value only. Replay and choice metadata use the source.
-    int64_t x = (int64_t)((__int128)raw * p->scale + p->offset);
-    bool reject = (p->even && x % 2) || (p->divisor && x % p->divisor);
-    printf("{\"phase\":\"generate\",\"verdict\":\"%s\",\"draws\":[", reject ? "reject" : "pass");
+    p->raw = p->integer ? ah_int(tc, p->lo, p->hi) : ah_bool(tc, p->p);
+    p->value = (int64_t)((__int128)p->raw * p->scale + p->offset);
+    if (rejected(p)) return ah_reject(tc);
+    return p->value < p->floor || p->value > p->ceiling;
+}
+
+static void emit(const program *p, const char *phase, const char *verdict) {
+    printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase, verdict);
     if (p->integer) {
-        integer(x);
+        integer(p->value);
         printf("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":");
-        integer(raw);
+        integer(p->raw);
         printf(",\"was_forced\":false,\"constraints\":{\"weights\":null,\"shrink_towards\":0,\"min_value\":");
         integer(p->lo);
         printf(",\"max_value\":");
         integer(p->hi);
     } else {
-        const char *v = flag(ah_bool(tc, p->p));
+        const char *v = flag(p->value);
         printf("%s],\"choice_nodes\":[{\"type\":\"boolean\",\"value\":%s,"
                "\"was_forced\":%s,\"constraints\":{\"p\":%.17g", v, v, flag(p->p==1 || p->p==0), p->p);
         if (p->p == 0 || p->p == 1) printf(".0");
     }
     printf("}}]}");
-    return reject ? ah_reject(tc) : true;
+}
+
+static bool observe(ah_case *tc, void *ctx) {
+    program *p = ctx;
+    if (!p->first) putchar(',');
+    p->first = false;
+    bool pass = evaluate(tc, p);
+    emit(p, "generate", rejected(p) ? "reject" : "pass");
+    return pass;
 }
 
 static bool request(json *input) {
@@ -74,14 +87,10 @@ static bool request(json *input) {
     if (!json_object_is_type(kind, json_type_string) ||
         json_object_object_length(input) != 3) return false;
     const char *name = json_object_get_string(kind);
-    const char *seed = decimal(json_object_object_get(input, "seed"));
-    char *end;
-    errno = 0;
-    uint64_t s = strtoull(seed, &end, 10);
-    if (!*seed || *seed == '-' || *end || errno) return false;
-    int64_t n;
-    if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
-    program p = {.first=true, .p=.5, .scale=1};
+    json *op = json_object_object_get(input, "op");
+    if (op && (!json_object_is_type(op, json_type_string) ||
+               strcmp(json_object_get_string(op), "replay"))) return false;
+    program p = {.first=true, .p=.5, .scale=1, .ceiling=-1};
     int fields = json_object_object_length(obj);
     bool suppress = false;
     bool affine = !strcmp(name, "affine");
@@ -106,6 +115,15 @@ static bool request(json *input) {
             suppress = json_object_get_boolean(v);
             fields--;
         }
+        if (op) {
+            if (!number(json_object_object_get(obj, "fail_at"), &p.floor)) return false;
+            fields--;
+            p.ceiling = INT64_MAX;
+            if (json_object_object_get_ex(obj, "fail_through", &v)) {
+                if (!number(v, &p.ceiling)) return false;
+                fields--;
+            }
+        }
         if (fields != 3) return false;
         if (!number(json_object_object_get(obj, "lo"), &p.lo) ||
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
@@ -121,6 +139,26 @@ static bool request(json *input) {
         p.p = json_object_get_double(prob);
         if (!(p.p >= 0 && p.p <= 1)) return false;
     } else if (strcmp(name,"boolean") || fields != 1) return false;
+    if (op) {
+        json *blob = json_object_object_get(input, "blob");
+        if (!p.integer || !json_object_is_type(blob, json_type_string)) return false;
+        ah_result replay = ah_replay(evaluate, &p, json_object_get_string(blob));
+        if (replay.status == AH_INVALID || replay.status == AH_REJECT) {
+            puts("{\"error\":\"did not reproduce\"}");
+            return true;
+        }
+        printf("{\"blob\":\"%s\",\"event\":", replay.blob);
+        emit(&p, "final", replay.status == AH_FAIL ? "fail" : "pass");
+        puts("}");
+        return true;
+    }
+    const char *seed = decimal(json_object_object_get(input, "seed"));
+    char *end;
+    errno = 0;
+    uint64_t s = strtoull(seed, &end, 10);
+    if (!*seed || *seed == '-' || *end || errno) return false;
+    int64_t n;
+    if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
     printf("{\"trace\":[");
     ah_result r = ah_check_filtered(observe, &p, s, n, suppress);
     if (r.status == AH_FILTER_TOO_MUCH) {

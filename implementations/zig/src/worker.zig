@@ -601,7 +601,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
         if (threshold and p.fail_at == null) return error.DidNotReproduce;
         if (p.fail_at == null) settings.property = alwaysFail;
         const event = try h.replayEvent(p, settings, blob);
-        if (p.kind == .counted and event.verdict != .fail and event.verdict != .pass) return error.DidNotReproduce;
+        if (threshold and event.verdict != .fail and event.verdict != .pass) return error.DidNotReproduce;
         var buf: tape.Buffer = undefined;
         try w.print(",\"blob\":\"{s}\"}}", .{h.encodeEvent(p, event, &buf)});
         return trace.out.items;

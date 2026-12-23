@@ -1,4 +1,5 @@
--- Uncompressed integer and Boolean Hegel recordings.
+-- Read raw or compressed V1 tapes. Write canonical raw choices.
+local inflate = require "inflate"
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local function base64(bytes)
     local out = {}
@@ -46,8 +47,10 @@ end
 
 local function decode(s)
     local data = unbase64(s)
-    local tag, count, pos = string.unpack("<BI4", data)
-    assert(tag == 0, "compressed recordings unsupported")
+    local tag = data:byte(1)
+    assert(tag == 0 or tag == 1, "invalid envelope")
+    data = tag == 1 and inflate(data:sub(2)) or data:sub(2)
+    local count, pos = string.unpack("<I4", data)
     local values = {}
     for i = 1, count do
         local kind, code

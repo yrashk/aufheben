@@ -672,7 +672,7 @@ replay-case.
       when '"affine"' move 1 to replay-affine
       when other perform unsupported exit paragraph
     end-evaluate
-    if replay-counted = 0
+    if replay-counted = 0 and replay-affine = 0
         move '"even_only":' to field-name perform extract-field
         if field-token not = spaces perform unsupported exit paragraph end-if
         move '"multiple_of":' to field-name perform extract-field
@@ -733,6 +733,17 @@ replay-case.
         if rec-ok = 0 perform unsupported exit paragraph end-if
         compute replay-offset = function numval(field-token)
         compute replay-result = function numval(rec-value) * replay-scale + replay-offset
+        move '"multiple_of":' to field-name perform extract-field
+        if field-token not = spaces
+            if function trim(field-token) is not numeric or function length(function trim(field-token)) > 18
+                perform unsupported exit paragraph
+            end-if
+            compute rec-multiple = function numval(field-token)
+            if rec-multiple < 1 perform unsupported exit paragraph end-if
+            if function mod(replay-result, rec-multiple) not = 0 perform unsupported exit paragraph end-if
+        end-if
+        move '"even_only":' to field-name perform extract-field
+        if field-token = 'true' and function mod(replay-result, 2) not = 0 perform unsupported exit paragraph end-if
         move replay-result to replay-text
         move function trim(replay-text) to replay-draw
     end-if

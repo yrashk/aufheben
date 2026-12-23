@@ -1,0 +1,24 @@
+{
+  "families": {
+    "projection-replay": {
+      "counts": {
+        "replay": 10,
+        "replay_matches": 10,
+        "run": 10
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[4].draws[0]",
+        "index": 0,
+        "oracle": 10
+      }
+    }
+  },
+  "identity": {
+    "compiler": "dev-2026-08",
+    "core": "0.43.7"
+  },
+  "inputs_sha256": "7ba999c8ba961c1268b1850995beaa5a4198ce720b1bbb6e5efbb894ee3b6fb2",
+  "project": "odin",
+  "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
+}

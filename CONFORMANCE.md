@@ -5015,3 +5015,21 @@ exposed missing C and Dart support. After those repairs the
 exposed F273 in Ada and Pascal, plus unsupported requests in COBOL,
 Fortran and Lira. Both seeds were rerun at 163d9b9. The comparison covers
 bounded generation only. Rattle remains unmeasured here.
+
+### Changing the formula on an integer recording
+
+The [projection replay law](properties/README.md#replay-after-changing-a-formula)
+uses hegeltest 0.6.1 with libhegel 0.53.8 to shrink ten failures per batch.
+At 0289af5, [34 of 45 paths](properties/reports/projection-replay-before.json)
+matched all eight subsets. Six workers lacked the filtered control, Lua
+could only read the raw recordings and four workers exposed the rejected
+event directly. See F274 in the [findings](docs/findings.json).
+
+At afe10c3f, all 45 matched the [repeat](properties/reports/projection-replay.json)
+and [fresh batch](properties/reports/projection-replay-fresh.json) at seeds
+1473101 and 1473217. These cover 19 distinct trace digests and 111 distinct
+program and recording pairs. The native check exercises a single replay
+of a bounded scalar. Generation, shrinking and the four-attempt runner
+are reference checks in this law. Rattle remains unmeasured here.
+[Original bindings](baselines/README.md#replaying-the-original-formula)
+compare the unchanged callbacks separately. Rankings are unchanged.

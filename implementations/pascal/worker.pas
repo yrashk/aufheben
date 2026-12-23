@@ -146,11 +146,12 @@ function Replay(P: TJSONObject; const Blob: String): String;
 var
   Choice: TRecordedInteger;
   A, B, Value, Verdict: String;
+  Divisor: Int64;
   I: Integer;
 begin
   for I := 0 to P.Count-1 do
     case P.Names[I] of
-      'kind','lo','hi','fail_at','fail_through': ;
+      'kind','lo','hi','fail_at','fail_through','multiple_of','even_only': ;
       'offset','scale': if P.Strings['kind'] <> 'affine' then raise EUnsupported.Create('mapping');
       else raise EUnsupported.Create('replay modifier');
     end;
@@ -163,6 +164,13 @@ begin
     Value := IntToStr(StrToInt64(Value) * StrToInt64(Digits(P.Elements['scale']))
                       + StrToInt64(Digits(P.Elements['offset'])))
   else if P.Strings['kind'] <> 'integer' then raise EUnsupported.Create('replay kind');
+  if P.Find('multiple_of') <> nil then begin
+    Divisor := StrToInt64(Digits(P.Elements['multiple_of']));
+    if (Divisor <= 0) or (StrToInt64(Value) mod Divisor <> 0) then
+      raise EUnsupported.Create('filtered choice');
+  end;
+  if P.Get('even_only', False) and Odd(StrToInt64(Value)) then
+    raise EUnsupported.Create('odd choice');
   Verdict := ReplayVerdict(P, Value);
   Result := '{"blob":"' + Choice.Blob + '","event":{"phase":"final","verdict":"' + Verdict
     + '","draws":[' + Tagged(Value) + '],"choice_nodes":[{"type":"integer","value":'

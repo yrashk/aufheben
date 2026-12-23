@@ -1528,6 +1528,76 @@ def total_empty_law(data):
     {comparison}</details></details>'''
 
 
+def projection_replay_law(data):
+    family = 'projection-replay'
+    directory = ROOT / 'properties/reports'
+    before, current, fresh = [
+        json.loads((directory / f'{family}{suffix}.json').read_text())
+        for suffix in ('-before', '', '-fresh')]
+    require(before['examples'] == current['examples'] and current['seed'] != fresh['seed']
+            and before['workers'].keys() == current['workers'].keys() == fresh['workers'].keys(),
+            'Mismatched projection replay reports')
+    labels, links = worker_labels(data), profile_links(data)
+    rows = []
+    groups = list(next(iter(current['workers'].values()))['groups'])
+    complete = 0
+    for key in sorted(current['workers'], key=labels.get):
+        cells = []
+        for report in (before, current, fresh):
+            n = len(report['examples'])
+            result = report['workers'][key]
+            require(set(result['groups']) == set(groups), 'Missing projection replay group')
+            issues = []
+            for name, score in result['groups'].items():
+                require(score['matched'] + score['differences'] + score['untested'] == n,
+                        'Incomplete projection replay')
+                if score['matched'] < n:
+                    issues.append(f"{esc(name)} · {score['differences']} differed · {score['untested']} untested")
+            require((result['matched'] == n) == (not issues), 'Incorrect complete history count')
+            notes = '<br><small>' + '<br>'.join(issues) + '</small>' if issues else ''
+            cells.append(f'<td>{result["matched"]} / {n}{notes}</td>')
+        complete += all(r['workers'][key]['matched'] == len(r['examples']) for r in (current, fresh))
+        rows.append(f'<tr><th>{worker_link(labels[key], key, links)}</th>{"".join(cells)}</tr>')
+
+    folder = ROOT / 'baselines/samples' / family
+    current['upstream'] = [
+        (f'<a href="{BLOB}/baselines/samples/{family}/{key}.json">{esc(key)}</a>',
+         upstream_sample(port, current, {family}, folder))
+        for key, port in sorted({p['baseline']: p for p in data if p.get('baseline')}.items())]
+    source = (ROOT / 'properties/projection_replay.py').read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'projection_replay.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                   and node.name in ('history', 'variants', 'probes'))
+    return f'''<details class="prose" id="projection-replay">
+    <summary>What survives a changed formula? · {complete} of {len(rows)} paths matched every replay</summary>
+    <p>Draw an integer from −9 through 9. Fail when −5 times that integer reaches five.
+    At seed 0 the smallest failure uses −1. The recording <code>AAEAAAAACgEAAAD/</code>
+    stores −1, even though the callback saw five.</p>
+    <table><thead><tr><th>Replay the same −1</th><th>Callback</th><th>Outcome</th></tr></thead>
+    <tbody><tr><td>Require multiples of four and fail at four. Use 5x + 9.</td><td>4</td><td>Fail</td></tr>
+    <tr><td>Move the failure window to 5…6 or 2…3.</td><td>4</td><td>Pass</td></tr>
+    <tr><td>Use 5x + 10 and fail at five. Keep the filter.</td><td>5</td><td>Rejected before the assertion</td></tr>
+    <tr><td>Allow only four as a source integer.</td><td>No draw</td><td>Choice outside the domain</td></tr></tbody></table>
+    <p>The <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L233-L270">Rust runner</a>
+    retries up to four times. The native protocol compares one final event and its consumed tape.
+    Filtered and incompatible inputs must return an error. A worker earns credit for these only
+    after reproducing the filtered control.</p>
+    <h4>Native replay</h4>
+    <p>Each score counts histories that matched all eight variants, including a constant map
+    and a singleton domain. Across both batches there are 19 distinct search histories
+    and 111 distinct replay requests. The reference performed the searches and shrinking.
+    This comparison contributes no additional ranking points.</p>
+    <table><thead><tr><th>Path</th><th>Before</th><th>Repeat</th><th>Fresh seed</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/projection-replay-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/projection-replay.json">Repeat</a> ·
+    <a href="{BLOB}/properties/reports/projection-replay-fresh.json">Fresh seed</a></p>
+    <p>The original bindings use the ten initial searches and the unchanged failure recordings.
+    The changed predicates above are tested only on the native paths.</p>
+    {upstream_results(family, current)}
+    {code}</details>'''
+
+
 def affine_filter_law(data):
     summary, comparison = count_comparison(data, 'affine-filter')
     inputs = json.loads((ROOT / 'properties/reports/affine-filter.json').read_text())['inputs']
@@ -2901,6 +2971,7 @@ def guide(items, branches, source, data):
     {count_pairs_law(data)}
     {count_groups_law(data)}
     {count_totals_law(data)}
+    {projection_replay_law(data)}
     {affine_filter_law(data)}
     {filter_budget_law(data)}
     {total_schedule_law(data)}

@@ -145,3 +145,14 @@ checks the callback projection separately from its underlying integer
 and counts valid inputs after applying the filter. The fresh batch
 matched all 54 requests. Both manual exercises passed and their
 documented defects failed. This check covers generation only.
+
+## Changing an integer formula during replay
+
+The GMP projection device signals a nonmultiple with code 3.
+Lira stops that replay before comparing the failure window. The divisor
+must fit an unsigned machine word.
+
+From properties, run projection_replay.py with this worker and
+`--subset rejected` to compare an accepted multiple with the same
+choice mapped one unit higher. Both manual exercises and their
+documented mutations were checked alongside the worker.

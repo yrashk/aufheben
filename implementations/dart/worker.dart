@@ -268,8 +268,8 @@ Map run(Map r) {
         (p['even_only'] == true && x.isOdd) ||
         (p.containsKey('multiple_of') &&
             x % big(p['multiple_of']) != BigInt.zero);
+    if (reject) throw const FormatException('Value excluded by filter');
     final fail =
-        p.containsKey('fail_at') &&
         x >= big(p['fail_at']) &&
         (!p.containsKey('fail_through') || x <= big(p['fail_through']));
     return {
@@ -277,11 +277,7 @@ Map run(Map r) {
         'phase': 'final',
         'draws': [x],
         'choice_nodes': tc.choices,
-        'verdict': reject
-            ? 'reject'
-            : fail
-            ? 'fail'
-            : 'pass',
+        'verdict': fail ? 'fail' : 'pass',
       },
       'blob': integerBlob(raw),
     };

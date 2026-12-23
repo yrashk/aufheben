@@ -13,7 +13,7 @@ typedef struct {
     enum ah_status status;
     uint64_t cases; /* generation attempts, including rejections */
     uint64_t rejected;
-    char blob[1204]; /* owned V1 recording, empty unless AH_FAIL */
+    char blob[1204]; /* V1 failure or consumed prefix of a completed replay */
 } ah_result;
 
 /* Bounds are inclusive. Bad arguments or more than 64 choices invalidate

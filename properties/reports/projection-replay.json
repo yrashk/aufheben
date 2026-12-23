@@ -1,0 +1,2337 @@
+{
+  "examples": [
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD/",
+      "budget": 16,
+      "compressed": false,
+      "digest": "a126e481819ac02b3c9cd32515d5a7ffa578dc1ed05ec6ff7af1cb9cf07ff4c1",
+      "program": {
+        "fail_at": 5,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 0,
+        "scale": -5
+      },
+      "raw": -1,
+      "seed": 0
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 16,
+      "compressed": true,
+      "digest": "7a450ddd810aafd87bdc31fea370d6af82ea51c5b974651df3302feb6f6d00f9",
+      "program": {
+        "fail_at": 10,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 7,
+        "scale": 3
+      },
+      "raw": 1,
+      "seed": 128
+    },
+    {
+      "accepted": 0,
+      "blob": "AAEAAAAACgEAAAD+",
+      "budget": 32,
+      "compressed": true,
+      "digest": "65ba1036261f26ee63ad0a494e11b64d1048f4b00072fbbc026aa701149b2ba1",
+      "program": {
+        "fail_at": -2,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -6,
+        "scale": -2
+      },
+      "raw": -2,
+      "seed": 256
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD+",
+      "budget": 16,
+      "compressed": true,
+      "digest": "1d40a2d530c0535cefa1779590f18acdc8f93e61a47f69e684f0454f5cc17068",
+      "program": {
+        "fail_at": 9,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -1,
+        "scale": -5
+      },
+      "raw": -2,
+      "seed": 208
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAD9",
+      "budget": 16,
+      "compressed": true,
+      "digest": "1faa7ef5a78ace66861a33e36bbc07ea810fcd1a6ac49ff8359aa2d32b33729a",
+      "program": {
+        "fail_at": 11,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 5,
+        "scale": -2
+      },
+      "raw": -3,
+      "seed": 40132
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAC",
+      "budget": 16,
+      "compressed": true,
+      "digest": "dc570690c1bf3e84eb6aa3ba253b868913c4de58f42ca47197aa135f4cf76beb",
+      "program": {
+        "fail_at": 8,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 6,
+        "scale": 1
+      },
+      "raw": 2,
+      "seed": 27517
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 24,
+      "compressed": false,
+      "digest": "110eba04fe47a7afe9ce0448ee3d0e1b2a566a956f9f7116147ff82c19f922e2",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -5,
+        "scale": 1
+      },
+      "raw": 1,
+      "seed": 8192
+    },
+    {
+      "accepted": 2,
+      "blob": "AAEAAAAACgEAAAAC",
+      "budget": 16,
+      "compressed": true,
+      "digest": "c6bc5d5048f162c6a5b448b9340799569123d971a3f5db630b5aec47c5d3c651",
+      "program": {
+        "fail_at": 0,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -2,
+        "scale": 1
+      },
+      "raw": 2,
+      "seed": 94073
+    },
+    {
+      "accepted": 1,
+      "blob": "AAEAAAAACgEAAAAB",
+      "budget": 24,
+      "compressed": true,
+      "digest": "a55b7fa254a43b5d68c23fddf9852c8ce130ebf65d810e06c23849abb2a2915b",
+      "program": {
+        "fail_at": 7,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 4,
+        "scale": 3
+      },
+      "raw": 1,
+      "seed": 833
+    },
+    {
+      "accepted": 2,
+      "blob": "AAEAAAAACgEAAAAC",
+      "budget": 16,
+      "compressed": true,
+      "digest": "7bb769fe50b345cc617a9871a929cc67b38686917379cc73be6f424ff5588c7c",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -5,
+        "scale": 3
+      },
+      "raw": 2,
+      "seed": 25637
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "inputs": [
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 5,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 0,
+        "scale": -5
+      },
+      "seed": 0
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 10,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 7,
+        "scale": 3
+      },
+      "seed": 128
+    },
+    {
+      "budget": 32,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": -2,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -6,
+        "scale": -2
+      },
+      "seed": 256
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 9,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -1,
+        "scale": -5
+      },
+      "seed": 208
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 11,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 5,
+        "scale": -2
+      },
+      "seed": 40132
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 8,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 6,
+        "scale": 1
+      },
+      "seed": 27517
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": -4,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -5,
+        "scale": 1
+      },
+      "seed": 8192
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 0,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -2,
+        "scale": 1
+      },
+      "seed": 94073
+    },
+    {
+      "budget": 24,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 7,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": 4,
+        "scale": 3
+      },
+      "seed": 833
+    },
+    {
+      "budget": 16,
+      "family": "projection-replay",
+      "program": {
+        "fail_at": 1,
+        "hi": 9,
+        "kind": "affine",
+        "lo": -9,
+        "offset": -5,
+        "scale": 3
+      },
+      "seed": 25637
+    }
+  ],
+  "libhegel": "0.53.8",
+  "revision": "afe10c3f13f3b65a6ce26b77b97e4967b84af070",
+  "seed": 1473101,
+  "workers": {
+    "ada": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "blood": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "c": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clever": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clojure": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "clojure-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cobol": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cpp": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "cpp-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "csharp": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "dart": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "elixir": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "elixir-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "erlang": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "fortran": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "fsharp": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "go": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "haskell": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "java": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "julia": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "kotlin": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lean": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lira": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "logtalk": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "lua": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "nassersala": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "nim": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ocaml": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ocaml-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "odin": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "pascal": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "prolog": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "python": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "python-frontend": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "racket": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ruby": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "ruby-meganemura-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "rust": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "rust-adapted": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "sbcl": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "semantical": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "smalltalk": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "typescript": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "v": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    },
+    "zig": {
+      "groups": {
+        "constant": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "excluded": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "filtered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "lowered": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "original": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "raised": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "rejected": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        },
+        "singleton": {
+          "differences": 0,
+          "matched": 10,
+          "untested": 0
+        }
+      },
+      "matched": 10
+    }
+  }
+}

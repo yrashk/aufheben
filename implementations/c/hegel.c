@@ -331,7 +331,7 @@ ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
             return result;
         }
         result.status = pass ? AH_PASS : AH_FAIL;
-        if (!pass) encode(&tc, result.blob);
+        encode(&tc, result.blob);
     }
     return result;
 }

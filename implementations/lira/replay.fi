@@ -358,6 +358,7 @@ scalar:
     jgt r0, 0, invalid
     ; Slot 3 = multiplier * slot 0 + offset. Test the projected value.
     dev 2
+    jeq r0, 3, invalid  ; projected value failed the divisibility check
     jeq r0, 0, passed
     mov s0, r0
     set r0, 3

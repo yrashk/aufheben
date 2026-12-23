@@ -85,7 +85,8 @@ int main(void) {
     assert(r.status == AH_FAIL && pair[0] == 17);
     assert(ah_replay(monotone, pair, r.blob).status == AH_FAIL);
     pair[1]++;
-    assert(ah_replay(monotone, pair, r.blob).status == AH_PASS);
+    ah_result passed = ah_replay(monotone, pair, r.blob);
+    assert(passed.status == AH_PASS && !strcmp(passed.blob, r.blob));
     assert(ah_replay(monotone, pair, "AAEAAAAACgEAAAAB").status == AH_PASS && pair[0] == 1);
     assert(ah_replay(monotone, pair, "AAEAAAAACgEAAAA=").status == AH_INVALID);
     assert(ah_replay(monotone, pair, "!!!!").status == AH_INVALID);

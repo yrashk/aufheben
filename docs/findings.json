@@ -2401,6 +2401,13 @@
       "title": "A mapped integer bypassed its filter",
       "case": "Return 1 for every integer drawn from −1 through 1. Accept only multiples of two.",
       "body": "**Fixed in Ada and Free Pascal.** At seed 7 and budget 2, the first raw choice is zero and the property sees one. The [two workers at 3bf7cc5](properties/reports/affine-filter-expanded.json) reported a pass on that first call. Python 0.6.1 with libhegel 0.53.8 rejects it and stops at rejection 50. Suppressing that warning gives 459 rejections and an unsatisfiable result.\n\nBoth workers sent affine maps through a product generator that always reported a passing verdict. They now keep the raw choice and apply the filter to the mapped integer. Changing the constant to two gives two accepted cases. Run the [constant subset](properties/affine_filter.py) with `--subset constant` to compare both outcomes."
+    },
+    {
+      "id": "F274",
+      "category": "Replay",
+      "title": "A matching failure window can still exclude the recorded input",
+      "case": "Replay −1 with the formula 5x + 10. Fail at five but accept only multiples of four.",
+      "body": "**Fixed in the native worker protocol.** Use seed 0, budget 16 and bounds −9 through 9. Fail when −5x reaches five. Shrinking gives −1 and recording `AAEAAAAACgEAAAD/`. Switch the formula to 5x + 9 and fail at four. This reproduces. Add one and move the failure window up one too. The value five now fails the divisibility check before the assertion.\n\nThe [pinned runner](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L233-L270) retries four times and reports that the failure did not reproduce. Our single-replay protocol returns an error for a rejected callback. Blood, Clever, Dart and Zig previously returned the intermediate reject event. This was a difference in reporting. The callbacks had evaluated the filter correctly.\n\n[Before](properties/reports/projection-replay-before.json), six other workers lacked the filtered control and Lua could only replay the raw inputs. Those negative probes stayed unscored. The [repeat](properties/reports/projection-replay.json) and [fresh batch](properties/reports/projection-replay-fresh.json) include both envelopes. Run `projection_replay.py --subset rejected` with a worker to check the control and its changed predicate."
     }
   ]
 }

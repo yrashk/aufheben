@@ -1,0 +1,79 @@
+from copy import deepcopy
+import unittest
+
+from projection_replay import inputs, probes, samples, variants
+from test_wide_replay import report
+from wide_replay import envelope, mismatch, tape
+
+
+class ProjectionReplay(unittest.TestCase):
+    def test_changed_formula(self):
+        row = samples(1473101)[0]
+        self.assertEqual((row['seed'], row['raw']), (0, -1))
+        cases = {k: (req, event, raw) for k, req, event, raw in probes(row)}
+        req, expected, raw = cases['filtered']
+        self.assertEqual(expected['draws'], [4])
+        self.assertEqual(expected['choice_nodes'][0]['value'], -1)
+        self.assertEqual(cases['raised'][1]['verdict'], 'pass')
+        self.assertEqual(cases['lowered'][1]['verdict'], 'pass')
+        good = dict(event=expected, blob=req['blob'])
+        self.assertIsNone(mismatch(good, expected, raw))
+        # A changed predicate must never reuse the previous failure decision.
+        for name in ('raised', 'lowered', 'rejected', 'excluded'):
+            self.assertTrue(mismatch(good, *cases[name][1:]))
+        for field in ('choice', 'draws', 'tape'):
+            bad = deepcopy(good)
+            if field == 'choice':
+                bad['event']['choice_nodes'][0]['value'] = 4
+            elif field == 'draws':
+                bad['event']['draws'] = [-1]
+            else:
+                bad['blob'] = envelope(tape(4))
+            self.assertTrue(mismatch(bad, expected, raw))
+
+    def test_published(self):
+        before = report('projection-replay-before')
+        rows = samples(1473101)
+        self.assertEqual(before['examples'], rows)
+        self.assertEqual(before['inputs'], inputs(rows))
+        names = {name for name, *_ in variants(rows[0])}
+        self.assertEqual(len(names), 8)
+        self.assertEqual(before['workers'].keys(), report('affine-filter')['workers'].keys())
+        for key, result in before['workers'].items():
+            if key in ('ada', 'cobol', 'lira', 'pascal', 'fortran', 'c'):
+                self.assertEqual(result['groups']['filtered']['differences'], 10)
+                self.assertEqual(result['groups']['rejected']['untested'], 10)
+            elif key in ('dart', 'blood', 'zig', 'clever'):
+                self.assertEqual(result['groups']['rejected']['differences'], 10)
+            elif key == 'lua':
+                self.assertEqual(result['matched'], 2)
+            else:
+                self.assertEqual(result['matched'], 10)
+
+    def test_repeated_searches_and_replays(self):
+        rows, requests = set(), set()
+        before = report('projection-replay-before')
+        for seed, suffix in [(1473101, ''), (1473217, '-fresh')]:
+            data = report('projection-replay' + suffix)
+            histories = samples(seed)
+            self.assertEqual(data['seed'], seed)
+            self.assertEqual(data['examples'], histories)
+            self.assertEqual(data['inputs'], inputs(histories))
+            self.assertEqual(data['workers'].keys(), before['workers'].keys())
+            self.assertEqual({r['compressed'] for r in histories}, {False, True})
+            self.assertEqual({r['raw'] > 0 for r in histories}, {False, True})
+            self.assertTrue(any(r['accepted'] for r in histories))
+            for row in histories:
+                rows.add(row['digest'])
+                for name, req, expected, raw in probes(row):
+                    requests.add((tuple(sorted(req['program'].items())), req['blob']))
+                    if name in ('excluded', 'rejected'):
+                        self.assertIsNone(expected)
+                    else:
+                        self.assertEqual(expected['choice_nodes'][0]['value'], row['raw'])
+                        self.assertEqual(raw, tape(row['raw']))
+            groups = {name: dict(matched=10, differences=0, untested=0)
+                      for name, *_ in variants(histories[0])}
+            for key, score in data['workers'].items():
+                self.assertEqual(score, dict(matched=10, groups=groups), key)
+        self.assertEqual((len(rows), len(requests)), (19, 111))

@@ -129,7 +129,7 @@ int main(void) {
 enum { TAPE_LIMIT = 1<<20, INTEGER_LIMIT = 4096 };
 #include "replay.h"
 static mpz_t slots[8]; // raw, low, high, projected, floor, ceiling, scale, offset
-static U endpoints;
+static U endpoints, scalar_divisor;
 
 static void import_signed(const unsigned char *p, U n, U negative) {
     mpz_import(slots[0],n,-1,1,0,0,p);
@@ -143,7 +143,7 @@ static int64_t compare_slots(U i, U j) { return mpz_cmp(slots[i],slots[j]); }
 static U project(void) {
     mpz_mul(slots[3],slots[0],slots[6]);
     mpz_add(slots[3],slots[3],slots[7]);
-    return endpoints;
+    return mpz_divisible_ui_p(slots[3],scalar_divisor) ? endpoints : 3;
 }
 
 
@@ -173,7 +173,7 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     const char *text=json_object_get_string(get(r,"blob"));
     int counted=kind && (!strcmp(kind,"counted") || !strcmp(kind,"counted-sum"));
     if (!text || !kind || !get(p,"fail_at") || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list") && !counted) ||
-        (get(p,"multiple_of") && !counted) || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
+        (get(p,"multiple_of") && !strcmp(kind,"list")) || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
         return 0;
     size_t len=strlen(text);
     if (len<4 || len%4 || len>2*TAPE_LIMIT) return 0;
@@ -184,6 +184,11 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     mpz_set_ui(slots[6],1);
     if (!strcmp(kind,"affine") &&
         (!read_number(get(p,"scale"),6) || !read_number(get(p,"offset"),7))) goto done;
+    scalar_divisor=1;
+    if (!counted && get(p,"multiple_of")) {
+        if (!read_number(get(p,"multiple_of"),3) || mpz_sgn(slots[3])<=0 || !mpz_fits_ulong_p(slots[3])) goto done;
+        scalar_divisor=mpz_get_ui(slots[3]);
+    }
     endpoints=0;
     if (get(p,"fail_at")) {
         if (!read_number(get(p,"fail_at"),4)) goto done;
