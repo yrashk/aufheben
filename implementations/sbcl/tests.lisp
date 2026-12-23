@@ -13,6 +13,18 @@
                  #(0 1 0 0 0 5 0 0 0 0)))
     (assert (rejects (lambda () (replay #'first-zero (base64 bad)))))))
 
+(let ((prefix #(0 2 0 0 0 1 1 4 1 0 0 0)))
+  (dolist (data '(#(0 216 0 0) #(0 0 17 0) #(255 255 255 255)))
+    (let* ((blob (base64 (concatenate 'vector prefix data)))
+           (values (decode-tape blob)))
+      (assert (equalp values (decode-tape (encode-tape values))))
+      (assert (equal (encode-tape '(t))
+                     (failure-blob (replay (lambda () (draw (booleans)) (fail)) blob))))
+      (assert (rejects (lambda ()
+                         (replay (lambda () (draw (booleans)) (draw (text 1 1)) (fail)) blob))))))
+  (assert (rejects (lambda ()
+                     (decode-tape (base64 (concatenate 'vector prefix #(0 0 0))))))))
+
 (defun dependent-property ()
   (let* ((g (integers 0 1)) (a (draw g)) (b (draw g)))
     (draw (integers (min a b) (max a b)))))

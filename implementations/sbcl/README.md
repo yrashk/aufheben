@@ -402,3 +402,11 @@ binary64 endpoints. The reduced case at seed 15605416940912657661
 and budget 1 had bounds `5e-324` and `4.4e-323`. SBCL read the upper
 bound as `4e-323`. Rounding the JSON decimal directly to subnormal
 units fixed the bound and the first draw.
+
+### Text after the last draw
+
+A V1 tape can end with unused text containing a surrogate or a value
+above U+10FFFF. The decoder preserves these 32-bit words as an opaque
+field. Consuming the field as a string fails. A truncated field makes
+the whole tape invalid, even when unused. The native tests cover both
+cases and verify a lossless round trip of the unused bytes.
