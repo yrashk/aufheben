@@ -128,3 +128,20 @@ remains under the [MPL-2.0](LICENSE). The builder implementation in
 [Gen.hs](src/Hegel/Gen.hs) uses the local
 [IEEE sampler](src/Hegel/Floats.hs). Both widths record a binary64 choice
 before converting to the public return type.
+
+## Child streams
+
+`H.clone` and `H.inChild` extend the adapted API. The local
+[stream generator](src/Hegel/Stream.hs) advances the parent by four words
+and carries its mixture weights into each child. The
+[callback context](src/Hegel/Internal.hs) shares a journal across the
+tree and freezes the choices in creation order at callback exit. Each
+child keeps its own tape position and integer and boolean span offsets,
+including an empty span on interruption.
+
+[Child shrinking](src/Hegel/CloneShrink.hs) reuses the native integer
+passes and runs deletion probes, sibling descent and two-field reduction
+against the full property. Replay uses the existing recursive tag 5
+codec. The [local tests](test/Spec.hs) check interleaving, nested replay,
+changed predicates and handle lifetime. No upstream Zizek source files
+were imported for these additions.

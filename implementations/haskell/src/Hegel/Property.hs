@@ -1,4 +1,4 @@
-module Hegel.Property (Property,forAll,forAllWith,forAllSilent,forEach,forEachWith,
+module Hegel.Property (Property,Child,clone,inChild,forAll,forAllWith,forAllSilent,forEach,forEachWith,
                        check_,annotate,annotateShow,assume,discard,assert) where
 
 import Control.Exception (throwIO)
@@ -22,7 +22,7 @@ forAllWith render gen = do
   record (Note Drawn (render x))
   pure x
 record :: Note -> Property ()
-record n = Property $ ReaderT $ \tc -> modifyIORef' tc $ \s -> s{journal=n:s.journal}
+record n = Property $ ReaderT $ \tc -> readIORef tc >>= \s -> modifyIORef' s.journal (n:)
 annotate :: Text -> Property ()
 annotate = record . Note Annotation
 annotateShow :: Show a => a -> Property ()

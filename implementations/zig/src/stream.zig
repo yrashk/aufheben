@@ -54,9 +54,15 @@ fn gamma(s: *Stream, a: f64) f64 {
     }
 }
 
-pub fn child(parent: *Stream) Stream {
-    var s: Stream = .{ .state = undefined };
+// A clone inherits the parameters of its case. Only a fresh case resamples them.
+pub fn fork(parent: *Stream) Stream {
+    var s = parent.*;
     for (&s.state) |*w| w.* = parent.word();
+    return s;
+}
+
+pub fn child(parent: *Stream) Stream {
+    var s = parent.fork();
     var total: f64 = 0;
     for (&s.weights, [_]f64{ 0.08, 0.8, 0.12, 2.2 }) |*w, a| {
         w.* = s.gamma(a);

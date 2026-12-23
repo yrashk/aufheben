@@ -107,3 +107,19 @@ weights from initialization. The tape stores the unprojected binary64
 choice including NaN payloads and signed zero. Coverage is limited to
 standalone float generation and replay. Mixed float programs and
 general float shrinking remain open.
+
+## Cloned streams
+
+[Plans and replay](src/branches.zig) separate stream creation order,
+callback order and the child records nested inside each tape. The
+[reducer](src/branch_shrink.zig) uses the Zig scalar magnitude search
+on relative coordinates. Its scheduling, interrupted deletions,
+joint transfers and traversal follow the project's [native V
+port](../v/hegel/branches.v). The Zig worker serializes interrupted
+spans, including zero-width spans at exhausted children.
+
+The [single-block writer](src/tape.zig) follows the bounded hash-chain
+and lookahead algorithm used by [native Python](../python/hegel/short_deflate.py)
+and miniz_oxide (see [license](LICENSE.miniz)). The 300-byte cutoff
+covers the tested pairs of wide integers. Longer bodies use the raw
+envelope and can differ from the reference's compressed bytes.

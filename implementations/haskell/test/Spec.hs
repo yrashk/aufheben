@@ -25,6 +25,47 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Cloned streams" $ do
+    let opts = H.def{H.seed=Just (H.SeedFixed 1452554), H.testCases=Just 32}
+    it "keeps sibling slots in creation order and evidence in draw order" $ do
+      let first = R.CloneNode [R.IntNode 0 10 3] []
+          second = R.CloneNode [R.BoolNode 0.5 True] []
+          blob = R.consumedBlob [first,second,R.IntNode 0 10 6]
+          body = do
+            a <- H.clone
+            b <- H.clone
+            flag <- H.inChild b (H.forAll (G.build G.bool))
+            x <- H.forAll (G.integer 0 10)
+            y <- H.inChild a (H.forAll (G.integer 0 10))
+            H.assert (not flag || x+y /= 9) "sibling order"
+      events <- newIORef []
+      let observe _ xs _ _ = writeIORef events xs
+      H.Failures fs <- H.result <$> R.replayBlob observe blob body
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["True","6","3"]
+      (R.consumedBlob <$> readIORef events) `shouldReturn` blob
+    it "shrinks a grandchild, replays the token and detects a changed threshold" $ do
+      let body limit = do
+            child <- H.clone
+            nested <- H.inChild child H.clone
+            x <- H.inChild nested (H.forAll (G.integer 0 100))
+            H.assert (x < limit) "nested"
+      H.Failures fs <- H.result <$> H.check opts (body 4)
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures same <- H.result <$> H.replay opts token (body 4)
+      H.Captured evidence <- pure (NE.head same).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["4"]
+      H.Failures changed <- H.result <$> H.replay opts token (body 5)
+      H.Diverged divergence <- pure (NE.head changed).failureEvidence
+      divergence.replayReason `shouldBe` H.DidNotReproduce
+    it "rejects child handles retained across callbacks" $ do
+      ref <- newIORef Nothing
+      H.Aborted (H.Errored _) <- H.result <$> H.check opts (do
+        old <- liftIO (readIORef ref)
+        case old of
+          Nothing -> H.clone >>= liftIO . writeIORef ref . Just
+          Just child -> H.inChild child (void (H.forAll (G.integer 0 1))))
+      pure ()
   describe "Zizek floating-point generators" FloatProperties.spec
   describe "Floating choices" $ do
     let opts = H.def{H.seed=Just (H.SeedFixed 1452096), H.testCases=Just 128}

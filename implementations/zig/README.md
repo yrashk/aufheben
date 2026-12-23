@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 51 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 55 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -133,8 +133,8 @@ and bounds of consumed choices and re-encodes only that prefix. A tape
 holds up to 1,024 integer or Boolean records, including decisions from
 abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
-48 through 147 bytes. It keeps the raw body if compression saves no space,
-the code lengths exceed DEFLATE limits or the body exceeds 147 bytes.
+48 through 300 bytes. It keeps the raw body if compression saves no space,
+the code lengths exceed DEFLATE limits or the body exceeds 300 bytes.
 These fallbacks can produce different bytes from Rust.
 
 Run these checks from `properties/` using the pinned oracle environment.
@@ -389,8 +389,7 @@ python recheck.py /tmp/zigwide200b.json --worker "$w" --replay --check-fixed
 Integer and affine replay validate every declared record, including unused
 clones up to depth 100. An unknown tag or truncated child invalidates the
 tape. Extra bytes after the declared records are ignored. Re-encoding
-includes only the consumed scalar. This validation does not add support
-for generating clones.
+includes only the consumed scalar.
 
 From `properties/`, the signed boundary check matched 58 raw and zlib
 variants. The seeded scalar campaign matched another 1,522 variants.
@@ -510,3 +509,75 @@ python mixed_campaign.py --integer-tapes --cases 128 --seed 1451803 --worker "$w
 
 The mixed path expects one typed choice per primitive field. It excludes
 empty text alphabets, nested mixed structures and general float shrinking.
+
+## Cloned streams
+
+A plan starts with stream zero. Each clone consumes four words from its
+parent, inherits that case's distribution parameters and gets the next
+stream number. The property sees integers in draw order, including
+Booleans represented by zero and one. Each stream keeps its own tape
+position when the plan revisits it.
+
+```zig
+const std = @import("std");
+const h = @import("hegel");
+
+fn limit(_: ?*anyopaque, draws: []const i1096) h.Verdict {
+    return if (draws[0] >= 17) .fail else .pass;
+}
+
+test "counterexample in a child stream" {
+    const plan = try h.branches.Plan.init(&.{
+        .{ .op = .clone },
+        .{ .op = .int, .source = 1, .hi = 100 },
+    });
+    const options = h.branches.Settings{
+        .seed = 7,
+        .budget = 80,
+        .property = limit,
+        .shrink = true,
+    };
+    var buffer: h.tape.Buffer = undefined;
+    const result = try plan.check(std.testing.allocator, options, &buffer);
+    try std.testing.expectEqual(h.Status.fail, result.status);
+    const replay = try plan.replay(options, result.blob.?, &buffer);
+    try std.testing.expectEqual(h.Status.fail, replay.status);
+}
+```
+
+The plan borrows its steps. The property and observer borrow their draws
+for one callback. A returned blob uses the supplied output buffer.
+`Plan.replay` checks every consumed type and bound and returns either
+`.pass` or `.fail` so a changed property can inspect an old failure.
+
+Plans allow 128 steps, at most 100 levels of nesting, and signed
+`i1096` values. Shrinking covers a single integer at the end of a
+chain, a pair in the same child, and one integer in each of two
+siblings. Each interval must span at most `maxInt(i128)`. A shared
+child requires identical intervals or two zero-based intervals.
+Mixed or larger layouts support generation and replay only. The tests
+do not establish conformance for arbitrary generators or callbacks.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run
+
+```bash
+w=../implementations/zig/zig-out/bin/worker
+families=()
+for f in $(python -c 'from differential import SALT_ORDER; print(*(f for f in SALT_ORDER if f.startswith("clone-")))'); do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --cases 24 --vary-budget --seed 1453112 --out /tmp/zig-clones.json --worker "$w"
+python recheck.py /tmp/zig-clones.json --replay-only --check-fixed --exact-blob --worker "$w" --record /tmp/zig-strict.json --ids zig
+python clone_prefix.py --worker zig "$w" --out /tmp/zigprefix.json
+python report_matrix.py reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json \
+  --worker zig "$w" --out /tmp/zig-history.json
+python branch_blocks.py --cases 72 --seed 1453113 --varied --out /tmp/zig-varied.json --worker "$w"
+python branch_blocks.py --cases 32 --seed 1453114 --shrinking --out /tmp/zig-shrinking.json --worker "$w"
+```
+
+All 624 fresh histories across 26 families matched. Each of the 411
+failures also matched under independent replay and a changed predicate.
+All 42 prefix controls passed. The original encoder matched 144 of 454
+saved programs at `55cd8ff`. It missed cross-record matches and left long
+tapes uncompressed. At `a9c611a` all 454 matched, along with 72 varied
+and 32 shrinking fresh cases.

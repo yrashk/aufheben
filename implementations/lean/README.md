@@ -301,3 +301,45 @@ a text record containing a surrogate endpoint, 0x110000 or 0xffffffff.
 Unused words are opaque. A draw that reaches these records reports an
 overrun. A missing byte invalidates the tape even if the property
 would fail on the flag.
+
+## Cloned streams
+
+`Gen.streams` numbers the current stream zero and appends each new child
+in creation order. Draws are returned in execution order. The child gets
+an independent random cursor with the parent’s distribution parameters.
+The parent tape records a single nested entry for that child even if
+another stream draws between two child operations.
+
+```lean
+import Hegel
+open Hegel Hegel.Property
+
+def nested : Property Unit := do
+  let plan := #[StreamStep.clone 0, .clone 1, .int 2 0 10, .int 2 0 10]
+  let #[.inl x, .inl y] ← draw (Gen.streams plan)
+    | Hegel.Property.failure "unexpected stream draws"
+  assertThat (x + y < 8) "sum"
+```
+
+Explicit replay consumes each child’s prefix independently. A missing
+requested entry interrupts the case. The reducer handles an integer
+or a pair below a chain of up to 100 children, plus two direct integer
+siblings. Pairs need equal intervals or two zero lower bounds. Other
+graphs retain the original failure tape. The worker uses generation
+alone when a stream program omits `shrink`.
+
+On Lean 4.37.1, `lake test` includes a self-hosted property that generates
+thresholds and seeds, shrinks nested pairs and checks both the original
+and changed predicate. The following commands matched 24 stream runs,
+1,293 callbacks and 22 replays, followed by the shared 739 histories,
+25,261 callbacks and 198 replays. Neither corpus skipped a case.
+
+```sh
+lake build checker
+lake test
+.lake/build/bin/checker ../../properties/fixtures/clone*.json
+.lake/build/bin/checker ../../fixtures/*.json ../../fixtures/oracle/*.json
+```
+
+The [fresh comparison](../../properties/reports/lean-clones.json) uses
+24 programs per stream family with varied budgets and seed 1452731.

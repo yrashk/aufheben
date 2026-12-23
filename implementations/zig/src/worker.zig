@@ -486,6 +486,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
     const kind = try str(get(raw, "kind"));
     if (eq(kind, "tuple") and get(raw, "parts") == .array and primitiveTuple(get(raw, "parts").array.items, get(req, "op") != .null)) return tupleRun(a, req, get(raw, "parts").array.items, default_budget);
+    if (eq(kind, "streams")) return branchRun(a, req, default_budget);
     if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
     if (eq(kind, "integer")) {
@@ -787,4 +788,127 @@ fn tupleRun(a: Allocator, req: J, parts: []const J, default_budget: usize) ![]co
     }
     if (fields) |f| try w.print(",\"blob\":\"{s}\"}}", .{f.prefix}) else try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
     return out.items;
+}
+
+const branch = h.branches;
+const BranchTrace = struct {
+    out: std.ArrayList(u8),
+    plan: *const branch.Plan,
+    count: usize = 0,
+    start: ?i1096,
+    end: ?i1096,
+    final: [branch.capacity]i1096 = undefined,
+
+    fn predicate(ctx: ?*anyopaque, xs: []const i1096) h.Verdict {
+        const t: *BranchTrace = @ptrCast(@alignCast(ctx.?));
+        const start = t.start orelse return .pass;
+        var sum: i1112 = 0;
+        for (xs) |x| sum += x;
+        return if (sum >= start and (t.end == null or sum <= t.end.?)) .fail else .pass;
+    }
+    fn draws(t: *BranchTrace, xs: []const i1096) !void {
+        const w = t.out.writer();
+        try w.writeByte('[');
+        for (xs, 0..) |x, i| {
+            if (i > 0) try w.writeByte(',');
+            if (t.plan.steps[t.plan.draw_step[i]].op == .boolean) try std.json.stringify(x != 0, .{}, w) else try std.json.stringify(num(x), .{}, w);
+        }
+        try w.writeByte(']');
+    }
+    fn nodes(t: *BranchTrace, id: usize, e: branch.Event, stop: usize) anyerror!void {
+        const w = t.out.writer();
+        try w.writeByte('[');
+        var first = true;
+        for (t.plan.steps[0..stop], 0..) |step, k| {
+            if (step.source != id) continue;
+            if (!first) try w.writeByte(',');
+            first = false;
+            const slot = t.plan.slot[k];
+            switch (step.op) {
+                .clone => {
+                    try w.writeAll("{\"type\":\"clone\",\"was_forced\":false,\"value\":");
+                    try t.nodes(slot, e, stop);
+                    try w.writeAll(",\"constraints\":{\"spans\":[");
+                    var position: usize = 0;
+                    var comma = false;
+                    for (t.plan.steps, 0..) |child, key| {
+                        if (key > stop) break;
+                        if (child.source != slot) continue;
+                        if (child.op != .clone) {
+                            if (comma) try w.writeByte(',');
+                            comma = true;
+                            const labels = if (child.op == .boolean) [2][]const u8{ "11831254163728645249", "14264759746430117512" } else [2][]const u8{ "12151622342271564127", "4292566895643532246" };
+                            const end = position + @as(usize, @intFromBool(key < stop));
+                            try std.json.stringify(.{ labels[0], position, end, false }, .{}, w);
+                            try w.writeByte(',');
+                            try std.json.stringify(.{ labels[1], position, end, false }, .{}, w);
+                        }
+                        position += 1;
+                    }
+                    try w.writeAll("]}}");
+                },
+                .boolean => try std.json.stringify(.{ .type = "boolean", .value = e.draws[slot] != 0, .was_forced = false, .constraints = .{ .p = 0.5 } }, .{}, w),
+                .int => try std.json.stringify(.{ .type = "integer", .value = num(e.draws[slot]), .was_forced = false, .constraints = .{ .min_value = num(step.lo), .max_value = num(step.hi), .weights = null, .shrink_towards = 0 } }, .{}, w),
+            }
+        }
+        try w.writeByte(']');
+    }
+    fn observe(ctx: ?*anyopaque, e: branch.Event) !void {
+        const t: *BranchTrace = @ptrCast(@alignCast(ctx.?));
+        const w = t.out.writer();
+        if (t.count != 0) try w.writeByte(',');
+        t.count += 1;
+        if (e.phase == .final) @memcpy(t.final[0..e.draws.len], e.draws);
+        try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":", .{ @tagName(e.phase), @tagName(e.verdict) });
+        try t.draws(e.draws);
+        if (e.phase == .shrink) try w.print(",\"accepted\":{}", .{e.accepted});
+        try w.writeAll(",\"choice_nodes\":");
+        if (e.phase == .unreported) return w.writeAll("null}");
+        const stop = if (e.verdict == .interrupted) e.children + e.draws.len else t.plan.steps.len;
+        try t.nodes(0, e, stop);
+        try w.writeByte('}');
+    }
+};
+
+fn branchRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const raw = get(req, "program");
+    const steps = get(raw, "steps");
+    if (steps != .array or steps.array.items.len > branch.capacity) return error.InvalidSteps;
+    const program = try a.alloc(branch.Step, steps.array.items.len);
+    for (steps.array.items, program) |step, *target| {
+        if (step != .array) return error.InvalidStep;
+        const fields = step.array.items;
+        if (fields.len != 2 and fields.len != 4) return error.InvalidStep;
+        const op = try str(fields[0]);
+        target.* = .{ .op = if (eq(op, "boolean")) .boolean else if (eq(op, "clone")) .clone else if (eq(op, "int")) .int else return error.InvalidStep, .source = std.math.cast(usize, try int(fields[1])) orelse return error.InvalidSource };
+        if (target.op == .int) {
+            target.lo = try parseInteger(i1096, if (fields.len == 4) fields[2] else get(raw, "lo"));
+            target.hi = try parseInteger(i1096, if (fields.len == 4) fields[3] else get(raw, "hi"));
+        } else if (fields.len != 2) return error.InvalidStep;
+    }
+    const plan = try branch.Plan.init(program);
+    var t = BranchTrace{ .plan = &plan, .out = std.ArrayList(u8).init(a), .start = try optionalWide(get(raw, "fail_at")), .end = try optionalWide(get(raw, "fail_through")) };
+    const w = t.out.writer();
+    var buf: tape.Buffer = undefined;
+    var s = branch.Settings{ .context = &t, .property = BranchTrace.predicate, .observe = BranchTrace.observe, .shrink = flag(get(raw, "shrink")), .suppress_filter = flag(get(raw, "suppress_filter")), .budget = default_budget };
+    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
+        if (!eq(try str(get(req, "op")), "replay") or t.start == null) return error.InvalidReplay;
+        try w.writeAll("{\"event\":");
+        const r = try plan.replay(s, try str(get(req, "blob")), &buf);
+        try w.print(",\"blob\":\"{s}\"}}", .{r.blob.?});
+        return t.out.items;
+    }
+    s.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    if (get(req, "budget") != .null) s.budget = std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (s.budget > 100000) return error.InvalidBudget;
+    try w.writeAll("{\"trace\":[");
+    const r = try plan.check(a, s, &buf);
+    try w.print("],\"result\":{{\"status\":\"{s}\"", .{@tagName(r.status)});
+    if (r.status == .health_check) try w.writeAll(",\"check\":\"filter_too_much\"");
+    if (r.blob) |blob| {
+        try w.print(",\"blob\":\"{s}\",\"draws\":", .{blob});
+        try t.draws(t.final[0..plan.draws]);
+    }
+    try w.writeAll("}}");
+    return t.out.items;
 }

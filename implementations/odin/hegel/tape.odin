@@ -34,33 +34,7 @@ encode :: proc(xs: []Value, allocator := context.allocator) -> string {
     context.allocator = context.temp_allocator
     raw: [dynamic]byte
     append(&raw,0)
-    put32(&raw,len(xs))
-    for v in xs {
-        if len(v.sized_record)>0 {
-            append(&raw,..transmute([]byte)v.sized_record)
-        } else if len(v.clone_record)>0 {
-            append(&raw,5)
-            append(&raw,..transmute([]byte)v.clone_record)
-        } else if v.wide!="" {
-            data := signed_bytes(big_number(v.wide))
-            append(&raw,0,10)
-            put32(&raw,len(data))
-            append(&raw,..data)
-        } else if v.floating {
-            append(&raw,2)
-            for i in 0..<8 {append(&raw,byte(v.x >> uint(8*i)))}
-        } else if v.flag {
-            append(&raw,1,byte(v.x))
-        } else {
-            append(&raw,0,10)
-            bits := u128(v.x)
-            if v.x < 0 && !v.high {bits = ~bits}
-            size := int(width(bits))/8+1
-            put32(&raw,size)
-            for i in 0..<min(size,16) {append(&raw,byte(v.x >> uint(8*i)))}
-            if size == 17 {append(&raw,0)}
-        }
-    }
+    write_records(&raw,xs)
     if block:=dynamic_block(raw[1:]); block!=nil {
         if len(block)<len(raw) {return base64.encode(block,allocator=allocator)}
         return base64.encode(raw[:],allocator=allocator)
@@ -198,4 +172,35 @@ replay_sized :: proc(g: ^Sized_Generator, blob: string) -> (value,consumed:strin
     data:=make([]byte,size+1)
     copy(data[1:],raw[:size])
     return value,base64.encode(data),true
+}
+
+// Children have their own count but no envelope or compression.
+write_records :: proc(raw: ^[dynamic]byte,xs: []Value) {
+    put32(raw,len(xs))
+    for v in xs {
+        if len(v.sized_record)>0 {
+            append(raw,..transmute([]byte)v.sized_record)
+        } else if len(v.clone_record)>0 {
+            append(raw,5)
+            append(raw,..transmute([]byte)v.clone_record)
+        } else if v.wide!="" {
+            data := signed_bytes(big_number(v.wide))
+            append(raw,0,10)
+            put32(raw,len(data))
+            append(raw,..data)
+        } else if v.floating {
+            append(raw,2)
+            for i in 0..<8 {append(raw,byte(v.x >> uint(8*i)))}
+        } else if v.flag {
+            append(raw,1,byte(v.x))
+        } else {
+            append(raw,0,10)
+            bits := u128(v.x)
+            if v.x < 0 && !v.high {bits = ~bits}
+            size := int(width(bits))/8+1
+            put32(raw,size)
+            for i in 0..<min(size,16) {append(raw,byte(v.x >> uint(8*i)))}
+            if size == 17 {append(raw,0)}
+        }
+    }
 }

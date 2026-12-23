@@ -44,7 +44,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 63 tests passed, including selected upstream tests and native
+All 65 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -372,3 +372,54 @@ It preserves unused words without converting them to characters. A sized
 record cannot satisfy a numeric draw. The [scalar tape comparison](../../properties/README.md#scalar-tape-compatibility)
 matched 1,296 probes after this change, including the unused byte and text
 suffixes that previously caused 64 differences.
+
+## Cloned streams
+
+Use `hegel.branch_plan` with a slice of `Branch_Step` values. The root
+is stream 0. Each `.Clone` operation creates the next numbered child
+of its `source`. Draw `.Integer` with decimal bounds or `.Boolean` from
+any stream already created. Keep the steps and returned values alive
+in a scoped arena, as in [the native tests](tests/branches_test.odin).
+
+`branch_check` takes a plan, seed, budget, shrink flag, property and
+optional data pointer and replay blob. Its property receives the draws
+in callback order and returns true for failure. Use `branch_sum` to
+sum them without narrowing the values. `branch_replay` returns the
+consumed draws independently of any predicate.
+
+For example, with seed 42, budget 32 and two integers from 0 to 100,
+a failure at sum 17 reduces to [0, 17] when both draws share a child.
+If the draws visit two siblings in reverse creation order, the result
+is [17, 0]. Capping the second draw at 9 in a nested child gives [8, 9].
+The native tests replay these tapes with a threshold of 18 and check
+that each now passes.
+
+Generation and replay support interleaving and empty children to depth
+100. Shrinking supports an integer or pair at the end of a clone chain,
+and two direct siblings with one integer each. A pair in one child needs
+identical domains or two nonnegative zero-based domains. Each interval
+must have width less than 2⁶¹ for shrinking. Shrinking Boolean leaves,
+larger child groups and arbitrary interleaving remains open.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, the following
+campaign matched 416 fresh programs across 26 families. All 292 failures
+replayed with identical blobs and matched again after changing the
+predicate. The other 124 programs had no failure to replay. The two saved
+reports matched 492 histories. Editing their failure tapes and schedules
+exercised 2,505 replay checks, and 42 more probes tested unused prefixes
+and suffixes.
+
+```bash
+w=../implementations/odin/build/check
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam,siblings,sibling-window,pair,pair-nested,pair-positive,pair-negative,pair-window,pair-above,pair-below,pair-wide,pair-limits,sibling-bounds,pair-primitive,sibling-offsets,pair-limit-window,sibling-seams,pair-transfer}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --cases 16 --seed 1452752 \
+  --out /tmp/odin-streams275.json --worker "$w"
+python report_matrix.py reports/{clever-streams,clever-pairs}.json --worker odin "$w" --out /tmp/odstream.all.json
+python clone_replay.py reports/{clever-streams,clever-pairs}.json --worker "$w"
+python clone_prefix.py --worker odin "$w" --out /tmp/odstream.prefix.json
+python recheck.py /tmp/odin-streams275.json --replay-only --check-fixed --exact-blob \
+  --worker "$w" --record /tmp/odstream.strict.json --ids odin
+```

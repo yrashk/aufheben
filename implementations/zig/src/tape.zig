@@ -5,8 +5,9 @@ pub const Choice = union(enum) { integer: i128, boolean: bool };
 pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
 const wideBytes = @bitSizeOf(i1096) / 8;
-const max_block = wideBytes + 10;
-pub const WideBuffer = [codec.Encoder.calcSize(1 + max_block)]u8;
+const max_block = 300;
+const compressed_capacity = max_block + 8;
+pub const WideBuffer = [codec.Encoder.calcSize(11 + wideBytes)]u8;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
 pub const Records = struct {
     items: [capacity]Choice = undefined,
@@ -47,11 +48,11 @@ pub const Records = struct {
     }
 };
 
-fn finish(data: []u8, end: usize, output: []u8) []const u8 {
+pub fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     var pos = end;
     // Short bodies use a single block. Keep the raw form unless it is smaller compressed.
     if (pos <= max_block + 1) {
-        var tmp: [256]u8 = undefined;
+        var tmp: [compressed_capacity]u8 = undefined;
         const compressed = pack(data[1..pos], &tmp);
         if (compressed.len < pos - 1) {
             data[0] = 1;
@@ -62,14 +63,20 @@ fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     return codec.Encoder.encode(output, data[0..pos]);
 }
 
-pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
-    var data: [max_block + 1]u8 = undefined;
-    data[0..7].* = .{ 0, 1, 0, 0, 0, 0, 10 };
+pub fn putWide(data: []u8, x: i1096) usize {
+    data[0..2].* = .{ 0, 10 };
     const bits: u1096 = @bitCast(if (x < 0) ~x else x);
     const n = (1096 - @clz(bits)) / 8 + 1;
-    std.mem.writeInt(u32, data[7..11], n, .little);
-    std.mem.writeInt(i1096, data[11..], x, .little);
-    return finish(&data, 11 + n, output);
+    std.mem.writeInt(u32, data[2..6], n, .little);
+    std.mem.writeInt(i1096, data[6..][0..wideBytes], x, .little);
+    return 6 + n;
+}
+
+pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
+    var data: [11 + wideBytes]u8 = undefined;
+    data[0..5].* = .{ 0, 1, 0, 0, 0 };
+    const n = putWide(data[5..], x);
+    return finish(&data, 5 + n, output);
 }
 
 pub fn encode(x: i128, output: *[40]u8) []const u8 {
@@ -92,13 +99,13 @@ pub fn decodeWide(input: []const u8) !i1096 {
 pub fn read(input: []const u8) !Records {
     return readImpl(input, null);
 }
-fn take(data: *[]const u8, n: usize) ![]const u8 {
+pub fn take(data: *[]const u8, n: usize) ![]const u8 {
     if (n > data.len) return error.BadTape;
     const bytes = data.*[0..n];
     data.* = data.*[n..];
     return bytes;
 }
-fn length(data: *[]const u8) !usize {
+pub fn length(data: *[]const u8) !usize {
     return std.mem.readInt(u32, (try take(data, 4))[0..4], .little);
 }
 fn integerSize(data: *[]const u8, sub: u8) !usize {
@@ -109,7 +116,7 @@ fn integerSize(data: *[]const u8, sub: u8) !usize {
 
 // A scalar reads only its first choice, but the entire declared record
 // list must be well formed. Bytes after that list are outside the tape.
-fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!void {
+pub fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!void {
     if (depth > 100) return error.BadTape;
     for (0..count) |_| {
         const tag = (try take(data, 1))[0];
@@ -133,7 +140,7 @@ fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!
     }
 }
 
-fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
+pub fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     const len = try codec.Decoder.calcSizeForSlice(input);
     if (len < 2 or len > buf.len) return error.BadTape;
     try codec.Decoder.decode(buf[0..len], input);
@@ -206,6 +213,16 @@ pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: b
     return .{ .value = value, .blob = codec.Encoder.encode(output, consumed) };
 }
 
+pub fn readMagnitude(data: *[]const u8, sub: u8) !i1096 {
+    const n = try integerSize(data, sub);
+    if (n > wideBytes) return error.Unsupported;
+    const value = try take(data, n);
+    const unsigned = sub >= 5 and sub <= 9;
+    var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and value[n - 1] >= 128) 255 else 0);
+    @memcpy(bytes[0..n], value);
+    return std.mem.readInt(i1096, &bytes, .little);
+}
+
 fn readImpl(input: []const u8, wide: ?*i1096) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     var raw: [max_raw]u8 = undefined;
@@ -225,18 +242,14 @@ fn readImpl(input: []const u8, wide: ?*i1096) !Records {
             continue;
         }
         if (kind != 0) return error.BadTape;
-        const n = try integerSize(&data, sub);
-        if (n > data.len) return error.BadTape;
-        const unsigned = sub >= 5 and sub <= 9;
         if (wide) |value| {
-            if (n > wideBytes) return error.Unsupported;
-            var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
-            @memcpy(bytes[0..n], data[0..n]);
-            value.* = std.mem.readInt(i1096, &bytes, .little);
-            data = data[n..];
+            value.* = try readMagnitude(&data, sub);
             try validateSuffix(&data, count - 1, 0);
             return records;
         }
+        const n = try integerSize(&data, sub);
+        if (n > data.len) return error.BadTape;
+        const unsigned = sub >= 5 and sub <= 9;
         if (n > 16) return error.BadTape;
         if (unsigned and n == 16 and data[15] >= 128) return error.Unsupported;
         var b: [16]u8 = undefined;
@@ -248,10 +261,10 @@ fn readImpl(input: []const u8, wide: ?*i1096) !Records {
     return records;
 }
 
-// RFC 1951 single-block encoder for one maximum-width integer.
+// RFC 1951 single-block encoder for short tapes including nested integers.
 // Match search and one-step lookahead follow miniz_oxide (LICENSE.miniz).
 const Bits = struct {
-    bytes: [250]u8 = @splat(0),
+    bytes: [max_block + 2]u8 = @splat(0),
     pos: usize = 0,
     fn push(self: *Bits, value: usize, width: usize, msb: bool) void {
         if (self.pos >= max_block * 8) return; // Already longer than any supported body.
@@ -267,14 +280,24 @@ const Bits = struct {
     }
 };
 const Match = struct { length: usize = 2, distance: usize = 0 };
-fn longest(data: []const u8, i: usize) Match {
-    var m = Match{};
+// The level-six match search groups three links into one probe. Finding
+// the target suffix ends that group, even if the leading bytes then differ.
+fn longest(data: []const u8, prior: []const u16, i: usize, initial: usize) Match {
+    var m = Match{ .length = initial };
     var j = i;
-    while (j > 1) {
-        j -= 1;
-        var n: usize = 0;
-        while (i + n < data.len and data[j + n] == data[i + n]) n += 1;
-        if (n > m.length) m = .{ .length = n, .distance = i - j };
+    const limit = @min(258, data.len - i);
+    const budget: usize = if (initial < 32) 43 else 11;
+    for (0..budget) |_| {
+        if (m.length >= limit) break;
+        for (0..3) |_| {
+            j = prior[j];
+            if (j == 0) return m;
+            if (data[i + m.length - 1] != data[j + m.length - 1] or data[i + m.length] != data[j + m.length]) continue;
+            var n: usize = 0;
+            while (n < limit and data[j + n] == data[i + n]) n += 1;
+            if (n > m.length) m = .{ .length = n, .distance = i - j };
+            break;
+        }
     }
     return m;
 }
@@ -397,18 +420,35 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
     return true;
 }
 
-fn pack(data: []const u8, out: *[256]u8) []const u8 {
-    const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131 };
-    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129 };
+fn pack(data: []const u8, out: *[compressed_capacity]u8) []const u8 {
+    const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
+    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257 };
     const Token = struct { symbol: usize, m: Match = .{} };
     var tokens: [max_block + 1]Token = undefined;
     var literals: [286]u16 = @splat(0);
     var offsets: [distances.len]u16 = @splat(0);
+    var prior: [max_block]u16 = @splat(0);
+    var heads: [32768]u16 = @splat(0);
+    var j: usize = 1;
+    while (j + 2 < data.len) : (j += 1) {
+        const key = ((@as(usize, data[j]) << 10) ^ (@as(usize, data[j + 1]) << 5) ^ data[j + 2]) & 32767;
+        prior[j] = heads[key];
+        heads[key] = @intCast(j);
+    }
     var count: usize = 0;
     var i: usize = 0;
     while (i < data.len) : (count += 1) {
-        const m = longest(data, i);
-        if (m.distance == 0 or longest(data, i + 1).length > m.length) {
+        var m = longest(data, &prior, i, 2);
+        while (m.distance != 0 and m.length < 128) {
+            const longer = longest(data, &prior, i + 1, m.length);
+            if (longer.distance == 0) break;
+            tokens[count] = .{ .symbol = data[i] };
+            literals[data[i]] += 1;
+            count += 1;
+            i += 1;
+            m = longer;
+        }
+        if (m.distance == 0) {
             tokens[count] = .{ .symbol = data[i] };
             i += 1;
         } else {
@@ -434,7 +474,7 @@ fn pack(data: []const u8, out: *[256]u8) []const u8 {
         if (tok.m.distance == 0) continue;
         const l = tok.symbol - 257;
         const d = slot(&distances, tok.m.distance);
-        bits.push(tok.m.length - lengths[l], l / 4 -| 1, false);
+        bits.push(tok.m.length - lengths[l], if (l == 28) 0 else l / 4 -| 1, false);
         if (dynamic) dist.emit(&bits, d) else bits.push(d, 5, true);
         bits.push(tok.m.distance - distances[d], d / 2 -| 1, false);
     }

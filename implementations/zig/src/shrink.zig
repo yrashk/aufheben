@@ -21,10 +21,10 @@ sign: i256,
 coarse: bool,
 seen: std.AutoHashMap(i256, bool),
 
-fn abs(x: i256) i256 {
+pub fn abs(x: i256) i256 {
     return @intCast(@abs(x));
 }
-fn rank(x: i256) i256 {
+pub fn rank(x: i256) i256 {
     return 2 * abs(x) - @as(i256, @intFromBool(x > 0));
 }
 fn width(x: i256) i256 {

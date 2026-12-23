@@ -96,3 +96,26 @@ raw choice bits in the engine, including signed zeros and NaN payloads.
 The JSON worker uses the widened projection directly. Converting to a
 typed `f32` can discard NaN payload bits. The [native tests](tests/float_test.odin)
 exercise typed draws and replay separately. General float shrinking remains open.
+
+## Cloned streams
+
+[branches.odin](hegel/branches.odin) follows the schedule and mutation
+rules in [Aufheben's V engine](../v/hegel/branches.v). A child inherits
+distribution weights and takes four words from the selected parent.
+Only direct root draws enter the root's copy groups. Each clone reserves
+a slot in the parent's tape when created. Its contents are encoded after
+the callback so a later draw can revisit that child. The shared
+[tape reader](hegel/tape.odin) checks all declared records before the
+schedule consumes each stream's prefix.
+
+[branch_shrink.odin](hegel/branch_shrink.odin) reuses Odin's scalar
+searches and the descent order in [V's sibling reducer](../v/hegel/branch_two.v).
+Coordinates measure distance from the legal integer nearest zero. The
+engine adds the original arbitrary-precision origin back before each
+callback. Sibling searches visit creation order and share cached verdicts
+only for the same pair of values. Two choices in a single child also use
+[coordinated passes](hegel/branch_pair.odin) following
+[V's pair searches](../v/hegel/branch_pair.v). These can move part of
+one value to the next, lower duplicates together and retry displaced
+values under narrower bounds. Interrupted probes retain the depth and
+partial draws needed to reconstruct the nested observation spans.

@@ -75,3 +75,8 @@ and little-endian Unicode scalar values as distinct choice types.
 `Hegel/Gen.lean`. The generator now draws from a native Lean stream.
 `Gen.floatBits` and `Gen.floatWidth` expose additional width and payload
 controls. Raw binary64 choices are stored directly on the version-1 tape.
+
+[Clones.lean](Hegel/Clones.lean) implements child stream creation, independent
+tape cursors and nested observations. [CloneShrink.lean](Hegel/CloneShrink.lean)
+ports the ordered passes from the project's Julia implementation using
+Lean integers and local caches. Both compile into the Lean package.
