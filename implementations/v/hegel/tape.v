@@ -24,7 +24,7 @@ pub fn encode(nodes []Choice) !string {
 fn encode_envelope(raw []u8) !string {
 	mut envelope := [u8(0)]
 	if raw.len > 11 {
-		packed := zlib.compress(raw)!
+		packed := short_deflate(raw) or { zlib.compress(raw)! }
 		if packed.len < raw.len {
 			envelope[0] = 1
 			envelope << packed
