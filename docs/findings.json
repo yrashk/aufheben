@@ -2429,6 +2429,13 @@
       "title": "A rejected midpoint hid a smaller failure in C",
       "case": "Draw x from 0 through 4. Keep x + 2 only if divisible by three and fail if the result reaches three. Use seed 4 and a one-case budget.",
       "body": "**Fixed in C.** The first draw is 4, so the property sees 6 and fails. The [old reducer](https://github.com/yrashk/aufheben/blob/968322b4/implementations/c/hegel.c#L398-L412) tried 0, then 2 and 3. The filter rejects all three. Bisection discarded the lower interval and returned 4 with recording `AAEAAAAACgEAAAAE`.\n\nThe missing input is 1. It maps to 3, passes the filter and fails the assertion. The pinned runner and the [current C reducer](implementations/c/scalar.inc) return 1 with recording `AAEAAAAACgEAAAAB`. Rejection tells us nothing about the neighboring inputs.\n\nThe [public callback regression](implementations/c/tests.c) exercises this one-draw example. The [larger campaign](properties/filtered_history.py) checks generation budgets, accepted reductions, rejected candidates and replay under two changes of units. The older C worker could replay the supplied minimum but could not report the search. See the [before](properties/reports/filtered-history-before.json) and [repeat](properties/reports/filtered-history.json) results."
+    },
+    {
+      "id": "F278",
+      "category": "Replay",
+      "title": "Python called the reproducer again for a saved failure",
+      "case": "Replay AAEAAAAACgEAAAAA with seed 0 and budget 1. Draw from 0 through 0 and raise KeyError on the first call.",
+      "body": "**Fixed in native Python.** The [minimal witness and stacked cases](properties/reports/stacked-replay-before.json) show that the callback and exception arguments agreed. The native engine returned the supplied recording as a new failure blob. This ran the user’s reproducer and appended an extra note. The unmodified Python 0.6.1 binding kept only the drawn value.\n\nReplaying now returns the exception without a new recording. Generation still supplies the blob. See the [same requests](properties/reports/stacked-replay.json), [fresh seed](properties/reports/stacked-replay-fresh.json) and [standalone regression](implementations/python/test_frontend.py). The law checks ordered replay of supplied failures. Discovery of multiple failures in one search remains separate."
     }
   ]
 }

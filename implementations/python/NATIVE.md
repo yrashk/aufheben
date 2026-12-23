@@ -99,3 +99,8 @@ also works when the first failing packet starts with a positive reading.
 This subset uses maxima through ten without filtering. After retaining
 one reading, the reducer can lower it to one. A first reading of zero
 and thresholds above one remain open.
+
+The native replay loop retries each supplied V1 recording up to four
+times. A reproduced exception retains its draw notes without invoking
+the reproducer again. See [public replay evidence](../../properties/README.md#stacked-python-replay)
+for the retry schedules and exception groups tested.

@@ -1,0 +1,462 @@
+{
+  "law": "python-stacked-replay",
+  "seed": 1473801,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "ee700d5054966cd365778ed4bbac13fd4fabc568eff2ce1fe625b7b42025b88f",
+  "subsets": {
+    "F278": {
+      "exact": 0,
+      "total": 1,
+      "first": {
+        "index": 0,
+        "program": {
+          "lo": 0,
+          "hi": 0,
+          "seed": 0,
+          "budget": 1,
+          "scale": 1,
+          "offset": 0,
+          "blobs": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "schedule": [
+            [
+              0,
+              [
+                "key"
+              ]
+            ]
+          ],
+          "print_blob": true
+        },
+        "original": {
+          "calls": [
+            [
+              0,
+              "key"
+            ]
+          ],
+          "hints": [],
+          "status": "single",
+          "errors": [
+            [
+              "KeyError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              0,
+              "key"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "status": "single",
+          "errors": [
+            [
+              "KeyError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0",
+                "saved AAEAAAAACgEAAAAA"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "last": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 1,
+        "program": {
+          "lo": -63,
+          "hi": 63,
+          "seed": 306251199,
+          "budget": 4,
+          "scale": -1,
+          "offset": 0,
+          "blobs": [
+            "AAEAAAAACgEAAAAg",
+            "AAEAAAAACgEAAAAA"
+          ],
+          "schedule": [
+            [
+              -32,
+              [
+                "reject",
+                "pass",
+                "reject",
+                "key"
+              ]
+            ],
+            [
+              0,
+              [
+                "value"
+              ]
+            ]
+          ],
+          "print_blob": true
+        },
+        "original": {
+          "calls": [
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "key"
+            ],
+            [
+              0,
+              "value"
+            ]
+          ],
+          "hints": [],
+          "status": "group",
+          "errors": [
+            [
+              "KeyError",
+              [
+                -32
+              ],
+              [
+                "reading_1 = -32"
+              ]
+            ],
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "key"
+            ],
+            [
+              0,
+              "value"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAg",
+            "AAEAAAAACgEAAAAA"
+          ],
+          "status": "group",
+          "errors": [
+            [
+              "KeyError",
+              [
+                -32
+              ],
+              [
+                "reading_1 = -32",
+                "saved AAEAAAAACgEAAAAg"
+              ]
+            ],
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0",
+                "saved AAEAAAAACgEAAAAA"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "reverse": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 2,
+        "program": {
+          "lo": -63,
+          "hi": 63,
+          "seed": 306251199,
+          "budget": 4,
+          "scale": -1,
+          "offset": 0,
+          "blobs": [
+            "AAEAAAAACgEAAAAA",
+            "AAEAAAAACgEAAAAg"
+          ],
+          "schedule": [
+            [
+              -32,
+              [
+                "key"
+              ]
+            ],
+            [
+              0,
+              [
+                "pass",
+                "value"
+              ]
+            ]
+          ],
+          "print_blob": true
+        },
+        "original": {
+          "calls": [
+            [
+              0,
+              "pass"
+            ],
+            [
+              0,
+              "value"
+            ],
+            [
+              -32,
+              "key"
+            ]
+          ],
+          "hints": [],
+          "status": "group",
+          "errors": [
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0"
+              ]
+            ],
+            [
+              "KeyError",
+              [
+                -32
+              ],
+              [
+                "reading_1 = -32"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              0,
+              "pass"
+            ],
+            [
+              0,
+              "value"
+            ],
+            [
+              -32,
+              "key"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA",
+            "AAEAAAAACgEAAAAg"
+          ],
+          "status": "group",
+          "errors": [
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0",
+                "saved AAEAAAAACgEAAAAA"
+              ]
+            ],
+            [
+              "KeyError",
+              [
+                -32
+              ],
+              [
+                "reading_1 = -32",
+                "saved AAEAAAAACgEAAAAg"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "survivor": {
+      "exact": 0,
+      "total": 12,
+      "first": {
+        "index": 3,
+        "program": {
+          "lo": -63,
+          "hi": 63,
+          "seed": 306251199,
+          "budget": 4,
+          "scale": -1,
+          "offset": 0,
+          "blobs": [
+            "AAEAAAAACgEAAAAg",
+            "AAEAAAAACgEAAAAA"
+          ],
+          "schedule": [
+            [
+              -32,
+              [
+                "pass",
+                "reject",
+                "pass",
+                "reject"
+              ]
+            ],
+            [
+              0,
+              [
+                "reject",
+                "value"
+              ]
+            ]
+          ],
+          "print_blob": true
+        },
+        "original": {
+          "calls": [
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              0,
+              "reject"
+            ],
+            [
+              0,
+              "value"
+            ]
+          ],
+          "hints": [],
+          "status": "single",
+          "errors": [
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              -32,
+              "pass"
+            ],
+            [
+              -32,
+              "reject"
+            ],
+            [
+              0,
+              "reject"
+            ],
+            [
+              0,
+              "value"
+            ]
+          ],
+          "hints": [
+            "AAEAAAAACgEAAAAA"
+          ],
+          "status": "single",
+          "errors": [
+            [
+              "ValueError",
+              [
+                0
+              ],
+              [
+                "reading_1 = 0",
+                "saved AAEAAAAACgEAAAAA"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fixed": {
+      "exact": 12,
+      "total": 12
+    },
+    "silent": {
+      "exact": 12,
+      "total": 12
+    }
+  }
+}

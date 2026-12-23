@@ -6,6 +6,26 @@ from hegel.wire import blob
 
 
 class NativeProperties(unittest.TestCase):
+    def test_only_new_failures_call_the_reproducer(self):
+        hints = []
+
+        def hint(encoded):
+            hints.append(encoded)
+            return "new recording"
+
+        def prop(tc):
+            reading = tc.draw(g.integers(0, 0))
+            raise KeyError(reading)
+
+        for saved in (None, blob([0])):
+            hints.clear()
+            with self.assertRaises(KeyError) as failure:
+                hegel.run(prop, database=None, seed=0, test_cases=1, print_blob=True,
+                          reproduce_blob=saved, reproducer=hint)
+            self.assertEqual(hints, [] if saved else [blob([0])])
+            self.assertEqual(failure.exception.__notes__,
+                             ["reading = 0"] + ([] if saved else ["new recording"]))
+
     def test_replay_stops_on_first_reproduced_failure(self):
         for fail_on in (1, 3, 4, 5):
             seen = []

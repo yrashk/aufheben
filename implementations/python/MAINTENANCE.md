@@ -184,3 +184,29 @@ matched all 1,296 probes, including 484 changed predicates.
 
 The first failure comes from quantities `(11, 5)`. Follow the first four
 shrink attempts in the [recorded comparison](../../properties/unequal_pairs.py).
+
+### Replay notes and multiple failures
+
+CPython 3.12.14 passed 61 standalone tests with
+`python -S -m unittest -q test_engine test_frontend`. In a separate native
+environment with pytest, `python -m pytest -q tests/test_runner.py::test_reproduce_failure_replays_blob`
+passed. The [public replay law](../../properties/README.md#stacked-python-replay)
+checks ordered exceptions across supplied blobs. Generation still calls the
+reproducer. Discovery of multiple origins in a single search remains open.
+
+Both edition 2 manual snippets passed under `python -S` with this directory
+on PYTHONPATH. Strict endpoints failed on (0, 0, 0). Adding one dollar
+failed at zero cents. Replaying AAEAAAAACgEAAAAA repeated that assertion
+without another decorator hint. Repairing the price returned DidNotReproduce.
+
+The offline conformance command above matched 739 frozen runs. From
+`properties/` the following fresh campaign matched all 108 requests on
+each path. These search and replay checks use the same histories as the
+fresh public API batch and do not add to its score.
+
+```sh
+python filtered_history.py --seed 1474199 \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' \
+  --out ../.venv/recheck.json
+```

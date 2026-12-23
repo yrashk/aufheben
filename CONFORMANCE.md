@@ -5033,3 +5033,15 @@ of a bounded scalar. Generation, shrinking and the four-attempt runner
 are reference checks in this law. Rattle remains unmeasured here.
 [Original bindings](baselines/README.md#replaying-the-original-formula)
 compare the unchanged callbacks separately. Rankings are unchanged.
+
+### Python multiple failures on supplied recordings
+
+| Law | Native frontend | Original | Evidence |
+| --- | --- | --- | --- |
+| [python-stacked-replay](properties/README.md#stacked-python-replay) | Python adaptation, public run | Python 0.6.1 with core 0.53.8 | [24/61 before](properties/reports/stacked-replay-before.json), [61/61 repaired](properties/reports/stacked-replay.json), [61/61 fresh](properties/reports/stacked-replay-fresh.json) |
+
+F278 isolates a redundant call to a user-supplied reproducer. Both current
+batches include the same singleton regression. The 121 distinct comparisons
+cover per-recording retries, filtering, exception grouping and annotation.
+Other APIs, discovery during generation and database replay remain unscored
+by this law. No ranked score changes.

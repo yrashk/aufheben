@@ -401,7 +401,8 @@ class Run:
                 if outcome.exception is not None and matches(
                     prefix, node_values(case.nodes), case.forced_slots
                 ):
-                    return outcome.exception, self.encoded
+                    # Replaying a supplied blob does not produce a new recording.
+                    return outcome.exception, None
             return None
         if not options["phases"] & PHASE_GENERATE:
             return None

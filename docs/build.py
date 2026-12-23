@@ -1202,6 +1202,34 @@ def pair_windows_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
+def stacked_replay_law():
+    reports = []
+    links = []
+    for suffix, label in [('-before', 'Before'), ('', 'Rechecked'), ('-fresh', 'Fresh seed')]:
+        path = f'properties/reports/stacked-replay{suffix}.json'
+        reports.append(json.loads((ROOT / path).read_text())['subsets'])
+        links.append(f'<th><a href="{BLOB}/{path}">{label}</a></th>')
+    rows = []
+    for name in reports[0]:
+        cells = ''.join(f'<td>{step["exact"]}/{step["total"]}</td>'
+                        for step in (report[name] for report in reports))
+        rows.append(f'<tr><th>{esc(name)}</th>{cells}</tr>')
+    return f'''<details class="prose" id="python-stacked-replay">
+    <summary>Which exceptions survive Python blob replay?</summary>
+    <p>Replay two saved readings. Reject the first, pass the next, reject again
+    and raise KeyError on the fourth visit. The next recording raises ValueError
+    immediately. Both failures must keep their own reading, in order. A supplied
+    recording should never trigger a new reproduction hint.</p>
+    <p>Each cell counts exact public callback and exception traces from native
+    Python against the isolated Python 0.6.1 binding with libhegel 0.53.8.
+    The fresh run repeats F278. The two current batches cover 121 distinct
+    requests. This comparison is separate from the worker ranking.</p>
+    <table><thead><tr><th>Subset</th>{''.join(links)}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/README.md#stacked-python-replay">Subset definitions and commands</a>
+    · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
+
+
 def filtered_history_law(data):
     slug = 'filtered-history'
     steps = ('base', 'positive_short', 'positive', 'positive_replay', 'positive_repair',
@@ -3053,6 +3081,7 @@ def guide(items, branches, source, data):
     {list_prefix_law(data)}
     {pair_windows_law(data)}
     {affine_history_law(data)}
+    {stacked_replay_law()}
     {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.

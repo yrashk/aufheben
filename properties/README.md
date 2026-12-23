@@ -7755,3 +7755,44 @@ bindings use separate evidence. For an original worker, follow the
 from the repository root. The 60 initial inputs include the shortened runs.
 Only the 36 failing searches have an unchanged replay. The original adapters
 do not attempt the repaired window.
+
+### Stacked Python replay
+
+The [python-stacked-replay law](stacked_replay.py) compares two isolated
+runs of [one public callback](../baselines/python_replay.py). The original
+uses the pinned wheel with `-I`. The native run uses `-S` and the checkout.
+For each filtered history, pair its actual shrink blob with a saved zero.
+Change the affine map, schedule exceptions independently for each reading
+and vary the generation budget. Predict every visit, the surviving exception
+types, arguments, notes, order and reproducer calls. Require agreement with
+this prediction before using the original as the differential reference.
+
+| Subset | Required path |
+| --- | --- |
+| F278 | Singleton zero, immediate KeyError, no new reproduction hint |
+| last | Reject, pass, reject, fail on the fourth visit, then fail immediately on zero |
+| reverse | Start with zero, pass once, fail, then fail on the saved minimum |
+| survivor | Exhaust four alternating passes and rejects, then reject and fail on zero |
+| fixed | Four passes on zero and four rejects on the other recording |
+| silent | Both fail immediately with print_blob disabled |
+
+Run from this directory with the pinned oracle environment.
+
+```sh
+python stacked_replay.py --subset survivor
+python stacked_replay.py
+python stacked_replay.py --seed 1474199
+python -m unittest test_stacked_replay test_filtered_history test_mapped_replay
+```
+
+The [before report](reports/stacked-replay-before.json) preserves the
+first mismatch per affected subset at 652958c4. The [same inputs](reports/stacked-replay.json)
+and [fresh seed](reports/stacked-replay-fresh.json) share F278. Each
+digest covers ordered programs and both response streams. The 121 distinct
+current requests count once, outside the worker matrix. The pinned
+[replay loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/runner.py#L372-L408)
+and [exception annotation](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python/python/hegel/runner.py#L435-L477)
+apply to every subset. See the [core retry loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L233-L276)
+and the [stacked decorator tests](../implementations/python/tests/test_runner.py#L158-L207).
+This law covers supplied V1 recordings. It does not measure discovery of
+multiple origins, formatted tracebacks or worker-level choice metadata.
