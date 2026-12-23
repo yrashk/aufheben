@@ -1528,8 +1528,7 @@ def total_empty_law(data):
     {comparison}</details></details>'''
 
 
-def projection_replay_law(data):
-    family = 'projection-replay'
+def projection_replay_law(data, family='projection-replay'):
     directory = ROOT / 'properties/reports'
     before, current, fresh = [
         json.loads((directory / f'{family}{suffix}.json').read_text())
@@ -1559,15 +1558,40 @@ def projection_replay_law(data):
         complete += all(r['workers'][key]['matched'] == len(r['examples']) for r in (current, fresh))
         rows.append(f'<tr><th>{worker_link(labels[key], key, links)}</th>{"".join(cells)}</tr>')
 
+    source = (ROOT / 'properties/projection_replay.py').read_text()
+    functions = ('tails', 'probes') if family == 'projection-tails' else ('history', 'variants', 'probes')
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'projection_replay.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                   and node.name in functions)
+    if family == 'projection-tails':
+        return f'''<details class="prose" id="projection-tails">
+        <summary>When does an unread choice matter? · {complete} of {len(rows)} paths matched every replay</summary>
+        <p>A recording starts with −1. The formula 5x + 9 gives four, which passes the filter
+        for multiples of four. The callback stops after this draw. Append a nested group of choices
+        and remove its final byte. Change only the number of declared choices.</p>
+        <table><thead><tr><th>Declared</th><th>Second choice</th><th>Fail at four</th><th>Fail at five or six</th></tr></thead>
+        <tbody><tr><td>Two</td><td>Complete</td><td>Fail</td><td>Pass</td></tr>
+        <tr><td>Two</td><td>Truncated</td><td>Invalid before the callback</td><td>Untested</td></tr>
+        <tr><td>One</td><td>Truncated, outside the count</td><td>Fail</td><td>Pass</td></tr></tbody></table>
+        <p>Both valid cases must return only the consumed −1 in its shortest signed encoding.
+        Each history includes a control without the extra bytes. The two batches cover 90 distinct
+        requests across 19 reference search histories. Each cell counts histories matching all six
+        checks. A decoder that rejects both complete and broken groups earns no history credit.
+        The first run checked the filter before testing truncation. The runner now requires a
+        successful replay with a complete group first. Both controls passed on the repeat and fresh runs.
+        These checks cover native replay only and do not affect ranking.</p>
+        <p><a href="findings.html#F275">Why three paths differed</a> ·
+        <a href="{BLOB}/properties/reports/projection-tails-before.json">Before</a> ·
+        <a href="{BLOB}/properties/reports/projection-tails.json">Repeat</a> ·
+        <a href="{BLOB}/properties/reports/projection-tails-fresh.json">Fresh seed</a></p>
+        <table><thead><tr><th>Path</th><th>Before</th><th>Repeat</th><th>Fresh seed</th></tr></thead>
+        <tbody>{''.join(rows)}</tbody></table>{code}</details>'''
+
     folder = ROOT / 'baselines/samples' / family
     current['upstream'] = [
         (f'<a href="{BLOB}/baselines/samples/{family}/{key}.json">{esc(key)}</a>',
          upstream_sample(port, current, {family}, folder))
         for key, port in sorted({p['baseline']: p for p in data if p.get('baseline')}.items())]
-    source = (ROOT / 'properties/projection_replay.py').read_text()
-    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, 'projection_replay.py')
-                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
-                   and node.name in ('history', 'variants', 'probes'))
     return f'''<details class="prose" id="projection-replay">
     <summary>What survives a changed formula? · {complete} of {len(rows)} paths matched every replay</summary>
     <p>Draw an integer from −9 through 9. Fail when −5 times that integer reaches five.
@@ -2972,6 +2996,7 @@ def guide(items, branches, source, data):
     {count_groups_law(data)}
     {count_totals_law(data)}
     {projection_replay_law(data)}
+    {projection_replay_law(data, 'projection-tails')}
     {affine_filter_law(data)}
     {filter_budget_law(data)}
     {total_schedule_law(data)}

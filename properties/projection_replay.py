@@ -115,13 +115,14 @@ def main():
     generate = tails if args.tails else variants
     if args.subset and args.subset not in {v[0] for v in generate(rows[0])}:
         parser.error('unknown subset for this schedule')
-    cases = [[v for v in probes(row, generate) if args.subset in (None, v[0]) or v[0] == 'filtered']
+    control = 'complete_child' if args.tails and args.subset in (None, 'short_child') else 'filtered'
+    cases = [[v for v in probes(row, generate) if args.subset in (None, v[0]) or v[0] == control]
              for row in rows]
     data = dict(seed=args.seed, examples=rows, inputs=inputs(rows), hegeltest=ref.h.__version__,
                 libhegel=ref.h._native.version(), workers={},
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip())
     with ThreadPoolExecutor(max_workers=3) as pool:
-        tasks = {key: pool.submit(measure, cmd, cases, 'filtered') for key, cmd in args.worker}
+        tasks = {key: pool.submit(measure, cmd, cases, control) for key, cmd in args.worker}
         for key, task in tasks.items():
             result = data['workers'][key] = task.result()
             print(key, result['matched'], flush=True)
