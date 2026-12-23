@@ -204,8 +204,41 @@ With `sized: true` and a positive count, elements range from zero through
 consumed prefix. The count is limited to 1,024.
 
 See the [native replay tests](list_replay_tests.blood) for generated list
-round trips, repaired predicates, and rejected tapes. List shrinking and
-replay for other series kinds remain open.
+round trips, repaired predicates, and rejected tapes. Shrinking lists of
+other lengths and replay for other series kinds remain open.
+
+## Shrink a fixed pair
+
+`Series.check_pair` draws two integers from zero through a shared upper
+bound of at most 2⁶¹. The callback sees the complete list. For example,
+the first failing pair below is [6, 5]. Shrinking reduces it to [0, 7].
+
+```blood
+test "sum below seven" {
+    let g = Series { kind: .List, high: 9, minimum: 2, maximum: 2 }
+    let result = g.check_pair(Settings { seed: 8802065995614469676, budget: 3 }) { xs =>
+        if xs[0]+xs[1] >= 7 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.status == .Fail
+    assert r.trace[r.trace.len()-1].draws == [0,7]
+}
+```
+
+The [native tests](fixed_pair_tests.blood) check the probe order from F218,
+replay with a changed threshold, cached failures and the 500-improvement
+limit. A deletion with one choice left records that choice and interrupts
+before calling the predicate.
+
+Blood 0.0.19 matched all 205 historical inputs and 24 fresh programs with
+inclusive failure windows. From `properties/` run the following checks.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family fixed-pair-window --vary-budget --cases 24 --seed 1452705 --out /tmp/blood-window270.json --worker "$w"
+python report_matrix.py reports/{pair-order,pair-order-seams,pair-order-fresh,pair-cache,pair-limit}.json /tmp/blood-window270.json --worker blood "$w" --out /tmp/blood-fixed-pairs.json
+```
 
 ## Generate and shrink counted sequences
 

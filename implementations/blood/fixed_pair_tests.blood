@@ -1,0 +1,50 @@
+namespace hegel
+
+test "F218 promotes an improving sort independently of deletion" {
+    let g = Series { kind: .List, high: 9, minimum: 2, maximum: 2 }
+    let result = g.check_pair(Settings { seed: 8802065995614469676, budget: 3 }) { xs =>
+        if xs[0]+xs[1] >= 7 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 37
+    assert r.trace[33].draws == [0,1]
+    for i in 34..36 {
+        assert r.trace[i].interrupted && r.trace[i].draws.is_empty()
+        assert r.trace[i].choices.len() == 1 && r.trace[i].choices[0].value == 7
+    }
+    assert r.trace[36].phase == .Final && r.trace[36].draws == [0,7]
+    let replay = g.inspect_list(r.blob) { xs =>
+        if xs[0]+xs[1] > 7 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(fixed) = replay else { assert false
+        return }
+    assert fixed.verdict == .Pass && fixed.event.draws == [0,7]
+}
+
+test "cached inspections improve a pair without an acceptance callback" {
+    let g = Series { kind: .List, high: 5, minimum: 2, maximum: 2 }
+    let result = g.check_pair(Settings { seed: 0, budget: 32 }) { xs =>
+        if xs[0]+xs[1] >= 1 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 21
+    assert r.trace[1].draws == [4,1]
+    for event in r.trace { assert !event.accepted }
+    assert r.trace[20].draws == [0,1]
+}
+
+test "wide pair stops at 500 improvements" {
+    let hi = 1i64<<61
+    let g = Series { kind: .List, high: hi, minimum: 2, maximum: 2 }
+    let result = g.check_pair(Settings { seed: 17511437125488159440, budget: 31 }) { xs =>
+        if xs[0]+xs[1] > hi { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    let wins: u64 = 0
+    for event in r.trace { if event.accepted { wins = wins+1 } }
+    assert wins == 500 && r.trace.len() == 1146
+    assert r.trace[1145].draws == [140737488355328,2305702271725338625]
+}

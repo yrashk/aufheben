@@ -1,13 +1,15 @@
 namespace hegel
 
-fn counted_event(mut out: str, e: CountEvent) {
+fn counted_event(mut out: str, e: CountEvent, pair: bool) {
     let phase = match e.phase {
         .Generate => "generate", .Unreported => "unreported", .Shrink => "shrink", .Final => "final"
     }
     let verdict = if e.interrupted { "interrupted" } else {
         match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
     }
-    out.push("{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":${std.json.encode(e.draws)},\"choice_nodes\":")
+    let draws = std.json.encode(e.draws)
+    if pair && !e.interrupted { draws = "[$draws]" }
+    out.push("{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":$draws,\"choice_nodes\":")
     if e.phase == .Unreported { out.push("null") } else { append_choices(mut out,e.choices) }
     if e.phase == .Shrink { out.push(",\"accepted\":${e.accepted}") }
     out.push("}")
@@ -23,10 +25,14 @@ fn counted_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json
     let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
     let result = g.check(settings) { n => w.verdict(n) }
     let .Some(r) = result else { return BAD.clone() }
+    sequence_report(r,false)
+}
+
+fn sequence_report(r: CountReport, pair: bool) -> str {
     let out = "{\"trace\":["
     for i in 0..r.trace.len() {
         if i > 0 { out.push(",") }
-        counted_event(mut out,r.trace[i])
+        counted_event(mut out,r.trace[i],pair)
     }
     out.push("],\"result\":")
     match r.status {
@@ -35,6 +41,7 @@ fn counted_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json
         .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
         .Fail => {
             let draws = std.json.encode(r.trace[r.trace.len()-1].draws)
+            if pair { draws = "[$draws]" }
             out.push("{\"status\":\"fail\",\"draws\":$draws,\"blob\":\"${r.blob}\"}")
         }
     }

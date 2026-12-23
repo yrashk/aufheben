@@ -90,7 +90,7 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
         total.replays = total.replays+1
     }
     // A replayed failing list does not establish generation or shrinking.
-    if kind == "list" && p.get_field("fail_at")?.is_some() {
+    if kind == "list" && p.get_field("fail_at")?.is_some() && !list_series(p)?.fixed_pair() {
         total.skipped = total.skipped+1
         return
     }

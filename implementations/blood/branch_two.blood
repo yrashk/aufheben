@@ -34,6 +34,7 @@ struct PairSearch {
     best: [i64;2]
     checkpoint: [i64;2]
     changed: u64 = 0
+    wins: u64 = 0
     index: u64 = 0
     seen: Vec<PairProbe>
     trace: Vec<BranchEvent>

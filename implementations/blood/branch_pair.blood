@@ -3,12 +3,14 @@ namespace hegel
 // Same-child pairs share a lexicographic order. In contrast to siblings,
 // a proposal may change both coordinates or transfer a distance to the next.
 @derive(Copy, Eq)
-enum Proposal { Reduce, Probe, Resume }
+enum Proposal { Reduce, Probe, Resume, Inspect }
 
 fn PairSearch.attempt(mut s: PairSearch, x: i64, y: i64, mode: Proposal, pred: Vec<std.bigint.BigInt> -> Verdict) -> bool {
+    if s.depth == 0 && s.wins >= 500 { return false }
     if x < s.axes[0].low || x > s.axes[0].high || y < s.axes[1].low || y > s.axes[1].high { return false }
     let lower = rank(x) < rank(s.best[0]) || (x == s.best[0] && rank(y) < rank(s.best[1]))
     if !lower && mode == .Reduce { return false }
+    let eligible = lower && mode != .Inspect
     let coords = [x,y]
     let known = false
     let failed = false
@@ -24,9 +26,10 @@ fn PairSearch.attempt(mut s: PairSearch, x: i64, y: i64, mode: Proposal, pred: V
         let verdict = pred(draws)
         failed = verdict == .Fail
         if !known { s.seen.push(PairProbe { coords, failed }) }
-        s.trace.push(BranchEvent { phase: .Shrink, draws, verdict, accepted: lower && failed })
+        s.trace.push(BranchEvent { phase: .Shrink, draws, verdict, accepted: eligible && failed })
     }
-    if lower && failed {
+    if eligible && failed {
+        s.wins = s.wins+1
         s.best = coords
         for i in 0..2 {
             if s.best[i] != s.checkpoint[i] { s.changed = s.changed | (1 << i) }
