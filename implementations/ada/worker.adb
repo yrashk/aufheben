@@ -1,3 +1,5 @@
+with Ada.Containers.Vectors;
+with Hegel.Products; use Hegel.Products;
 with Hegel.Dependents; use Hegel.Dependents;
 with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
@@ -6,42 +8,72 @@ with Wire; use Wire;
 
 procedure Worker is
    Unsupported : exception;
-   --  The draw preserves tuple nesting while its choices form one
-   --  left-to-right tape in the same case, including the forced slots.
-   procedure Draw_Flags
-     (TC : in out Test_Case; Program : String;
-      Draws, Nodes : in out Unbounded_String; Depth : Natural := 0) is
-      Kind : constant String := Unquote (Wire.Field (Program, "kind"));
-      First : Boolean := True;
-      procedure Part (Child : String) is
-      begin
-         if not First then Append (Draws, ","); end if;
-         First := False;
-         Draw_Flags (TC, Child, Draws, Nodes, Depth+1);
-      end Part;
-   begin
-      if Depth > 32 then raise Unsupported; end if;
-      if Kind = "tuple" then
-         Append (Draws, "[");
-         For_Each_Part (Wire.Field (Program, "parts"), Part'Access);
-         Append (Draws, "]");
-      elsif Kind = "boolean" or Kind = "weighted" then
-         declare
-            Text : constant String :=
-              (if Kind = "weighted" then Wire.Field (Program, "p") else "0.5");
-            P : constant Long_Float := Long_Float'Value (Text);
-            Forced : constant Boolean := P = 0.0 or P = 1.0;
-            B : constant Boolean := Draw_Boolean (TC, P);
+   --  Compile the layout once per program. Save the exact decimal tokens
+   --  for the wire format alongside the probabilities used for generation.
+   procedure Flag_History
+     (R : in out Runner; Program : String; Budget : Positive; Trace : in out Unbounded_String)
+   is
+      package Tokens is new Ada.Containers.Vectors (Positive, Unbounded_String);
+      Layout : Unbounded_String;
+      Texts : Tokens.Vector;
+
+      procedure Compile (Item : String; Depth : Natural) is
+         Kind : constant String := Unquote (Wire.Field (Item, "kind"));
+         First : Boolean := True;
+         procedure Part (Child : String) is
          begin
-            Append (Draws, Image (B));
-            if Length (Nodes) > 0 then Append (Nodes, ","); end if;
-            Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":" & Text & "},"
-                    & """was_forced"":" & Image (Forced) & ",""value"":" & Image (B) & "}");
-         end;
-      else
-         raise Unsupported;
-      end if;
-   end Draw_Flags;
+            if not First then Append (Layout, ","); end if;
+            First := False;
+            Compile (Child, Depth+1);
+         end Part;
+      begin
+         if Depth > 32 then raise Unsupported; end if;
+         if Kind = "tuple" then
+            Append (Layout, "[");
+            For_Each_Part (Wire.Field (Item, "parts"), Part'Access);
+            Append (Layout, "]");
+         elsif Kind = "boolean" or Kind = "weighted" then
+            Append (Layout, "?");
+            Texts.Append (To_Unbounded_String
+              (if Kind = "weighted" then Wire.Field (Item, "p") else "0.5"));
+         else
+            raise Unsupported;
+         end if;
+      end Compile;
+   begin
+      Compile (Program, 0);
+      declare
+         Shape : constant String := To_String (Layout);
+         P : Probabilities (1 .. Texts.Last_Index);
+         procedure Emit (Values : Flags) is
+            I : Natural := 0;
+         begin
+            if Length (Trace) > 0 then Append (Trace, ","); end if;
+            Append (Trace, "{""draws"":[");
+            for C of Shape loop
+               if C = '?' then
+                  I := I+1;
+                  Append (Trace, Image (Values (I)));
+               else
+                  Append (Trace, C);
+               end if;
+            end loop;
+            Append (Trace, "],""choice_nodes"":[");
+            for K in P'Range loop
+               if K > 1 then Append (Trace, ","); end if;
+               Append (Trace, "{""type"":""boolean"",""constraints"":{""p"":" &
+                 To_String (Texts (K)) & "},""was_forced"":" &
+                 Image (P (K) = 0.0 or P (K) = 1.0) & ",""value"":" & Image (Values (K)) & "}");
+            end loop;
+            Append (Trace, "],""phase"":""generate"",""verdict"":""pass""}");
+         end Emit;
+      begin
+         for K in P'Range loop
+            P (K) := Long_Float'Value (To_String (Texts (K)));
+         end loop;
+         Generate (R, Shape, P, Budget, Emit'Access);
+      end;
+   end Flag_History;
 
    function Run (Line : String) return String is
       P : constant String := Wire.Field (Line, "program");
@@ -75,39 +107,28 @@ procedure Worker is
       end Dependent;
    begin
       if Wire.Field (Line, "op") = """replay""" or Wire.Field (P, "fail_at") /= "" or
-        (Kind = "tuple" and Budget > 10) or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
          Kind /= "tuple" and Kind /= "dependent")
       then
          raise Unsupported;
       end if;
-      if Kind = "dependent" then
+      if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
+         Flag_History (R, P, Budget, Trace);
+         return Finish ("{""status"":""pass""}");
+      elsif Kind = "dependent" then
          Generate (R, Lo, Hi, Budget, Dependent'Access);
          return Finish ("{""status"":""pass""}");
       end if;
       while Valid < Budget loop
          TC := Next_Case (R);
          declare
-            Nodes, Draws : Unbounded_String;
-            Rejected : Boolean := False;
+            X : constant Number := Draw_Integer (TC, Lo, Hi);
+            Rejected : constant Boolean := (Even and X mod 2 /= 0) or X rem Modulus /= 0;
          begin
-            if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
-               Draw_Flags (TC, P, Draws, Nodes);
-            else
-               declare
-                  X : constant Number := Draw_Integer (TC, Lo, Hi);
-               begin
-                  Append (Draws, Image (X));
-                  Append (Nodes, Node (Lo, Hi, X));
-                  Rejected := (Even and X mod 2 /= 0) or X rem Modulus /= 0;
-
-               end;
-            end if;
             if Length (Trace) > 0 then Append (Trace, ","); end if;
-            Append (Trace, "{""draws"":[" & To_String (Draws) & "],""choice_nodes"":["
-              & To_String (Nodes) & "],""phase"":""generate"",""verdict"":"""
-              & (if Rejected then "reject" else "pass") & """}");
-            exit when Length (Nodes) = 0;
+            Append (Trace, "{""draws"":[" & Image (X) & "],""choice_nodes"":[" &
+              Node (Lo, Hi, X) & "],""phase"":""generate"",""verdict"":""" &
+              (if Rejected then "reject" else "pass") & """}");
             if Rejected then
                Invalid := Invalid + 1;
                if Invalid >= 50 and Valid < 10 and not Suppress_Filter then

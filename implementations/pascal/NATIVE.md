@@ -16,7 +16,7 @@ encodes large integers with decimal strings under the integer tag.
 
 General shrinking, failure replay, standalone corpus verification,
 wider integers and collection generation remain open. Structural copy
-proposals are limited to the worker's dependent triple program. Public
+proposals cover dependent triples and fixed Boolean products. Public
 properties can still draw multiple values with dynamic bounds.
 
 Weighted Boolean choices compare the entire unsigned word to the
@@ -26,5 +26,8 @@ drawing at both forced endpoints leaves the next draw unchanged.
 
 The worker traverses Boolean products left to right in one case. It
 rebuilds tuple nesting in the draw and flattens choice nodes without
-omitting forced values. Larger tuple budgets return an unsupported
-response until structural mutations are implemented.
+omitting forced values. The [product scheduler](products.pas)
+groups spans by shape before comparing the leading probabilities of a
+selected pair. It checks raw proposals against previously consumed tapes,
+then starts a child stream and restores forced choices. Five proposals
+may follow each fresh callback starting with the tenth.

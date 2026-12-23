@@ -1,6 +1,29 @@
 program Tests;
 {$mode objfpc}
-uses Hegel;
+{$modeswitch nestedprocvars}
+uses Hegel, Products;
+
+procedure CheckCopies;
+const
+  Expected: array[10..16] of String = ('0001','0001','0001','0001','0011','1001','1011');
+var
+  Runner: TRunner;
+  Calls: Integer;
+  procedure RecordFlags(const T: TFlags);
+  var
+    K: Integer;
+  begin
+    Inc(Calls);
+    Assert(not T[1] and T[3]);
+    if Calls >= 10 then
+      for K := 0 to High(T) do Assert(T[K] = (Expected[Calls][K+1] = '1'));
+  end;
+begin
+  Calls := 0;
+  Runner.Init(0,16);
+  Generate(Runner,'[[?,?],[?,?]]',[0.5,0.0,0.5,1.0],16,@RecordFlags);
+  Assert(Calls = 16);
+end;
 
 function OnlyFalse(var TC: TCase): Boolean;
 begin
@@ -29,6 +52,7 @@ var
   Bits: QWord;
   I: Integer;
 begin
+  CheckCopies;
   R.Init(0,12);
   for I := 1 to 12 do begin
     TC := R.NextCase;

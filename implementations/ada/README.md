@@ -85,5 +85,17 @@ JSON
 The callback receives `[false, [true, false, true]]`. Its four choice nodes
 appear in draw order. The worker matched 192 supplemental histories
 across plain, forced, fair and weighted insertions. Tuple generation
-supports Boolean leaves with budgets through ten and nesting depth up to 32.
-Copy proposals after the tenth callback remain open for tuples.
+supports Boolean leaves and nesting depth up to 32.
+
+### Copying repeated tuples
+
+After ten callbacks the runner can copy choices between matching spans.
+The [native regression](tests.adb) uses the layout `[[?,?],[?,?]]`
+and probabilities 0.5, 0, 0.5 and 1. The first flags have equal
+probabilities, so the two pairs can be copied. The second flags are
+forced at their destinations. With seed 0 and budget 16 the last
+callback receives `[[true, false], [true, true]]`.
+
+The worker matched 192 copy histories and 96 repeated-block histories,
+plus 72 fresh block histories at seed 1466002. These include budgets
+through 32. The copy scheduler is specific to fixed Boolean products.
