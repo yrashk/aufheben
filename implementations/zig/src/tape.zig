@@ -47,7 +47,7 @@ pub const Records = struct {
     }
 };
 
-fn finish(data: []u8, end: usize, output: []u8) []const u8 {
+pub fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     var pos = end;
     // Short bodies use a single block. Keep the raw form unless it is smaller compressed.
     if (pos <= max_block + 1) {
@@ -62,14 +62,20 @@ fn finish(data: []u8, end: usize, output: []u8) []const u8 {
     return codec.Encoder.encode(output, data[0..pos]);
 }
 
-pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
-    var data: [max_block + 1]u8 = undefined;
-    data[0..7].* = .{ 0, 1, 0, 0, 0, 0, 10 };
+pub fn putWide(data: []u8, x: i1096) usize {
+    data[0..2].* = .{ 0, 10 };
     const bits: u1096 = @bitCast(if (x < 0) ~x else x);
     const n = (1096 - @clz(bits)) / 8 + 1;
-    std.mem.writeInt(u32, data[7..11], n, .little);
-    std.mem.writeInt(i1096, data[11..], x, .little);
-    return finish(&data, 11 + n, output);
+    std.mem.writeInt(u32, data[2..6], n, .little);
+    std.mem.writeInt(i1096, data[6..][0..wideBytes], x, .little);
+    return 6 + n;
+}
+
+pub fn encodeWide(x: i1096, output: *WideBuffer) []const u8 {
+    var data: [max_block + 1]u8 = undefined;
+    data[0..5].* = .{ 0, 1, 0, 0, 0 };
+    const n = putWide(data[5..], x);
+    return finish(&data, 5 + n, output);
 }
 
 pub fn encode(x: i128, output: *[40]u8) []const u8 {
@@ -92,13 +98,13 @@ pub fn decodeWide(input: []const u8) !i1096 {
 pub fn read(input: []const u8) !Records {
     return readImpl(input, null);
 }
-fn take(data: *[]const u8, n: usize) ![]const u8 {
+pub fn take(data: *[]const u8, n: usize) ![]const u8 {
     if (n > data.len) return error.BadTape;
     const bytes = data.*[0..n];
     data.* = data.*[n..];
     return bytes;
 }
-fn length(data: *[]const u8) !usize {
+pub fn length(data: *[]const u8) !usize {
     return std.mem.readInt(u32, (try take(data, 4))[0..4], .little);
 }
 fn integerSize(data: *[]const u8, sub: u8) !usize {
@@ -109,7 +115,7 @@ fn integerSize(data: *[]const u8, sub: u8) !usize {
 
 // A scalar reads only its first choice, but the entire declared record
 // list must be well formed. Bytes after that list are outside the tape.
-fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!void {
+pub fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!void {
     if (depth > 100) return error.BadTape;
     for (0..count) |_| {
         const tag = (try take(data, 1))[0];
@@ -133,7 +139,7 @@ fn validateSuffix(data: *[]const u8, count: usize, depth: usize) error{BadTape}!
     }
 }
 
-fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
+pub fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     const len = try codec.Decoder.calcSizeForSlice(input);
     if (len < 2 or len > buf.len) return error.BadTape;
     try codec.Decoder.decode(buf[0..len], input);
@@ -206,6 +212,16 @@ pub fn readSized(a: std.mem.Allocator, input: []const u8, binary: bool, empty: b
     return .{ .value = value, .blob = codec.Encoder.encode(output, consumed) };
 }
 
+pub fn readMagnitude(data: *[]const u8, sub: u8) !i1096 {
+    const n = try integerSize(data, sub);
+    if (n > wideBytes) return error.Unsupported;
+    const value = try take(data, n);
+    const unsigned = sub >= 5 and sub <= 9;
+    var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and value[n - 1] >= 128) 255 else 0);
+    @memcpy(bytes[0..n], value);
+    return std.mem.readInt(i1096, &bytes, .little);
+}
+
 fn readImpl(input: []const u8, wide: ?*i1096) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     var raw: [max_raw]u8 = undefined;
@@ -225,18 +241,14 @@ fn readImpl(input: []const u8, wide: ?*i1096) !Records {
             continue;
         }
         if (kind != 0) return error.BadTape;
-        const n = try integerSize(&data, sub);
-        if (n > data.len) return error.BadTape;
-        const unsigned = sub >= 5 and sub <= 9;
         if (wide) |value| {
-            if (n > wideBytes) return error.Unsupported;
-            var bytes: [wideBytes]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
-            @memcpy(bytes[0..n], data[0..n]);
-            value.* = std.mem.readInt(i1096, &bytes, .little);
-            data = data[n..];
+            value.* = try readMagnitude(&data, sub);
             try validateSuffix(&data, count - 1, 0);
             return records;
         }
+        const n = try integerSize(&data, sub);
+        if (n > data.len) return error.BadTape;
+        const unsigned = sub >= 5 and sub <= 9;
         if (n > 16) return error.BadTape;
         if (unsigned and n == 16 and data[15] >= 128) return error.Unsupported;
         var b: [16]u8 = undefined;

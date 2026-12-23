@@ -1,8 +1,10 @@
+pub const branches = @import("branches.zig");
 pub const floats = @import("floats.zig");
 pub const sized = @import("sized.zig");
 pub const wide = @import("wide.zig");
 pub const composite = @import("composite.zig");
 test {
+    _ = branches;
     _ = composite;
     _ = sized;
     _ = floats;
@@ -672,7 +674,7 @@ test "fixed vectors preserve integer precision and unsupported sums fail explici
     try testing.expectError(error.Unsupported, check(testing.allocator, p, settings));
 }
 
-test "variable list replay checks all forced markers and reports changed predicates" {
+test "variable list replay reconstructs forced markers and reports changed predicates" {
     var p = Program{ .kind = .list, .minimum = 1, .maximum = 2, .bounds = .{ .lo = 0, .hi = 9 }, .fail_at = 7 };
     const opts = Settings{ .seed = 0 };
     var records = tape.Records{};
@@ -681,17 +683,22 @@ test "variable list replay checks all forced markers and reports changed predica
     records.append(.{ .boolean = true });
     records.append(.{ .integer = 4 });
     var buf: tape.Buffer = undefined;
-    try testing.expectError(error.InvalidReplay, replayBlob(p, opts, records.encode(&buf)));
+    const omitted = try replayBlob(p, opts, records.encode(&buf));
     records.append(.{ .boolean = false });
     const blob = records.encode(&buf);
+    var output: tape.Buffer = undefined;
+    try testing.expectEqualStrings(blob, encodeEvent(p, omitted, &output));
     const event = try replayBlob(p, opts, blob);
     try testing.expectEqualSlices(i128, &.{ 3, 4 }, event.draws[0..event.count]);
     p.fail_at = 8;
     try testing.expectEqual(Verdict.pass, (try replayEvent(p, opts, blob)).verdict);
     try testing.expectError(error.DidNotReproduce, replayBlob(p, opts, blob));
+    p.fail_at = 7;
     records.items[4] = .{ .boolean = true };
-    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
-    records.items[0] = .{ .boolean = false };
+    records.items[0] = .{ .integer = 0 };
+    const replaced = try replayBlob(p, opts, records.encode(&buf));
+    try testing.expectEqualSlices(i128, &.{ 3, 4 }, replaced.draws[0..replaced.count]);
+    records.items[2] = .{ .integer = 1 };
     try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
 }
 
@@ -791,10 +798,10 @@ test "dictionary replay stops at exhaustion and checks shrinking position bounds
     records.items[4] = .{ .integer = 1 };
     try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
     p.population = 3;
-    // Hitting a size bound with positions left requires a forced stop.
-    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+    // With positions left, reaching maximum size supplies the forced stop.
+    const full = try replayEvent(p, opts, records.encode(&buf));
     records.append(.{ .boolean = false });
-    _ = try replayEvent(p, opts, records.encode(&buf));
+    try testing.expectEqualStrings(records.encode(&buf), encodeEvent(p, full, &output));
     p.population = capacity / 2 + 1;
     p.maximum = capacity / 2 + 1;
     try testing.expectError(error.Unsupported, p.validate());
