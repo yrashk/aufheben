@@ -448,3 +448,9 @@ end
     @test exact(passing["event"],merge(failing["event"], A.Object("verdict"=>"pass")))
     @test_throws ArgumentError replay_response(delete!(p,"fail_at"),saved)
 end
+
+@testset "Forced and fair Boolean spans share copy positions" begin
+    p = JSON.parse("""{"kind":"tuple","parts":[{"kind":"weighted","p":0.0},{"kind":"boolean"}]}""") |> A.decode
+    result = A.runprogram(p,2,11)
+    @test result["trace"][11]["draws"] == [[false,true]]
+end
