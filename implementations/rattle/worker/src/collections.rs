@@ -41,7 +41,7 @@ impl Draw {
         Some(self.flag(prob, marker, forced))
     }
 
-    fn element(&mut self, p: &Json) -> Option<i64> {
+    pub(super) fn element(&mut self, p: &Json) -> Option<i64> {
         let span = self.tape.start("integer");
         let x = self.integer(p.int("lo")?, p.int("hi")?)?;
         self.tape.end(span);
@@ -161,6 +161,7 @@ impl Draw {
     pub(super) fn callback(&mut self, p: &Json) -> Option<Option<String>> {
         let kind = p.get("kind")?.text()?;
         let value = match kind {
+            "tree" => return self.tree(p),
             "permutation" | "subsequence" | "dict" => self.selection(p, kind)?,
             "set" | "unique" => match self.distinct(p, kind == "set")? {
                 Some(x) => x,

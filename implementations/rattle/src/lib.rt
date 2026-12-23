@@ -595,3 +595,22 @@ pub fn selector_maximum(population: u32, taken: u32) -> Option<u32>
 {
     if taken >= population { None } else { Some(population - taken - 1) }
 }
+
+#[total]
+pub fn target_needs_word(first: u64, count: u64) -> bool
+    ensures { (first * count) % 18446744073709551616 + count ≤ 18446744073709551616 → result ≡ false }
+    ensures { 18446744073709551616 < (first * count) % 18446744073709551616 + count → result ≡ true }
+{
+    let low = ((first as u128) * (count as u128)) % 18446744073709551616;
+    low + (count as u128) > 18446744073709551616
+}
+
+#[total]
+pub fn target_index(first: u64, second: u64, count: u64) -> u64
+    ensures { 0 < count → result < count }
+    ensures { result ≡ ((first * 18446744073709551616 + second) * count) / (2 ^ 128) }
+{
+    let next = if target_needs_word(first, count) { second } else { 0 };
+    let word = (first as u128) * 18446744073709551616 + next as u128;
+    scale_word(word, count as u128).1 as u64
+}

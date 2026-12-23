@@ -7,6 +7,7 @@ mod leaves;
 mod mutation;
 mod shrink;
 mod streams;
+mod tree;
 mod vector;
 mod verify;
 use aufheben::stream::{Case, Runner};
@@ -56,12 +57,16 @@ impl Draw {
             }
             None => self.case.as_mut()?.integer64(lo, hi)?,
         };
+        Some(self.record_integer(lo, hi, x, span))
+    }
+
+    fn record_integer(&mut self, lo: i64, hi: i64, x: i64, span: (usize, usize)) -> i64 {
         self.tape.values.push(Value::Int(x));
         self.tape.bounds.push(Bounds::Int(lo, hi));
         self.tape.end(span);
         let (lo, hi, value) = (integer_json(lo), integer_json(hi), integer_json(x));
         self.nodes.push(format!(r#"{{"type":"integer","value":{value},"was_forced":false,"constraints":{{"min_value":{lo},"max_value":{hi},"weights":null,"shrink_towards":0}}}}"#));
-        Some(x)
+        x
     }
 
     fn flag(&mut self, p: f64, x: bool, forced: bool) -> bool {

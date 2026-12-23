@@ -45,3 +45,7 @@ between those two ports. The external campaigns compare against Hegel.
 [streams.rs](worker/src/streams.rs) evaluates proposals and closes partial
 spans on exhausted choices. The two ports share algorithmic assumptions.
 The child serializer and evaluator run entirely inside Rattle.
+
+The [tree module](worker/src/tree.rs) adapts the probability profile from
+the [Aufheben Rust tree generator](../rust/src/tree.rs). Rattle records
+the raw flags, retries and spans and checks the integer target selection.
