@@ -12,6 +12,8 @@ pub(crate) enum Value {
     Float(u64),
     Bytes(Vec<u8>),
     Text(String),
+    // Structurally complete, but cannot satisfy a native string draw.
+    NonScalarText(Vec<u8>),
     Flag(bool),
     Number(IBig),
     Clone(Vec<Value>),
@@ -32,6 +34,11 @@ pub(crate) fn encode(values: &[Value]) -> String {
                     raw.push(3);
                     raw.extend((v.len() as u32).to_le_bytes());
                     raw.extend(v)
+                }
+                Value::NonScalarText(words) => {
+                    raw.push(4);
+                    raw.extend(((words.len() / 4) as u32).to_le_bytes());
+                    raw.extend(words)
                 }
                 Value::Text(v) => {
                     raw.push(4);
@@ -123,11 +130,17 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
                         src.set_position(end as u64);
                         Value::Bytes(v)
                     } else {
-                        let mut v = String::new();
-                        for _ in 0..n {
-                            v.push(char::from_u32(u32::from_le_bytes(read(src)?))?)
+                        let pos = src.position() as usize;
+                        let end = pos.checked_add(n.checked_mul(4)?)?;
+                        let bytes = src.get_ref().get(pos..end)?;
+                        src.set_position(end as u64);
+                        let text = bytes.chunks_exact(4).map(|chunk| {
+                            char::from_u32(u32::from_le_bytes(chunk.try_into().unwrap()))
+                        }).collect::<Option<String>>();
+                        match text {
+                            Some(v) => Value::Text(v),
+                            None => Value::NonScalarText(bytes.to_vec()),
                         }
-                        Value::Text(v)
                     }
                 }
                 [5, _] => {
@@ -177,5 +190,9 @@ fn sized_fields_round_trip() {
     assert_eq!(decode(&encode(&xs)).unwrap(), xs);
     let mut raw = vec![0, 1, 0, 0, 0, 4, 1, 0, 0, 0];
     raw.extend(0xd800u32.to_le_bytes());
+    let tape = decode(&STANDARD.encode(&raw)).unwrap();
+    assert!(matches!(&tape[..], [Value::NonScalarText(_)]));
+    assert_eq!(encode(&tape), STANDARD.encode(&raw));
+    raw.pop();
     assert_eq!(decode(&STANDARD.encode(raw)), None);
 }
