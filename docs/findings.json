@@ -2240,6 +2240,27 @@
       "title": "Dart reproduced the values but changed the recording",
       "case": "Record two integers, both equal to one. Compare the returned blob with the original after replay.",
       "body": "| Writer | Blob | Bytes |\n| --- | --- | ---: |\n| Reference | `AXicY2IAAi5GIMEIpQABDgAb` | 18 |\n| Earlier Dart | `AAIAAAAACgEAAAABAAoBAAAAAQ==` | 19 |\n\nBoth decode to the same signed integer records. The reference compresses this repeated pair because the compressed form saves one byte. Encoding with the default Dart compressor also produced a different stream.\n\nDart now writes the short fixed-code block locally for bodies under 48 bytes. Longer bodies still use plain records. On the [same 274 recordings](properties/reports/unequal-pairs.json), exact replay rose from [199 matches](properties/reports/unequal-pairs-before.json) to 274. The [standalone tests](implementations/dart/test.dart) include negative numbers and the 47-byte boundary."
+    },
+    {
+      "id": "F251",
+      "category": "Replay",
+      "title": "One more byte changed which compressor wrote the recording",
+      "case": "Record a single integer equal to 2²³²⁰. Its signed representation takes 291 bytes. The V1 body adds ten more.",
+      "body": "A 300-byte body went through the native Python writer. At 301 bytes it switched to the standard compressor. Both decoded correctly, but the reference chose different bytes. On the [same inputs](properties/reports/recording-widths-before.json) Python matched 553 of 597 recordings exactly.\n\nThe fixed-code and dynamic-code writers now handle single blocks through 1,024 bytes in 22 updated paths. Larger blocks also need distance codes that earlier versions never emitted. The [distance checks](properties/reports/recording-widths-distance.json) repeat a marker up to 999 bytes away.\n\nThe [comparison](properties/reports/recording-widths.json) distinguishes different bytes from lost choices. A compatible decoder alone cannot guarantee the same failure string."
+    },
+    {
+      "id": "F252",
+      "category": "Replay",
+      "title": "An Ada request waited for the next line",
+      "case": "Pad a valid replay request with spaces to exactly 2,000 characters. Send a newline and keep the input pipe open while waiting for the answer.",
+      "body": "At input 465 in the [width campaign](properties/recording_widths.py), closing the pipe released the correct answer. Other workers replied immediately.\n\nGNAT’s unbounded line reader fills an initial 500-character buffer and grows it in stages. When a buffer fills exactly, its end-of-file check can wait for the next request. The worker now uses the bounded procedure repeatedly and flushes each response.\n\n[The pipe test](implementations/ada/test_pipe.py) waits for each answer before sending another request. It covers both the old buffer sizes and exact multiples of the new 4,096-character chunk."
+    },
+    {
+      "id": "F253",
+      "category": "Replay",
+      "title": "COBOL read part of a recording as another request",
+      "case": "Send one 9,500-character line followed by a short request through a single open worker.",
+      "body": "The original console input path could split a long JSON line. A reply then belonged to an earlier request, so later comparisons appeared to report unrelated bounds. That shift explains why testing individual values in a fresh process missed the problem.\n\n| Outcome across 597 inputs | Before | After |\n| --- | ---: | ---: |\n| Wrong event or payload | 140 | 0 |\n| Error | 21 | 0 |\n| Same choices, different encoding | 222 | 323 |\n| Exact recording | 214 | 274 |\n\nThe [worker](implementations/cobol/worker.cob) now consumes a line-sequential record and drains oversized lines before returning one error. The [test](implementations/cobol/tuple-check.sh) verifies the following request too. The remaining encoding differences reflect plain records where the reference compressed them."
     }
   ]
 }

@@ -1,0 +1,160 @@
+{
+  "blocked": {
+    "ada": {
+      "index": 465,
+      "length": 2000
+    }
+  },
+  "cobol": {
+    "boundary": {
+      "envelope": 32,
+      "error": 4,
+      "event": 0,
+      "exact": 29,
+      "first": {
+        "envelope": {
+          "difference": {
+            "candidate": "AAEAAAAACiQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+            "category": "replay:envelope",
+            "rust": "AXicY2QAAi4VBqIAIwAHlwAx"
+          },
+          "index": 375,
+          "input": "alternate",
+          "size": 46
+        },
+        "error": {
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          },
+          "index": 436,
+          "input": "alternate",
+          "size": 1024
+        }
+      }
+    },
+    "fresh": {
+      "envelope": 0,
+      "error": 3,
+      "event": 59,
+      "exact": 0,
+      "first": {
+        "error": {
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          },
+          "index": 548,
+          "input": "alternate",
+          "size": 129
+        },
+        "event": {
+          "difference": {
+            "candidate": "3815370151811420825778551565851181329106848829774762981825199694065425109453599858341363299521892009027798978233897375939231650720912157143586758584871532091825030510572967780925157015535627651255546594620492821586328819794401814194626496878079012191384271402858719373264976932210913189508198248448208365516465666136574049033869744903706688118113856125505933183412901557209194011575453171836212514792357057326611237696152426853519162184435657274351174477847302459351587657152177203110480423929518316997211459558186208734978199829439217003038115415323821370359425220215528249226619462149041794257630179412177487103900182211192772080008565690533273940220883701197248682646128502598477322150741252",
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value[1]",
+            "rust": "3885278614690331080669639171050850852686091287654209967076305107824749550776363319294"
+          },
+          "index": 535,
+          "input": "alternate",
+          "size": 46
+        }
+      }
+    },
+    "generated": {
+      "envelope": 0,
+      "error": 14,
+      "event": 81,
+      "exact": 0,
+      "first": {
+        "error": {
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          },
+          "index": 440,
+          "input": "canonical",
+          "size": 299
+        },
+        "event": {
+          "difference": {
+            "candidate": "7454700313462761594702319456584094625846483565873720115945782568863797020053415423214903422289485780805294209586069088546615841915602052502260991797751933120686086604482279095832562954013687047821959017394687242807681971884230467724269756084344641260080754240286876213099134760156526636442473802491055351202472849283039944080673852598634733866840933042943437986274971255729223158570851664599385485144585344152771252554467461122252848750058271970890904394388638074300160820910487310921407369910668813015864373893938756288930542975750510466178839075245899572836461914209388769730750835731898078350365381201283598055555308614283241724245450735023897773300072748194189730174521226532247314307537882",
+            "category": "replay:event",
+            "field": ".choice_nodes[0].constraints.max_value[1]",
+            "rust": "139794628675803510259016487628374261583038239098739978585045497326537798620437363163205647"
+          },
+          "index": 442,
+          "input": "alternate",
+          "size": 48
+        }
+      }
+    },
+    "historical": {
+      "envelope": 190,
+      "error": 0,
+      "event": 0,
+      "exact": 185,
+      "first": {
+        "envelope": {
+          "difference": {
+            "candidate": "AAEAAAAACggAAAAAAAAAAAAAgA==",
+            "category": "replay:envelope",
+            "rust": "AXicY2QAAi4OBjhoAAABhgCU"
+          },
+          "index": 0,
+          "input": "alternate",
+          "size": 18
+        }
+      }
+    }
+  },
+  "counts": {
+    "boundary": 65,
+    "fresh": 62,
+    "generated": 95,
+    "historical": 375
+  },
+  "matched": {
+    "blood": 553,
+    "clever": 558,
+    "clojure": 553,
+    "clojure-adapted": 553,
+    "cobol": 214,
+    "cpp": 553,
+    "cpp-adapted": 553,
+    "csharp": 553,
+    "dart": 307,
+    "elixir": 553,
+    "elixir-adapted": 553,
+    "erlang": 553,
+    "fsharp": 553,
+    "go": 553,
+    "haskell": 553,
+    "java": 553,
+    "julia": 553,
+    "lean": 553,
+    "logtalk": 274,
+    "nassersala": 553,
+    "nim": 553,
+    "ocaml": 553,
+    "ocaml-adapted": 553,
+    "odin": 553,
+    "pascal": 274,
+    "prolog": 274,
+    "python": 553,
+    "python-frontend": 553,
+    "racket": 553,
+    "ruby": 553,
+    "ruby-meganemura-adapted": 553,
+    "rust": 597,
+    "rust-adapted": 597,
+    "sbcl": 553,
+    "semantical": 553,
+    "smalltalk": 274,
+    "typescript": 553,
+    "v": 553,
+    "zig": 558
+  },
+  "revision": "a6a73ab9fc2e96e83be316997bd18c336e23e990",
+  "sha256": "ac025579e0b840faee96e399ec9623d5481f197d62fd399b3fd290b2e9937dbf"
+}

@@ -6328,3 +6328,32 @@ and require refusal. Programs without failures have no replay score.
 CI regenerates the reference and Python results, checks the Dart report
 and exercises the replay edits against the reference on four witnesses.
 Use the command above to rerun Dart locally.
+
+## Compare the bytes returned after replay
+
+Run from this directory. Add more worker IDs and commands after the first
+`--worker` argument to compare other implementations on the same inputs.
+
+```sh
+python recording_widths.py --worker python 'python -S ../implementations/python/worker.py' --out /tmp/widths.json
+python recording_widths.py --distances --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/distances.json
+python -m unittest test_recording_widths
+```
+
+[The generator](recording_widths.py) reuses the 375 distinct singleton
+integers in the earlier short, long and reduced tape samples. It adds 65
+boundary cases and two Hegel campaigns with seeds 1474319 and 1474481.
+When two inputs describe the same integer, keep the first. Replaying a
+fixed recording does not use the generation seed.
+
+For each integer the harness derives its minimal signed width, checks
+the reference payload and replays the opposite encoding with the
+reference. It sends both forms to each worker. Compare the final callback,
+then the decoded choices and finally the Base64 string. A single result
+per integer records the most serious difference across the two attempts.
+An error takes precedence over a wrong event or payload, which takes
+precedence over a difference confined to the envelope.
+
+The separate distance checks repeat a 15-byte marker across a gap. They
+exercise the DEFLATE distance codes immediately below and above 385,
+513 and 769 bytes and a 999-byte distance in a 1,024-byte body.

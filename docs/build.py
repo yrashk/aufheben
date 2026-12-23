@@ -1108,6 +1108,57 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def recording_width_law(data):
+    directory = ROOT / 'properties/reports'
+    before, after, far = [json.loads((directory / f'recording-widths{suffix}.json').read_text())
+                          for suffix in ('-before', '', '-distance')]
+    require(before['sha256'] == after['sha256'] and before['counts'] == after['counts'],
+            'Recording samples changed')
+    labels, profiles = worker_labels(data), profile_links(data)
+    require(far['workers'].keys() <= after['workers'].keys() <= labels.keys(),
+            'Unknown recording worker')
+    size, extra = (sum(report['counts'].values()) for report in (after, far))
+    rows = []
+    for key, groups in after['workers'].items():
+        exact, envelope, event, error = (sum(row[k] for row in groups.values())
+                                         for k in ('exact', 'envelope', 'event', 'error'))
+        require(exact + envelope + event + error == size, 'Incomplete recording comparison')
+        previous = before['matched'].get(key, 'Blocked' if key in before['blocked'] else '—')
+        bonus = sum(r['exact'] for r in far['workers'][key].values()) if key in far['workers'] else '—'
+        name = worker_link(labels[key], key, profiles)
+        rows.append((exact, labels[key], f'<tr><th>{name}</th><td>{previous}</td><td>{exact}</td>'
+                     f'<td>{envelope}</td><td>{event}</td><td>{error}</td><td>{bonus}</td></tr>'))
+    table = ''.join(row for _, _, row in sorted(rows))
+    complete = sum(n == size for n, _, _ in rows)
+    source = (ROOT / 'properties/recording_widths.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'recording_widths.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="recording-widths"><summary>Can the same number produce two different recordings?</summary>
+    <p>Shift a single bit eight places to the left. The integer needs one more byte.
+    At 48 bytes the reference switches from a fixed table of codes to a table
+    built from the recording itself. That table also takes space.</p>
+    <table><thead><tr><th>Integer</th><th>Body</th><th>Saved recording</th></tr></thead>
+    <tbody><tr><th>2<sup>288</sup></th><td>47 bytes</td><td><code>AXicY2QAAi5VBuIAIwAH8AAy</code></td></tr>
+    <tr><th>2<sup>296</sup></th><td>48 bytes</td><td><code>AXicjcAxAQAAAAFBvwqif0QiODSOThQISwAz</code></td></tr></tbody></table>
+    <p>Try this in <a href="implementation-prolog.html#guide-what-changes-at-48-bytes">Prolog</a>
+    or <a href="implementation-logtalk.html#guide-what-changes-at-48-bytes">Logtalk</a>.
+    Each worker gets the reference recording and the same choices packed the other way.
+    It must return the same callback, signed integer bytes and reference recording both times.</p>
+    <details><summary>{complete} of {len(rows)} paths matched all {size} recordings byte for byte</summary>
+    <p>Before and exact count full matches out of {size}. Bytes only means the value, constraints
+    and decoded choices agree. Event covers wrong callbacks or payloads. Error means the worker
+    rejected at least one input. The last column separately tests {extra} long-distance matches.
+    A dash means unmeasured. The first run stalled on an Ada line and left two later totals
+    unavailable. These supplemental results do not affect rankings.</p>
+    <table><thead><tr><th>Path</th><th>Before</th><th>Exact</th><th>Bytes only</th>
+    <th>Event</th><th>Error</th><th>Distance / {extra}</th></tr></thead><tbody>{table}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/recording-widths-before.json">Before</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths.json">Recheck and witnesses</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-distance.json">Distance checks</a></p></details>
+    <details><summary>Read the executable checks</summary>{code}</details></details>"""
+
+
 def unequal_pair_law():
     directory = ROOT / 'properties/reports'
     before, after = [json.loads((directory / f'unequal-pairs{suffix}.json').read_text())
@@ -1570,6 +1621,7 @@ def guide(items, branches, source, data):
     {mapped_product_law(data)}
     {pair_shrink_law()}
     {unequal_pair_law()}
+    {recording_width_law(data)}
     {mapped_pair_replay()}
     {address_law(data)}
     {translated_law(data)}

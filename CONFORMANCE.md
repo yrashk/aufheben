@@ -4387,3 +4387,18 @@ all five replay checks per failure. Dart matched 199 of 274 previously.
 uses the same ordered inputs. These are supplemental checks. Unequal
 signed lower bounds, general tuples and longer compressed Dart bodies
 still need coverage.
+
+### Exact V1 replay across integer widths
+
+The [width comparison](properties/reports/recording-widths.json) gives
+42 worker paths the same 597 integers in both raw and compressed form.
+24 matched every byte, 17 matched every event and decoded choice with
+some different envelopes, and Clever rejected 28 cases. Native Rattle
+was unmeasured. The [initial results](properties/reports/recording-widths-before.json)
+retain 39 complete counts. Ada blocked at input 465, and the interrupted
+collector did not preserve totals for Fortran and Lira. The [distance
+checks](properties/reports/recording-widths-distance.json) cover the 22
+updated encoders separately. CI regenerates both sample hashes, reruns
+both Python paths and checks all saved counts and witness indices. No
+ranked properties changed. Bodies over 1,024 bytes and unusual Huffman
+trees remain outside the evidence here.
