@@ -3609,3 +3609,36 @@ Erlang/OTP 28, Elixir 1.19.7, Go 1.26.12, Ruby 3.4.6 and Python 3.12.14. Java pa
 73 native tests, Erlang 47 and Elixir 41 plus 54 adapted tests.
 Each of those six newly ranked paths verified 739 frozen histories,
 25,261 callbacks and 198 replays. See [reproduction commands](properties/README.md#cloned-stream-reductions-and-partial-replay).
+
+### Paired branches and exact compression
+
+The [ranked sample](properties/reports/matrix.json) at 74d7f16 updates
+six paths against the same 1,008 programs (six per family). Erlang,
+both C++ APIs and both Elixir APIs advanced from 151 to 168 complete
+families. V advanced from 79 to 88, matching 552 programs. The other
+456 returned errors. Across 33 paths, 23 complete all 168 sampled
+families, seven complete 142, and Blood and Clever complete 79 each.
+These counts measure the sample only.
+
+* [Paired draws](properties/reports/branch-pairs-matrix.json) cover
+  1,020 varied-budget programs across 17 families. The five newly
+  complete paths, Java and Racket each matched all 1,020.
+* [V and peers](properties/reports/v-streams-matrix.json) compared
+  288 fresh programs and 36 mutation cases across 24 paths. All matched.
+  [Strict replay](properties/reports/v-streams-strict.json) used the 288
+  and two Java campaigns. V, Go and Racket each reproduced 485 failures
+  byte for byte, passed 485 changed predicates and skipped 239 nonfailures.
+* [F213 before](properties/reports/branch-blocks-before-matrix.json)
+  includes 128 programs and one reduction. Both Rust paths matched all
+  129. Each of the other 22 paths had 57 byte differences. At 2554d41
+  the [expanded comparison](properties/reports/branch-blocks-matrix.json)
+  adds 192 varied inputs and a short match-search regression. All 24
+  paths matched all 322, including six 300-byte bodies.
+  [Independent replay](properties/reports/branch-blocks-strict.json)
+  checked 322 failures and 322 changed predicates per path in V, Go and
+  Racket. Block sizes beyond 300 bytes and exceptional Huffman tables
+  still need evidence. The nine paths without child streams remain outside
+  this comparison.
+
+See the [reproduction commands](properties/README.md#paired-branches-and-compressed-replay)
+for hegeltest 0.6.1 and libhegel 0.53.8.

@@ -1756,6 +1756,19 @@
       "campaigns": {
         "stream-mutations.json": "Four schedules at three seeds and budgets 10, 11 and 20"
       }
+    },
+    {
+      "id": "F213",
+      "category": "Replay",
+      "title": "Identical child choices can produce different failure strings",
+      "case": "Two siblings each draw 2⁴⁸⁰. Both engines reproduce the same failure, but their compressed replay strings differ.",
+      "body": "Create two children from the parent at seed **0** with a budget of **1**. Give each child the same singleton integer domain. Fail when the sum reaches twice that value.\n\n```python\nx = 1 << 480\nsteps = [[\"clone\", 0], [\"clone\", 0], [\"int\", 1], [\"int\", 2]]\n```\n\nEach signed integer takes 61 bytes. Add six bytes per integer, five per child and four for the root count. The **148-byte** tape exceeded the previous 147-byte encoder limit by one byte. The fallback produced a valid stream with different bytes. Decompressing both strings yields identical records.\n\n| Before the fix | Exact matches including the reduction |\n| --- | --- |\n| Both Rust paths | 129 of 129 each |\n| Other 22 tested paths | 72 of 129 each |\n\nRaising the limit alone misses a second case. At seed **42**, draw `x` and `x + 1` in one child. The tape fits in **143 bytes**, yet Go found a different match. The search budget and the order of candidate comparisons change which repeated bytes get encoded together.\n\nThe updated encoders follow the reference search for short blocks through 300 bytes. The [original comparison](properties/reports/branch-blocks-before-matrix.json) retains the earlier outputs. The rerun adds independent low bytes and signed widths. Larger blocks and exceptional Huffman tables remain open.",
+      "matrix": "branch-blocks-matrix.json",
+      "campaigns": {
+        "branch-blocks-before.json": "Signed widths and the reduced sibling case",
+        "branch-blocks.json": "Varied low bytes in one or two children",
+        "branch-probe.json": "One child with consecutive wide integers"
+      }
     }
   ]
 }

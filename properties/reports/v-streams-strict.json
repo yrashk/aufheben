@@ -1,0 +1,28 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "74d7f16168fb973754bbdb4d7175dd548bb44a11",
+  "sources": {
+    "java-streams-before.json": "893d75c46b9b119defde5e73c9db518bf99335a0f85a9d5c2da3ad1c518d5f2d",
+    "java-streams.json": "1aeb2a2e5839db7742354c7a20abe723d5e7fde44f86360f315913eeeb2fedc3",
+    "v-streams.json": "a34e1267ae1e095468052718ccc1a32927a80e3dc126923e53648c63edfd85b8"
+  },
+  "workers": {
+    "go": {
+      "changed": 485,
+      "replays": 485,
+      "skipped": 239
+    },
+    "racket": {
+      "changed": 485,
+      "replays": 485,
+      "skipped": 239
+    },
+    "v": {
+      "changed": 485,
+      "replays": 485,
+      "skipped": 239
+    }
+  }
+}

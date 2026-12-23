@@ -1526,7 +1526,7 @@ cmp reports/wide-residue-local.json /tmp/residue.json
 worker=../implementations/rust/target/debug/check
 python recheck.py reports/wide-residue-local.json --worker "$worker" --replay --check-fixed
 python differential.py --family wide-residue --seed 6421527793 --cases 128 --vary-budget \
-  --worker "$worker" --out /tmp/residue-worker.json
+  --out /tmp/residue-worker.json --worker "$worker"
 ```
 
 Reproduce the combined native Rust check with the same worker.
@@ -1538,7 +1538,7 @@ wide_run() {
   local args=()
   for family in "$@"; do args+=(--family "$family"); done
   python differential.py --seed "$seed" --cases "$count" --vary-budget \
-    "${args[@]}" --worker "$worker" --out "/tmp/$name.json"
+    "${args[@]}" --out "/tmp/$name.json" --worker "$worker"
 }
 wide_run pattern134 9671200314 128 replay-block-pattern
 wide_run fresh134 5296481474 96 replay-block-width wide-offset-failure
@@ -3521,7 +3521,7 @@ for spec in lean:1451980 odin:1451982 zig:1451983; do
   port=${spec%:*}
   python differential.py --family tree --family tree-limits --family tree-budgets \
     --family tree-capacity --cases 32 --vary-budget --seed "${spec#*:}" \
-    --worker "${!port}" --out "/tmp/$port-trees.json"
+    --out "/tmp/$port-trees.json" --worker "${!port}"
 done
 python tree_integers.py --seed 1451980 --cases 64 \
   --worker ../implementations/cpp/build/adapted-worker --out /tmp/signed.json
@@ -4399,9 +4399,9 @@ Run from `properties/` with the same 33-worker `all` array.
 ```bash
 args235=(--family integer-byte-window --family int32-window --vary-budget)
 python differential.py "${args235[@]}" --cases 48 --seed 1452321 \
-  --worker /tmp/v-before --out /tmp/v-landmarks-before.json
+  --out /tmp/v-landmarks-before.json --worker /tmp/v-before
 python differential.py "${args235[@]}" --cases 192 --seed 1452351 \
-  --worker ../implementations/v/build/worker --out /tmp/v-landmarks-fresh.json
+  --out /tmp/v-landmarks-fresh.json --worker ../implementations/v/build/worker
 python landmark_pools.py /tmp/landmark-pools.json
 python recheck.py reports/v-landmarks-before.json --replay --check-fixed \
   --worker ../implementations/v/build/worker --worker ../implementations/clever/worker \
@@ -4670,9 +4670,9 @@ for i in "${!ids[@]}"; do
   replay+=(--worker "${commands[i]}")
 done
 families=(--family i128-failure --family wide-residue --family wide-offset-failure --family replay-block-width --family replay-block-pattern)
-python differential.py --vary-budget --seed 1452502 --cases 48 "${families[@]}" --worker "${commands[0]}" --out /tmp/blood-shrink.json
-python differential.py --vary-budget --seed 1452503 --cases 64 "${families[@]}" --worker "${commands[1]}" --out /tmp/clever-shrink.json
-python differential.py --vary-budget --seed 1452511 --cases 64 --family i128-failure --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --worker "${commands[2]}" --out /tmp/v-shrink.json
+python differential.py --vary-budget --seed 1452502 --cases 48 "${families[@]}" --out /tmp/blood-shrink.json --worker "${commands[0]}"
+python differential.py --vary-budget --seed 1452503 --cases 64 "${families[@]}" --out /tmp/clever-shrink.json --worker "${commands[1]}"
+python differential.py --vary-budget --seed 1452511 --cases 64 --family i128-failure --family wide-offset-failure --family wide-residue --family replay-block-width --family replay-block-pattern --out /tmp/v-shrink.json --worker "${commands[2]}"
 wide=(reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before,blood-shrink-before,v-shrink-before,blood-shrink,clever-shrink,v-shrink}.json)
 long=(reports/long-tapes-before.json reports/long-tapes.json)
 python report_matrix.py "${wide[@]}" "${compare[@]}" --out /tmp/native-wide-shrink-matrix.json
@@ -4708,7 +4708,7 @@ all=()
 for f in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
   all+=(--family "$f")
 done
-python differential.py "${all[@]}" --vary-budget --seed 1452532 --cases 24 --worker "$java" --out /tmp/java-clones.json
+python differential.py "${all[@]}" --vary-budget --seed 1452532 --cases 24 --out /tmp/java-clones.json --worker "$java"
 python report_matrix.py reports/java-clones.json --worker java "$java" --worker racket "$racket" \
   --worker go "$go" --out /tmp/java-clones-matrix.json
 python recheck.py reports/java-clones.json --replay-only --check-fixed --exact-blob \
@@ -4719,14 +4719,14 @@ nine=()
 for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
   nine+=(--family "$f")
 done
-python differential.py "${nine[@]}" --vary-budget --seed 1452147 --cases 64 --worker "$erlang" --out /tmp/erlang-clones.json
-python differential.py "${nine[@]}" --vary-budget --seed 1452531 --cases 24 --worker "$cpp" --out /tmp/cpp-streams.json
-python differential.py "${nine[@]}" --vary-budget --seed 1452532 --cases 24 --worker "$adapted" --out /tmp/cpp-adapted-streams.json
-python differential.py "${nine[@]}" --vary-budget --seed 145253811 --cases 24 --worker "$cpp" --out /tmp/cpp-mixed.json
-python differential.py "${nine[@]}" --vary-budget --seed 145253812 --cases 24 --worker "$adapted" --out /tmp/cpp-adapted-mixed.json
+python differential.py "${nine[@]}" --vary-budget --seed 1452147 --cases 64 --out /tmp/erlang-clones.json --worker "$erlang"
+python differential.py "${nine[@]}" --vary-budget --seed 1452531 --cases 24 --out /tmp/cpp-streams.json --worker "$cpp"
+python differential.py "${nine[@]}" --vary-budget --seed 1452532 --cases 24 --out /tmp/cpp-adapted-streams.json --worker "$adapted"
+python differential.py "${nine[@]}" --vary-budget --seed 145253811 --cases 24 --out /tmp/cpp-mixed.json --worker "$cpp"
+python differential.py "${nine[@]}" --vary-budget --seed 145253812 --cases 24 --out /tmp/cpp-adapted-mixed.json --worker "$adapted"
 python differential.py --family clone-streams --family clone-failures --family clone-interleaved \
   --family clone-idle-chain --family clone-cancellation "${nine[@]:10}" --vary-budget --seed 1452094 \
-  --cases 32 --worker "$elixir" --out /tmp/elixir-clones.json
+  --cases 32 --out /tmp/elixir-clones.json --worker "$elixir"
 paths=(--worker cpp "$cpp" --worker cpp-adapted "$adapted")
 python report_matrix.py reports/{cpp-mixed-before,cpp-adapted-mixed}.json "${paths[@]}" --out /tmp/cpp-mixed-matrix.json
 paths+=(--worker java "$java" --worker erlang "$erlang" --worker elixir "$elixir" \
@@ -4765,4 +4765,46 @@ python recheck.py reports/clone-{siblings,sibling-bounds-before,sibling-ranges,s
   --worker "$java" --replay --check-fixed --exact-blob
 python recheck.py reports/clone-{limits-before,limits,pair-before,pair-offsets,pair-primitive,pair-signed,pair-wide,pair-window,pairs}.json \
   --worker "$java" --replay --check-fixed --exact-blob
+```
+
+### Paired branches and compressed replay
+
+Use the worker variables and nine families from the preceding section.
+The 17 other clone families exercise paired draws and sibling streams.
+Keep the saved family order when regenerating the campaigns.
+
+```bash
+pairs=()
+for family in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/erlang-pairs.json"))["batches"]))'); do
+  pairs+=(--family "$family")
+done
+v=../implementations/v/build/worker
+python differential.py "${pairs[@]}" --vary-budget --seed 1452571 --cases 12 --out /tmp/erlang-pairs.json --worker "$erlang"
+python differential.py "${pairs[@]}" --vary-budget --seed 1452572 --cases 24 --out /tmp/elixir-pairs.json --worker "$elixir"
+python differential.py "${pairs[@]}" --vary-budget --seed 1452573 --cases 24 --out /tmp/cpp-branch-pairs.json --worker "$cpp"
+python differential.py "${nine[@]}" --vary-budget --seed 1452574 --cases 32 --out /tmp/v-streams.json --worker "$v"
+python report_matrix.py reports/{erlang-pairs,elixir-pairs,cpp-branch-pairs}.json "${paths[@]}" --out /tmp/branch-pairs-matrix.json
+python recheck.py reports/{v-streams,java-streams,java-streams-before}.json --replay-only --check-fixed --exact-blob \
+  --worker "$v" --worker "$racket" --worker "$go" --record /tmp/v-streams-strict.json --ids v racket go
+```
+
+To isolate replay encoding, constrain each child to one integer. The first
+campaign varies signed width. At 74d7f16 it produced 56 differences and
+one reduction. The second changes the low bytes independently. A third
+[fixed case](reports/branch-probe.json) exercises match selection on a
+143-byte tape. The unit test checks it against `branch_blocks.probe()`.
+The commands below check a subset. For the published comparison supply
+the other worker IDs and commands from the [list regression instructions](#checking-the-saved-list-regressions)
+to match the worker keys in the [report](reports/branch-blocks-matrix.json).
+
+```bash
+py='python -S ../implementations/python/worker.py'
+python branch_blocks.py --seed 1452575 --out /tmp/branch-blocks.json --worker "$py"
+python branch_blocks.py --seed 1452576 --varied --cases 192 --out /tmp/varied.json --worker "$py"
+subset=("${paths[@]}" --worker v "$v" --worker go "$go" --worker python "$py")
+python report_matrix.py reports/{v-streams,stream-mutations}.json "${subset[@]}" --out /tmp/v-streams-matrix.json
+python report_matrix.py reports/{branch-blocks-before,branch-blocks,branch-probe}.json "${subset[@]}" --out /tmp/branch-blocks-matrix.json
+python recheck.py reports/{branch-blocks-before,branch-blocks,branch-probe}.json --replay-only --check-fixed --exact-blob \
+  --worker "$v" --worker "$racket" --worker "$go" --record /tmp/branch-blocks-strict.json --ids v racket go
+python -m unittest test_branch_blocks
 ```

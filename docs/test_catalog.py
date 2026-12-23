@@ -344,6 +344,8 @@ class CatalogTest(unittest.TestCase):
                 ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
                 ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
                 ('java-streams', 436, {'java', 'typescript', 'racket'}),
+                ('branch-pairs', 1020, {'cpp', 'cpp-adapted', 'elixir', 'elixir-adapted',
+                                        'erlang', 'java', 'racket'}),
                 ('java-clones', 624, {'go', 'java', 'racket'}),
                 ('cpp-mixed', 433, {'cpp', 'cpp-adapted'}),
                 ('stream-chains-cpp', 1299, {'cpp', 'cpp-adapted'}),
@@ -405,6 +407,48 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(strict[field], evidence[field])
         self.assertEqual(strict['workers'], {
             name: dict(replays=436, changed=436, skipped=188) for name in ('java', 'racket', 'go')})
+
+    def test_branch_blocks_and_v_streams(self):
+        import hashlib
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        cohort = set(read('clone-prefix')['workers']) | {'v'}
+        self.assertEqual(len(cohort), 24)
+        for name, size in [('branch-blocks-before', 129), ('branch-blocks', 322), ('v-streams', 324)]:
+            inputs, workers = supplemental_data(read(name + '-matrix'), directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(workers.keys(), cohort)
+            for key, row in workers.items():
+                if name == 'branch-blocks-before' and key not in ('rust', 'rust-adapted'):
+                    self.assertEqual(row['differences'], 57, key)
+                    self.assertEqual(row['difference']['category'], 'result.blob')
+                else:
+                    self.assertEqual(row['matched'], size, key)
+
+        strict = read('v-streams-strict')
+        self.assertIs(strict['exact_blob'], True)
+        self.assertEqual(strict['sources'], {
+            name: hashlib.sha256((directory / name).read_bytes()).hexdigest()
+            for name in ('v-streams.json', 'java-streams.json', 'java-streams-before.json')})
+        self.assertEqual(strict['workers'], {
+            name: dict(replays=485, changed=485, skipped=239) for name in ('v', 'racket', 'go')})
+
+        strict = read('branch-blocks-strict')
+        matrix = read('branch-blocks-matrix')
+        self.assertIs(strict['exact_blob'], True)
+        self.assertEqual(strict['sources'], {k: v['sha256'] for k, v in matrix['sources'].items()})
+        self.assertEqual(strict['workers'], {
+            name: dict(replays=322, changed=322, skipped=0) for name in ('v', 'racket', 'go')})
+
+    def test_differential_worker_arguments_are_last(self):
+        guide = (DOCS.parent / 'properties/README.md').read_text()
+        for command in guide.replace('\\' + '\n', ' ').splitlines():
+            if 'python differential.py ' in command:
+                self.assertNotIn('--out ', command.partition('--worker ')[2], command)
 
     def test_clever_campaigns(self):
         from build import supplemental_data
