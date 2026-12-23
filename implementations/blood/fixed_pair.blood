@@ -58,61 +58,30 @@ fn PairSearch.fixed_passes(mut s: PairSearch, pred: Vec<std.bigint.BigInt> -> Ve
     }
 }
 
-fn pair_event(high: i64, xs: Vec<i64>, phase: Phase, verdict: Verdict, accepted: bool) -> CountEvent {
-    let choices = Vec.new<Choice>()
-    for x in xs { choices.push(Choice { value: x, high }) }
-    let interrupted = xs.len() < 2
-    let draws = if interrupted { Vec.new<i64>() } else { xs.clone() }
-    CountEvent { draws, choices, phase, verdict, accepted, interrupted }
-}
-
 fn Series.fixed_pair(g: Series) -> bool {
     g.kind == .List && g.minimum == 2 && g.maximum == 2 && g.low == 0 && g.high >= 0 && g.high <= (1i64<<61)
 }
 
 pub fn Series.check_pair(g: Series, settings: Settings, pred: Vec<i64> -> Verdict) -> Option<CountReport> {
-    if !g.fixed_pair() || settings.budget == 0 { return .None }
-    let root = Stream.new(settings.seed)
-    let copies = Mutations { seen: [], source: [] }
-    let trace = Vec.new<CountEvent>()
-    let valid: u64 = 0
-    let rejected: u64 = 0
-    while valid < settings.budget {
-        let prefix = copies.prefix(mut root,.List,g.low,g.high)
-        let stream = root.child(trace.is_empty() && settings.budget > 1)
-        let xs = g.event(mut stream,prefix).draws
-        let verdict = pred(xs)
-        trace.push(pair_event(g.high,xs,.Generate,verdict,false))
-        if verdict == .Fail {
-            for i in 0..5 {
-                if pred(xs) != .Fail { return .None }
-                trace.push(pair_event(g.high,xs,.Unreported,.Fail,false))
-            }
-            let a = Axis { origin: whole(0), sign: 1, low: 0, high: g.high }
-            let coords = [xs[0],xs[1]]
-            let s = PairSearch { axes: [a.clone(),a], depth: 0, best: coords, checkpoint: coords,
-                seen: [PairProbe { coords, failed: true }], trace: [] }
-            s.fixed_passes { pair => pred([pair[0].to_u64_wrapping().to_i64(),pair[1].to_u64_wrapping().to_i64()]) }
-            for e in s.trace {
-                let values = Vec.new<i64>()
-                for x in e.draws { values.push(x.to_u64_wrapping().to_i64()) }
-                trace.push(pair_event(g.high,values,.Shrink,e.verdict,e.accepted))
-            }
-            let best: Vec<i64> = [s.best[0],s.best[1]]
-            if pred(best) != .Fail { return .None }
-            trace.push(pair_event(g.high,best,.Final,.Fail,false))
-            let blob = series_blob(trace[trace.len()-1].choices)
-            return .Some(CountReport { status: .Fail, trace, blob })
-        }
-        copies.record(xs,verdict == .Pass && valid >= 9 && prefix.is_empty(),0)
-        if verdict == .Pass { valid = valid+1 }
+    if !g.fixed_pair() { return .None }
+    g.check_list(settings,pred)
+}
+
+fn Series.reduce_pair(g: Series, xs: Vec<i64>, mut trace: Vec<CountEvent>, pred: Vec<i64> -> Verdict) -> Vec<i64> {
+    let a = Axis { origin: whole(0), sign: 1, low: 0, high: g.high }
+    let coords = [xs[0],xs[1]]
+    let s = PairSearch { axes: [a.clone(),a], depth: 0, best: coords, checkpoint: coords,
+        seen: [PairProbe { coords, failed: true }], trace: [] }
+    s.fixed_passes { pair => pred([pair[0].to_u64_wrapping().to_i64(),pair[1].to_u64_wrapping().to_i64()]) }
+    for e in s.trace {
+        let values = Vec.new<i64>()
+        for x in e.draws { values.push(x.to_u64_wrapping().to_i64()) }
+        if values.len() == 2 { trace.push(g.list_event(values,.Shrink,e.verdict,e.accepted)) }
         else {
-            rejected = rejected+1
-            if valid < 10 && rejected >= 50 && !settings.suppress_filter {
-                return .Some(CountReport { status: .FilterTooMuch, trace })
-            }
-            if rejected > 458+100*valid { break }
+            trace.push(CountEvent { phase: .Shrink, verdict: .Reject, interrupted: true,
+                choices: g.list_nodes(values,.Stop), draws: [] })
         }
     }
-    .Some(CountReport { status: if valid == 0 { .Unsatisfiable } else { .Pass }, trace })
+    let best: Vec<i64> = [s.best[0],s.best[1]]
+    best
 }

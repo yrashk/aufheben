@@ -1,0 +1,230 @@
+namespace hegel
+
+@derive(Copy, Eq)
+enum ListMove { Zero, Shift, Step, Double, Subtract }
+
+fn ListSearch.group_step(mut s: ListSearch, places: Vec<u64>, base: Vec<i64>, mode: ListMove,
+                         k: i64, pred: Vec<i64> -> Verdict) -> bool {
+    let xs = s.best.clone()
+    for i in places {
+        let x: i64 = match mode {
+            .Zero => 0,
+            .Shift => if k >= 63 { 0 } else { base[i]>>k },
+            .Step => xs[i]-k,
+            .Double => if k > xs[i]/2 { -1 } else { xs[i]-2*k },
+            .Subtract => base[i]-k
+        }
+        if x < 0 { return false }
+        xs[i] = x
+    }
+    s.attempt(xs,.Reduce,pred)
+}
+
+fn ListSearch.group_search(mut s: ListSearch, places: Vec<u64>, mode: ListMove, pred: Vec<i64> -> Verdict) {
+    let base = s.best.clone()
+    let k: i64 = 1
+    while s.group_step(places,base,mode,k,pred) {
+        k = if k < 5 { k+1 } else { k*2 }
+    }
+    if k <= 5 { return }
+    let a = k/2
+    while k-a > 1 {
+        let mid = a+(k-a)/2
+        if s.group_step(places,base,mode,mid,pred) { a = mid } else { k = mid }
+    }
+}
+
+fn ListSearch.lower_offset(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    let active = Vec.new<u64>()
+    for i in s.touched { if s.best[i] != 0 { active.push(i) } }
+    if active.len() > 1 {
+        s.group_search(active,.Subtract,pred)
+        s.touched = []
+        s.checkpoint = s.best.clone()
+    }
+}
+
+fn ListSearch.reduce_group(mut s: ListSearch, places: Vec<u64>, pred: Vec<i64> -> Verdict) {
+    let _ = s.group_step(places,s.best.clone(),.Zero,0,pred)
+    s.group_search(places,.Shift,pred)
+    if s.best[places[0]] != 0 { s.group_search(places,.Double,pred) }
+    if s.best[places[0]] != 0 { s.group_search(places,.Step,pred) }
+}
+
+fn ListSearch.duplicates(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    if s.best.len() <= 1 { return }
+    if s.g.minimum == 0 { let _ = s.attempt([],.Reduce,pred) }
+    loop {
+        let old = s.best.clone()
+        let visited = Vec.new<i64>()
+        for x in old {
+            if x == 0 || visited.contains(x) { continue }
+            visited.push(x)
+            let places = Vec.new<u64>()
+            for i in 0..old.len() { if old[i] == x { places.push(i) } }
+            if places.len() <= 1 { continue }
+            s.reduce_group(places,pred)
+            if places.len() >= 3 && places.len() <= 8 {
+                for skip in places {
+                    let subset = Vec.new<u64>()
+                    let same = true
+                    for i in places {
+                        if s.best[i] != x { same = false }
+                        if i != skip { subset.push(i) }
+                    }
+                    if !same { break }
+                    s.reduce_group(subset,pred)
+                }
+            }
+        }
+        if old == s.best { return }
+    }
+}
+
+fn ListSearch.binary_pass(mut s: ListSearch, bisect: bool, pred: Vec<i64> -> Verdict) {
+    loop {
+        let old = s.best.clone()
+        for i in 0..s.best.len() {
+            if bisect {
+                let a: i64 = 0
+                let b = s.best[i]
+                while b-a > 1 {
+                    let mid = a+(b-a)/2
+                    if s.put(i,mid,.Reduce,pred) { b = mid } else { a = mid }
+                }
+            } else {
+                s.index = i
+                simplify_coordinate(mut s,{ r => r.best[r.index] },
+                    { (mut r: ListSearch, both: bool, x: i64) -> bool =>
+                        if !r.put(r.index,x,.Reduce,pred) { return false }
+                        if both { r.lower_offset(pred) }
+                        true
+                    })
+            }
+        }
+        if old == s.best { return }
+    }
+}
+
+fn ListSearch.two(mut s: ListSearch, i: u64, x: i64, j: u64, y: i64, pred: Vec<i64> -> Verdict) -> bool {
+    if y > s.g.high { return false }
+    let xs = changed(s.best,i,x)
+    xs[j] = y
+    s.attempt(xs,.Reduce,pred)
+}
+
+fn ListSearch.transfer(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    let n = s.best.len()
+    loop {
+        let old = s.best.clone()
+        for gap in 1..std.num.min(n,8) {
+            let i = n-gap
+            while i > 0 {
+                i = i-1
+                let j = i+gap
+                let total = s.best[i]+s.best[j]
+                let a: i64 = 0
+                let b = s.best[i]
+                if s.two(i,0,j,total,pred) { continue }
+                while b-a > 1 {
+                    let mid = a+(b-a)/2
+                    if s.two(i,mid,j,total-mid,pred) { b = mid } else { a = mid }
+                }
+            }
+        }
+        if old == s.best { return }
+    }
+}
+
+fn lower_targets(x: i64) -> Vec<i64> {
+    if x <= 1 { return [0] }
+    [0,x-1]
+}
+
+fn ListSearch.open_end(mut s: ListSearch, xs: Vec<i64>) {
+    for i in 0..3 { s.interrupt(xs,.MissingValue,false) }
+}
+
+fn ListSearch.coordinated(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    let n = s.best.len()
+    for i in 0..n {
+        for j in i+1..std.num.min(n,i+4) { s.group_search([i,j],.Subtract,pred) }
+    }
+    if n < s.g.maximum && s.attempt(count_prefix(s.best,n-1),.Reduce,pred) { return }
+    for i in 0..n {
+        if s.attempt(count_prefix(s.best,i),.Reduce,pred) { return }
+        let x = s.best[i]
+        for v in lower_targets(x) {
+            if v >= x { continue }
+            let _ = s.put(i,v,.Reduce,pred)
+            let xs = count_prefix(s.best,i+1)
+            xs[i] = v
+            if s.attempt(xs,.Reduce,pred) && s.best.len() < n { return }
+            if i == n-1 && n < s.g.maximum { s.open_end(xs) }
+        }
+    }
+    for i in 0..n-1 {
+        let x = s.best[i]
+        let y = s.best[i+1]
+        for v in lower_targets(x) {
+            if v >= x { continue }
+            let moved = false
+            for bump in [1i64,2,4] {
+                if s.two(i,v,i+1,y+bump,pred) {
+                    moved = true
+                    break
+                }
+            }
+            if moved { continue }
+            let power: i64 = 1
+            while power <= 128 && power <= s.g.high {
+                let _ = s.two(i,v,i+1,power-1,pred)
+                let _ = s.two(i,v,i+1,power,pred)
+                power = power*2
+            }
+            let _ = s.two(i,v,i+1,s.g.high,pred)
+        }
+    }
+    for i in 0..n-2 {
+        for v in lower_targets(s.best[i]) {
+            if v >= s.best[i] { continue }
+            let xs = count_prefix(s.best,i+2)
+            xs[i] = v
+            if s.attempt(xs,.Reduce,pred) { return }
+        }
+    }
+    if n < s.g.maximum {
+        for v in lower_targets(s.best[n-2]) { s.open_end(changed(s.best,n-2,v)) }
+    }
+}
+
+fn ListSearch.lower_together(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    if s.best.is_empty() { return }
+    if s.best.len() >= 2 {
+        let room = s.g.high
+        let coordinated = false
+        for x in s.best {
+            if x > room {
+                coordinated = true
+                break
+            }
+            room = room-x
+        }
+        if coordinated {
+            s.coordinated(pred)
+            return
+        }
+        if s.best.len() < s.g.maximum { let _ = s.attempt(count_prefix(s.best,s.best.len()-1),.Reduce,pred) }
+    }
+    let k: u64 = 1
+    while k < s.best.len() {
+        let _ = s.attempt(count_prefix(s.best,k),.Reduce,pred)
+        k = k+1
+    }
+    let last = s.best.len()-1
+    for v in lower_targets(s.best[last]) {
+        let xs = changed(s.best,last,v)
+        let _ = s.attempt(xs,.Reduce,pred)
+        if s.best.len() < s.g.maximum { s.open_end(xs) }
+    }
+}

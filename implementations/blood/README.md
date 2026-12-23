@@ -204,8 +204,53 @@ With `sized: true` and a positive count, elements range from zero through
 consumed prefix. The count is limited to 1,024.
 
 See the [native replay tests](list_replay_tests.blood) for generated list
-round trips, repaired predicates, and rejected tapes. Shrinking lists of
-other lengths and replay for other series kinds remain open.
+round trips, repaired predicates, and rejected tapes.
+
+## Shrink a variable-length list
+
+`Series.check_list` accepts a predicate on the complete vector. Here a
+sum of 14 needs at least three elements, because each can contribute at
+most six. From the initial failure [6, 2, 6, 4], Blood removes an element
+and transfers weight to the right to reach [2, 6, 6].
+
+```blood
+test "a sum larger than two elements shrinks by moving weight right" {
+    let g = Series { kind: .List, high: 6, maximum: 4 }
+    let result = g.check_list(Settings { seed: 0, budget: 32 }) { xs =>
+        let total: i64 = 0
+        for x in xs { total = total+x }
+        if total >= 14 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 173
+    assert r.trace[172].draws == [2,6,6]
+}
+```
+
+The worker also accepts an inclusive `fail_at` through `fail_through` sum
+window. Shrinking supports a lower element bound of zero, an upper bound
+through 2⁶¹ and variable lengths up to 1,024. The fixed-length case
+supports pairs. Negative ranges, other fixed lengths and replay for
+other series kinds remain open. The [native tests](list_shrink_tests.blood)
+check the example above, a repaired predicate, forced minimum lengths and
+a continuation that runs out of choices.
+
+Blood 0.0.19 matched 336 histories from the V list campaign and 337 from
+its earlier run, including overlapping cases. A separate comparison matched
+288 fresh programs across 12 sum families with budgets from 1 to 64.
+From `properties/` run the following checks against hegeltest 0.6.1 and
+libhegel 0.53.8.
+
+```bash
+w=../implementations/blood/worker
+python report_matrix.py reports/{v-lists,v-lists-before}.json --worker blood "$w" --out /tmp/bllists.json
+sums=()
+for f in sum sum-pairs sum-wide-pairs sum-byte-boundaries sum-triplets sum-span sum-required-triples sum-required-four sum-nonempty sum-min-two sum-continuation sum-window; do
+  sums+=(--family "$f")
+done
+python differential.py "${sums[@]}" --vary-budget --seed 1452713 --cases 24 --out /tmp/blood-lists271.json --worker "$w"
+```
 
 ## Shrink a fixed pair
 
@@ -603,4 +648,4 @@ python report_matrix.py reports/{v-shapes,v-shapes-long,blood-trees}.json --work
 
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 607 of 739 histories, comprising 20,474 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 132 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 671 of 739 histories, comprising 23,085 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. The verifier skipped 68 histories for generation. The skipped histories do not count as generation matches.

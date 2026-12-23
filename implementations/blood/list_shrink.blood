@@ -1,0 +1,373 @@
+namespace hegel
+
+// A complete list ends in a false marker. A cut may stop just before
+// that marker, or just after a true marker with no element following.
+@derive(Copy, Eq)
+enum ListEnd { Stop, MissingFlag, MissingValue }
+
+fn Series.list_nodes(g: Series, xs: Vec<i64>, end: ListEnd) -> Vec<Choice> {
+    let nodes = Vec.new<Choice>()
+    let p = g.continuation_probability()
+    for i in 0..xs.len() {
+        if g.variable() { nodes.push(Choice { flag: true, probability: p, forced: i < g.minimum, value: 1 }) }
+        nodes.push(Choice { high: g.high, value: xs[i] })
+    }
+    if g.variable() && end != .MissingFlag {
+        nodes.push(Choice { flag: true, probability: p,
+            value: if end == .Stop { 0 } else { 1 }, forced: xs.len() < g.minimum || xs.len() == g.maximum })
+    }
+    nodes
+}
+
+fn Series.list_event(g: Series, xs: Vec<i64>, phase: Phase, verdict: Verdict, accepted: bool) -> CountEvent {
+    CountEvent { phase, verdict, accepted, choices: g.list_nodes(xs,.Stop), draws: xs.clone() }
+}
+
+@derive(Copy, Eq)
+enum ListMode { Reduce, Inspect, Probe, Continue }
+
+struct ListSearch {
+    g: Series
+    root: Stream
+    best: Vec<i64>
+    checkpoint: Vec<i64>
+    touched: Vec<u64>
+    seen: Map<str,bool>
+    complete: Map<str,bool>
+    partial: Map<str,bool>
+    trace: Vec<CountEvent>
+    index: u64 = 0
+    wins: u64 = 0
+}
+
+fn list_better(xs: Vec<i64>, ys: Vec<i64>) -> bool {
+    if xs.len() != ys.len() { return xs.len() < ys.len() }
+    for i in 0..xs.len() {
+        if xs[i] != ys[i] { return xs[i] < ys[i] }
+    }
+    false
+}
+
+// Mark strict prefixes only. An identical interrupted tape can interrupt
+// again, even though a longer known path predicts all shorter prefixes.
+fn mark_prefixes(mut table: Map<str,bool>, nodes: Vec<Choice>) -> str {
+    let key = ""
+    for node in nodes {
+        table.insert(key.clone(),true)
+        let x = node.value
+        key.push(",$x")
+    }
+    key
+}
+
+fn ListSearch.attempt(mut s: ListSearch, xs: Vec<i64>, mode: ListMode, pred: Vec<i64> -> Verdict) -> bool {
+    if s.wins >= 500 || xs.len() < s.g.minimum || xs.len() > s.g.maximum { return false }
+    let better = list_better(xs,s.best)
+    if !better && mode == .Reduce { return false }
+    let key = std.json.encode(xs)
+    let known = s.seen.lookup(key)
+    let failed = known ?? false
+    let eligible = better && mode != .Inspect
+    if known.is_none() || mode == .Continue {
+        if mode == .Probe { for i in 0..4 { let _ = s.root.word() } }
+        let verdict = pred(xs)
+        failed = verdict == .Fail
+        s.seen.insert(key,failed)
+        let e = s.g.list_event(xs,.Shrink,verdict,eligible && failed)
+        let _ = mark_prefixes(mut s.complete,e.choices)
+        s.trace.push(e)
+    }
+    if !eligible || !failed { return false }
+    s.best = xs.clone()
+    s.wins = s.wins+1
+    if xs.len() != s.checkpoint.len() { s.touched = [] }
+    else {
+        for i in 0..xs.len() {
+            if xs[i] != s.checkpoint[i] && !s.touched.contains(i) { s.touched.push(i) }
+        }
+    }
+    true
+}
+
+fn ListSearch.put(mut s: ListSearch, i: u64, x: i64, mode: ListMode, pred: Vec<i64> -> Verdict) -> bool {
+    if x == s.best[i] { return true }
+    if x < 0 || x > s.g.high { return false }
+    s.attempt(changed(s.best,i,x),mode,pred)
+}
+
+fn ListSearch.interrupt(mut s: ListSearch, xs: Vec<i64>, end: ListEnd, probe: bool) {
+    if s.wins >= 500 { return }
+    let choices = s.g.list_nodes(xs,end)
+    let key = mark_prefixes(mut s.partial,choices)
+    if probe || (s.partial.lookup(key).is_none() && s.complete.lookup(key).is_none()) {
+        s.trace.push(CountEvent { choices, phase: .Shrink, verdict: .Reject, draws: [], interrupted: true })
+    }
+}
+
+fn list_tape_values(xs: Vec<i64>) -> Vec<i64> {
+    let tape = Vec.new<i64>()
+    for x in xs {
+        tape.push(1)
+        tape.push(x)
+    }
+    tape.push(0)
+    tape
+}
+
+fn ListSearch.raw(mut s: ListSearch, tape: Vec<i64>, pred: Vec<i64> -> Verdict) {
+    let xs = Vec.new<i64>()
+    for i in 0..tape.len() {
+        if i%2 == 1 { xs.push(tape[i]) }
+        else if tape[i] == 0 && xs.len() >= s.g.minimum {
+            let _ = s.attempt(xs,.Reduce,pred)
+            return
+        }
+    }
+    s.interrupt(xs,if tape.len()%2 == 0 { ListEnd.MissingFlag } else { ListEnd.MissingValue },false)
+}
+
+fn ListSearch.delete_spans(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    loop {
+        let old = s.best.len()
+        let k: u64 = 0
+        let last = old
+        while k < 2*s.best.len() {
+            let i = k/2
+            let xs = s.best.clone()
+            let _ = xs.remove(i) ?? -1
+            if s.best.len() == s.g.minimum && last != i {
+                last = i
+                s.raw(list_tape_values(xs),pred)
+            } else { let _ = s.attempt(xs,.Reduce,pred) }
+            k = k+1
+        }
+        if old == s.best.len() { return }
+    }
+}
+
+fn remove_chunk(xs: Vec<i64>, i: u64, n: u64) -> Vec<i64> {
+    let out = count_prefix(xs,i)
+    for j in i+n..xs.len() { out.push(xs[j]) }
+    out
+}
+
+// A previous match must agree in type and forcedness, too. With
+// alternating markers and integers, only equal parities can match.
+fn repeated_cuts(nodes: Vec<Choice>) -> Vec<u64> {
+    let cuts = Vec.new<u64>()
+    for width_index in 0..4 {
+        let width = 4-width_index
+        let previous = Map.new<str,u64>()
+        for i in 0..nodes.len()+1-width {
+            let key = if i%2 == 0 { "f" } else { "i" }
+            for k in 0..width {
+                let x = nodes[i+k].value
+                key.push(",$x")
+            }
+            if previous.lookup(key) is .Some(j) {
+                let same = true
+                for k in 0..width { if nodes[j+k].forced != nodes[i+k].forced { same = false } }
+                let cut = j*nodes.len()+i
+                if same && !cuts.contains(cut) { cuts.push(cut) }
+            }
+            previous.insert(key,i)
+        }
+    }
+    cuts.sort()
+    cuts
+}
+
+fn ListSearch.chunks(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    let tape = list_tape_values(s.best)
+    let n = tape.len()
+    let k = std.num.min(5,n-1)
+    while k > 0 {
+        for i in 0..n-k+1 { s.raw(remove_chunk(tape,i,k),pred) }
+        k = k-1
+    }
+    k = std.num.min(8,n-1)
+    while k > 0 {
+        let j = n-k
+        while j > 0 {
+            j = j-1
+            let xs = remove_chunk(tape,j,k)
+            s.raw(xs,pred)
+            if j > 0 && tape[j-1] != 0 {
+                xs[j-1] = xs[j-1]-1
+                s.raw(xs,pred)
+            }
+        }
+        k = k-1
+    }
+    let nodes = s.g.list_nodes(s.best,.Stop)
+    if nodes.len() >= 4 {
+        let cuts = repeated_cuts(nodes)
+        for j in 0..cuts.len() {
+            let cut = cuts[cuts.len()-1-j]
+            let start = cut/nodes.len()
+            let end = cut%nodes.len()
+            let now = list_tape_values(s.best)
+            if end <= now.len() { s.raw(remove_chunk(now,start,end-start),pred) }
+        }
+    }
+    let current = list_tape_values(s.best)
+    k = current.len()
+    while k > 0 {
+        let i: u64 = 0
+        while i+k <= current.len() {
+            if current[i] == 0 {
+                i = i+1
+                continue
+            }
+            let first = i+i%2
+            if (first >= 2*s.g.minimum || first >= i+k) && (i+k < current.len() || s.best.len() < s.g.maximum) {
+                let xs = current.clone()
+                for j in i..i+k { xs[j] = 0 }
+                s.raw(xs,pred)
+            }
+            i = i+k
+        }
+        k = k/2
+    }
+}
+
+fn ListSearch.neighbors(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    for i in 0..s.best.len() {
+        let _ = s.put(i,s.best[i]+1,.Probe,pred)
+        let _ = s.put(i,s.g.high,.Probe,pred)
+    }
+    // A continuation consumes at most eight new elements. The marker
+    // after the eighth may request one more and interrupt the example.
+    if !s.best.is_empty() && s.best.len() < s.g.maximum {
+        let child = s.root.child(false)
+        let xs = s.best.clone()
+        loop {
+            xs.push(child.integer(0,s.g.high))
+            if s.g.more(mut child,xs.len(),0).value == 0 {
+                let _ = s.attempt(xs,.Continue,pred)
+                break
+            }
+            if xs.len() == s.best.len()+8 {
+                s.interrupt(xs,.MissingValue,true)
+                break
+            }
+        }
+    }
+    for i in 0..s.best.len() {
+        for k in 1..6 {
+            let _ = s.put(i,s.best[i]+k.to_i64(),.Inspect,pred)
+            let _ = s.put(i,s.best[i]-k.to_i64(),.Inspect,pred)
+        }
+    }
+}
+
+@derive(Copy, Eq)
+enum ListPass { Delete, Duplicates, Zero, Sort, Chunks, Simplify, Bisect, Offset, Transfer, Together, Neighbors }
+
+fn ListSearch.run_pass(mut s: ListSearch, pass: ListPass, pred: Vec<i64> -> Verdict) {
+    match pass {
+        .Delete => s.delete_spans(pred),
+        .Duplicates => s.duplicates(pred),
+        .Zero => {
+            if s.g.minimum > 0 {
+                let zeros = Vec.new<i64>()
+                for i in 0..s.g.minimum { zeros.push(0) }
+                let _ = s.attempt(zeros,.Reduce,pred)
+            }
+            loop {
+                let old = s.best.clone()
+                for i in 0..s.best.len() { let _ = s.put(i,0,.Reduce,pred) }
+                if old == s.best { break }
+            }
+        },
+        .Sort => {
+            let xs = s.best.clone()
+            xs.sort()
+            let _ = s.attempt(xs,.Reduce,pred)
+        },
+        .Chunks => if s.best.len() > 1 { s.chunks(pred) },
+        .Simplify => s.binary_pass(false,pred),
+        .Bisect => s.binary_pass(true,pred),
+        .Offset => s.lower_offset(pred),
+        .Transfer => s.transfer(pred),
+        .Together => s.lower_together(pred),
+        .Neighbors => s.neighbors(pred)
+    }
+}
+
+fn ListSearch.reduce(mut s: ListSearch, pred: Vec<i64> -> Verdict) {
+    s.seen.insert(std.json.encode(s.best),true)
+    let _ = mark_prefixes(mut s.complete,s.g.list_nodes(s.best,.Stop))
+    for i in 0..s.best.len() {
+        if s.best[i] <= 10 { let _ = s.put(i,0,.Inspect,pred) }
+    }
+    let order: Vec<ListPass> = [.Delete,.Duplicates,.Zero,.Sort,.Chunks,.Simplify,.Bisect,
+                                  .Offset,.Transfer,.Together,.Neighbors]
+    // Preserve relative priority inside the three groups on every sweep.
+    loop {
+        let shorter = Vec.new<ListPass>()
+        let improved = Vec.new<ListPass>()
+        let idle = Vec.new<ListPass>()
+        for pass in order {
+            let old = s.best.clone()
+            s.run_pass(pass,pred)
+            if s.best.len() < old.len() { shorter.push(pass) }
+            else if s.best != old { improved.push(pass) }
+            else { idle.push(pass) }
+        }
+        if shorter.is_empty() && improved.is_empty() { return }
+        for pass in improved { shorter.push(pass) }
+        for pass in idle { shorter.push(pass) }
+        order = shorter
+    }
+}
+
+fn Series.shrinkable_list(g: Series) -> bool {
+    g.fixed_pair() || (g.kind == .List && g.low == 0 && g.high >= 0 && g.high <= (1i64<<61) &&
+        g.minimum < g.maximum && g.maximum <= 1024)
+}
+
+pub fn Series.check_list(g: Series, settings: Settings, pred: Vec<i64> -> Verdict) -> Option<CountReport> {
+    if !g.shrinkable_list() || settings.budget == 0 { return .None }
+    let root = Stream.new(settings.seed)
+    let copies = Mutations { seen: [], source: [] }
+    let trace = Vec.new<CountEvent>()
+    let valid: u64 = 0
+    let rejected: u64 = 0
+    while valid < settings.budget {
+        let prefix = copies.prefix(mut root,.List,g.low,g.high)
+        let stream = root.child(trace.is_empty() && settings.budget > 1)
+        let xs = g.event(mut stream,prefix).draws
+        let verdict = pred(xs)
+        trace.push(g.list_event(xs,.Generate,verdict,false))
+        if verdict == .Fail {
+            for i in 0..5 {
+                if pred(xs) != .Fail { return .None }
+                trace.push(g.list_event(xs,.Unreported,.Fail,false))
+            }
+            let best = Vec.new<i64>()
+            if g.fixed_pair() { best = g.reduce_pair(xs,mut trace,pred) }
+            else {
+                let s = ListSearch { g, root, best: xs.clone(), checkpoint: xs.clone(), touched: [],
+                    seen: Map.new<str,bool>(), complete: Map.new<str,bool>(), partial: Map.new<str,bool>(), trace: [] }
+                s.reduce(pred)
+                best = s.best
+                for event in s.trace { trace.push(event.clone()) }
+            }
+            if pred(best) != .Fail { return .None }
+            trace.push(g.list_event(best,.Final,.Fail,false))
+            let blob = series_blob(trace[trace.len()-1].choices)
+            return .Some(CountReport { status: .Fail, trace, blob })
+        }
+        copies.record(xs,verdict == .Pass && valid >= 9 && prefix.is_empty(),0)
+        if verdict == .Pass { valid = valid+1 }
+        else {
+            rejected = rejected+1
+            if valid < 10 && rejected >= 50 && !settings.suppress_filter {
+                return .Some(CountReport { status: .FilterTooMuch, trace })
+            }
+            if rejected > 458+100*valid { break }
+        }
+    }
+    .Some(CountReport { status: if valid == 0 { .Unsatisfiable } else { .Pass }, trace })
+}

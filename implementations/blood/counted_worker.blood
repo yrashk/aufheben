@@ -1,6 +1,6 @@
 namespace hegel
 
-fn counted_event(mut out: str, e: CountEvent, pair: bool) {
+fn counted_event(mut out: str, e: CountEvent, nested: bool) {
     let phase = match e.phase {
         .Generate => "generate", .Unreported => "unreported", .Shrink => "shrink", .Final => "final"
     }
@@ -8,7 +8,7 @@ fn counted_event(mut out: str, e: CountEvent, pair: bool) {
         match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
     }
     let draws = std.json.encode(e.draws)
-    if pair && !e.interrupted { draws = "[$draws]" }
+    if nested && !e.interrupted { draws = "[$draws]" }
     out.push("{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":$draws,\"choice_nodes\":")
     if e.phase == .Unreported { out.push("null") } else { append_choices(mut out,e.choices) }
     if e.phase == .Shrink { out.push(",\"accepted\":${e.accepted}") }
@@ -28,11 +28,11 @@ fn counted_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json
     sequence_report(r,false)
 }
 
-fn sequence_report(r: CountReport, pair: bool) -> str {
+fn sequence_report(r: CountReport, nested: bool) -> str {
     let out = "{\"trace\":["
     for i in 0..r.trace.len() {
         if i > 0 { out.push(",") }
-        counted_event(mut out,r.trace[i],pair)
+        counted_event(mut out,r.trace[i],nested)
     }
     out.push("],\"result\":")
     match r.status {
@@ -41,7 +41,7 @@ fn sequence_report(r: CountReport, pair: bool) -> str {
         .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
         .Fail => {
             let draws = std.json.encode(r.trace[r.trace.len()-1].draws)
-            if pair { draws = "[$draws]" }
+            if nested { draws = "[$draws]" }
             out.push("{\"status\":\"fail\",\"draws\":$draws,\"blob\":\"${r.blob}\"}")
         }
     }

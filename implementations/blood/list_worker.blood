@@ -76,7 +76,7 @@ fn list_series(p: std.json.Cursor) -> Series fails { std.json.Bad } {
              minimum: p.field("minimum")?.as_u64()?, maximum: p.field("maximum")?.as_u64()? }
 }
 
-fn pair_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json.Bad } {
+fn list_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json.Bad } {
     let g = list_series(p)?
     let .Some(condition) = integer_predicate(p,false)? else { return BAD.clone() }
     let c = req.field("seed")?
@@ -84,7 +84,7 @@ fn pair_run(req: std.json.Cursor, p: std.json.Cursor) -> str fails { std.json.Ba
     let budget = req.u64_or("budget",32)?
     if budget > 10000 { return BAD.clone() }
     let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
-    let result = g.check_pair(settings) { xs => condition.verdict(xs) }
+    let result = g.check_list(settings) { xs => condition.verdict(xs) }
     let .Some(r) = result else { return BAD.clone() }
     sequence_report(r,true)
 }

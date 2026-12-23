@@ -50,7 +50,7 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     }
     if kind == "binary" || kind == "text" || kind == "characters" { return sized_run(req,p,kind,op)? }
     if kind == "integer" || kind == "affine" { return scalar_run(req,p,op)? }
-    if op == "run" && kind == "list" && p.get_field("fail_at")?.is_some() { return pair_run(req,p)? }
+    if op == "run" && kind == "list" && p.get_field("fail_at")?.is_some() { return list_run(req,p)? }
     if op == "run" && kind == "counted" { return counted_run(req,p)? }
     if op == "replay" && (kind == "list" || kind == "counted") {
         return replay_sequence(p,kind == "counted",req.field("blob")?.as_str()?)?

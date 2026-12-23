@@ -1,0 +1,61 @@
+namespace hegel
+
+test "a sum larger than two elements shrinks by moving weight right" {
+    let g = Series { kind: .List, high: 6, maximum: 4 }
+    let result = g.check_list(Settings { seed: 0, budget: 32 }) { xs =>
+        let total: i64 = 0
+        for x in xs { total = total+x }
+        if total >= 14 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 173
+    assert r.trace[172].draws == [2,6,6]
+    let fixed = g.inspect_list(r.blob) { xs =>
+        let total: i64 = 0
+        for x in xs { total = total+x }
+        if total > 14 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(replay) = fixed else { assert false
+        return }
+    assert replay.verdict == .Pass && replay.event.draws == [2,6,6]
+}
+
+test "a continuation can ask for a ninth extra element" {
+    let g = Series { kind: .List, high: 1, minimum: 1, maximum: 12 }
+    let result = g.check_list(Settings { seed: 0, budget: 32 }) { xs =>
+        if xs.contains(1) { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 24 && r.trace[23].draws == [1]
+    let overflow = false
+    for e in r.trace {
+        if e.interrupted && e.choices.len() == 19 {
+            assert e.draws.is_empty()
+            assert e.choices[18].flag && !e.choices[18].forced && e.choices[18].value == 1
+            overflow = true
+        }
+    }
+    assert overflow
+}
+
+test "required markers survive deletion and interruption" {
+    let g = Series { kind: .List, high: 5, minimum: 2, maximum: 5 }
+    let result = g.check_list(Settings { seed: 0, budget: 32 }) { xs =>
+        let total: i64 = 0
+        for x in xs { total = total+x }
+        if total >= 4 { Verdict.Fail } else { Verdict.Pass }
+    }
+    let .Some(r) = result else { assert false
+        return }
+    assert r.trace.len() == 53 && r.trace[52].draws == [0,4]
+    let partial: u64 = 0
+    for e in r.trace {
+        if e.interrupted { partial = partial+1 }
+        for i in 0..std.num.min(4u64,e.choices.len()) {
+            if i%2 == 0 { assert e.choices[i].forced && e.choices[i].value == 1 }
+        }
+    }
+    assert partial == 23
+}
