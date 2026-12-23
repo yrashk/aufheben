@@ -54,6 +54,21 @@ end
     end
 end
 
+@testset "Unused text preserves non-scalar words" begin
+    firstdraw = A.Object("kind"=>"boolean")
+    both = A.Object("kind"=>"tuple","parts"=>[firstdraw,
+        A.Object("kind"=>"text","minimum"=>1,"maximum"=>1,"alphabet"=>"a")])
+    prefix = hex2bytes("000200000001010401000000")
+    for cp in ["00d80000","00001100","ffffffff"]
+        encoded = A.base64encode(vcat(prefix,hex2bytes(cp)))
+        tape = A.choices(encoded)
+        @test A.choices(A.blob(tape))[2].data == tape[2].data
+        @test A.replay(firstdraw,encoded)["draws"] == [true]
+        @test_throws ArgumentError A.replay(both,encoded)
+    end
+    @test_throws ArgumentError A.choices(A.base64encode(vcat(prefix,zeros(UInt8,3))))
+end
+
 @testset "Strings and bytes" begin
     check(x->isvalid(x) && 3 <= length(x) <= 12, text(3,12))
     check(x->length(x) == 5, binary(5,5))

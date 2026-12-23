@@ -201,3 +201,11 @@ python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
   --worker julia 'julia --project=../implementations/julia ../implementations/julia/worker.jl' \
   --out /tmp/julia-address-replay.json
 ```
+
+### Text after the last draw
+
+A V1 tape can end with unused text containing a surrogate or a value
+above U+10FFFF. The decoder preserves these 32-bit words as an opaque
+field. Consuming the field as a string fails. A truncated field makes
+the whole tape invalid, even when unused. The native tests cover both
+cases and verify a lossless round trip of the unused bytes.
