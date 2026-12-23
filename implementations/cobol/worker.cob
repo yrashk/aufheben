@@ -1,5 +1,5 @@
 identification division.
-program-id. scalar-worker.
+program-id. aufheben-worker.
 data division.
 working-storage section.
 copy "aufheben-data.cpy".
@@ -25,6 +25,26 @@ copy "aufheben-data.cpy".
 01 hi-text pic -(4)9.
 01 value-text pic x(5).
 01 result-text pic x(64).
+01 parse-error usage binary-char.
+01 pos-in-program usage binary-long.
+01 depth-now usage binary-long.
+01 item-count usage binary-long.
+01 plan-size usage binary-long.
+01 step-at usage binary-long.
+01 item-at usage binary-long.
+01 draw-plan pic x(8192).
+01 tuple-shape.
+    02 frame occurs 32 times.
+        03 frame-kind pic x(12).
+        03 frame-p pic x(48).
+        03 has-parts usage binary-char.
+        03 child-count usage binary-long.
+01 flags-in-draw.
+    02 flag-item occurs 64 times.
+        03 flag-probability pic 9v9(37) packed-decimal.
+        03 flag-p-text pic x(48).
+        03 flag-forced pic x(5).
+        03 flag-value pic x(5).
 procedure division.
     perform forever
         move spaces to input-line
@@ -36,7 +56,7 @@ procedure division.
     end-perform
     goback.
 
-*> The protocol uses canonical flat scalar records. A tagged seed may
+*> The protocol uses canonical scalar or Boolean tuple records. A tagged seed may
 *> exceed the signed 64-bit limit, so retain all its decimal digits.
 request-case.
     move spaces to compact-line
@@ -58,7 +78,14 @@ request-case.
     end-if
     move '"fail_at":' to field-name perform extract-field
     if field-token not = space perform unsupported exit paragraph end-if
-    move '"kind":' to field-name perform extract-field
+    *> Locate products before looking up kind. Object member order can put
+    *> a nested leaf's kind before that of its parent.
+    move '"parts":' to field-name perform extract-field
+    if field-token = space
+        move '"kind":' to field-name perform extract-field
+    else
+        move '"tuple"' to field-token
+    end-if
     evaluate field-token
       when '"integer"'
         move 0 to boolean-case
@@ -80,28 +107,12 @@ request-case.
         move 1 to boolean-case
         move '"p":' to field-name perform extract-field
         if field-token = space move '0.5' to field-token end-if
-        move field-token to p-text
-        move function upper-case(p-text) to field-token
-        if function test-numval-f(field-token) not = 0
-            perform unsupported exit paragraph
-        end-if
-        if field-token(1:1) = '-' or function numval-f(field-token) > 1
-            perform unsupported exit paragraph
-        end-if
-        compute ah-probability = function numval-f(field-token)
-        *> Positive probabilities below the 37-digit decimal resolution
-        *> still consume a word and have an unforced zero threshold.
-        if ah-probability = 0
-            perform varying scan-at from 1 by 1 until scan-at > length of field-token
-                if field-token(scan-at:1) = 'E' or space exit perform end-if
-                if field-token(scan-at:1) >= '1' and field-token(scan-at:1) <= '9'
-                    move 0.0000000000000000000000000000000000001 to ah-probability
-                    exit perform
-                end-if
-            end-perform
-        end-if
-        move 'false' to forced-text
-        if ah-probability = 0 or 1 move 'true' to forced-text end-if
+        perform parse-probability
+        if parse-error = 1 perform unsupported exit paragraph end-if
+      when '"tuple"'
+        move 2 to boolean-case
+        perform parse-tuple
+        if parse-error = 1 perform unsupported exit paragraph end-if
       when other
         perform unsupported exit paragraph
     end-evaluate
@@ -118,6 +129,11 @@ request-case.
         perform unsupported exit paragraph
     end-if
     compute ah-budget = function numval(field-token)
+    if boolean-case = 2
+        if ah-budget > 10 perform unsupported exit paragraph end-if
+        perform run-tuple
+        exit paragraph
+    end-if
     move '"multiple_of":' to field-name perform extract-field
     move 1 to divisor
     if field-token not = space
@@ -130,6 +146,151 @@ request-case.
     move 0 to suppress-health
     if field-token = 'true' move 1 to suppress-health end-if
     perform run-property.
+
+parse-probability.
+    move 0 to parse-error
+    move field-token to p-text
+    move function upper-case(p-text) to field-token
+    if function test-numval-f(field-token) not = 0
+        move 1 to parse-error exit paragraph
+    end-if
+    if field-token(1:1) = '-' or function numval-f(field-token) > 1
+        move 1 to parse-error exit paragraph
+    end-if
+    compute ah-probability = function numval-f(field-token)
+    *> Positive probabilities below the 37-digit decimal resolution
+    *> still consume a word and have an unforced zero threshold.
+    if ah-probability = 0
+        perform varying scan-at from 1 by 1 until scan-at > length of field-token
+            if field-token(scan-at:1) = 'E' or space exit perform end-if
+            if field-token(scan-at:1) >= '1' and field-token(scan-at:1) <= '9'
+                move 0.0000000000000000000000000000000000001 to ah-probability
+                exit perform
+            end-if
+        end-perform
+    end-if
+    move 'false' to forced-text
+    if ah-probability = 0 or 1 move 'true' to forced-text end-if.
+
+*> Compile the Boolean shape before emitting any JSON. Brackets and
+*> commas preserve nesting while each X addresses one flat tape entry.
+parse-tuple.
+    move 0 to parse-error depth-now plan-size item-count
+    move 1 to pos-in-program
+    unstring compact-line delimited by '"program":'
+        into remaining-text with pointer pos-in-program
+    end-unstring
+    perform until pos-in-program > end-at or parse-error = 1
+        *> Leave room for the longest field name in the lookahead.
+        if pos-in-program > length of compact-line - 8
+            move 1 to parse-error exit paragraph
+        end-if
+        evaluate true
+          when compact-line(pos-in-program:1) = '{'
+            if depth-now > 0
+                if has-parts(depth-now) not = 1
+                    move 1 to parse-error exit paragraph
+                end-if
+                if child-count(depth-now) > 0
+                    add 1 to plan-size move ',' to draw-plan(plan-size:1)
+                end-if
+                add 1 to child-count(depth-now)
+            end-if
+            if depth-now >= 32 move 1 to parse-error exit paragraph end-if
+            add 1 to depth-now
+            initialize frame(depth-now)
+            add 1 to pos-in-program
+          when depth-now = 0
+            move 1 to parse-error exit paragraph
+          when compact-line(pos-in-program:7) = '"kind":'
+            add 7 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-kind(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
+          when compact-line(pos-in-program:4) = '"p":'
+            add 4 to pos-in-program
+            unstring compact-line delimited by ',' or '}'
+                into frame-p(depth-now) with pointer pos-in-program
+            end-unstring
+            subtract 1 from pos-in-program
+          when compact-line(pos-in-program:9) = '"parts":['
+            if has-parts(depth-now) not = 0 move 1 to parse-error exit paragraph end-if
+            move 1 to has-parts(depth-now)
+            add 1 to plan-size move '[' to draw-plan(plan-size:1)
+            add 9 to pos-in-program
+          when compact-line(pos-in-program:1) = ']'
+            if has-parts(depth-now) not = 1 move 1 to parse-error exit paragraph end-if
+            move 2 to has-parts(depth-now)
+            add 1 to plan-size move ']' to draw-plan(plan-size:1)
+            add 1 to pos-in-program
+          when compact-line(pos-in-program:1) = ','
+            add 1 to pos-in-program
+          when compact-line(pos-in-program:1) = '}'
+            perform finish-part
+            subtract 1 from depth-now
+            if depth-now = 0 exit paragraph end-if
+            add 1 to pos-in-program
+          when other
+            move 1 to parse-error
+        end-evaluate
+    end-perform
+    move 1 to parse-error.
+
+finish-part.
+    if frame-kind(depth-now) = '"tuple"'
+        if has-parts(depth-now) not = 2 or child-count(depth-now) = 0
+            move 1 to parse-error
+        end-if
+        exit paragraph
+    end-if
+    if has-parts(depth-now) not = 0 or item-count >= 64
+        move 1 to parse-error exit paragraph
+    end-if
+    evaluate frame-kind(depth-now)
+      when '"boolean"' move '0.5' to field-token
+      when '"weighted"' move frame-p(depth-now) to field-token
+      when other move 1 to parse-error exit paragraph
+    end-evaluate
+    perform parse-probability
+    if parse-error = 1 exit paragraph end-if
+    add 1 to item-count
+    move ah-probability to flag-probability(item-count)
+    move p-text to flag-p-text(item-count)
+    move forced-text to flag-forced(item-count)
+    add 1 to plan-size move 'X' to draw-plan(plan-size:1).
+
+run-tuple.
+    perform ah-start
+    display '{"trace":[' with no advancing
+    perform varying valid-count from 1 by 1 until valid-count > ah-budget
+        perform ah-next-case
+        if valid-count > 1 display ',' with no advancing end-if
+        display '{"phase":"generate","verdict":"pass","draws":[' with no advancing
+        move 0 to item-at
+        perform varying step-at from 1 by 1 until step-at > plan-size
+            if draw-plan(step-at:1) = 'X'
+                add 1 to item-at
+                move flag-probability(item-at) to ah-probability
+                perform ah-draw-boolean
+                if ah-boolean = 1 move 'true' to flag-value(item-at)
+                else move 'false' to flag-value(item-at) end-if
+                display function trim(flag-value(item-at)) with no advancing
+            else
+                display draw-plan(step-at:1) with no advancing
+            end-if
+        end-perform
+        display '],"choice_nodes":[' with no advancing
+        perform varying item-at from 1 by 1 until item-at > item-count
+            if item-at > 1 display ',' with no advancing end-if
+            display '{"value":' function trim(flag-value(item-at))
+                    ',"type":"boolean","was_forced":' function trim(flag-forced(item-at))
+                    ',"constraints":{"p":' function trim(flag-p-text(item-at)) '}}'
+                    with no advancing
+        end-perform
+        display ']}' with no advancing
+    end-perform
+    display '],"result":{"status":"pass"}}'.
 
 extract-field.
     move space to field-token remaining-text

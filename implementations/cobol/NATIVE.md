@@ -45,3 +45,11 @@ the binary significand to nearest with ties to even, and then computes
 the unsigned threshold. The [tests](tests.cob) pin both decisions and
 the threshold near 2⁻⁶⁴. With GnuCOBOL 3.2.0, all 32 decision probes,
 64 endpoint probes and 32 fair-coin histories matched after this change.
+
+## Tuple projection
+
+The worker checks the compact program before writing any response.
+It keeps the nesting delimiters in a draw plan and the leaf probabilities
+in a separate table. The ordinary Boolean paragraph runs once per leaf,
+keeping the same child stream across tuple boundaries. A nested regression
+with seed 3 checks that forced flags do not advance the suffix.
