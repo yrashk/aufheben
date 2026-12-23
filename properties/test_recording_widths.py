@@ -3,7 +3,9 @@ import json
 import runpy
 from unittest import TestCase
 
-from recording_widths import REPORTS, SIZES, decimal_edges, long_distances, measure, probes, signed_distances, summary
+from recording_widths import (REPORTS, SIZES, compression_edges, decimal_edges, long_distances,
+                              measure, probes, raised_edges, signed_distances, suite, summary)
+from mixed_campaign import payload
 from recheck import replay_difference
 
 
@@ -97,6 +99,67 @@ class RecordingWidths(TestCase):
             self.assertEqual([b[-1] for b in bodies], [127, 128, 0, 255])
             for pos, neg in (bodies[:2], bodies[2:]):
                 self.assertEqual(bytes(v ^ 255 for v in pos), neg)
+
+    def test_compression_must_save_space(self):
+        codec = runpy.run_path(str(REPORTS.parents[1] / 'implementations/python/hegel/short_deflate.py'))
+        rows = list(probes(compression_edges()))
+        previous = report('-edges-before')
+        for key, value in summary(rows).items():
+            self.assertEqual(previous[key], value)
+        self.assertEqual(previous['workers'].keys(), report()['workers'].keys())
+        lagging = {'ada', 'cobol', 'fortran', 'lira', 'pascal', 'smalltalk'}
+        for worker, groups in previous['workers'].items():
+            result = groups['compression-edge']
+            self.assertEqual(result['envelope'], 6 if worker in lagging else 0)
+            self.assertEqual(result['exact'] + result['envelope'], 40)
+        margins = []
+        for _, size, _, _, run in rows:
+            blob = run['result']['blob']
+            body = payload(blob)
+            packed = codec['compress'](body)
+            margins.append(size - len(packed))
+            expected = b'\1' + packed if len(packed) < size else b'\0' + body
+            self.assertEqual(base64.b64decode(blob), expected)
+            if size == len(packed):
+                # A writer using <= would save the right value in the wrong form.
+                wrong = dict(event=run['trace'][-1], blob=base64.b64encode(b'\1'+packed).decode())
+                self.assertIsNone(replay_difference(run, wrong))
+                self.assertEqual(replay_difference(run, wrong, exact_blob=True)['category'], 'replay:envelope')
+        self.assertEqual(margins[:10:2], [-2, -1, 0, 1, 2])
+        self.assertEqual(margins.count(0), 8)
+        self.assertEqual(sum(m > 0 for m in margins), 6)
+
+    def test_threshold_changes_only_the_verdict(self):
+        rows = list(raised_edges())
+        data = report('-raised')
+        for key, value in summary(rows).items():
+            self.assertEqual(data[key], value)
+        self.assertEqual(data['workers'].keys(), report()['workers'].keys())
+        for worker, groups in data['workers'].items():
+            self.assertEqual(groups, {'raised': dict(exact=40, error=0, envelope=0, event=0, first={})},
+                             worker)
+        for raised, original in zip(rows, probes(compression_edges()), strict=True):
+            self.assertEqual(raised[3], original[3])
+            self.assertEqual(raised[4]['result']['blob'], original[4]['result']['blob'])
+            self.assertEqual(raised[4]['trace'], [dict(original[4]['trace'][0], verdict='pass')])
+        self.assertEqual(measure('python -S ../implementations/python/worker.py', rows),
+                         data['workers']['python'])
+
+    def test_combined_replay(self):
+        rows = list(probes(suite()))
+        result = report('-suite')
+        self.assertEqual(len({str(row[2]['lo']) for row in rows}), 696)
+        self.assertEqual(len(rows), 696)
+        for key, value in summary(rows).items():
+            self.assertEqual(result[key], value)
+        self.assertEqual(result['workers'].keys(), report()['workers'].keys())
+        for worker, groups in result['workers'].items():
+            self.assertEqual(groups.keys(), result['counts'].keys())
+            for key, count in result['counts'].items():
+                self.assertEqual(groups[key], dict(exact=count, error=0, envelope=0, event=0, first={}),
+                                 (worker, key))
+        self.assertEqual(measure('python -S ../implementations/python/worker.py', rows),
+                         result['workers']['python'])
 
     def test_results(self):
         for suffix, rows, paths, exact in [('', self.rows, 42, 24), ('-distance', self.extra, 22, 22),

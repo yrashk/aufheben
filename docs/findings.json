@@ -2275,6 +2275,13 @@
       "title": "Odin could save a positive integer after observing a negative one",
       "case": "Replay −10⁶²⁴. The callback saw the right number. The last byte of the saved integer was 7e instead of fe.",
       "body": "**Fixed in Odin.** The [decimal comparison](properties/reports/recording-widths-decimal.json) caught two changed payloads near −10¹⁰²⁴. Checking smaller powers of ten reproduced the problem at −10⁶²⁴. The bad byte was present before compression.\n\nOdin stores the magnitude in 63-bit limbs. Reading eight bits for a partial final byte could include bits beyond the last limb. The writer now reads only the significant bits before inverting the magnitude minus one. The [native regression](implementations/odin/tests/decimal_test.odin) checks the byte and the reopened number. Both Odin and Clever matched all 16 [reference recordings](properties/reports/recording-widths-recheck-decimal.json)."
+    },
+    {
+      "id": "F256",
+      "category": "Replay",
+      "title": "A one-byte saving changed the recording flag",
+      "case": "Keep a 47-byte body. Seven low zero bytes give a tie. Eight reduce the compressed size to 46 bytes.",
+      "body": "**Fixed on the measured inputs.** Rust keeps the raw form in a tie. It switches to compression when the result saves even one byte. The flag occupies one byte in either form.\n\nThe [first comparison](properties/reports/recording-widths-edges-before.json) found that Ada, COBOL, Fortran, Lira, Pascal and Smalltalk always wrote raw bytes on these inputs. Each matched 34 of 40 recordings. Checking just the integer or its decoded bytes missed the other six.\n\nAll 42 measured paths matched the [combined sample](properties/reports/recording-widths-suite.json), including eight ties. Raising the [failure threshold](properties/reports/recording-widths-raised.json) changed the verdict and preserved the recording. [Try the two adjacent cases in Pascal](implementations/pascal/README.md#when-does-one-byte-matter)."
     }
   ]
 }

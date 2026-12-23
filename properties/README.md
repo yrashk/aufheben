@@ -6423,3 +6423,54 @@ and [ten rechecks](reports/recording-widths-extended-signed-distances.json)
 use the same 36 cases. Each worker must read both raw and compressed forms.
 These cases are disjoint from the 597 width and seven distance cases.
 The reports remain supplemental and do not contribute to the ranking.
+
+### When compression breaks even
+
+Run the complete single-integer comparison from `properties`. Replace
+`--suite` with `--compression-edges` to run only the 40 size comparisons.
+
+```sh
+python recording_widths.py --suite --worker pascal ../implementations/pascal/build/worker --out /tmp/pascal-replay.json
+python -m unittest test_recording_widths
+```
+
+For a 47-byte body, increase the number of low zero bytes from five to
+nine. Fill the remaining space with successive bytes of a fixed arithmetic
+sequence and keep the high byte equal to one. The compressed size goes
+from 49 to 45 bytes. Seven zeros give a tie and eight save a byte. The
+writer keeps the raw form on a tie. Invert the integer and repeat, then
+try 48, 64 and 301 bytes to exercise dynamic code tables. The
+[negative control](test_recording_widths.py) deliberately saves a
+compressed tie. Its callback and choices match, but exact replay fails.
+
+The [combined run](reports/recording-widths-suite.json) uses one process
+per path. It replays the 597 width cases, seven long matches, 16 decimal
+boundaries, 36 paired sign and distance cases, and 40 compression decisions.
+Each of the 696 distinct integers appears twice, once in each input form.
+CI checks the ordered sample digest, every subset total and both Python
+implementations on the width cases. It reruns the combined sample on the
+Python engine. See the [earlier edge results](reports/recording-widths-edges-before.json)
+for the six workers that previously always wrote raw recordings.
+
+To repeat the separate generated check on a built worker, use this command.
+It intentionally keeps one input also present in the combined sample.
+The other 63 are new. The check has no effect on rankings.
+
+```sh
+python - <<'PY'
+from recording_widths import generated, measure, probes
+rows = list(probes(('holdout', case) for case in generated(719391472, 64)))
+result = measure('../implementations/lira/build/worker', rows)['holdout']
+assert result['exact'] == 64, result
+PY
+```
+
+### Replay after raising the threshold
+
+Use `--raised-edges` in place of `--suite` to reuse the 40 compression
+boundary inputs under a different predicate. For each singleton value
+`x`, change `fail_at` from `x` to `x + 1`. Both encodings must give
+`DidNotReproduce` on the pinned reference. The worker protocol also
+requires one passing callback with the original choices and the same
+canonical recording. The [raised results](reports/recording-widths-raised.json)
+measure this additional behavior separately from the distinct input count.

@@ -4433,3 +4433,30 @@ on both the width and decimal samples. Ada, COBOL, Fortran, Lira, Pascal
 and Smalltalk matched the events and payloads but used different envelopes.
 The standalone seven-distance subset now covers 34 paths. Native Rattle
 remains unmeasured here.
+
+### Saving a byte versus breaking even
+
+A [40-integer boundary check](properties/reports/recording-widths-edges-before.json)
+varied the length of the low repeated bytes while holding signed width
+fixed. The reference saved raw bytes in 26 cases where compression cost
+space and in all eight ties. Six recordings saved space. Before the fix,
+Ada, COBOL, Fortran, Lira, Pascal and Pharo each preserved all choices
+but missed those six envelopes.
+
+The [combined comparison](properties/reports/recording-widths-suite.json)
+at `f5d563d` ran 696 distinct integers in both forms on each of 42 worker
+paths. All 58,464 responses matched the expected callback, choice bytes
+and exact recording. Native Rattle was unmeasured. The
+[raised-threshold check](properties/reports/recording-widths-raised.json)
+at `a17ce23` reused the 40 boundary inputs. All 42 paths preserved the
+recording and reported a pass in both forms. The six updated writers also
+matched 64 Hegel-generated inputs at seed 719391472, including 63 outside
+the suite. See [commands](properties/README.md#when-compression-breaks-even).
+
+These are supplementary replay measurements for one consumed integer
+and bodies up to 1,024 bytes. They do not establish generation, shrinking,
+arbitrary Huffman tables or multi-choice equivalence. The six writers
+keep raw bodies outside their supported range. Pharo's standalone verifier
+matched 327 histories and skipped 412. The other five new encoders were
+checked through native tests and worker replay, without claiming the
+standalone corpus for those ports.

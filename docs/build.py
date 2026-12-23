@@ -1161,6 +1161,30 @@ def recording_width_law(data):
                      f'<td>{envelope}</td><td>{event}</td><td>{error}</td><td>{bonus}</td><td>{signed}</td></tr>'))
     table = ''.join(row for _, _, row in sorted(rows))
     complete = sum(n == size for n, _, _ in rows)
+    suite = json.loads((directory / 'recording-widths-suite.json').read_text())
+    edges = json.loads((directory / 'recording-widths-edges-before.json').read_text())
+    require(suite['workers'].keys() == edges['workers'].keys() == after['workers'].keys(),
+            'Combined replay paths changed')
+    require(suite['counts'] == {**after['counts'], **far['counts'], **decimal['counts'],
+                                **signs['counts'], **edges['counts']}, 'Missing replay subset')
+    raised = json.loads((directory / 'recording-widths-raised.json').read_text())
+    require(raised['workers'].keys() == suite['workers'].keys() and
+            raised['counts']['raised'] == suite['counts']['compression-edge'],
+            'Raised threshold sample changed')
+    total = sum(suite['counts'].values())
+    winners = 0
+    results = []
+    for key in sorted(suite['workers'], key=labels.get):
+        groups = suite['workers'][key]
+        widths = sum(groups[k]['exact'] for k in after['counts'])
+        counts = [widths] + [groups[k]['exact'] for k in
+                             ('distance', 'decimal', 'signed-distance', 'compression-edge')]
+        winners += sum(counts) == total
+        name = worker_link(labels[key], key, profiles)
+        cells = ''.join(f'<td>{n}</td>' for n in counts)
+        passed = raised['workers'][key]['raised']['exact']
+        results.append(f'<tr><th>{name}</th>{cells}<td>{passed}</td></tr>')
+    edge_count = edges['counts']['compression-edge']
     source = (ROOT / 'properties/recording_widths.py').read_text()
     lines = source.splitlines(keepends=True)
     code = ''.join(excerpt(lines, node, node.name, 'recording_widths.py')
@@ -1176,6 +1200,35 @@ def recording_width_law(data):
     or <a href="implementation-logtalk.html#guide-what-changes-at-48-bytes">Logtalk</a>.
     Each worker gets the reference recording and the same choices packed the other way.
     It must return the same callback, signed integer bytes and reference recording both times.</p>
+    <h3>How much does a single zero save?</h3>
+    <p>Keep the body at 47 bytes. Start the integer with a run of zeros,
+    then fill the remaining space with a sequence of different bytes.
+    A tie keeps the raw body. Saving just one byte changes the flag.</p>
+    <table><thead><tr><th>Low zero bytes</th><th>Compressed size</th><th>Saved form</th></tr></thead>
+    <tbody><tr><th>6</th><td>48 bytes</td><td>Raw</td></tr>
+    <tr><th>7</th><td>47 bytes</td><td>Raw</td></tr>
+    <tr><th>8</th><td>46 bytes</td><td>Compressed</td></tr></tbody></table>
+    <p>Run the example in <a href="implementation-pascal.html#guide-when-does-one-byte-matter">Pascal</a>
+    or <a href="implementation-fortran.html#guide-when-does-one-byte-matter">Fortran</a>.
+    Explore ties in <a href="implementation-ada.html#guide-when-does-compression-win">Ada</a>,
+    <a href="implementation-cobol.html#guide-which-recording-should-i-keep">COBOL</a>,
+    <a href="implementation-lira.html#guide-what-does-the-saved-length-include">Lira</a>
+    and <a href="implementation-smalltalk.html#guide-when-does-compression-pay-off">Smalltalk</a>.</p>
+    <details><summary>{winners} of {len(results)} paths matched all {total} recordings byte for byte</summary>
+    <p>Each cell counts integers where both input forms produced the reference event,
+    decoded choices and exact recording. The first five columns use distinct integers.
+    Edges includes eight ties, six shorter compressed bodies and 26 larger ones.
+    Raised reuses those same inputs and moves the failure threshold up by one.
+    The reference can no longer reproduce the failure. A worker must report a pass
+    and preserve the recording. These checks cover single integers through 1,024
+    body bytes and do not affect rankings.</p>
+    <table><thead><tr><th>Path</th><th>Widths / {size}</th><th>Distance / {extra}</th>
+    <th>Decimal / {digits}</th><th>Sign / {markers}</th><th>Edges / {edge_count}</th><th>Raised / {edge_count}</th></tr></thead>
+    <tbody>{''.join(results)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/recording-widths-suite.json">Combined results</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-edges-before.json">Earlier edge results</a> ·
+    <a href="{BLOB}/properties/reports/recording-widths-raised.json">Raised thresholds</a></p></details>
+    <details><summary>Earlier runs and repaired differences</summary>
     <details><summary>{complete} of {len(rows)} paths matched all {size} recordings byte for byte</summary>
     <p>Before and exact count full matches out of {size}. Bytes only means the value, constraints
     and decoded choices agree. Event covers wrong callbacks or payloads. Error means the worker
@@ -1210,6 +1263,7 @@ def recording_width_law(data):
     and the <a href="{BLOB}/properties/reports/recording-widths-extended-signed-distances.json">ten reruns</a>.</p>
     <table><thead><tr><th>Path</th><th>Exact</th><th>Bytes only</th></tr></thead>
     <tbody>{signed_table}</tbody></table></details>
+    </details>
     <details><summary>Read the executable checks</summary>{code}</details></details>"""
 
 
