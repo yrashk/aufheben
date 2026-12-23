@@ -1,0 +1,389 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "requests": [
+    {
+      "blob": "AAEAAAAACgEAAAAA",
+      "op": "replay",
+      "program": {
+        "hi": 0,
+        "kind": "integer",
+        "lo": 0
+      }
+    },
+    {
+      "blob": "AAEAAAAACgEAAAAA",
+      "op": "replay",
+      "program": {
+        "hi": 0,
+        "kind": "affine",
+        "lo": 0,
+        "offset": 1,
+        "scale": 2
+      }
+    }
+  ],
+  "revision": "37b491c56866b267997883affcd69c6a05b4bc6b",
+  "workers": {
+    "clojure": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "clojure-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "cpp": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "cpp-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "csharp": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "elixir": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "elixir-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "erlang": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "fsharp": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "go": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "haskell": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "java": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "julia": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "lean": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "nassersala": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "nim": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ocaml": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ocaml-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "odin": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "python": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "python-frontend": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "racket": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ruby": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "rust": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "rust-adapted": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "sbcl": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "semantical": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "typescript": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    },
+    "zig": {
+      "affine": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      },
+      "integer": {
+        "fail": "fail",
+        "pass": "pass",
+        "removed": "rejected"
+      }
+    }
+  }
+}

@@ -1297,7 +1297,20 @@
         "erlang-counted-before.json": "Erlang generation and continuation cases with the retained witness",
         "sbcl-counted.json": "All eighteen counted families with fresh seeds and budgets",
         "counted-one-single.json": "One-case budgets with a minimum count of one",
-        "typescript-counted.json": "TypeScript campaign covering eighteen count and suffix families"
+        "typescript-counted.json": "TypeScript campaign covering eighteen count and suffix families",
+        "rust-counted.json": "Rust campaign with 216 more count and suffix cases"
+      }
+    },
+    {
+      "id": "F177",
+      "category": "Replay",
+      "title": "An affine replay can pass while its raw choice stays unchanged",
+      "case": "Draw zero and map it to 2 × 0 + 1. Replay the same tape with a threshold of two. The callback sees one and passes. The choice node still contains zero.",
+      "body": "The tape `AAEAAAAACgEAAAAA` contains a single integer zero. Use bounds 0…0, scale 2 and offset 1.\n\n| Failure condition | Callback result | What the worker must return |\n| --- | --- | --- |\n| At least 1 | Fails | Draw 1, choice 0 and the consumed tape |\n| At least 2 | Passes | The same draw, choice and tape with a passing verdict |\n| Removed | No failure to reproduce | An error |\n\n**A missing predicate.** Both Rust workers, both OCaml workers and Haskell [reported a failure](properties/reports/affine-removed-before.json) after removal. They applied the unconditional replay rule for other probes to a scalar program. The reference Python runner with libhegel 0.53.8 reports `DidNotReproduce`. Explicit guards now reject these requests.\n\n**A changed threshold.** The public runner also reports `DidNotReproduce` when a callback passes. That exception by itself cannot tell us which input the callback consumed. In the [first audit](properties/reports/scalar-predicates-before.json), all 30 paths exposed the passing integer event. Only 16 exposed it for the affine map. The other 14 workers now capture the completed event before the public failure check. The public API retains its original behavior.\n\nThe [second audit](properties/reports/scalar-predicates.json) checks all three conditions on both programs. The [larger comparison](properties/README.md#scalar-predicates-on-the-same-tape) includes descending maps, parity filters and bounded failure windows.",
+      "matrix": "affine-predicates-matrix.json",
+      "strict_replay": "affine-predicates-replay.json",
+      "campaigns": {
+        "affine-predicates.json": "Four affine families with 24 fresh cases each"
       }
     }
   ]

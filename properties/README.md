@@ -3672,9 +3672,9 @@ these attempts preserves the final result and fails trace comparison.
 
 The [joint comparison](reports/counted-joint-matrix.json) combines those
 Erlang cases with an [SBCL campaign](reports/sbcl-counted.json),
-[one-case budgets](reports/counted-one-single.json) and 288 newly generated
-[TypeScript cases](reports/typescript-counted.json). The 873 entries
-include 870 distinct combinations of program, seed and budget. One
+[one-case budgets](reports/counted-one-single.json), 288 [TypeScript cases](reports/typescript-counted.json)
+and 216 [Rust cases](reports/rust-counted.json). The 1,089 entries
+include 1,086 distinct combinations of program, seed and budget. One
 Erlang witness is repeated as a reduction. SBCL and TypeScript each
 generated one repeated input, at counts eight and nine respectively. The
 [initial replay controls](reports/counted-pass-errors.json) showed nine
@@ -3691,7 +3691,7 @@ then one beyond it. Only the latter tape should be rejected. A missing
 predicate remains an error, including on scalar and affine requests.
 
 Build the [worker arrays](#checking-the-saved-list-regressions) in
-`properties/` and select the paths measured at afd7135.
+`properties/` and select the paths measured at 90e1e62.
 
 ```bash
 (cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go200 ./cmd/worker)
@@ -3705,7 +3705,7 @@ for i in "${!ids[@]}"; do
   cmd=${cmds[2*i+1]}
   case $name in
     clojure*|sbcl|elixir*|erlang) new+=(--worker "$name" "$cmd") ;;
-    typescript|lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
+    rust|rust-adapted|typescript|lean|zig|odin|go|ruby*|racket|python*|nim|julia|nassersala|semantical) ;;
     *) continue ;;
   esac
   names+=("$name")
@@ -3719,11 +3719,14 @@ for family in $(python -c 'import json; print(*sorted(b["family"] for b in json.
 done
 python differential.py --seed 1452019 --cases 16 --vary-budget "${families[@]}" \
   --out /tmp/typescript-counted.json --worker node ../implementations/typescript/dist/worker.js
+python differential.py --seed 1452027 --cases 12 --vary-budget "${families[@]}" \
+  --out /tmp/rust-counted.json --worker "$rust/check"
+python matrix.py --out /tmp/rust.json --worker rust "$rust/check" --worker rust-adapted "$rust/check-adapted"
 python matrix.py --out /tmp/ts.json --worker typescript "node ../implementations/typescript/dist/worker.js"
 python matrix.py --out /tmp/six.json "${new[@]}"
-python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted}.json \
+python report_matrix.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted,rust-counted}.json \
   --out /tmp/generation.json "${counted[@]}"
-python recheck.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted}.json \
+python recheck.py reports/{erlang-counted-before,sbcl-counted,counted-one-single,typescript-counted,rust-counted}.json \
   --replay-only --check-fixed \
   "${commands[@]}" --ids "${names[@]}" --record /tmp/replay.json
 python counted_replay.py reports/counted-replay.json "${commands[@]}"
@@ -3741,4 +3744,46 @@ python differential.py --seed 1452003 --cases 48 --vary-budget \
   --family counted-draws --family sized-draws --family counted-filter \
   --family counted-zero --family counted-continuation \
   --out /tmp/erlang.json --worker ../implementations/erlang/worker.sh
+```
+
+### Scalar predicates on the same tape
+
+[The minimal check](scalar_predicates.py) uses the integer zero on
+`AAEAAAAACgEAAAAA`. With an identity generator the callback sees zero.
+With the map `2*x + 1` it sees one. In both cases the choice node must
+still contain zero. For each worker we check the failing threshold, a
+threshold one higher, and removal of the predicate. The oracle checks
+both generation and replay. The public runner reports a stale failure
+when the callback passes. The worker must also show the passing callback
+and the choices it consumed. The report records an error on a changed
+threshold as unverified.
+
+The [earlier responses](reports/affine-removed-before.json) show the
+five false reproductions. After those fixes, [the first audit](reports/scalar-predicates-before.json)
+verified the changed integer predicate on all 30 paths and the changed
+affine predicate on 16. Compare [the second audit](reports/scalar-predicates.json).
+The [fresh campaign](reports/affine-predicates.json) checks positive and
+negative multipliers, parity filters and bounded failure windows. The
+[whole histories](reports/affine-predicates-matrix.json) and [strict replay](reports/affine-predicates-replay.json)
+use the same 96 inputs.
+
+Build the [worker arrays](#checking-the-saved-list-regressions) in
+`properties/` with current binaries. Run the following commands.
+
+```bash
+workers=()
+commands=()
+for i in "${!ids[@]}"; do
+  cmd=${cmds[2*i+1]}
+  workers+=(--worker "${ids[i]}" "$cmd")
+  commands+=(--worker "$cmd")
+done
+python scalar_predicates.py "${workers[@]}" --out /tmp/scalar-predicates.json
+python differential.py --seed 1452029 --cases 24 --vary-budget \
+  --family mapped --family mapped-even --family descending-map --family mapped-window \
+  --out /tmp/affine-predicates.json --worker "$rust/check"
+python report_matrix.py reports/affine-predicates.json "${workers[@]}" --out /tmp/affine-generation.json
+python recheck.py reports/affine-predicates.json --replay-only --check-fixed \
+  "${commands[@]}" --ids "${ids[@]}" --record /tmp/affine-replay.json
+python -m unittest test_scalar_predicates
 ```

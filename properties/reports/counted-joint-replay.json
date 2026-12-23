@@ -1,113 +1,124 @@
 {
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "revision": "afd7135670cb810057cb73e408cec610f891df43",
+  "revision": "90e1e62c961fb0d452338fb0b8d6813918fb911f",
   "sources": {
     "counted-one-single.json": "f0165023eadbfe3c6d4e160c95865c6466b3a6500cb36a7eb1405e62dc0419da",
     "erlang-counted-before.json": "ee16e33b2e8714f2344d6a5b42e290321f269cd926c765987da0ce1dc11968f1",
+    "rust-counted.json": "4bdb35c5f03c8f356a5d0e599870a5a1e7a8d3547cb6329ea4e4df6523f19c1d",
     "sbcl-counted.json": "9b9d05feefca1c226d72a396319ca9900becc3f333735345b6e276c55e5b9b3c",
     "typescript-counted.json": "7ec8e2784d6894997e06178a282b6bc7a654345eaa30496c0da0e377929b0eaa"
   },
   "workers": {
     "clojure": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "clojure-adapted": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "elixir": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "elixir-adapted": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "erlang": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "go": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "julia": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "lean": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "nassersala": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "nim": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "odin": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "python": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "python-frontend": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "racket": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "ruby": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "ruby-meganemura-adapted": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
+    },
+    "rust": {
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
+    },
+    "rust-adapted": {
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "sbcl": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "semantical": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "typescript": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     },
     "zig": {
-      "changed": 490,
-      "replays": 490,
-      "skipped": 383
+      "changed": 630,
+      "replays": 630,
+      "skipped": 459
     }
   }
 }

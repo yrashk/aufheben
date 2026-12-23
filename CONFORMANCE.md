@@ -3194,3 +3194,40 @@ and returned the complete passing event after the predicate changed.
 The other 383 entries had no failure tape. The standalone TypeScript
 verifier matched 739 runs, 25,261 calls and 198 failure replays. The
 26 remaining TypeScript gaps in this sample concern cloned streams.
+
+### Rust counted draws and scalar replay
+
+At 90e1e62 the independent Rust engine added a counted sequence to
+both the from-scratch API and its native adaptation. With rustc 1.100.1,
+33 tests passed on the first path and 30 on the second. Each standalone
+verifier matched 643 runs, 22,250 callbacks and 198 additional failure
+replays. Each skipped 96 runs. Both paths also matched the 64 saved
+histories, 975 shrunk tape checks and 1,799 unshrunk tape checks.
+
+The [counted campaign](properties/README.md#counted-draws-and-replay)
+adds 216 cases from seed 1452027. Each of 22 paths matched 630 failure
+replays and 630 changed predicates. The other 459 entries supplied no
+failure tape. These checks cover count-only predicates, with positive
+minima tested through ten and zero minima through maximum 65.
+
+The ranked update at 185420b reran the Rust and OCaml pairs and Haskell.
+Both Rust workers now match 119 of 168 families, up from 101. Haskell
+and both OCaml frontends match 101 each. The total is 23,736 matches
+out of 30,240, with 6,504 unsupported or errored cases and no completed
+differences. Both C++ paths, C#, F#, Java, Haskell and both OCaml paths
+still lack counted draws. See F177 for a separate replay discrepancy
+that the generation scores cannot detect.
+
+The 22 counted paths matched all 23,958 generation comparisons over
+1,089 entries, including 1,086 distinct inputs. The two Rust workers
+were built with incremental compilation and debug information disabled.
+
+At 37b491c, [scalar predicate checks](properties/README.md#scalar-predicates-on-the-same-tape)
+verified all 30 passing affine events on the one-integer tape, up from
+16. All paths rejected both missing predicates. Across four affine
+families at seed 1452029, all 2,880 generation comparisons matched.
+Each path reproduced 62 failures and 62 passing changes. The other
+34 programs produced no failure tape. The workers expose extra
+information for comparison. Public runners retain their usual
+failure reproduction behavior. These results do not cover arbitrary
+user functions or all combinations of affine bounds and filters.

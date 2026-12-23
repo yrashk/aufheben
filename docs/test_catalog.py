@@ -189,6 +189,34 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(family['run_difference'],
                                  dict(field='.trace[0].draws[0]', index=0, actual=2**127, oracle=2**127-1))
 
+    def test_affine_replay_evidence(self):
+        from build import supplemental_data, strict_replay_summary
+        directory = DOCS.parent / 'properties/reports'
+        matrix = 'affine-predicates-matrix.json'
+        replay = 'affine-predicates-replay.json'
+        report = json.loads((directory / matrix).read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 96)
+        self.assertTrue(all(row['program']['kind'] == 'affine' for row in inputs))
+        self.assertEqual(len(workers), 30)
+        self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
+        self.assertIn('matched 62 failures and 62 changed predicates',
+                      strict_replay_summary(directory, matrix, replay))
+        before = json.loads((directory / 'scalar-predicates-before.json').read_text())
+        after = json.loads((directory / 'scalar-predicates.json').read_text())
+        self.assertEqual(after['requests'], before['requests'])
+        self.assertEqual(after['revision'], report['revision'])
+        self.assertEqual([req['program']['kind'] for req in after['requests']], ['integer', 'affine'])
+        for stage, passes in ((before, 16), (after, 30)):
+            self.assertEqual(stage['workers'].keys(), workers.keys())
+            rows = list(stage['workers'].values())
+            self.assertEqual(sum(row['affine']['pass'] == 'pass' for row in rows), passes)
+            for row in rows:
+                self.assertEqual(row['integer']['pass'], 'pass')
+                for kind in ('integer', 'affine'):
+                    self.assertEqual(row[kind]['fail'], 'fail')
+                    self.assertEqual(row[kind]['removed'], 'rejected')
+
     def test_counted_replay_evidence(self):
         from build import supplemental_data, strict_replay_summary
         directory = DOCS.parent / 'properties/reports'
@@ -196,16 +224,18 @@ class CatalogTest(unittest.TestCase):
         replay_name = 'counted-joint-replay.json'
         report = json.loads((directory / matrix_name).read_text())
         inputs, workers = supplemental_data(report, directory)
-        self.assertEqual(len(inputs), 873)
-        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 870)
+        self.assertEqual(len(inputs), 1089)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 1086)
         ranked = json.loads((directory / 'matrix.json').read_text())
         families = {row['family'] for row in ranked['inputs'] if row['program']['kind'] == 'counted'}
-        fresh = json.loads((directory / 'typescript-counted.json').read_text())
-        self.assertEqual({b['family'] for b in fresh['batches']}, families)
-        self.assertTrue(all(len(b['inputs']) == 16 and b['failures'] == 0 for b in fresh['batches']))
+        for name, count in [('typescript', 16), ('rust', 12)]:
+            fresh = json.loads((directory / f'{name}-counted.json').read_text())
+            self.assertEqual({b['family'] for b in fresh['batches']}, families)
+            self.assertTrue(all(len(b['inputs']) == count and b['failures'] == 0
+                                for b in fresh['batches']))
         self.assertTrue(all(ranked['workers'][worker][family]['matched'] == ranked['count']
                             for worker in workers for family in families))
-        self.assertEqual(len(workers), 20)
+        self.assertEqual(len(workers), 22)
         self.assertTrue(all(row['matched'] == len(inputs) for row in workers.values()))
         old = json.loads((directory / 'counted-pass-errors.json').read_text())
         self.assertEqual(old['sha256'], report['sources'][old['source']]['sha256'])
@@ -213,7 +243,7 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(old['errors']), 9)
         self.assertTrue(all(row['count'] == 76 and row['example'] for row in old['errors'].values()))
         summary = strict_replay_summary(directory, matrix_name, replay_name, 'counted-draws')
-        self.assertIn('matched 490 failures and 490 changed predicates', summary)
+        self.assertIn('matched 630 failures and 630 changed predicates', summary)
         replay = json.loads((directory / replay_name).read_text())
         self.assertEqual(replay['sources'].keys(), report['sources'].keys())
         self.assertEqual(replay['revision'], report['revision'])
@@ -402,6 +432,8 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
         self.assertIn('226 saved examples', pages['findings.html'])
         self.assertIn('id="result-sbcl--F176"', pages['findings.html'])
+        self.assertIn('id="result-rust-adapted--F176"', pages['findings.html'])
+        self.assertIn('id="result-haskell--F177"', pages['findings.html'])
         self.assertIn('id="result-odin--F172"', pages['findings.html'])
         self.assertIn('matched 77 failures and 77 changed predicates', pages['findings.html'])
         self.assertIn('id="result-lean--F170"', pages['findings.html'])
