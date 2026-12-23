@@ -2975,3 +2975,11 @@ ranked worker, that the input hashes match and that all 114 histories
 match on every path. These finite comparisons cover bounded list sums.
 They do not establish complete shrinking behavior for nested collections
 or arbitrary predicates.
+
+Using hegeltest 0.6.1 and libhegel 0.53.8, all 30 workers built at
+48b4cbb also matched the [36 programs near powers of two](properties/reports/list-minima-seams.json)
+from seed 1451932. The [full comparison](properties/README.md#list-bounds-around-powers-of-two)
+found zero differences across 1,080 histories, 960 independent replays
+and 960 changed predicates. Four programs per path exhausted their
+valid budgets without a failure. The reference produced 10,045
+callbacks, including 217 accepted changes.
