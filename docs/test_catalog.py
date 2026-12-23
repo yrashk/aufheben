@@ -1571,7 +1571,7 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals', 'total-schedule'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
@@ -1601,6 +1601,10 @@ class CatalogTest(unittest.TestCase):
             (('logtalk',), 'sell-items-in-pairs'),
             (('dart',), 'which-threes-can-disappear'),
             (('dart',), 'what-does-the-packet-add-up-to'),
+            (('python', 'racket', 'prolog'), 'keep-the-first-failing-total'),
+            (('dart',), 'can-a-shared-limit-silence-the-alarm'),
+            (('ada',), 'why-does-sharing-the-limit-change-the-result'),
+            (('lira',), 'can-the-same-packet-trip-the-alarm'),
             (('python',), 'what-does-a-two-item-receipt-cost'),
             (('racket',), 'which-readings-count-toward-the-total'),
             (('logtalk',), 'what-is-the-total-on-this-receipt'),

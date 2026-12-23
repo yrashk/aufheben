@@ -4815,3 +4815,26 @@ Rattle runs separately and was outside both comparisons.
 
 This supplements the matrix without adding points. The next gap is
 generation and shrinking when a shorter packet changes the total.
+
+### Generate the first failing total
+
+With seed 42, the eighth packet totals twelve. A meter that trips at
+eleven or more stops there. A meter that trips only at ten keeps going.
+On packet eleven, copying a one over a zero raises the previous total
+from nine to ten. [Try both rules](properties/README.md#which-packet-first-crosses-the-limit).
+
+At 89b07eb, all 42 local paths returned errors on all 72 generation
+requests. At 97fcd56 each matched both the original batch and a fresh
+batch. The [schedule comparison](properties/total_schedule.py) tests
+individual and shared limits, divisibility filters, maxima from one to
+ten and budgets from one to 24. Each batch produced 40 passes, 28
+failures and four filter health checks. Together they cover 113 distinct
+requests. Rattle runs separately.
+
+The check requires the same choices through the first failure, four
+unreported confirmations and one final callback. Each path then
+[replayed all 56 failures](properties/reports/total-schedule-replay.json)
+with exact bytes. Moving the failure window above the recorded total
+made every replay pass. This comparison adds no ranking points.
+Generation requires `shrink: false` here. Shrinking a packet while
+preserving a failing total remains open.

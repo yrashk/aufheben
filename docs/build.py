@@ -1431,6 +1431,38 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def total_schedule_law(data):
+    summary, comparison = count_comparison(data, 'total-schedule')
+    return f'''<details class="prose" id="total-schedule">
+    <summary>Which packet first crosses the limit? · {summary}</summary>
+    <p>The meter sends up to five readings. An alarm sounds when their sum
+    is exactly ten. With seed 42 and a budget of 16 packets, the first failure
+    occurs on packet eleven. The runner copied packet ten and changed a zero to a one.</p>
+    <table><thead><tr><th>Packet</th><th>Count</th><th>Readings</th><th>Total</th><th>Result</th></tr></thead>
+    <tbody><tr><th>10</th><td>5</td><td>4, 1, <strong>0</strong>, 3, 1</td><td>9</td><td>Pass</td></tr>
+    <tr><th>11</th><td>5</td><td>4, 1, <strong>1</strong>, 3, 1</td><td>10</td><td>Fail</td></tr></tbody></table>
+    <p>Change the rule to “more than ten” and the alarm sounds earlier.
+    Packet eight contains 5, 5, 2 and 0. Its total of twelve passed the
+    exact-ten test. Both runs must agree on every choice up to that point.</p>
+    <p>Try one packet in <a href="implementation-python.html#guide-keep-the-first-failing-total">Python</a>,
+    <a href="implementation-racket.html#guide-keep-the-first-failing-total">Racket</a> or
+    <a href="implementation-prolog.html#guide-keep-the-first-failing-total">SWI-Prolog</a>.
+    Change the limit in <a href="implementation-dart.html#guide-can-a-shared-limit-silence-the-alarm">Dart</a>,
+    <a href="implementation-ada.html#guide-why-does-sharing-the-limit-change-the-result">Ada</a> or
+    <a href="implementation-lira.html#guide-can-the-same-packet-trip-the-alarm">Lira</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>We first scan for totals with an unreachable threshold. Then we test an exact total
+    and a threshold one higher, with individual and shared limits. The
+    <a href="https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L635-L677">reference runner</a>
+    counts passing packets toward the budget. Rejecting 50 before ten pass trips a health check.
+    When a packet fails with shrinking off, four confirmations precede the final callback.</p>
+    <p>The batches cover 113 distinct requests. Each includes 28 failures, 40 passes and
+    four health checks. The <a href="{BLOB}/properties/reports/total-schedule-replay.json">replay report</a>
+    checks the failure bytes again after moving the threshold above the recorded sum.
+    This comparison adds no ranking points and covers generation without shrinking.</p>
+    {comparison}</details></details>'''
+
+
 def count_totals_law(data):
     steps = ('restore', 'switch', 'exact', 'raise', 'share', 'multiple', 'filter', 'restart')
     matched, rows, code = count_results(data, 'count-totals', 'count_totals.py', steps, 16)
@@ -2712,6 +2744,7 @@ def guide(items, branches, source, data):
     {count_pairs_law(data)}
     {count_groups_law(data)}
     {count_totals_law(data)}
+    {total_schedule_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

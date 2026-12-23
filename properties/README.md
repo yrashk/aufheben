@@ -7372,3 +7372,49 @@ Together they cover 26 distinct inputs. When a worker cannot return a
 valid recording, later steps depending on it are untested. The restart
 still runs. This replay check adds no ranking points. Generating and
 shrinking new failures by total are separate capabilities.
+
+### Which packet first crosses the limit?
+
+Set `shrink` to `false` inside a `counted-sum` program to preserve the
+first failing packet. Try this from `properties/` with the native Python
+engine. Change `fail_at` to 11 and remove `fail_through` for the second run.
+
+```sh
+python -S ../implementations/python/worker.py <<'END'
+{"program":{"kind":"counted-sum","lo":0,"hi":5,"sized":false,"fail_at":10,"fail_through":10,"shrink":false},"seed":42,"budget":16}
+END
+```
+
+| Failure rule | First failure | Readings | Total |
+| --- | ---: | --- | ---: |
+| Exactly ten | Packet 11 | 4, 1, 1, 3, 1 | 10 |
+| At least eleven | Packet 8 | 5, 5, 2, 0 | 12 |
+
+The earlier packet passes the exact-ten rule. The runner continues
+until it can copy a reading from packet ten. Replacing its zero with
+one raises the total from nine to ten.
+
+[The schedule comparison](total_schedule.py) first scans with an
+unreachable threshold. For each shape it picks an exact total,
+preferring one first seen after ten passes, then tests an open-ended
+window starting one higher. Changing the predicate must preserve every
+choice before and including the first failure. Four unreported
+confirmations and a final callback follow. No shrink attempts occur.
+
+```sh
+w="python -S ../implementations/python/worker.py"
+for seed in 8423301 8423302; do
+  python total_schedule.py --seed "$seed" --worker python "$w" --out "/tmp/total-$seed.json"
+done
+python recheck.py reports/total-schedule.json reports/total-schedule-fresh.json \
+  --replay-only --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_total_schedule_controls \
+  test_list_prefix.ListPrefix.test_total_schedule_reports
+```
+
+Compare [before](reports/total-schedule-before.json), [after](reports/total-schedule.json)
+and [a fresh seed](reports/total-schedule-fresh.json). The
+[replay report](reports/total-schedule-replay.json) checks each failing
+packet twice. The second replay moves the window above the recorded sum.
+The same bytes must now produce a passing callback. The 88 nonfailing
+runs have no saved failure to replay.

@@ -12,6 +12,43 @@ Which is almost exactly what we're doing:
 
 [Conformance findings](https://yrashk.com/aufheben/findings.html) collect reproducible differences between the original bindings, the Rust-backed oracle and native ports.
 
+## Try a failing property
+
+Can a meter receive more than ten units in a packet? It accepts up to
+five readings, each between zero and five. Let's test the claim that
+the total always stays at or below ten.
+
+From the repository root, run this with Python 3.11 or later.
+The example uses the local Python engine and the standard library.
+
+```sh
+cd implementations/python
+python3 -S - <<'PY'
+import hegel
+from hegel import generators as g
+
+def check_meter(tc):
+    count = tc.draw(g.integers(0, 5))
+    readings = [tc.draw(g.integers(0, 5)) for _ in range(count)]
+    assert sum(readings) <= 10, readings
+
+try:
+    hegel.run(check_meter, seed=42, test_cases=16, database=None,
+              phases=[hegel.Phase.generate])
+except AssertionError as failure:
+    print("Alarm", failure)
+PY
+```
+
+You should see **`Alarm [5, 5, 2, 0]`**. The eighth packet totals twelve.
+Running only the generation phase keeps that first counterexample.
+
+Now change `<= 10` to `!= 10` to trip the alarm only at ten. The same
+packet passes. Three packets later you get **`Alarm [4, 1, 1, 3, 1]`**.
+[Follow the choices](https://yrashk.com/aufheben/properties.html#total-schedule)
+or [pick another language](https://yrashk.com/aufheben/#implementations)
+for a first property, setup instructions and expected output.
+
 ## How it works
 
 [Hegel](https://hegel.dev/) generates test programs and seeds. We run each

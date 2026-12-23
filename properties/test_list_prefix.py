@@ -1413,3 +1413,60 @@ class ListPrefix(TestCase):
         run['trace'].pop()
         with self.assertRaisesRegex(ValueError, 'stopped before budget'):
             validate(case['program'], 16, run)
+
+    def test_total_schedule_reports(self):
+        from collections import Counter
+        from total_schedule import examples
+        before = json.loads((REPORTS/'total-schedule-before.json').read_text())
+        paths = json.loads((REPORTS/'count-totals.json').read_text())['workers'].keys()
+        replay = json.loads((REPORTS/'total-schedule-replay.json').read_text())
+        self.assertIs(replay['exact_blob'], True)
+        self.assertEqual(replay['workers'].keys(), paths)
+        self.assertEqual(before['workers'].keys(), paths)
+        distinct, sources = set(), {}
+        for suffix, seed in [('', 8423301), ('-fresh', 8423302)]:
+            path = REPORTS/f'total-schedule{suffix}.json'
+            report = json.loads(path.read_text())
+            sources[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            cases = examples(seed)
+            self.assertEqual(report['seed'], seed)
+            self.assertEqual(report['workers'].keys(), paths)
+            self.assertEqual(report['inputs'], [dict(family=name, **case) for name, case, _ in cases])
+            self.assertEqual(report['sha256'], hashlib.sha256(
+                json.dumps(cases, sort_keys=True).encode()).hexdigest())
+            self.assertEqual(Counter(r['result']['status'] for _, _, r in cases),
+                             {'fail': 28, 'health_check': 4, 'pass': 40})
+            distinct.update(json.dumps(case, sort_keys=True) for _, case, _ in cases)
+            if not suffix:
+                for field in ('inputs', 'seed', 'sha256', 'hegeltest', 'libhegel'):
+                    self.assertEqual(report[field], before[field])
+            for name, groups in report['workers'].items():
+                self.assertEqual(groups, {k: dict(matched=24, errors=0, differences=0)
+                                          for k in ('scan', 'exact', 'above')}, name)
+                for k in groups:
+                    self.assertEqual(before['workers'][name][k]['errors'], 24, name)
+        self.assertEqual(len(distinct), 113)
+        self.assertEqual(replay['sources'], sources)
+        for name, result in replay['workers'].items():
+            self.assertEqual(result, dict(replays=56, changed=56, skipped=88), name)
+
+    def test_first_property_in_readme(self):
+        import subprocess
+        import sys
+        from total_schedule import schedule
+
+        root = REPORTS.parents[1]
+        lesson = (root / 'README.md').read_text().split('## Try a failing property')[1].split('## How it works')[0]
+        example = lesson.split("python3 -S - <<'PY'\n")[1].split('\nPY\n')[0]
+        _, exact, above, *_ = schedule(42, 5, 1, 16)
+        for predicate, case, packet in [('<= 10', above, 8), ('!= 10', exact, 11)]:
+            with self.subTest(predicate=predicate):
+                run = case[2]
+                self.assertEqual(next(i for i, e in enumerate(run['trace'], 1)
+                                      if e['verdict'] == 'fail'), packet)
+                expected = f"Alarm {run['result']['draws'][1:]}"
+                self.assertIn(expected, lesson)
+                output = subprocess.check_output(
+                    [sys.executable, '-S', '-'], cwd=root / 'implementations/python',
+                    input=example.replace('<= 10', predicate), text=True, timeout=15)
+                self.assertEqual(output.strip(), expected)
