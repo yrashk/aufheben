@@ -13,6 +13,10 @@ fn wide_wire(x: std.bigint.BigInt) -> str {
     "[\"integer\",\"$decimal\"]"
 }
 
+fn wide_node(value: std.bigint.BigInt, lo: std.bigint.BigInt, hi: std.bigint.BigInt) -> str {
+    "{\"type\":\"integer\",\"value\":${wide_wire(value)},\"was_forced\":false,\"constraints\":{\"min_value\":${wide_wire(lo)},\"max_value\":${wide_wire(hi)},\"shrink_towards\":0,\"weights\":null}}"
+}
+
 fn wide_run(req: std.json.Cursor, p: std.json.Cursor, dependent: bool) -> str fails { std.json.Bad } {
     if p.get_field("fail_at")?.is_some() || p.get_field("multiple_of")?.is_some() || p.bool_or("even_only",false)? {
         return BAD.clone()
@@ -25,22 +29,46 @@ fn wide_run(req: std.json.Cursor, p: std.json.Cursor, dependent: bool) -> str fa
     if budget < 1 || budget > 10000 { return BAD.clone() }
     let g = WideIntegers { low, high, dependent }
     let .Some(trace) = g.generate(Settings { seed, budget }) else { return BAD.clone() }
+    wide_trace(g,trace,false)
+}
+
+fn wide_tuple(p: std.json.Cursor, settings: Settings) -> Option<str> fails { std.json.Bad } {
+    let parts = p.field("parts")?
+    let spec: Option<WideIntegers> = .None
+    let count: u64 = 0
+    while parts.next_elem()? is .Some(part) {
+        if part.field("kind")?.as_str()? != "integer" || fits(part)? { return .None }
+        let .Some(low) = read_wide(part.field("lo")?)? else { return .None }
+        let .Some(high) = read_wide(part.field("hi")?)? else { return .None }
+        if spec is .Some(g) {
+            if g.low != low || g.high != high { return .None }
+        } else { spec = .Some(WideIntegers { low, high }) }
+        count = count+1
+    }
+    let .Some(g) = spec else { return .None }
+    let .Some(trace) = g.tuples(settings,count) else { return .None }
+    .Some(wide_trace(g,trace,true))
+}
+
+fn wide_trace(g: WideIntegers, trace: Vec<Vec<std.bigint.BigInt>>, tuple: bool) -> str {
     let out = "{\"trace\":["
     let first = true
     for draws in trace {
         if !first { out.push(",") }
         first = false
         out.push("{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[")
+        if tuple { out.push("[") }
         let nodes = ""
         for j in 0..draws.len() {
             if j > 0 { out.push(",")
                 nodes.push(",") }
-            let lo = if j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
-            let hi = if j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
+            let lo = if g.dependent && j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
+            let hi = if g.dependent && j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
             let x = wide_wire(draws[j])
             out.push(x)
-            nodes.push("{\"type\":\"integer\",\"value\":$x,\"was_forced\":false,\"constraints\":{\"min_value\":${wide_wire(lo)},\"max_value\":${wide_wire(hi)},\"shrink_towards\":0,\"weights\":null}}")
+            nodes.push(wide_node(draws[j],lo,hi))
         }
+        if tuple { out.push("]") }
         out.push("],\"choice_nodes\":[$nodes]}")
     }
     out.push("],\"result\":{\"status\":\"pass\"}}")

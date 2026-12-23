@@ -1,0 +1,48 @@
+namespace hegel
+
+fn address_event_json(event: AddressEvent, replay: bool) -> str {
+    let phase = if replay { "final" } else { "generate" }
+    let verdict = if replay { "fail" } else { "pass" }
+    let out = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[\"${event.draw}\"],\"choice_nodes\":["
+    let first = true
+    for field in event.fields {
+        if !first { out.push(",") }
+        first = false
+        if field.nil_gate { out.push(flag_node(!field.value.is_zero(),0.1,false)) }
+        else { out.push(wide_node(field.value,field.low,field.high)) }
+    }
+    out.push("]}")
+    out
+}
+
+fn address_request(req: std.json.Cursor, p: std.json.Cursor, kind: str, op: str) -> str fails { std.json.Bad } {
+    let base: Option<u64> = .None
+    if p.get_field("base")? is .Some(value) {
+        base = .Some(value.as_u64()?)
+        if p.get_field("prefix")?.is_none() { return BAD.clone() }
+    } else if p.get_field("prefix")?.is_some() { return BAD.clone() }
+    let g = Addresses {
+        kind: if kind == "uuid" { AddressKind.UUID } else if kind == "ipv4" { AddressKind.IPv4 } else { AddressKind.IPv6 },
+        base, prefix: p.u64_or("prefix",32)?, mixed: p.bool_or("mixed",false)?,
+        version: p.u64_or("version",0)?, allow_nil: p.bool_or("allow_nil",false)?,
+    }
+    if op == "replay" {
+        let .Some(e) = g.replay(req.field("blob")?.as_str()?) else { return BAD.clone() }
+        return "{\"event\":${address_event_json(e,true)},\"blob\":\"${e.blob()}\"}"
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let .Some(trace) = g.generate(Settings { seed, budget }) else { return BAD.clone() }
+    let out = "{\"trace\":["
+    let first = true
+    for event in trace {
+        if !first { out.push(",") }
+        first = false
+        out.push(address_event_json(event,false))
+    }
+    out.push("],\"result\":{\"status\":\"pass\"}}")
+    out
+}

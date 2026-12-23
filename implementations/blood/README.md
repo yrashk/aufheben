@@ -136,7 +136,7 @@ Blood's built-in property runner supplies seeds and test domains through `std.Ta
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the ten seeded properties on Blood’s test VM.
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each seeded property on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 
@@ -666,6 +666,55 @@ python differential.py "${shapes[@]}" --family palette --family flags --budget 4
 python report_matrix.py reports/{v-shapes,v-shapes-long,blood-trees}.json --worker blood "$w" --out /tmp/blood-shapes-matrix.json
 ```
 
+## Generate and replay addresses and UUIDs
+
+`Addresses.generate` returns one `AddressEvent` per callback. Each event
+exposes the projected string in `draw` and the original constrained choices
+in `fields`. Use `blob()` to save these choices and `replay` to apply the
+same generator to them.
+
+```blood
+let net = Addresses { kind: .IPv4, base: .Some(0xc0000200), prefix: 24 }
+let .Some(events) = net.generate(Settings { seed: 42, budget: 16 }) else {
+    assert false
+    return
+}
+assert events[0].draw == "192.0.2.0"
+let .Some(saved) = net.replay(events[1].blob()) else {
+    assert false
+    return
+}
+assert saved.draw == events[1].draw
+```
+
+Supply an aligned network base and prefix from 0 through 32 for a single
+bounded IPv4 draw. Omit both for general IPv4 addresses. With `kind: .IPv6`,
+set `mixed: true` to select IPv4 or IPv6 before drawing an address. IPv4
+uses dotted decimal. IPv6 and UUIDs use 32 lowercase hex digits.
+
+For `kind: .UUID`, a version from 1 through 5 sets version and variant bits
+after sampling. The default version 0 maps the all-zero word pair to one.
+With version 0 and `allow_nil: true`, a separate Boolean can produce the nil
+UUID without consuming either word. The tape preserves the original choices.
+
+`WideIntegers.tuples(settings,2)` draws a pair with identical integer bounds.
+Each position gets its own span, so Hegel can copy between them after the
+first ten callbacks. Both UUID words belong to one generator and remain
+independent of this copy step. The worker supports homogeneous wide tuple
+generation. Address and UUID failure tapes support replay. Shrinking these
+generators remains open.
+
+From `properties/`, compare fresh traces, both replay envelopes and missing
+final choices.
+
+```sh
+w=../implementations/blood/worker
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
+  --vary-budget --cases 48 --seed 1452702 --out /tmp/blood-addresses.json --worker "$w"
+python address_replay.py /tmp/blood-addresses.json --worker blood "$w" --out /tmp/blood-address-replay.json
+python report_matrix.py reports/address-law-*.json --worker blood "$w" --out /tmp/blood-address-laws.json
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 671 of 739 histories, comprising 23,085 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. The verifier skipped 68 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 707 of 739 histories, comprising 24,237 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. The verifier skipped 32 histories for generation. The skipped histories do not count as generation matches.
