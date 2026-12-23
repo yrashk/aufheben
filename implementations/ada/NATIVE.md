@@ -8,14 +8,16 @@ GNAT's runtime and the system math library provide containers and
 elementary functions. No Rust library, other language worker or fixture
 lookup participates at runtime.
 
-`Check` stops at the first false callback. It does not yet shrink or save
-a replay blob. `Hegel.Dependents.Generate` specializes copying to the
+`Hegel.Check` returns the first false verdict. The
+[recording overload](hegel-recordings.ads) captures integer and Boolean
+draws, shrinks a false callback by coordinate and replays V1 recordings.
+See the [callback tests](property_tests.adb) for coverage. `Hegel.Dependents.Generate` specializes copying to the
 three-draw dependent interval. Arbitrary user callbacks do not receive
 structural mutations. The scalar sampler accepts signed 128-bit bounds.
 It uses unsigned arithmetic for the interval width and a two-word product
 when both floating-point endpoints coincide. Wider generation, general
 composite generators, general failing predicates,
-standalone corpus verification and multi-draw replay remain open. The wire reader
+standalone corpus verification and structural callback shrinking remain open. The wire reader
 handles the generated protocol's ASCII keys and decimal integers.
 
 The inverse-CDF tail uses the [SunPro reduction](LICENSE.expm1) to keep

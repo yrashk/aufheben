@@ -1,5 +1,48 @@
 # Maintenance
 
+## Test the recording callback API
+
+With GNAT 14.2 and the zlib development headers, run these commands here.
+
+```sh
+./build.sh
+build/tests
+build/example
+build/trays
+sh property-check.sh
+python3 test_pipe.py
+```
+
+[Native callback checks](property_tests.adb) exercise a threshold, disabled shrinking,
+a shorter branch, mixed Boolean and integer draws, signed 128-bit endpoints, replay
+after repair, malformed and incompatible recordings, and an unstable callback.
+[The mutation script](property-check.sh) compiles temporary copies of both
+programs and checks the exact counterexamples, exit codes and replay after repair.
+From `properties/`, `python -m unittest test_ada_recordings` exercises the shared
+decoder on recordings wider than the scalar callback API.
+
+`Hegel.Check` with an `Outcome` stops at the first false return.
+`Hegel.Recordings.Check` uses the same callback with a `Run_Result`.
+`Cases` counts generated examples and `Probes` counts the additional
+confirmations and shrink attempts. Use `Shrink => False` for a single
+visit to each generated example. Callback exceptions propagate.
+An initial or final confirmation that passes unexpectedly raises
+`Unstable_Property`.
+
+The shrinker targets the closest allowed value to zero. It bisects
+toward a known failure and repeats sweeps after progress. Re-evaluation
+rebuilds each draw's constraints and discards unused choices. A proposal
+that needs extra input or violates a later bound is skipped. The only
+failure identity is a false return. A smaller input could therefore
+break a different check in the same callback. This local search does
+not promise a global minimum or the reference engine's shrink history.
+
+The V1 codec supports Boolean and signed 128-bit integer draws in a
+recording up to 1 MiB before compression. Replay validates every
+declared choice, rechecks the current bounds and saves just the consumed
+prefix. Type mismatches and missing draws raise `Invalid_Recording`.
+`Passed` on replay means the callback now accepts that particular input.
+
 ## Why keep one reading?
 
 Suppose the meter should always read zero. Send this check to the worker.

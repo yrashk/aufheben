@@ -562,3 +562,60 @@ block:
   doAssert lowered["trace"][11]["accepted"] == %true
   doAssert lowered["result"]["draws"] == %*[1,1]
   doAssertRaises(ValueError): discard generate(p,seeded(2),1)
+
+block callbackReduction:
+  proc failedTape[T](g: Generator[T], p: Property[T], seed: uint64,
+                     shrink = true): seq[JsonNode] =
+    var encoded = ""
+    try: g.check(p, seed = seed, cases = 1, shrink = shrink)
+    except PropertyFailure as failure: encoded = failure.blob
+    doAssert encoded.len != 0
+    var repeated = false
+    try: g.reproduce(p, encoded)
+    except PropertyFailure as failure: repeated = failure.blob == encoded
+    doAssert repeated
+    doAssertRaises(ValueError):
+      g.reproduce(proc(x: T): bool = true, encoded)
+    choices(encoded)
+
+  let small = integers(0, 10)
+  proc underTwo(x: int): bool = x < 2
+  doAssert small.failedTape(underTwo, 275, false) == @[%3]
+  doAssert small.failedTape(underTwo, 275) == @[%2]
+  doAssert integers(-100, -1).failedTape(proc(x: int): bool = x > -17, 0) == @[%(-17)]
+  let squares = small.map(proc(x: int): int = x * x)
+  doAssert squares.failedTape(proc(x: int): bool = x < 4, 275) == @[%2]
+  let nested = cloned(pairs(integers(2, 10), booleans()))
+  doAssert nested.failedTape(proc(x: (int, bool)): bool = false, 42) == @[%*{"clone":[2,false]}]
+  doAssert booleans(1).failedTape(proc(x: bool): bool = false, 0) == @[%true]
+
+  let edge = initBigInt(1) shl 129
+  let wide = bigIntegers(edge, edge + initBigInt(1000))
+  doAssert wide.failedTape(proc(x: BigInt): bool = false, 0) == @[number(edge)]
+  let hi = high(uint64)
+  doAssert unsignedIntegers(hi-100,hi).failedTape(proc(x: uint64): bool = false, 42) ==
+    @[unsigned(hi-100)]
+
+  let rawText = text(3, 12)
+  doAssert rawText.failedTape(proc(x: string): bool = false, 5) == @[%"000"]
+  doAssert binary(3,12).failedTape(proc(x: seq[byte]): bool = false, 5) == @[%*["bytes","AAAA"]]
+  let real = floats(0.0,64.0)
+  var seed = 0'u64
+  while seed < 100 and real.sample(seed) <= 3.5: inc seed
+  doAssert seed < 100
+  doAssert real.failedTape(proc(x: float): bool = x < 3.5, seed) == @[%3.5]
+
+  let letters = characters(minCodepoint = ord('a'), maxCodepoint = ord('z'))
+  doAssert letters.failedTape(proc(x: string): bool = false, 5) == @[%"a"]
+  let postage = integers(1, 500)
+  proc limited(grams: int): bool = grams <= 200
+  try:
+    postage.check(limited, seed = 17, cases = 64)
+    doAssert false
+  except PropertyFailure as failure:
+    doAssert failure.blob == "AAEAAAAACgIAAADJAA=="
+  let partial = small.map(proc(n: int): int =
+    if n == 0: raise newException(ValueError, "map rejected zero")
+    n)
+  doAssertRaises(ValueError):
+    partial.check(underTwo, seed = 275, cases = 1)

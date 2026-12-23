@@ -1,3 +1,4 @@
+with Property_Tests;
 with Hegel.Counted;
 with Ada.Strings.Unbounded;
 with Hegel.Recordings;
@@ -404,6 +405,7 @@ procedure Tests is
       pragma Assert (Calls = 10 and Passed_Count = 4 and Result = Complete);
    end Check_Counted;
 begin
+   Property_Tests;
    Check_Counted;
    Check_Empty_Minimum;
    Check_One_Minimum;

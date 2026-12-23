@@ -12,11 +12,51 @@ nim c -r --path:src -o:build/check tests/check.nim
 nim c --path:src -o:build/worker worker.nim
 ```
 
-The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 739 runs, 25,261 calls and 198 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw and compressed tapes support booleans, arbitrarily large signed integers, floats, UTF-8 text and binary data. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and first-failure checks. General callback shrinking and the broader [conformance gaps](../../CONFORMANCE.md) remain open.
+The worker accepts the [portable JSON-lines protocol](../../properties/README.md). Its scope covers 739 runs, 25,261 calls and 198 actual failure replays. The verifier includes both floating-point widths, comparing every raw binary64 choice and returned bit string. Portable shrinking covers the tested scalar, affine and nonnegative list-sum predicates. Raw and compressed tapes support booleans, arbitrarily large signed integers, floats, UTF-8 text and binary data. The typed API currently offers integer, boolean, float, text and byte generators, mapping, sampling and shrinking checks. The broader [conformance gaps](../../CONFORMANCE.md) remain open.
 
 Distribution algorithms and wire behavior derive from Hegel and the other Aufheben ports. See [the upstream license](LICENSE.hegel) and [source inventory](../PORTS.md).
 
 Binary recursive trees matched all 300 programs from the [tree campaign](../../properties/reports/trees.json). The [string campaign](../../properties/reports/nim-strings.json) identified one Unicode discrepancy in 240 programs, fixed by correcting bounded index sampling. All 240 and [400 new Unicode inputs](../../properties/reports/unicode-index.json) then matched.
+
+## Shrinking a typed callback
+
+`check` records the first failure and reduces its underlying draws before
+raising `PropertyFailure`. Use `shrink = false` to preserve the first
+input and avoid additional callback calls. Each accepted replacement
+must produce the proposed choices under strict replay and still fail.
+A final confirmation detects an unstable failure. Exceptions from
+mapping functions and properties propagate to the caller.
+
+The [typed reducer](src/hegel/callback_reduction.nim) recurses into
+clone tapes. It bisects integer and float choices, tries false for
+unforced flags and shortens text and bytes in chunks before simplifying
+individual elements. It preserves the generator's sequence of choices,
+without the full upstream search schedule. A local result may depend on
+the order of choices or miss smaller nonmonotone failures.
+
+With Nim 2.2.4 and bigints 1.1.0, run these from this directory.
+
+```sh
+mkdir -p build
+nim c -r --path:src -o:build/check tests/check.nim
+nim c -r --path:src -o:build/squares squares.nim
+nim c -r --path:src -o:build/postage postage.nim
+sed 's/>= 0/> 0/' squares.nim >build/badsquares.nim
+sed 's/(grams + 99) div 100/min(2, (grams + 99) div 100)/' postage.nim >build/badpostage.nim
+sed 's/cases = 64/cases = 64, shrink = false/' build/badpostage.nim >build/rawpostage.nim
+for name in badsquares badpostage rawpostage; do
+  nim c --path:src -o:build/$name build/$name.nim
+  if build/$name; then exit 1; fi
+done
+```
+
+Both originals passed. The strict square property failed on zero.
+At seed 17, zero-based case 2 failed on 445 grams and reduced to 201.
+The failing callback reproduced both values from their own saved blobs.
+The suite covers signed and unsigned integers, arbitrary precision,
+forced flags, floats, constrained characters, Unicode strings, bytes,
+mapped draws, nested clones and changed predicates. It also checks that
+the application can opt out of shrinking.
 
 ## Independent checks
 

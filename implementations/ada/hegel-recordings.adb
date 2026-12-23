@@ -156,22 +156,13 @@ package body Hegel.Recordings is
    function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording is
      (Replay_List (Blob, Lower, Upper, Size, Size));
 
-   function Read_Prefix
-     (Blob, Lower, Upper : String; Minimum, Maximum : Prefix_Size;
-      Counted, Sized : Boolean)
-     return List_Recording is
+   --  Validate every declared choice, including unused suffixes. Callers
+   --  decide which top-level slots belong to their property.
+   procedure Walk
+     (Blob : String; Visit : not null access procedure (Tag, Width : Natural; Bytes : String))
+   is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
-      Values : Decimal_Values (1 .. Maximum);
-      Used : Prefix_Size := 0;
-      Needed : Prefix_Size := Maximum;
-      Bound : Unbounded_String := To_Unbounded_String (Upper);
-      Variable : constant Boolean := Minimum /= Maximum;
-      Decision : Boolean := Variable;
-      Stopped : Boolean := False;
-      Tape : Unbounded_String := To_Unbounded_String ((1 .. 4 => ASCII.NUL));
-      Records : Natural;
-
       function Take (Count : Natural) return Positive is
          First : constant Positive := Pos;
       begin
@@ -190,6 +181,222 @@ package body Hegel.Recordings is
          end loop;
          return Value;
       end Count;
+
+      procedure Choices (Depth : Natural) is
+         Total : constant Natural := Count;
+         Tag, Width, First, Len : Natural;
+      begin
+         Require (Depth <= 100);
+         for I in 1 .. Total loop
+            Tag := Octet;
+            Width := 0;
+            case Tag is
+               when 0 =>
+                  Width := Octet;
+                  Require (Width <= 10);
+                  Len := (if Width = 10 then Count else 2**(Width mod 5));
+               when 1 => Len := 1;
+               when 2 => Len := 8;
+               when 3 => Len := Count;
+               when 4 => Len := 4 * Count;
+               when 5 => Choices (Depth + 1); Len := 0;
+               when others => raise Constraint_Error;
+            end case;
+            First := Take (Len);
+            if Depth = 0 then Visit (Tag, Width, Data (First .. First + Len - 1)); end if;
+         end loop;
+      end Choices;
+   begin
+      Choices (0);
+   end Walk;
+
+   function Signed_Bytes (Width : Natural; Bytes : String) return String is
+     (if Bytes'Length = 0 or Width in 5 .. 9 then Bytes & ASCII.NUL else Bytes);
+
+   --  V1 uses signed, minimally extended little-endian integer bytes.
+   function Save (Tape : Draws.Vector) return Unbounded_String is
+      type Bits is mod 2**128;
+      Data : Unbounded_String;
+      procedure Put_Count (N : Natural) is
+         Rest : Natural := N;
+      begin
+         for I in 1 .. 4 loop
+            Append (Data, Character'Val (Rest mod 256));
+            Rest := Rest / 256;
+         end loop;
+      end Put_Count;
+   begin
+      Put_Count (Tape.Last_Index);
+      for Item of Tape loop
+         if Item.Kind = Boolean_Draw then
+            Append (Data, ASCII.SOH & Character'Val (Item.Value));
+         else
+            declare
+               X : Bits := Bits'Mod (Item.Value);
+               Raw : String (1 .. 16);
+               N : Positive := 16;
+            begin
+               for C of Raw loop
+                  C := Character'Val (X mod 256);
+                  X := X / 256;
+               end loop;
+               while N > 1 and then
+                 ((Raw (N) = ASCII.NUL and Character'Pos (Raw (N-1)) < 128) or
+                  (Raw (N) = Character'Last and Character'Pos (Raw (N-1)) >= 128))
+               loop
+                  N := N - 1;
+               end loop;
+               Append (Data, ASCII.NUL & ASCII.LF);
+               Put_Count (N);
+               Append (Data, Raw (1 .. N));
+            end;
+         end if;
+         if Length (Data) > Limit then raise Constraint_Error with "recording too large"; end if;
+      end loop;
+      return Encode (Short_Envelope (To_String (Data)));
+   end Save;
+
+   function Evaluate
+     (Tape : in out Draws.Vector;
+      Property : not null access function (TC : in out Test_Case) return Boolean)
+      return Outcome
+   is
+      TC : Test_Case;
+      Ok : Boolean;
+   begin
+      TC.Mode := Reproducing;
+      TC.Tape := Tape;
+      Ok := Property (TC);
+      --  A shorter branch may leave some of the old choices unused.
+      TC.Tape.Set_Length (Ada.Containers.Count_Type (TC.Cursor));
+      Tape.Move (TC.Tape);
+      return (if Ok then Passed else Falsified);
+   end Evaluate;
+
+   procedure Replay
+     (Blob : String;
+      Property : not null access function (TC : in out Test_Case) return Boolean;
+      Result : out Run_Result)
+   is
+      Tape : Draws.Vector;
+      procedure Visit (Tag, Width : Natural; Bytes : String) is
+      begin
+         case Tag is
+            when 0 =>
+               Require (Bytes'Length <= 4096);
+               Tape.Append (Draw_Record'(Integer_Draw, Number'Value
+                 (Decimal (Signed_Bytes (Width, Bytes))), 0, 0));
+            when 1 =>
+               Require (Bytes (Bytes'First) in ASCII.NUL | ASCII.SOH);
+               Tape.Append (Draw_Record'(Boolean_Draw, Character'Pos (Bytes (Bytes'First)), 0, 1));
+            when others => raise Invalid_Recording;
+         end case;
+      end Visit;
+   begin
+      Result := (others => <>);
+      begin
+         Walk (Blob, Visit'Access);
+      exception
+         when Constraint_Error => raise Invalid_Recording;
+      end;
+      Result.Status := Evaluate (Tape, Property);
+      Result.Cases := 1;
+      Result.Blob := Save (Tape);
+   end Replay;
+
+   procedure Check
+     (Seed : Seed_Type; Budget : Positive;
+      Property : not null access function (TC : in out Test_Case) return Boolean;
+      Result : out Run_Result; Shrink : Boolean := True)
+   is
+      R : Runner := Start (Seed, Budget);
+      Best : Draws.Vector;
+      Changed : Boolean;
+
+      procedure Confirm is
+         Count : constant Natural := Best.Last_Index;
+      begin
+         Result.Probes := Result.Probes + 1;
+         if Evaluate (Best, Property) /= Falsified or else Best.Last_Index /= Count then
+            raise Unstable_Property;
+         end if;
+      exception
+         when Invalid_Recording => raise Unstable_Property;
+      end Confirm;
+
+      function Try_Value (I : Positive; X : Number) return Boolean is
+         Trial : Draws.Vector := Best;
+      begin
+         Trial (I).Value := X;
+         Result.Probes := Result.Probes + 1;
+         if Evaluate (Trial, Property) = Passed then return False; end if;
+         Best.Move (Trial);
+         Changed := True;
+         return True;
+      exception
+         --  A dependent draw can exclude the old suffix after a change.
+         when Invalid_Recording => return False;
+      end Try_Value;
+
+      procedure Reduce (I : Positive) is
+         Item : constant Draw_Record := Best.Element (I);
+         Near : Number := Number'Max (Item.Lo, Number'Min (0, Item.Hi));
+         Far : Number := Item.Value;
+         Mid : Number;
+      begin
+         if Near = Far or else Try_Value (I, Near) then return; end if;
+         loop
+            --  Near and Far are on the same side of zero. Avoid overflow
+            --  at either endpoint of the signed 128-bit range.
+            Mid := Near + (Far - Near) / 2;
+            exit when Mid = Near;
+            if Try_Value (I, Mid) then Far := Mid; else Near := Mid; end if;
+         end loop;
+      end Reduce;
+   begin
+      Result := (others => <>);
+      for I in 1 .. Budget loop
+         declare
+            TC : Test_Case := Next_Case (R);
+         begin
+            TC.Mode := Recording_Draws;
+            Result.Cases := I;
+            if not Property (TC) then
+               Result.Status := Falsified;
+               Best.Move (TC.Tape);
+               Result.Initial_Blob := Save (Best);
+               if Shrink then
+                  Confirm;
+                  loop
+                     Changed := False;
+                     for J in 1 .. Best.Last_Index loop
+                        exit when J > Best.Last_Index;
+                        Reduce (J);
+                     end loop;
+                     exit when not Changed;
+                  end loop;
+                  Confirm;
+               end if;
+               Result.Blob := Save (Best);
+               return;
+            end if;
+         end;
+      end loop;
+   end Check;
+
+   function Read_Prefix
+     (Blob, Lower, Upper : String; Minimum, Maximum : Prefix_Size;
+      Counted, Sized : Boolean)
+     return List_Recording is
+      Values : Decimal_Values (1 .. Maximum);
+      Used : Prefix_Size := 0;
+      Needed : Prefix_Size := Maximum;
+      Bound : Unbounded_String := To_Unbounded_String (Upper);
+      Variable : constant Boolean := Minimum /= Maximum;
+      Decision : Boolean := Variable;
+      Stopped : Boolean := False;
+      Tape : Unbounded_String := To_Unbounded_String ((1 .. 4 => ASCII.NUL));
+      Records : Natural;
 
       procedure Keep (I : Positive; Bytes : String) is
          N : Positive := Bytes'Length;
@@ -225,53 +432,29 @@ package body Hegel.Recordings is
          end;
       end Keep;
 
-      procedure Choices (Depth : Natural) is
-         Total : constant Natural := Count;
-         Tag, Width, First, Len : Natural;
+      procedure Visit (Tag, Width : Natural; Bytes : String) is
       begin
-         Require (Depth <= 100);
-         for I in 1 .. Total loop
-            Tag := Octet;
-            case Tag is
-               when 0 =>
-                  Width := Octet;
-                  Require (Width <= 10);
-                  Len := (if Width = 10 then Count else 2**(Width mod 5));
-               when 1 => Len := 1;
-               when 2 => Len := 8;
-               when 3 => Len := Count;
-               when 4 => Len := 4 * Count;
-               when 5 => Choices (Depth + 1); Len := 0;
-               when others => raise Constraint_Error;
-            end case;
-            First := Take (Len);
-            if Depth = 0 and not Stopped and Used < Needed then
-               if Decision then
-                  --  A required continuation consumes any well-formed slot.
-                  if Used >= Minimum then
-                     Require (Tag = 1);
-                     Stopped := Data (First) = ASCII.NUL;
-                  end if;
-                  if not Stopped then
-                     Append (Tape, ASCII.SOH & ASCII.SOH);
-                     Decision := False;
-                  end if;
-               else
-                  Require (Tag = 0 and Len <= 4096);
-                  Used := Used + 1;
-                  if Len = 0 or Width in 5 .. 9 then
-                     Keep (Used, Data (First .. First + Len - 1) & ASCII.NUL);
-                  else
-                     Keep (Used, Data (First .. First + Len - 1));
-                  end if;
-                  Decision := Variable;
-               end if;
+         if Stopped or Used >= Needed then return; end if;
+         if Decision then
+            --  A required continuation consumes any well-formed slot.
+            if Used >= Minimum then
+               Require (Tag = 1);
+               Stopped := Bytes (Bytes'First) = ASCII.NUL;
             end if;
-         end loop;
-      end Choices;
+            if not Stopped then
+               Append (Tape, ASCII.SOH & ASCII.SOH);
+               Decision := False;
+            end if;
+         else
+            Require (Tag = 0 and Bytes'Length <= 4096);
+            Used := Used + 1;
+            Keep (Used, Signed_Bytes (Width, Bytes));
+            Decision := Variable;
+         end if;
+      end Visit;
    begin
       Require (Minimum <= Maximum and not Less (Upper, Lower));
-      Choices (0);
+      Walk (Blob, Visit'Access);
       Require (Stopped or Used = Needed);
       Records := Used;
       if Variable then

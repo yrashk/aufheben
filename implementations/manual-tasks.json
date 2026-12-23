@@ -2,7 +2,9 @@
   {
     "api": "ada",
     "task": "Reduce a failing callback and save its input",
-    "open": true
+    "example": "Replay (Argument (1), Fits'Access, Result);",
+    "test": "property_tests.adb",
+    "assertion": "pragma Assert (Last = 55 and Result.Blob = \"AAEAAAAACgEAAAA3\");"
   },
   {
     "api": "cobol",
@@ -42,7 +44,9 @@
   {
     "api": "nim",
     "task": "Reduce a failing generated integer before replay",
-    "open": true
+    "example": "weights.check(enough, seed = 17, cases = 64)",
+    "test": "tests/check.nim",
+    "assertion": "doAssert failure.blob == \"AAEAAAAACgIAAADJAA==\""
   },
   {
     "api": "pascal",
@@ -92,6 +96,11 @@
   {
     "api": "julia",
     "task": "Shrink a compound input by removing choices and regenerating dependent values",
+    "open": true
+  },
+  {
+    "api": "nim",
+    "task": "Drop unused suffix choices after reducing a dependent count",
     "open": true
   }
 ]

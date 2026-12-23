@@ -1,4 +1,5 @@
 with Interfaces;
+private with Ada.Containers.Vectors;
 package Hegel is
    subtype Seed_Type is Interfaces.Unsigned_64;
    --  Extra space for intervals crossing the signed/unsigned seam.
@@ -14,6 +15,7 @@ package Hegel is
      (Seed : Seed_Type; Budget : Positive;
       Property : not null access function (TC : in out Test_Case) return Boolean;
       Result : out Outcome);
+   Invalid_Recording : exception;
 private
    type State is array (1 .. 4) of Seed_Type;
    function Word (S : in out State) return Seed_Type;
@@ -23,9 +25,19 @@ private
       Simple : Boolean;
    end record;
    type Distribution is array (1 .. 4) of Long_Float;
+   type Draw_Kind is (Integer_Draw, Boolean_Draw);
+   type Draw_Record is record
+      Kind : Draw_Kind;
+      Value, Lo, Hi : Number;
+   end record;
+   package Draws is new Ada.Containers.Vectors (Positive, Draw_Record);
+   type Draw_Mode is (Direct, Recording_Draws, Reproducing);
    type Test_Case is record
       S : State;
       Simple : Boolean;
       Weights : Distribution;
+      Mode : Draw_Mode := Direct;
+      Tape : Draws.Vector;
+      Cursor : Natural := 0;
    end record;
 end Hegel;

@@ -97,7 +97,7 @@ package body Hegel is
    end Gamma;
 
    function Next_Case (R : in out Runner) return Test_Case is
-      TC : Test_Case := ([others => 0], R.Simple, [0.08, 0.8, 0.12, 2.2]);
+      TC : Test_Case := ([others => 0], R.Simple, [0.08, 0.8, 0.12, 2.2], others => <>);
       Sum : F := 0.0;
       Ignored : F;
    begin
@@ -122,7 +122,25 @@ package body Hegel is
       return TC;
    end Next_Case;
 
-   function Draw_Boolean (TC : in out Test_Case; P : Long_Float := 0.5) return Boolean is
+   --  During replay use the current constraints, which may depend on an
+   --  earlier draw that the shrinker has just changed.
+   function Recorded (TC : in out Test_Case; Kind : Draw_Kind; Lo, Hi : Number)
+     return Number is
+   begin
+      if TC.Cursor >= TC.Tape.Last_Index then raise Invalid_Recording; end if;
+      TC.Cursor := TC.Cursor + 1;
+      declare
+         Item : constant Draw_Record := TC.Tape.Element (TC.Cursor);
+      begin
+         if Item.Kind /= Kind or Item.Value not in Lo .. Hi then
+            raise Invalid_Recording;
+         end if;
+         TC.Tape.Replace_Element (TC.Cursor, (Kind, Item.Value, Lo, Hi));
+         return Item.Value;
+      end;
+   end Recorded;
+
+   function Sample_Boolean (TC : in out Test_Case; P : Long_Float := 0.5) return Boolean is
    begin
       if P not in 0.0 .. 1.0 then raise Constraint_Error; end if;
       if P = 1.0 then return True; end if;
@@ -130,6 +148,22 @@ package body Hegel is
       --  Truncate before converting. An Ada float-to-integer conversion
       --  alone rounds, which would move the cut for tiny probabilities.
       return Word (TC.S) < U (F'Truncation (P * 2.0 ** 64));
+   end Sample_Boolean;
+
+   function Draw_Boolean (TC : in out Test_Case; P : Long_Float := 0.5) return Boolean is
+      Lo : constant Number := Boolean'Pos (P = 1.0);
+      Hi : constant Number := Boolean'Pos (P /= 0.0);
+      B : Boolean;
+   begin
+      if P not in 0.0 .. 1.0 then raise Constraint_Error; end if;
+      if TC.Mode = Reproducing then
+         return Recorded (TC, Boolean_Draw, Lo, Hi) = 1;
+      end if;
+      B := Sample_Boolean (TC, P);
+      if TC.Mode = Recording_Draws then
+         TC.Tape.Append (Draw_Record'(Boolean_Draw, Boolean'Pos (B), Lo, Hi));
+      end if;
+      return B;
    end Draw_Boolean;
 
    package Pools is new Ada.Containers.Ordered_Sets (Number);
@@ -234,7 +268,7 @@ package body Hegel is
       return Top;
    end Uniform;
 
-   function Draw_Integer (TC : in out Test_Case; Lo, Hi : Number) return Number is
+   function Sample_Integer (TC : in out Test_Case; Lo, Hi : Number) return Number is
       Pool : Pools.Set;
       A, B, X, Cut : F;
       Width : constant Wide := Wide'Mod (Hi) - Wide'Mod (Lo);
@@ -298,6 +332,18 @@ package body Hegel is
       elsif X <= -(2.0**127) then return Lo;
       end if;
       return Number'Min (Hi, Number'Max (Lo, Number (X)));
+   end Sample_Integer;
+
+   function Draw_Integer (TC : in out Test_Case; Lo, Hi : Number) return Number is
+      X : Number;
+   begin
+      if Lo > Hi then raise Constraint_Error; end if;
+      if TC.Mode = Reproducing then return Recorded (TC, Integer_Draw, Lo, Hi); end if;
+      X := Sample_Integer (TC, Lo, Hi);
+      if TC.Mode = Recording_Draws then
+         TC.Tape.Append (Draw_Record'(Integer_Draw, X, Lo, Hi));
+      end if;
+      return X;
    end Draw_Integer;
 
    procedure Check

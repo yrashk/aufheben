@@ -47,7 +47,8 @@ class BindingManualTest(unittest.TestCase):
         self.assertTrue(manuals.check_task(task, 'replay()', manuals.PORTS, []))
 
     def test_second_examples_track_source(self):
-        for name, source in [('cobol', 'change.cob'), ('pascal', 'boxes.pas'),
+        for name, source in [('ada', 'trays.adb'), ('nim', 'postage.nim'),
+                             ('cobol', 'change.cob'), ('pascal', 'boxes.pas'),
                              ('fortran', 'postage.f90'), ('lira', 'lamp.fi')]:
             with self.subTest(api=name):
                 folder = manuals.PORTS / name

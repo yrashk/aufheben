@@ -2,6 +2,25 @@ with Ada.Numerics.Big_Numbers.Big_Integers;
 with Ada.Strings.Unbounded;
 
 package Hegel.Recordings is
+   --  The original Check returns an Outcome. This overload also records
+   --  the first failure and retries simpler choices in the same callback.
+   type Run_Result is record
+      Status : Outcome := Passed;
+      Cases, Probes : Natural := 0;
+      Initial_Blob, Blob : Ada.Strings.Unbounded.Unbounded_String;
+   end record;
+   Unstable_Property : exception;
+   procedure Check
+     (Seed : Seed_Type; Budget : Positive;
+      Property : not null access function (TC : in out Test_Case) return Boolean;
+      Result : out Run_Result; Shrink : Boolean := True);
+   --  Recheck a single recording. Invalid_Recording signals an unreadable
+   --  tape, missing draw, wrong type or value outside the current bounds.
+   procedure Replay
+     (Blob : String;
+      Property : not null access function (TC : in out Test_Case) return Boolean;
+      Result : out Run_Result);
+
    subtype Integer_Value is Ada.Numerics.Big_Numbers.Big_Integers.Big_Integer;
    type Recording is record
       Value : Integer_Value;

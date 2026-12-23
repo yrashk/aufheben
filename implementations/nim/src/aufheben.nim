@@ -1,6 +1,6 @@
 ## Typed generators and deterministic single-case draws.
 import std/[json,base64,strutils]
-import hegel/[generation, stream, wire]
+import hegel/[generation, stream, wire, callback_reduction]
 import bigints
 export bigints
 
@@ -34,16 +34,28 @@ proc map*[T,U](g:Generator[T], f:proc(x:T):U):Generator[U] =
 proc sample*[T](g:Generator[T], seed:uint64):T =
   g(initCase(seeded(seed).spawn))
 
-proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100) =
-  ## Checks independent draws, reporting the first failure. No callback shrinking yet.
+proc check*[T](g: Generator[T], property: Property[T], seed = 0'u64, cases = 100,
+               shrink = true) =
+  ## Report the first failure. Reduce its underlying choices unless disabled.
   if cases < 1: raise newException(ValueError,"invalid case count")
   let rng = seeded(seed)
   for i in 0..<cases:
     let tc = initCase(if i == 0 and cases > 1: nil else: rng.spawn)
     let value = g(tc)
     if not property(value):
-      let failure = newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $value)
-      failure.blob = blob(tc.tape)
+      var witness = value
+      var tape = tc.tape
+      if shrink:
+        proc fails(draws: seq[JsonNode]): bool =
+          let trial = initCase(nil, draws, true)
+          let candidate = g(trial)
+          if trial.tape != draws or property(candidate): return false
+          witness = candidate
+          true
+        tape = reduceCallback(tc.nodes, tape, fails)
+        if not fails(tape): raise newException(ValueError, "unstable callback failure")
+      let failure = newException(PropertyFailure,"seed " & $seed & ", case " & $i & ", value " & $witness)
+      failure.blob = blob(tape)
       raise failure
 
 proc reproduce*[T](g: Generator[T], property: Property[T], encoded:string) =

@@ -2,7 +2,7 @@
 
 <!-- manual:1 -->
 
-Check an arithmetic rule across positive numbers, negative numbers and the boundary between them. A tiny change to the rule will expose the value you forgot.
+Is a square always positive? A program that assumes so might divide by zero. Check a safer claim for positive numbers, negative numbers and zero.
 
 ## Set up
 
@@ -15,7 +15,7 @@ nimble install --depsOnly
 
 ## Write a property
 
-Create `squares.nim`.
+Open [squares.nim](squares.nim). Keep a copy before making the edit below.
 
 ```nim
 import aufheben
@@ -46,7 +46,7 @@ Check `abs(x) * abs(x) == x * x` over the same range.
 
 ## Test a function
 
-Create `postage.nim`. One stamp covers up to 100 grams. Check that every letter is covered and that removing one stamp would leave it short.
+Open [postage.nim](postage.nim) and save a copy. One stamp covers up to 100 grams. Check that every letter is covered and that removing one stamp would leave it short.
 
 ```nim
 import aufheben
@@ -64,6 +64,7 @@ try:
   echo "Postage passed"
 except PropertyFailure as failure:
   echo failure.msg
+  echo "Saved choices: ", failure.blob
   weights.reproduce(enough, failure.blob)
 ```
 
@@ -71,7 +72,7 @@ except PropertyFailure as failure:
 nim c -r --path:src postage.nim
 ```
 
-Expect `Postage passed`. Remove `+ 99` and rerun. A one-gram letter gets zero stamps. Restore `+ 99` to round up.
+Expect `Postage passed`. Replace the body of `stamps` with `min(2, (grams + 99) div 100)` and rerun. The printer now issues at most two stamps. The check prints `seed 17, case 2, value 201`. At 201 grams, two stamps fall one gram short.
 
 ## What could still pass?
 
@@ -79,6 +80,8 @@ A constant stamp capacity can hide a rate change. Parameterize the capacity and 
 
 ## Repeat a failure
 
-The `except` branch prints the first failing case and immediately calls `reproduce` with the recorded choices. A repeated failure raises `PropertyFailure` again. A passing replay raises `ValueError`.
+The first failing letter weighs 445 grams. The reducer tries smaller weights until it reaches 201. Add `shrink = false` to the `check` call to see the original input. Case numbers start at zero.
 
-**API gap** The callback API stops at the first failure and does not shrink it.
+The example prints `AAEAAAAACgIAAADJAA==` and immediately replays it. To repeat only this case later, replace the entire `try` and `except` block with `weights.reproduce(enough, "AAEAAAAACgIAAADJAA==")`. A repeated failure raises `PropertyFailure`. After you restore the uncapped formula the same replay raises `ValueError: failure did not reproduce`.
+
+**API gap** The reducer simplifies individual choices, including choices inside pairs and clones, but cannot remove or reorder draws. A nonmonotone predicate can leave a larger witness. Restore the original example and add `doAssert stamps(201) == 3` to keep this case.

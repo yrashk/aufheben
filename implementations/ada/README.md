@@ -2,11 +2,11 @@
 
 <!-- manual:1 -->
 
-Negating a signed quantity twice should restore its value. A small range keeps both operations representable, even on the negative side.
+Can a refund be reversed without changing its amount? A small signed range lets us explore both charges and refunds without overflowing on negation.
 
 ## Set up
 
-Use GNAT 14 with Ada 2022 support on a 64-bit Linux system. These examples use the local `Hegel` package. Start at the repository root.
+Use GNAT 14 with Ada 2022 support on 64-bit Linux and install the zlib development package (`zlib1g-dev` on Debian). Start at the repository root.
 
 ```sh
 cd implementations/ada
@@ -15,25 +15,36 @@ mkdir -p build
 
 ## Write a property
 
-Open [example.adb](example.adb).
+Open [example.adb](example.adb). Keep a backup before trying the edits.
 
 ```ada
-with Hegel; use Hegel;
+with Ada.Command_Line; use Ada.Command_Line;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO; use Ada.Text_IO;
+with Hegel; use Hegel;
+with Hegel.Recordings; use Hegel.Recordings;
+
 procedure Example is
+   X : Number;
    function In_Range (TC : in out Test_Case) return Boolean is
-      X : constant Number := Draw_Integer (TC, -100, 100);
    begin
+      X := Draw_Integer (TC, -100, 100);
       return X in -100 .. 100 and -(-X) = X;
    end In_Range;
-   Result : Outcome;
+
+   Result : Run_Result;
 begin
    Check (42, 100, In_Range'Access, Result);
-   Put_Line (Result'Image);
+   Put_Line (Result.Status'Image);
+   if Result.Status = Falsified then
+      Put_Line ("Failing input = " & X'Image);
+      Put_Line (To_String (Result.Blob));
+      Set_Exit_Status (Failure);
+   end if;
 end Example;
 ```
 
-`Draw_Integer` picks a value between −100 and 100 inclusive. `Check` calls `In_Range` up to 100 times and stops when the function returns `False`.
+`Draw_Integer` chooses a value from −100 through 100 inclusive. The callback returns `False` if negating twice changes the amount. With a `Run_Result`, `Check` records the failing choices and calls the property again to try simpler amounts. Each call overwrites `X` so the program can print the final input.
 
 ## Run it
 
@@ -42,39 +53,57 @@ gnatmake -gnat2022 -D build example.adb -o build/example
 build/example
 ```
 
-Look for `PASSED`.
+`PASSED` means all 100 generated cases satisfied the property.
 
 ## See it fail
 
-Replace `-(-X) = X` with `-X = X`, then rebuild and run. Zero still works, but 1 becomes −1. The program prints `FALSIFIED`. Restore the second negation and rebuild.
+Replace `-(-X) = X` with `-X = X`. Rebuild and run both commands again. Zero still works. With seed 42 the runner finds a negative input and shrinks it to **−1**. The program prints `FALSIFIED`, `Failing input = -1` and `AAEAAAAACgEAAAD/`, then exits with status 1. Restore the second negation and rebuild.
 
 ## Try it yourself
 
-Check the identity `abs (-X) = abs X` in the same range. Increase the lower bound to 1 if you want every sample to be nonzero.
+With the failing edit in place, change the lower bound to 1 in both the draw and the range check. Which amount can the runner now reach as it moves toward zero?
 
 ## Test a function
 
-Create `trays.adb` to calculate the fewest six-place trays needed for a batch of pastries.
+Open [trays.adb](trays.adb). A bakery needs enough six-place trays for every pastry, and one fewer tray should always fall short. These two checks let us judge the answer without repeating the rounding formula.
 
 ```ada
-with Hegel; use Hegel;
+with Ada.Command_Line; use Ada.Command_Line;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Ada.Text_IO; use Ada.Text_IO;
+with Hegel; use Hegel;
+with Hegel.Recordings; use Hegel.Recordings;
 
 procedure Trays is
    function Trays_Needed (Items : Number) return Number is
      ((Items + 5) / 6);
 
+   Items : Number;
    function Fits (TC : in out Test_Case) return Boolean is
-      Items : constant Number := Draw_Integer (TC, 0, 120);
-      Count : constant Number := Trays_Needed (Items);
+      Count : Number;
    begin
+      Items := Draw_Integer (TC, 0, 120);
+      Count := Trays_Needed (Items);
       return Count * 6 >= Items and (Count - 1) * 6 < Items;
    end Fits;
 
-   Result : Outcome;
+   Result : Run_Result;
 begin
-   Check (42, 100, Fits'Access, Result);
-   Put_Line (Result'Image);
+   if Argument_Count = 0 then
+      Check (42, 100, Fits'Access, Result);
+   else
+      Replay (Argument (1), Fits'Access, Result);
+   end if;
+   Put_Line (Result.Status'Image);
+   if Result.Status = Falsified then
+      Put_Line ("Items" & Items'Image);
+      Put_Line (To_String (Result.Blob));
+      Set_Exit_Status (Failure);
+   end if;
+exception
+   when Invalid_Recording =>
+      Put_Line ("Invalid recording");
+      Set_Exit_Status (Failure);
 end Trays;
 ```
 
@@ -83,14 +112,14 @@ gnatmake -gnat2022 -D build trays.adb -o build/trays
 build/trays
 ```
 
-`PASSED` means the trays held the batch and one fewer would have fallen short. Replace `(Items + 5) / 6` with `Items / 6`. The calculation returns zero trays for one pastry.
+Expect `PASSED`. Replace `(Items + 5) / 6` with `Items / 6` and rebuild. One pastry now gets zero trays. The program prints `FALSIFIED`, `Items 1` and the recording `AAEAAAAACgEAAAAB`.
 
 ## What could still pass?
 
-Six items fit exactly. Check 5, 6 and 7 explicitly so a change from rounding up to always adding one cannot escape by chance. Decide separately whether an empty order needs a tray.
+The two inequalities pin down the tray count for each tested order. A sample can still miss exact multiples of six. Try fixed draws of 5, 6 and 7 by setting both bounds to the same value. One tray must hold six pastries and the seventh must start a second tray.
 
 ## Repeat a failure
 
-Rebuild with the failing edit and repeat `Check` with seed `42` and budget `100`.
+Run `build/trays AAEAAAAACgEAAAAB` with the failing edit. This calls `Replay` once with one pastry. Running without an argument starts the full search with seed 42 and up to 100 cases. `Result.Initial_Blob` preserves the first failing input and `Result.Blob` preserves the reduced input.
 
-**API gap** The Boolean callback API returns only `Passed` or `Falsified`. It has no automatic shrinking or replay token. To see the actual failing draw, print `Items'Image` inside `Fits` before returning `False`.
+Keep the draws compatible. A changed type or a bound that excludes one pastry yields `Invalid recording`. The reducer tries one choice at a time, so it can miss smaller failures requiring several simultaneous changes. Restore the rounding formula, rebuild and repeat the one-pastry command. Keep that case as a regression expecting `PASSED`.
