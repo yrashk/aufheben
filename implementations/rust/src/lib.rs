@@ -1,4 +1,5 @@
 //! Independent implementations of a subset of the Rust Hegel API.
+mod addresses;
 mod blob;
 mod collections;
 mod counted;

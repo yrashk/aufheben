@@ -91,7 +91,7 @@ fn supported(p: &J) -> bool {
         Some(
             "integer" | "boolean" | "weighted" | "list" | "dependent" | "affine" | "constant"
             | "sample" | "filter" | "unique" | "set" | "flatmap" | "subsequence" | "permutation"
-            | "dict" | "tree",
+            | "dict" | "tree" | "ipv4" | "ipv6" | "uuid",
         ) => true,
         _ => false,
     }
@@ -102,6 +102,27 @@ fn draw(tc: &TestCase, p: &J) -> J {
 }
 fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
+        "ipv4" => {
+            let address = if p["base"].is_null() {
+                tc.ipv4()
+            } else {
+                let base = u32::try_from(int(&p["base"])).unwrap();
+                tc.ipv4_in(base.into(), u8::try_from(int(&p["prefix"])).unwrap())
+            };
+            json!(address.to_string())
+        }
+        "ipv6" => {
+            if p["mixed"] == true && tc.integer(0, 1) == 0 {
+                json!(tc.ipv4().to_string())
+            } else {
+                json!(format!("{:032x}", u128::from(tc.ipv6())))
+            }
+        }
+        "uuid" => {
+            let version = u8::try_from(int(&p["version"])).unwrap();
+            let bytes = tc.uuid_bytes((version != 0).then_some(version), p["allow_nil"] == true);
+            json!(format!("{:032x}", u128::from_be_bytes(bytes)))
+        }
         "tree" => {
             let depth = p["depth"].as_u64().unwrap() as usize;
             let leaves = p["leaves"].as_u64().unwrap() as usize;
@@ -607,4 +628,27 @@ fn counted_callback_finds_filtered_minimum() {
         .run()
     }));
     assert_eq!(reproduced, Some(xs));
+}
+
+#[test]
+fn addresses_and_uuid_fields() {
+    let mut calls = 0;
+    Hegel::new(|tc: TestCase| {
+        use std::net::Ipv4Addr;
+        calls += 1;
+        let all = Ipv4Addr::BROADCAST;
+        assert_eq!(tc.ipv4_in(all, 32), all);
+        let network = Ipv4Addr::new(128, 0, 0, 0);
+        assert!(u32::from(tc.ipv4_in(network, 1)) >= 1 << 31);
+        for version in 1..=5 {
+            let bytes = tc.uuid_bytes(Some(version), false);
+            assert_eq!(bytes[6] >> 4, version);
+            assert_eq!(bytes[8] >> 6, 2);
+        }
+        assert_ne!(tc.uuid_bytes(None, false), [0; 16]);
+        let _ = (tc.ipv4(), tc.ipv6());
+    })
+    .settings(Settings::new().seed(Some(431)).test_cases(128))
+    .run();
+    assert_eq!(calls, 128);
 }

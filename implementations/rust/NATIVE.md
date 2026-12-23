@@ -83,3 +83,8 @@ the smallest failing count. It retries passing shorter counts with fresh
 suffixes, reduces repeated elements together and records partially consumed
 probes. See [the supported bounds](README.md#counted-sequences).
 The shared worker also checks that affine replay has a failure predicate.
+
+Both paths use [address and UUID generators](src/addresses.rs) on the
+native test case. The ordered special networks follow Hegel's MIT-licensed
+special.rs. Component choices remain visible in the trace without opening
+individual integer spans for mutation.

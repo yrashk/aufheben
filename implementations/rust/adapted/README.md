@@ -65,8 +65,8 @@ python recheck.py /tmp/rust-adapted.json reports/dependent-compact-before.json \
 
 On rustc 1.100.1, the 12 upstream integer tests with [local helpers](tests/upstream.rs),
 five [native tests](tests/native.rs), seven [shared collection tests](../tests/collections.rs)
-and one doctest passed. The verifier matched 643 runs,
-22,250 callbacks and 198 additional replays. It skipped 96 runs. All 624 fresh
+and one doctest passed. The verifier matched 679 runs,
+23,402 callbacks and 198 additional replays. It skipped 60 runs. All 624 fresh
 programs matched. Including those programs and historical reports, rechecking
 matched 1,992 generated cases and one reduction, with 391 independent failure
 replays and 391 changed predicates. These results cover the listed inputs only.
@@ -86,3 +86,6 @@ The borrowed case exposes the [native counted draw](../README.md#counted-sequenc
 through its existing dereference to the shared engine. The adaptation's
 own runner invokes the callback for generation, shrinking and reproduction.
 The method is an Aufheben extension.
+
+The borrowed test case exposes the same local [address and UUID
+extensions](../README.md#addresses-and-uuids) through dereferencing.

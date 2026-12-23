@@ -105,8 +105,8 @@ The worker draws two endpoints, then draws within their inclusive range.
 The [sampling campaign](../../properties/README.md#dependent-sampling-cutoff)
 matched 472 generated cases and one reduction, including changes to the
 interval during mutation. General dependent shrinking remains open.
-The frozen verifier completed 643 runs, 22,250 callbacks and 198 replays,
-with 96 runs skipped.
+The frozen verifier completed 679 runs, 23,402 callbacks and 198 replays,
+with 60 runs skipped.
 
 ## Structural collections and binary trees
 
@@ -257,3 +257,12 @@ three zeros. Use one counted sequence and a count-only verdict. Generation
 supports maxima through 65. Shrinking a positive minimum requires a
 maximum through ten. Both frontends compile the [same tests](src/bin/check.rs)
 against their own public runners.
+
+## Addresses and UUIDs
+
+Use `tc.ipv4()` and `tc.ipv6()` for standard library address values.
+`tc.ipv4_in(Ipv4Addr::new(192, 0, 2, 0), 24)` includes both endpoints
+and requires a canonical network. `tc.uuid_bytes(Some(4), false)` returns
+16 network-order bytes. Versions 1 through 5 set the version and variant
+bits. Only an unversioned draw can opt into the nil branch, with
+`tc.uuid_bytes(None, true)`. These checks cover generation only.
