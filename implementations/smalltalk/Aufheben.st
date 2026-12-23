@@ -1,0 +1,280 @@
+(Object << #AufhebenStream
+    slots: { #a. #b. #c. #d. #weights. #simple. #nodes };
+    classSlots: { #specialPool. #diffusePool };
+    package: 'Aufheben') install!
+
+!AufhebenStream class methodsFor: 'instance creation'!
+seed: seed
+    | mix |
+    (seed isInteger and: [seed between: 0 and: 16rFFFFFFFFFFFFFFFF])
+        ifFalse: [self error: 'Expected an unsigned 64-bit seed'].
+    mix := [:i | | x |
+        x := (seed + (i * 16r9E3779B97F4A7C15)) bitAnd: 16rFFFFFFFFFFFFFFFF.
+        x := ((x bitXor: x >> 30) * 16rBF58476D1CE4E5B9) bitAnd: 16rFFFFFFFFFFFFFFFF.
+        x := ((x bitXor: x >> 27) * 16r94D049BB133111EB) bitAnd: 16rFFFFFFFFFFFFFFFF.
+        x bitXor: x >> 31].
+    ^ self new initializeWords: ((1 to: 4) collect: mix)
+! !
+
+!AufhebenStream methodsFor: 'stream'!
+initialize
+    super initialize.
+    simple := true.
+    nodes := OrderedCollection new
+!
+initializeWords: words
+    a := words first. b := words second. c := words third. d := words fourth.
+    simple := false
+!
+rotate: x by: n
+    ^ ((x << n) bitOr: (x >> (64 - n))) bitAnd: 16rFFFFFFFFFFFFFFFF
+!
+word
+    | output t |
+    output := (a + (self rotate: (a + d bitAnd: 16rFFFFFFFFFFFFFFFF) by: 23))
+        bitAnd: 16rFFFFFFFFFFFFFFFF.
+    t := b << 17 bitAnd: 16rFFFFFFFFFFFFFFFF.
+    c := c bitXor: a. d := d bitXor: b.
+    b := b bitXor: c. a := a bitXor: d.
+    c := c bitXor: t. d := self rotate: d by: 45.
+    ^ output
+!
+unit
+    ^ self word >> 11 / 9007199254740992.0
+!
+child
+    ^ (self class new initializeWords: ((1 to: 4) collect: [:i | self word]))
+        parameters
+!
+parameters
+    | sum |
+    weights := #(0.08 0.8 0.12 2.2) collect: [:shape | self gamma: shape].
+    sum := weights sum.
+    weights := weights collect: [:x | x / sum].
+    "Boolean and integer cases also consume the float parameters."
+    9 timesRepeat: [self gamma: 0.25].
+    5 timesRepeat: [self gamma: 0.125].
+    2 timesRepeat: [self gamma: 0.25].
+    self gamma: 4.0
+!
+gamma: shape
+    | delta factor x t v u |
+    shape < 1 ifTrue: [
+        ^ (self gamma: shape + 1) * (self unit raisedTo: 1.0 / shape)].
+    delta := shape - (1.0 / 3).
+    factor := 1.0 / (9 * delta) sqrt.
+    [true] whileTrue: [
+        x := (-2 * (1 - self unit) ln) sqrt * (2 * Float pi * self unit) cos.
+        t := 1 + (factor * x).
+        t > 0 ifTrue: [
+            v := t * t * t.
+            u := self unit.
+            ((u < (1 - (0.0331 * x * x * x * x))) or: [
+                u = 0 or: [u ln < ((0.5 * x * x) + (delta * (1 - v + v ln))) ]])
+                ifTrue: [^ delta * v]]]
+!
+pick: values
+    | product hi lo n |
+    n := values size.
+    product := n * (self word >> 32).
+    hi := product >> 32.
+    lo := product bitAnd: 16rFFFFFFFF.
+    lo > (4294967296 - n) ifTrue: [
+        hi := hi + ((lo + (n * (self word >> 32) >> 32)) >> 32)].
+    ^ values at: hi + 1
+! !
+
+!AufhebenStream class methodsFor: 'landmarks'!
+special
+    | values |
+    specialPool ifNotNil: [^ specialPool].
+    values := (-8 to: 8) asOrderedCollection.
+    4 to: 13 do: [:i | | k |
+        k := 1 << i.
+        values add: k; add: k - 1; add: k negated; add: 1 - k].
+    #(15 31 63) do: [:i | | k |
+        k := 1 << i. values add: k - 1; add: k negated].
+    ^ specialPool := values asSortedCollection asArray
+!
+diffuse
+    | bases values |
+    diffusePool ifNotNil: [^ diffusePool].
+    bases := #(510510 6469693230 304250263527210 32589158477190044730) asOrderedCollection.
+    16 to: 65 do: [:i | bases add: 1 << i].
+    5 to: 19 do: [:i | bases add: (10 raisedToInteger: i)].
+    9 to: 20 do: [:i | bases add: i factorial].
+    values := Set new.
+    bases do: [:base |
+        base - 1 to: base + 1 do: [:v | values add: v; add: v negated]].
+    ^ diffusePool := values asSortedCollection asArray
+! !
+
+!AufhebenStream methodsFor: 'distribution'!
+cdf: x
+    | z f k outer |
+    (x between: -256 and: 256) ifTrue: [
+        ^ 0.4544300216602538 + (0.09113995667949251 * (x + 256 / 512))].
+    f := 1.0 + x abs.
+    k := f exponent.
+    z := k + ((f / (1 << k)) ln / 2.0 ln) / 13.
+    outer := 0.5 + (x sign * 0.5 * (z / (2 + (z * z)) sqrt)).
+    ^ x < -256
+        ifTrue: [1.5128493557095921 * outer]
+        ifFalse: [0.4544300216602538 + 0.09113995667949251 +
+            (1.5128493557095921 * (outer - 0.6996197804195076))]
+!
+inverse: u
+    | edge beta alpha p y |
+    edge := 0.4544300216602538. beta := 0.09113995667949251. alpha := 1.5128493557095921.
+    (u > edge and: [u < (edge + beta)])
+        ifTrue: [^ -256 + (512 * (u - edge / beta))].
+    p := u <= edge
+        ifTrue: [u / alpha]
+        ifFalse: [0.6996197804195076 + (u - edge - beta / alpha)].
+    y := 13 * ((2 * p - 1) / (2 * p * (1 - p)) sqrt).
+    ^ y sign * (self expm1: y abs * 2.0 ln)
+!
+expm1: v
+    "SunPro positive argument reduction. See LICENSE.expm1."
+    | k hi lo x correction h poly t e scale |
+    k := (v * 1.4426950408889634) rounded.
+    hi := v - (k * 0.6931471803691238).
+    lo := k * 1.9082149292705877e-10.
+    x := hi - lo. correction := hi - x - lo. h := 0.5 * x * x.
+    poly := 0.0.
+    #(-2.0109921818362437e-7 4.008217827329362e-6 -7.936507578674879e-5
+      0.0015873015872548146 -0.03333333333333313 1.0)
+        do: [:coef | poly := coef + (h * poly)].
+    t := 3.0 - (poly * 0.5 * x).
+    e := x * (h * (poly - t / (6.0 - (x * t))) - correction) - correction - h.
+    scale := (1 << k) asFloat.
+    k > 56 ifTrue: [^ x - e + 1.0 * scale - 1.0].
+    k < 20 ifTrue: [^ x - e + (1.0 - (1.0 / scale)) * scale].
+    ^ x - (e + (1.0 / scale)) + 1.0 * scale
+!
+word128
+    ^ self word bitOr: self word << 64
+!
+continuousFrom: low to: high
+    | left right n product hi lo x |
+    left := self cdf: low - 0.5. right := self cdf: high + 0.5.
+    (right - left) < 1.0e-13 ifTrue: [
+        n := high - low + 1. product := self word128 * n.
+        hi := product >> 128. lo := product bitAnd: (1 << 128) - 1.
+        lo > ((1 << 128) - n) ifTrue: [
+            hi := hi + ((lo + (self word128 * n >> 128)) >> 128)].
+        ^ low + hi].
+    x := self inverse: left + (self unit * (right - left)).
+    ^ (x rounded max: low) min: high
+!
+sampleFrom: low to: high
+    | u special diffuse pool first second third |
+    low = high ifTrue: [^ low].
+    simple ifTrue: [^ (0 max: low) min: high].
+    u := self unit.
+    special := self class special select: [:x | x between: low and: high].
+    diffuse := self class diffuse select: [:x | x between: low and: high].
+    first := weights first. second := first + weights second. third := second + weights third.
+    (low < (1 << 127) negated or: [high >= (1 << 127)]) ifTrue: [
+        u < first ifTrue: [^ self pick: ({low. high. low+1. high-1} asOrderedCollection removeDuplicates; yourself)].
+        (u < second and: [special notEmpty]) ifTrue: [^ self pick: special].
+        u < third ifTrue: [
+            pool := OrderedCollection new.
+            1 to: ((high-low) highBit min: 128) do: [:i |
+                pool add: 1 << i; add: (1 << i) negated].
+            pool := pool select: [:x | x between: low and: high].
+            pool notEmpty ifTrue: [^ self pick: pool asSortedCollection]].
+        ^ self magnitudeFrom: low to: high].
+    (high - low) < 256 ifTrue: [
+        pool := ({low. high}, special, diffuse) asSet asSortedCollection.
+        u < (0.5 min: 0.01 * pool size) ifTrue: [^ self pick: pool]]
+    ifFalse: [
+        u < first ifTrue: [^ self pick: {low. high. low+1. high-1}].
+        (u < second and: [special notEmpty]) ifTrue: [^ self pick: special].
+        (u < third and: [diffuse notEmpty]) ifTrue: [^ self pick: diffuse]].
+    ^ self continuousFrom: low to: high
+!
+magnitudeFrom: low to: high
+    | center below above span left right sample width magnitude floor room bits value |
+    center := (0 max: low) min: high.
+    below := center - low. above := high - center. span := below max: above.
+    left := self cdf: -0.5. right := self cdf: span + 0.5.
+    sample := self inverse: left + (self unit * (right - left)).
+    width := span highBit min: sample rounded highBit.
+    magnitude := 0.
+    width > 0 ifTrue: [
+        floor := 1 << (width - 1).
+        room := (floor - 1) min: span - floor. bits := room highBit.
+        [value := 0.
+         0 to: bits - 1 by: 8 do: [:i |
+            value := value + ((self word >> 32 bitAnd: 255) << i)].
+         value := value bitAnd: (1 << bits) - 1.
+         value > room] whileTrue.
+        magnitude := floor + value].
+    ^ (magnitude <= below and: [magnitude > above or: [(self word >> 63) = 1]])
+        ifTrue: [center - magnitude] ifFalse: [center + magnitude]
+! !
+
+!AufhebenStream methodsFor: 'drawing'!
+integerFrom: low to: high
+    | value constraints |
+    low <= high ifFalse: [self error: 'Inverted integer interval'].
+    value := self sampleFrom: low to: high.
+    constraints := Dictionary newFrom: {'min_value' -> low. 'max_value' -> high.
+        'shrink_towards' -> 0. 'weights' -> nil}.
+    nodes add: (Dictionary newFrom: {'type' -> 'integer'. 'value' -> value.
+        'constraints' -> constraints. 'was_forced' -> false}).
+    ^ value
+!
+boolean: probability
+    | forced value |
+    (probability between: 0 and: 1) ifFalse: [self error: 'Probability out of range'].
+    forced := probability = 0 or: [probability = 1].
+    value := forced
+        ifTrue: [probability = 1]
+        ifFalse: [simple not and: [self word < (probability * (1 << 64)) truncated]].
+    nodes add: (Dictionary newFrom: {'type' -> 'boolean'. 'value' -> value.
+        'constraints' -> (Dictionary newFrom: {'p' -> probability}).
+        'was_forced' -> forced}).
+    ^ value
+!
+nodes
+    ^ nodes asArray
+! !
+
+(Object << #Aufheben package: 'Aufheben') install!
+
+!Aufheben class methodsFor: 'checking'!
+seed: seed cases: budget draw: generator check: property
+    "Answer the first failing value, or nil if every case passes."
+    | result |
+    result := self seed: seed cases: budget draw: generator
+        judge: [:value | (property value: value) ifTrue: [#pass] ifFalse: [#fail]]
+        suppressFilter: false
+        observe: [:value :verdict :nodes | ].
+    ^ result at: 'counterexample' ifAbsent: [nil]
+!
+seed: seed cases: budget draw: generator judge: judge suppressFilter: suppress observe: observe
+    | stream valid invalid child verdict value |
+    (budget isInteger and: [budget > 0]) ifFalse: [self error: 'Budget must be positive'].
+    stream := AufhebenStream seed: seed.
+    valid := 0. invalid := 0.
+    [valid < budget] whileTrue: [
+        child := (valid + invalid = 0 and: [budget > 1])
+            ifTrue: [AufhebenStream new]
+            ifFalse: [stream child].
+        value := generator value: child.
+        verdict := judge value: value.
+        observe value: value value: verdict value: child nodes.
+        verdict = #fail ifTrue: [
+            ^ Dictionary newFrom: {'status' -> 'fail'. 'counterexample' -> value}].
+        verdict = #pass
+            ifTrue: [valid := valid + 1]
+            ifFalse: [
+                invalid := invalid + 1.
+                (valid < 10 and: [invalid >= 50 and: [suppress not]]) ifTrue: [
+                    ^ Dictionary newFrom: {'status' -> 'health_check'. 'check' -> 'filter_too_much'}].
+                invalid > (458 + (100 * valid)) ifTrue: [
+                    ^ Dictionary newFrom: {'status' -> (valid = 0 ifTrue: ['unsatisfiable'] ifFalse: ['pass'])}]]].
+    ^ Dictionary newFrom: {'status' -> 'pass'}
+! !
