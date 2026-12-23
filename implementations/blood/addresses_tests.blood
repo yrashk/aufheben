@@ -1,0 +1,74 @@
+namespace hegel
+
+test "version bits mask the UUID projection and preserve the sampled words" {
+    let settings = Settings { seed: 1468201, budget: 11 }
+    let spec = Addresses { kind: .UUID, version: 4 }
+    let .Some(trace) = spec.generate(settings) else {
+        assert false
+        return
+    }
+    let words = WideIntegers { low: whole(0), high: whole(1).shl(64).sub(whole(1)) }
+    let .Some(pairs) = words.tuples(settings,2) else {
+        assert false
+        return
+    }
+    assert trace[0].draw == "00000000000040008000000000000000"
+    for i in 0..10 {
+        assert trace[i].fields[0].value == pairs[i][0]
+        assert trace[i].fields[1].value == pairs[i][1]
+        let .Some(event) = spec.replay(trace[i].blob()) else {
+            assert false
+            return
+        }
+        assert event.draw == trace[i].draw
+    }
+    // Only the tuple can copy between the two repeated integer spans.
+    assert trace[10].fields[0].value != pairs[10][0] || trace[10].fields[1].value != pairs[10][1]
+}
+
+test "nil is gated by a boolean and excludes a UUID version" {
+    let spec = Addresses { kind: .UUID, allow_nil: true }
+    let blob = series_blob([Choice { value: 1, flag: true }])
+    let .Some(event) = spec.replay(blob) else {
+        assert false
+        return
+    }
+    assert event.draw == "00000000000000000000000000000000"
+    assert event.fields.len() == 1 && event.fields[0].nil_gate
+    assert spec.replay(series_blob([Choice { value: 1 }])).is_none()
+    let invalid = Addresses { kind: .UUID, version: 4, allow_nil: true }
+    assert invalid.replay(blob).is_none()
+}
+
+test "mixed family tags precede the IPv6 special range and host offset" {
+    let spec = Addresses { kind: .IPv6, mixed: true }
+    let one = Choice { value: 1 }
+    let zero = Choice { value: 0 }
+    let .Some(net) = spec.replay(series_blob([one,one,Choice { value: 18 },zero])) else {
+        assert false
+        return
+    }
+    assert net.draw == "fc000000000000000000000000000000"
+    assert net.fields[3].high == whole(1).shl(121).sub(whole(1))
+    assert spec.replay(series_blob([one,one,Choice { value: 20 },zero])).is_none()
+    let .Some(ip) = spec.replay(series_blob([zero,zero,one,zero,zero,one])) else {
+        assert false
+        return
+    }
+    assert ip.draw == "1.0.0.1"
+}
+
+test "IPv4 replay enforces the full address interval" (seed: u64, mut random: std.Tape) {
+    let spec = Addresses { kind: .IPv4, base: .Some(0xc0000200), prefix: 24 }
+    let host = random.pick(256)
+    let blob = series_blob([Choice { value: 0xc0000200 + host.to_i64() }])
+    let .Some(ip) = spec.replay(blob) else {
+        assert false
+        return
+    }
+    assert ip.draw == "192.0.2.$host"
+    let other = Addresses { kind: .IPv4, base: .Some(0xc0000300), prefix: 24 }
+    assert other.replay(blob).is_none()
+    let invalid = Addresses { kind: .IPv4, base: .Some(0xc0000201), prefix: 24 }
+    assert invalid.replay(blob).is_none()
+}

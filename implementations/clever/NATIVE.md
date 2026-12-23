@@ -214,3 +214,27 @@ integer simplification, offsets and redistribution operate on the current
 best list. A fresh boundary probe advances the root stream by four words.
 A continuation can draw up to eight new integers before an open marker
 interrupts the callback. The final predicate runs on the decoded tape.
+
+## IP addresses and UUIDs
+
+The [address generators](worker.clvr) reuse the native integer sampler
+for every field. Special-use network order follows Hegel’s
+`special.rs` ([license](LICENSE.hegel)). For an explicit IPv4 network
+the single field spans the absolute network and broadcast addresses.
+A special-use address instead draws a network index and a host offset.
+The largest offset range has 121 bits, so the sampler uses signed
+128-bit arithmetic and adds the result to an unsigned 128-bit base.
+
+A raw UUID consumes two unsigned 64-bit words. Version and variant
+bits change only in the formatted value. For example, two zero words
+give `00000000000040008000000000000000` for version 4. With no fixed
+version they give 1. The optional nil decision precedes both words and
+skips them when it succeeds.
+
+An ordinary tuple of two words can share the same initial choices yet
+diverge after ten passing callbacks. The tuple scheduler recognizes
+repeated integer spans and may copy one word over the other. The
+address generators draw a fresh case each time. Structured integer
+children reuse the unsigned ordinal representation. Copy validation
+and duplicate detection compare the actual numeric values, preserving
+the difference between −1 and 18,446,744,073,709,551,615.

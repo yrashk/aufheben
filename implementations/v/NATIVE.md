@@ -49,6 +49,14 @@ bounds to the signed mutation scheduler. That transformation preserves
 order and equality. Sampling uses the original unsigned coordinates.
 The worker tags values and constraints at and above 2⁶³ as decimal strings.
 
+The [composition runner](hegel/composition.v) keeps unsigned bounds and
+values together as an optional `UnsignedChoice`. Signed and unsigned
+fields share the integer span label. Before copying, the scheduler
+checks both leading bounds. When replaying an interior choice against
+different bounds it verifies the range before converting between signed
+and unsigned representations. The tape writer uses the wide codec so
+the high bit of an unsigned value survives a round trip.
+
 **Wide scalars.** The [V sampler](hegel/wide.v) follows
 [Blood's wide generator](../blood/wide.blood) with V's standard
 `math.big` arithmetic. Within signed 128-bit bounds the fallback multiplies

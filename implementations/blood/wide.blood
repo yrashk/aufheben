@@ -197,6 +197,17 @@ fn wide_id(mut table: Vec<std.bigint.BigInt>, value: std.bigint.BigInt) -> i64 {
 }
 
 pub fn WideIntegers.generate(g: WideIntegers, settings: Settings) -> Option<Vec<Vec<std.bigint.BigInt>>> {
+    g.generate_fields(settings,if g.dependent { 3 } else { 1 })
+}
+
+/// Repeated fields of a tuple are separate spans. This is deliberately
+/// distinct from a UUID's two primitive fields in a single generator span.
+pub fn WideIntegers.tuples(g: WideIntegers, settings: Settings, count: u64) -> Option<Vec<Vec<std.bigint.BigInt>>> {
+    if g.dependent || count == 0 || count > 1024 { return .None }
+    g.generate_fields(settings,count)
+}
+
+fn WideIntegers.generate_fields(g: WideIntegers, settings: Settings, count: u64) -> Option<Vec<Vec<std.bigint.BigInt>>> {
     if settings.budget == 0 || g.high.sub(g.low).is_neg() { return .None }
     if g.low.bit_len() > 1088 || g.high.bit_len() > 1088 { return .None }
     let pools = wide_pools()
@@ -205,22 +216,22 @@ pub fn WideIntegers.generate(g: WideIntegers, settings: Settings) -> Option<Vec<
     let table: Vec<std.bigint.BigInt> = [g.low.clone(),g.high.clone()]
     let trace = Vec.new<Vec<std.bigint.BigInt>>()
     for i in 0..settings.budget {
-        let prefix = history.prefix(mut root,.Dependent,0,if g.low == g.high { 0 } else { 1 })
+        let kind = if g.dependent { SeriesKind.Dependent } else { SeriesKind.List }
+        let prefix = history.prefix(mut root,kind,0,if g.low == g.high { 0 } else { 1 })
         let stream = root.child(i == 0 && settings.budget > 1)
         let draws = Vec.new<std.bigint.BigInt>()
         let tape = Vec.new<i64>()
-        let count: u64 = if g.dependent { 3 } else { 1 }
         for j in 0..count {
-            let low = if j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
-            let high = if j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
+            let low = if g.dependent && j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
+            let high = if g.dependent && j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
             let x = if prefix.is_empty() { stream.wide_draw(pools,low,high) } else {
                 let copied = table[prefix[j].to_u64()].clone()
                 if inside(copied,low,high) { copied } else { clip(whole(0),low,high) }
             }
-            if g.dependent { tape.push(wide_id(mut table,x)) }
+            if count > 1 { tape.push(wide_id(mut table,x)) }
             draws.push(x)
         }
-        if g.dependent { history.record(tape,i >= 9 && prefix.is_empty(),0) }
+        if count > 1 { history.record(tape,i >= 9 && prefix.is_empty(),0) }
         trace.push(draws)
     }
     .Some(trace)

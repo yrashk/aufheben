@@ -1,0 +1,188 @@
+namespace hegel
+
+@derive(Eq, Copy)
+pub enum AddressKind { IPv4, IPv6, UUID }
+
+@derive(Copy)
+pub struct Addresses {
+    kind: AddressKind
+    base: Option<u64> = .None
+    prefix: u64 = 32
+    mixed: bool = false
+    version: u64 = 0
+    allow_nil: bool = false
+}
+
+pub struct AddressField {
+    value: std.bigint.BigInt
+    low: std.bigint.BigInt
+    high: std.bigint.BigInt
+    nil_gate: bool = false
+}
+
+pub struct AddressEvent {
+    draw: str
+    fields: Vec<AddressField>
+}
+
+fn Addresses.valid(g: Addresses) -> bool {
+    if g.kind == .UUID {
+        return g.version <= 5 && (!g.allow_nil || g.version == 0) && g.base.is_none() && !g.mixed
+    }
+    if g.version != 0 || g.allow_nil { return false }
+    if g.kind == .IPv6 { return g.base.is_none() }
+    if g.mixed || g.prefix > 32 { return false }
+    if g.base is .Some(base) {
+        return base <= 0xffffffff && base%(1u64 << (32-g.prefix)) == 0
+    }
+    g.prefix == 32
+}
+
+// The order matters: a special address records a network index followed by
+// a host offset. Each entry stores the base and the number of host bits.
+fn networks4() -> Vec<(u64,u64)> {
+    [
+        (0x00000000,24),(0x0a000000,24),(0x64400000,22),(0x7f000000,24),
+        (0xa9fe0000,16),(0xac100000,20),(0xc0000000,8),(0xc0000000,3),
+        (0xc0000008,0),(0xc0000009,0),(0xc000000a,0),(0xc00000aa,0),
+        (0xc00000ab,0),(0xc0000200,8),(0xc01fc400,8),(0xc034c100,8),
+        (0xc0586300,8),(0xc0a80000,16),(0xc0af3000,8),(0xc6120000,17),
+        (0xc6336400,8),(0xcb007100,8),(0xf0000000,28),(0xffffffff,0),
+    ]
+}
+
+fn networks6() -> Vec<(u64,u64,u64)> {
+    [
+        (0,1,0),(0,0,0),(0,0xffff00000000,32),(0x0064ff9b00000000,0,32),
+        (0x0064ff9b00010000,0,80),(0x0100000000000000,0,64),
+        (0x2001000000000000,0,105),(0x2001000000000000,0,96),
+        (0x2001000100000000,1,0),(0x2001000100000000,2,0),
+        (0x2001000200000000,0,80),(0x2001000300000000,0,96),
+        (0x2001000401120000,0,80),(0x2001001000000000,0,100),
+        (0x2001002000000000,0,100),(0x20010db800000000,0,96),
+        (0x2002000000000000,0,112),(0x2620004f80000000,0,80),
+        (0xfc00000000000000,0,121),(0xfe80000000000000,0,118),
+    ]
+}
+
+struct AddressSource {
+    stream: Stream
+    tape: Option<ListTape>
+    fields: Vec<AddressField> = []
+}
+
+fn AddressSource.number(mut s: AddressSource, pools: WidePools, low: std.bigint.BigInt, high: std.bigint.BigInt) -> Option<std.bigint.BigInt> {
+    let value = if s.tape is .Some(t) {
+        let i = s.fields.len()
+        if i+1 >= t.offsets.len() || t.raw[t.offsets[i]] != 0 { return .None }
+        let v = wide_at(t.raw,t.offsets[i],t.offsets[i+1])?
+        if !inside(v,low,high) { return .None }
+        v
+    } else { s.stream.wide_draw(pools,low,high) }
+    s.fields.push(AddressField { value: value.clone(), low: low.clone(), high: high.clone() })
+    .Some(value)
+}
+
+fn AddressSource.below(mut s: AddressSource, pools: WidePools, high: u64) -> Option<u64> {
+    let n = s.number(pools,whole(0),std.bigint.BigInt.from_u64(high))?
+    .Some(n.to_u64_wrapping())
+}
+
+fn AddressSource.nil_gate(mut s: AddressSource) -> Option<bool> {
+    let flag = if s.tape is .Some(t) { t.marker(s.fields.len())? } else { s.stream.boolean(0.1) }
+    s.fields.push(AddressField { value: whole(if flag { 1 } else { 0 }), low: whole(0), high: whole(1), nil_gate: true })
+    .Some(flag)
+}
+
+fn hex_words(high: u64, low: u64) -> str {
+    let bytes = Vec.new<u8>()
+    bytes.push_u64_be(high)
+    bytes.push_u64_be(low)
+    std.enc.hex_str(bytes)
+}
+
+fn AddressSource.uuid(mut s: AddressSource, pools: WidePools, g: Addresses) -> Option<str> {
+    if g.allow_nil && s.nil_gate()? { return .Some(hex_words(0,0)) }
+    let high = s.below(pools,0xffffffffffffffff)?
+    let low = s.below(pools,0xffffffffffffffff)?
+    // Version and variant affect the projection only. The two integer
+    // choices always remain the unmodified unsigned words.
+    if g.version != 0 {
+        high = (high & 0xffffffffffff0fff) | (g.version << 12)
+        low = (low & 0x3fffffffffffffff) | 0x8000000000000000
+    } else if high == 0 && low == 0 { low = 1 }
+    .Some(hex_words(high,low))
+}
+
+fn AddressSource.ipv4(mut s: AddressSource, pools: WidePools, g: Addresses) -> Option<str> {
+    let address: u64 = 0
+    if g.base is .Some(base) {
+        let last = base + (1u64 << (32-g.prefix))-1
+        let n = s.number(pools,whole(base.to_i64()),whole(last.to_i64()))?
+        address = n.to_u64_wrapping()
+    } else if s.below(pools,1)? == 0 {
+        for i in 0..4 {
+            let byte = s.below(pools,255)?
+            address = (address << 8) | byte
+        }
+    } else {
+        let ranges = networks4()
+        let index = s.below(pools,ranges.len()-1)?
+        let net = ranges[index]
+        address = net.0 + s.below(pools,(1u64 << net.1)-1)?
+    }
+    .Some("${address >> 24}.${(address >> 16) & 255}.${(address >> 8) & 255}.${address & 255}")
+}
+
+fn AddressSource.ipv6(mut s: AddressSource, pools: WidePools) -> Option<str> {
+    if s.below(pools,1)? == 0 {
+        let high = s.below(pools,0xffffffffffffffff)?
+        let low = s.below(pools,0xffffffffffffffff)?
+        return .Some(hex_words(high,low))
+    }
+    let ranges = networks6()
+    let index = s.below(pools,ranges.len()-1)?
+    let net = ranges[index]
+    let offset = s.number(pools,whole(0),whole(1).shl(net.2).sub(whole(1)))?
+    .Some(hex_words(net.0+offset.shr(64).to_u64_wrapping(),net.1+offset.to_u64_wrapping()))
+}
+
+fn Addresses.event(g: Addresses, pools: WidePools, move source: AddressSource) -> Option<AddressEvent> {
+    let draw = if g.kind == .UUID { source.uuid(pools,g)? }
+        else if g.kind == .IPv4 || (g.mixed && source.below(pools,1)? == 0) { source.ipv4(pools,g)? }
+        else { source.ipv6(pools)? }
+    .Some(AddressEvent { draw, fields: source.fields })
+}
+
+pub fn Addresses.generate(g: Addresses, settings: Settings) -> Option<Vec<AddressEvent>> {
+    if !g.valid() || settings.budget == 0 { return .None }
+    let pools = wide_pools()
+    let root = Stream.new(settings.seed)
+    let trace = Vec.new<AddressEvent>()
+    for i in 0..settings.budget {
+        let stream = root.child(i == 0 && settings.budget > 1)
+        let source = AddressSource { stream, tape: .None }
+        trace.push(g.event(pools,move source)?)
+    }
+    .Some(trace)
+}
+
+pub fn Addresses.replay(g: Addresses, blob: str) -> Option<AddressEvent> {
+    if !g.valid() { return .None }
+    let tape = list_tape(blob)?
+    let pools = WidePools { special: [], diffuse: [] }
+    let source = AddressSource { stream: Stream.new(0), tape: .Some(tape) }
+    g.event(pools,move source)
+}
+
+pub fn AddressEvent.blob(e: AddressEvent) -> str {
+    let raw = Vec.new<u8>()
+    raw.push_u32_le(e.fields.len().to_u32())
+    for field in e.fields {
+        if field.nil_gate {
+            raw.push(1)
+            raw.push(if field.value.is_zero() { 0 } else { 1 })
+        } else { append_wide(mut raw,field.value) }
+    }
+    scalar_envelope(raw)
+}

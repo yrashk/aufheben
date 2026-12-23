@@ -41,7 +41,11 @@ starts randomly. A larger budget starts with the simplest legal values.
 | --- | --- |
 | `tc.boolean()` | False or true with equal probability |
 | `tc.boolean(p)` | Probability of true from 0 through 1 |
-| `tc.integer(lo, hi)` | Inclusive, at most 256 values inside −32768 to 32767 |
+| `tc.integer(lo, hi)` | Inclusive Dart `int` bounds |
+| `tc.bigInteger(lo, hi)` | Inclusive `BigInt` bounds within signed 128 bits |
+| `tc.ipv4()` | Dotted decimal, optionally restricted with `base` and `prefix` |
+| `tc.ipv6()` | 32 hexadecimal digits, or either family with `mixed: true` |
+| `tc.uuid()` | 32 hexadecimal digits, optionally set `version` from 1 to 5 |
 
 For example, `tc.boolean(0.25)` is true with probability one quarter.
 At 0 and 1 the result is forced and the next draw uses the same random
@@ -99,6 +103,33 @@ copying the first pair into the second. The flag fits, but 35 falls
 outside 65–68. The runner takes one step from the simplest legal value
 toward the interior, so you see `[[false, 35], [false, 66]]`. Try
 `(-68, -65)` for the second range and the last number becomes −66.
+
+## Inspect a UUID before and after formatting
+
+Run [this property](addresses.dart) with `dart addresses.dart`. It checks
+the version digit and the two high bits of the variant digit.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  check((tc) {
+    final id = tc.uuid(version: 4);
+    print(id);
+    return id[12] == '4' && '89ab'.contains(id[16]);
+  }, seed: 1, cases: 11);
+}
+```
+
+The last line is `0000000000004800800000000000001f`. The two integers
+in `tc.choices` are still 2048 and 31. Only the formatted result carries
+the version and variant bits. Remove `version: 4` and change the assertion
+to `id != '0' * 32` to check the default nonzero result. Use
+`tc.uuid(allowNil: true)` to let the runner try an all-zero UUID.
+
+For a network, try `tc.ipv4(base: 0xc0000200, prefix: 24)`. Every address
+starts with `192.0.2.` and the last byte can be 0 or 255. The base must
+have all host bits clear.
 
 ## Verify the package
 

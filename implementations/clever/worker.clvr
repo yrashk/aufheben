@@ -374,6 +374,10 @@ fun generate(req: &JsonValue, defaultBudget: &String, original: &JsonValue): Byt
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
+    if (kind == "ipv4" || kind == "ipv6" || kind == "uuid") {
+        if (p.get("fail_at") != null) { return null }
+        return addressResponse(p,kind,seed,budget)
+    }
     if (structured(kind)) {
         if (p.get("fail_at") != null) { return null }
         return shapeResponse(p,original.get("program") ?: return null,seed,budget)
@@ -555,7 +559,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
 
 fun main(io: Io): U8 {
     if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
-        if (!variableListControls() || !fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
+        if (!addressControls() || !variableListControls() || !fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
         for (i in 0u64 until 4096u64) {
             val seed = mix(42,i)
             if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
@@ -565,7 +569,7 @@ fun main(io: Io): U8 {
         }
         for (i in 0u64 until 64u64) {
             val seed = mix(47,i)
-            if (!treeRoundTrip(seed) || !branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+            if (!versionFour(seed) || !treeRoundTrip(seed) || !branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
@@ -1615,6 +1619,10 @@ fun Series.dependent(&this): Bool =
 
 fun Series.wordToken(&this, x: I64): String {
     if (!this.unsignedWords()) { return wire(x) }
+    unsignedToken(x)
+}
+
+fun unsignedToken(x: I64): String {
     val u = natural(x)
     if (u > MAX.truncU64()) { "[\"integer\",\"$u\"]" } else { "$u" }
 }
@@ -4494,7 +4502,7 @@ law countedRepair(): countControls()
 // Retried subtrees stay on the tape but not in the returned value.
 data TreeSpec(val depth: U64, val leaves: U64, val lo: I64, val hi: I64)
 data TreePart(val fork: Bool, val value: I64)
-enum TreeTag { Number, Flag, Unused }
+enum TreeTag { Number, UWord, Flag, Unused }
 data TreeChoice(val tag: TreeTag, val value: I64, val lo: I64, val hi: I64, val probability: F64, val forced: Bool)
 // Primitive and recursive labels precede dynamic structural labels.
 const TREE: U64 = 0u64
@@ -4569,14 +4577,37 @@ fun Stream.treeTarget(&mut this, leaves: U64): I64 {
     (offset+2).truncI64()
 }
 
+// Ordinals preserve unsigned order in the scheduler's signed slots.
+// Convert a copied value to its actual magnitude before testing new bounds.
+fun TreeChoice.magnitude(&this): I128 =
+    if (this.tag == TreeTag.UWord) { natural(this.value).toI128() } else { this.value.toI128() }
+
+fun TreeBuilder.wordNumber(&mut this, lo: I64, hi: I64): I64 {
+    val slot = this.openSpan(INTEGER)
+    val i = this.nodes.len
+    var x = natural(lo)
+    if (i < this.prefix.len) {
+        val copied = this.prefix[i]
+        val n = copied.magnitude()
+        if ((copied.tag == TreeTag.Number || copied.tag == TreeTag.UWord) &&
+            n >= x.toI128() && n <= natural(hi).toI128()) { x = n.truncU64() }
+        else if (lo < hi) { x = x+1 }
+    } else { x = this.rng.unsignedInteger(x,natural(hi)) }
+    this.nodes.push(TreeChoice(TreeTag.UWord,ordinal(x),lo,hi,0.0,false))
+    this.closeSpan(slot)
+    ordinal(x)
+}
+
 fun TreeBuilder.number(&mut this, lo: I64, hi: I64, uniform: Bool): I64 {
     val slot = this.openSpan(INTEGER)
     val i = this.nodes.len
     var value = clamp(0,lo,hi)
     if (i < this.prefix.len) {
         val copied = this.prefix[i]
-        if (copied.tag == TreeTag.Number && lo <= copied.value && copied.value <= hi) {
-            value = copied.value
+        val n = copied.magnitude()
+        if ((copied.tag == TreeTag.Number || copied.tag == TreeTag.UWord) &&
+            lo.toI128() <= n && n <= hi.toI128()) {
+            value = n.truncI64()
         } else if (value < hi) { value = value+1 }
         else if (value > lo) { value = value-1 }
     } else if (!this.rng.minimal) {
@@ -4654,8 +4685,11 @@ fun TreeSpec.draw(&this, rng: Case, prefix: &Buf<TreeChoice>): TreeDraw {
 fun treeKey(xs: &Buf<TreeChoice>): Bytes {
     var bytes = Bytes()
     for (i in 0u64 until xs.len) {
-        if (xs[i].tag == TreeTag.Flag) { bytes.push(1u8) } else { bytes.push(0u8) }
-        val x = xs[i].value.truncU64()
+        val n = xs[i].magnitude()
+        if (xs[i].tag == TreeTag.Flag) { bytes.push(1u8) }
+        else if (n > MAX.toI128()) { bytes.push(2u8) }
+        else { bytes.push(0u8) }
+        val x = n.truncU64()
         for (j in 0u64 until 8u64) { bytes.push((x >> (8*j)).truncU8()) }
     }
     bytes
@@ -4768,6 +4802,9 @@ fun TreeDraw.writeNodes(&this, out: &mut Buf<U8>) {
         if (i != 0) { out.push(44u8) }
         val x = this.nodes[i]
         if (x.tag == TreeTag.Number) { out.append(intNode(x.value,x.lo,x.hi).utf8) }
+        else if (x.tag == TreeTag.UWord) {
+            out.append(integerNode(unsignedToken(x.value),unsignedToken(x.lo),unsignedToken(x.hi)).utf8)
+        }
         else {
             val prob = if (x.probability == 0.0) { "0.0" } else if (x.probability == 1.0) { "1.0" } else { x.probability.toStr() }
             val choice = "{\"type\":\"boolean\",\"value\":${x.value != 0},\"was_forced\":${x.forced},\"constraints\":{\"p\":$prob}}"
@@ -4974,7 +5011,7 @@ law recursiveMarkers(): treeControls()
 // Shapes use a postorder table. Child indices keep the recursive plan
 // independent of the JSON document and reusable across callbacks.
 data Part(val kind: String, val label: U64, val children: Buf<U64>, val atoms: Buf<String>,
-          val scalar: Integers, val min: U64, val max: U64, val spec: TreeSpec, val probability: F64)
+          val scalar: Integers, val min: U64, val max: U64, val spec: TreeSpec, val probability: F64, val word: Bool)
 data Composition(val parts: Buf<Part>, val labels: Buf<String>)
 
 fun structured(kind: &String): Bool =
@@ -4995,8 +5032,11 @@ fun literal(value: &JsonValue, original: &JsonValue): String? {
 fun Composition.add(&mut this, doc: &JsonValue, original: &JsonValue, depth: U64): U64? decreases (depth) {
     if (depth == 0) { return null }
     val kind = token(doc,"kind") ?: return null
-    val lo = signed(token(doc,"lo") ?: "0") ?: return null
-    val hi = signed(token(doc,"hi") ?: "0") ?: return null
+    val low = token(doc,"lo") ?: "0"
+    val high = token(doc,"hi") ?: "0"
+    val word = kind == "integer" && signed(high) == null
+    val lo = if (word) { ordinal(unsigned(low) ?: return null) } else { signed(low) ?: return null }
+    val hi = if (word) { ordinal(unsigned(high) ?: return null) } else { signed(high) ?: return null }
     val scale = signed(token(doc,"scale") ?: "1") ?: return null
     val offset = signed(token(doc,"offset") ?: "0") ?: return null
     val scalar = Integers(lo,hi,scale,offset)
@@ -5045,7 +5085,7 @@ fun Composition.add(&mut this, doc: &JsonValue, original: &JsonValue, depth: U64
     val index = this.parts.len
     val q = if (kind == "weighted") { prob(token(doc,"p") ?: return null) ?: return null } else { 0.5 }
     if (!(q >= 0.0 && q <= 1.0)) { return null }
-    this.parts.push(Part(kind,id,children,atoms,scalar,minimum,maximum,spec,q))
+    this.parts.push(Part(kind,id,children,atoms,scalar,minimum,maximum,spec,q,word))
     index
 }
 
@@ -5102,7 +5142,8 @@ fun TreeBuilder.part(&mut this, plan: &Composition, index: U64, depth: U64): Str
     val scalar = plan.parts[index].scalar
     val slot = this.openSpan(plan.parts[index].label)
     var result = ""
-    if (kind == "integer") { result = wire(this.number(scalar.lo,scalar.hi,false)) }
+    if (plan.parts[index].word) { result = unsignedToken(this.wordNumber(scalar.lo,scalar.hi)) }
+    else if (kind == "integer") { result = wire(this.number(scalar.lo,scalar.hi,false)) }
     else if (kind == "boolean" || kind == "weighted") {
         val q = plan.parts[index].probability
         val flag = this.flag(q,q == 0.0 || q == 1.0,false,false)
@@ -6110,3 +6151,208 @@ fun listMarkerControls(): Bool {
         g.inspectList(missing) == null && narrowed.inspectList(expected) == null
 }
 law forcedListMarkers(): listMarkerControls()
+
+// These special-use prefixes follow the ordering in Hegel's special.rs.
+// Store the base and the number of host bits, including singleton ranges.
+data AddressNetwork(val base: U128, val bits: U64)
+fun special4(index: U64): AddressNetwork {
+    val networks = [
+        AddressNetwork(0x00000000u128,24),
+        AddressNetwork(0x0a000000u128,24),
+        AddressNetwork(0x64400000u128,22),
+        AddressNetwork(0x7f000000u128,24),
+        AddressNetwork(0xa9fe0000u128,16),
+        AddressNetwork(0xac100000u128,20),
+        AddressNetwork(0xc0000000u128,8),
+        AddressNetwork(0xc0000000u128,3),
+        AddressNetwork(0xc0000008u128,0),
+        AddressNetwork(0xc0000009u128,0),
+        AddressNetwork(0xc000000au128,0),
+        AddressNetwork(0xc00000aau128,0),
+        AddressNetwork(0xc00000abu128,0),
+        AddressNetwork(0xc0000200u128,8),
+        AddressNetwork(0xc01fc400u128,8),
+        AddressNetwork(0xc034c100u128,8),
+        AddressNetwork(0xc0586300u128,8),
+        AddressNetwork(0xc0a80000u128,16),
+        AddressNetwork(0xc0af3000u128,8),
+        AddressNetwork(0xc6120000u128,17),
+        AddressNetwork(0xc6336400u128,8),
+        AddressNetwork(0xcb007100u128,8),
+        AddressNetwork(0xf0000000u128,28),
+        AddressNetwork(0xffffffffu128,0)
+    ]
+    networks[index]
+}
+
+fun special6(index: U64): AddressNetwork {
+    val networks = [
+        AddressNetwork(0x00000000000000000000000000000001u128,0),
+        AddressNetwork(0x00000000000000000000000000000000u128,0),
+        AddressNetwork(0x00000000000000000000ffff00000000u128,32),
+        AddressNetwork(0x0064ff9b000000000000000000000000u128,32),
+        AddressNetwork(0x0064ff9b000100000000000000000000u128,80),
+        AddressNetwork(0x01000000000000000000000000000000u128,64),
+        AddressNetwork(0x20010000000000000000000000000000u128,105),
+        AddressNetwork(0x20010000000000000000000000000000u128,96),
+        AddressNetwork(0x20010001000000000000000000000001u128,0),
+        AddressNetwork(0x20010001000000000000000000000002u128,0),
+        AddressNetwork(0x20010002000000000000000000000000u128,80),
+        AddressNetwork(0x20010003000000000000000000000000u128,96),
+        AddressNetwork(0x20010004011200000000000000000000u128,80),
+        AddressNetwork(0x20010010000000000000000000000000u128,100),
+        AddressNetwork(0x20010020000000000000000000000000u128,100),
+        AddressNetwork(0x20010db8000000000000000000000000u128,96),
+        AddressNetwork(0x20020000000000000000000000000000u128,112),
+        AddressNetwork(0x2620004f800000000000000000000000u128,80),
+        AddressNetwork(0xfc000000000000000000000000000000u128,121),
+        AddressNetwork(0xfe800000000000000000000000000000u128,118)
+    ]
+    networks[index]
+}
+
+data AddressTrial(val value: String, val nodes: Buf<String>)
+
+fun Case.field(&mut this, nodes: &mut Buf<String>, lo: I128, hi: I128): U128 requires 0 <= lo && lo <= hi {
+    val x = this.machineInteger(lo,hi)
+    nodes.push(integerNode(fromMachine(x).toWire(),fromMachine(lo).toWire(),fromMachine(hi).toWire()))
+    x.truncU128()
+}
+
+fun addressHex(x: U128): String {
+    val digits = b"0123456789abcdef"
+    var out = Bytes()
+    for (i in 0u64 until 32u64) {
+        out.push(digits[(x >> (124-4*i)).truncU64() & 15u64])
+    }
+    String.fromUtf8(out) ?: ""
+}
+
+fun Case.addressWords(&mut this, nodes: &mut Buf<String>): U128 {
+    val top = 0xffffffffffffffffu64.toI128()
+    val high = this.field(nodes,0,top)
+    val low = this.field(nodes,0,top)
+    (high << 64) | low
+}
+
+fun Case.uuid(&mut this, version: U64, allowNil: Bool): AddressTrial? {
+    if (version > 5 || (allowNil && version != 0)) { return null }
+    var nodes = Buf<String>()
+    if (allowNil) {
+        val nil = this.boolean(0.1)
+        nodes.push(boolNode(nil,0.1))
+        if (nil) { return AddressTrial(addressHex(0),nodes) }
+    }
+    var x = this.addressWords(nodes)
+    // Only the formatted draw carries the version and variant.
+    if (version != 0) {
+        x = (x & 0xffffffffffff0fff3fffffffffffffffu128) | (version.toU128() << 76) | (2u128 << 62)
+    } else if (x == 0) { x = 1 }
+    AddressTrial(addressHex(x),nodes)
+}
+
+fun Case.host(&mut this, nodes: &mut Buf<String>, net: AddressNetwork): U128 {
+    net.base + this.field(nodes,0,(1i128 << net.bits)-1)
+}
+
+fun dotted(x: U128): String {
+    val a = x >> 24
+    val b = (x >> 16) & 255u128
+    val c = (x >> 8) & 255u128
+    val d = x & 255u128
+    "$a.$b.$c.$d"
+}
+
+fun Case.v4Fields(&mut this, nodes: &mut Buf<String>): String {
+    if (this.field(nodes,0,1) != 0) {
+        val index = this.field(nodes,0,23)
+        return dotted(this.host(nodes,special4(index.truncU64())))
+    }
+    var x = 0u128
+    for (i in 0u64 until 4u64) { x = (x << 8) | this.field(nodes,0,255) }
+    dotted(x)
+}
+
+fun Case.ipv4(&mut this): AddressTrial {
+    var nodes = Buf<String>()
+    val x = this.v4Fields(nodes)
+    AddressTrial(x,nodes)
+}
+
+fun Case.ipv4Network(&mut this, base: U64, prefix: U64): AddressTrial? {
+    if (prefix > 32 || base > 0xffffffffu64) { return null }
+    val size = 1u64 << (32-prefix)
+    if (base%size != 0) { return null }
+    var nodes = Buf<String>()
+    val x = this.field(nodes,base.toI128(),(base+size-1).toI128())
+    AddressTrial(dotted(x),nodes)
+}
+
+fun Case.ipv6(&mut this, mixed: Bool): AddressTrial {
+    var nodes = Buf<String>()
+    if (mixed && this.field(nodes,0,1) == 0) {
+        val v4 = this.v4Fields(nodes)
+        return AddressTrial(v4,nodes)
+    }
+    var x = 0u128
+    if (this.field(nodes,0,1) == 0) { x = this.addressWords(nodes) }
+    else {
+        val index = this.field(nodes,0,19)
+        x = this.host(nodes,special6(index.truncU64()))
+    }
+    AddressTrial(addressHex(x),nodes)
+}
+
+fun addressResponse(p: &JsonValue, kind: &String, seed: U64, budget: U64): Bytes? {
+    val hasBase = p.get("base") != null
+    if (hasBase != (p.get("prefix") != null)) { return null }
+    val base = unsigned(token(p,"base") ?: "0") ?: return null
+    val prefix = unsigned(token(p,"prefix") ?: "0") ?: return null
+    val version = unsigned(token(p,"version") ?: "0") ?: return null
+    val mixed = flag(p,"mixed")
+    val allowNil = flag(p,"allow_nil")
+    var root = stream(seed)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until budget) {
+        var child = root.child(i == 0 && budget > 1)
+        val trial = if (kind == "uuid") { child.uuid(version,allowNil) ?: return null }
+                    else if (kind == "ipv6") { child.ipv6(mixed) }
+                    else if (hasBase) { child.ipv4Network(base,prefix) ?: return null }
+                    else { child.ipv4() }
+        if (i > 0) { out.push(44u8) }
+        val value = trial.value.share()
+        val start = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[\"$value\"],\"choice_nodes\":["
+        out.append(start.utf8)
+        for (j in 0u64 until trial.nodes.len) {
+            if (j > 0) { out.push(44u8) }
+            out.append(trial.nodes[j].utf8)
+        }
+        out.append(b"]}")
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+fun versionFour(seed: U64): Bool {
+    var root = stream(seed)
+    var child = root.child(false)
+    val trial = child.uuid(4,false) ?: return false
+    val bytes = trial.value.share().utf8
+    bytes.len == 32 && bytes[12] == 52u8 && (bytes[16] == 56u8 || bytes[16] == 57u8 ||
+        bytes[16] == 97u8 || bytes[16] == 98u8) && trial.nodes.len == 2
+}
+law uuidVersionFour(seed: U64): versionFour(seed)
+
+fun addressControls(): Bool {
+    var root = stream(0)
+    var child = root.child(true)
+    val id = child.uuid(0,true) ?: return false
+    val network = child.ipv4Network(0xffffffffu64,32) ?: return false
+    val mixed = child.ipv6(true)
+    val unmixed = child.ipv6(false)
+    id.value == "00000000000000000000000000000001" && id.nodes.len == 3 &&
+        network.value == "255.255.255.255" && child.ipv4Network(1,31) == null &&
+        mixed.value == "0.0.0.0" && unmixed.value == "00000000000000000000000000000000"
+}
+law addressEdges(): addressControls()

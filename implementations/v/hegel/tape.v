@@ -4,12 +4,16 @@ import encoding.base64
 import encoding.binary
 import compress.zlib
 import math.bits
+import math.big
 
 pub fn encode(nodes []Choice) !string {
 	mut raw := []u8{len: 4}
 	binary.little_endian_put_u32(mut raw, u32(nodes.len))
 	for n in nodes {
-		if n.flag {
+		if u := n.unsigned {
+			bounds := WideIntegers{ low: big.integer_from_u64(u.low), high: big.integer_from_u64(u.high) }
+			bounds.write_integer(mut raw, big.integer_from_u64(u.value))!
+		} else if n.flag {
 			raw << [u8(1), u8(n.value)]
 		} else {
 			x := u64(n.value)

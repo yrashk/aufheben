@@ -159,8 +159,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 671 histories and 23,085
-callbacks, skipping 68 unsupported histories. It also independently
+limit for the largest frozen input. It matched 707 histories and 24,237
+callbacks, skipping 32 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
@@ -626,8 +626,9 @@ duplicates interrupt the minimum draw of a two-element unique sequence
 without spending a valid-case slot.
 
 Composition accepts up to 100 levels and 1,024 parts, elements or samples
-per container, subject to the worker's heap limit. Integer children and
-their mapped values must fit signed 64-bit bounds. Structured failure
+per container, subject to the worker's heap limit. An integer child can use
+a signed or unsigned 64-bit interval. Affine inputs and outputs must fit
+signed 64-bit bounds. Structured failure
 shrinking and replay remain open.
 
 From `properties/` the fresh campaign matched all 336 programs. The
@@ -646,3 +647,49 @@ python differential.py "${families[@]}" --vary-budget --cases 24 --seed 1452682 
 python report_matrix.py reports/{v-shapes,v-shapes-long,clever-trees}.json \
   --worker clever "$worker" --out /tmp/clever-shapes-history.json
 ```
+
+## Addresses and UUIDs
+
+The first 12 hex digits of a version 4 UUID come from the raw high
+word. The next digit must be 4. The first digit of the low word must
+be 8, 9, a or b. This law checks the formatted digits and verifies
+that both raw choices were recorded.
+
+```clever
+fun versionFour(seed: U64): Bool {
+    var root = stream(seed)
+    var child = root.child(false)
+    val trial = child.uuid(4,false) ?: return false
+    val bytes = trial.value.share().utf8
+    bytes.len == 32 && bytes[12] == 52u8 && (bytes[16] == 56u8 || bytes[16] == 57u8 ||
+        bytes[16] == 97u8 || bytes[16] == 98u8) && trial.nodes.len == 2
+}
+law uuidVersionFour(seed: U64): versionFour(seed)
+```
+
+Run `clever test worker.clvr --law uuidVersionFour --n 12 --seed 42`
+or use the native self-test above. The `addressEdges` law covers nil
+handling, mixed families, network alignment and a singleton address.
+
+Call these methods on a child case. Each trial has a formatted `value`
+and a list of serialized choice `nodes`.
+
+| Method | Result |
+| --- | --- |
+| `ipv4()` | Four dotted octets, including special-use networks |
+| `ipv4Network(base,prefix)` | A dotted address in an aligned network. Invalid arguments return `null`. |
+| `ipv6(mixed)` | 32 lowercase hex digits, or a dotted IPv4 address when mixed generation selects IPv4 |
+| `uuid(version,allowNil)` | 32 lowercase hex digits. Use 0 for arbitrary UUIDs or 1 through 5 for a fixed version. Only version 0 permits nil. Invalid settings return `null`. |
+
+Address support covers generation. Failure shrinking and tape replay remain
+open. From `properties/`, compare the formatted draws, raw fields and
+unsigned tuple controls with the oracle.
+
+```sh
+python report_matrix.py reports/address-law-*.json --worker clever ../implementations/clever/worker --out /tmp/clever-addresses.json
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid --vary-budget --cases 32 --seed 1468296 --out /tmp/clever-address-fresh.json --worker ../implementations/clever/worker
+```
+
+The first command matched all 288 histories across nine reports. The
+second matched 32 new programs in each of the four address families.
+The Clever law runner exercised 238 inputs for `uuidVersionFour`.
