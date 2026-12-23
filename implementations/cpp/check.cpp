@@ -468,7 +468,7 @@ json replay_program(const json& p, const std::string& blob) {
                  p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (list && !p.contains("fail_at"))
         throw std::invalid_argument("list replay requires a failure predicate");
-    if (!list && ((!scalar && !counted && !probe) || !supported(p)))
+    if (!list && ((!scalar && !counted && !probe) || !(counted ? counted_supported(p,true) : supported(p))))
         throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };

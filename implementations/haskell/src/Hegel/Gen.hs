@@ -215,12 +215,12 @@ oneOf xs = index xs >>= id
 -- | Draw a count followed by that many integers. If sized, divide the
 -- element bound by the count. Reduction assumes a count-only predicate.
 counted :: Int -> Bool -> Gen [Integer]
-counted hi sized
-  | hi < 0 || hi > 65 = Gen $ liftIO $ throwIO (Invalid "count bound outside 0..65")
-  | otherwise = recordCollection (Counted hi sized) $ do
-      n <- integer 0 (toInteger hi)
-      let bound = if sized then toInteger hi `div` P.max 1 n else toInteger hi
-      replicateM (fromInteger n) (integer 0 bound)
+counted hi sized = recordCollection (Counted hi sized) $ do
+  countLimit hi Nothing
+  n <- integer 0 (toInteger hi)
+  countLimit hi (Just n)
+  let bound = if sized then toInteger hi `div` P.max 1 n else toInteger hi
+  replicateM (fromInteger n) (integer 0 bound)
 
 list :: Int -> Int -> Gen a -> Gen [a]
 list lo hi element = recordCollection (ListBounds lo hi) (collection () (\() _ -> Just ()) lo hi element)

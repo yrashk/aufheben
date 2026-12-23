@@ -79,6 +79,17 @@ inChild (Child child) (Property action) = Property $ ReaderT $ \parent -> do
   when (p.journal /= c.journal) (throwIO (Invalid "inactive child stream"))
   runReaderT action child
 
+-- During replay the domain can be wide. Only the recorded count
+-- determines how many subsequent choices the callback needs.
+countLimit :: Int -> Maybe Integer -> Gen ()
+countLimit hi count = Gen $ ReaderT $ \tc -> do
+  ctx <- readIORef tc
+  when (hi < 0 || (hi > 65 && not ctx.replaying)) $
+    throwIO (Invalid "count bound outside generation range")
+  case (ctx.replaying, ctx.source, count) of
+    (True, Replay rest, Just n) | n > toInteger (length rest) -> throwIO Overrun
+    _ -> pure ()
+
 -- A collection reducer may run only if this collection occupied the whole tape.
 recordCollection :: Collection -> Gen a -> Gen a
 recordCollection shape (Gen action) = Gen $ ReaderT $ \tc -> do

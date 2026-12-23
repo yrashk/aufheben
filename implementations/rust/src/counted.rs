@@ -1,16 +1,32 @@
 //! Reduction of a single counted sequence with a count-only predicate.
-use super::{Stream, TestCase};
+use super::{Phase, Stream, TestCase};
 use std::collections::HashSet;
 
 impl TestCase {
     /// Draw the length first, then one integer per element. With sizing,
     /// the upper bound for an element is the maximum divided by the length.
     /// Use one sequence per property. Shrinking assumes a count-only verdict.
+    /// Generation allows maxima through 65. Replay checks the actual count
+    /// against the remaining tape before allocating the result.
     pub fn draw_counted(&self, maximum: usize, sized: bool) -> Vec<i128> {
-        assert!(maximum <= 65 && self.0.lock().nodes.is_empty());
-        self.0.lock().counted = Some((maximum, sized));
+        let available = {
+            let mut state = self.0.lock();
+            assert!(state.nodes.is_empty(), "expected an initial counted draw");
+            state.counted = Some((maximum, sized));
+            // Generation can carry a partial copy tape. Only final replay
+            // must fit the entire suffix without generating new choices.
+            if state.phase == Phase::Final {
+                state.replay.as_ref().map(|xs| xs.len().saturating_sub(1))
+            } else {
+                assert!(maximum <= 65, "count generation maximum exceeds 65");
+                None
+            }
+        };
         let draw = |hi| self.span("integer", || self.integer(0, hi as i128));
         let count = draw(maximum) as usize;
+        if let Some(remaining) = available {
+            assert!(count <= remaining, "missing counted elements");
+        }
         let bound = if sized {
             maximum / count.max(1)
         } else {

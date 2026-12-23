@@ -6,6 +6,14 @@
 template<class Encode>
 void test_counted(Encode encode) {
     struct Found {};
+    const std::string wide = "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==";
+    try {
+        hegel::test([&](hegel::TestCase& tc) {
+            assert(tc.draw_counted(66,true)==std::vector<size_t>({1,33}));
+            throw Found{};
+        },{}, {wide});
+        assert(false);
+    } catch (const Found&) {}
     size_t calls = 0;
     std::vector<size_t> last;
     auto all = [&](hegel::TestCase& tc) {

@@ -185,11 +185,16 @@ public final class Draws {
     public func countedIntegers(upTo high: Int, sized: Bool = false,
         using draw: (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) }
     ) throws -> [Int128] {
-        guard (0...1024).contains(high) else { throw EngineError.invalidSettings }
+        guard high >= 0, replaying || high <= 1024 else { throw EngineError.invalidSettings }
         let spec = Counted(high: high,sized: sized)
         if nodes.isEmpty { counted = spec }
         let n = try draw(self,0...Int128(high))
         guard (0...Int128(high)).contains(n) else { throw EngineError.invalidSettings }
+        // A replay can specify a wide domain but still consume very few values.
+        // Validate before map reserves storage for the recorded count.
+        if replaying {
+            guard let tape, n <= Int128(tape.count - nodes.count) else { throw EngineError.invalidTape }
+        }
         let limit = Int128(spec.limit(Int(n)))
         return [n] + (try (0..<Int(n)).map { _ in try draw(self,0...limit) })
     }

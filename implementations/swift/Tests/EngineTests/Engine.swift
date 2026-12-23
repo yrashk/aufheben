@@ -115,6 +115,27 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func largeCountBoundOnShortRecording() throws {
+    let saved = Options(seed: 0,reproduce: "AXicY2YAAi5GIMEEoRgZuJhAFBMAAmYALA==")
+    for high in [1026, Int.max] {
+        var values = [Int128]()
+        _ = try check(saved) { tc in
+            values = try tc.countedIntegers(upTo: high,sized: true)
+        }
+        #expect(values == [2, 1, 513])
+    }
+    #expect(throws: EngineError.invalidTape) {
+        try check(saved) { tc in _ = try tc.countedIntegers(upTo: 1025,sized: true) }
+    }
+    let short = Options(seed: 0,reproduce: "AAEAAAAACgQAAAD///9/")
+    #expect(throws: EngineError.invalidTape) {
+        try check(short) { tc in _ = try tc.countedIntegers(upTo: Int.max) }
+    }
+    #expect(throws: EngineError.invalidSettings) {
+        try check(.init(seed: 0)) { tc in _ = try tc.countedIntegers(upTo: 1025) }
+    }
+}
+
 @Test func dynamicCountedTape() throws {
     let values = [Value.integer(6)] + Array(repeating: Value.integer(0), count: 6)
     let blob = "AXicjcWxCQAADAJB00Rw/4EVXMAv/oiky75gwArCAFs="

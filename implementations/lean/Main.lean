@@ -219,7 +219,7 @@ private def hex128 (n : Nat) : Json := .str <| String.ofList <|
 private def dotted (n : UInt32) : Json :=
   .str <| String.intercalate "." <| [3,2,1,0].map fun i => toString (n.toNat / 256^i % 256)
 
-private def generator (p : Json) : Option (Gen Json) := do
+private def generator (p : Json) (replaying := false) : Option (Gen Json) := do
   if text p "kind" == "binary" then
     let (a,b) ← sizes p
     return binaryJson <$> Gen.binary a b
@@ -263,7 +263,7 @@ private def generator (p : Json) : Option (Gen Json) := do
       return .arr #[wire a, wire b, wire c]
   if text p "kind" == "counted" then
     let hi ← number (getVal p "hi")
-    guard (number (getVal p "lo") == some 0 && hi >= 0 && hi <= 1024)
+    guard (number (getVal p "lo") == some 0 && hi >= 0 && (hi <= 1024 || replaying && hi < 2^63))
     return toJson <$> Gen.countedIntegers hi.toNat (flag p "sized")
   if text p "kind" == "list" && getVal p "fail_at" != .null then
     let (lo,hi) ← sizes p
@@ -334,7 +334,7 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let recipeInput := if sumReplay then p.setObjVal! "fail_at" .null else p
   let draws ← IO.mkRef Json.null
   let branching := text p "kind" == "streams"
-  let some g := (if branching then streams p draws else generator recipeInput) | return err "unsupported"
+  let some g := (if branching then streams p draws else generator recipeInput (op == "replay")) | return err "unsupported"
   unless ["","run","replay"].contains op do return err "unsupported operation"
   let seed := ((number (getVal req "seed")).getD 0).toNat
   let budget := ((getVal req "budget").getNat?).toOption.getD defaultBudget

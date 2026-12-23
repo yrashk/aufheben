@@ -235,6 +235,17 @@ main = hspec $ do
       take 1 examples `shouldBe` [(1,1)]
       any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
+    it "replays a short suffix with a wide maximum" $ do
+      let blob = "AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="
+          runBound hi = R.replayBlob (\_ _ _ _ -> pure ()) blob $ do
+            xs <- H.forAll (G.counted hi True)
+            H.assert (xs /= [1,33]) "two readings"
+      H.Failures fs <- H.result <$> runBound 66
+      H.Captured evidence <- pure (NE.head fs).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[1,33]"]
+      H.Failures changed <- H.result <$> runBound 65
+      H.Diverged _ <- pure (NE.head changed).failureEvidence
+      pure ()
     it "scales each element bound by the actual count" $ do
       let opts = H.def{H.seed=Just (H.SeedFixed 1452031), H.testCases=Just 256}
       H.check_ opts $ do

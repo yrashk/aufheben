@@ -508,12 +508,15 @@ public:
     // One initial counted sequence. The reducer assumes the verdict depends
     // only on the length. Every suffix element is a separate integer draw.
     std::vector<size_t> draw_counted(size_t maximum, bool sized = false) {
-        if (!nodes.empty() || maximum>65) throw std::invalid_argument("expected initial count in 0..65");
+        if (!nodes.empty() || (!replaying && maximum>65)) throw std::invalid_argument("expected initial count in 0..65");
         count_config = detail::Counted{maximum,sized};
         auto next = [&](size_t high) {
             return span("integer",[&]{ return integer<size_t>(0,high,true); });
         };
         auto n = next(maximum);
+        // The declared interval may be wide even for an empty suffix.
+        if (replaying && n > tape->size() - nodes.size())
+            throw std::invalid_argument("missing counted elements");
         std::vector<size_t> xs;
         const auto high = count_config->bound(n);
         for (size_t i=0; i<n; ++i) xs.push_back(next(high));

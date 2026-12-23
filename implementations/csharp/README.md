@@ -239,6 +239,31 @@ positive minimum and through 65 when zero fails. The [native checks](Check/Tests
 replay the reduced failure and check that removing the failure condition
 causes the public runner to report a stale tape.
 
+### How can two readings fit under a limit of 66?
+
+The recording below holds three choices. The first asks for two readings.
+The other two are 1 and 33. With sizing enabled, each can reach half
+the maximum, rounded down.
+
+```csharp
+using System;
+using Hegel;
+
+var saved = new Settings { ReproduceFailure = ["AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="] };
+var report = Property.Run(tc =>
+{
+    var readings = tc.DrawCounted(66, sized: true);
+    Console.WriteLine(string.Join(", ", readings));
+    if (readings.Count == 2) throw new InvalidOperationException("two readings");
+}, saved);
+```
+
+Expect `1, 33` and a failure report. Change 66 to 65 and the largest
+allowed reading drops to 32. Replay raises `DidNotReproduceException`
+before printing. Generation accepts maxima through 65. Replay accepts
+maxima through `int.MaxValue` and checks the recorded count against
+the remaining choices before allocating the array.
+
 ### Unused text on a scalar tape
 
 `AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text

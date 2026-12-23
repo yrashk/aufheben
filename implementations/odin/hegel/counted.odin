@@ -14,10 +14,14 @@ element_limit :: proc(spec: Counted,n: int) -> int {
 // The count is returned at index zero. Only a standalone sequence
 // records its shape for reduction.
 counted_integers :: proc(tc: ^Test_Case,high: int,sized:=false) -> []int {
-    if high<0 || high>1024 {abort(tc,.Error,"Unsupported count range")}
+    s := tc._case
+    if high<0 || (high>1024 && !s.capturing) {abort(tc,.Error,"Unsupported count range")}
     spec := Counted{high,sized}
     if len(tc._case.nodes)==0 {tc._case.counted=spec}
     n := draw(tc,integers(int,0,high))
+    // A wide domain needs no extra storage. Check the recorded count
+    // against the remaining choices before allocating the result.
+    if s.capturing && n>len(s.tape)-len(s.nodes) {abort(tc,.Overrun)}
     xs := make([]int,n+1)
     xs[0] = n
     gen := integers(int,0,element_limit(spec,n))

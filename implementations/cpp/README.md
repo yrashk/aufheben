@@ -479,6 +479,18 @@ shrinking positive minima. Both APIs run the [same native checks](test_counted.h
 including a predicate change on a real reduced tape and the 74-callback
 repeated-element regression at seed 16. See the [shared replay checks](../../properties/README.md#counted-draws-and-replay).
 
+### Why does changing the maximum break replay?
+
+Try the recording `AXicY2YAAi5GIMEEoRghlCIAAlUASQ==`. It holds a count
+of two followed by the values 1 and 33. Replay can use a maximum above
+the generation limit because the recording already supplies the count.
+
+Inside the replay callback, `auto xs = tc.draw_counted(66, true);` returns
+`{1, 33}`. See the [complete callback](test_counted.h).
+
+Lower the maximum to 65 and the two elements can each use at most
+`floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
+
 With Clang 21.0.0, both C++ workers matched 432 histories across all
 eighteen counted families from the SBCL and Rust campaigns. The replay
 checks covered 128 unshrunk and 64 shrunk tapes per worker. Run these

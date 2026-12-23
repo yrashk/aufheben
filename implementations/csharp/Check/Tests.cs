@@ -50,6 +50,20 @@ internal static class Tests
         var replay = new Settings { ReproduceFailure = [reduced.ReproduceBlob] };
         Require(Property.Run(Body, replay).Failures.Single().Draws.SequenceEqual(reduced.Draws));
         Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(6, true), replay));
+
+        var pair = new Settings { ReproduceFailure = ["AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="] };
+        foreach (int high in new[] { 66, int.MaxValue })
+        {
+            var result = Property.Run(tc => {
+                var values = tc.DrawCounted(high, sized: true);
+                if (values.SequenceEqual(new BigInteger[] { 1, 33 })) throw new InvalidOperationException();
+            }, pair);
+            Require(result.Failures.Single().Exception is InvalidOperationException);
+        }
+        Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(65, true), pair));
+        var missing = new Settings { ReproduceFailure = ["AAEAAAAACgQAAAD///9/"] };
+        Throws<DidNotReproduceException>(() => Property.Run(tc => tc.DrawCounted(int.MaxValue), missing));
+        Throws<HegelException>(() => Property.Run(tc => tc.DrawCounted(66)));
     }
 
     static void ChildStreams()

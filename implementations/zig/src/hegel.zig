@@ -74,7 +74,10 @@ pub const Program = struct {
             .list, .subsequence => self.maximum,
             .permutation => self.population,
             .dict => self.maximum * 2,
-            .counted, .flatmap => 1 + @as(usize, @intCast(self.bounds.hi)),
+            // Replay can declare a much larger domain than the event buffer.
+            // Only the count on the tape determines how many slots are used.
+            .counted => 1 + @as(usize, @intCast(@min(self.bounds.hi, replay_list_capacity - 1))),
+            .flatmap => 1 + @as(usize, @intCast(self.bounds.hi)),
             .dependent, .filter => 3,
             else => 1,
         };
@@ -99,6 +102,7 @@ pub const Program = struct {
     }
     pub fn validate(self: Program) !void {
         try self.validateForReplay();
+        if (self.kind == .counted and self.bounds.hi >= capacity) return error.Unsupported;
         if (self.kind == .list) {
             const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
             if (self.maximum > limit) return error.Unsupported;
@@ -108,7 +112,7 @@ pub const Program = struct {
         if (self.positional() and self.population > capacity) return error.Unsupported;
         if (self.kind == .dict and self.maximum > capacity / 2) return error.Unsupported;
         if ((self.kind == .subsequence or self.kind == .dict) and (self.minimum > self.maximum or self.maximum > self.population)) return error.InvalidProgram;
-        if (self.kind == .counted and (self.bounds.lo != 0 or self.bounds.hi >= capacity)) return error.Unsupported;
+        if (self.kind == .counted and self.bounds.lo != 0) return error.Unsupported;
         if (self.kind == .flatmap and (self.bounds.lo < 0 or self.bounds.hi >= capacity)) return error.Unsupported;
         if (self.kind == .list) {
             if (self.minimum > self.maximum) return error.InvalidProgram;
@@ -481,6 +485,7 @@ pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
             } else {
                 if (item != .integer) return error.InvalidReplay;
                 if ((p.kind == .flatmap or p.kind == .counted) and i == 0 and !p.bounds.valid(item.integer)) return error.InvalidReplay;
+                if (p.kind == .counted and i == 0 and item.integer >= replay_list_capacity) return error.Unsupported;
                 prefix.values[i] = item.integer;
             }
         }
@@ -1091,4 +1096,22 @@ test "replay 128 marked readings and drop the final credit" {
     try testing.expectEqualStrings(shorter, encodeEvent(p, prefix, &output));
     p.maximum = 129;
     try testing.expectError(error.Unsupported, replayEvent(p, opts, saved));
+}
+
+test "a wide replay maximum does not force a long counted sequence" {
+    var p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 2147483647 }, .fail_at = 2, .sized = true };
+    const opts = Settings{ .seed = 0 };
+    try testing.expectError(error.Unsupported, p.validate());
+    var buf: tape.Buffer = undefined;
+    var records = tape.Records{};
+    for ([_]i128{ 2, 1, 1073741823 }) |value| records.append(.{ .integer = value });
+    const event = try replayBlob(p, opts, records.encode(&buf));
+    try testing.expectEqual(3, event.count);
+    try testing.expectEqual(1073741823, event.bounds[1].hi);
+    p.bounds.hi = 2147483645;
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
+    records.items[0] = .{ .integer = 2147483645 };
+    try testing.expectError(error.Unsupported, replayEvent(p, opts, records.encode(&buf)));
+    records.items[0] = .{ .integer = 3 };
+    try testing.expectError(error.InvalidReplay, replayEvent(p, opts, records.encode(&buf)));
 }

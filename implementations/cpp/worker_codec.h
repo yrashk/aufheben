@@ -121,8 +121,8 @@ json counted_values(const engine::TestCase& tc) {
     return draws;
 }
 
-bool counted_supported(const json& p) {
-    return p.at("lo")==0 && number(p.at("hi"))<=65 &&
+bool counted_supported(const json& p, bool replay = false) {
+    return p.at("lo")==0 && number(p.at("hi")) <= (replay ? std::numeric_limits<size_t>::max() : 65) &&
            (!p.contains("multiple_of") || number(p.at("multiple_of"))>0);
 }
 

@@ -58,7 +58,7 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 71 tests passed, including selected upstream tests and native
+All 72 tests passed, including selected upstream tests and native
 regressions. The verifier compared 739 runs with 25,261 callbacks and
 replayed 198 blobs. It skipped no runs. Without path
 arguments the checker speaks the JSON-lines protocol.
@@ -272,6 +272,19 @@ is distributed under [Apache-2.0](LICENSE). The generator, numeric,
 runner and test case API files are adapted and marked. Tests retain
 the original helper and selected original test bodies. See also
 [Hegel](LICENSE.hegel) and [SunPro](LICENSE.expm1).
+
+## Replay two readings from a wide range
+
+`counted_integers` supports generation through 1,024. During replay it checks that the tape contains enough choices before allocating the sequence. Try this after building the checker.
+
+```bash
+printf '%s\n' '{"op":"replay","program":{"kind":"counted","lo":0,"hi":2147483647,"sized":true,"fail_at":2},"blob":"AAMAAAAACgEAAAACAAoBAAAAAQAKBAAAAP///z8="}' | build/check
+```
+
+Expect `draws` of `[2, 1, 1073741823]` and a `fail` verdict because the
+count reaches two. With `sized` enabled, the last reading is exactly at
+the limit of `floor(2147483647 / 2)`. Change `hi` to `2147483645` and
+replay rejects the same tape because the limit falls by one.
 
 ## Dependent integer draws
 

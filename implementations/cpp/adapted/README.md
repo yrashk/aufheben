@@ -155,6 +155,18 @@ uses the adapted case for generation, shrinking and replay. The method
 is an Aufheben addition. Its [tests](../test_counted.h) run through
 both public facades.
 
+### Why does changing the maximum break replay?
+
+Try the recording `AXicY2YAAi5GIMEEoRghlCIAAlUASQ==`. It holds a count
+of two followed by the values 1 and 33. Replay can use a maximum above
+the generation limit because the recording already supplies the count.
+
+Use `tc.draw_counted(66, true)` in the adapted callback to get
+`{1, 33}`. The [same example](../test_counted.h) runs against both APIs.
+
+Lower the maximum to 65 and the two elements can each use at most
+`floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
+
 ## Child streams
 
 `TestCase::branch()` returns a callback-scoped facade over an independent

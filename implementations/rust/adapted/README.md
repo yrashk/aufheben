@@ -103,7 +103,10 @@ changes. The public reproduction API still requires a failing callback.
 The borrowed case exposes the [native counted draw](../README.md#counted-sequences)
 through its existing dereference to the shared engine. The adaptation's
 own runner invokes the callback for generation, shrinking and reproduction.
-The method is an Aufheben extension.
+The method is an Aufheben extension. Try the [three-reading example](../README.md#how-much-can-the-third-reading-use)
+with `cargo run --locked --bin check-adapted` in this directory. At a
+shared limit of 84 the last reading fits exactly. At 83 it falls outside
+the allowed interval.
 
 The borrowed test case exposes the same local [address and UUID
 extensions](../README.md#addresses-and-uuids) through dereferencing.

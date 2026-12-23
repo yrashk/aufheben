@@ -576,3 +576,18 @@ big_dependent_interval :: proc(t: ^testing.T) {
         h.expect(tc,h.big_cmp(a,x)<=0 && h.big_cmp(x,b)<=0)
     },{seed=688,test_cases=31})
 }
+
+@(test)
+counted_wide_replay :: proc(t: ^testing.T) {
+    prop :: proc(tc: ^h.Test_Case) {
+        xs := h.counted_integers(tc,2147483647,true)
+        if len(xs)==3 && xs[0]==2 && xs[1]==1 && xs[2]==1073741823 {h.fail(tc,"two readings")}
+    }
+    for values,i in ([][]h.Value{{{x=2},{x=1},{x=1073741823}},{{x=2},{x=1},{x=1073741824}},{{x=2147483647}}}) {
+        blob := h.encode(values)
+        defer delete(blob)
+        result := h.run(prop,{reproduce=blob})
+        defer h.destroy_run_result(&result)
+        testing.expect_value(t,result.status,i==0 ? h.Run_Status.Failed : h.Run_Status.Error)
+    }
+}

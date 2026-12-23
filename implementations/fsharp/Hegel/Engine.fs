@@ -8,6 +8,8 @@ open System.Numerics
 exception DidNotReproduceException of string
 exception internal Rejected
 exception internal Interrupted
+type internal InvalidCountMaximum() =
+    inherit ArgumentException("Generation supports a count maximum through 65", "maximum")
 
 type internal Constraint =
     | Probability of float
@@ -233,6 +235,8 @@ type TestCase internal (rng:Hegel.FSharp.Stream option,tape:Value[] option,
                             Array.concat [xs[..a-1]; source; xs[b..c-1]; source; xs[d..]]
                     if not (seen.Contains(Blob.encode proposal)) then yield proposal
     }
+    member internal _.ReplayRemaining =
+        if replaying then Some(tape.Value.Length - nodes.Count) else None
     member val internal Counted : (int*bool) option = None with get,set
     member val internal ListMinimum = 0 with get,set
     member val internal ListLimit = 0 with get,set
@@ -393,6 +397,7 @@ module internal Engine =
                 | Rejected -> result "reject" None
                 | DidNotReproduceException _ when partial -> result "interrupted" None
                 | DidNotReproduceException _ -> reraise()
+                | :? InvalidCountMaximum -> reraise()
                 | e -> result "fail" (Some e)
             finally tc.Close(replay)
         let replay blob =

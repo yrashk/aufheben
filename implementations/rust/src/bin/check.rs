@@ -349,18 +349,21 @@ fn run(req: &J) -> J {
     let p = &req["program"];
     let counted = p["kind"] == "counted";
     let streams = p["kind"] == "streams";
-    if counted {
-        assert!(
-            p["lo"] == 0 && p["hi"].as_u64().is_some_and(|v| v <= 65),
-            "invalid count bounds"
-        );
-    } else {
-        assert!(supported(p), "unsupported generator");
-    }
     let replay = match req.get("op").and_then(J::as_str).unwrap_or("run") {
         "run" => false,
         "replay" => true,
         _ => panic!("unsupported operation"),
+    };
+    let count_max = if counted {
+        let hi = p["hi"].as_u64().and_then(|n| usize::try_from(n).ok());
+        assert!(
+            p["lo"] == 0 && hi.is_some_and(|n| replay || n <= 65),
+            "invalid count bounds"
+        );
+        hi
+    } else {
+        assert!(supported(p), "unsupported generator");
+        None
     };
     let inspect = replay
         && (streams
@@ -401,8 +404,8 @@ fn run(req: &J) -> J {
                     }
                 }
                 J::Array(std::mem::take(&mut draws))
-            } else if counted {
-                let xs = tc.draw_counted(p["hi"].as_u64().unwrap() as usize, p["sized"] == true);
+            } else if let Some(maximum) = count_max {
+                let xs = tc.draw_counted(maximum, p["sized"] == true);
                 let mut out = vec![json!(xs.len())];
                 out.extend(xs.into_iter().map(encode));
                 J::Array(out)
@@ -714,6 +717,33 @@ fn counted_history_and_replay() {
     assert_eq!(run(&req)["event"]["verdict"], "pass");
     req["program"] = json!({"kind":"affine","lo":0,"hi":0,"scale":2,"offset":1});
     assert!(catch_unwind(|| run(&req)).is_err());
+}
+
+#[test]
+fn counted_replay_uses_the_recorded_length() {
+    let mut p = json!({"kind":"counted","lo":0,"hi":66,"sized":true,"fail_at":0});
+    let replay = |p: &J, blob: &str| run(&json!({"op":"replay","program":p,"blob":blob}));
+    assert_eq!(
+        replay(&p, "AAEAAAAACgEAAAAA")["event"]["draws"],
+        json!([0])
+    );
+    assert!(catch_unwind(|| run(&json!({"program":p,"seed":0,"budget":1}))).is_err());
+
+    // A two-element suffix consumes 1 and 33 but leaves 55 unread.
+    let record = "AXicY2EAAi5GIMEEoRghlCKEMgcABOwAjA==";
+    let mut result = replay(&p, record);
+    assert_eq!(result["event"]["draws"], json!([2, 1, 33]));
+    assert_eq!(result["blob"], "AXicY2YAAi5GIMEEoRghlCIAAlUASQ==");
+    assert_eq!(result["event"]["choice_nodes"][2]["constraints"]["max_value"], 33);
+    result["event"]["verdict"] = json!("pass");
+    p["fail_at"] = json!(3);
+    assert_eq!(replay(&p, record), result);
+    p["hi"] = json!(65);
+    assert!(catch_unwind(|| replay(&p, record)).is_err());
+    p["hi"] = json!(i32::MAX);
+    assert_eq!(replay(&p, record)["event"]["draws"], json!([2, 1, 33]));
+    // A lone i32::MAX count must fail before requesting space for its suffix.
+    assert!(catch_unwind(|| replay(&p, "AAEAAAAACgQAAAD///9/")).is_err());
 }
 
 #[test]

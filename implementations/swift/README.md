@@ -275,6 +275,29 @@ counted structure from an arbitrary loop. The short-tape encoder follows
 [miniz_oxide 0.8.9](LICENSE.miniz) for bodies up to 4,096 bytes. Longer
 bodies use zlib and can differ in compressed bytes.
 
+### Why does the third choice stop fitting?
+
+Both packages use the same Swift engine for counted draws. In the
+engine package, replay this recording with a shared allowance of 1,026.
+
+```swift
+import Aufheben
+
+let saved = Options(seed: 0, reproduce: "AXicY2YAAi5GIMEEoRgZuJhAFBMAAmYALA==")
+_ = try check(saved) { tc in
+    let values = try tc.countedIntegers(upTo: 1026, sized: true)
+    print(values)
+}
+```
+
+Expect `[2, 1, 513]`. The count of two sets the limit per reading to
+513. Change 1,026 to 1,025 and the limit drops to 512. The last choice
+now raises `EngineError.invalidTape`. Generation accepts maxima through
+1,024. Replay accepts maxima through `Int.max` and checks that the
+recorded count fits the remaining choices before building the array.
+
+### How the Swift encoder matches compressed recordings
+
 The [31-reading regression](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
 illustrates why two checks matter. Decoding must give back the readings,
 and encoding must reproduce the recording byte for byte. A code in the

@@ -296,6 +296,35 @@ supports maxima through 65. Shrinking a positive minimum requires a
 maximum through ten. Both frontends compile the [same tests](src/bin/check.rs)
 against their own public runners.
 
+### How much can the third reading use?
+
+Replay a saved count of three followed by the readings 5, 9 and 28.
+The shared limit is 84. Divide it by three to get **28 per reading**.
+The count on the recording determines how much space replay needs.
+The limit determines whether each recorded value is legal.
+
+From this directory, run the worker and paste this line into its input.
+Press Ctrl-D when finished.
+
+```sh
+cargo run --locked --bin check
+```
+
+```json
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":84,"sized":true,"fail_at":3},"blob":"AXicY2EAAi5GIMEMoVghFCeEkgEABGMAXg=="}
+```
+
+| Change | What to look for |
+| --- | --- |
+| Original request | `draws` is `[3, 5, 9, 28]`. The count reaches three, so the verdict is `fail`. |
+| Raise `fail_at` to 4 | The same recording passes. All four choices stay the same. |
+| Lower `hi` to 83 | Replay rejects the last reading. Each reading can now reach only 27. |
+
+Both Rust frontends accept a replay maximum that fits the host's
+`usize` and the worker's unsigned 64-bit input field. They check that
+the recording contains enough choices before allocating the suffix.
+The generation limit remains 65.
+
 ## Addresses and UUIDs
 
 Use `tc.ipv4()` and `tc.ipv6()` for standard library address values.

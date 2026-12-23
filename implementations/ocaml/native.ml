@@ -940,3 +940,16 @@ let () =
     raise (Saved (failure_blob tc))) with
   | exception Saved saved -> assert (saved = blob)
   | () -> failwith "lost signed list"
+
+(* Replay consumes two entries even though generation caps maxima at 65. *)
+let () =
+  let exception Observed of int list in
+  let replay maximum =
+    run_hegel_test ~failure_blobs:["AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="] (fun tc ->
+      raise (Observed (draw tc (counted ~maximum ~sized:true ())))) in
+  (match replay 66 with
+   | exception Observed [1;33] -> ()
+   | () -> failwith "lost counted recording");
+  match replay 65 with
+  | exception Did_not_reproduce -> ()
+  | () -> failwith "accepted an excluded last choice"

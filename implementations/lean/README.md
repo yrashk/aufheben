@@ -146,6 +146,17 @@ upper count of 32. An explicit replay never fills missing choices.
 Short dynamic DEFLATE blocks (48–4,096 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 
+Generation supports `hi` through 1,024. To see how replay handles a larger bound, run the checker from this directory after building it.
+
+```bash
+printf '%s\n' '{"op":"replay","program":{"kind":"counted","lo":0,"hi":2147483647,"sized":true,"fail_at":2},"blob":"AAMAAAAACgEAAAACAAoBAAAAAQAKBAAAAP///z8="}' | .lake/build/bin/checker
+```
+
+Expect `draws` of `[2, 1, 1073741823]` and a `fail` verdict because the
+count reaches two. With `sized` enabled, the last reading is exactly at
+the limit of `floor(2147483647 / 2)`. Change `hi` to `2147483645` and
+replay rejects the same tape because the limit falls by one.
+
 ## Can a larger number take less space?
 
 Move the highest set bit of a positive integer up by one byte. Its raw

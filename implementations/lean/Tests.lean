@@ -199,6 +199,17 @@ private def probes : IO Unit := do
   let incomplete ← replay short counted
   ensure (incomplete.status == .overrun) "explicit replay invented a suffix"
 
+  let wide : Property Unit := do
+    let xs ← draw (Gen.countedIntegers 2147483647 true)
+    last.set xs.toList
+  let pair := Internal.encode #[.integer 2, .integer 1, .integer 1073741823]
+  ensure ((← replay pair wide).status == .passed && (← last.get) == [2,1,1073741823])
+    "small counts must work with wide replay bounds"
+  let outside := Internal.encode #[.integer 2, .integer 1, .integer 1073741824]
+  ensure ((← replay outside wide).status == .overrun) "sized bound lost during replay"
+  let missing := Internal.encode #[.integer 2147483647]
+  ensure ((← replay missing wide).status == .overrun) "missing suffix accepted"
+
   for minimum in [:11] do
     let prop : Property Unit := do
       let xs ← draw (Gen.countedIntegers 10 true)

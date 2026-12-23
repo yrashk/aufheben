@@ -125,7 +125,7 @@ void draw_collection(const hegel::TestCase& tc,const json& p,json& draws) {
         (!p.contains("fail_through") || sum<=bound(p.at("fail_through")))) throw Failure{};
 }
 
-void validate(const json& p, bool child = false) {
+void validate(const json& p, bool child = false, bool replay = false) {
     const auto& kind = p.at("kind");
     if (kind=="binary" || kind=="text") {
         if (p.size()!=(kind=="text" && p.contains("alphabet") ? 4 : 3) ||
@@ -142,7 +142,7 @@ void validate(const json& p, bool child = false) {
     if (!child && kind=="ipv6" && p.size()==2 && p.at("mixed").is_boolean()) return;
     if (!child && kind=="uuid" && p.size()==3 && number(p.at("version"))<=5 &&
         (!p.at("allow_nil").get<bool>() || !number(p.at("version")))) return;
-    if (!child && kind=="counted" && counted_supported(p)) return;
+    if (!child && kind=="counted" && counted_supported(p,replay)) return;
     if (!child && collection_program(kind)) return;
     if (!child && kind=="tree" && p.size()==5) {
         validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
@@ -301,7 +301,7 @@ json execute(const json& request) {
             return stream_program(p,0,0,request.at("blob").get<std::string>());
         return stream_program(p,number(request.at("seed")),number(request.at("budget")));
     }
-    validate(p);
+    validate(p,false,request.value("op","run")=="replay");
     std::optional<Handle> composite;
     if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree" ||
         p.at("kind")=="text" || p.at("kind")=="binary" || p.at("kind")=="characters")

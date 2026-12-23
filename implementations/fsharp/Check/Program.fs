@@ -565,6 +565,16 @@ let tests () =
     try replay counted.ReproduceBlob (countThreshold 1); failwith "Missed counted failure"
     with Counterexample -> ()
     invalid counted.ReproduceBlob (countThreshold 4)
+    let pairBlob = "AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="
+    let countedPair high (tc:TestCase) =
+        if tc.Draw(Gen.counted high true) = [|1;33|] then raise Counterexample
+    for high in [66; Int32.MaxValue] do
+        try replay pairBlob (countedPair high); failwith "Missed pair"
+        with Counterexample -> ()
+    invalid pairBlob (countedPair 65)
+    invalid "AAEAAAAACgQAAAD///9/" (countedPair Int32.MaxValue)
+    try Hegel.run(Settings(),countedPair 66) |> ignore; failwith "Allowed oversized generation"
+    with :? ArgumentException -> ()
     // F175. Equal elements shrink together before count zero is accepted.
     let accepted = ResizeArray<int[]>()
     let mutable calls = 0

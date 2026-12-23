@@ -112,9 +112,9 @@ shape p = kind p <> case kind p of
 
 -- Counted programs expose multiple top-level draws, so they cannot
 -- appear as one child of a portable tuple or sequence.
-countedProgram :: J.Object -> Bool
-countedProgram p = kind p == "counted" && num p "lo" == 0 &&
-  num p "hi" >= 0 && num p "hi" <= 65 &&
+countedProgram :: Bool -> J.Object -> Bool
+countedProgram replay p = kind p == "counted" && num p "lo" == 0 &&
+  num p "hi" >= 0 && num p "hi" <= (if replay then toInteger (maxBound :: Int) else 65) &&
   (not (KM.member "multiple_of" p) || num p "multiple_of" > 0)
 
 supported :: J.Object -> Bool
@@ -257,7 +257,7 @@ run req = do
                 H.phases=if kind p == "streams" && not (get p "shrink" False) then Just [H.Generate] else Nothing,
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
   when (replay && kind p `elem` ["list","integer","affine","counted"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
-  let counted = countedProgram p
+  let counted = countedProgram replay p
   unless (counted || supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""
   ref <- newIORef []
@@ -338,7 +338,7 @@ verify dir = do
           result = get row "result" KM.empty
           check expected actual = unless (expected == actual) $
             fail (show (path,p,num row "seed") ++ take 300 (show actual))
-      if not (countedProgram p || supported p) then pure (0,0,0,1)
+      if not (countedProgram False p || supported p) then pure (0,0,0,1)
       else do
         check (J.object ["trace" .= trace,"result" .= result]) =<<
           run (KM.insert "budget" (J.toJSON (get row "budget" budget)) row)

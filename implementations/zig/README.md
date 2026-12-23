@@ -44,7 +44,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 63 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 66 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -360,7 +360,7 @@ attempt changed 86 of 96 programs and the comparator detected all 86.
 
 ## Count-prefixed draws
 
-Use `.kind = .counted` with bounds from zero to a maximum of 65.
+For generation, use `.kind = .counted` with bounds from zero to a maximum of 65.
 The property receives the count followed by that many integers.
 Set `.sized = true` to divide the element maximum by the count,
 rounding down. A failed count predicate can shrink to zero across the
@@ -372,6 +372,17 @@ Generation repairs that choice before drawing the missing suffix. Replay
 requires a legal prefix and emits only the records it consumed.
 Interrupted shrink callbacks expose the count and all completed draws.
 The property runs only on complete inputs.
+
+Replay can use a much larger maximum. Its 128 slots hold the count and up to 127 elements. Try this in the Zig directory after building the worker.
+
+```bash
+printf '%s\n' '{"op":"replay","program":{"kind":"counted","lo":0,"hi":2147483647,"sized":true,"fail_at":2},"blob":"AAMAAAAACgEAAAACAAoBAAAAAQAKBAAAAP///z8="}' | zig-out/bin/worker
+```
+
+Expect `draws` of `[2, 1, 1073741823]` and a `fail` verdict because the
+count reaches two. With `sized` enabled, the last reading is exactly at
+the limit of `floor(2147483647 / 2)`. Change `hi` to `2147483645` and
+replay rejects the same tape because the limit falls by one.
 
 From `properties/`, after building the worker with Zig 0.14.1:
 

@@ -343,11 +343,16 @@ module Generators = struct
     fun tc -> Z.to_int (gen tc)
 
   let counted ?(sized=false) ~maximum () =
-    if maximum < 0 || maximum > 65 then raise (Usage_error "count must be bounded by 0..65");
+    if maximum < 0 then raise (Usage_error "negative count bound");
     fun tc ->
       if tc.position <> 0 then raise (Usage_error "expected an initial counted draw");
+      if tc.phase <> Final && maximum > 65 then
+        raise (Usage_error "generated count must be bounded by 0..65");
       tc.counted <- Some (maximum,sized);
       let n = integers ~min_value:0 ~max_value:maximum () tc in
+      (match tc.phase, tc.tape with
+       | Final, Some rest when List.compare_length_with rest n < 0 -> raise Did_not_reproduce
+       | _ -> ());
       let element = integers ~min_value:0 ~max_value:(Counted.bound maximum sized n) () in
       List.init n (fun _ -> element tc)
 

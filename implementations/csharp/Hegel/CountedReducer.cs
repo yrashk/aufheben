@@ -10,10 +10,15 @@ public sealed partial class TestCase
     public IReadOnlyList<I> DrawCounted(int maximum, bool sized = false)
     {
         Check();
-        if (Nodes.Count != 0 || maximum is < 0 or > 65)
-            throw new HegelException("Expected an initial count with maximum 0..65");
+        if (Nodes.Count != 0 || maximum < 0)
+            throw new HegelException("Expected an initial count with nonnegative maximum");
+        if (!replay && maximum > 65)
+            throw new HegelException("Generation supports a count maximum through 65");
         Counted = (maximum, sized);
         int count = (int)Draw(Generators.BigIntegers().Min(0).Max(maximum));
+        // A maximum describes the domain. Only the actual count needs storage.
+        if (replay && count > prefix.Length - Nodes.Count)
+            throw new DidNotReproduceException("Missing counted elements");
         int bound = sized ? maximum / Math.Max(count, 1) : maximum;
         var generator = Generators.BigIntegers().Min(0).Max(bound);
         I[] values = new I[count];

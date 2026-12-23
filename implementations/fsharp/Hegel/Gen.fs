@@ -36,12 +36,16 @@ module Gen =
         Generator("tuple:"+a.Label+","+b.Label+","+c.Label,fun tc -> a.Generate tc,b.Generate tc,c.Generate tc)
     /// Draw a count, then that many integers. Shrinking assumes a count-only predicate.
     let counted (maximum:int) (sized:bool) =
-        if maximum<0 || maximum>65 then invalidArg "maximum" "Expected a maximum in 0..65"
+        if maximum<0 then invalidArg "maximum" "Expected a nonnegative count maximum"
         let integers (hi:int) = IntegerGenerator<int>(bigint,int,0I,bigint hi)
         Generator("counted",fun tc ->
             if tc.Nodes.Length<>0 then invalidOp "Expected an initial counted draw"
+            if maximum>65 && tc.ReplayRemaining.IsNone then raise (InvalidCountMaximum())
             tc.Counted <- Some(maximum,sized)
             let n = (integers maximum).Generate tc
+            // Validate the recorded length before Array.init allocates storage.
+            if tc.ReplayRemaining |> Option.exists (fun remaining -> n>remaining) then
+                raise (DidNotReproduceException "Missing counted elements")
             let element = integers (Counted.bound maximum sized n)
             Array.init n (fun _ -> element.Generate tc))
     let list (g:Generator<'T>) : ListGen<'T> = CollectionGen(g,0,None,None,List.ofArray)

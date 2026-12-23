@@ -328,7 +328,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         return lo<=hi
     case "counted":
         hi,high,ok := number(p["hi"])
-        return num(p["lo"])==0 && ok && !high && hi>=0 && hi<=1024
+        return num(p["lo"])==0 && ok && !high && hi>=0 && (hi<=1024 || replay && hi<=i128(max(int)))
     case "tuple","branch":
         parts,ok := p["parts"].(j.Array)
         if !ok || kind=="branch" && len(parts)==0 {return false}

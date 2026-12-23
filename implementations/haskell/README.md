@@ -343,6 +343,19 @@ and the order of duplicate reductions at seed 16. Use one counted
 sequence and a predicate on the count alone. Generation supports maxima
 through 65. Shrinking a positive minimum requires a maximum through ten.
 
+### Why does changing the maximum break replay?
+
+Try the recording `AXicY2YAAi5GIMEEoRghlCIAAlUASQ==`. It holds a count
+of two followed by the values 1 and 33. Replay can use a maximum above
+the generation limit because the recording already supplies the count.
+
+In the property, `H.forAll (G.counted 66 True)` returns `[1,33]`.
+The [replay example](test/Spec.hs) uses `R.replayBlob` and checks for
+`H.Diverged` when the last choice no longer fits.
+
+Lower the maximum to 65 and the two elements can each use at most
+`floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
+
 Run the [shared checks](../../properties/README.md#counted-draws-and-replay)
 from `properties/` with `w` set to the absolute path of the built executable.
 

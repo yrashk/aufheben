@@ -278,6 +278,27 @@ shrunk tape checks and 1,799 unshrunk tape checks. The [native tests](Check/Prog
 include direct failure replay, a changed threshold and the repeated-element
 regression at seed 16.
 
+### Why does a smaller budget invalidate a recording?
+
+Replay two readings under a shared allowance of 66. Each may reach 33.
+
+```fsharp
+open Hegel.FSharp
+
+let saved = Settings(ReproduceFailure=[|"AXicY2YAAi5GIMEEoRghlCIAAlUASQ=="|])
+let inspect (tc:TestCase) =
+    let readings = tc.Draw(Gen.counted 66 true, "readings")
+    if readings.Length = 2 then failwith "two readings"
+
+let failure = Hegel.run(saved, inspect).Failures[0]
+let values = unbox<int[]> failure.Draws["readings"]
+```
+
+Inspect `values` for `[|1; 33|]`. Change 66 to 65 and the limit per
+reading drops to 32. Replay raises `DidNotReproduceException`.
+Replay accepts maxima through `System.Int32.MaxValue` and checks that
+the tape contains enough choices before allocating the array.
+
 ### Unused text on a scalar tape
 
 `AAIAAAAAAAAEAQAAAADYAAA=` contains a zero followed by one text

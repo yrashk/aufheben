@@ -274,6 +274,19 @@ Use one counted draw per callback with a verdict based on the length.
 Maxima through 65 are supported for generation and failures at zero.
 A positive failing minimum requires a maximum of ten or less.
 
+### Why does changing the maximum break replay?
+
+Try the recording `AXicY2YAAi5GIMEEoRghlCIAAlUASQ==`. It holds a count
+of two followed by the values 1 and 33. Replay can use a maximum above
+the generation limit because the recording already supplies the count.
+
+In the callback, `draw tc (Generators.counted ~maximum:66 ~sized:true ())`
+returns `[1; 33]`. The [replay example](native.ml) catches
+`Did_not_reproduce` when the last choice no longer fits.
+
+Lower the maximum to 65 and the two elements can each use at most
+`floor(65 / 2) = 32`. Replay rejects 33. It never rounds the value down.
+
 Both workers matched all 432 cases from the SBCL and Rust campaigns
 in the [counted checks](../../properties/README.md#counted-draws-and-replay).
 The 64 shrink histories, 975 shrunk tape checks and 1,799 unshrunk tape

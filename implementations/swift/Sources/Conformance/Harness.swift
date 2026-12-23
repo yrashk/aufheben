@@ -271,7 +271,8 @@ public struct Harness {
         case "weighted":
             guard let prob = p["p"].double, (0...1).contains(prob) else { throw Problem.malformed }
         case "counted":
-            guard p["lo"].number == 0, let hi = p["hi"].number, (0...1024).contains(hi) else {
+            guard p["lo"].number == 0, let hi = p["hi"].number, hi >= 0,
+                  Int(exactly: hi) != nil, replay || hi <= 1024 else {
                 throw Problem.malformed
             }
         case "tuple","branch":

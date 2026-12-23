@@ -352,7 +352,9 @@ def nat (min max : Nat) : Gen Nat := Int.toNat <$> int min max
 
 /-- Return the length followed by that many integers, optionally sharing a size budget. -/
 def countedIntegers (hi : Nat) (sized := false) : Gen (Array Nat) := ofRun fun ref => do
-  if hi > 1024 then throw (.error "Count upper bound exceeds 1024")
+  -- During replay the recorded count determines the work. Even a very wide
+  -- domain may contain only a few recorded choices.
+  if hi > 1024 && !(← ref.get).replaying then throw (.error "Count upper bound exceeds 1024")
   if (← ref.get).nodes.isEmpty then ref.modify fun s => {s with counted := some (hi,sized)}
   let n ← (nat 0 hi).run ref
   let bound := if sized then hi / max 1 n else hi
