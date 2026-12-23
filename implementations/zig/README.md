@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 37 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 39 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
 
 ## Native properties
 
@@ -286,7 +286,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, signed i576 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i576, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -332,4 +332,39 @@ python tree_replay.py reports/haskell-trees.json --worker "$w"
 python differential.py --family tree --family tree-limits --family tree-budgets \
   --family tree-capacity --seed 1451982 --cases 32 --vary-budget \
   --out /tmp/zigtrees198.json --worker "$w"
+```
+
+## Scalar integers beyond i128
+
+Use `hegel.wide.check` with `hegel.wide.Settings` for signed integers up to
+576 bits. The callback receives the context and an `i576` value. The worker
+uses this path for scalar integers whose constraints or thresholds exceed
+i128. Nested recipes still use i128.
+
+```zig
+const edge = @as(i576, 1) << 127;
+const settings = hegel.wide.Settings{ .lo = edge - 3, .hi = edge + 257, .seed = 42 };
+const result = try hegel.wide.check(allocator, settings);
+```
+
+Encode a failing `result.final.?` with `hegel.tape.encodeWide` and a
+`[112]u8` buffer. Pass the resulting blob to `hegel.wide.replay(settings, blob)`
+to inspect the event under the same or a changed predicate. Shrinking
+requires that the bounds fit i128 after translating a strictly positive
+interval to start at 1 or a strictly negative interval to end at −1.
+The property receives full-width values throughout.
+
+From `properties/`, using Zig 0.14.1 and the pinned oracle, the first seed
+matched 128 varied-budget programs, 89 independent replays and 89 changed
+predicates. The second seed matched all 512 additional programs.
+
+```sh
+w=../implementations/zig/zig-out/bin/worker
+python differential.py --family integer-i128-seam --family i128-failure \
+  --family wide-offset-failure --family wide-residue --seed 1451991 \
+  --cases 32 --vary-budget --out /tmp/zigwide199.json --worker "$w"
+python recheck.py /tmp/zigwide199.json --worker "$w" --replay --check-fixed
+python differential.py --family integer-i128-seam --family i128-failure \
+  --family wide-offset-failure --family wide-residue --seed 1451992 \
+  --cases 128 --vary-budget --out /tmp/zigwide199b.json --worker "$w"
 ```

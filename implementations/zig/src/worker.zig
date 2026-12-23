@@ -15,11 +15,14 @@ fn str(v: J) ![]const u8 {
     return if (v == .string) v.string else error.InvalidString;
 }
 fn int(v: J) !i128 {
+    return parseInteger(i128, v);
+}
+fn parseInteger(comptime T: type, v: J) !T {
     if (v == .integer) return v.integer;
     if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
     const text = try str(v.array.items[1]);
-    const n = std.fmt.parseInt(i128, text, 10) catch return error.Unsupported;
-    var buf: [42]u8 = undefined;
+    const n = std.fmt.parseInt(T, text, 10) catch return error.Unsupported;
+    var buf: [176]u8 = undefined;
     if (@abs(n) < 1 << 63 or !eq(text, try std.fmt.bufPrint(&buf, "{d}", .{n}))) return error.InvalidInteger;
     return n;
 }
@@ -98,14 +101,14 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
     return p;
 }
 const Num = struct {
-    n: i128,
+    n: i576,
     pub fn jsonStringify(self: Num, js: anytype) !void {
-        if (@abs(self.n) < 1 << 63) return js.write(self.n);
-        var b: [42]u8 = undefined;
+        if (@abs(self.n) < 1 << 63) return js.write(@as(i64, @intCast(self.n)));
+        var b: [176]u8 = undefined;
         try js.write(.{ "integer", std.fmt.bufPrint(&b, "{d}", .{self.n}) catch unreachable });
     }
 };
-fn num(x: i128) Num {
+fn num(x: i576) Num {
     return .{ .n = x };
 }
 const Trace = struct {
@@ -332,6 +335,14 @@ fn executeComposite(a: Allocator, req: J, default_budget: usize) ![]const u8 {
 }
 
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const raw = get(req, "program");
+    if (eq(try str(get(raw, "kind")), "integer")) {
+        inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
+            const value = get(raw, key);
+            if (value == .array and std.math.cast(i128, try parseInteger(i576, value)) == null)
+                return executeWide(a, req, default_budget);
+        }
+    }
     if (useComposite(get(req, "program"))) return executeComposite(a, req, default_budget);
     const p = try parseProgram(a, get(req, "program"));
     var trace = Trace{ .out = std.ArrayList(u8).init(a), .p = p, .raw = get(req, "program") };
@@ -460,4 +471,81 @@ fn verify(path: []const u8) !void {
     }
     if (runs == 0) return error.EmptyCorpus;
     try std.io.getStdOut().writer().print("{d} runs, {d} callbacks, {d} replays, {d} skipped\n", .{ runs, calls, replays, skips });
+}
+
+const WideTrace = struct {
+    out: std.ArrayList(u8),
+    settings: h.wide.Settings,
+    count: usize = 0,
+    multiple: i576,
+    even: bool,
+    threshold: ?i576,
+    upper: ?i576,
+
+    fn property(ctx: ?*anyopaque, x: i576) h.Verdict {
+        const t: *WideTrace = @ptrCast(@alignCast(ctx.?));
+        if ((t.even and @rem(x, 2) != 0) or @rem(x, t.multiple) != 0) return .reject;
+        if (t.threshold) |lo| if (x >= lo and x <= (t.upper orelse x)) return .fail;
+        return .pass;
+    }
+    fn observe(ctx: ?*anyopaque, e: h.wide.Event) !void {
+        const t: *WideTrace = @ptrCast(@alignCast(ctx.?));
+        const w = t.out.writer();
+        if (t.count != 0) try w.writeByte(',');
+        t.count += 1;
+        try w.print("{{\"phase\":\"{s}\",\"verdict\":\"{s}\",\"draws\":", .{ @tagName(e.phase), @tagName(e.verdict) });
+        try std.json.stringify(.{num(e.value)}, .{}, w);
+        if (e.phase == .shrink) try w.print(",\"accepted\":{}", .{e.accepted});
+        if (e.phase == .unreported) return w.writeAll(",\"choice_nodes\":null}");
+        try w.writeAll(",\"choice_nodes\":[");
+        try std.json.stringify(.{ .type = "integer", .value = num(e.value), .was_forced = false, .constraints = .{ .min_value = num(t.settings.lo), .max_value = num(t.settings.hi), .weights = null, .shrink_towards = 0 } }, .{}, w);
+        try w.writeAll("]}");
+    }
+};
+fn optionalWide(v: J) !?i576 {
+    return if (v == .null) null else try parseInteger(i576, v);
+}
+fn executeWide(a: Allocator, req: J, default_budget: usize) ![]const u8 {
+    const v = get(req, "program");
+    var trace = WideTrace{
+        .out = std.ArrayList(u8).init(a),
+        .settings = .{
+            .lo = try parseInteger(i576, get(v, "lo")),
+            .hi = try parseInteger(i576, get(v, "hi")),
+            .property = WideTrace.property,
+            .observe = WideTrace.observe,
+            .suppress_filter = flag(get(v, "suppress_filter")),
+            .budget = default_budget,
+        },
+        .multiple = try optionalWide(get(v, "multiple_of")) orelse 1,
+        .even = flag(get(v, "even_only")),
+        .threshold = try optionalWide(get(v, "fail_at")),
+        .upper = try optionalWide(get(v, "fail_through")),
+    };
+    if (trace.multiple <= 0) return error.InvalidProgram;
+    const settings = &trace.settings;
+    settings.context = &trace;
+    const w = trace.out.writer();
+    var buf: [112]u8 = undefined;
+    if (get(req, "op") != .null and !eq(try str(get(req, "op")), "run")) {
+        if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
+        if (trace.threshold == null) return error.DidNotReproduce;
+        try w.writeAll("{\"event\":");
+        const e = try h.wide.replay(settings.*, try str(get(req, "blob")));
+        try w.print(",\"blob\":\"{s}\"}}", .{tape.encodeWide(e.value, &buf)});
+        return trace.out.items;
+    }
+    settings.seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    if (get(req, "budget") != .null) settings.budget = std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (settings.budget > 100000) return error.Unsupported;
+    try w.writeAll("{\"trace\":[");
+    const result = try h.wide.check(a, settings.*);
+    try w.print("],\"result\":{{\"status\":\"{s}\"", .{@tagName(result.status)});
+    if (result.status == .health_check) try w.writeAll(",\"check\":\"filter_too_much\"");
+    if (result.final) |x| {
+        try w.print(",\"blob\":\"{s}\",\"draws\":", .{tape.encodeWide(x, &buf)});
+        try std.json.stringify(.{num(x)}, .{}, w);
+    }
+    try w.writeAll("}}");
+    return trace.out.items;
 }

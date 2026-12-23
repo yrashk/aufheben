@@ -70,3 +70,15 @@ value improvements and then idle passes. Ties keep their previous
 order. Moving value between elements has its own priority, independent
 of attempts to lower both. The [native test](src/hegel.zig) checks six
 successive probes after an accepted deletion.
+
+## Wide integers
+
+[The Zig sampler](src/stream.zig) follows the large-integer distribution in
+[the native Python engine](../python/hegel/randomness.py), including the
+order of endpoint and power-of-two candidates and byte rejection after
+drawing a bit width. [The scalar runner](src/wide.zig) keeps the property,
+replay and observer at i576 precision. For one-sided windows it translates
+the bounds and candidate together so that the [existing reducer](src/shrink.zig)
+can compare distances from the simplest in-range integer. The tape writer
+stores the shortest signed little-endian representation and shares its
+compressor with the standard runner.

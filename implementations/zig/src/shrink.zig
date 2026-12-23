@@ -3,7 +3,16 @@
 const std = @import("std");
 const Runner = @import("hegel.zig").Runner;
 const Reducer = @This();
-runner: Runner,
+runner: union(enum) {
+    narrow: Runner,
+    wide: @import("wide.zig").Probe,
+    fn probe(self: @This(), x: i128, eligible: bool) anyerror!bool {
+        return switch (self) {
+            .narrow => |r| r.probe(x, eligible),
+            .wide => |r| r.probe(x, eligible),
+        };
+    }
+},
 best: i256,
 low: i256,
 high: i256,
@@ -157,11 +166,11 @@ fn runPass(s: *Reducer, pass: Pass) !void {
     }
 }
 
-pub fn minimize(allocator: std.mem.Allocator, r: Runner, lo: i256, hi: i256, x: i256) !i128 {
+pub fn minimize(allocator: std.mem.Allocator, r: anytype, lo: i256, hi: i256, x: i256) !i128 {
     const origin = std.math.clamp(@as(i256, 0), lo, hi);
     const sign: i256 = if (hi < 0) -1 else 1;
     var s = Reducer{
-        .runner = r,
+        .runner = if (@TypeOf(r) == Runner) .{ .narrow = r } else .{ .wide = r },
         .origin = origin,
         .sign = sign,
         .best = sign * (x - origin),

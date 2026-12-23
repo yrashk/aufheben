@@ -40,19 +40,34 @@ pub const Records = struct {
                 pos += 6 + n;
             },
         };
-        // Short bodies use a single block. Keep the raw form unless it is smaller compressed.
-        if (pos <= 129) {
-            var tmp: [256]u8 = undefined;
-            const compressed = pack(data[1..pos], &tmp);
-            if (compressed.len < pos - 1) {
-                data[0] = 1;
-                pos = 1 + compressed.len;
-                @memcpy(data[1..pos], compressed);
-            }
-        }
-        return codec.Encoder.encode(output, data[0..pos]);
+        return finish(&data, pos, output);
     }
 };
+
+fn finish(data: []u8, end: usize, output: []u8) []const u8 {
+    var pos = end;
+    // Short bodies use a single block. Keep the raw form unless it is smaller compressed.
+    if (pos <= 129) {
+        var tmp: [256]u8 = undefined;
+        const compressed = pack(data[1..pos], &tmp);
+        if (compressed.len < pos - 1) {
+            data[0] = 1;
+            pos = 1 + compressed.len;
+            @memcpy(data[1..pos], compressed);
+        }
+    }
+    return codec.Encoder.encode(output, data[0..pos]);
+}
+
+pub fn encodeWide(x: i576, output: *[112]u8) []const u8 {
+    var data: [83]u8 = undefined;
+    data[0..7].* = .{ 0, 1, 0, 0, 0, 0, 10 };
+    const bits: u576 = @bitCast(if (x < 0) ~x else x);
+    const n = (576 - @clz(bits)) / 8 + 1;
+    std.mem.writeInt(u32, data[7..11], n, .little);
+    std.mem.writeInt(i576, data[11..83], x, .little);
+    return finish(&data, 11 + n, output);
+}
 
 pub fn encode(x: i128, output: *[40]u8) []const u8 {
     var records = Records{};
@@ -66,7 +81,15 @@ pub fn decode(input: []const u8) !i128 {
     return records.items[0].integer;
 }
 
+pub fn decodeWide(input: []const u8) !i576 {
+    var value: i576 = undefined;
+    _ = try readImpl(input, &value);
+    return value;
+}
 pub fn read(input: []const u8) !Records {
+    return readImpl(input, null);
+}
+fn readImpl(input: []const u8, wide: ?*i576) !Records {
     var buf: [max_raw + 128]u8 = undefined;
     const len = try codec.Decoder.calcSizeForSlice(input);
     if (len < 2 or len > buf.len) return error.BadTape;
@@ -84,12 +107,13 @@ pub fn read(input: []const u8) !Records {
     if (count > capacity) return error.BadTape;
     data = data[4..];
     var records = Records{};
+    if (wide != null and count == 0) return error.BadTape;
     for (0..count) |_| {
         if (data.len < 2) return error.BadTape;
         const kind = data[0];
         const sub = data[1];
         data = data[2..];
-        if (kind == 1) {
+        if (kind == 1 and wide == null) {
             records.append(.{ .boolean = sub != 0 });
             continue;
         }
@@ -100,8 +124,16 @@ pub fn read(input: []const u8) !Records {
             data = data[4..];
             break :blk size;
         } else @as(usize, 1) << @intCast(sub % 5);
-        if (n > data.len or n > 16) return error.BadTape;
+        if (n > data.len) return error.BadTape;
         const unsigned = sub >= 5 and sub <= 9;
+        if (wide) |value| {
+            if (n > 72) return error.Unsupported;
+            var bytes: [72]u8 = @splat(if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);
+            @memcpy(bytes[0..n], data[0..n]);
+            value.* = std.mem.readInt(i576, &bytes, .little);
+            return records;
+        }
+        if (n > 16) return error.BadTape;
         if (unsigned and n == 16 and data[15] >= 128) return error.Unsupported;
         var b: [16]u8 = undefined;
         @memset(&b, if (!unsigned and n != 0 and data[n - 1] >= 128) 255 else 0);

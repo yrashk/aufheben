@@ -1,6 +1,8 @@
+pub const wide = @import("wide.zig");
 pub const composite = @import("composite.zig");
 test {
     _ = composite;
+    _ = wide;
 }
 // Scalar property runner. All mutable state belongs to a single check.
 const std = @import("std");
