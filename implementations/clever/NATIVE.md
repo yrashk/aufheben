@@ -81,10 +81,9 @@ room for adjacent probes, so the span cannot exceed 2⁶³ − 6.
 miniz_oxide ([license](LICENSE.miniz)). It walks matching three-byte
 hashes in reverse order with a bounded search and lazy lookahead.
 For 9–47 bytes it uses fixed Huffman codes. For 48–1,024 bytes it builds
-dynamic tables. Outside that
-range or when a code length alphabet needs more than seven bits, it
-emits the raw payload. It also keeps raw bytes on ties. These fallbacks
-can produce a different envelope for the same decoded choices.
+dynamic tables. The encoder limits header codes to seven bits and literal
+and distance codes to fifteen. Outside the single-block range and on
+ties it keeps the raw payload.
 
 **Series generation.** The copy scheduler follows the independent
 [V series implementation](../v/hegel/series.v) and the earlier

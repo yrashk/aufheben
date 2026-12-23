@@ -771,3 +771,20 @@ python report_matrix.py reports/float-{open,edge}-{closed,lower,upper,both}.json
 python float_bounds.py --worker clever "$worker" --out /tmp/clever-bounds.json
 python float_rounding.py --worker clever "$worker" --out /tmp/clever-rounding.json
 ```
+
+## Keep the same recording after replay
+
+Read the first 50 numbers of a 93-item recording. The new list has fewer
+items, yet its compression header needs an extra step. The longest code
+in that header would take eight bits. Clever adjusts the code lengths
+to fit the seven-bit limit.
+
+The [limitedHeader law](worker.clvr) uses a shorter example with 36 numbers.
+It reads a saved list, writes a new recording and compares every byte.
+
+```sh
+clever test worker.clvr --law limitedHeader --n 1
+```
+
+Expect one passing law. Checking only that the list decodes would miss
+a change to the compressed bytes.
