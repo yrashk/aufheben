@@ -208,6 +208,7 @@ public struct Harness {
     private func run(_ request: JSON, budget: Int = 32) throws -> JSON {
         let p = request["program"], replay = request["op"].text == "replay"
         try validate(p)
+        if replay, p["kind"].text == "list", p["fail_at"] == .null { throw Problem.unsupported }
         if p["kind"].text == "list", p["fail_at"] != .null {
             guard let target = p["fail_at"].number, let lo = p["minimum"].number,
                   let hi = p["maximum"].number, replay || (p["lo"].number == 0 && target > 0 &&

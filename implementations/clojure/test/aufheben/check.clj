@@ -48,6 +48,8 @@
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
         replay (= "replay" op)
         {:keys [even_only multiple_of fail_at fail_through suppress_filter]} program
+        _ (when (and replay (= "list" (:kind program)) (nil? fail_at))
+            (throw (ex-info "missing list threshold" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))

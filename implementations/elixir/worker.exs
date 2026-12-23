@@ -78,6 +78,9 @@ defmodule Portable do
         "replay" -> true
       end
 
+    if replay and p["kind"] == "list" and is_nil(p["fail_at"]),
+      do: raise(ArgumentError, "missing list threshold")
+
     unless supported?(p) or (replay and p["kind"] == "list"),
       do: raise(ArgumentError, "unsupported program")
 

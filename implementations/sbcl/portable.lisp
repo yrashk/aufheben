@@ -80,6 +80,8 @@
          (events nil) (observe (lambda (event) (push event events)))
          (op (field request "op" "run")))
     (when (equal op "replay")
+      (when (and (equal "list" (field program "kind")) (null (field program "fail_at")))
+        (error "Missing list threshold"))
       (multiple-value-bind (blob verdict) (replay-trial body (field request "blob") observe)
         (unless (member verdict '(:pass :fail)) (error "Incomplete replay"))
         (return-from execute (list :event (first events) :blob blob))))

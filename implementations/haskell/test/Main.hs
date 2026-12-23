@@ -138,6 +138,7 @@ run req = do
       replay = get req "op" ("run"::T.Text) == "replay"
       s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
+  when (replay && kind p == "list" && not (KM.member "fail_at" p)) (fail "missing list threshold")
   unless (supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""
   ref <- newIORef []

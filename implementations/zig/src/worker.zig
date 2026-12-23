@@ -334,7 +334,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
         if (!eq(try str(get(req, "op")), "replay")) return error.Unsupported;
         const blob = try str(get(req, "blob"));
         try w.writeAll("{\"event\":");
-        const threshold = p.kind == .counted or p.kind == .integer or p.kind == .affine;
+        const threshold = eq(try str(get(trace.raw, "kind")), "list") or p.kind == .counted or p.kind == .integer or p.kind == .affine;
         if (threshold and p.fail_at == null) return error.DidNotReproduce;
         if (p.fail_at == null) settings.property = alwaysFail;
         const event = if (p.kind == .counted) try h.replayBlob(p, settings, blob) else try h.replayEvent(p, settings, blob);

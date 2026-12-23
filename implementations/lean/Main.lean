@@ -196,6 +196,8 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   let p := getVal req "program"
   let op := text req "op"
   -- Replay needs the list generator and a fresh evaluation of the sum.
+  if op == "replay" && text p "kind" == "list" && getVal p "fail_at" == .null then
+    return err "missing list threshold"
   let sumReplay := op == "replay" && text p "kind" == "list" && getVal p "fail_at" != .null
   if sumReplay && (number (getVal p "fail_at")).isNone then return err "invalid threshold"
   let recipeInput := if sumReplay then p.setObjVal! "fail_at" .null else p
