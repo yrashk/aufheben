@@ -101,6 +101,9 @@ internal static class Blob
     }
 
     private sealed record CloneRecord(object[] Children);
+    // A complete tape may have an unused text suffix outside the scalar domain.
+    // Keep it distinct from a string so Sized<string> rejects any attempt to draw it.
+    private sealed record NonScalarText;
 
     private static object[] Records(BinaryReader r, int length, int depth)
     {
@@ -127,14 +130,14 @@ internal static class Blob
                 if (tag == 3) values.Add(r.ReadBytes(n));
                 else
                 {
-                    var text = new System.Text.StringBuilder();
+                    System.Text.StringBuilder? text = new();
                     for (int j = 0; j < n; j++)
                     {
                         int cp = r.ReadInt32();
-                        if (!System.Text.Rune.IsValid(cp)) throw new DidNotReproduceException("Invalid scalar");
-                        text.Append(char.ConvertFromUtf32(cp));
+                        if (!System.Text.Rune.IsValid(cp)) text = null;
+                        text?.Append(char.ConvertFromUtf32(cp));
                     }
-                    values.Add(text.ToString());
+                    values.Add(text is null ? new NonScalarText() : text.ToString());
                 }
             }
             else if (tag == 0 && sub <= 10)
