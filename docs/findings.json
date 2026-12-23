@@ -1809,6 +1809,19 @@
       "campaigns": {
         "child-limits.json": "Child pairs with a fixed zero, before changing the predicate"
       }
+    },
+    {
+      "id": "F217",
+      "category": "Floats",
+      "title": "Ruby can overflow one step too early when rounding to binary32",
+      "case": "Replay a binary64 value just below the binary32 overflow midpoint. The earlier Ruby conversion even changed the sign of the negative example.",
+      "body": "**Fixed in the shared native Ruby engine.** Ask for a 32-bit float and replay the binary64 word `c7efffffefffffff`. This is the negative of the last magnitude below the overflow midpoint, 2¹²⁸ − 2¹⁰³.\n\n| Raw binary64 bits | Reference draw, widened to binary64 | Earlier Ruby draw |\n| --- | --- | --- |\n| `47efffffefffffff` | `47efffffe0000000` | `47efffffa0000000` |\n| `c7efffffefffffff` | `c7efffffe0000000` | `47efffffa0000000` |\n\nThe raw choice matched in both cases. On Ruby 3.4.6 for Linux x86-64, `pack(\"g\")` converted both magnitudes to infinity. That invoked the generator's overflow rule, which uses the fraction bits to map the value back into the finite interval. The two inputs share those bits, so both became the same positive number.\n\nThe native generator now rounds the interval between the largest finite binary32 number and the midpoint to the signed finite endpoint. The midpoint still overflows. The [first run](properties/reports/float-rounding-before.json) and [rerun](properties/reports/float-rounding.json) exercise both signs at eleven midpoints and their immediate neighbors on 31 paths. The table below shows a separate generation check. No upstream Ruby source was changed.",
+      "matrix": "ruby-rounding-matrix.json",
+      "campaigns": {
+        "v-floats.json": "Varied generation budgets across nine float families",
+        "v-floats-long.json": "64 draws per program",
+        "float-endpoints.json": "Small positive and negative singleton bounds"
+      }
     }
   ]
 }

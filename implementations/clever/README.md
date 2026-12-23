@@ -341,6 +341,7 @@ fun atLeastThree(): Bool {
     val r = g.checkCount(42,80,false) { n -> n >= 3 } ?: return false
     r.failure == countZeros(3) && r.trace.len == 204
 }
+law minimumThree(): atLeastThree()
 ```
 
 The minimum is `[3,0,0,0]`. Of the 204 callbacks, 168 were interrupted

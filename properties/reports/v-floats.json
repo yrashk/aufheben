@@ -1,0 +1,5688 @@
+{
+  "seed": 1452663,
+  "cases": 64,
+  "control": false,
+  "batches": [
+    {
+      "family": "float32",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787417,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2869,
+            "hi": -5
+          },
+          "seed": 1270680123051862099,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4095,
+            "hi": -11
+          },
+          "seed": 1270680123052147983,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1907,
+            "hi": 1024
+          },
+          "seed": 1270680123051775783,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123052818391,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -828,
+            "hi": -54
+          },
+          "seed": 1270680123051787423,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 28,
+            "hi": 8092
+          },
+          "seed": 1270680123051813297,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 26,
+            "hi": 3050
+          },
+          "seed": 1270672328531530986,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -9999,
+            "hi": -42
+          },
+          "seed": 1270680123051787289,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -512,
+            "hi": 2573
+          },
+          "seed": 1270680123051789713,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1667,
+            "hi": 316
+          },
+          "seed": 1270680123052180181,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -6,
+            "hi": 30
+          },
+          "seed": 1270680114587856805,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 94,
+            "hi": 412
+          },
+          "seed": 1270680123051518409,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 15,
+            "hi": 641
+          },
+          "seed": 1270680112593808169,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1416,
+            "hi": -6
+          },
+          "seed": 1270680123051820658,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051786393,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1493,
+            "hi": 1823
+          },
+          "seed": 1270680123051787614,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 59,
+            "hi": 342
+          },
+          "seed": 1270680123025804165,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -7161,
+            "hi": -64
+          },
+          "seed": 1270704334110107514,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787449,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1,
+            "hi": 8716
+          },
+          "seed": 7952691913802988390,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -409,
+            "hi": -64
+          },
+          "seed": 1270680123051789789,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -151,
+            "hi": 4769
+          },
+          "seed": 1270680123052725016,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270421881935071012,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051845194,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051788171,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 2,
+            "hi": 2870
+          },
+          "seed": 1270680123051787622,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2432,
+            "hi": -1
+          },
+          "seed": 1270680123051787792,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -191,
+            "hi": -22
+          },
+          "seed": 1899531002920380569,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 36,
+            "hi": 895
+          },
+          "seed": 1270680123051786885,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -9242,
+            "hi": -31
+          },
+          "seed": 1270680123051796569,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1,
+            "hi": 4096
+          },
+          "seed": 1270680123051787770,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680157000393767,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123061033307,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787769,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -102,
+            "hi": 854
+          },
+          "seed": 1272614219229785217,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1023,
+            "hi": -86
+          },
+          "seed": 1270680123070912761,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -188,
+            "hi": 754
+          },
+          "seed": 1159098846251814121,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051788134,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 34,
+            "hi": 607
+          },
+          "seed": 1270680123051859823,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 14,
+            "hi": 255
+          },
+          "seed": 1270680123051785062,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -5971,
+            "hi": -25
+          },
+          "seed": 1270680123051787274,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4095,
+            "hi": 1
+          },
+          "seed": 1270680123051800454,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 5,
+            "hi": 256
+          },
+          "seed": 1270615018005151072,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 36,
+            "hi": 313
+          },
+          "seed": 1270680160695980786,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787398,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787416,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -26,
+            "hi": 477
+          },
+          "seed": 1270680123051787946,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051788354,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1471,
+            "hi": -64
+          },
+          "seed": 1270680123049708783,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4173,
+            "hi": -71
+          },
+          "seed": 1270659489823345815,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2486,
+            "hi": 582
+          },
+          "seed": 1270680123051791513,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 32,
+            "hi": 2586
+          },
+          "seed": 1270680123051787398,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787289,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -6,
+            "hi": 511
+          },
+          "seed": 1270680123051793254,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -122,
+            "hi": 3045
+          },
+          "seed": 1270680123051674975,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 95,
+            "hi": 1704
+          },
+          "seed": 1270680123051787422,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32
+          },
+          "seed": 1270680123051787445,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2195,
+            "hi": 92
+          },
+          "seed": 1270680123051787420,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -6,
+            "hi": 96
+          },
+          "seed": 1261672923797046424,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4699,
+            "hi": 1155
+          },
+          "seed": 1270680123051788244,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 98,
+            "hi": 285
+          },
+          "seed": 1270680123052219119,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -31,
+            "hi": 7111
+          },
+          "seed": 1270680122917569688,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 76,
+            "hi": 2106
+          },
+          "seed": 1270680123051517533,
+          "budget": 2
+        }
+      ]
+    },
+    {
+      "family": "float64",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374985902,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 15,
+            "hi": 693
+          },
+          "seed": 12671394942374985759,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -169,
+            "hi": -73
+          },
+          "seed": 12671394942374988876,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -132,
+            "hi": -63
+          },
+          "seed": 12671394942375303514,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4096,
+            "hi": -93
+          },
+          "seed": 12671394942374988909,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 22,
+            "hi": 437
+          },
+          "seed": 12671394942374985804,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 5775349131334565712,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942375277426,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -371,
+            "hi": -68
+          },
+          "seed": 12671394942374985915,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 9,
+            "hi": 143
+          },
+          "seed": 14998721168189341521,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -139,
+            "hi": -15
+          },
+          "seed": 12671394942374985774,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -511,
+            "hi": -64
+          },
+          "seed": 12671394941726704139,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -511,
+            "hi": -25
+          },
+          "seed": 12671394945376553809,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 67,
+            "hi": 422
+          },
+          "seed": 12671394942375022330,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -10000,
+            "hi": -45
+          },
+          "seed": 12671394942373908677,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 28,
+            "hi": 2047
+          },
+          "seed": 12671394942375633886,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942373227591,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374985884,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12667422606010553650,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4879,
+            "hi": -51
+          },
+          "seed": 12671394942374987012,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374985903,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 3,
+            "hi": 173
+          },
+          "seed": 12671394942374986147,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 57,
+            "hi": 256
+          },
+          "seed": 12671394942374991656,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -95,
+            "hi": 15
+          },
+          "seed": 12671394940866969425,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374986414,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1146,
+            "hi": 146
+          },
+          "seed": 12671394942373849345,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -236,
+            "hi": -65
+          },
+          "seed": 12671394942374985889,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -437,
+            "hi": 209
+          },
+          "seed": 12671394942671572609,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374987225,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -6201,
+            "hi": -18
+          },
+          "seed": 12671394942374985890,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -8192,
+            "hi": -36
+          },
+          "seed": 12671394942374986926,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1648,
+            "hi": -37
+          },
+          "seed": 12671394942375100977,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -726,
+            "hi": 9076
+          },
+          "seed": 12671394942646117644,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -440,
+            "hi": -32
+          },
+          "seed": 12671394942391309173,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -779,
+            "hi": 2394
+          },
+          "seed": 12671394942374985982,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -302,
+            "hi": -66
+          },
+          "seed": 12671394942374985900,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -5405,
+            "hi": 31
+          },
+          "seed": 12668715081619459761,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -134,
+            "hi": 1767
+          },
+          "seed": 12671394942375157844,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2658,
+            "hi": -4
+          },
+          "seed": 12671394942374986154,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 54,
+            "hi": 1559
+          },
+          "seed": 12671394942374992516,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374985902,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4096,
+            "hi": 4096
+          },
+          "seed": 12671394945376554159,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374985774,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -259,
+            "hi": -5
+          },
+          "seed": 12671394942374551636,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7595,
+            "hi": -89
+          },
+          "seed": 12671394960806668705,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -5,
+            "hi": 1024
+          },
+          "seed": 12671394942374985918,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 73,
+            "hi": 3943
+          },
+          "seed": 12666438876564050272,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942342619501,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -10000,
+            "hi": 794
+          },
+          "seed": 12671394942374988083,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4,
+            "hi": 5064
+          },
+          "seed": 12671394942374988307,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 83,
+            "hi": 1351
+          },
+          "seed": 12671394942374985959,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 64,
+            "hi": 229
+          },
+          "seed": 12671394942371908817,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -376,
+            "hi": -4
+          },
+          "seed": 16696547828133351598,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -213,
+            "hi": -15
+          },
+          "seed": 12671394942374986208,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -365,
+            "hi": -9
+          },
+          "seed": 12671394942375772217,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1125,
+            "hi": -29
+          },
+          "seed": 12671394942375365019,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 30,
+            "hi": 644
+          },
+          "seed": 12671394942374678116,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2291,
+            "hi": -11
+          },
+          "seed": 12671394942374997229,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2529,
+            "hi": 512
+          },
+          "seed": 12671394942374986005,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 14,
+            "hi": 874
+          },
+          "seed": 12671394942374986010,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -599,
+            "hi": 319
+          },
+          "seed": 12671394942374985833,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 62,
+            "hi": 3288
+          },
+          "seed": 12671394942374986982,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64
+          },
+          "seed": 12671394942374978555,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 7,
+            "hi": 1642
+          },
+          "seed": 12671394942374986416,
+          "budget": 64
+        }
+      ]
+    },
+    {
+      "family": "float-bounds",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 1.0
+          },
+          "seed": 11643393128412815702,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -26.5,
+            "hi": -11.5
+          },
+          "seed": 11643393128412815631,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 3.0
+          },
+          "seed": 11643393128412815864,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 74.75
+          },
+          "seed": 11643393128412821763,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 38.5
+          },
+          "seed": 11643393128361517752,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 2.25
+          },
+          "seed": 11643393128412816051,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 50.0,
+            "hi": 79.25
+          },
+          "seed": 11643393128412815703,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 69.5
+          },
+          "seed": 11643393128412815835,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 86.75
+          },
+          "seed": 11643393140733222160,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -35.0,
+            "hi": 61.75
+          },
+          "seed": 11643393128567821871,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.5,
+            "hi": 2.0
+          },
+          "seed": 11643393115137704559,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 43.25
+          },
+          "seed": 11643393128404632492,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 64.0
+          },
+          "seed": 11643393128412815721,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4.0,
+            "hi": 3.5
+          },
+          "seed": 11643393128412815693,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.5
+          },
+          "seed": 11643393128412817065,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 39.75
+          },
+          "seed": 11643393128412816150,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 84.75
+          },
+          "seed": 11643393128412979435,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -37.25
+          },
+          "seed": 11643393128412815702,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -29.5
+          },
+          "seed": 11643393128412861032,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 3.75,
+            "hi": 16.0
+          },
+          "seed": 11643357944040726870,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 49.25,
+            "hi": 50.25
+          },
+          "seed": 11643393128412815638,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -40.75
+          },
+          "seed": 12122799043011123286,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -42.75
+          },
+          "seed": 11643393128412943504,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -63.75,
+            "hi": -11.0
+          },
+          "seed": 11643393128412815406,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 6.25
+          },
+          "seed": 11643393114610701588,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -37.25,
+            "hi": 90.25
+          },
+          "seed": 11643393128412823428,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 125.0
+          },
+          "seed": 11643393128412857191,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -33.0
+          },
+          "seed": 11643393128412829365,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4.25
+          },
+          "seed": 11643393128412815446,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 59.75
+          },
+          "seed": 11643393128412815408,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7.75,
+            "hi": 75.5
+          },
+          "seed": 11643393130660895094,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 54.0
+          },
+          "seed": 11643393128351740386,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 28.5
+          },
+          "seed": 11643393128405739919,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -64.0
+          },
+          "seed": 11643393128412815673,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 4.25,
+            "hi": 59.25
+          },
+          "seed": 11643393128412764074,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 50.0
+          },
+          "seed": 11643393128412855072,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -13.0
+          },
+          "seed": 11643393128413005678,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 19.0
+          },
+          "seed": 11643393128412819798,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -27.5,
+            "hi": 26.25
+          },
+          "seed": 11643393138061133642,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 11.5
+          },
+          "seed": 11643393128413586588,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 65.75
+          },
+          "seed": 11643393128412819113,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 69.0
+          },
+          "seed": 11643393128412825880,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 27.5
+          },
+          "seed": 11643393128412828329,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 21.25,
+            "hi": 22.75
+          },
+          "seed": 11643403121771510261,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -39.75
+          },
+          "seed": 11643393130654189850,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 8.0,
+            "hi": 14.5
+          },
+          "seed": 11643393128412815721,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 8.0,
+            "hi": 22.25
+          },
+          "seed": 11643393128412815696,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 46.5,
+            "hi": 50.5
+          },
+          "seed": 11642757000085172290,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -15.75
+          },
+          "seed": 11643393128412815689,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 43.75,
+            "hi": 59.5
+          },
+          "seed": 11643393128412813279,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -17.5,
+            "hi": -15.5
+          },
+          "seed": 11643393128412815696,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 15.75
+          },
+          "seed": 11643393128413298462,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -3.75,
+            "hi": 0.0
+          },
+          "seed": 11643393128416654570,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 5.75
+          },
+          "seed": 11643393128412815734,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 25.0
+          },
+          "seed": 11643393128307501560,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -9.5,
+            "hi": 48.25
+          },
+          "seed": 11643393206277501715,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 59.0
+          },
+          "seed": 11643393128412815785,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 31.75
+          },
+          "seed": 11643393128412814500,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 14.25
+          },
+          "seed": 11643393128412815698,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -64.0,
+            "hi": 53.75
+          },
+          "seed": 11643393128423410973,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.5,
+            "hi": 45.25
+          },
+          "seed": 11643393128412822591,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 40.75
+          },
+          "seed": 11643393128412817750,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 49.0
+          },
+          "seed": 11643393128412817654,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 5.25
+          },
+          "seed": 11643404031650491491,
+          "budget": 11
+        }
+      ]
+    },
+    {
+      "family": "float-adjacent",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.0009765625,
+            "hi": 0.0009765626164153218
+          },
+          "seed": 5232703935551629948,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4503599627370496.0,
+            "hi": 4503599627370499.0
+          },
+          "seed": 5232703935261057524,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4503599627370500.0,
+            "hi": -4503599627370496.0
+          },
+          "seed": 5232703935551630430,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.0000000000000013,
+            "hi": -2.0
+          },
+          "seed": 5232703935551629939,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1024.0,
+            "hi": 1024.0003662109375
+          },
+          "seed": 5232703935551633988,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.5000000596046448,
+            "hi": -0.5
+          },
+          "seed": 5232703935551630723,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.0,
+            "hi": 2.0000000000000004
+          },
+          "seed": 5232703935551629947,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.0,
+            "hi": 1.0000000000000002
+          },
+          "seed": 5232703935551629826,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1024.0,
+            "hi": 1024.000000000001
+          },
+          "seed": 5232703935551630205,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.5000000000000003,
+            "hi": -0.5
+          },
+          "seed": 5232703935551632771,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.0000000000005,
+            "hi": -1024.0
+          },
+          "seed": 5232703935551622004,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1024.0001220703125,
+            "hi": -1024.0
+          },
+          "seed": 5232703935551678531,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.0,
+            "hi": 1.0000001192092896
+          },
+          "seed": 5232703935551629870,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.0009765625,
+            "hi": 0.0009765627328306437
+          },
+          "seed": 5232703935559656299,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.0,
+            "hi": 2.0000000000000018
+          },
+          "seed": 5232703935551630322,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.000000000001,
+            "hi": -1024.0
+          },
+          "seed": 14004347136875948669,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1024.0,
+            "hi": 1024.0000000000002
+          },
+          "seed": 5232703935551629637,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.5000001788139343,
+            "hi": -0.5
+          },
+          "seed": 5232703935551624465,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000009,
+            "hi": -1.0
+          },
+          "seed": 5232703935550319820,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4503599627370499.0,
+            "hi": -4503599627370496.0
+          },
+          "seed": 5232703935551629436,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4503599627370496.0,
+            "hi": 4503599627370499.0
+          },
+          "seed": 5232703935551630030,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 8388608.0,
+            "hi": 8388610.0
+          },
+          "seed": 5232703935551571975,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.0000000000007,
+            "hi": -1024.0
+          },
+          "seed": 5232704013472907429,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000009,
+            "hi": -1.0
+          },
+          "seed": 5232703935551629856,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4503599627370500.0,
+            "hi": -4503599627370496.0
+          },
+          "seed": 5232703935551629000,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.0,
+            "hi": 1.0000000000000004
+          },
+          "seed": 5232703935570422520,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0009765625000000009,
+            "hi": -0.0009765625
+          },
+          "seed": 5266293470979751420,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.0009765625,
+            "hi": 0.0009765625000000009
+          },
+          "seed": 5232703935551630083,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.5,
+            "hi": 0.5000000000000003
+          },
+          "seed": 5232703935551629932,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.5,
+            "hi": 0.5000000000000003
+          },
+          "seed": 5232703935553981728,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.5000001788139343,
+            "hi": -0.5
+          },
+          "seed": 5232703935548992776,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.0009765625,
+            "hi": 0.0009765628492459655
+          },
+          "seed": 5232703931588696960,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.5,
+            "hi": 0.5000001192092896
+          },
+          "seed": 5232703935551629949,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1024.0,
+            "hi": 1024.0000000000007
+          },
+          "seed": 5232703935550869320,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.5000000000000002,
+            "hi": -0.5
+          },
+          "seed": 5232703935551629465,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.0009765625,
+            "hi": 0.0009765628492459655
+          },
+          "seed": 5232703935551627900,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.0,
+            "hi": 1.000000238418579
+          },
+          "seed": 5232703935551633477,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.0000000000005,
+            "hi": -1024.0
+          },
+          "seed": 5232703935561384356,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000004,
+            "hi": -1.0
+          },
+          "seed": 5232703935551630723,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1024.0001220703125,
+            "hi": -1024.0
+          },
+          "seed": 5232703935560011038,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 8388608.0,
+            "hi": 8388610.0
+          },
+          "seed": 5232703935551628907,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.0000000000005,
+            "hi": -1024.0
+          },
+          "seed": 5232703935551629066,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.000000000001,
+            "hi": -1024.0
+          },
+          "seed": 5232703935551629854,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.000000238418579,
+            "hi": -2.0
+          },
+          "seed": 5232703935546267558,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.000000476837158,
+            "hi": -2.0
+          },
+          "seed": 5232703935551629955,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4503599627370496.0,
+            "hi": 4503599627370497.0
+          },
+          "seed": 5232703935551629884,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -0.0009765625000000004,
+            "hi": -0.0009765625
+          },
+          "seed": 5232703936395578705,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.0000000000000018,
+            "hi": -2.0
+          },
+          "seed": 5232703935551632796,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 8388608.0,
+            "hi": 8388609.0
+          },
+          "seed": 5232703430316038269,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000009,
+            "hi": -1.0
+          },
+          "seed": 5232703935551629932,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.0,
+            "hi": 2.0000000000000018
+          },
+          "seed": 5232703935551592832,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.0000001192092896,
+            "hi": -1.0
+          },
+          "seed": 5232703935551629315,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -8388609.0,
+            "hi": -8388608.0
+          },
+          "seed": 5232703935551630336,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4503599627370496.0,
+            "hi": 4503599627370499.0
+          },
+          "seed": 5232703935551621363,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4503599627370500.0,
+            "hi": -4503599627370496.0
+          },
+          "seed": 5232703935551629940,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -0.0009765628492459655,
+            "hi": -0.0009765625
+          },
+          "seed": 5232704097200998243,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000004,
+            "hi": -1.0
+          },
+          "seed": 5232703935551630316,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1024.000000000001,
+            "hi": -1024.0
+          },
+          "seed": 5232703935551627850,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.0000000000000013,
+            "hi": -2.0
+          },
+          "seed": 5232703935551629949,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.0009765625,
+            "hi": 0.0009765625000000007
+          },
+          "seed": 5232703935551631292,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4503599627370497.0,
+            "hi": -4503599627370496.0
+          },
+          "seed": 5232703935551630846,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.0000000000000009,
+            "hi": -1.0
+          },
+          "seed": 5232696340804618877,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 0.0009765625,
+            "hi": 0.0009765625000000002
+          },
+          "seed": 13214040138157921666,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1024.0001220703125,
+            "hi": -1024.0
+          },
+          "seed": 5253968972879443188,
+          "budget": 2
+        }
+      ]
+    },
+    {
+      "family": "float-extremes",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028232635611926e+38
+          },
+          "seed": 13549413312988317833,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623141e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988338837,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623075e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549412439914875907,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623047e+308
+          },
+          "seed": 13549413312988317839,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623043e+308
+          },
+          "seed": 13549413312988179843,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.797693134862311e+308,
+            "hi": 1.7976931348623157e+308
+          },
+          "seed": 13549413312988207383,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028171788383115e+38
+          },
+          "seed": 13549413312988317558,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028171788383115e+38
+          },
+          "seed": 13549413312988318582,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028224522648084e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 13549413294398296960,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.402819409903368e+38
+          },
+          "seed": 13549413312988317897,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.797693134862303e+308
+          },
+          "seed": 13549413312988317832,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623127e+308
+          },
+          "seed": 13549413312988319606,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623131e+308
+          },
+          "seed": 13549413310746620986,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623037e+308
+          },
+          "seed": 13549413312987325156,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623143e+308
+          },
+          "seed": 13549413312989071923,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623143e+308
+          },
+          "seed": 13549413312989071923,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623113e+308
+          },
+          "seed": 13549413312988317846,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623153e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988346230,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028220466166163e+38
+          },
+          "seed": 13549413312988323986,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623137e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988318233,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.797693134862308e+308
+          },
+          "seed": 13549590069830088566,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.402815556245543e+38
+          },
+          "seed": 13549590069830088566,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623145e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988315755,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.402815353421447e+38,
+            "lo": -3.4028234663852886e+38
+          },
+          "seed": 13549413312988334277,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028224522648084e+38
+          },
+          "seed": 13549413312988239250,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623141e+308
+          },
+          "seed": 13549413312988318070,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623031e+308,
+            "hi": 1.7976931348623157e+308
+          },
+          "seed": 13648839159292884854,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623071e+308,
+            "hi": 1.7976931348623157e+308
+          },
+          "seed": 13549413312990236675,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.402814744949159e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 13549413312990236675,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028181929587916e+38
+          },
+          "seed": 13549413312988321929,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028218437925203e+38
+          },
+          "seed": 13549413312988317886,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623073e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312992615645,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623147e+308
+          },
+          "seed": 13549413305871762439,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028228579130005e+38,
+            "lo": -3.4028234663852886e+38
+          },
+          "seed": 11369980345977538697,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028228579130005e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 11369980345977538697,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623151e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 11369980345977538697,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.797693134862308e+308
+          },
+          "seed": 13549413312988346230,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.402815556245543e+38
+          },
+          "seed": 13549413312988346230,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.797693134862308e+308
+          },
+          "seed": 13549413312988346230,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623153e+308
+          },
+          "seed": 13549413312988376381,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028230607370965e+38
+          },
+          "seed": 13549413312988376381,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623153e+308
+          },
+          "seed": 13549413312988376381,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623065e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988317558,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028110941154304e+38
+          },
+          "seed": 13549413312988319525,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028228579130005e+38
+          },
+          "seed": 13549413413223669977,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623151e+308
+          },
+          "seed": 13549413413223669977,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028220466166163e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 13549413312988322602,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.402819207079272e+38
+          },
+          "seed": 13549413312988317834,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028214381443282e+38
+          },
+          "seed": 13549413312988317832,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623093e+308
+          },
+          "seed": 13549413312988331392,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623155e+308
+          },
+          "seed": 13549413312989664841,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028232635611926e+38
+          },
+          "seed": 13549413312989664841,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623043e+308
+          },
+          "seed": 13549610814359861408,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623043e+308
+          },
+          "seed": 13549610814359861408,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028119054118145e+38
+          },
+          "seed": 13549610814359861408,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623143e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312988317989,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623143e+308
+          },
+          "seed": 13549413312988316360,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.7976931348623051e+308,
+            "hi": 1.7976931348623157e+308
+          },
+          "seed": 13549413312987889475,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -1.7976931348623051e+308,
+            "lo": -1.7976931348623157e+308
+          },
+          "seed": 13549413312987889475,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028127167081987e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 13549413312987889475,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.4028224522648084e+38,
+            "lo": -3.4028234663852886e+38
+          },
+          "seed": 13549413312988317833,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 1.797693134862303e+308,
+            "hi": 1.7976931348623157e+308
+          },
+          "seed": 11374159026539525257,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 3.4028104856431423e+38,
+            "hi": 3.4028234663852886e+38
+          },
+          "seed": 11374159026539525257,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -3.402815556245543e+38
+          },
+          "seed": 14120702797576009590,
+          "budget": 64
+        }
+      ]
+    },
+    {
+      "family": "float-fraction",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 0.015625,
+            "hi": 0.03125
+          },
+          "seed": 8559387686526305102,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -102.296875,
+            "hi": -102.140625
+          },
+          "seed": 8559387820284738440,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 30.001953125,
+            "hi": 30.044921875
+          },
+          "seed": 8559387686526374554,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 7.001708984375,
+            "hi": 7.0037841796875
+          },
+          "seed": 8559387701578687551,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -50.0006103515625,
+            "hi": -50.00054931640625
+          },
+          "seed": 8559387686526577085,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -95.2109375,
+            "hi": -95.1171875
+          },
+          "seed": 8559387686526305134,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 53.000244140625,
+            "hi": 53.0037841796875
+          },
+          "seed": 8559387686526316540,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7.025390625,
+            "hi": -7.0234375
+          },
+          "seed": 8559387663427751266,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -69.0283203125,
+            "hi": -69.013671875
+          },
+          "seed": 8559387686526307150,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -12.00390625,
+            "hi": -12.002197265625
+          },
+          "seed": 8559387691776057409,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -4.0010986328125,
+            "hi": -4.000244140625
+          },
+          "seed": 8559387686526304662,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 75.00146484375,
+            "hi": 75.015625
+          },
+          "seed": 8559387686526309198,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 108.00001525878906,
+            "hi": 108.00045776367188
+          },
+          "seed": 8559387686528261897,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 109.15625,
+            "hi": 109.1875
+          },
+          "seed": 8559387686514840675,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -95.5,
+            "hi": -95.21875
+          },
+          "seed": 8559387686526304945,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -10.25,
+            "hi": -10.171875
+          },
+          "seed": 8559387686526305105,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 52.0234375,
+            "hi": 52.2109375
+          },
+          "seed": 8559387686521516546,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -126.07421875,
+            "hi": -126.03515625
+          },
+          "seed": 8559387686526304334,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 108.00030517578125,
+            "hi": 108.00067138671875
+          },
+          "seed": 8559387685779618993,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 23.00018310546875,
+            "hi": 23.001220703125
+          },
+          "seed": 8559405278712349519,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -22.005859375,
+            "hi": -22.0029296875
+          },
+          "seed": 8559387686526308881,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 119.001220703125,
+            "hi": 119.0078125
+          },
+          "seed": 9887356387183246513,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 93.03125,
+            "hi": 93.048828125
+          },
+          "seed": 8559387686517816497,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -54.0087890625,
+            "hi": -54.0068359375
+          },
+          "seed": 8559387686526280147,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -94.265625,
+            "hi": -94.125
+          },
+          "seed": 8559387686526305096,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 19.000244140625,
+            "hi": 19.0018310546875
+          },
+          "seed": 8559387686529000534,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 4.001953125,
+            "hi": 4.0078125
+          },
+          "seed": 8559387686526305101,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -94.34375,
+            "hi": -94.015625
+          },
+          "seed": 8559387686526306126,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 53.0003662109375,
+            "hi": 53.000823974609375
+          },
+          "seed": 8559387686526305201,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -79.0009765625,
+            "hi": -79.0006103515625
+          },
+          "seed": 8559387686526307809,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -73.34375,
+            "hi": -73.015625
+          },
+          "seed": 8559387686526305234,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 84.0013427734375,
+            "hi": 84.0018310546875
+          },
+          "seed": 8559387686526304753,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 127.046875,
+            "hi": 127.140625
+          },
+          "seed": 8559387686526304820,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -41.005859375,
+            "hi": -41.0029296875
+          },
+          "seed": 8559387686526311611,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -15.1015625,
+            "hi": -15.03515625
+          },
+          "seed": 8559387686526304533,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -49.000823974609375,
+            "hi": -49.0001220703125
+          },
+          "seed": 8559387763554599214,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -44.0859375,
+            "hi": -44.0234375
+          },
+          "seed": 8559387686526305256,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -65.0068359375,
+            "hi": -65.00244140625
+          },
+          "seed": 8559387686526307764,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -127.0302734375,
+            "hi": -127.0107421875
+          },
+          "seed": 8559387686526304945,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 116.0009765625,
+            "hi": 116.0283203125
+          },
+          "seed": 8266607663666746062,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -48.029296875,
+            "hi": -48.02734375
+          },
+          "seed": 8559387686526304513,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -88.01123046875,
+            "hi": -88.00732421875
+          },
+          "seed": 8559387686526305047,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -79.00094604492188,
+            "hi": -79.00030517578125
+          },
+          "seed": 8559387686526361749,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -48.171875,
+            "hi": -48.0625
+          },
+          "seed": 8559387686270961912,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -35.1875,
+            "hi": -35.046875
+          },
+          "seed": 8559387686526305896,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -97.05859375,
+            "hi": -97.0390625
+          },
+          "seed": 8635128028108537678,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -117.40625,
+            "hi": -117.0625
+          },
+          "seed": 8559387686526304967,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -55.0703125,
+            "hi": -55.0546875
+          },
+          "seed": 8559387686526305051,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 71.0001220703125,
+            "hi": 71.00390625
+          },
+          "seed": 8559387686526657410,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 61.00013732910156,
+            "hi": 61.00044250488281
+          },
+          "seed": 8559387685779618993,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -51.0146484375,
+            "hi": -51.0048828125
+          },
+          "seed": 8559387686526286791,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -14.01953125,
+            "hi": -14.009765625
+          },
+          "seed": 8559387686526305201,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -77.109375,
+            "hi": -77.03125
+          },
+          "seed": 8559387686526317080,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 54.001953125,
+            "hi": 54.00634765625
+          },
+          "seed": 8559387686526304964,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 84.0048828125,
+            "hi": 84.01171875
+          },
+          "seed": 8559387686526305094,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 116.00091552734375,
+            "hi": 116.00128173828125
+          },
+          "seed": 8559392631434460337,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -101.01171875,
+            "hi": -101.00439453125
+          },
+          "seed": 8559387686526305097,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 97.109375,
+            "hi": 97.25
+          },
+          "seed": 8559387686526307486,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -30.002685546875,
+            "hi": -30.00048828125
+          },
+          "seed": 8559387686527375636,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -58.000885009765625,
+            "hi": -58.00030517578125
+          },
+          "seed": 8559386651372285819,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 109.00042724609375,
+            "hi": 109.00048828125
+          },
+          "seed": 8559387686526307150,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 122.0068359375,
+            "hi": 122.0087890625
+          },
+          "seed": 8559387686526305072,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -106.003173828125,
+            "hi": -106.00048828125
+          },
+          "seed": 8559387686522525110,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 117.0001220703125,
+            "hi": 117.00022888183594
+          },
+          "seed": 8563688478558199245,
+          "budget": 1
+        }
+      ]
+    },
+    {
+      "family": "float-normal-seam",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754943508222875e-38,
+            "hi": 1.1754943508222875e-38
+          },
+          "seed": 4447380430677624302,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.2250738585071925e-308,
+            "hi": 2.225073858507209e-308
+          },
+          "seed": 4447380430692268561,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.2250738585071866e-308,
+            "hi": 2.2250738585072123e-308
+          },
+          "seed": 4447380430635081292,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754953317312125e-38,
+            "hi": -1.1754937903029018e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.175495191601366e-38,
+            "hi": -1.1754908475761267e-38
+          },
+          "seed": 4447380430677624242,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.2250738585071974e-308,
+            "hi": 2.225073858507204e-308
+          },
+          "seed": 4447380430585810156,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072034e-308,
+            "hi": -2.2250738585071905e-308
+          },
+          "seed": 4447380430677624081,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072024e-308,
+            "hi": -2.225073858507199e-308
+          },
+          "seed": 4447380430677634026,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754960323804447e-38,
+            "hi": -1.1754901469268945e-38
+          },
+          "seed": 4447380430677765600,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754988349773733e-38,
+            "hi": -1.1754929495238232e-38
+          },
+          "seed": 4447380430677624275,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754957521207518e-38,
+            "hi": -1.1754929495238232e-38
+          },
+          "seed": 4447380430677624275,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754988349773733e-38,
+            "hi": -1.1754898666672017e-38
+          },
+          "seed": 4447380430677624275,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072103e-308,
+            "hi": -2.225073858507195e-308
+          },
+          "seed": 4199530853873728017,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072103e-308,
+            "hi": -2.2250738585071925e-308
+          },
+          "seed": 4199530853873728017,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754905673164338e-38,
+            "hi": 1.175498694847527e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754957521207518e-38,
+            "hi": -1.1754898666672017e-38
+          },
+          "seed": 4447380430677616252,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754988349773733e-38,
+            "hi": -1.1754898666672017e-38
+          },
+          "seed": 4447380430677616252,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754967330296769e-38,
+            "hi": -1.1754900067970481e-38
+          },
+          "seed": 4447380430677624979,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072137e-308,
+            "hi": -2.2250738585071915e-308
+          },
+          "seed": 4447380430677829779,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754978540684483e-38,
+            "hi": -1.1754911278358196e-38
+          },
+          "seed": 4447380430619644877,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754978540684483e-38,
+            "hi": -1.1754908475761267e-38
+          },
+          "seed": 4447380430619644877,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072024e-308,
+            "hi": -2.2250738585071915e-308
+          },
+          "seed": 4447416767514161993,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072113e-308,
+            "hi": -2.2250738585071915e-308
+          },
+          "seed": 4447416767514161993,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754907074462803e-38,
+            "hi": 1.1754953317312125e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754928093939768e-38,
+            "hi": 1.175497713938602e-38
+          },
+          "seed": 4447380430677624299,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754909877059731e-38,
+            "hi": 1.175497713938602e-38
+          },
+          "seed": 4447380430677624299,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754928093939768e-38,
+            "hi": 1.1754958922505983e-38
+          },
+          "seed": 4447380430677624299,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.225073858507204e-308,
+            "hi": -2.225073858507195e-308
+          },
+          "seed": 4447380430677624302,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.175492248874591e-38,
+            "hi": 1.1754971534192162e-38
+          },
+          "seed": 4447380430677624780,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.175490287056741e-38,
+            "hi": 1.175496172510291e-38
+          },
+          "seed": 4447380430681287115,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.175490287056741e-38,
+            "hi": 1.175498414587834e-38
+          },
+          "seed": 4447380430681287115,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754930896536696e-38,
+            "hi": 1.1754956119909054e-38
+          },
+          "seed": 4447380430677624303,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754936501730553e-38,
+            "hi": 1.1754967330296769e-38
+          },
+          "seed": 4447380430678167239,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754936501730553e-38,
+            "hi": 1.1754950514715197e-38
+          },
+          "seed": 4447380430678167239,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.225073858507199e-308,
+            "hi": 2.225073858507202e-308
+          },
+          "seed": 4447380430652488032,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754946310819804e-38,
+            "hi": -1.1754919686148982e-38
+          },
+          "seed": 13999363643031927312,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754967330296769e-38,
+            "hi": -1.1754919686148982e-38
+          },
+          "seed": 13999363643031927312,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754946310819804e-38,
+            "hi": -1.1754940705625946e-38
+          },
+          "seed": 13999363643031927312,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754965928998304e-38,
+            "hi": -1.1754937903029018e-38
+          },
+          "seed": 4447380430553428593,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754949113416732e-38,
+            "hi": -1.1754937903029018e-38
+          },
+          "seed": 4447380430553428593,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.225073858507214e-308,
+            "hi": -2.2250738585072004e-308
+          },
+          "seed": 4447380430667434953,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.225073858507203e-308,
+            "hi": -2.2250738585071885e-308
+          },
+          "seed": 4447380430677623671,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.175491267965666e-38,
+            "hi": 1.1754958922505983e-38
+          },
+          "seed": 4447380430677624296,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754928093939768e-38,
+            "hi": 1.1754958922505983e-38
+          },
+          "seed": 4447380430677624296,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.175491267965666e-38,
+            "hi": 1.175497433678909e-38
+          },
+          "seed": 4447380430677624296,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.225073858507215e-308,
+            "hi": -2.2250738585071935e-308
+          },
+          "seed": 4447380430677623797,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754946310819804e-38,
+            "hi": -1.1754921087447446e-38
+          },
+          "seed": 4447380430677662426,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754946310819804e-38,
+            "hi": -1.1754940705625946e-38
+          },
+          "seed": 4447380430677662426,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.1754965928998304e-38,
+            "hi": -1.1754921087447446e-38
+          },
+          "seed": 4447380430677662426,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754904271865874e-38,
+            "hi": 1.1754949113416732e-38
+          },
+          "seed": 4447380430679321484,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.225073858507212e-308,
+            "hi": -2.2250738585072014e-308
+          },
+          "seed": 4447380430677624174,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754939304327482e-38,
+            "hi": 1.1754946310819804e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754939304327482e-38,
+            "hi": 1.1754947712118268e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754940705625946e-38,
+            "hi": 1.1754946310819804e-38
+          },
+          "seed": 4447380430677624305,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.2250738585071955e-308,
+            "hi": 2.2250738585072103e-308
+          },
+          "seed": 4447380430677865068,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.2250738585071955e-308,
+            "hi": 2.2250738585072073e-308
+          },
+          "seed": 4447380430677865068,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754898666672017e-38,
+            "hi": 1.1754972935490626e-38
+          },
+          "seed": 4447380430677632494,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754898666672017e-38,
+            "hi": 1.1754988349773733e-38
+          },
+          "seed": 4447380430677632494,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754908475761267e-38,
+            "hi": 1.1754988349773733e-38
+          },
+          "seed": 4447380430676878742,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.2250738585072073e-308,
+            "hi": -2.2250738585071994e-308
+          },
+          "seed": 4447380430677624301,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754915482253589e-38,
+            "hi": 1.175498694847527e-38
+          },
+          "seed": 4447380430677635006,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1754915482253589e-38,
+            "hi": 1.1754971534192162e-38
+          },
+          "seed": 4447380430677635006,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.22507385850721e-308,
+            "hi": -2.225073858507189e-308
+          },
+          "seed": 4447380430677624202,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -2.22507385850721e-308,
+            "hi": -2.225073858507193e-308
+          },
+          "seed": 4447380430677624202,
+          "budget": 9
+        }
+      ]
+    },
+    {
+      "family": "float-subnormal",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.401298464324817e-45,
+            "hi": 2.802596928649634e-45
+          },
+          "seed": 15605416940912658233,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 6e-323,
+            "hi": 1.14e-322
+          },
+          "seed": 15605417157038028998,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -9.4e-323,
+            "hi": -6e-323
+          },
+          "seed": 15605416940912485009,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.2e-322,
+            "hi": -6.4e-323
+          },
+          "seed": 15605416940912658340,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4.203895392974451e-44,
+            "hi": -1.8216880036222622e-44
+          },
+          "seed": 15605416940912657721,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.6624670822171524e-44,
+            "hi": -2.1019476964872256e-44
+          },
+          "seed": 15605416940912669142,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 6e-323,
+            "hi": 9e-323
+          },
+          "seed": 15605416940912658237,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -8.4e-323,
+            "hi": -4.4e-323
+          },
+          "seed": 15605416940912658237,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.14e-322,
+            "hi": -5e-323
+          },
+          "seed": 15605416941542615622,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 6e-323,
+            "hi": 7.4e-323
+          },
+          "seed": 15605416940912535942,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7.4e-323,
+            "hi": -6e-323
+          },
+          "seed": 15605416940547347990,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.5e-322,
+            "hi": -4e-323
+          },
+          "seed": 15605416940912666425,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -8e-323,
+            "hi": -1.5e-323
+          },
+          "seed": 15605416940912658351,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 8.407790785948902e-45,
+            "hi": 4.203895392974451e-44
+          },
+          "seed": 15605417295683049754,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.5414283107572988e-44,
+            "hi": -8.407790785948902e-45
+          },
+          "seed": 15605416940912666832,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.802596928649634e-44,
+            "hi": -1.401298464324817e-45
+          },
+          "seed": 15089195137638156217,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.53e-322,
+            "hi": -1e-323
+          },
+          "seed": 15605416940912657322,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 8e-323,
+            "hi": 1.04e-322
+          },
+          "seed": 15605416940912641575,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4e-323,
+            "hi": 1e-322
+          },
+          "seed": 15605416940912659771,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.1019476964872256e-44,
+            "hi": -1.401298464324817e-45
+          },
+          "seed": 15605416940901683307,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -8e-323,
+            "hi": -6e-323
+          },
+          "seed": 15605416940912657494,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7.4e-323,
+            "hi": -1.5e-323
+          },
+          "seed": 15605416940912651479,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 7.006492321624085e-45,
+            "hi": 1.2611686178923354e-44
+          },
+          "seed": 15605416940912658361,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 6e-323,
+            "hi": 1.5e-322
+          },
+          "seed": 15605416967137354780,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.33e-322,
+            "hi": -8e-323
+          },
+          "seed": 15605416940912658336,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4e-323,
+            "hi": 7.4e-323
+          },
+          "seed": 15605416940912689191,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -8e-323,
+            "hi": -7e-323
+          },
+          "seed": 2841327132796893382,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.5e-322,
+            "hi": -7.4e-323
+          },
+          "seed": 15605416940912658235,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 2.802596928649634e-45,
+            "hi": 4.484155085839415e-44
+          },
+          "seed": 15605416940789879372,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.6815581571897805e-44,
+            "hi": 2.1019476964872256e-44
+          },
+          "seed": 12064699169651669190,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -3.783505853677006e-44,
+            "hi": -1.961817850054744e-44
+          },
+          "seed": 15605416940912658351,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.5e-323,
+            "hi": -5e-324
+          },
+          "seed": 15605416940912673031,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.43e-322,
+            "hi": -1.5e-323
+          },
+          "seed": 15605416940912522826,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.04e-322,
+            "hi": -6.4e-323
+          },
+          "seed": 15605416940912658239,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 4.4e-323,
+            "hi": 7e-323
+          },
+          "seed": 15605416940912658235,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4.344025239406933e-44,
+            "hi": -2.1019476964872256e-44
+          },
+          "seed": 15605416940912658342,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.24e-322,
+            "hi": -5e-323
+          },
+          "seed": 15605416940912742339,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.1210387714598537e-44,
+            "hi": 2.6624670822171524e-44
+          },
+          "seed": 16246508820526888249,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -3.783505853677006e-44,
+            "hi": -1.401298464324817e-45
+          },
+          "seed": 15605416940912658238,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.5414283107572988e-44,
+            "hi": 4.0637655465419695e-44
+          },
+          "seed": 15605416940912658236,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -7.4e-323,
+            "hi": -1.5e-323
+          },
+          "seed": 15605416940912694193,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -4.0637655465419695e-44,
+            "hi": -1.1210387714598537e-44
+          },
+          "seed": 15605416940912664113,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.401298464324817e-44,
+            "hi": -4.203895392974451e-45
+          },
+          "seed": 15658803684697805081,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 8e-323,
+            "hi": 1.43e-322
+          },
+          "seed": 15605416940912658239,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.5e-323,
+            "hi": 1.2e-322
+          },
+          "seed": 15605416940912658217,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 7.4e-323,
+            "hi": 1.1e-322
+          },
+          "seed": 15605416940772874471,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 5e-323,
+            "hi": 1.33e-322
+          },
+          "seed": 15605416977994468794,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.04e-322,
+            "hi": -4e-323
+          },
+          "seed": 15605416940912658246,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 5.4e-323,
+            "hi": 1.3e-322
+          },
+          "seed": 15605416940912332705,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -1.8216880036222622e-44,
+            "hi": -5.605193857299268e-45
+          },
+          "seed": 15605416940914901084,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.6815581571897805e-44,
+            "hi": 4.0637655465419695e-44
+          },
+          "seed": 15605416940796208623,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -9.4e-323,
+            "hi": -4e-323
+          },
+          "seed": 15605416990388277006,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 2.5e-323,
+            "hi": 7.4e-323
+          },
+          "seed": 15605416940912658237,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 5.605193857299268e-45,
+            "hi": 1.2611686178923354e-44
+          },
+          "seed": 15605416940912658235,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 1.8216880036222622e-44,
+            "hi": 3.363116314379561e-44
+          },
+          "seed": 15605416940912646626,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1e-322,
+            "hi": -8e-323
+          },
+          "seed": 15605416940912658219,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.6e-322,
+            "hi": -1e-323
+          },
+          "seed": 15605416940800438195,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 2.802596928649634e-45,
+            "hi": 2.942726775082116e-44
+          },
+          "seed": 15605416940912657430,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": -2.382207389352189e-44,
+            "hi": -4.203895392974451e-45
+          },
+          "seed": 15605416940912651254,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 3e-323,
+            "hi": 1.4e-322
+          },
+          "seed": 15605416940912658201,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "lo": 2.2420775429197073e-44,
+            "hi": 3.923635700109488e-44
+          },
+          "seed": 15605416941194931250,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": 5e-323,
+            "hi": 1.2e-322
+          },
+          "seed": 15605416940912658182,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1e-322,
+            "hi": -3e-323
+          },
+          "seed": 15605416940912658220,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "lo": -1.3e-322,
+            "hi": -8e-323
+          },
+          "seed": 15605416940912658246,
+          "budget": 31
+        }
+      ]
+    },
+    {
+      "family": "float-zero",
+      "cases": 64,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058601964702,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -1.43e-322
+          },
+          "seed": 6503384196040918174,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058601964636,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -1.2e-322
+          },
+          "seed": 6503384058601964975,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964703,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058601966433,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 1.6e-322,
+            "lo": 0.0
+          },
+          "seed": 6503384058601964769,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -1.8216880036222622e-44
+          },
+          "seed": 6503384058601964562,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384060383427425,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964015,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058601964155,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 4.203895392974451e-45,
+            "lo": 0.0
+          },
+          "seed": 6503384058667473494,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964385,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058601994919,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -4.203895392974451e-44
+          },
+          "seed": 6503384058601964624,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -3.0828566215145976e-44
+          },
+          "seed": 6503384058601965469,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503244459715761676,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058601968091,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384031418974416,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 6e-323,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964876,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 3.783505853677006e-44,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964700,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503388393836508475,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601966800,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 8.407790785948902e-45,
+            "lo": 0.0
+          },
+          "seed": 6503384058597904643,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -1.04e-322
+          },
+          "seed": 6503384058591512282,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -4e-323
+          },
+          "seed": 6503384058601964692,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -9e-323
+          },
+          "seed": 6503384058601975979,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058603397568,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -9e-323
+          },
+          "seed": 6503384058653270662,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 4.203895392974451e-44,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964873,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058593395500,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058602406228,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601981620,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -1.5e-323
+          },
+          "seed": 6503384058601964689,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058601976577,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058603137624,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -1.53e-322
+          },
+          "seed": 6503384058602039025,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058601965239,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -4.0637655465419695e-44
+          },
+          "seed": 6503384058601964734,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 4.4e-323,
+            "lo": -0.0
+          },
+          "seed": 6503384058601970700,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 1.14e-322,
+            "lo": 0.0
+          },
+          "seed": 6503384058601964897,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -4e-323
+          },
+          "seed": 6503384058601971352,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -2.802596928649634e-44
+          },
+          "seed": 6503384058601977486,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601970247,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0
+          },
+          "seed": 6503384058601964995,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 1.53e-322,
+            "lo": -0.0
+          },
+          "seed": 6503384058601950365,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -2.802596928649634e-44
+          },
+          "seed": 6503384058601970742,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058597112552,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964895,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601758270,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -4.344025239406933e-44
+          },
+          "seed": 6503384058588265313,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964923,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 1.1e-322,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964628,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 1e-322,
+            "lo": 0.0
+          },
+          "seed": 6503384058235943777,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 1.401298464324817e-44,
+            "lo": -0.0
+          },
+          "seed": 6503384058601965754,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -9.80908925027372e-45
+          },
+          "seed": 6503384058602092635,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964987,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0
+          },
+          "seed": 6503384058601964564,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 1.961817850054744e-44,
+            "lo": 0.0
+          },
+          "seed": 6503384058601963678,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 2.5e-323,
+            "lo": -0.0
+          },
+          "seed": 6503384058601972894,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964659,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": 0.0,
+            "lo": -1e-323
+          },
+          "seed": 6503384058601965263,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 32,
+            "hi": 1.401298464324817e-44,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964705,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "float",
+            "width": 64,
+            "hi": -0.0,
+            "lo": -0.0
+          },
+          "seed": 6503384058601964686,
+          "budget": 12
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

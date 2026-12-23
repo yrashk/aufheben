@@ -3729,3 +3729,36 @@ checks each matched 739 histories, 25,261 callbacks and 198 replays.
 [Reproduction instructions](properties/README.md#passing-replay-of-paired-child-draws)
 distinguish the older, weaker combined check from strict replay. This
 comparison excludes Haskell, Lean, Odin and Zig, which lack paired streams.
+
+### Counted sequences and binary32 rounding
+
+At 1c340c2 Blood and Clever each matched 738 ranked inputs in 123
+families, with 270 errors each. V matched 900 inputs in 150 families
+with 108 errors. All three paths matched their supported frozen runs.
+
+| Paths | Frozen histories | Callbacks | Replays | Skipped histories |
+| --- | ---: | ---: | ---: | ---: |
+| Blood and Clever, each | 577 | 19,509 | 198 | 162 |
+| V | 669 | 22,458 | 198 | 70 |
+
+[Counted programs](properties/reports/new-counted-matrix.json) matched
+486 of 486 on Blood, Clever, V, SBCL and Racket, including 54 length
+copy probes. Blood, Clever and V passed [273 exact replays and 273
+predicate changes](properties/reports/new-counted-strict.json) each,
+skipping 213 nonfailures. Blood and Clever support counts up to 1,024.
+Shrinking to a positive minimum currently requires a maximum of ten or less.
+
+V, SBCL, Go and Racket each matched [1,624 float programs](properties/reports/v-floats-matrix.json),
+[576 replay checks](properties/reports/v-floats-replay.json) and
+[36 changed-domain probes](properties/reports/v-floats-bounds.json).
+V float shrinking remains open. [F217](docs/findings.json) records a
+premature overflow on both Ruby paths found by the
+[66 rounding probes](properties/reports/float-rounding-before.json).
+At f04ba26 all 31 paths with binary32 support matched the
+[rerun](properties/reports/float-rounding.json). Both Ruby paths also
+matched [1,284 generation cases](properties/reports/ruby-rounding-matrix.json)
+and all 1,008 ranked inputs. Their standalone checks each matched
+763 histories, 26,554 callbacks and 220 replays, including API-specific cases.
+
+[Commands and seeds](properties/README.md#counted-sequences-and-binary32-rounding)
+cover generation, replay and negative controls.

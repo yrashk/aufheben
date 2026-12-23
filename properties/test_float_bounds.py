@@ -37,3 +37,40 @@ class BoundaryTests(unittest.TestCase):
         changed = dict(item["event"], draws=[["f64", "7ff8000000000000"]])
         with patch("float_bounds.request", return_value=dict(event=changed, blob=item["blob"])):
             self.assertEqual(verify(None, item)["stage"], "replay")
+
+
+class RoundingTests(unittest.TestCase):
+    def test_rounding_evidence(self):
+        from float_rounding import probes as rounding_probes
+        directory = Path(__file__).parent / "reports"
+        before, after = (json.loads((directory / name).read_text()) for name in
+                         ("float-rounding-before.json", "float-rounding.json"))
+        items = list(rounding_probes())
+        self.assertEqual(len({x["name"] for x in items}), 66)
+        matrix = json.loads((directory / "matrix.json").read_text())
+        paths = {k for k, row in matrix["workers"].items()
+                 if row["float32"]["matched"] == matrix["count"]}
+        for report in (before, after):
+            self.assertEqual(report["examples"], items)
+            self.assertEqual(report["workers"].keys(), paths)
+            for key in ("hegeltest", "libhegel"):
+                self.assertEqual(report[key], matrix[key])
+        failures = {k: set(row) for k, row in before["workers"].items() if row}
+        self.assertEqual(failures, dict.fromkeys(
+            ("ruby", "ruby-meganemura-adapted"), {"32/47efffffefffffff", "32/c7efffffefffffff"}))
+        for k in failures:
+            for name, witness in before["workers"][k].items():
+                original = next(x for x in items if x["name"] == name)
+                self.assertEqual(witness["response"]["event"]["choice_nodes"], original["event"]["choice_nodes"])
+                self.assertEqual(witness["difference"], [".draws[0][1]", original["event"]["draws"][0][1],
+                                                         "47efffffa0000000"])
+        self.assertFalse(any(after["workers"].values()))
+
+    def test_halfway_rounds_to_even_on_both_sides_of_one(self):
+        from float_rounding import probes as rounding_probes
+        draws = {x["name"]: x["event"]["draws"][0][1] for x in rounding_probes()}
+        # Midpoints above 1.0 and above its successor round in opposite directions.
+        self.assertEqual(draws["32/3ff0000010000000"], "3ff0000000000000")
+        self.assertEqual(draws["32/3ff0000030000000"], "3ff0000040000000")
+        self.assertEqual(draws["32/bff0000010000000"], "bff0000000000000")
+        self.assertEqual(draws["32/bff0000030000000"], "bff0000040000000")

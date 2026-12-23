@@ -464,6 +464,9 @@ class CatalogTest(unittest.TestCase):
                 ('v-counted', 1153, wide),
                 ('v-shapes', 720, wide),
                 ('v-address', 256, wide),
+                ('v-floats', 1624, wide),
+                ('ruby-rounding', 1284, {'ruby', 'ruby-meganemura-adapted'}),
+                ('new-counted', 486, four | {'racket'}),
                 ('dotnet-pairs', 540, dotnet | {'v', 'sbcl', 'racket'}),
                 ('paired-ports', 540, four | {'racket'}),
                 ('dotnet-streams', 574, dotnet | {'racket', 'go'}),
@@ -487,6 +490,7 @@ class CatalogTest(unittest.TestCase):
 
         for name, workers, replays, skipped in [
                 ('child-limits-expanded', expanded, 36, 0),
+                ('new-counted', {'blood', 'clever', 'v'}, 273, 213),
                 ('dotnet-pairs', dotnet, 435, 105),
                 ('paired-ports', four, 419, 121),
                 ('dotnet-streams', dotnet, 470, 104),
@@ -506,6 +510,17 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(sum(sources[k]['count'] for k in names), replays + skipped)
             self.assertEqual(strict['workers'], {
                 k: dict(replays=replays, changed=replays, skipped=skipped) for k in workers})
+
+        generation = read('v-floats-matrix')
+        replay = read('v-floats-replay')
+        bounds = read('v-floats-bounds')
+        for report in (replay, bounds):
+            for key in ('hegeltest', 'libhegel', 'revision'):
+                self.assertEqual(report[key], generation[key])
+        self.assertEqual(replay['sources'], {'v-floats.json': generation['sources']['v-floats.json']})
+        self.assertEqual(replay['workers'], dict.fromkeys(wide, {'matched': 576}))
+        self.assertEqual(bounds['examples'], read('float-bounds-replay')['examples'])
+        self.assertEqual(bounds['workers'], dict.fromkeys(wide, {}))
 
         errors = read('child-limits-pass-errors')
         rerun = read('child-limits-expanded-strict')
@@ -571,7 +586,7 @@ class CatalogTest(unittest.TestCase):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
-                'listReplay', 'countedReplay', 'unicodeChoices', 'childReplay']
+                'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)

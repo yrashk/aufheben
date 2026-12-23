@@ -1,0 +1,167 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1c340c210996bd70d59bdd7d0e0f733c60f3ca15",
+  "sources": {
+    "float-endpoints.json": {
+      "count": 384,
+      "sha256": "d05827f938f42f8fe81c9bdb7c235436153c453211b4954526373e2ce4d7d281",
+      "start": 900
+    },
+    "float-rank-before.json": {
+      "count": 130,
+      "sha256": "67769849743bee4865d3bed0d13df5b1db315bb147fc7c209a76a56a4a36ae4d",
+      "start": 1284
+    },
+    "float-zero-before.json": {
+      "count": 17,
+      "sha256": "0c76ea525be5412f464de4ccd0f7cb33da0c81268f1a59ea35949658481728f1",
+      "start": 1414
+    },
+    "float-zero-neighbor.json": {
+      "count": 193,
+      "sha256": "b9f8e7a37644ade2a20d5d75bda24cc8879ab683603429fcffffc3075158e3c8",
+      "start": 1431
+    },
+    "v-floats-long.json": {
+      "count": 324,
+      "sha256": "c9706118b3303bfbe8bcd7089f92bd7c4249104fc538b44753a8584cea98afee",
+      "start": 576
+    },
+    "v-floats.json": {
+      "count": 576,
+      "sha256": "bd790fbb5b4a4cbbfc5b684e76e3390b2eb7b51e36513e62701a4db26b1ac7a6",
+      "start": 0
+    }
+  },
+  "workers": {
+    "go": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "racket": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "sbcl": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "v": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    }
+  }
+}

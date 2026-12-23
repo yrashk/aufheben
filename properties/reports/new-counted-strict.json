@@ -1,0 +1,28 @@
+{
+  "exact_blob": true,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1c340c210996bd70d59bdd7d0e0f733c60f3ca15",
+  "sources": {
+    "blood-counted.json": "839d5f4e08c30bb2546d40fb302de3b883139bc54434c7266e479920b9038b6b",
+    "clever-counted.json": "d48a1fd2b8c8de9c5a45b4ce8f9b850da5309e99ec3ed6d37761f9e4e96d6efe",
+    "count-mutations.json": "909606ba5bb3e464cf0edc9b9acf24e45edd4b58ca2c5a49d1b3ea35217ac78d"
+  },
+  "workers": {
+    "blood": {
+      "changed": 273,
+      "replays": 273,
+      "skipped": 213
+    },
+    "clever": {
+      "changed": 273,
+      "replays": 273,
+      "skipped": 213
+    },
+    "v": {
+      "changed": 273,
+      "replays": 273,
+      "skipped": 213
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1c340c210996bd70d59bdd7d0e0f733c60f3ca15",
+  "sources": {
+    "blood-counted.json": {
+      "count": 216,
+      "sha256": "839d5f4e08c30bb2546d40fb302de3b883139bc54434c7266e479920b9038b6b",
+      "start": 0
+    },
+    "clever-counted.json": {
+      "count": 216,
+      "sha256": "d48a1fd2b8c8de9c5a45b4ce8f9b850da5309e99ec3ed6d37761f9e4e96d6efe",
+      "start": 216
+    },
+    "count-mutations.json": {
+      "count": 54,
+      "sha256": "909606ba5bb3e464cf0edc9b9acf24e45edd4b58ca2c5a49d1b3ea35217ac78d",
+      "start": 432
+    }
+  },
+  "workers": {
+    "blood": {
+      "blood-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "clever-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "count-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 54
+      }
+    },
+    "clever": {
+      "blood-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "clever-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "count-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 54
+      }
+    },
+    "racket": {
+      "blood-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "clever-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "count-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 54
+      }
+    },
+    "sbcl": {
+      "blood-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "clever-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "count-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 54
+      }
+    },
+    "v": {
+      "blood-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "clever-counted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 216
+      },
+      "count-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 54
+      }
+    }
+  }
+}

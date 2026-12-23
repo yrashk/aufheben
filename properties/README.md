@@ -4959,3 +4959,47 @@ Use `--replay-only` to reproduce them at that revision. The combined
 `--replay --check-fixed` command only began checking the full passing
 stream callback in 50ee668. The same tape must still be consumed after
 the predicate changes, even if the public runner signals non-reproduction.
+
+### Counted sequences and binary32 rounding
+
+Run in `properties/` with the worker variables and `counts` array from
+[paired children](#paired-children-counted-draws-and-composition). The
+counted comparisons use hegeltest 0.6.1 with libhegel 0.53.8 at 1c340c2.
+
+```bash
+python differential.py "${counts[@]}" --vary-budget --cases 12 --seed 1452661 --out /tmp/blood-counted.json --worker "$bl"
+python differential.py "${counts[@]}" --vary-budget --cases 12 --seed 1452662 --out /tmp/clever-counted.json --worker "$cl"
+counted=(reports/{blood-counted,clever-counted,count-mutations}.json)
+python report_matrix.py "${counted[@]}" "${four[@]}" --worker racket "$rk" --out /tmp/new-counted-matrix.json
+python recheck.py "${counted[@]}" --replay-only --check-fixed --exact-blob --worker "$bl" --worker "$cl" --worker "$v" \
+  --record /tmp/new-counted-strict.json --ids blood clever v
+```
+
+For floats, the first campaign varies budgets, the second spends 64
+draws per program. The comparison adds 384 singleton endpoints and
+340 saved cases. Replay compares the consumed tape after changing its
+envelope and also rejects a missing word.
+
+```bash
+floats=()
+for f in float32 float64 float-{bounds,adjacent,extremes,fraction,normal-seam,subnormal,zero}; do
+  floats+=(--family "$f")
+done
+python differential.py "${floats[@]}" --vary-budget --cases 64 --seed 1452663 --out /tmp/v-floats.json --worker "$v"
+python differential.py "${floats[@]}" --budget 64 --cases 36 --seed 1452664 --out /tmp/v-floats-long.json --worker "$v"
+floatcases=(reports/{v-floats,v-floats-long,float-endpoints,float-rank-before,float-zero-before,float-zero-neighbor}.json)
+python report_matrix.py "${floatcases[@]}" "${wide[@]}" --out /tmp/v-floats-matrix.json
+python address_replay.py reports/v-floats.json "${wide[@]}" --out /tmp/v-floats-replay.json
+python float_bounds.py "${wide[@]}" --out /tmp/v-floats-bounds.json
+rubies=(--worker ruby "ruby --disable-gems $b/ruby/worker.rb" --worker ruby-meganemura-adapted "ruby --disable-gems $b/ruby/meganemura-adapted/worker.rb")
+python float_rounding.py "${rubies[@]}" --out /tmp/float-rounding.json
+python report_matrix.py "${floatcases[@]:0:3}" "${rubies[@]}" --out /tmp/ruby-rounding-matrix.json
+python -m unittest test_float_bounds
+```
+
+The rounding command shows the two affected paths. Add the other
+29 worker IDs and commands from the [full rerun](reports/float-rounding.json).
+At 1c340c2 the same probes reproduce [four wrong projections](reports/float-rounding-before.json).
+At f04ba26 all 31 paths preserve each raw word and return its expected
+projection. An excluded domain must give an error without an event.
+This control cannot establish why a worker rejected that request.

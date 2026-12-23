@@ -534,7 +534,7 @@ fun main(io: Io): U8 {
                 return 1
             }
         }
-        if (!listPredicates() || !countedBounds() || !countMinima() || !countControls() || !sizeControls()) {
+        if (!listPredicates() || !countedBounds() || !atLeastThree() || !countMinima() || !countControls() || !sizeControls()) {
             io.out.println("List, counted or sized replay control failed")
             return 1
         }
@@ -4358,6 +4358,13 @@ fun countResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
     out.append(b"}}")
     out
 }
+
+fun atLeastThree(): Bool {
+    val g = Series(Shape.SizedCounted,0,10,0,0,1)
+    val r = g.checkCount(42,80,false) { n -> n >= 3 } ?: return false
+    r.failure == countZeros(3) && r.trace.len == 204
+}
+law minimumThree(): atLeastThree()
 
 fun countMinima(): Bool {
     for (mode in 0u64 until 2u64) {
