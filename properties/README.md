@@ -3966,3 +3966,21 @@ python address_replay.py reports/rust-floats.json --jobs 4 --out /tmp/float-repl
 python float_bounds.py --out /tmp/float-bounds.json "${floatargs[@]}"
 python -m unittest test_float_choices test_float_bounds
 ```
+
+## Rattle evidence
+
+See the [experimental port](../implementations/rattle/README.md) for
+the compiler pin, worker and standalone verifier. Use only the native
+Bazel executable for worker ID `rattle`. The supplementary rustc harness
+strips contracts and must stay outside the ranked matrix. For a native
+sample after a checked build, run from this directory with the pinned
+Python oracle environment active.
+
+```sh
+python matrix.py --out /tmp/rattle-native.json \
+  --worker rattle ../implementations/rattle/bazel-bin/worker/worker
+```
+
+Review the input triples, worker revision, unsupported requests and
+differing events before merging evidence. The matrix measures sampled
+trace agreement. It does not assess proofs.

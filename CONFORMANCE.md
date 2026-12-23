@@ -3342,3 +3342,15 @@ repeating the [mixed campaign](properties/README.md#floating-point-generation-an
 with `--seed 1452071 --cases 128` yielded 133 matches per path including
 five fixed probes, with 17 raw and 116 compressed tapes. These worker
 counts measure the shared engine. The builder has its own native tests.
+
+## Experimental Rattle
+
+[Rattle](implementations/rattle/README.md) has a standalone verifier and
+a JSON-lines worker. At c415498 the supplementary rustc build matched
+477 frozen generation histories and skipped 262. It separately replayed
+all 198 frozen failures. The two fresh campaigns matched 1,040 generated
+requests. The [dependent mutation witness](implementations/rattle/witnesses/dependent-before.json)
+records the pre-fix discrepancy. The contract-free build supplies no
+evidence of AnTT proof discharge. Rattle remains unranked pending native
+worker measurements. Collection shrinking, compressed tapes, wide domains
+and floating-point choices remain open.

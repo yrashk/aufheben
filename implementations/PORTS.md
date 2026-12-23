@@ -57,6 +57,7 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 | Julia | Project.toml, Test, Julia 1.11.9 | [Native subset](julia/README.md), portable worker, raw replay and verifier |
 | Nim | Nimble, Nim 2.2.4 | [Native subset](nim/README.md), typed generators, portable worker, raw replay and verifier |
 | Racket | Racket 8.16 CS | [Native subset](racket/README.md), portable worker, replay and verifier |
+| Rattle | [3237c149](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56), Bazel 9.3.1, Linux x86-64 AVX2 | [Experimental worker and verifier](rattle/README.md), native results pending |
 | Zig | Zig 0.14.1 | [Native subset](zig/README.md), portable worker and verifier |
 
 ## Promotion criteria
