@@ -88,3 +88,7 @@ Both paths use [address and UUID generators](src/addresses.rs) on the
 native test case. The ordered special networks follow Hegel's MIT-licensed
 special.rs. Component choices remain visible in the trace without opening
 individual integer spans for mutation.
+
+[Byte and Unicode choices](src/sized.rs) use the native stream and
+the ordered Hegel string constants under [MIT](LICENSE.hegel).
+[The codec](src/blob.rs) handles byte records and UTF-32LE scalar records.

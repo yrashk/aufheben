@@ -53,13 +53,18 @@
   (let [threshold (.longValue (BigDecimal. (double (* p 18446744073709551616.0))))]
     (neg? (Long/compareUnsigned (word state) threshold))))
 
-(defn- pick [s pool]
-  (let [n (count pool)
-        product #(* n (unsigned-bit-shift-right (word s) 32))
+(defn index [{:keys [state]} n]
+  (let [product #(* n (unsigned-bit-shift-right (word state) 32))
         x (product)
         y (if (> (bit-and x 0xffffffff) (- 4294967296 n))
             (+ x (unsigned-bit-shift-right (product) 32)) x)]
-    (nth (seq pool) (unsigned-bit-shift-right y 32))))
+    (unsigned-bit-shift-right y 32)))
+
+(defn fraction [rng] (unit (:state rng)))
+(defn octet [rng] (unchecked-byte (unsigned-bit-shift-right (word (:state rng)) 32)))
+
+(defn- pick [s pool]
+  (nth (seq pool) (index {:state s} (count pool))))
 
 (defn pow2 [i] (bigint (.shiftLeft BigInteger/ONE i)))
 (defn width [n] (.bitLength (biginteger n)))

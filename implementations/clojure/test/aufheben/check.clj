@@ -11,11 +11,17 @@
   (if (and (vector? x) (= "integer" (first x))) (bigint (second x)) x))
 
 (defn- encode [x]
-  (if (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N))
-    ["integer" (str x)] x))
+  (cond
+    (bytes? x) ["bytes" (.encodeToString (java.util.Base64/getEncoder) x)]
+    (and (integer? x) (>= (abs (bigint x)) 9223372036854775808N)) ["integer" (str x)]
+    :else x))
 
-(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil]}]
+(defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves base prefix mixed version allow_nil alphabet codec min_codepoint max_codepoint include_characters exclude_characters]}]
   (case kind
+    "binary" (g/binary {:min-size minimum :max-size maximum})
+    "text" (g/text {:min-size minimum :max-size maximum :alphabet alphabet})
+    "characters" (g/characters {:minimum min_codepoint :maximum max_codepoint :codec codec
+                                :include include_characters :exclude exclude_characters})
     "ipv4" (if base (g/ipv4 base prefix) (g/ipv4))
     "ipv6" (if mixed (g/ip-address) (g/ipv6))
     "uuid" (g/uuid {:version (when (pos? version) version) :allow-nil? allow_nil})
@@ -48,7 +54,7 @@
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
-    ("ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
+    ("binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "permutation" "subsequence" "dict" "integer" "dependent" "affine" "weighted" "boolean" "constant" "sample" "set" "unique" "filter" "flatmap") true
     false))
 
 (defn- portable [v]

@@ -1,4 +1,5 @@
 //! Standalone verifier and newline-delimited JSON adapter.
+use base64::{Engine, engine::general_purpose::STANDARD};
 use dashu_int::IBig;
 use hegel::{Choice, Hegel, Phase, Settings, TestCase, generators as gs};
 use serde_json::{Value as J, json};
@@ -44,6 +45,17 @@ fn encode_big(n: &IBig) -> J {
 }
 fn node(n: Choice) -> J {
     match n {
+        Choice::Bytes { lo, hi, value } => {
+            json!({"type":"bytes","value":["bytes",STANDARD.encode(value)],"was_forced":false,"constraints":{"min_size":lo,"max_size":hi}})
+        }
+        Choice::Text {
+            lo,
+            hi,
+            value,
+            ranges,
+        } => {
+            json!({"type":"string","value":value,"was_forced":false,"constraints":{"min_size":lo,"max_size":hi,"intervals":ranges}})
+        }
         Choice::Boolean { p, value, forced } => {
             json!({"type":"boolean","value":value,"was_forced":forced,"constraints":{"p":p}})
         }
@@ -91,7 +103,7 @@ fn supported(p: &J) -> bool {
         Some(
             "integer" | "boolean" | "weighted" | "list" | "dependent" | "affine" | "constant"
             | "sample" | "filter" | "unique" | "set" | "flatmap" | "subsequence" | "permutation"
-            | "dict" | "tree" | "ipv4" | "ipv6" | "uuid",
+            | "dict" | "tree" | "ipv4" | "ipv6" | "uuid" | "binary" | "text" | "characters",
         ) => true,
         _ => false,
     }
@@ -102,6 +114,22 @@ fn draw(tc: &TestCase, p: &J) -> J {
 }
 fn draw_inner(tc: &TestCase, p: &J) -> J {
     match p["kind"].as_str().unwrap() {
+        "binary" | "text" => {
+            let lo = usize::try_from(int(&p["minimum"])).unwrap();
+            let hi = usize::try_from(int(&p["maximum"])).unwrap();
+            if p["kind"] == "binary" {
+                json!(["bytes", STANDARD.encode(tc.binary(lo, hi))])
+            } else {
+                json!(tc.text(lo, hi, p["alphabet"].as_str()))
+            }
+        }
+        "characters" => json!(tc.character(
+            u32::try_from(int(&p["min_codepoint"])).unwrap(),
+            u32::try_from(int(&p["max_codepoint"])).unwrap(),
+            p["codec"].as_str().unwrap(),
+            p["include_characters"].as_str().unwrap(),
+            p["exclude_characters"].as_str().unwrap()
+        )),
         "ipv4" => {
             let address = if p["base"].is_null() {
                 tc.ipv4()
@@ -651,4 +679,18 @@ fn addresses_and_uuid_fields() {
     .settings(Settings::new().seed(Some(431)).test_cases(128))
     .run();
     assert_eq!(calls, 128);
+}
+
+#[test]
+fn byte_lengths_and_scalar_ranges() {
+    Hegel::new(|tc: TestCase| {
+        assert!((1..=256).contains(&tc.binary(1, 256).len()));
+        let text = tc.text(3, 5, Some("🙂🙂"));
+        assert!((3..=5).contains(&text.chars().count()));
+        assert!(text.chars().all(|c| c == '🙂'));
+        let c = tc.character(0xd7ff, 0xe000, "utf-8", "X", "");
+        assert!(matches!(c, 'X' | '\u{d7ff}' | '\u{e000}'));
+    })
+    .settings(Settings::new().seed(Some(1452055)).test_cases(128))
+    .run();
 }

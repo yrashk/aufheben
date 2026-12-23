@@ -89,3 +89,6 @@ The method is an Aufheben extension.
 
 The borrowed test case exposes the same local [address and UUID
 extensions](../README.md#addresses-and-uuids) through dereferencing.
+
+The borrowed case also exposes [byte and Unicode draws](../README.md#byte-strings-and-unicode)
+through the shared engine. Base64 supports the worker's JSON encoding.

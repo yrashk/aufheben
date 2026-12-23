@@ -38,3 +38,5 @@ counted reducer and JSON worker with the independent Clojure frontend.
 
 The retained macros also accept the [shared address and UUID generators](../README.md#addresses-and-uuids).
 The extension uses the same Clojure choice stream as the other native generators.
+
+Both frontends use the same [byte and Unicode generators](../README.md#byte-arrays-and-unicode).

@@ -6,6 +6,7 @@ mod counted;
 use collections::{Copies, Groups, Interrupted};
 pub mod generators;
 mod shrink;
+mod sized;
 mod stream;
 mod tree;
 use blob::Value;
@@ -21,13 +22,38 @@ use stream::Stream;
 
 #[derive(Debug, Clone)]
 pub enum Choice {
-    Boolean { p: f64, value: bool, forced: bool },
-    BigInteger { lo: IBig, hi: IBig, value: IBig },
-    Integer { lo: i128, hi: i128, value: i128 },
+    Bytes {
+        lo: usize,
+        hi: usize,
+        value: Vec<u8>,
+    },
+    Text {
+        lo: usize,
+        hi: usize,
+        ranges: Vec<(u32, u32)>,
+        value: String,
+    },
+    Boolean {
+        p: f64,
+        value: bool,
+        forced: bool,
+    },
+    BigInteger {
+        lo: IBig,
+        hi: IBig,
+        value: IBig,
+    },
+    Integer {
+        lo: i128,
+        hi: i128,
+        value: i128,
+    },
 }
 impl Choice {
     fn value(&self) -> Value {
         match *self {
+            Self::Bytes { ref value, .. } => Value::Bytes(value.clone()),
+            Self::Text { ref value, .. } => Value::Text(value.clone()),
             Self::Boolean { value, .. } => Value::Flag(value),
             Self::Integer { value, .. } => Value::Number(value.into()),
             Self::BigInteger { ref value, .. } => Value::Number(value.clone()),

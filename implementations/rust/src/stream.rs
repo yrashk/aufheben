@@ -29,7 +29,7 @@ impl Stream {
         self.state = [a ^ d, b ^ c, c ^ (b << 17), d.rotate_left(45)];
         value
     }
-    fn unit(&mut self) -> f64 {
+    pub(crate) fn unit(&mut self) -> f64 {
         (self.word() >> 11) as f64 / 9007199254740992.
     }
     fn gamma(&mut self, shape: f64) -> f64 {

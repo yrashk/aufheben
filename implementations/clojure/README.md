@@ -294,3 +294,16 @@ membership, bit fields and a version change on the same tape. The
 exposed a name collision with `g/long`. After qualifying the numeric cast
 all 128 varied-budget programs matched on the adapted path. General
 address shrinking remains unverified.
+
+### Byte arrays and Unicode
+
+`(g/binary {:min-size 2 :max-size 5})` returns a fresh JVM byte array.
+`(g/text {:alphabet "a🙂" :max-size 4})` counts Unicode scalars.
+`(g/characters {:codec "ascii" :minimum 65 :maximum 90 :exclude "Q"})`
+draws one scalar as a string. An empty alphabet with zero minimum returns
+the empty string and consumes no choice.
+
+Both paths passed 27 native tests with 464 assertions each and verified
+707 runs, 24,237 calls and 198 replays with 32 skips. The independent
+frontend matched 320 fresh cases at seed 1452051. This covers generation
+and selected tape tests. General string shrinking remains open.

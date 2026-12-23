@@ -360,3 +360,25 @@
                   (assert (not= "00000000-0000-1003-8000-000000000010" (str id))))))]
     (is (= blob (get-in (run 1) [:failures 0 :reproduce-blob])))
     (is (= :error (:status (run 2))))))
+
+(deftest bounded-values
+  (let [result (h/test! {:seed 1452051 :test-cases 80}
+                 (h/let [bs (g/binary {:min-size 1 :max-size 260})
+                         s (g/text {:min-size 3 :max-size 5 :alphabet "🙂🙂"})
+                         c (g/characters {:minimum 0xd7ff :maximum 0xe000 :include "A"})]
+                   (assert (<= 1 (alength bs) 260))
+                   (assert (<= 3 (.codePointCount s 0 (.length s)) 5))
+                   (assert (#{"A" "\ud7ff" "\ue000"} c))))]
+    (is (:passed? result)))
+  (is (thrown? IllegalArgumentException (g/text {:min-size 1 :alphabet ""})))
+  (is (thrown? IllegalArgumentException (g/characters {:codec "ascii" :include "🙂"}))))
+
+(deftest sized-reproduction
+  (let [raw [(byte-array [0 -1]) "🙂\u0000a"]
+        encoded (tape/encode raw)
+        run (fn [want] (h/test! {:reproduce-failure encoded}
+                         (h/let [b (g/binary {:max-size 2})
+                                 s (g/text {:alphabet "🙂a\u0000"})]
+                           (assert (not= [(vec b) s] want)))))]
+    (is (= encoded (get-in (run [[0 -1] "🙂\u0000a"]) [:failures 0 :reproduce-blob])))
+    (is (= :error (:status (run [[0 1] "🙂\u0000a"]))))))

@@ -14,9 +14,15 @@
   (let [out (ByteArrayOutputStream.) packed (ByteArrayOutputStream.)]
     (.write out ^bytes (little (count values)))
     (doseq [v values]
-      (if (boolean? v)
+      (cond
+        (bytes? v) (do (.write out 3) (.write out ^bytes (little (alength ^bytes v))) (.write out ^bytes v))
+        (string? v) (let [xs (.toArray (.codePoints ^String v))]
+                      (.write out 4)
+                      (.write out ^bytes (little (alength xs)))
+                      (doseq [x xs] (.write out ^bytes (little x))))
+        (boolean? v)
         (do (.write out 1) (.write out (int (if v 1 0))))
-        (let [bs (.toByteArray (biginteger v))]
+        :else (let [bs (.toByteArray (biginteger v))]
           (.write out 0)
           (.write out 10)
           (.write out ^bytes (little (alength bs)))
@@ -48,8 +54,21 @@
                 (vec
                  (repeatedly n
                    (fn []
-                     (let [tag (u8) sub (when-not (= tag 5) (u8))]
+                     (let [tag (u8) sub (when (<= tag 1) (u8))]
                        (cond
+                         (or (= tag 3) (= tag 4))
+                         (let [size (.getInt buf)]
+                           (when-not (<= 0 size (quot (.remaining buf) (if (= tag 3) 1 4)))
+                             (throw (IllegalArgumentException. "invalid sized field")))
+                           (if (= tag 3)
+                             (let [bs (byte-array size)] (.get buf bs) bs)
+                             (let [s (StringBuilder.)]
+                               (dotimes [_ size]
+                                 (let [x (.getInt buf)]
+                                   (when (<= 0xd800 x 0xdfff)
+                                     (throw (IllegalArgumentException. "surrogate")))
+                                   (.appendCodePoint s x)))
+                               (.toString s))))
                          (= tag 5) {:clone (records (inc depth))}
                          (= tag 1) (not (zero? sub))
                          (and (= tag 0) (<= sub 10))

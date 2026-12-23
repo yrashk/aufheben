@@ -91,3 +91,8 @@ The shared generator namespace builds JVM address and UUID objects from
 raw fields. The network order follows Hegel special.rs under
 [MIT](LICENSE.hegel). Separate component draws carry no mutation spans.
 The worker alone renders network bytes and UUIDs in the comparison format.
+
+[Whole-value sampling](src/aufheben/sized.clj) groups a byte array or
+string into one choice. The ordered constants follow Hegel under the
+[MIT license](LICENSE.hegel). Both frontends use the same JVM stream and
+tape codec. The codec counts Unicode scalars and writes them as UTF-32LE.

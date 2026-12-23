@@ -9,6 +9,8 @@ use std::io::{Cursor, Read};
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum Value {
+    Bytes(Vec<u8>),
+    Text(String),
     Flag(bool),
     Number(IBig),
     Clone(Vec<Value>),
@@ -21,6 +23,18 @@ pub(crate) fn encode(values: &[Value]) -> String {
         raw.extend((values.len() as u32).to_le_bytes());
         for value in values {
             match value {
+                Value::Bytes(v) => {
+                    raw.push(3);
+                    raw.extend((v.len() as u32).to_le_bytes());
+                    raw.extend(v)
+                }
+                Value::Text(v) => {
+                    raw.push(4);
+                    raw.extend((v.chars().count() as u32).to_le_bytes());
+                    for c in v.chars() {
+                        raw.extend((c as u32).to_le_bytes())
+                    }
+                }
                 Value::Clone(children) => {
                     raw.push(5);
                     records(children, raw);
@@ -90,6 +104,23 @@ pub(crate) fn decode(blob: &str) -> Option<Vec<Value>> {
         let mut tape = Vec::new();
         for _ in 0..count {
             tape.push(match read(src)? {
+                [tag @ (3 | 4), _] => {
+                    src.set_position(src.position() - 1);
+                    let n = u32::from_le_bytes(read(src)?) as usize;
+                    if tag == 3 {
+                        let pos = src.position() as usize;
+                        let end = pos.checked_add(n)?;
+                        let v = src.get_ref().get(pos..end)?.to_vec();
+                        src.set_position(end as u64);
+                        Value::Bytes(v)
+                    } else {
+                        let mut v = String::new();
+                        for _ in 0..n {
+                            v.push(char::from_u32(u32::from_le_bytes(read(src)?))?)
+                        }
+                        Value::Text(v)
+                    }
+                }
                 [5, _] => {
                     src.set_position(src.position() - 1);
                     Value::Clone(records(src, depth + 1)?)
@@ -129,4 +160,13 @@ mod tests {
         assert_eq!(zero, [Value::Number(IBig::from(0))]);
         assert_eq!(encode(&zero), "AAEAAAAACgEAAAAA");
     }
+}
+
+#[test]
+fn sized_fields_round_trip() {
+    let xs = [Value::Bytes(vec![0, 255, 128]), Value::Text("🙂\0a".into())];
+    assert_eq!(decode(&encode(&xs)).unwrap(), xs);
+    let mut raw = vec![0, 1, 0, 0, 0, 4, 1, 0, 0, 0];
+    raw.extend(0xd800u32.to_le_bytes());
+    assert_eq!(decode(&STANDARD.encode(raw)), None);
 }

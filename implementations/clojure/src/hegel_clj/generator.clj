@@ -1,6 +1,7 @@
 (ns hegel-clj.generator
   (:refer-clojure :exclude [boolean long vector set filter])
   (:require [aufheben.stream :as stream]
+            [aufheben.sized :as sized]
             [aufheben.recursion :as recursion]))
 
 (defrecord Generator [sample])
@@ -315,3 +316,30 @@
              (java.util.UUID. (bit-or (bit-and-not hi 0xf000) (bit-shift-left (clojure.core/long version) 12))
                               (bit-or Long/MIN_VALUE (bit-and lo 0x3fffffffffffffff)))
              (java.util.UUID. hi lo))))))))
+
+(defn- sized-value [a b ranges]
+  (when-not (and (integer? a) (integer? b) (<= 0 a b Integer/MAX_VALUE))
+    (throw (IllegalArgumentException. "invalid size bounds")))
+  (if (= [] ranges)
+    (if (zero? a) (just "") (throw (IllegalArgumentException. "empty alphabet")))
+    (let [constraints (cond-> {:min_size a :max_size b} ranges (assoc :intervals ranges))
+          [valid draw default] (if ranges (sized/text a b ranges) (sized/binary a b))
+          kind (if ranges "string" "bytes")]
+      (grouped kind
+        (fn [tc]
+          (let [v (choice tc kind constraints false valid draw default)]
+            (if ranges v (aclone ^bytes v))))))))
+
+(defn binary
+  "Draw a byte array of bounded length."
+  [{:keys [min-size max-size] :or {min-size 0 max-size 100}}]
+  (sized-value min-size max-size nil))
+
+(defn text
+  "Draw a string with size bounds in Unicode scalar values."
+  [{:keys [min-size max-size alphabet] :or {min-size 0 max-size 100}}]
+  (sized-value min-size max-size (if alphabet (sized/alphabet alphabet) (sized/intervals {}))))
+
+(defn characters
+  "Draw a single scalar string from a codec and optional code point bounds."
+  [opts] (sized-value 1 1 (sized/intervals opts)))

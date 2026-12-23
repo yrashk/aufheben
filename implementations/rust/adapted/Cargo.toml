@@ -15,6 +15,7 @@ name = "check-adapted"
 path = "../src/bin/check.rs"
 
 [dependencies]
+base64 = "0.22"
 engine = { package = "hegeltest", path = ".." }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 dashu-int = { version = "=0.6.2", default-features = false, features = ["std"] }
