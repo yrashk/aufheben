@@ -1,0 +1,48 @@
+namespace hegel
+
+fn read_wide(c: std.json.Cursor) -> Option<std.bigint.BigInt> fails { std.json.Bad } {
+    if c.kind()? == .Number { return .Some(std.bigint.BigInt.from_i64(c.as_i64()?)) }
+    if c.index(0)?.as_str()? != "integer" { return .None }
+    let .Ok(x) = try std.bigint.BigInt.parse(c.index(1)?.as_str()?) else { return .None }
+    .Some(x)
+}
+
+fn wide_wire(x: std.bigint.BigInt) -> str {
+    let decimal = x.to_str()
+    if x.bit_len() < 64 { return decimal }
+    "[\"integer\",\"$decimal\"]"
+}
+
+fn wide_run(req: std.json.Cursor, p: std.json.Cursor, dependent: bool) -> str fails { std.json.Bad } {
+    if p.get_field("fail_at")?.is_some() || p.get_field("multiple_of")?.is_some() || p.bool_or("even_only",false)? {
+        return BAD.clone()
+    }
+    let .Some(low) = read_wide(p.field("lo")?)? else { return BAD.clone() }
+    let .Some(high) = read_wide(p.field("hi")?)? else { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget < 1 || budget > 10000 { return BAD.clone() }
+    let g = WideIntegers { low, high, dependent }
+    let .Some(trace) = g.generate(Settings { seed, budget }) else { return BAD.clone() }
+    let out = "{\"trace\":["
+    let first = true
+    for draws in trace {
+        if !first { out.push(",") }
+        first = false
+        out.push("{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[")
+        let nodes = ""
+        for j in 0..draws.len() {
+            if j > 0 { out.push(",")
+                nodes.push(",") }
+            let lo = if j == 2 { lesser(draws[0],draws[1]) } else { g.low.clone() }
+            let hi = if j == 2 { greater(draws[0],draws[1]) } else { g.high.clone() }
+            let x = wide_wire(draws[j])
+            out.push(x)
+            nodes.push("{\"type\":\"integer\",\"value\":$x,\"was_forced\":false,\"constraints\":{\"min_value\":${wide_wire(lo)},\"max_value\":${wide_wire(hi)},\"shrink_towards\":0,\"weights\":null}}")
+        }
+        out.push("],\"choice_nodes\":[$nodes]}")
+    }
+    out.push("],\"result\":{\"status\":\"pass\"}}")
+    out
+}

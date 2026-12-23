@@ -48,12 +48,6 @@ struct Counts {
     skipped: u64 = 0
 }
 
-fn fits(p: std.json.Cursor) -> bool fails { std.json.Bad } {
-    if (try integer(p.field("lo")?)) is .Err(_) { return false }
-    if (try integer(p.field("hi")?)) is .Err(_) { return false }
-    true
-}
-
 fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, std.Malformed } {
     let p = run.field("program")?
     let kind = p.field("kind")?.as_str()?
@@ -68,9 +62,14 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
             total.skipped = total.skipped+1
             return
         }
+    } else if kind == "integer" || kind == "dependent" {
+        if !fits(p)? && p.get_field("fail_at")?.is_some() {
+            total.skipped = total.skipped+1
+            return
+        }
     } else if kind != "permutation" && kind != "subsequence" && kind != "dict"
               && kind != "boolean" && kind != "weighted" && kind != "text" && kind != "binary" && kind != "characters" {
-        if !(kind == "integer" || kind == "affine" || kind == "filter" || kind == "flatmap" || kind == "dependent") || !fits(p)? {
+        if !(kind == "affine" || kind == "filter" || kind == "flatmap") || !fits(p)? {
             total.skipped = total.skipped+1
             return
         }

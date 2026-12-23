@@ -1,12 +1,5 @@
 namespace hegel
 
-fn wide_threshold(c: std.json.Cursor) -> Option<std.bigint.BigInt> fails { std.json.Bad } {
-    if c.kind()? == .Number { return .Some(std.bigint.BigInt.from_i64(c.as_i64()?)) }
-    if c.index(0)?.as_str()? != "integer" { return .None }
-    let .Ok(x) = try std.bigint.BigInt.parse(c.index(1)?.as_str()?) else { return .None }
-    .Some(x)
-}
-
 // A sum or a changed threshold can exceed i64 even when every element fits.
 struct ListPredicate {
     counted: bool
@@ -35,10 +28,10 @@ fn ListPredicate.verdict(p: ListPredicate, draws: Vec<i64>) -> Verdict {
 fn replay_sequence(p: std.json.Cursor, counted: bool, blob: str) -> str fails { std.json.Bad } {
     let low = integer(p.field("lo")?)?
     let high = integer(p.field("hi")?)?
-    let .Some(first) = wide_threshold(p.field("fail_at")?)? else { return BAD.clone() }
+    let .Some(first) = read_wide(p.field("fail_at")?)? else { return BAD.clone() }
     let last: Option<std.bigint.BigInt> = .None
     if p.get_field("fail_through")? is .Some(bound) {
-        last = wide_threshold(bound)?
+        last = read_wide(bound)?
         if last.is_none() { return BAD.clone() }
     }
     let multiple = p.i64_or("multiple_of",1)?

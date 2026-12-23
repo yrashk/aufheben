@@ -121,7 +121,7 @@ Blood's built-in property runner supplies seeds and test domains through `std.Ta
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the eight seeded properties on Blood’s test VM.
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the nine seeded properties on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 
@@ -129,7 +129,23 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, nested lists and arbitrary map values, cloned streams and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, shrinking outside signed 64-bit bounds, floats, recursive generators, nested lists and arbitrary map values, cloned streams and database support remain open.
+
+## Generate wide integers
+
+`WideIntegers.generate` accepts Blood `BigInt` endpoints with magnitudes
+up to 1,088 bits. The [native tests](wide_tests.blood) include the full
+unsigned 64-bit domain and a two-unit window around 2¹⁰²⁴. With
+`dependent: true` each callback returns two endpoints and a third integer
+between them. The derived interval can use a different sampling method
+from its parents.
+
+The worker selects this path for unfiltered `integer` and `dependent`
+programs whose bounds exceed the signed 64-bit range. The protocol
+preserves integers with magnitude at least 2⁶³ as tagged decimal strings.
+For example, the upper unsigned 64-bit endpoint is
+`["integer", "18446744073709551615"]`. Wide generation does not yet
+support predicates, shrinking or replay.
 
 ## Generate dependent values and sequences
 
@@ -272,6 +288,24 @@ python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-lis
   --replay-only --check-fixed --worker "$w"
 ```
 
+Two fresh campaigns matched 576 generated histories. They exercise
+dependent bounds that cross the small-pool cutoff, intervals up to the
+full unsigned 64-bit range and the sampler change at signed 128-bit limits.
+An additional 1,522 historical inputs and six reductions also matched.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family dependent-pool --family dependent-span \
+  --family dependent-unsigned --family unsigned64 --cases 64 --seed 1452452 \
+  --vary-budget --out /tmp/blood2452.json --worker "$w"
+python differential.py --family signed-wide-tail --family integer-seam \
+  --family integer-upper-seam --family integer-i128-seam --family bigint \
+  --cases 64 --seed 1452462 --vary-budget --out /tmp/blood2462.json --worker "$w"
+python recheck.py /tmp/blood2452.json /tmp/blood2462.json --worker "$w"
+python recheck.py reports/{bigint-before,bigint,dependent-unsigned-holdout,dependent-unsigned,cpp-bigint,clever-unsigned-before,julia-dependent-unsigned-before}.json \
+  --worker "$w"
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 572 of 739 histories, comprising 19,462 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 167 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 577 of 739 histories, comprising 19,509 callbacks, and independently verified 198 failure tapes and final events. This includes 64 failing lists checked only for replay. The verifier skipped 162 histories for generation. The skipped histories do not count as generation matches.

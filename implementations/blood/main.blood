@@ -28,11 +28,20 @@ fn flag_node(x: bool, p: f64, forced: bool) -> str {
     "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":${std.json.encode(p)}}}"
 }
 
+fn fits(p: std.json.Cursor) -> bool fails { std.json.Bad } {
+    if (try integer(p.field("lo")?)) is .Err(_) { return false }
+    if (try integer(p.field("hi")?)) is .Err(_) { return false }
+    true
+}
+
 fn handle(line: str) -> str fails { std.json.Bad } {
     let req = std.json.Cursor.new(line)
     let p = req.field("program")?
     let kind = p.field("kind")?.as_str()?
     let op = req.str_or("op","run")?
+    if op == "run" && (kind == "integer" || kind == "dependent") && !fits(p)? {
+        return wide_run(req,p,kind == "dependent")?
+    }
     if kind == "binary" || kind == "text" || kind == "characters" { return sized_run(req,p,kind,op)? }
     if kind == "integer" || kind == "affine" { return scalar_run(req,p,op)? }
     if op == "replay" && (kind == "list" || kind == "counted") {
