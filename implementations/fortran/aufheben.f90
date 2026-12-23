@@ -25,6 +25,8 @@ module aufheben
    contains
      procedure :: start
      procedure :: next_case
+     procedure :: select_index
+     procedure :: copy_left
   end type
   abstract interface
      logical function property(tc)
@@ -123,6 +125,18 @@ contains
        if(log(u)<0.5_dp*x*x+d*(1-v+log(v))) exit
     end do
     g=d*v
+  end function
+
+  integer function select_index(self,n)
+    class(runner),intent(inout) :: self
+    integer,intent(in) :: n
+    if(n<=0)error stop 'empty selection'
+    select_index=pick(self%state,n)
+  end function
+
+  logical function copy_left(self)
+    class(runner),intent(inout) :: self
+    copy_left=btest(word(self%state),63)
   end function
 
   subroutine next_case(self,tc)

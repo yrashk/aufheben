@@ -79,8 +79,7 @@ contains
     if(seed<0.or.seed>=2_wide**64.or.budget<1.or.budget>1000)return
     flag=kind=='"boolean"'.or.kind=='"weighted"'.or.kind=='"tuple"'
     if(flag)then
-       if(kind=='"tuple"'.and.budget>10)return
-       call product%compile(program,ok)
+       call product%compile(program,ok,int(budget))
        if(.not.ok)return
     else if(kind=='"integer"')then
        lo=number(field(program,'lo',''))
@@ -101,8 +100,11 @@ contains
     trace=''
     status='{"status":"pass"}'
     do while(valid<budget)
-       call r%next_case(tc)
-       if(flag)then
+       if(kind/='"tuple"')call r%next_case(tc)
+       if(kind=='"tuple"')then
+          call product%next_product(r,value,node)
+          x=0
+       else if(flag)then
           call product%draw(tc,value,node,first)
           x=merge(1_wide,0_wide,first)
        else
