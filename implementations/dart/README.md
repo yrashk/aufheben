@@ -45,6 +45,7 @@ starts randomly. A larger budget starts with the simplest legal values.
 | `tc.bigInteger(lo, hi)` | Inclusive `BigInt` bounds within signed 128 bits |
 | `tc.ipv4()` | Dotted decimal, optionally restricted with `base` and `prefix` |
 | `tc.ipv6()` | 32 hexadecimal digits, or either family with `mixed: true` |
+| `tc.floating()` | Binary64 by default, or binary32 with `width: 32` |
 | `tc.uuid()` | 32 hexadecimal digits, optionally set `version` from 1 to 5 |
 
 For example, `tc.boolean(0.25)` is true with probability one quarter.
@@ -134,6 +135,40 @@ to `id != '0' * 32` to check the default nonzero result. Use
 For a network, try `tc.ipv4(base: 0xc0000200, prefix: 24)`. Every address
 starts with `192.0.2.` and the last byte can be 0 or 255. The base must
 have all host bits clear.
+
+## Leave exactly one float between the bounds
+
+Near 1, consecutive binary32 numbers are spaced 1/8388608 apart. Move
+two steps to the right and exclude both endpoints. Which number remains?
+
+Run [the interval example](interval.dart) with `dart interval.dart`.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  final failure = check(
+    (tc) {
+      final x = tc.floating(
+        width: 32,
+        low: 1,
+        high: 1 + 2 / 8388608,
+        excludeLow: true,
+        excludeHigh: true,
+      );
+      return x == 1 + 1 / 8388608;
+    },
+    seed: 42,
+    cases: 24,
+  );
+  print(failure?.choices ?? 'Passed');
+}
+```
+
+You should see `Passed`. Change the width to 64. Many more numbers now
+fit, and the first case shows a counterexample. Inspect `tc.choices` for
+the original binary64 value. The callback sees the result after conversion
+to the requested precision.
 
 ## Verify the package
 

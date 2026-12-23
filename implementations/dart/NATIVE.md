@@ -15,3 +15,12 @@ The IPv4 and IPv6 tables retain Hegel's network order under
 [its MIT license](LICENSE.hegel). A UUID wraps two draws in one generator.
 Its fields do not participate in the copy schedule for independent tuple
 elements. Address generation has no failure replay support yet.
+
+## Floating-point generation
+
+[The sampler](lib/floats.dart) uses the 17 category weights prepared from
+the per-case stream. It steps past excluded endpoints at the requested
+width before deciding whether subnormals fit. A raw binary64 draw stays
+on the tape even when the property sees a rounded binary32 value. The
+worker preserves signed zeros and NaN payloads as bit patterns. Float
+replay and shrinking remain open.

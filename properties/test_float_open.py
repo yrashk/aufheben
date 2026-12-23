@@ -11,11 +11,33 @@ class OpenFloats(unittest.TestCase):
         groups = generate(1469123, 64)
         for key, report in groups.items():
             path = Path(__file__).parent/'reports'/f'float-open-{key}.json'
-            self.assertEqual(report, json.loads(path.read_text()))
+            self.assertEqual(json.dumps(report, sort_keys=True),
+                             json.dumps(json.loads(path.read_text()), sort_keys=True))
         rows = groups['closed']['examples']
         self.assertEqual({(r['case']['program']['width'], r['region']) for r in rows},
                          {(w, region) for w in (32, 64) for region in ('tiny','normal','zero','unit')})
         self.assertEqual({r['case']['budget'] for r in rows}, {1,2,10,11,24})
+
+    def test_directed_edges(self):
+        groups = generate(1469217, 48, edges=True)
+        for name, report in groups.items():
+            path = Path(__file__).parent/'reports'/f'float-edge-{name}.json'
+            self.assertEqual(json.dumps(report, sort_keys=True),
+                             json.dumps(json.loads(path.read_text()), sort_keys=True))
+        self.assertEqual({(x['region'], x['case']['program']['width'], x['case']['program']['hi'] <= 0)
+                          for x in groups['both']['examples']},
+                         {(r, w, sign) for r in ('tiny','normal') for w in (32,64) for sign in (True,False)})
+
+    def test_excluding_last_subnormal_changes_minimum(self):
+        for width in (32, 64):
+            normal = 2.**(-126 if width == 32 else -1022)
+            p = dict(variants(width, 'normal', 0, 0, True))['upper']
+            event, = oracle.record(p, 0, 1)['trace']
+            bounds = event['choice_nodes'][0]['constraints']
+            self.assertEqual(bounds['smallest_nonzero_magnitude'], normal)
+            bounds['smallest_nonzero_magnitude'] = 2.**(-149 if width == 32 else -1074)
+            with self.assertRaisesRegex(ValueError, 'invalid float choice'):
+                oracle.validate_float(p, event)
 
     def test_zero_sign_and_width(self):
         for width in (32, 64):

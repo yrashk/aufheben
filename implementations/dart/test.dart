@@ -162,4 +162,44 @@ void main() {
   );
   if (tail[3] != -2755565807181461504)
     throw StateError('tail rounding: ${tail[3]}');
+
+  for (final width in [32, 64]) {
+    final tiny = width == 32 ? 1.401298464324817e-45 : double.minPositive;
+    final normal = width == 32
+        ? 1.1754943508222875e-38
+        : 2.2250738585072014e-308;
+    check(
+      (tc) {
+        final zero = tc.floating(
+          width: width,
+          low: -tiny,
+          high: tiny,
+          excludeLow: true,
+          excludeHigh: true,
+        );
+        if (zero != 0 ||
+            tc.floating(
+                  width: width,
+                  low: -0.0,
+                  high: tiny,
+                  excludeLow: true,
+                ) !=
+                tiny)
+          throw StateError('incorrect zero neighbor');
+        final n = tc.floating(
+          width: width,
+          low: normal - tiny,
+          high: normal,
+          excludeLow: true,
+        );
+        if (n != normal ||
+            tc.choices.last['constraints']['smallest_nonzero_magnitude'] !=
+                normal)
+          throw StateError('kept subnormal after exclusion');
+        return true;
+      },
+      seed: 1,
+      cases: 24,
+    );
+  }
 }

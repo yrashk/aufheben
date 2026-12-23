@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:convert';
 
 import 'lib/hegel.dart';
@@ -14,6 +15,12 @@ Object Function(TestCase) compile(Map p) {
   final kind = p['kind'];
   final fields = switch (kind) {
     'boolean' => {'kind'},
+    'float' => {
+      'kind',
+      'width',
+      for (final k in ['lo', 'hi', 'lo_open', 'hi_open'])
+        if (p.containsKey(k)) k,
+    },
     'uuid' => {'kind', 'version', 'allow_nil'},
     'ipv4' => p.containsKey('base') ? {'kind', 'base', 'prefix'} : {'kind'},
     'ipv6' => {'kind', 'mixed'},
@@ -32,6 +39,13 @@ Object Function(TestCase) compile(Map p) {
   }
   return (tc) => switch (kind) {
     'boolean' => tc.boolean(),
+    'float' => tc.floating(
+      width: p['width'],
+      low: p['lo']?.toDouble() ?? double.negativeInfinity,
+      high: p['hi']?.toDouble() ?? double.infinity,
+      excludeLow: p['lo_open'] ?? false,
+      excludeHigh: p['hi_open'] ?? false,
+    ),
     'weighted' => tc.boolean((p['p'] as num).toDouble()),
     'uuid' => tc.uuid(version: p['version'], allowNil: p['allow_nil']),
     'ipv4' => tc.ipv4(base: p['base'], prefix: p['prefix']),
@@ -52,6 +66,13 @@ Map run(Map r) {
       ? BigInt.parse(seed[1]).toSigned(64).toInt()
       : seed as int;
   bool record(Object value, TestCase tc) {
+    if (value is double) {
+      final bits = (ByteData(8)..setFloat64(0, value)).getInt64(0);
+      value = [
+        'f64',
+        BigInt.from(bits).toUnsigned(64).toRadixString(16).padLeft(16, '0'),
+      ];
+    }
     trace.add({
       'draws': [value],
       'verdict': 'pass',

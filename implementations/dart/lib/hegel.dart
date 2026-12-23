@@ -1,9 +1,12 @@
 import 'dart:math';
+import 'dart:typed_data';
+
+part 'floats.dart';
 
 class _Stream {
   final List<int> state;
   _Stream(this.state);
-  late final List<double> weights;
+  late final List<double> weights, floatWeights;
   factory _Stream.seeded(int seed) {
     return _Stream(
       List.generate(4, (_) {
@@ -81,6 +84,8 @@ class _Stream {
     }
     final total = params.take(4).reduce((a, b) => a + b);
     child.weights = params.take(3).map((x) => x / total).toList();
+    final floatTotal = params.skip(4).reduce((a, b) => a + b);
+    child.floatWeights = params.skip(4).map((v) => v / floatTotal).toList();
     return child;
   }
 }

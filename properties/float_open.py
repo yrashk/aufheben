@@ -39,7 +39,7 @@ def validate(runs):
             raise ValueError((name, delta))
 
 
-def generate(seed, count):
+def generate(seed, count, *, edges=False):
     groups = {}
 
     def draw(tc):
@@ -50,8 +50,18 @@ def generate(seed, count):
         negative = tc.draw(g.booleans())
         s = tc.draw(g.integers(0, 2**64-1)) ^ seed
         budget = tc.draw(g.sampled_from([1, 2, 10, 11, 24]))
+        if edges:
+            # Force exactly one endpoint onto the normal/subnormal boundary
+            # or step past either sign of zero to the first nonzero value.
+            region = 'tiny' if region in ('zero', 'tiny') else 'normal'
+            shift = 0
         runs = {}
         for name, program in variants(width, region, shift, span, negative):
+            if edges and region == 'tiny':
+                if negative and program.get('hi_open'):
+                    program['hi'] = 0.
+                if not negative and program.get('lo_open'):
+                    program['lo'] = -0.
             case = dict(program=program, seed=s, budget=budget)
             runs[name] = oracle.record(program, s, budget)['trace']
             if len(runs[name]) != budget:
@@ -69,8 +79,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--count', type=int, required=True)
+    parser.add_argument('--edges', action='store_true')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, report in generate(args.seed, args.count).items():
-        (args.out / f'float-open-{name}.json').write_text(json.dumps(report, indent=2)+'\n')
+    prefix = 'edge' if args.edges else 'open'
+    for name, report in generate(args.seed, args.count, edges=args.edges).items():
+        (args.out / f'float-{prefix}-{name}.json').write_text(json.dumps(report, indent=2)+'\n')
