@@ -119,16 +119,25 @@ def portable(x):
 
 
 def validate_dependent(p, event):
-    a, b, x = event["draws"]
+    draws = event["draws"]
+    if len(draws) != 3 or any(type(x) is not int for x in draws):
+        raise ValueError("expected three integer draws")
+    a, b, x = draws
     lo, hi = sorted((a, b))
     if not p["lo"] <= lo <= x <= hi <= p["hi"]:
         raise ValueError("dependent draw outside its bounds")
     nodes = event["choice_nodes"]
-    if ref.encode([n["value"] for n in nodes]) != ref.encode([a, b, x]):
+    # The core already encoded the nodes. Re-encoding them would hide a
+    # bare number where the wire format requires a tagged decimal.
+    if difference(ref.encode(draws), [n["value"] for n in nodes]):
         raise ValueError("draw and choice tape disagree")
-    bounds = [(n["constraints"]["min_value"], n["constraints"]["max_value"]) for n in nodes]
-    if ref.encode(bounds) != ref.encode([(p["lo"], p["hi"])] * 2 + [(lo, hi)]):
-        raise ValueError("incorrect dynamic constraints")
+    intervals = [(p["lo"], p["hi"])] * 2 + [(lo, hi)]
+    expected = [dict(type="integer", value=value, was_forced=False,
+                     constraints=dict(min_value=low, max_value=high, shrink_towards=0, weights=None))
+                for value, (low, high) in zip(draws, intervals)]
+    mismatch = difference(ref.encode(expected), nodes)
+    if mismatch:
+        raise ValueError(("incorrect dynamic constraints", mismatch))
 
 
 def validate_composition(p, run, budget):

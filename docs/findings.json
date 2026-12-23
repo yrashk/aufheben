@@ -1661,6 +1661,27 @@
       "campaigns": {
         "alphabet-equivalence.json": "63 text histories with reordered and repeated characters"
       }
+    },
+    {
+      "id": "F206",
+      "category": "Integers",
+      "title": "Two consecutive integers use different wire types",
+      "case": "Draw twice across the signed 64-bit limit. The smaller parent is a JSON number. Its successor is a tagged decimal. Both become bounds for the next draw.",
+      "body": "Run this dependent program with the smallest interval that crosses the boundary.\n\n```json\n{\"program\":{\"kind\":\"dependent\",\"lo\":9223372036854775807,\"hi\":[\"integer\",\"9223372036854775808\"]},\"seed\":1,\"budget\":5}\n```\n\nLet **L** be 9223372036854775807 and **H** be 9223372036854775808. The reference starts with these callbacks.\n\n| Callback | First parent | Second parent | Third interval | Draw |\n| --- | --- | --- | --- | --- |\n| 1 | L | L | [L, L] | L |\n| 2 | L | H | [L, H] | H |\n| 3 | H | L | [L, H] | L |\n\nOn the third callback the parent order reverses. The third choice still has a numeric lower bound and a tagged upper bound. Converting both parents to binary64 would collapse the interval.\n\nThe previous [Clever campaign](properties/reports/clever-unsigned-before.json) had 77 unsupported programs in 96 attempts. Hegel reduced one to a single possible value, **H**, at budget one. Blood, Clever and V can now draw all three values in the example. The results below cover 2,070 histories per path, including seven reductions.\n\nThe [oracle](properties/oracle.py) now checks the original node against the encoding of the independent callback value. Re-encoding the node first could silently repair a missing tag. [Negative controls](properties/test_unsigned_seams.py) remove tags, substitute Booleans for integers and reverse the derived bounds.",
+      "matrix": "unsigned-seams-matrix.json",
+      "campaigns": {
+        "v-unsigned.json": "V unsigned and dependent inputs",
+        "blood-unsigned.json": "Blood unsigned and dependent inputs",
+        "clever-unsigned.json": "Clever unsigned and signed regression inputs",
+        "clever-unsigned-before.json": "Previous Clever inputs and four reductions",
+        "unsigned-seams.json": "Boundary placements and representation changes",
+        "dependent-unsigned.json": "Original dependent intervals",
+        "dependent-unsigned-holdout.json": "Independent dependent intervals",
+        "go-dependent-unsigned-before.json": "Go history and reduction",
+        "julia-dependent-unsigned-before.json": "Julia history and reduction",
+        "nim-dependent-unsigned-before.json": "Nim history and reduction",
+        "unsigned64.json": "Unsigned scalar history"
+      }
     }
   ]
 }

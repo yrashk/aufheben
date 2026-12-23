@@ -374,6 +374,7 @@ class CatalogTest(unittest.TestCase):
                 ('series-boundaries', 86, cohort),
                 ('series-generation', 1472, cohort),
                 ('alphabet-equivalence', 63, cohort),
+                ('unsigned-seams', 2070, cohort),
                 ('clever-sized', 480, cohort),
                 ('clever-sized-history', 2082, {'clever', 'racket'}),
                 ('clever-scalar-before', 1008, cohort),

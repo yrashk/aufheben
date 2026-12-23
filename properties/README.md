@@ -4556,3 +4556,37 @@ alphabets, so there was no choice to remove.
 ```bash
 python address_replay.py reports/clever-sized.json --out /tmp/clever-sized-replay.json "${all[@]}"
 ```
+
+## Unsigned wire boundaries
+
+The [comparison at 9fa7fdd](reports/unsigned-seams-matrix.json) covers
+2,070 histories per path. These include 1,088 fresh inputs, 117 fixed
+boundary probes, 96 inputs from the earlier Clever run plus four
+reductions, and 765 historical examples including three reductions.
+The oracle compares the original node values and constraints against
+the encoded callback integers. Re-encoding both sides would mask a
+missing decimal tag.
+
+From this directory with hegeltest 0.6.1, libhegel 0.53.8 and the
+33-path `all` array above, run the following commands.
+
+```bash
+python unsigned_seams.py /tmp/unsigned-seams.json
+cmp /tmp/unsigned-seams.json reports/unsigned-seams.json
+python -m unittest test_unsigned_seams test_oracle
+common=(--family dependent-pool --family dependent-span --family dependent-unsigned)
+python differential.py --vary-budget --seed 1452451 --cases 96 "${common[@]}" --family unsigned64 \
+    --out /tmp/v-unsigned.json --worker ../implementations/v/build/worker
+python differential.py --vary-budget --seed 1452452 --cases 64 "${common[@]}" --family unsigned64 \
+    --out /tmp/blood-unsigned.json --worker ../implementations/blood/worker
+python differential.py --vary-budget --seed 1452457 --cases 64 --family unsigned64 "${common[@]}" \
+    --family dependent-edges --family dependent-compact --family dependent \
+    --out /tmp/clever-unsigned.json --worker ../implementations/clever/worker
+python report_matrix.py reports/{v-unsigned,blood-unsigned,clever-unsigned,clever-unsigned-before,unsigned-seams,dependent-unsigned,dependent-unsigned-holdout,go-dependent-unsigned-before,julia-dependent-unsigned-before,nim-dependent-unsigned-before,unsigned64}.json \
+    --out /tmp/unsigned-seams-matrix.json "${all[@]}"
+```
+
+To reproduce the four original unsupported requests, use the Clever
+binary built at 318d91f with `--seed 1452453 --cases 24` and the same
+family order as V. These checks exercise generation. They do not
+establish failure reduction or tape compatibility.
