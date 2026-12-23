@@ -18,3 +18,14 @@ Ported independently following the [Python sampler](../python/hegel/randomness.p
 and Hegel's observable behavior. See [Hegel attribution](LICENSE.hegel).
 No external sampling library, other language engine or Hegel runtime is
 required. See the [guide](README.md) for tests and remaining limitations.
+
+## Smallest positive binary64 probability
+
+With seed 18296760638379153919, budget 10 and probability `5e-324`,
+the first worker rounded the probability to zero in packed decimal
+storage. The reference returned false with an **unforced** choice.
+Both probabilities have a threshold of zero, but only exact zero skips
+the random word. The worker now preserves the original probability for
+observations and maps tiny positives to the least positive decimal in
+the sampler. Its threshold is still zero and the word is consumed.
+The [worker regression](Makefile) checks this distinction.

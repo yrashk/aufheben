@@ -55,10 +55,10 @@ Run `make` here, then from `properties/` run
 
 ```sh
 python matrix.py --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-matrix.json
-python differential.py --family boolean --family integer --family weighted --family probability-edges --seed 1465052 --vary-budget --cases 12 --out /tmp/cobol.json --worker ../implementations/cobol/build/worker
+python differential.py --family boolean --family integer --family weighted --family probability-edges --family probability-neighbors --seed 1465052 --vary-budget --cases 12 --out /tmp/cobol.json --worker ../implementations/cobol/build/worker
 ```
 
-The native worker matched 48 fresh varied-budget histories with
+The native worker matched 60 fresh varied-budget histories with
 hegeltest 0.6.1 and libhegel 0.53.8. Supported intervals contain at
 most 256 values within −255 through 255. The protocol adapter targets
 flat scalar requests below 8,192 characters with budgets through 1,000.
