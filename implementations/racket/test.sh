@@ -10,3 +10,4 @@ for corpus in fixtures/oracle/*.json properties/fixtures/clone-*.json; do
     racket implementations/racket/compare.rkt "$corpus"
 done
 racket implementations/racket/properties.rkt
+racket implementations/racket/worker-test.rkt
