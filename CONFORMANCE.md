@@ -5056,3 +5056,23 @@ F279 covers missing divergence output and F280 covers a user exception
 hidden by an early interruption. The current batches overlap on 12 inputs.
 These 232 distinct sequential V1 requests do not score concurrent behavior,
 other APIs or nondeterministic replay. The worker ranking is unchanged.
+
+### Lua scalar reduction and narrow integer generation
+
+At 4e4220a1 the [shared matrix](properties/reports/matrix.json) measured
+295 exact Lua matches out of 1,020, 725 errors and zero other differences.
+The [previous row](https://github.com/yrashk/aufheben/blob/1eba3c0c/properties/reports/matrix.json)
+had 181 matches and 839 errors. Fully matched families rose from 19 to 44.
+Only the Lua row and revision changed. The Racket floor remains separate.
+
+| Supplemental law | Paths | Evidence |
+| --- | --- | --- |
+| [Anchored histories](properties/README.md#filtered-distances-from-a-nonzero-endpoint) | C, Java, Lua, Python direct and frontend | [Before](properties/reports/anchored-history-before.json), [same inputs](properties/reports/anchored-history.json), [fresh](properties/reports/anchored-history-fresh.json). Each path matched 558 distinct requests across the two current runs. |
+| Single integer envelopes | Lua | [76/90 before](properties/reports/lua-scalar-edges-before.json), [90/90 after](properties/reports/lua-scalar-edges.json) |
+| Scalar tape variants | Lua | [484 failures, 484 repairs, 328 invalid inputs](properties/reports/lua-scalar-matrix.json) |
+
+F281 through F283 cover the first unsupported searches, narrow tail
+sampling and noncanonical recordings. Limits include compound reduction,
+distances above 2⁶² − 1 and compressed compound output. Other workers
+remain unmeasured on the new law. The pinned Python oracle supplies
+expected behavior here. No original binding scores change.

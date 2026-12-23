@@ -7845,3 +7845,57 @@ response streams. No scores from the stacked exception law or the worker
 matrix are added. This comparison checks sequential callbacks. Concurrent
 ordering, graph replay, forced draws and errors in the output sink remain
 outside these results.
+
+### Filtered distances from a nonzero endpoint
+
+The [anchored-history law](anchored_history.py) draws a positive origin,
+width, divisor, failure threshold, seed and case budget. For each shape
+draw in the positive interval and its negative reflection. Map the raw
+choice to distance from the legal endpoint closest to zero. Reject
+nonmultiples before testing the failure threshold. Require both a rejected
+candidate and an accepted reduction on every search.
+
+| Stable subset | Constraint |
+| --- | --- |
+| `lower`, `upper` | Search from the lower positive or upper negative endpoint |
+| `lower_53`, `upper_53` | Move the interval away from zero by 2⁵³ |
+| `lower_60`, `upper_60` | Repeat at 2⁶⁰ and require identical distance histories to the corresponding 2⁵³ search |
+| Append `_replay` to any search ID | Consume the final recording and reproduce the failure |
+| Append `_repair` to any search ID | Raise the threshold one past the minimum and require a passing event with the same blob |
+
+The oracle checks the raw integer and its bounds, all five confirmation
+calls, the candidate cache, adoption, and the smallest failing multiple by
+enumeration. Exact comparisons also cover the order of rejected attempts,
+the final event and the recording bytes. See the pinned [narrow distribution
+fallback](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L379-L393),
+[integer passes](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L143-L345)
+and [anchor tests](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/tests/embedded/native/shrinker_integers_tests.rs).
+The endpoint follows from the interval. The tests do not set a custom
+shrink target.
+
+From this directory, after building the C and Java workers and installing
+the oracle dependencies, Lua 5.4 and dkjson, run the following commands.
+Use seed 1476137 for the second batch.
+
+```sh
+python anchored_history.py --seed 1476001 --worker lua 'lua ../implementations/lua/worker.lua' \
+  --worker c ../implementations/c/build/worker --worker java 'sh ../implementations/java/worker.sh' \
+  --worker python 'python -S ../implementations/python/worker.py' \
+  --worker python-frontend 'python -S ../implementations/python/frontend_worker.py' --out ../.venv/anchors.json
+python anchored_history.py --subset upper_60_repair --worker lua 'lua ../implementations/lua/worker.lua' --out ../.venv/repair.json
+python recording_widths.py --scalar-edges --worker lua 'lua ../implementations/lua/worker.lua' --out ../.venv/edges.json
+python -m unittest test_anchored_history
+```
+
+The [old Lua worker](reports/anchored-history-before.json) at 1eba3c0c
+could replay both predicates but could not run these failing searches.
+The [recheck](reports/anchored-history.json) and [fresh seed](reports/anchored-history-fresh.json)
+share one shape and cover 558 distinct requests per measured path.
+F281 and F282 have [minimal regressions](../implementations/lua/compare.py).
+The separate [scalar envelope check](recording_widths.py#L76-L86) tests
+signed powers of two from 2⁴⁸ through 2⁶² and both neighbors. Each
+`scalar-positive` or `scalar-negative` case must match both envelopes
+for one credit. Run either side with `--scalar-edges positive` or
+`--scalar-edges negative`. F283 preserves the first mismatches in the [before
+report](reports/lua-scalar-edges-before.json) and the [repair](reports/lua-scalar-edges.json).
+None of these supplemental counts enter the ranked matrix.

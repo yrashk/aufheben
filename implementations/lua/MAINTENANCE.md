@@ -82,3 +82,15 @@ single integer draw. The observer receives generation, five confirmation
 callbacks marked unreported, uncached shrink attempts and final replay.
 `index` counts only generation callbacks. Arbitrary-size ranks, changing
 draw shapes and compressed compound output remain open.
+
+See the [anchored history commands](../../properties/README.md#filtered-distances-from-a-nonzero-endpoint).
+The two minimal probes in compare.py bring its total to 64 searches
+and eight replay verdicts. From properties, use the same Lua worker
+argument with filtered_history.py at seeds 1473801 and 1473923, and
+affine_history.py at 8423181 and 8423189. Both [filtered](../../properties/reports/lua-filtered-history.json)
+[batches](../../properties/reports/lua-filtered-history-fresh.json) matched
+108 requests apiece. Both [affine](../../properties/reports/lua-affine-history.json)
+[batches](../../properties/reports/lua-affine-history-fresh.json) matched
+85 apiece. These are reruns of existing histories. Do not sum them into
+the matrix. The [scalar tape report](../../properties/reports/lua-scalar-matrix.json)
+uses scalar_matrix.py with its default seed and count.

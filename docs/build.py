@@ -1151,6 +1151,13 @@ def history_results(data, slug, count, steps):
         return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
+    if slug in ('affine-history', 'filtered-history'):
+        for batch, suffix in [(current, ''), (fresh, '-fresh')]:
+            path = ROOT / f'properties/reports/lua-{slug}{suffix}.json'
+            update = json.loads(path.read_text())
+            require(all(batch[k] == update[k] for k in ('sha256', 'seed', 'hegeltest', 'libhegel'))
+                    and set(update['workers']) == {'lua'}, f'Different inputs in {path}')
+            batch['workers'].update(update['workers'])
     labels, profiles = worker_labels(data), profile_links(data)
     keys = current['workers'].keys()
     require(original['sha256'] == current['sha256'] and original['workers'].keys() <= keys,
@@ -1252,6 +1259,45 @@ def stacked_replay_law():
     · <a href="{BLOB}/properties/stacked_replay.py">Executable law</a></p></details>'''
 
 
+def anchored_history_law(data):
+    directory = ROOT / 'properties/reports'
+    steps = [side + shift + suffix for side in ('lower', 'upper')
+             for shift in ('', '_53', '_60') for suffix in ('', '_replay', '_repair')]
+    matched, rows, code = history_results(data, 'anchored-history', 16, steps)
+    batches = [json.loads((directory / f'anchored-history{s}.json').read_text())
+               for s in ('-before', '', '-fresh')]
+    labels, profiles = worker_labels(data), profile_links(data)
+    def table(key):
+        body = []
+        for step in steps:
+            scores = [batch['workers'][key][step]['counts'].get('exact', 0) for batch in batches]
+            cells = ''.join(f'<td>{score}</td>' for score in scores)
+            body.append(f'<tr><th>{esc(step)}</th>{cells}</tr>')
+        return f'''<details><summary>{esc(labels[key])}</summary>
+        <p>{worker_link(labels[key], key, profiles)}</p>
+        <table><thead><tr><th>Subset</th><th>Before</th><th>Rechecked</th><th>Fresh</th></tr></thead>
+        <tbody>{''.join(body)}</tbody></table></details>'''
+    return f'''<details class="prose" id="anchored-history">
+    <summary>Can a filter move the smallest failure away from zero? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Draw from 1 through 25 and subtract one. Discard odd distances and fail
+    at two or more. Seed zero and four valid cases reach 17. The reducer keeps
+    9, 5 and finally 3. Reflect the interval and measure from −1 instead.
+    The first failure is −9 and the last is −3.</p>
+    <p>Move the bounds by 2⁵³ and then 2⁶⁰. The two distant searches must
+    visit identical distances in order, even where a floating point number
+    cannot distinguish neighboring integers. Replay each recording, then
+    raise the failure threshold and require a passing callback.</p>
+    <p>Each cell counts exact matches out of 16 against the pinned Python oracle.
+    The current batches share the first history and cover 558 distinct requests.
+    A zero here marks a worker error. Only the five paths listed were measured.
+    These supplemental checks do not change the ranking.</p>
+    {''.join(table(key) for key in batches[1]['workers'])}
+    <p><a href="{BLOB}/properties/reports/anchored-history-before.json">Before Lua reduction</a> ·
+    <a href="{BLOB}/properties/reports/anchored-history.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/anchored-history-fresh.json">Fresh inputs</a></p>
+    <details><summary>Read the executable law</summary>{code}</details></details>'''
+
+
 def filtered_history_law(data):
     slug = 'filtered-history'
     steps = ('base', 'positive_short', 'positive', 'positive_replay', 'positive_repair',
@@ -1287,7 +1333,9 @@ def filtered_history_law(data):
     <tbody>{''.join(rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/filtered-history-before.json">Before C reduction</a> ·
     <a href="{BLOB}/properties/reports/filtered-history.json">Same inputs</a> ·
-    <a href="{BLOB}/properties/reports/filtered-history-fresh.json">Fresh inputs</a></p></details>
+    <a href="{BLOB}/properties/reports/filtered-history-fresh.json">Fresh inputs</a> ·
+    <a href="{BLOB}/properties/reports/lua-filtered-history.json">Lua recheck</a> ·
+    <a href="{BLOB}/properties/reports/lua-filtered-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Compare original bindings</summary>
     <p>These use the 60 original search requests from the first batch.
     Failed searches also supply an unchanged recording. The changed predicate
@@ -1316,7 +1364,9 @@ def affine_history_law(data):
     16 generated cases. Unsupported requests count as misses. These checks carry no ranking points.</p>
     <p><a href="{BLOB}/properties/reports/affine-history-before.json">Before the Pharo change</a> ·
     <a href="{BLOB}/properties/reports/affine-history.json">Same inputs</a> ·
-    <a href="{BLOB}/properties/reports/affine-history-fresh.json">Fresh inputs</a></p></details>
+    <a href="{BLOB}/properties/reports/affine-history-fresh.json">Fresh inputs</a> ·
+    <a href="{BLOB}/properties/reports/lua-affine-history.json">Lua recheck</a> ·
+    <a href="{BLOB}/properties/reports/lua-affine-history-fresh.json">Lua fresh</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
@@ -3105,6 +3155,7 @@ def guide(items, branches, source, data):
     {affine_history_law(data)}
     {replay_divergence_law()}
     {stacked_replay_law()}
+    {anchored_history_law(data)}
     {filtered_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.

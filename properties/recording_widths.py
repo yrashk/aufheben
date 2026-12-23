@@ -73,9 +73,11 @@ def decimal_edges():
                                       seed=0, budget=1)
 
 
-def scalar_edges():
+def scalar_edges(side='both'):
     # Repeated low bytes can make compression profitable even at eight bytes.
     for sign, name in [(1, 'positive'), (-1, 'negative')]:
+        if side not in ('both', name):
+            continue
         for bit in range(48, 63):
             for delta in (-1, 0, 1):
                 x = sign * ((1 << bit) + delta)
@@ -197,14 +199,14 @@ if __name__ == '__main__':
     subset.add_argument('--suite', action='store_true')
     subset.add_argument('--distances', action='store_true')
     subset.add_argument('--signed-distances', action='store_true')
-    subset.add_argument('--scalar-edges', action='store_true')
+    subset.add_argument('--scalar-edges', nargs='?', const='both', choices=('both', 'positive', 'negative'))
     subset.add_argument('--compression-edges', action='store_true')
     subset.add_argument('--decimal', action='store_true')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
     sample = (suite() if args.suite else
-              scalar_edges() if args.scalar_edges else
+              scalar_edges(args.scalar_edges) if args.scalar_edges else
               compression_edges() if args.compression_edges else
               signed_distances() if args.signed_distances else
               long_distances() if args.distances else

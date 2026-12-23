@@ -1,0 +1,1140 @@
+{
+  "seed": 1473801,
+  "examples": [
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 63
+      },
+      "seed": 306251199,
+      "budget": 4,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -114,
+        "fail_through": -57
+      },
+      "seed": 3857,
+      "budget": 4,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 15,
+        "fail_through": 37
+      },
+      "seed": 46,
+      "budget": 4,
+      "scale": 1
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 102
+      },
+      "seed": 96474006,
+      "budget": 8,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 120
+      },
+      "seed": 648838375,
+      "budget": 6,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 29,
+        "fail_through": 93
+      },
+      "seed": 7735,
+      "budget": 5,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 3,
+        "fail_through": 15
+      },
+      "seed": 85,
+      "budget": 4,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -116,
+        "fail_through": -50
+      },
+      "seed": 1,
+      "budget": 4,
+      "scale": 3
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -66,
+        "fail_through": -4
+      },
+      "seed": 2147483647,
+      "budget": 5,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -48,
+        "fail_through": -24
+      },
+      "seed": 1048577,
+      "budget": 6,
+      "scale": 7
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -30,
+        "fail_through": -11
+      },
+      "seed": 973,
+      "budget": 5,
+      "scale": 5
+    },
+    {
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 37,
+        "fail_through": 78
+      },
+      "seed": 58606,
+      "budget": 6,
+      "scale": 3
+    }
+  ],
+  "sha256": "ad153e13c7c9db386ed460a150e5faee9ca830f045a3ed2939d99b3074a6d911",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "base": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "positive_repair": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_short": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_replay": {
+        "counts": {
+          "exact": 12
+        }
+      },
+      "negative_repair": {
+        "counts": {
+          "exact": 12
+        }
+      }
+    }
+  },
+  "revision": "4e4220a15aa62b1aefa9446fe2bc632401562caf",
+  "inputs": [
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 63
+      },
+      "seed": 306251199,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": 1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 37,
+        "fail_through": 69
+      },
+      "seed": 306251199,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": 1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 37,
+        "fail_through": 69
+      },
+      "seed": 306251199,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": -1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -57,
+        "fail_through": -25
+      },
+      "seed": 306251199,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -63,
+        "hi": 63,
+        "scale": -1,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -57,
+        "fail_through": -25
+      },
+      "seed": 306251199,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -114,
+        "fail_through": -57
+      },
+      "seed": 3857,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -792,
+        "fail_through": -393
+      },
+      "seed": 3857,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -792,
+        "fail_through": -393
+      },
+      "seed": 3857,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 405,
+        "fail_through": 804
+      },
+      "seed": 3857,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -114,
+        "hi": 114,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 405,
+        "fail_through": 804
+      },
+      "seed": 3857,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 15,
+        "fail_through": 37
+      },
+      "seed": 46,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": 21,
+        "fail_through": 43
+      },
+      "seed": 46,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": 1,
+        "offset": 7,
+        "multiple_of": 2,
+        "fail_at": 21,
+        "fail_through": 43
+      },
+      "seed": 46,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": -31,
+        "fail_through": -9
+      },
+      "seed": 46,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -36,
+        "hi": 36,
+        "scale": -1,
+        "offset": 5,
+        "multiple_of": 2,
+        "fail_at": -31,
+        "fail_through": -9
+      },
+      "seed": 46,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 102
+      },
+      "seed": 96474006,
+      "budget": 8
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 223,
+        "fail_through": 720
+      },
+      "seed": 96474006,
+      "budget": 7
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 223,
+        "fail_through": 720
+      },
+      "seed": 96474006,
+      "budget": 8
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -708,
+        "fail_through": -211
+      },
+      "seed": 96474006,
+      "budget": 7
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -102,
+        "hi": 102,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -708,
+        "fail_through": -211
+      },
+      "seed": 96474006,
+      "budget": 8
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 31,
+        "fail_through": 120
+      },
+      "seed": 648838375,
+      "budget": 6
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": 5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 161,
+        "fail_through": 606
+      },
+      "seed": 648838375,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": 5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 161,
+        "fail_through": 606
+      },
+      "seed": 648838375,
+      "budget": 6
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": -5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -594,
+        "fail_through": -149
+      },
+      "seed": 648838375,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -120,
+        "hi": 120,
+        "scale": -5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -594,
+        "fail_through": -149
+      },
+      "seed": 648838375,
+      "budget": 6
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 29,
+        "fail_through": 93
+      },
+      "seed": 7735,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": 5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 151,
+        "fail_through": 471
+      },
+      "seed": 7735,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": 5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 151,
+        "fail_through": 471
+      },
+      "seed": 7735,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": -5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -459,
+        "fail_through": -139
+      },
+      "seed": 7735,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -93,
+        "hi": 93,
+        "scale": -5,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -459,
+        "fail_through": -139
+      },
+      "seed": 7735,
+      "budget": 5
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": 3,
+        "fail_through": 15
+      },
+      "seed": 85,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 27,
+        "fail_through": 111
+      },
+      "seed": 85,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 27,
+        "fail_through": 111
+      },
+      "seed": 85,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -99,
+        "fail_through": -15
+      },
+      "seed": 85,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -15,
+        "hi": 15,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -99,
+        "fail_through": -15
+      },
+      "seed": 85,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -116,
+        "fail_through": -50
+      },
+      "seed": 1,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -342,
+        "fail_through": -144
+      },
+      "seed": 1,
+      "budget": 3
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": 3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -342,
+        "fail_through": -144
+      },
+      "seed": 1,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 156,
+        "fail_through": 354
+      },
+      "seed": 1,
+      "budget": 3
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -116,
+        "hi": 116,
+        "scale": -3,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 156,
+        "fail_through": 354
+      },
+      "seed": 1,
+      "budget": 4
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -66,
+        "fail_through": -4
+      },
+      "seed": 2147483647,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -456,
+        "fail_through": -22
+      },
+      "seed": 2147483647,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -456,
+        "fail_through": -22
+      },
+      "seed": 2147483647,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 468
+      },
+      "seed": 2147483647,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -66,
+        "hi": 66,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 34,
+        "fail_through": 468
+      },
+      "seed": 2147483647,
+      "budget": 5
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": 1,
+        "offset": 0,
+        "multiple_of": 2,
+        "fail_at": -48,
+        "fail_through": -24
+      },
+      "seed": 1048577,
+      "budget": 6
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -330,
+        "fail_through": -162
+      },
+      "seed": 1048577,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": 7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": -330,
+        "fail_through": -162
+      },
+      "seed": 1048577,
+      "budget": 6
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 174,
+        "fail_through": 342
+      },
+      "seed": 1048577,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -48,
+        "hi": 48,
+        "scale": -7,
+        "offset": 6,
+        "multiple_of": 2,
+        "fail_at": 174,
+        "fail_through": 342
+      },
+      "seed": 1048577,
+      "budget": 6
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": -30,
+        "fail_through": -11
+      },
+      "seed": 973,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 5,
+        "offset": 11,
+        "multiple_of": 2,
+        "fail_at": -144,
+        "fail_through": -49
+      },
+      "seed": 973,
+      "budget": 4
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": 5,
+        "offset": 11,
+        "multiple_of": 2,
+        "fail_at": -144,
+        "fail_through": -49
+      },
+      "seed": 973,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": -5,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 61,
+        "fail_through": 156
+      },
+      "seed": 973,
+      "budget": 4
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -31,
+        "hi": 31,
+        "scale": -5,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 61,
+        "fail_through": 156
+      },
+      "seed": 973,
+      "budget": 5
+    },
+    {
+      "family": "filtered-base",
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": 1,
+        "offset": 1,
+        "multiple_of": 2,
+        "fail_at": 37,
+        "fail_through": 78
+      },
+      "seed": 58606,
+      "budget": 6
+    },
+    {
+      "family": "filtered-positive_short",
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": 3,
+        "offset": 9,
+        "multiple_of": 2,
+        "fail_at": 117,
+        "fail_through": 240
+      },
+      "seed": 58606,
+      "budget": 5
+    },
+    {
+      "family": "filtered-positive",
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": 3,
+        "offset": 9,
+        "multiple_of": 2,
+        "fail_at": 117,
+        "fail_through": 240
+      },
+      "seed": 58606,
+      "budget": 6
+    },
+    {
+      "family": "filtered-negative_short",
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": -3,
+        "offset": 3,
+        "multiple_of": 2,
+        "fail_at": -228,
+        "fail_through": -105
+      },
+      "seed": 58606,
+      "budget": 5
+    },
+    {
+      "family": "filtered-negative",
+      "program": {
+        "kind": "affine",
+        "lo": -77,
+        "hi": 77,
+        "scale": -3,
+        "offset": 3,
+        "multiple_of": 2,
+        "fail_at": -228,
+        "fail_through": -105
+      },
+      "seed": 58606,
+      "budget": 6
+    }
+  ]
+}

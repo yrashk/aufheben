@@ -44,6 +44,14 @@ def main():
             assert len(run["trace"]) == budget
             assert json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
             tests += 1
+        # F281 and F282 isolate reduction and narrow sampling respectively.
+        for p in [dict(kind="integer", lo=1, hi=3, fail_at=2),
+                  dict(kind="integer", lo=2**53, hi=2**53+1)]:
+            run = oracle.record(p, 0, 1)
+            actual = send(program=p, seed=0, budget=1)
+            expected = {k: run[k] for k in ("result", "trace")}
+            assert json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
+            tests += 1
         for threshold in (0, 1, 7, 37):
             p = dict(integer, fail_at=threshold)
             result = oracle.record(p, 23, 60)["result"]

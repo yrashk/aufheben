@@ -2450,6 +2450,27 @@
       "title": "A mismatched clone hid a Python exception",
       "case": "Replay AAEAAAAACgEAAAAA with seed 0 and budget 1. Call tc.clone() and immediately raise KeyError.",
       "body": "**Fixed in native Python.** The original returns a child handle and raises KeyError on the first visit. Native Python interrupted the callback four times and raised DidNotReproduce. It now records the mismatch at the parent, returns the child and interrupts a subsequent ordinary draw in either stream. The callback can still fail before that draw.\n\nSee the [original differences](properties/reports/replay-divergence-before.json), [same inputs after repair](properties/reports/replay-divergence.json) and [fresh run](properties/reports/replay-divergence-fresh.json)."
+    },
+    {
+      "id": "F281",
+      "category": "Shrinking",
+      "title": "Lua stopped at the first failing integer",
+      "case": "Seed 0, budget 1. Draw 1 through 3 and fail at 2 or higher.",
+      "body": "**Fixed in the tested Lua path.** The first value is 3. The original Lua API saved 3 and the worker returned an unsupported error. The pinned engine confirms the failure five times, passes at 1 and adopts 2. With `shrink=true` Lua now searches distances from the legal point closest to zero and replays the final recording. The default still saves the first failure. See the [old worker](properties/reports/anchored-history-before.json), [recheck](properties/reports/anchored-history.json) and [fresh translated histories](properties/reports/anchored-history-fresh.json). Compound reduction remains open."
+    },
+    {
+      "id": "F282",
+      "category": "Generation",
+      "title": "Lua could not sample a two-integer interval past 2⁵³",
+      "case": "Seed 0, budget 1. Draw from 9007199254740992 through 9007199254740993.",
+      "body": "**Fixed in the tested Lua path.** The pinned generator returns the upper endpoint. The Lua worker rejected the interval because the floating distribution window was too narrow. Lua now follows the inclusive integer fallback and uses both words of the 128-bit random draw. Compare the [before](properties/reports/anchored-history-before.json) and [after](properties/reports/anchored-history.json) histories at offsets 2⁵³ and 2⁶⁰. The [minimal regression](implementations/lua/compare.py) checks exact integer types. This does not extend Lua beyond signed 64-bit bounds."
+    },
+    {
+      "id": "F283",
+      "category": "Replay",
+      "title": "Lua kept a longer raw integer recording",
+      "case": "Replay a single integer 72057594037927936 using AAEAAAAACggAAAAAAAAAAAAAAQ==.",
+      "body": "**Fixed in the tested Lua path.** The worker returned the right event and the original raw bytes. The pinned writer emits `AXicY2QAAi4OBjhgBAABBwAV` because repeated zero bytes make a fixed Huffman block smaller. The same issue affected the negative value. [Fourteen of 90 cases](properties/reports/lua-scalar-edges-before.json) had envelope differences. The [recheck](properties/reports/lua-scalar-edges.json) matched all 90 under both input envelopes. The Lua compressor handles one signed integer. Longer recordings still use raw output."
     }
   ]
 }
