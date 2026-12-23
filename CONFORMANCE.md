@@ -3963,3 +3963,24 @@ varied-budget programs. The merged sample covers 34 paths and 34,680
 comparisons. It records 33,764 matches. Thirty-one paths matched all
 170 sampled families, two matched 157 each and Rattle matched 37.
 Earlier results retain the cohorts tested at their recorded revisions.
+
+### Six initial generator comparisons
+
+The 170-family sample at 598d6f4 and c968889 measured 1,020 programs per
+path. Each path reported unsupported requests for every unmatched input.
+[Commands](properties/README.md#first-comparisons-for-ada-dart-fortran-lira-logtalk-and-swi-prolog)
+and the [matrix](properties/reports/matrix.json) distinguish complete
+families from partial coverage.
+
+| Path | All six inputs matched | Matched inputs | Errors |
+| --- | ---: | ---: | ---: |
+| Ada | 17 | 108 | 912 |
+| Dart | 2 | 12 | 1,008 |
+| Fortran | 17 | 105 | 915 |
+| Lira | 1 | 6 | 1,014 |
+| SWI-Prolog | 21 | 159 | 861 |
+| Logtalk on SWI-Prolog | 21 | 159 | 861 |
+
+No returned traces differed. The Logtalk object and Prolog predicate
+share a sampler. The Lira program calls native math devices. The sample
+leaves general shrinking and failure replay open for these ports.

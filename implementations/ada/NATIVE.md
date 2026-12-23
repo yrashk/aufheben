@@ -1,7 +1,7 @@
 # Ada implementation notes
 
 **From scratch.** There is no upstream Ada binding involved. The public
-`Hegel` package, dependent mutation logic and worker are written in Ada.
+[`Hegel` package](hegel.ads), dependent mutation logic and worker are written in Ada.
 The sampler follows the algorithms in Aufheben's Go implementation and
 the pinned Hegel behavior. [Hegel's MIT notice](LICENSE.hegel) is retained.
 GNAT's runtime and the system math library provide containers and

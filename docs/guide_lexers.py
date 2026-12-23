@@ -89,7 +89,19 @@ class RattleLexer(RustLexer):
     ]}
 
 
-LOCAL = {'rattle': RattleLexer, 'ocaml': GuideOcamlLexer, 'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
+class LiraLexer(RegexLexer):
+    tokens = {'root': [
+        (r'\s+', Text.Whitespace),
+        (r';[^\n]*', Comment.Single),
+        (r'\w+:', Name.Label),
+        (r'(?:r[0-6]|s[0-4]|ctx)\b', Name.Variable),
+        (r'0x[0-9a-fA-F]+|\d+', Number),
+        (r'[\w.]+', Keyword),
+        (r'.', Punctuation),
+    ]}
+
+
+LOCAL = {'lira': LiraLexer, 'rattle': RattleLexer, 'ocaml': GuideOcamlLexer, 'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
          'clvr': CleverLexer, 'v': VLexer, 'vlang': VLexer, 'odin': OdinLexer}
 
 

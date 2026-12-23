@@ -5500,3 +5500,20 @@ At 4f3d39e, 98 of 168 inputs produced failures. Each of the
 The [Rattle compatibility build](reports/interval-compat.json) compiled
 with rustc 1.100.1 matched 185 and returned errors on 305. This run
 omits native contract checks and is excluded from rankings.
+
+### First comparisons for Ada, Dart, Fortran, Lira, Logtalk and SWI-Prolog
+
+Follow each package guide to build the worker. The following runs the
+ranked sample without changing historical campaigns. Logtalk dispatches
+the same protocol on SWI-Prolog. The two rows exercise one sampler.
+
+```bash
+b=../implementations
+python matrix.py --worker ada "$b/ada/build/worker" --worker dart "dart $b/dart/worker.dart" \
+  --worker fortran "$b/fortran/build/worker" --worker lira "$b/lira/build/worker" \
+  --worker prolog "$b/prolog/worker.sh" --worker logtalk "$b/logtalk/worker.sh" --out /tmp/six.json
+python differential.py --family integer --family boolean --vary-budget --seed 1462931 --cases 160 \
+  --out /tmp/dart.json --worker dart "$b/dart/worker.dart"
+python differential.py --family boolean --vary-budget --seed 1462930 --cases 160 \
+  --out /tmp/lira.json --worker "$b/lira/build/worker"
+```

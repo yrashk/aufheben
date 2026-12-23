@@ -53,6 +53,12 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 
 | Language | Intended toolchain | Status |
 | --- | --- | --- |
+| Ada | GNAT 14.2 | [Property callbacks](ada/README.md) and dependent integer draws |
+| Dart | Dart VM 3.14.5 | [Boolean and integer draws](dart/README.md) |
+| Fortran | GNU Fortran 14.2 | [Property callbacks](fortran/README.md) and bounded generation |
+| Lira | Fiat 399b140, x86-64 Linux | [Boolean properties](lira/README.md) with native math devices |
+| Logtalk | Logtalk 3.104.0 on SWI | [Property objects](logtalk/README.md) on the shared SWI engine |
+| SWI-Prolog | SWI-Prolog 9.2.9 | [Predicate runner](prolog/README.md) and shared verifier |
 | Blood | [Blood 0.0.19](https://github.com/anomalyco/blood), Clang 21 | [Native subset](blood/README.md) and portable worker |
 | Clever | [Clever 0.4.0](https://cleverlang.org/) on Linux x86-64 | [Native subset](clever/README.md) and portable worker |
 | Common Lisp (SBCL) | SBCL 2.5.2 | [Native subset](sbcl/README.md), portable worker and verifier |

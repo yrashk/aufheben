@@ -1,11 +1,28 @@
 [
   {
+    "language": "Ada",
+    "directory": "ada",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel.ads",
+    "baseline": null
+  },
+  {
     "language": "Blood",
     "directory": "blood",
     "project": null,
     "origin": "From scratch",
     "entry": "hegel.blood",
     "baseline": null
+  },
+  {
+    "language": "C#",
+    "directory": "csharp",
+    "project": null,
+    "origin": "Native adaptation",
+    "entry": "Hegel/Property.cs",
+    "baseline": "csharp",
+    "upstream_bridge": "NativeMethods and LibraryLoader"
   },
   {
     "language": "C++",
@@ -23,15 +40,6 @@
     "origin": "Native adaptation",
     "entry": "adapted/include/hegel/hegel.h",
     "baseline": null
-  },
-  {
-    "language": "C#",
-    "directory": "csharp",
-    "project": null,
-    "origin": "Native adaptation",
-    "entry": "Hegel/Property.cs",
-    "baseline": "csharp",
-    "upstream_bridge": "NativeMethods and LibraryLoader"
   },
   {
     "language": "Clever",
@@ -64,6 +72,14 @@
     "project": null,
     "origin": "From scratch",
     "entry": "hegel.lisp",
+    "baseline": null
+  },
+  {
+    "language": "Dart",
+    "directory": "dart",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "lib/hegel.dart",
     "baseline": null
   },
   {
@@ -100,6 +116,14 @@
     "entry": "Hegel/Engine.fs",
     "baseline": "fsharp",
     "upstream_bridge": "C# TestCase"
+  },
+  {
+    "language": "Fortran",
+    "directory": "fortran",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "aufheben.f90",
+    "baseline": null
   },
   {
     "language": "Go",
@@ -144,6 +168,22 @@
     "entry": "Hegel/Runner.lean",
     "baseline": "lean",
     "upstream_bridge": "C bridge"
+  },
+  {
+    "language": "Lira",
+    "directory": "lira",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel.fi",
+    "baseline": null
+  },
+  {
+    "language": "Logtalk",
+    "directory": "logtalk",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "hegel.lgt",
+    "baseline": null
   },
   {
     "language": "Nim",
@@ -245,6 +285,14 @@
     "project": "adapted",
     "origin": "Native adaptation",
     "entry": "adapted/src/lib.rs",
+    "baseline": null
+  },
+  {
+    "language": "SWI-Prolog",
+    "directory": "prolog",
+    "project": null,
+    "origin": "From scratch",
+    "entry": "aufheben.pl",
     "baseline": null
   },
   {

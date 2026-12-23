@@ -299,7 +299,7 @@ def home(data, items):
             source += f' <a href="{url}#native">{esc(p["source_repo"])}</a>'
         key = score_worker(p)
         rank, matched = scores.get(key, (None, 0))
-        shared = '<small>Shared engine</small>' if key == 'ruby' else ''
+        shared = '<small>Shared engine</small>' if key in ('ruby', 'prolog', 'logtalk') else ''
         score = (f'<b>#{rank}</b> {matched} / {len(items)}' if rank else 'Untested')
         rows.append(f'''<tr data-language="{esc(p["language"])}" data-group="{origin}" data-matches="{matched if rank else -1}"><th scope="row"><a href="{url}">{esc(p["language"])}</a></th>
         <td><span class="tag {tag}">{origin}</span></td>
@@ -688,7 +688,7 @@ def guide(items, branches, source, data):
     <p class="note"><b>{complete} of {len(items)} properties matched on every input across all {len(labels)} worker paths.</b>
     For the same program, seed and budget, the <a href="{BLOB}/properties/conformance.py">shared comparison</a> checks choices, rejections, shrink attempts and final results against the <a href="{BLOB}/properties/oracle.py">oracle</a>.
     The <a href="{BLOB}/properties/reports/matrix.json">comparison sample</a> measures these inputs only.
-    An error means the worker could not provide a comparable trace. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
+    An error means the worker could not provide a comparable trace. Logtalk uses the SWI-Prolog engine. The Ruby adaptation exercises meganemura generators on the same engine as the shared Ruby worker.
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {interval_law(report)}
     {cumulative(items, labels, report)}
