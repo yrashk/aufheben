@@ -5,6 +5,9 @@
 Draw integers from −255 through 255. Reject odd values, then test whether the
 square is divisible by four.
 
+Run [the example](example.blood) from this directory with
+`blood test -k square`.
+
 ```blood
 namespace hegel
 

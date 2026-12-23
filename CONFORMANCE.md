@@ -4111,3 +4111,21 @@ also matched the [48 fresh histories](properties/reports/boolean-long-matrix.jso
 at ee866d7. Each path therefore has evidence for 528 histories across
 the four subsets. Repeated measurements count once. These checks do not
 cover Rattle, mixed integer products, shrinking or failure replay.
+
+### Mixed pairs and destination bounds
+
+[Mixed blocks](properties/README.md#what-happens-when-a-copied-integer-does-not-fit)
+extends the Boolean block checks to disjoint integer ranges. The
+[first group](properties/reports/mixed-block-matrix.json) at 8a690eb
+and [second group](properties/reports/mixed-block-new.json) at df0ae25
+matched 128 histories each per path. All 42 paths then matched
+[64 fresh histories](properties/reports/mixed-next-matrix.json).
+The sign change exposed a unit step on case eleven in 11 of the first
+32 schedules and 5 of the next 16. Rattle was outside these runs.
+
+All 43 ranked paths now match all six saved `tuple-copies` inputs.
+This sample is separate from the mixed histories. The seven rechecked
+paths gained 50 matching inputs across the ranked matrix with no losses.
+The wider signed intervals still have different limits across ports.
+Lira uses a fixed-point approximation near the distribution boundary.
+The mixed examples exercise generation and copying only.

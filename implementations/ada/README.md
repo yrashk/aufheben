@@ -5,6 +5,9 @@
 Draw a small signed integer and negate it twice. Restricting the range keeps
 both negations representable.
 
+Run [the example](example.adb) from this directory with
+`./build.sh && build/example`.
+
 ```ada
 with Hegel; use Hegel;
 with Ada.Text_IO; use Ada.Text_IO;

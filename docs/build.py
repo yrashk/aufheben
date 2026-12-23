@@ -652,6 +652,52 @@ def original_booleans(data):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def mixed_block_law(data):
+    directory = ROOT / 'properties/reports'
+    links = []
+    def read(name, label):
+        filename = f'mixed-{name}.json'
+        report = json.loads((directory / filename).read_text())
+        links.append(f'<a href="{BLOB}/properties/reports/{filename}">{label} · {report["revision"][:7]}</a>')
+        return supplemental_data(report, directory)
+
+    cases, first = read('block-matrix', 'First group')
+    repeated, added = read('block-new', 'Second group')
+    fresh, final = read('next-matrix', 'Fresh schedules')
+    require(cases == repeated and first.keys().isdisjoint(added),
+            'Mixed block groups must partition the same sample')
+    require(first.keys() | added.keys() == final.keys(), 'Mixed block recheck changed workers')
+    labels = worker_labels(data)
+    profiles = profile_links(data)
+    tables = []
+    for name, inputs, results in [('mixed-block', cases, first | added), ('mixed-next', fresh, final)]:
+        require(results.keys() <= labels.keys(), 'Unknown mixed block worker')
+        sample = dict(inputs=inputs, count=len(inputs), workers={k: {name: v} for k,v in results.items()})
+        names = {k: worker_link(v, k, profiles) for k,v in labels.items()}
+        tables.append(matrix(name, names, sample, sample_kind='mixed histories'))
+    source = (ROOT / 'properties/mixed_blocks.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'mixed_blocks.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="mixed-blocks"><summary>Copying a pair · what if the number doesn’t fit?</summary>
+    <p>Give two players a flag and a number. One player can draw 33–36 and the other
+    65–68. With seed 1, the runner tries to copy the first player’s pair to the second.
+    The flag fits. What should happen to 35?</p>
+    <table><thead><tr><th>Case</th><th>First player</th><th>Second player</th></tr></thead>
+    <tbody><tr><th>10 · fresh</th><td>false, 35</td><td>true, 68</td></tr>
+    <tr><th>11 · copied</th><td>false, 35</td><td>false, 66</td></tr></tbody></table>
+    <p>The destination starts at the legal value closest to zero and steps one unit
+    into the interval. That gives 66. Change the second range to −68 through −65
+    and the answer becomes −66. <a href="implementation-dart.html#guide-give-each-pair-its-own-range">Try it in Dart →</a></p>
+    <p>Each schedule tests both signs, then puts the integer first and tries a
+    nested pair with another flag. The last two layouts check whether the engine
+    chooses the right groups to copy. The tables count whole histories, including
+    the order, constraints and values of individual choices.</p>
+    <h3>32 schedules × four layouts</h3>{tables[0]}
+    <h3>16 fresh schedules × four layouts</h3>{tables[1]}
+    <p>Reports · {" · ".join(links)}</p>{code}</details>"""
+
+
 def boolean_stream_law(data):
     directory = ROOT / 'properties/reports'
     results = {}
@@ -854,6 +900,7 @@ def guide(items, branches, source, data):
     <a href="{BLOB}/properties/README.md#property-matrix">Method and limits ↗</a></p>
     {boolean_law()}
     {boolean_stream_law(data)}
+    {mixed_block_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}

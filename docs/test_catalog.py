@@ -619,6 +619,29 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_mixed_block_evidence(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return supplemental_data(json.loads((directory / name).read_text()), directory)
+
+        cases, first = read('mixed-block-matrix.json')
+        again, added = read('mixed-block-new.json')
+        fresh, final = read('mixed-next-matrix.json')
+        _, previous = read('boolean-long-matrix.json')
+        self.assertEqual(cases, again)
+        self.assertEqual((len(cases), len(fresh)), (128, 64))
+        self.assertEqual(set(added), {'ada', 'cobol', 'dart', 'fortran', 'lira', 'pascal', 'smalltalk'})
+        self.assertFalse(first.keys() & added.keys())
+        self.assertEqual(first.keys() | added.keys(), final.keys())
+        self.assertEqual(previous.keys(), final.keys())
+        historical = {json.dumps(x, sort_keys=True) for x in cases}
+        self.assertTrue(all(json.dumps(x, sort_keys=True) not in historical for x in fresh))
+        for inputs, rows in [(cases, first | added), (fresh, final)]:
+            for key, row in rows.items():
+                self.assertEqual(row['matched'], len(inputs), key)
+
     def test_boolean_stream_recheck(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -917,6 +940,19 @@ class CatalogTest(unittest.TestCase):
             self.assertIs(type(diff['candidate']), int)
             self.assertEqual(diff['rust'], diff['candidate'])
             self.assertEqual(diff['rust_draws'], diff['candidate_draws'])
+
+    def test_first_property_matches_linked_program(self):
+        for port, filename in {
+            'ada': 'example.adb', 'blood': 'example.blood', 'cobol': 'example.cob',
+            'dart': 'example.dart', 'fortran': 'example.f90', 'pascal': 'example.pas',
+            'lira': 'test.fi',
+        }.items():
+            with self.subTest(port=port):
+                folder = DOCS.parent / 'implementations' / port
+                intro = (folder / 'README.md').read_text().split('\n---', 1)[0]
+                self.assertIn(f']({filename})', intro)
+                snippet = intro.split('```')[1].split('\n', 1)[1].rstrip()
+                self.assertIn(snippet, (folder / filename).read_text())
 
     def test_blood_property_examples_match_runnable_source(self):
         package = DOCS.parent / 'implementations/blood'

@@ -5826,3 +5826,38 @@ Child ordering follows tape ownership even when callback order is reversed.
 python differential.py --seed 197412064 --cases 24 --vary-budget --family integer-i128-seam --family i128-failure --family signed-cardinality --family bigint --family clone-cancellation --family wide-offset-failure --family replay-block-width --family replay-block-pattern --family wide-residue --out /tmp/rattle-large.json --worker "$worker"
 python differential.py --seed 311279817 --cases 32 --vary-budget --family clone-pair-wide --family clone-pair-primitive --family clone-offset-window --family clone-sibling-offsets --family clone-unsigned-seam --family clone-sibling-seams --out /tmp/rattle-siblings.json --worker "$worker"
 ```
+
+### What happens when a copied integer does not fit?
+
+[Mixed blocks](mixed_blocks.py) gives two pairs different integer ranges.
+With seed 1, each pair begins with a fair Boolean. The first number must
+lie in 33–36 and the second in 65–68. The tenth case draws
+`[[false, 35], [true, 68]]`. On case eleven, the first pair replaces
+the second. The number 35 cannot be reused. The reference picks 66,
+one step from the simplest legal choice. Moving the destination to
+−68 through −65 produces −66. A clamp would give 65 or −65.
+
+Hegel varies the seed, budget, bounds and probability together. The four
+layouts share each schedule. Positive and negative destinations contain
+the same number of values and no interior landmarks. Fresh random draws
+through case ten must have the same offset from each lower endpoint.
+Reversing each pair puts incompatible bounds first, guarding the copy.
+Nesting adds another flag and another place to copy a group. Every layout
+is compared with the full reference trace. Only the paired sign check
+makes a separate prediction about a changed offset on case eleven.
+
+Run from this directory with the oracle environment active. The second
+command writes all four layouts. To reproduce the second sample use
+seed 1467109 and count 16 in a separate directory.
+
+```bash
+python -m unittest test_mixed_blocks
+python mixed_blocks.py --seed 1467011 --count 32 --out /tmp/mixed
+python report_matrix.py /tmp/mixed/mixed-block-{positive,negative,reversed,nested}.json \
+  --worker dart 'dart ../implementations/dart/worker.dart' --out /tmp/mixed/dart.json
+```
+
+The [first 35 paths](reports/mixed-block-matrix.json) and
+[seven more](reports/mixed-block-new.json) split the first comparison.
+The [second comparison](reports/mixed-next-matrix.json) uses fresh inputs.
+The tests regenerate both sets and reject replacing the unit step by a clamp.
