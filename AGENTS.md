@@ -14,3 +14,8 @@ Keep exact trace differences on the conformance work list.
 When revising the template, increment its edition and realign every API
 listed by `python docs/manuals.py --json`. Run the Pages tests and site
 build in [.github/workflows/pages.yml](.github/workflows/pages.yml).
+
+For every new or revised More examples lesson follow
+[the advanced example contract](implementations/EXAMPLE-TEMPLATE.md).
+Reuse topic IDs across APIs. Run the example and its mutation and check
+`python docs/examples.py`. Keep the migration backlog shrinking.

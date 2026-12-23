@@ -149,6 +149,8 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
     md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
     text = path.read_text()
     text = re.sub(r'(?m)^<a id="[a-z0-9-]+"></a>$', "", text)
+    if path.name == 'EXAMPLES.md':
+        text = re.sub(r'^<!-- example:[a-z0-9-]+:\d+ -->$', '', text, flags=re.M)
     if first_property:
         issues = manuals.inspect(str(path.parent.relative_to(manuals.PORTS)), text)
         require(not issues, f'{path}: {issues}')
@@ -176,7 +178,10 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
                 anchor = f'{prefix}-{slug}' + (f'-{slugs[slug]}' if slugs[slug] else '')
                 slugs[slug] += 1
                 token.attrSet('id', anchor)
-                headings.append((anchor, tokens[i+1].content))
+                # List the question once, without repeating the same seven
+                # section labels in the navigation for every lesson.
+                if path.name != 'EXAMPLES.md' or token.tag in ('h2', 'h3'):
+                    headings.append((anchor, tokens[i+1].content))
         for child in token.children or []:
             if child.type != 'link_open':
                 continue
@@ -357,7 +362,7 @@ def home(data, items):
         key = score_worker(p)
         rank, matched = scores.get(key, (None, 0))
         shared = '<small>Shared engine</small>' if key in ('ruby', 'prolog', 'logtalk') else ''
-        score = (f'<b>#{rank}</b> {matched} / {len(items)}' if rank else 'Untested')
+        score = (f'<b>#{rank}</b> {matched} / {len(items)}' if rank else '<span>Untested</span>')
         rows.append(f'''<tr data-language="{esc(p["language"])}" data-group="{origin}" data-matches="{matched if rank else -1}"><th scope="row"><a href="{url}">{esc(p["language"])}</a></th>
         <td><span class="tag {tag}">{origin}</span></td>
         <td class="ancestry">{source}</td>

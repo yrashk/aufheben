@@ -4960,3 +4960,13 @@ the repaired predicate must accept it. Prioritize generalizing the local
 reducers to the pinned scheduling rules, including interrupted attempts
 and dependent intervals. Preserve separate results for the original
 implementations and the native APIs.
+
+### Fresh readings after a shorter count
+
+[Julia's public callback](implementations/julia/quiet.jl) now retries
+the suffix when lowering a small selector shortens the input. At seed 7
+and budget one the original two readings are zero and one. Keeping the
+first alone passes. A fresh one fails. The [comparison](properties/julia_callbacks.py)
+checks ten final witnesses and recordings plus unchanged and changed
+replays. All ten agreed. The other 20 scalar searches retain the stronger
+callback-order check. These API checks add no ranked families.

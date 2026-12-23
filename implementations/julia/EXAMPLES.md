@@ -2,26 +2,64 @@
 
 ## Which prices belong to the receipt?
 
-A scanner records how many prices to read before writing the prices.
-Can a leftover value change the bill? Run `julia --project=.` here.
+<!-- example:receipt-prefix:1 -->
+
+### Motivation
+
+A scanner writes the item count before the prices. A recording can hold more prices than the scanner consumes. Could a leftover price change the bill?
+
+### The property
+
+For a count of two, only the next two prices contribute to the bill. Test the claim that the total stays below seven on a recording that also contains an eight.
+
+### Implementation
+
+Open [receipt.jl](receipt.jl) after completing setup in the manual.
 
 ```julia
 using Aufheben
+
 tape = Aufheben.blob([2, 3, 4, 8])
 rule = Dict("kind"=>"counted-sum", "lo"=>0, "hi"=>8, "sized"=>true, "fail_at"=>7)
 event = Aufheben.replay(rule, tape)
-event["draws"]      # [2, 3, 4]
-event["verdict"]    # "fail"
+println(event["draws"], " ", event["verdict"])
 ```
 
-The leading 2 selects the next two prices. They total seven. Change
-`rule["fail_at"]` to 8 and replay the same tape. The check passes.
+### Run it
+
+```sh
+julia --project receipt.jl
+```
+
+Expect `Any[2, 3, 4] fail`. The count appears alongside the prices.
+
+### Break it
+
+Change `"fail_at"=>7` to `"fail_at"=>8` and rerun. Expect `Any[2, 3, 4] pass`. Restore seven.
+
+### Understand the result
+
+Three plus four reaches seven exactly. If the scanner had included the leftover eight, raising the threshold by one would still have failed.
+
+### Explore further
+
+Replace the final eight with zero. Why do both thresholds give the same respective answers as before?
 
 ## Can a packet lose two readings?
 
-Suppose a sensor is offline and should send only empty packets.
-Build the readings from the count, then deliberately let the generator
-send a nonempty packet. Open [packet.jl](packet.jl).
+<!-- example:shorter-packet:1 -->
+
+### Motivation
+
+An offline sensor should send empty packets. A report full of readings can obscure the simplest way the sensor violated that rule.
+
+### The property
+
+For every packet with zero to ten readings, require an empty tuple. This deliberately fails as soon as the generator sends any data.
+
+### Implementation
+
+Open [packet.jl](packet.jl) after completing setup in the manual.
 
 ```julia
 using Aufheben
@@ -42,12 +80,81 @@ for shrink in (false, true)
 end
 ```
 
+### Run it
+
 ```sh
 julia --project packet.jl
 ```
 
-The first run reports `(7, 3, 3)`. Shrinking the count to zero would
-make the property pass. A count of one still fails. The second run
-reports `(0,)`, a tuple with one reading. The recording now contains
-only the count and that reading. Change `isempty` to `xs -> length(xs) < 2`
-to see why two readings must survive.
+The first line starts with `(7, 3, 3)`. With shrinking enabled the second starts with `(0,)`. Each line ends with a replay recording.
+
+### Break it
+
+Replace `isempty` with `xs -> length(xs) < 2` and rerun. The reduced packet is now `(0, 0)`. Restore `isempty`.
+
+### Understand the result
+
+The first draw decides how many readings to generate. A count of zero passes both rules. One reading still violates the original rule, even if that reading is zero. The changed rule requires two readings to fail.
+
+### Explore further
+
+Require fewer than three readings. Which parts of the original packet can still shrink?
+
+## Why replace a reading when shrinking a packet?
+
+<!-- example:fresh-suffix:1 -->
+
+### Motivation
+
+A quiet sensor may send any number of zero readings. Trimming a noisy packet can accidentally remove its only sign of activity.
+
+### The property
+
+Generate up to two readings between zero and two. Test the conjecture that every reading is zero. An empty packet satisfies this rule.
+
+### Implementation
+
+Open [quiet.jl](quiet.jl) after completing setup in the manual.
+
+```julia
+using Aufheben
+
+packet = chain(integers(0, 2)) do n
+    tuples(ntuple(_ -> integers(0, 2), n)...)
+end
+quiet(xs) = all(iszero, xs)
+
+function diagnose()
+    try
+        check(quiet, packet; seed=7, cases=1, shrink=true)
+    catch failure
+        failure isa PropertyFailure || rethrow()
+        println("Smallest found ", failure.value)
+        return
+    end
+    println("Passed")
+end
+
+println("First packet ", sample(packet; seed=7))
+diagnose()
+```
+
+### Run it
+
+```sh
+julia --project quiet.jl
+```
+
+Expect `First packet (0, 1)` and then `Smallest found (1,)`.
+
+### Break it
+
+Replace `all(iszero, xs)` with `all(x -> x <= 1, xs)` and rerun. The program prints `Passed` for this one packet. Restore the original rule.
+
+### Understand the result
+
+Keeping only the first reading gives `(0,)`, which passes. The reducer tries fresh readings for the shorter packet. A single one still violates the rule. The search has a limited number of retries, so it can miss a smaller failure.
+
+### Explore further
+
+Disable shrinking. Does the first failure change? Now increase the number of cases with the relaxed rule. A reading of two can still refute it.

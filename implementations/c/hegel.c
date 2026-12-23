@@ -1,0 +1,383 @@
+#include "hegel.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include <zlib.h>
+
+/* Stream and sampler follow the portable implementation in ../ada.
+   All shifts and state operations use unsigned arithmetic. */
+typedef uint64_t u64;
+typedef int64_t i64;
+typedef struct { u64 s[4]; } stream;
+typedef struct { bool flag; i64 value, lo, hi; } choice;
+struct ah_case {
+    stream rng;
+    double weights[4];
+    bool simple, replay, invalid;
+    unsigned used, limit;
+    choice tape[64];
+};
+
+static stream start(u64 seed) {
+    stream s;
+    for (int i = 0; i < 4; i++) {
+        u64 x = (seed += UINT64_C(0x9e3779b97f4a7c15));
+        x = (x ^ (x >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+        x = (x ^ (x >> 27)) * UINT64_C(0x94d049bb133111eb);
+        s.s[i] = x ^ (x >> 31);
+    }
+    return s;
+}
+
+static u64 rotate(u64 x, int n) { return (x << n) | (x >> (64 - n)); }
+
+static u64 word(stream *rng) {
+    u64 *s = rng->s;
+    u64 result = s[0] + rotate(s[0] + s[3], 23);
+    u64 t = s[1] << 17;
+    s[2] ^= s[0];
+    s[3] ^= s[1];
+    s[1] ^= s[2];
+    s[0] ^= s[3];
+    s[2] ^= t;
+    s[3] = rotate(s[3], 45);
+    return result;
+}
+
+static double unit(stream *s) { return (word(s) >> 11) * 0x1p-53; }
+
+static double shape(stream *s, double a) {
+    if (a < 1) {
+        double x = shape(s, a + 1);
+        return x * pow(unit(s), 1 / a);
+    }
+    double d = a - 1.0 / 3, c = 1 / sqrt(9 * d);
+    for (;;) {
+        double x = sqrt(-2 * log(1 - unit(s)));
+        x *= cos(6.283185307179586 * unit(s));
+        double t = 1 + c * x;
+        if (t <= 0) continue;
+        double v = t * t * t, p = unit(s);
+        if (p < 1 - .0331*x*x*x*x || log(p) < .5*x*x + d*(1 - v + log(v)))
+            return d * v;
+    }
+}
+
+static void spawn(ah_case *tc, stream *parent) {
+    for (int i = 0; i < 4; i++) tc->rng.s[i] = word(parent);
+    const double alpha[] = {.08, .8, .12, 2.2};
+    double sum = 0;
+    for (int i = 0; i < 4; i++) {
+        tc->weights[i] = shape(&tc->rng, alpha[i]);
+        sum += tc->weights[i];
+    }
+    for (int i = 0; i < 4; i++) tc->weights[i] /= sum;
+    /* Floating point sampler parameters share this stream. */
+    for (int i = 1; i <= 17; i++)
+        shape(&tc->rng, i == 17 ? 4 : (i >= 10 && i <= 14 ? .125 : .25));
+}
+
+static unsigned index_of(stream *r, unsigned n) {
+    u64 prod = (word(r) >> 32) * n;
+    if ((uint32_t)prod > (UINT64_C(1) << 32) - n)
+        prod += ((word(r) >> 32) * n) >> 32;
+    return prod >> 32;
+}
+
+typedef struct {
+    i64 lo, hi, items[640];
+    unsigned n;
+} pool;
+
+static void add(pool *p, i64 v) {
+    if (v < p->lo || v > p->hi) return;
+    unsigned i = p->n;
+    while (i && p->items[i-1] > v) i--;
+    if (i && p->items[i-1] == v) return;
+    memmove(p->items+i+1, p->items+i, (p->n-i)*sizeof(i64));
+    p->items[i] = v;
+    p->n++;
+}
+
+static void special(pool *p) {
+    for (int j = -8; j <= 8; j++) add(p, j);
+    for (int j = 4; j <= 13; j++) {
+        i64 v = INT64_C(1) << j;
+        add(p, -v); add(p, 1-v); add(p, v-1); add(p, v);
+    }
+    add(p, INT16_MIN); add(p, INT16_MAX);
+    add(p, INT32_MIN); add(p, INT32_MAX);
+    add(p, INT64_MIN); add(p, INT64_MAX);
+}
+
+static void around(pool *p, i64 v) {
+    for (int i = -1; i <= 1; i++) {
+        add(p, v+i);
+        add(p, -v-i);
+    }
+}
+
+static void diffuse(pool *p) {
+    for (int j = 16; j < 63; j++) around(p, INT64_C(1) << j);
+    around(p, 510510); around(p, 6469693230); around(p, 304250263527210);
+    i64 fact = 1;
+    for (int i = 1; i <= 20; i++) {
+        fact *= i;
+        if (i >= 9) around(p, fact);
+    }
+    for (i64 v = 100000; v < INT64_MAX / 10; v *= 10) around(p, v);
+    around(p, INT64_C(1000000000000000000));
+    add(p, INT64_MIN); add(p, INT64_MIN + 1);
+    add(p, INT64_MAX); add(p, -INT64_MAX);
+}
+
+static double outer(double x) {
+    double z = log2(1 + fabs(x)) / 13;
+    return .5 + copysign(.5, x) * (z / sqrt(2 + z*z));
+}
+
+static double cdf(double x, double alpha, double beta, double edge) {
+    if (x < -256) return alpha * outer(x);
+    if (x <= 256) return edge + beta * ((x + 256) / 512);
+    return edge + beta + alpha * (outer(x) - outer(256));
+}
+
+/* Multiply the two-word random input by the interval cardinality.
+   If the discarded remainder is close to a carry, draw another product. */
+static u64 product(stream *s, u64 n, __uint128_t *remainder) {
+    __uint128_t low = (__uint128_t)word(s) * n;
+    __uint128_t high = (__uint128_t)word(s) * n + (low >> 64);
+    *remainder = (high << 64) | (u64)low;
+    return high >> 64;
+}
+
+static i64 sample_int(ah_case *tc, i64 lo, i64 hi) {
+    if (tc->simple || lo == hi) return lo > 0 ? lo : hi < 0 ? hi : 0;
+    stream *s = &tc->rng;
+    pool p = {.lo=lo, .hi=hi};
+    double x = unit(s);
+    u64 width = (u64)hi - (u64)lo;
+    if (width < 256) {
+        add(&p, lo); add(&p, hi); special(&p); diffuse(&p);
+        if (x < fmin(.5, .01*p.n)) return p.items[index_of(s, p.n)];
+    } else {
+        double cut = tc->weights[0];
+        if (x < cut) {
+            i64 near[] = {lo, hi, lo + 1, hi - 1};
+            return near[index_of(s, 4)];
+        }
+        for (int i = 1; i <= 2; i++) {
+            cut += tc->weights[i];
+            if (x < cut) {
+                if (i == 1) special(&p); else diffuse(&p);
+                if (p.n) return p.items[index_of(s, p.n)];
+            }
+        }
+    }
+    double z = log2(257) / 13;
+    double density = .35355339059327423 * pow(1 + z*z/2, -1.5) / (13*257*log(2));
+    double alpha = 1 / (512*density + (1 - (outer(256) - outer(-256))));
+    double beta = alpha*density*512, edge = alpha*outer(-256);
+    double a = cdf((double)lo - .5, alpha, beta, edge);
+    double b = cdf((double)hi + .5, alpha, beta, edge);
+    if (b - a < 1e-13) {
+        __uint128_t rem, next;
+        u64 n = width + 1;
+        u64 top = product(s, n, &rem);
+        if (rem > -(__uint128_t)n && product(s, n, &next) > ~rem) top++;
+        return lo + (i64)top;
+    }
+    x = a + unit(s)*(b-a);
+    double value;
+    if (x > edge && x < edge + beta)
+        value = -256 + 512*((x-edge)/beta);
+    else {
+        double q = x > edge ? outer(256)+(x-edge-beta)/alpha : x/alpha;
+        double y = 13*((2*q-1)/sqrt(2*q*(1-q)));
+        value = copysign(expm1(fabs(y)*log(2)), y);
+    }
+    value = round(value);
+    if (value >= 0x1p63) return hi;
+    if (value <= -0x1p63) return lo;
+    return (i64)value < lo ? lo : (i64)value > hi ? hi : (i64)value;
+}
+
+static i64 draw(ah_case *tc, bool flag, i64 lo, i64 hi, double p) {
+    if (tc->invalid || lo > hi || !(p >= 0 && p <= 1) || tc->used >= tc->limit) {
+        tc->invalid = true;
+        return flag ? 0 : lo;
+    }
+    choice *item = &tc->tape[tc->used++];
+    i64 v;
+    if (tc->replay) {
+        v = item->value;
+        if (item->flag != flag || v < lo || v > hi) {
+            tc->invalid = true;
+            return flag ? 0 : lo;
+        }
+    } else if (flag) {
+        v = p == 1 || (p > 0 && !tc->simple && word(&tc->rng) < (u64)(p * 0x1p64));
+    } else {
+        v = sample_int(tc, lo, hi);
+    }
+    *item = (choice){flag, v, lo, hi};
+    return v;
+}
+
+i64 ah_int(ah_case *tc, i64 lo, i64 hi) {
+    return draw(tc, false, lo, hi, 0);
+}
+
+bool ah_bool(ah_case *tc, double p) {
+    return draw(tc, true, p == 1, p != 0, p);
+}
+
+/* V1 uncompressed envelope. The reader also accepts compressed envelopes. */
+static const char digits[] =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+static void encode(const ah_case *tc, char *out) {
+    unsigned char data[901] = {0, tc->used};
+    unsigned n = 5;
+    for (unsigned i = 0; i < tc->used; i++) {
+        choice c = tc->tape[i];
+        data[n++] = c.flag;
+        if (c.flag) {
+            data[n++] = c.value;
+        } else {
+            data[n++] = 10;
+            unsigned pos = n;
+            n += 4;
+            u64 bits = c.value;
+            for (int j = 0; j < 8; j++, bits >>= 8) data[n++] = bits;
+            while (n > pos + 5 &&
+                   ((data[n-1] == 0 && data[n-2] < 128) ||
+                    (data[n-1] == 255 && data[n-2] >= 128))) data[--n] = 0;
+            data[pos] = n - pos - 4;
+        }
+    }
+    for (unsigned i = 0; i < n; i += 3) {
+        unsigned v = data[i] << 16;
+        if (i+1 < n) v |= data[i+1] << 8;
+        if (i+2 < n) v |= data[i+2];
+        *out++ = digits[v >> 18];
+        *out++ = digits[v >> 12 & 63];
+        *out++ = i+1 < n ? digits[v >> 6 & 63] : '=';
+        *out++ = i+2 < n ? digits[v & 63] : '=';
+    }
+    *out = 0;
+}
+
+static bool decode(ah_case *tc, const char *blob) {
+    if (!blob) return false;
+    unsigned char raw[1024], plain[900];
+    size_t len = strlen(blob);
+    if (len < 4 || len % 4 || len > 1364) return false;
+    unsigned n = 0, bits = 0, buf = 0;
+    size_t pad = (blob[len-1] == '=') + (blob[len-2] == '=');
+    for (size_t i = 0; i < len - pad; i++) {
+        const char *d = strchr(digits, blob[i]);
+        if (!d) return false;
+        buf = (buf << 6) | (unsigned)(d-digits);
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            raw[n++] = buf >> bits;
+        }
+    }
+    if ((buf & ((1u << bits)-1)) || raw[0] > 1) return false;
+    unsigned char *data = raw + 1;
+    n--;
+    if (raw[0]) {
+        uLongf size = sizeof plain;
+        uLong consumed = n;
+        if (uncompress2(plain, &size, data, &consumed) != Z_OK || consumed != n)
+            return false;
+        n = size;
+        data = plain;
+    }
+    if (n < 4 || data[0] > 64 || data[1] || data[2] || data[3]) return false;
+    tc->limit = data[0];
+    unsigned pos = 4;
+    for (unsigned i = 0; i < tc->limit; i++) {
+        if (pos + 2 > n) return false;
+        unsigned type = data[pos++];
+        if (type == 1 && data[pos] <= 1) {
+            tc->tape[i] = (choice){.flag=true, .value=data[pos++]};
+        } else if (!type && data[pos++] == 10) {
+            if (pos+4 > n || data[pos+1] || data[pos+2] || data[pos+3]) return false;
+            unsigned size = data[pos];
+            pos += 4;
+            if (!size || size > 8 || pos+size > n) return false;
+            u64 value = data[pos+size-1] < 128 ? 0 : UINT64_MAX;
+            for (unsigned j = size; j; j--) value = (value << 8) | data[pos+j-1];
+            tc->tape[i].value = (i64)value;
+            pos += size;
+        } else return false;
+    }
+    return pos == n;
+}
+
+ah_result ah_replay(ah_property property, void *ctx, const char *blob) {
+    ah_case tc = {.replay=true};
+    ah_result result = {.status=AH_INVALID};
+    if (!property || !decode(&tc, blob)) return result;
+    bool pass = property(&tc, ctx);
+    result.cases = 1;
+    if (!tc.invalid) {
+        result.status = pass ? AH_PASS : AH_FAIL;
+        if (!pass) encode(&tc, result.blob);
+    }
+    return result;
+}
+
+/* Coordinate reduction reruns the property with current bounds. A shorter
+   prefix is kept only if the callback completes and still fails. */
+static bool try_value(ah_case *best, unsigned i, i64 x, ah_property fn, void *ctx) {
+    ah_case trial = *best;
+    trial.replay = true;
+    trial.limit = best->used;
+    trial.used = 0;
+    trial.tape[i].value = x;
+    if (fn(&trial, ctx) || trial.invalid) return false;
+    *best = trial;
+    return true;
+}
+
+static void reduce(ah_case *best, ah_property fn, void *ctx) {
+    for (unsigned i = 0; i < best->used; i++) {
+        choice c = best->tape[i];
+        i64 target = c.lo > 0 ? c.lo : c.hi < 0 ? c.hi : 0;
+        if (target == c.value || try_value(best, i, target, fn, ctx)) continue;
+        i64 bad = c.value, good = target;
+        while (true) {
+            i64 mid = good/2 + bad/2 + (good%2 + bad%2)/2;
+            if (mid == good || mid == bad) break;
+            if (try_value(best, i, mid, fn, ctx)) bad = mid;
+            else good = mid;
+        }
+    }
+}
+
+ah_result ah_check(ah_property property, void *ctx, u64 seed, unsigned cases) {
+    ah_result result = {.status=AH_INVALID};
+    if (!property || !cases) return result;
+    stream parent = start(seed);
+    for (unsigned i = 0; i < cases; i++) {
+        ah_case tc = {.simple=!i && cases > 1, .limit=64};
+        if (!tc.simple) spawn(&tc, &parent);
+        bool pass = property(&tc, ctx);
+        result.cases++;
+        if (tc.invalid) return result;
+        if (!pass) {
+            reduce(&tc, property, ctx);
+            encode(&tc, result.blob);
+            ah_result confirmed = ah_replay(property, ctx, result.blob);
+            confirmed.cases = result.cases;
+            if (confirmed.status != AH_FAIL) confirmed.status = AH_INVALID;
+            return confirmed;
+        }
+    }
+    result.status = AH_PASS;
+    return result;
+}

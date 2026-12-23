@@ -1,0 +1,121 @@
+# C
+
+<!-- manual:1 -->
+
+An eight-column display numbers its columns from zero. Does mirroring a
+pixel keep it on the display? Check the destination before using it as an
+array index.
+
+## Set up
+
+Use GCC or Clang with C11 and 128-bit integer support, Make and zlib
+development headers (1.2.9 or newer). Start at the repository root.
+
+```sh
+cd implementations/c
+```
+
+## Write a property
+
+Open [mirror.c](mirror.c). Make a copy before experimenting.
+
+```c
+#include "hegel.h"
+#include <stdio.h>
+
+static bool mirror(ah_case *tc, void *ctx) {
+    (void)ctx;
+    int i = ah_int(tc, 0, 7);
+    int j = 7 - i;
+    return 0 <= j && j < 8;
+}
+
+int main(void) {
+    ah_result result = ah_check(mirror, NULL, 42, 100);
+    if (result.status == AH_FAIL) puts(result.blob);
+    return result.status;
+}
+```
+
+`ah_int` includes both endpoints. Return false to report a bad column.
+The runner can call the property again while simplifying the input.
+The case pointer is valid only inside the callback.
+
+## Run it
+
+```sh
+make build/mirror
+./build/mirror
+```
+
+After compilation, the program exits silently with status zero if all 100
+cases pass. Status one signals a counterexample. Status two signals an
+invalid run, for instance a reversed range.
+
+## See it fail
+
+Replace `7 - i` with `8 - i` and repeat both commands. The program prints
+`AAEAAAAACgEAAAAA`, the recording for column zero. Its reflection would
+be column eight, one past the display. Restore the seven.
+
+## Try it yourself
+
+Narrow the domain to columns one through seven. Predict whether the
+broken formula still fails the bounds check. What does it do to column
+seven?
+
+## Test a function
+
+A page holds ten rows. Whatever rounding rule [pages.c](pages.c) uses,
+the resulting pages must hold every row. The callback writes the latest
+input to storage owned by the caller so the program can print the final
+counterexample.
+
+```c
+#include "hegel.h"
+#include <stdio.h>
+
+static int pages(int rows) {
+    return (rows + 9) / 10;
+}
+
+static bool fits(ah_case *tc, void *ctx) {
+    int rows = ah_int(tc, 0, 200);
+    *(int *)ctx = rows;
+    return 10 * pages(rows) >= rows;
+}
+
+int main(int argc, char **argv) {
+    int rows = 0;
+    ah_result result = argc == 2
+        ? ah_replay(fits, &rows, argv[1])
+        : ah_check(fits, &rows, 42, 100);
+    if (result.status == AH_FAIL)
+        printf("rows=%d pages=%d %s\n", rows, pages(rows), result.blob);
+    if (result.status == AH_INVALID) puts("invalid recording or draw");
+    return result.status;
+}
+```
+
+```sh
+make build/pages
+./build/pages
+```
+
+Expect a silent exit. Replace `(rows + 9) / 10` with `rows / 10` and
+rebuild. Truncating the quotient allocates zero pages for a single row.
+The runner reports `rows=1 pages=0 AAEAAAAACgEAAAAB`.
+
+## What could still pass?
+
+Allocating twenty pages for every input satisfies this check throughout
+the sampled domain. Also require `pages(rows) == 0` for zero rows and
+`10 * (pages(rows) - 1) < rows` for positive inputs. That tests whether
+one page could have been saved.
+
+## Repeat a failure
+
+Run `./build/pages AAEAAAAACgEAAAAB` to replay just the single row.
+Restore the rounding term, run `make build/pages`, then repeat that
+command with the recording. A quiet exit means the saved input now fits.
+Run without the argument to test all 100 cases again.

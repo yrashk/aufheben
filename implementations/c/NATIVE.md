@@ -1,0 +1,14 @@
+# C implementation notes
+
+**From scratch.** [hegel.h](hegel.h) and [hegel.c](hegel.c) implement a
+C callback interface. The generator follows the seeded algorithms in
+Aufheben's [Ada port](../ada/hegel.adb) and the pinned Hegel engine.
+[MIT notice](LICENSE.hegel). The upstream C ABI exposes the Rust engine
+and supplies no runtime code here. The library links system libm and
+zlib. The [worker](worker.c) and [verifier](verify.c) need json-c. No runtime worker or
+fixture lookup participates in a property.
+
+A context pointer stays caller-owned. Cases and choice records use stack
+storage. The returned result contains the recording by value. The
+callback may run repeatedly during reduction and confirmation. Keep its
+verdict independent of earlier invocations.

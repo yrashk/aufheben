@@ -314,7 +314,7 @@ callbacks use local coordinate reduction. The generator reruns with a
 strict prefix, and unused suffix choices drop from the final blob.
 The packet at seed 275, budget 1 produces the same final two choices
 and blob as the pinned counted runner. The probe schedule differs.
-Automatic extension, child streams and nonnumeric shrinking remain open.
+General extension, child streams and nonnumeric shrinking remain open.
 
 Run the native tests here. From the oracle environment, compare the
 public callback sequence, final value and blob on 20 scalar programs.
@@ -324,3 +324,13 @@ julia --project test/runtests.jl
 python ../../properties/julia_callbacks.py > /tmp/julia-callbacks.jsonl
 julia --project test/callback.jl < /tmp/julia-callbacks.jsonl
 ```
+
+The same comparison also runs ten packet searches and checks the first
+input, the passing zero prefix, the final failing tuple and blob, replay
+and a changed threshold. Seed 7 with limit two and one case produced
+`[2,0,1]`. The previous reducer kept both readings. Retrying the suffix
+after lowering the selector yields `[1,1]`. The zero-prefix and retry
+regression spans limits two through ten, including seed 2 at limit ten.
+The [coarse pass](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/coarse.rs)
+motivates the three retries. Here only strictly shorter shapes qualify.
+Same-length changes of choice type and exact callback order remain open.

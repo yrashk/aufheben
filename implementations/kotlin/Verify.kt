@@ -1,0 +1,61 @@
+package aufheben
+
+import com.google.gson.*
+import java.io.File
+
+// Compare numeric spellings as well as values. Gson's default numeric equality
+// can silently round a 64-bit choice through double precision.
+private fun exact(a: JsonElement, b: JsonElement): Boolean = when {
+    a.isJsonObject && b.isJsonObject -> {
+        val x = a.asJsonObject
+        val y = b.asJsonObject
+        x.keySet() == y.keySet() && x.keySet().all { exact(x[it], y[it]) }
+    }
+    a.isJsonArray && b.isJsonArray -> {
+        val x = a.asJsonArray
+        val y = b.asJsonArray
+        x.size() == y.size() && (0 until x.size()).all { exact(x[it], y[it]) }
+    }
+    else -> a.toString() == b.toString()
+}
+
+fun main(args: Array<String>) {
+    val gson = GsonBuilder().serializeNulls().create()
+    fun run(req: JsonObject) = gson.toJsonTree(wire(respond(req))).asJsonObject
+    var generated = 0
+    var replayed = 0
+    var skipped = 0
+    for (file in args) {
+        val corpus = File(file).reader().use { JsonParser.parseReader(it).asJsonObject }
+        for (row in corpus["runs"].asJsonArray) {
+            val item = row.asJsonObject
+            val p = item["program"].asJsonObject
+            val kind = p["kind"].asString
+            val result = item["result"].asJsonObject
+            val request = JsonObject().apply { add("program", p) }
+            if (kind == "integer" && p.has("fail_at") && result["status"].asString == "fail") {
+                request.addProperty("op", "replay")
+                request.add("blob", result["blob"])
+                val replay = run(request)
+                check(exact(item["trace"].asJsonArray.last(), replay["event"]))
+                check(exact(result["blob"], replay["blob"]))
+                val changed = p.deepCopy()
+                changed.addProperty("fail_at", result["draws"].asJsonArray[0].asLong + 1)
+                request.add("program", changed)
+                check(run(request)["event"].asJsonObject["verdict"].asString == "pass")
+                changed.addProperty("hi", result["draws"].asJsonArray[0].asLong - 1)
+                check(runCatching { run(request) }.isFailure)
+                replayed++
+            } else if (kind in setOf("integer", "boolean") && !p.has("fail_at")) {
+                request.add("seed", item["seed"])
+                request.add("budget", corpus["settings"].asJsonObject["test_cases"])
+                val actual = run(request)
+                check(exact(item["trace"], actual["trace"])) { "Trace mismatch for $request" }
+                check(exact(result, actual["result"]))
+                generated++
+            } else skipped++
+        }
+    }
+    check(generated > 0 && replayed > 0)
+    println("$generated full traces, $replayed final replays with controls, $skipped skipped")
+}

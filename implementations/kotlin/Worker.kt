@@ -1,0 +1,134 @@
+package aufheben
+
+import com.google.gson.*
+
+private fun JsonElement.number(): String {
+    if (isJsonPrimitive) return asString
+    require(asJsonArray.size() == 2 && asJsonArray[0].asString == "integer")
+    return asJsonArray[1].asString
+}
+
+private fun JsonObject.long(name: String) = get(name).number().toLong()
+private fun JsonObject.flag(name: String) = get(name)?.asBoolean == true
+private fun JsonObject.kind() = get("kind").asString
+
+private fun Trial.draw(p: JsonObject): Any {
+    fun int() = integer(p.long("lo"), p.long("hi"))
+    return when (p.kind()) {
+        "integer" -> int()
+        "boolean" -> boolean()
+        "weighted" -> boolean(p["p"].asDouble)
+        "affine" -> Math.addExact(Math.multiplyExact(int(), p.long("scale")), p.long("offset"))
+        "constant" -> p["value"]
+        "sample", "branch" -> {
+            val sample = p.kind() == "sample"
+            val xs = p[if (sample) "values" else "parts"].asJsonArray
+            val item = xs[integer(0, xs.size() - 1L).toInt()]
+            if (sample) item else draw(item.asJsonObject)
+        }
+        "tuple" -> p["parts"].asJsonArray.map { draw(it.asJsonObject) }
+        else -> error("unsupported generator")
+    }
+}
+
+private fun Trial.execute(p: JsonObject, final: Boolean): Map<String, Any> {
+    fun int() = integer(p.long("lo"), p.long("hi"))
+    val draws = when (p.kind()) {
+        "dependent" -> {
+            val a = int()
+            val b = int()
+            listOf(a, b, integer(minOf(a, b), maxOf(a, b)))
+        }
+        "counted", "counted-sum" -> {
+            val n = int()
+            require(n in 0..4096)
+            val max = p.long("hi")
+            val bound = if (p.flag("sized")) max / maxOf(1L, n) else max
+            listOf(n) + List(n.toInt()) { integer(if (p.flag("sized")) 0L else p.long("lo"), bound) }
+        }
+        else -> listOf(draw(p))
+    }
+    val verdict = if (final && p.kind() == "tuple") "fail"
+    else if (p.has("fail_at") || p.has("multiple_of") || p.flag("even_only")) {
+        val x = when (p.kind()) {
+            "counted" -> draws.first()
+            "counted-sum" -> draws.drop(1).fold(0L) { sum, v -> Math.addExact(sum, v as Long) }
+            else -> draws.last()
+        } as Long
+        when {
+            p.flag("even_only") && x % 2 != 0L -> "reject"
+            p.has("multiple_of") && x % p.long("multiple_of") != 0L -> "reject"
+            p.has("fail_at") && x >= p.long("fail_at") &&
+                (!p.has("fail_through") || x <= p.long("fail_through")) -> "fail"
+            else -> "pass"
+        }
+    } else "pass"
+    return mapOf("phase" to if (final) "final" else "generate",
+        "draws" to draws, "verdict" to verdict,
+        "choice_nodes" to choices.map {
+            mapOf("type" to it.type, "value" to it.value, "constraints" to it.constraints, "was_forced" to it.forced)
+        })
+}
+
+internal fun respond(request: JsonObject): Any {
+    val p = request["program"].asJsonObject
+    val op = request["op"]?.asString ?: "run"
+    if (op == "replay") {
+        require(p.has("fail_at") || p.kind() == "tuple")
+        val trial = Trial(null, Recording.decode(request["blob"].asString))
+        val event = trial.execute(p, true)
+        require(event["verdict"] != "reject")
+        return mapOf("event" to event, "blob" to Recording.encode(trial.choices.map { it.value }))
+    }
+    require(op == "run")
+    val budget = request["budget"].asInt
+    require(budget in 1..10000)
+    val parent = Stream(request["seed"].number().toULong())
+    val trace = mutableListOf<Map<String, Any>>()
+    var result = mapOf("status" to "pass")
+    var passes = 0
+    var rejects = 0
+    while (passes < budget) {
+        val trial = Trial(if (trace.isEmpty() && budget > 1) null else parent.trial())
+        val event = trial.execute(p, false)
+        trace += event
+        when (event["verdict"]) {
+            "pass" -> {
+                passes++
+                require(passes < 10 || passes == budget || trial.choices.size < 2) { "mutation schedule unsupported" }
+            }
+            "reject" -> {
+                rejects++
+                if (passes < 10 && rejects >= 50 && !p.flag("suppress_filter")) {
+                    result = mapOf("status" to "health_check", "check" to "filter_too_much")
+                    break
+                }
+                if (rejects > 458 + 100 * passes) {
+                    if (passes == 0) result = mapOf("status" to "unsatisfiable")
+                    break
+                }
+            }
+            else -> error("worker shrink schedule unsupported")
+        }
+        if (trial.choices.isEmpty()) break
+    }
+    return mapOf("trace" to trace, "result" to result)
+}
+
+internal fun wire(x: Any?): Any? = when (x) {
+    Long.MIN_VALUE -> listOf("integer", x.toString())
+    is List<*> -> x.map(::wire)
+    is Map<*, *> -> x.mapValues { wire(it.value) }
+    else -> x
+}
+
+fun main() {
+    val gson = GsonBuilder().serializeNulls().create()
+    for (line in System.`in`.bufferedReader().lineSequence()) {
+        try {
+            println(gson.toJson(wire(respond(JsonParser.parseString(line).asJsonObject))))
+        } catch (e: Exception) {
+            println(gson.toJson(mapOf("error" to (e.message ?: "invalid request"))))
+        }
+    }
+}

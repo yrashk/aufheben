@@ -1,0 +1,46 @@
+local h = require "hegel"
+local codec = require "recording"
+local function run(seed, cases, property)
+    return h.check({seed=seed, cases=cases}, property)
+end
+
+local ok = run(19, 100, function(tc)
+    local n = tc:integer(1, 50)
+    local i = tc:integer(1, n)
+    local j = n + 1 - i
+    return j >= 1 and j <= n and n + 1 - j == i
+end)
+assert(ok.status == "pass")
+
+local function broken(tc)
+    local n = tc:integer(1, 50)
+    local i = tc:integer(1, n)
+    return n - i >= 1
+end
+local bad = run(19, 100, broken)
+assert(bad.status == "fail" and bad.values[1] == 1 and bad.values[2] == 1)
+assert(h.replay(bad.blob, broken).verdict == "fail")
+local changed = h.replay(bad.blob, function(tc) return tc:integer(1,50) == 1 end)
+assert(changed.verdict == "pass" and changed.blob == "AAEAAAAACgEAAAAB")
+assert(not pcall(h.replay, bad.blob, function(tc) return tc:boolean() end))
+assert(not pcall(h.replay, changed.blob, broken))
+assert(not pcall(h.replay, "?", broken))
+assert(not pcall(h.replay, changed.blob, function(tc) return tc:integer(2,50) > 1 end))
+
+local choices = {math.mininteger, -129, -128, -1, 0, true, false, 127, 128, math.maxinteger}
+local roundtrip = codec.decode(codec.encode(choices))
+for i, v in ipairs(choices) do assert(roundtrip[i] == v) end
+
+local first = run(42, 1, function(tc) return tc:integer(1,12) == 3 end)
+assert(first.status == "pass")
+local function reject(tc)
+    tc:integer(1,1)
+    return "reject"
+end
+assert(run(19, 5, reject).check == "filter_too_much")
+assert(h.check({cases=5, suppress_filter=true}, reject).status == "unsatisfiable")
+assert(run(42, 50, function(tc)
+    return tc:boolean(1) and not tc:boolean(0)
+end).status == "pass")
+assert(not pcall(run, 42, 5, function() error("property error") end))
+print("Lua checks passed")

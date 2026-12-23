@@ -54,6 +54,9 @@ before retirement. Keep the two Ruby and two Swift API targets distinct.
 | Language | Intended toolchain | Status |
 | --- | --- | --- |
 | Ada | GNAT 14.2 | [Property callbacks](ada/README.md) and dependent integer draws |
+| C | C11 with 128-bit integers, zlib | [Borrowed cases and caller-owned context](c/README.md), json-c worker |
+| Kotlin | Kotlin/JVM 2.1, JDK 21 | [Property callbacks](kotlin/README.md), Gson worker |
+| Lua | Lua 5.4 with 64-bit integers | [Case methods and replay](lua/README.md), dkjson worker |
 | Dart | Dart VM 3.14.5 | [Boolean and integer draws](dart/README.md) |
 | Fortran | GNU Fortran 14.2 | [Property callbacks](fortran/README.md) and bounded generation |
 | Free Pascal | FPC 3.2.2 | [Object Pascal callbacks](pascal/README.md) and dependent draws |

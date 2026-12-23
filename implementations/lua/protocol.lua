@@ -1,0 +1,103 @@
+local h = require "hegel"
+local json = require "dkjson"
+
+local function draw(tc, p)
+    local k = p.kind
+    if k == "integer" then return tc:integer(p.lo, p.hi) end
+    if k == "boolean" then return tc:boolean() end
+    if k == "weighted" then return tc:boolean(p.p) end
+    if k == "constant" then return p.value end
+    if k == "sample" then
+        local i = tc:integer(0,#p.values-1)
+        tc.nodes[#tc.nodes].label = "sample"
+        return p.values[1+i]
+    end
+    if k == "affine" then return p.offset + p.scale*tc:integer(p.lo,p.hi) end
+    if k == "branch" then return draw(tc, p.parts[1+tc:integer(0,#p.parts-1)]) end
+    if k == "tuple" then
+        local xs = {}
+        for i, part in ipairs(p.parts) do xs[i] = draw(tc, part) end
+        return xs
+    end
+    error("unsupported generator")
+end
+
+local function parse_seed(seed)
+    if math.type(seed) == "integer" and seed >= 0 then return seed end
+    assert(type(seed) == "table" and seed[1] == "integer", "invalid seed")
+    local digits, value = seed[2], 0
+    assert(digits:match("^[1-9]%d*$") and (#digits < 20 or
+        (#digits == 20 and digits <= "18446744073709551615")), "invalid seed")
+    for digit in digits:gmatch(".") do value = 10*value + tonumber(digit) end
+    assert(value < 0, "noncanonical seed")
+    return value
+end
+
+local function run(request)
+    local p, trace = request.program, {}
+    if type(p.lo) == "table" and p.lo[1] == "integer" and p.lo[2] == "-9223372036854775808" then
+        p.lo = math.mininteger
+    end
+    local replay = request.op == "replay"
+    assert(replay or (request.op or "run") == "run", "unsupported operation")
+    local function property(tc)
+        local x
+        if p.kind == "dependent" then
+            local a, b = tc:integer(p.lo,p.hi), tc:integer(p.lo,p.hi)
+            x = tc:integer(math.min(a,b), math.max(a,b))
+            tc.draws = {a,b,x}
+        elseif p.kind == "counted" or p.kind == "counted-sum" then
+            assert(0 <= p.lo and p.hi <= 10000, "unsupported count range")
+            local n = tc:integer(p.lo,p.hi)
+            tc.draws = {n}
+            local total = 0
+            for i = 1, n do
+                local value = tc:integer(p.sized and 0 or p.lo,
+                    p.sized and (p.hi // n) or p.hi)
+                total = total + value
+                tc.draws[i+1] = value
+            end
+            x = p.kind == "counted" and n or total
+        else
+            x = draw(tc,p)
+            tc.draws = {x}
+        end
+        if replay and p.kind == "tuple" then return false end
+        if type(x) == "boolean" then x = x and 1 or 0 end
+        if (p.even_only and x%2 ~= 0) or (p.multiple_of and x%p.multiple_of ~= 0) then
+            return "reject"
+        end
+        return not (p.fail_at and x >= p.fail_at and (not p.fail_through or x <= p.fail_through))
+    end
+    local function event(tc)
+        local nodes = {}
+        for i, node in ipairs(tc.nodes) do
+            nodes[i] = {type=node.type, constraints=node.constraints, value=node.value, was_forced=node.was_forced}
+            if node.type == "integer" then node.constraints.weights = json.null end
+        end
+        return {draws=tc.draws, choice_nodes=nodes, verdict=tc.verdict,
+                phase=replay and "final" or "generate"}
+    end
+    if replay then
+        local tc = h.replay(request.blob, property)
+        assert(tc.verdict == "fail" or (p.fail_at and tc.verdict == "pass"), "did not reproduce")
+        return {event=event(tc), blob=tc.blob}
+    end
+    local result = h.check({
+        seed=parse_seed(request.seed), cases=request.budget, suppress_filter=p.suppress_filter,
+        observe=function(tc) trace[#trace+1] = event(tc) end
+    }, property)
+    assert(result.status ~= "fail", "shrink trace unsupported")
+    return {trace=trace, result=result}
+end
+
+-- Only the sentinel at the signed lower endpoint needs an integer tag.
+local function encode(x)
+    if x == math.mininteger then return {"integer", tostring(x)} end
+    if type(x) == "table" and x ~= json.null then
+        for k, v in pairs(x) do x[k] = encode(v) end
+    end
+    return x
+end
+
+return function(request) return encode(run(request)) end

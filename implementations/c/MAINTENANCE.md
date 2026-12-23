@@ -1,0 +1,42 @@
+# C development
+
+Run in this directory with GCC or Clang, zlib 1.2.9+ and json-c 0.18.
+The public library and tests need no JSON library.
+
+```sh
+make test
+make build/worker build/verify
+./build/verify ../../fixtures/fixtures.json ../../fixtures/extra.json
+cc -O1 -g -fsanitize=address,undefined -std=c11 tests.c hegel.c -lm -lz -o build/sanitize
+./build/sanitize
+cd ../../properties
+python differential.py --vary-budget --cases 12 --seed 334 \
+  --family integer --family weighted --family boolean --family probability-edges \
+  --family probability-neighbors --family probability-mantissa --family probability-half \
+  --out /tmp/c-basic.json --worker ../implementations/c/build/worker
+```
+
+The 84 generated programs above matched with Hegel 0.6.1 and core 0.53.8.
+At seed 382, 30 cases each of integer-landmarks, integer-tails and
+integer-int63 also matched. All 30 signed-endpoints and 30
+signed-cardinality programs returned unsupported. The worker accepts
+plain signed 64-bit integer and Boolean generation, including weighted
+probabilities. It rejects requests with filters or failure conditions.
+The worker does not yet expose replay on the wire. The standalone verifier
+compared draws in 232 scalar generation runs and replayed 116 final
+failures, including changed predicates and incompatible bounds. It skipped
+174 other runs. It does not check the shrink schedule or choice metadata.
+
+The native suite and sanitizer run passed. The three guide programs
+exited zero. Their documented mutations exited one, respectively
+reporting zero, one row, and a one-element buffer. Replaying the one-row
+recording failed before repair and passed after repair.
+
+A case supports up to 64 signed integer and Boolean choices. Input
+recordings can be raw or zlib compressed. Output always uses a raw V1
+envelope, so compressed reference bytes may differ. The local reducer
+tries each coordinate's nearest zero then bisects. It drops unused
+suffixes and confirms the final failure. It does not reproduce the
+reference shrink schedule, regenerate suffixes or guarantee a minimal
+result on non-monotone predicates. System math rounding can differ in
+the tails.

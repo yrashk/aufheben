@@ -109,3 +109,14 @@ origin and the pinned GitHub source in the corresponding NATIVE.md section.
 A port with no upstream target shows **New API**. For languages with
 multiple public APIs, `api_example` identifies an example call. The build
 checks that the named symbol occurs in the entry file.
+
+### More examples
+
+Use [the lesson template](../implementations/EXAMPLE-TEMPLATE.md) for
+one question at a time. Register each question in the
+[topic catalog](../implementations/example-topics.json). The same ID can
+describe zero-based C positions and one-based Lua positions. The site
+lists each question once in its chapter menu. Run
+`python docs/examples.py --json` to see current topics and the unconverted
+sections in each guide. Only the registered examples satisfy the new
+structural check. A passing check does not establish runtime behavior.

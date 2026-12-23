@@ -1,6 +1,7 @@
 """Compare tracked frontend sources with the baseline archives, without building them."""
 import argparse
 import difflib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -11,7 +12,8 @@ sys.path.insert(0, str(HERE.parent / 'baselines'))
 from prepare import ARCHIVES, DEFAULT, PIN, PINS, fetch, verify
 
 SHARED = {'ruby': ('meganemura', 'meganemura-adapted', 'hiasinho'), 'swift': ('nassersala', 'semantical')}
-NEW = {'julia', 'nim', 'racket', 'sbcl', 'zig'}
+UPSTREAM = {p['directory'] for p in json.loads((HERE.parent / 'docs/ports.json').read_text())
+            if p['baseline']}
 SUFFIXES = set('.py .pyi .go .ex .exs .erl .hrl .clj .hs .lean .odin .rb .swift .rs .ml .mli .ts .cs .fs .java .cpp .h .hpp'.split())
 
 
@@ -104,7 +106,7 @@ def audit(language, cache, offline, diff):
                 sys.stdout.writelines(difflib.unified_diff(old, new, name+'/'+source, str(local)))
 
 
-LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name not in NEW) + [p.parent.name+'-adapted' for p in sorted(HERE.glob('*/adapted'))]
+LANGUAGES = sorted(p.name for p in HERE.iterdir() if (p/"README.md").is_file() and p.name in UPSTREAM) + [p.parent.name+'-adapted' for p in sorted(HERE.glob('*/adapted'))]
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

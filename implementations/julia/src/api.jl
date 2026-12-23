@@ -47,7 +47,7 @@ end
 
 # For dependent generators, removing a count can remove later draws.
 # Replay the generator to discover the actual new shape before testing.
-function reduce_compound(property, g, tc, seed, i)
+function reduce_compound(property, g, tc, r, seed, i)
     best = tc
     function propose(index, candidate)
         xs = tape(best)
@@ -63,6 +63,47 @@ function reduce_compound(property, g, tc, seed, i)
         property(value) && return false
         best = trial
         true
+    end
+    # A shorter shape can need a different suffix to keep failing.
+    # Try small selectors once, before coordinate minimization. Only
+    # restart the suffix if the strict attempt actually dropped choices.
+    for index in eachindex(tc.nodes)
+        index <= length(best.nodes) || break
+        node = best.nodes[index]
+        node["type"] == "integer" && !node["was_forced"] || continue
+        node["constraints"]["min_value"] == 0 && 0 < node["value"] <= 10 || continue
+        for candidate in 0:Int(node["value"])-1
+            xs = tape(best)
+            xs[index] = candidate
+            trial = Case(nothing, xs; strict=true)
+            value = try
+                g.draw(trial)
+            catch err
+                err isa Interrupted || rethrow()
+                break
+            end
+            length(trial.nodes) < length(xs) || break
+            validprefix(tape(trial), xs) || break
+            if !property(value)
+                best = trial
+                break
+            end
+            length(trial.nodes) == index && continue
+            prefix = xs[1:index]
+            improved = false
+            for _ in 1:3
+                fresh = Case(spawn!(r), prefix)
+                value = g.draw(fresh)
+                length(fresh.nodes) < length(xs) || continue
+                validprefix(prefix, tape(fresh)) || continue
+                if !property(value)
+                    best = fresh
+                    improved = true
+                    break
+                end
+            end
+            improved && break
+        end
     end
     function simplify(index)
         node = best.nodes[index]
@@ -105,11 +146,11 @@ function reduce_failure(property, g, tc, r, seed, i)
     all(n -> n["type"] in ("integer", "boolean"), tc.nodes) ||
         throw(ArgumentError("callback reduction requires integer or Boolean choices"))
     if length(tc.nodes) != 1 || only(tc.nodes)["type"] != "integer"
-        return reduce_compound(property, g, tc, seed, i)
+        return reduce_compound(property, g, tc, r, seed, i)
     end
     c = only(tc.nodes)["constraints"]
     lo, hi = c["min_value"], c["max_value"]
-    big(hi) - lo <= typemax(Int) || return reduce_compound(property, g, tc, seed, i)
+    big(hi) - lo <= typemax(Int) || return reduce_compound(property, g, tc, r, seed, i)
     p = Object("kind"=>"integer", "lo"=>lo, "hi"=>hi)
     trace = Object[Object("choice_nodes"=>tc.nodes)]
     # Rebuild the public value on every trial, including mapped generators.

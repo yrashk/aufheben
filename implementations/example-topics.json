@@ -1,0 +1,548 @@
+{
+  "topics": {
+    "receipt-prefix": "Determine which prices a stored count consumes.",
+    "shorter-packet": "Shrink the count without losing a failure.",
+    "fresh-suffix": "Recover a failure when removing readings changes the total.",
+    "dependent-index": "Construct an in-bounds index from a generated length."
+  },
+  "guides": {
+    "ada": {
+      "pending": [
+        "How can one reading turn into four?",
+        "Why does the seventeenth reading go missing?",
+        "What if the empty sample passes?",
+        "Can a filter rule out every failure?",
+        "Why did two readings change together?",
+        "Read a saved counterexample",
+        "Keep the first two readings",
+        "Can two readings share a limit of 65?",
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "Read past an old stop",
+        "When does compression win?",
+        "Why two identical tuples can be different tests",
+        "How many digits fit in a short recording?"
+      ],
+      "topics": {}
+    },
+    "blood": {
+      "pending": [
+        "Shrink and replay a counterexample",
+        "Generate bytes and Unicode text",
+        "Shrink a variable-length list",
+        "Shrink a fixed pair",
+        "Generate and shrink counted sequences",
+        "Independent child streams",
+        "Generate and replay binary trees",
+        "Structured draws",
+        "Generate and replay addresses and UUIDs",
+        "Generate and replay floating-point values",
+        "Why can a shorter list be harder to save?",
+        "How far back can a recording copy?"
+      ],
+      "topics": {}
+    },
+    "clever": {
+      "pending": [
+        "Find and shrink a failure",
+        "Replay an affine failure",
+        "Check dependent bounds",
+        "Does a minus sign cost a byte?",
+        "Replay an integer list",
+        "Unicode and binary data",
+        "Clone a test case",
+        "Addresses and UUIDs",
+        "Keep the binary64 choice when drawing a binary32 value",
+        "Keep the same recording after replay",
+        "How far back can a recording copy?"
+      ],
+      "topics": {}
+    },
+    "clojure": {
+      "pending": [
+        "Nested collections and replay",
+        "Sampling positions",
+        "Cloned streams"
+      ],
+      "topics": {}
+    },
+    "cobol": {
+      "pending": [
+        "Prepare GnuCOBOL",
+        "How can one reading turn into four?",
+        "Why does the seventeenth reading go missing?",
+        "What if the empty sample passes?",
+        "Can a filter rule out every failure?",
+        "Why did two readings change together?",
+        "Replay a negative balance",
+        "Can two prices share a limit of 65 cents?",
+        "When does an empty packet fail?",
+        "Read past a stop marker",
+        "What changes at the 128th reading?",
+        "Which recording should I keep?",
+        "Write an addition property",
+        "Copy whole subtuples",
+        "Two prices from the same quantity"
+      ],
+      "topics": {}
+    },
+    "cpp": {
+      "pending": [
+        "Dependent integers",
+        "Unused text on replay",
+        "Can the same packet trip the alarm?",
+        "What if an empty packet fails?",
+        "Which reading keeps the alarm on?",
+        "Why does changing the maximum break replay?"
+      ],
+      "topics": {}
+    },
+    "cpp/adapted": {
+      "pending": [
+        "Collections and failure replay",
+        "Counted sequences"
+      ],
+      "topics": {}
+    },
+    "csharp": {
+      "pending": [
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "How can two readings fit under a limit of 66?",
+        "Do the first and last readings agree?"
+      ],
+      "topics": {}
+    },
+    "dart": {
+      "pending": [
+        "Using the runner",
+        "Draw a pair",
+        "Keep pairs together",
+        "Give each pair its own range",
+        "Turn two digits into an even and an odd number",
+        "Inspect a UUID before and after formatting",
+        "Leave exactly one float between the bounds",
+        "Why did a float round down?",
+        "Pick a meeting time between two hours",
+        "Move a range without changing its width",
+        "Replay one integer after changing the property",
+        "Change a formula on a saved pair",
+        "Why two equal quantities take fewer bytes",
+        "Read just the first two prices",
+        "When does a stop become a required item?",
+        "Can one extra reading change the first two?",
+        "What happens when the count changes?",
+        "Why does the seventeenth reading go missing?",
+        "Is a zero reading the same as no readings?",
+        "What happens to a single reading?",
+        "Which threes can disappear?",
+        "What does the packet add up to?",
+        "Can a shared limit silence the alarm?",
+        "Why try a larger packet after reaching zero?",
+        "Which reading broke the silence?",
+        "Can seven shrink to one?"
+      ],
+      "topics": {}
+    },
+    "elixir": {
+      "pending": [
+        "Can different recordings contain the same choice?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket",
+        "Sum the two prices"
+      ],
+      "topics": {}
+    },
+    "elixir/adapted": {
+      "pending": [
+        "Binary trees"
+      ],
+      "topics": {}
+    },
+    "erlang": {
+      "pending": [
+        "Can different recordings contain the same choice?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket",
+        "Sum the two prices"
+      ],
+      "topics": {}
+    },
+    "fortran": {
+      "pending": [
+        "Read the same byte two ways",
+        "Keep the first two readings",
+        "What happens when the count changes?",
+        "How many readings fit?",
+        "Read past an old stop",
+        "When does one byte matter?",
+        "Why two identical tuples can be different tests",
+        "How many digits fit in a short recording?"
+      ],
+      "topics": {}
+    },
+    "fsharp": {
+      "pending": [
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "Why does a smaller budget invalidate a recording?",
+        "Do the first and last readings agree?"
+      ],
+      "topics": {}
+    },
+    "go": {
+      "pending": [
+        "Unused text on replay",
+        "What if an empty packet fails?"
+      ],
+      "topics": {}
+    },
+    "haskell": {
+      "pending": [
+        "Can different recordings contain the same choice?",
+        "Unused text on replay",
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "Why does changing the maximum break replay?"
+      ],
+      "topics": {}
+    },
+    "java": {
+      "pending": [
+        "Can two items fit under a limit of 256?",
+        "Child streams",
+        "When does an empty packet fail?"
+      ],
+      "topics": {}
+    },
+    "julia": {
+      "pending": [],
+      "language": "julia",
+      "topics": {
+        "Which prices belong to the receipt?": "receipt-prefix",
+        "Can a packet lose two readings?": "shorter-packet",
+        "Why replace a reading when shrinking a packet?": "fresh-suffix"
+      }
+    },
+    "lean": {
+      "pending": [
+        "Structural choices and replay",
+        "Can a larger number take less space?",
+        "Unused text on replay",
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?"
+      ],
+      "topics": {}
+    },
+    "lira": {
+      "pending": [
+        "Run the example",
+        "Try a weighted draw",
+        "Can true stand in for one?",
+        "Try a copy",
+        "Apply a formula after copying a choice",
+        "What does the saved length include?",
+        "Can the receipt stop at two items?",
+        "When does a stop become a required item?",
+        "Does the last reading trip the alarm?",
+        "Why does a third reading invalidate the second?",
+        "What happens when the count changes?",
+        "Does an empty sample count as a pair?",
+        "Why does a shared limit add retries?",
+        "Why can a failing count never occur?",
+        "Can two readings shrink together?",
+        "Can the same packet trip the alarm?"
+      ],
+      "topics": {}
+    },
+    "logtalk": {
+      "pending": [
+        "Load the objects",
+        "Split a distance at a generated point",
+        "Nested Boolean properties",
+        "Check both ends of a network",
+        "Check an open floating-point interval",
+        "Replay the same choice at two widths",
+        "Recheck a saved integer with two objects",
+        "What changes at 48 bytes?",
+        "Read only the first two prices",
+        "Can a generated receipt exceed the budget?",
+        "What if the receipt starts with a count?",
+        "What is the total on this receipt?",
+        "Reproduce",
+        "When does a stop become a required item?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket"
+      ],
+      "topics": {}
+    },
+    "nim": {
+      "pending": [
+        "Why does the sign need its own byte?",
+        "How far apart are the two copies?"
+      ],
+      "topics": {}
+    },
+    "ocaml": {
+      "pending": [
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "Why does changing the maximum break replay?",
+        "Can a long recording round-trip unchanged?"
+      ],
+      "topics": {}
+    },
+    "ocaml/adapted": {
+      "pending": [
+        "Why does sharing the limit change the result?",
+        "Does the count belong in the total?"
+      ],
+      "topics": {}
+    },
+    "odin": {
+      "pending": [
+        "Replay two readings from a wide range",
+        "Can a negative number come back positive?",
+        "How far apart are the two copies?"
+      ],
+      "topics": {}
+    },
+    "pascal": {
+      "pending": [
+        "Replay a reading after changing the alarm threshold",
+        "What happens when the count changes?",
+        "How many readings fit?",
+        "Read only the first two prices",
+        "Read past a stop marker",
+        "Why two identical tuples can be different tests",
+        "When does one byte matter?",
+        "How many digits fit in a short recording?"
+      ],
+      "topics": {}
+    },
+    "prolog": {
+      "pending": [
+        "Run the two checks",
+        "Split a distance at a generated point",
+        "Nested products",
+        "Check IP addresses and UUIDs",
+        "Check an open floating-point interval",
+        "Keep the first two readings",
+        "Can the readings add up to more than ten?",
+        "Let the first number tell you how many to read",
+        "Sum only the requested readings",
+        "What changes at 48 bytes?",
+        "When does a stop become a required item?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket"
+      ],
+      "topics": {}
+    },
+    "python": {
+      "pending": [
+        "Can a failure come back on the third try?",
+        "Shrink two prices to the first failing pair",
+        "Swap items between two baskets",
+        "Will saving the same readings produce the same bytes?",
+        "What does a two-item receipt cost?",
+        "Keep the first failing total",
+        "Why try a larger packet after reaching zero?",
+        "Which reading broke the silence?",
+        "Can seven shrink to one?"
+      ],
+      "topics": {}
+    },
+    "racket": {
+      "pending": [
+        "Which draws change the next value?",
+        "Which readings count toward the total?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket",
+        "Use the engine",
+        "Floating-point generation",
+        "Will saving the same readings produce the same bytes?"
+      ],
+      "topics": {}
+    },
+    "rattle": {
+      "pending": [
+        "What the contracts say"
+      ],
+      "topics": {}
+    },
+    "ruby": {
+      "pending": [
+        "Which prices belong to the receipt?"
+      ],
+      "topics": {}
+    },
+    "ruby/hiasinho": {
+      "pending": [
+        "Load one dice game at a time"
+      ],
+      "topics": {}
+    },
+    "ruby/meganemura": {
+      "pending": [
+        "Load one dice game at a time"
+      ],
+      "topics": {}
+    },
+    "rust": {
+      "pending": [
+        "Structural collections and binary trees",
+        "Can the same packet trip the alarm?",
+        "What if an empty packet fails?",
+        "Which reading keeps the alarm on?",
+        "How much can the third reading use?"
+      ],
+      "topics": {}
+    },
+    "rust/adapted": {
+      "pending": [
+        "Public float generators"
+      ],
+      "topics": {}
+    },
+    "sbcl": {
+      "pending": [
+        "Replay a shorter shopping list",
+        "When does a stop become a required item?",
+        "Which prices belong to the receipt?",
+        "Keep the first failing total",
+        "Keep one price",
+        "Lower the first price",
+        "Shrink to an empty basket"
+      ],
+      "topics": {}
+    },
+    "smalltalk": {
+      "pending": [
+        "Shrink a reading after changing units",
+        "Why would a shrinker make a number bigger?",
+        "Can two different failures shrink to the same pair?",
+        "Pick a character from a custom alphabet",
+        "Share a budget between readings",
+        "When is a reading a count?",
+        "Give a child its own stream",
+        "Draw a nested tuple",
+        "Turn two digits into an even and an odd number",
+        "Draw a third integer between the first two",
+        "Why does a replay of one fail a limit of one?",
+        "When does a stop become a required item?",
+        "When does compression pay off?",
+        "How far back can a recording copy?",
+        "Which prices belong to the receipt?"
+      ],
+      "topics": {}
+    },
+    "swift": {
+      "pending": [
+        "Nassersala",
+        "Semantical",
+        "Can different recordings contain the same choice?",
+        "Collections and filter retries",
+        "Why does sharing the limit change the result?",
+        "When does an empty packet fail?",
+        "Why does the third choice stop fitting?"
+      ],
+      "topics": {}
+    },
+    "swift/nassersala": {
+      "pending": [
+        "Add the Swift package",
+        "Why does sharing the limit change the result?",
+        "Does the count belong in the total?"
+      ],
+      "topics": {}
+    },
+    "swift/semantical": {
+      "pending": [
+        "Add the Swift package",
+        "Why does sharing the limit change the result?",
+        "Does the count belong in the total?"
+      ],
+      "topics": {}
+    },
+    "typescript": {
+      "pending": [
+        "Address and recursive generator update",
+        "Unused text on replay",
+        "Can two recordings hold the same number?",
+        "Which prices belong to the receipt?",
+        "Why does 66 work when 65 fails?"
+      ],
+      "topics": {}
+    },
+    "v": {
+      "pending": [
+        "Binary and Unicode values",
+        "Limits",
+        "Wide failure tapes",
+        "Child streams",
+        "Nested generators",
+        "Floating-point choices",
+        "Recursive binary trees",
+        "How far apart are the two copies?"
+      ],
+      "topics": {}
+    },
+    "zig": {
+      "pending": [
+        "Native properties",
+        "Replay a day of meter readings",
+        "Skip the last meter reading",
+        "Positions, dependent lists and filters",
+        "Nested choices and uniqueness",
+        "Count-prefixed draws",
+        "Mixed primitive tuples"
+      ],
+      "topics": {}
+    },
+    "clojure/adapted": {
+      "pending": [],
+      "language": "clojure",
+      "topics": {
+        "How do you generate a valid index?": "dependent-index"
+      }
+    },
+    "ruby/meganemura-adapted": {
+      "pending": [],
+      "language": "ruby",
+      "topics": {
+        "How do you generate a valid index?": "dependent-index"
+      }
+    },
+    "c": {
+      "language": "c",
+      "pending": [],
+      "topics": {
+        "Does moving forward keep an index inside a circular buffer?": "dependent-index"
+      }
+    },
+    "lua": {
+      "language": "lua",
+      "pending": [],
+      "topics": {
+        "Can you reverse a position twice?": "dependent-index"
+      }
+    },
+    "kotlin": {
+      "language": "kotlin",
+      "pending": [],
+      "topics": {
+        "Where does the first item land after reversal?": "dependent-index"
+      }
+    }
+  }
+}
