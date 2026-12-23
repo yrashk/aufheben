@@ -143,7 +143,7 @@ def worker_link(label, key, links):
                            for url,project in targets)
 
 
-def render_guide(path, p, siblings, prefix):
+def render_guide(path, p, siblings, prefix, *, first_property=False):
     md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
     text = path.read_text()
     text = re.sub(r'(?m)^<a id="[a-z0-9-]+"></a>$', "", text)
@@ -192,7 +192,34 @@ def render_guide(path, p, siblings, prefix):
                 href = f'{root}/{target.relative_to(ROOT)}{sep}{fragment}'
             child.attrSet('href', href)
     require(headings, f'Missing title in {path}')
-    return md.renderer.render(tokens,md.options,{}), headings
+    def render(part):
+        return md.renderer.render(part, md.options, {})
+
+    if not first_property:
+        return render(tokens), headings, ''
+    # Split Markdown tokens before rendering so the two views share link
+    # resolution, source line numbers and syntax highlighting.
+    end = next((i for i, t in enumerate(tokens) if t.type == 'hr'), None)
+    intro = tokens[:end]
+    fences = [i for i, t in enumerate(intro) if t.type == 'fence']
+    titles = [i for i, t in enumerate(intro) if t.type == 'heading_open']
+    require(end and len(fences) == 1 and len(titles) == 3 and
+            [intro[i].tag for i in titles] == ['h2', 'h3', 'h4'] and
+            titles[1] < fences[0] < titles[2] and headings[2][1] == 'What to expect',
+            f'Expected a first property, one example and What to expect in {path}')
+    idx = fences[0]
+    fence = intro[idx]
+    require(fence.info.strip() not in ('', 'bash', 'sh', 'text') and fence.content.strip(),
+            f'Expected a language example in {path}')
+    start, stop = fence.map
+    url = f'{BLOB}/{path.relative_to(ROOT)}#L{start+2}-L{stop-1}'
+    lesson = f'''<section id="start" class="lesson">
+    <div class="lesson-copy">{render(intro[titles[1]:idx])}
+    <div class="expect">{render(intro[idx+1:])}</div></div>
+    <div class="listing"><div class="codehead">{esc(p["language"])} · Example
+    <a href="{url}">README.md · L{start+2}–{stop-1} ↗</a></div>
+    {render([fence]).replace('<pre>', '<pre tabindex="0">', 1)}</div></section>'''
+    return render(intro[:titles[1]] + tokens[end+1:]), headings[:1] + headings[3:], lesson
 
 
 def profile(p, data, report, items):
@@ -215,21 +242,9 @@ def profile(p, data, report, items):
     menu = ['<a href="#start">First property</a>']
     content = []
     for index, (key,label,path) in enumerate(pages):
-        html, headings = render_guide(path, p, siblings, key)
-        if not index:
-            title_html, rest = html.split('</h2>', 1)
-            lesson, separator, rest = rest.partition('<hr />')
-            require(separator and lesson.count('<pre>') == 1 and 'What to expect' in lesson,
-                    f'Missing first property in {path}')
-            explanation, example = lesson.split('<pre>', 1)
-            code, outcome_text = example.split('</pre>', 1)
-            opening = f'''<section id="start" class="lesson">
-            <div class="lesson-copy">{explanation}<div class="expect">{outcome_text}</div></div>
-            <div class="listing"><div class="codehead">{esc(p["language"])} · Example
-            <a href="{BLOB}/{path.relative_to(ROOT)}">README.md ↗</a></div>
-            <pre tabindex="0">{code}</pre></div></section>'''
-            html = title_html + '</h2>' + rest
-            headings = headings[:1] + headings[3:]
+        html, headings, lesson = render_guide(path, p, siblings, key, first_property=index == 0)
+        if lesson:
+            opening = lesson
         if key == 'native':
             menu.append('<a href="#sample">Property results</a>')
         menu.append(f'<a href="#{key}">{label}</a>')
