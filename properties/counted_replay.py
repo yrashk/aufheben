@@ -81,12 +81,13 @@ def validate_history(p, run):
         n, *xs = event["draws"]
         if len(xs) > n:
             raise ValueError(("invalid count or element", p, event))
+        value = sum(xs) if p["kind"] == "counted-sum" else n
         verdict = "pass"
         if len(xs) < n:
             verdict = "interrupted"
-        elif n % p.get("multiple_of", 1) or (p.get("even_only") and n % 2):
+        elif value % p.get("multiple_of", 1) or (p.get("even_only") and value % 2):
             verdict = "reject"
-        elif "fail_at" in p and p["fail_at"] <= n <= p.get("fail_through", n):
+        elif "fail_at" in p and p["fail_at"] <= value <= p.get("fail_through", value):
             verdict = "fail"
         if event["verdict"] != verdict or (event.get("accepted") and verdict != "fail"):
             raise ValueError(("incorrect counted verdict", p, event))
@@ -113,7 +114,7 @@ def validate_history(p, run):
 
     # A count-only predicate has a computable minimum even if a cached
     # proposal means the trace never marks the final tape as accepted.
-    if result["status"] == "fail" and p["lo"] == 0 and any(
+    if p["kind"] == "counted" and result["status"] == "fail" and p["lo"] == 0 and any(
             e["phase"] == "shrink" for e in run["trace"]):
         lower = max(0, p["fail_at"])
         divisor = p.get("multiple_of", 1)
