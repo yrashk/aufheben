@@ -3478,3 +3478,21 @@ invalid requests per path. The worker event and consumed payload are compared
 against the generated failure because direct reference replay omits the
 choice nodes and blob. These probes cover scalar integer and affine replay.
 They do not establish compatibility for other choice types or shrink traces.
+
+### Clever scalar generation and V landmark sampling
+
+Clever 0.4.0 at 0d98b2f matched 35 of 168 complete sampled families
+(210 histories), up from 14. It matched 393 frozen runs, 13,540 callbacks
+and 134 independent failure replays, skipping 346 unsupported histories.
+The native check exercised 4,096 seeds. Its reducer supports one signed
+integer or affine draw with a span up to 2⁶³ − 6 and signed 64-bit outputs.
+The [21-family campaign](properties/README.md#clever-shrinking-and-short-integer-tapes)
+at seed 1452321 found two generation differences in V 0.5.3. At cbd79be
+V deduplicates the combined narrow-range pool. Both one-draw witnesses
+and the fresh controls are in the [landmark comparison](properties/README.md#signed-32-bit-landmarks).
+All 33 paths matched 154 exact short failure tapes, including 32 cases
+where raw and compressed payloads tied in length.
+
+At cbd79be the 33 paths each matched 1,008 scalar histories and 566
+supplemental boundary checks. The latter include 96 repeated histories.
+The generation ranking is based on the separate six-per-family sample.

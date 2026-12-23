@@ -4349,3 +4349,80 @@ python scalar_matrix.py --seed 1452225 --cases 16 "${all[@]}" --out /tmp/scalar-
 python scalar_matrix.py --seed 1452311 --cases 16 "${all[@]}" --out /tmp/scalar-tapes-fresh.json
 python -m unittest test_scalar_replay test_scalar_matrix
 ```
+
+## Clever shrinking and short integer tapes
+
+Clever 0.4.0 now generates scalar failures. The [Clever guide](../implementations/clever/README.md)
+shows the native callback, threshold law and verifier. For the [fresh scalar
+campaign](reports/clever-scalar.json), run from this directory with the
+same Bash `all` array as the 33-path scalar tape comparison above.
+
+```bash
+families=()
+for k in threshold even mapped mapped-even unsigned-threshold window sparse-threshold \
+    divisible divisible-window negative-window offset-threshold crossing-window \
+    shifted-window shifted-divisible mapped-window descending-map integer-byte-window \
+    integer-tag-window int32-window signed-endpoints bounded-integral; do
+  families+=(--family "$k")
+done
+python differential.py "${families[@]}" --cases 48 --seed 1452321 --vary-budget \
+  --out /tmp/clever-scalar.json --worker ../implementations/clever/worker
+python short_tapes.py /tmp/short-tapes.json
+for name in clever-scalar short-tapes; do
+  python report_matrix.py "reports/$name.json" --out "/tmp/$name-matrix.json" "${all[@]}"
+done
+b=../implementations
+python recheck.py reports/clever-scalar.json --replay-only --check-fixed \
+  --worker "$b/clever/worker" --worker "$b/blood/worker" --worker "$b/v/build/worker" \
+  --worker "racket $b/racket/worker.rkt" --record /tmp/clever-scalar-replay.json \
+  --ids clever blood v racket
+python -m unittest test_short_tapes
+```
+
+The [154 singleton programs](reports/short-tapes-matrix.json) isolate exact
+integer serialization. With a single possible choice, no smaller failure can
+explain a different blob. All 33 paths agreed with hegeltest 0.6.1 over
+libhegel 0.53.8 on 103 shorter raw payloads, 32 ties and 19 shorter zlib
+streams. The reference emits raw bytes on ties. This result concerns
+signed 64-bit choices only.
+
+### Signed 32-bit landmarks
+
+The [initial Clever scalar comparison](reports/clever-scalar-before-matrix.json)
+at 0d98b2f identified two V differences. The [before report](reports/v-landmarks-before.json)
+has 96 programs and both reductions. Hegel took 2,524 and 3,025 attempts
+respectively to shrink them while preserving the mismatch category. To
+reproduce, build the V worker at 0d98b2f as `/tmp/v-before` and the corrected
+worker at cbd79be as described in the [V guide](../implementations/v/README.md).
+Run from `properties/` with the same 33-worker `all` array.
+
+```bash
+args235=(--family integer-byte-window --family int32-window --vary-budget)
+python differential.py "${args235[@]}" --cases 48 --seed 1452321 \
+  --worker /tmp/v-before --out /tmp/v-landmarks-before.json
+python differential.py "${args235[@]}" --cases 192 --seed 1452351 \
+  --worker ../implementations/v/build/worker --out /tmp/v-landmarks-fresh.json
+python landmark_pools.py /tmp/landmark-pools.json
+python recheck.py reports/v-landmarks-before.json --replay --check-fixed \
+  --worker ../implementations/v/build/worker --worker ../implementations/clever/worker \
+  --worker 'racket ../implementations/racket/worker.rkt'
+python report_matrix.py reports/{v-landmarks-before,v-landmarks-fresh,landmark-pools}.json \
+  --out /tmp/v-landmarks-matrix.json "${all[@]}"
+python -m unittest test_landmark_pools
+```
+
+V, Clever and Racket each matched the 96 initial histories and two reductions,
+including 73 independent replays and 73 changed predicates. The [pooled
+candidate checks](landmark_pools.py) place each signed landmark on the
+boundary and inside the interval, with spans below, at and above 256.
+The old V executable differed on 17 of the 84 inputs. Its replacement
+matched all 84.
+
+At cbd79be all 33 worker paths matched both the
+[1,008-program rerun](reports/clever-scalar-matrix.json) and the
+[566 boundary checks](reports/v-landmarks-matrix.json). These totals
+overlap by 96 program inputs from the original two failing families.
+The [separate replay report](reports/clever-scalar-replay.json) records
+747 independent failure replays and 747 changed predicates per worker
+in Clever, Blood, V and Racket. Those checks already matched before
+the V generation fix. The other 261 programs had no failure to replay.

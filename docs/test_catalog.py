@@ -370,6 +370,10 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('clever', cohort)
         for name, size, paths in [
                 ('seed-boundaries', 60, cohort),
+                ('short-tapes', 154, cohort),
+                ('clever-scalar-before', 1008, cohort),
+                ('v-landmarks', 566, cohort),
+                ('clever-scalar', 1008, cohort),
                 ('clever-original', 449, cohort),
                 ('clever-generation', 1718, {'clever', 'v', 'blood', 'racket'})]:
             report = json.loads((directory / f'{name}-matrix.json').read_text())
@@ -377,7 +381,13 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(len(inputs), size)
             self.assertEqual(workers.keys(), paths)
             for key, row in workers.items():
-                if name == 'clever-original' and key == 'clever':
+                if name == 'clever-scalar-before' and key == 'v':
+                    self.assertEqual(row['matched'], 1006)
+                    self.assertEqual(row['differences'], 2)
+                    self.assertEqual(row['difference']['index'], 773)
+                    self.assertEqual(row['difference']['rust'], 2**31)
+                    self.assertEqual(row['difference']['candidate'], 2**31 - 1)
+                elif name == 'clever-original' and key == 'clever':
                     self.assertEqual(row['differences'], 2)
                     self.assertEqual(row['difference']['index'], 192)
                     self.assertEqual(inputs[192]['seed'], 13156751560551314559)
@@ -388,9 +398,12 @@ class CatalogTest(unittest.TestCase):
 
     def test_clever_property_is_the_checked_law(self):
         package = DOCS.parent / 'implementations/clever'
-        code = (package / 'README.md').read_text().split('```clever\n', 1)[1].split('```', 1)[0]
-        self.assertIn('law orderedDraws', code)
-        self.assertIn(code, (package / 'worker.clvr').read_text())
+        snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
+        laws = ['orderedDraws', 'affineShrink', 'affineReplay']
+        for law, snippet in zip(laws, snippets, strict=True):
+            code = snippet.split('```', 1)[0]
+            self.assertIn('law ' + law, code)
+            self.assertIn(code, (package / 'worker.clvr').read_text())
 
     def test_probability_endpoints_keep_their_numeric_type(self):
         path = DOCS.parent / 'properties/reports/clever-probability-before.json'
@@ -433,12 +446,19 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(replay['sources'], sources)
             self.assertEqual(start, count)
             self.assertEqual(replay['workers'], {name: {'matched': count} for name in paths})
-        scalar = json.loads((directory / 'new-ports-scalar-replay.json').read_text())
-        name = 'blood-scalar.json'
-        self.assertEqual(scalar['sources'], {name: sha256((directory / name).read_bytes()).hexdigest()})
-        self.assertEqual(scalar['workers'], {
-            name: dict(replays=498, changed=498, skipped=174)
-            for name in ('blood', 'v', 'clever', 'racket')})
+        for report, name, replays, skipped in [
+                ('new-ports-scalar-replay.json', 'blood-scalar.json', 498, 174),
+                ('clever-scalar-replay.json', 'clever-scalar.json', 747, 261)]:
+            scalar = json.loads((directory / report).read_text())
+            raw = (directory / name).read_bytes()
+            self.assertEqual(scalar['sources'], {name: sha256(raw).hexdigest()})
+            campaign = json.loads(raw)
+            for key in ('libhegel', 'hegeltest'):
+                self.assertEqual(scalar[key], campaign[key])
+            self.assertEqual(sum(len(b['inputs']) for b in campaign['batches']), replays + skipped)
+            self.assertEqual(scalar['workers'], {
+                path: dict(replays=replays, changed=replays, skipped=skipped)
+                for path in ('blood', 'v', 'clever', 'racket')})
 
     def test_scalar_replay_table(self):
         from build import scalar_tape_table

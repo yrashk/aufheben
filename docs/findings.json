@@ -1592,6 +1592,35 @@
       "case": "A program reads zero, then stops. A second record holds the word 0xD800. Should that change the integer result?",
       "body": "```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"integer\",\"lo\":0,\"hi\":0,\"fail_at\":0},\"blob\":\"AAIAAAAACgEAAAAABAEAAAAA2AAA\"}\n```\n\nThe pinned Rust core reproduces the same failing zero as [F197](#F197). It checks that the second record contains four bytes, but no text draw interprets those bytes. Truncating the record by one byte must fail. This says nothing about accepting a surrogate as a character.\n\nIn the [initial 33-path comparison](properties/reports/scalar-tapes-before.json), Blood, Clever and V passed all 1,296 probes. Another 29 paths rejected the unused surrogate and the word 0x110000, matching 1,264. Odin also rejected unused binary and valid text records, matching 1,232. The [probe generator](properties/scalar_replay.py) checks raw and compressed inputs. The [comparison](properties/scalar_matrix.py) repeats valid tapes with a predicate that now passes. Reference replay exposes the verdict and failing draws but no new blob or choice nodes. For the worker protocol, the expected event and consumed tape come from the original generated failure.\n\n**After the fixes**, all 33 paths matched the original 1,296 probes and 1,232 probes at seed 1452311. Each column links to the report with the sample digest, tested revision and separate totals for failing, repaired and invalid inputs.",
       "scalar_tapes": true
+    },
+    {
+      "id": "F199",
+      "category": "Encoding",
+      "title": "Equal lengths keep the raw integer tape",
+      "case": "An integer can compress to exactly its original size. The pinned Rust writer chooses the raw envelope on a tie.",
+      "body": "**Try this singleton.** The generator can only draw one value, isolating the tape writer from random sampling and shrinking.\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":1099511629322,\"hi\":1099511629322,\"fail_at\":1099511629322},\"seed\":1,\"budget\":1}\n```\n\nThe choice takes six signed bytes. Its ten-byte header brings the payload to 16 bytes. The zlib stream is also 16 bytes. Rust returns `AAEAAAAACgYAAAAKBgAAAAE=`, with a zero envelope flag. Choosing compression on equality would reproduce the value but change the failure blob.\n\nThe [154 singleton cases](properties/reports/short-tapes.json) span all eight signed widths. Raw won 103 times and tied 32 times. Compression won 19 times. All 33 paths matched the exact blob in every case. The [writer test](properties/test_short_tapes.py) reconstructs the bytes independently and checks the choice against the pinned reference.",
+      "matrix": "short-tapes-matrix.json"
+    },
+    {
+      "id": "F200",
+      "category": "Shrinking",
+      "title": "The failing value is 17 but the tape stores 8",
+      "case": "The program draws x, maps it to 2x + 1 and fails at 17. Saving the reported value instead of the original choice would replay 35.",
+      "body": "```json\n{\"program\":{\"kind\":\"affine\",\"lo\":0,\"hi\":20,\"scale\":2,\"offset\":1,\"fail_at\":17},\"seed\":42,\"budget\":128}\n```\n\nRust and [Clever](implementations/clever/README.md) both report **1, 11, 33** during generation. They confirm 33 five times, try 15 shrink candidates and accept 17. A later attempt at 19 also fails but cannot improve 17. The final blob `AAEAAAAACgEAAAAI` records the choice 8. Raising the threshold to 18 makes that same choice pass.\n\nClever previously supported independent replay but declined failure generation. Its native reducer now records all 24 callbacks in this example. The table compares [1,008 fresh histories](properties/reports/clever-scalar.json) across 21 scalar families. A [separate check](properties/reports/clever-scalar-replay.json) replayed 747 failures and then changed each predicate in Clever, Blood, V and Racket. The other 261 histories had no failure tape.",
+      "matrix": "clever-scalar-matrix.json"
+    },
+    {
+      "id": "F201",
+      "category": "Integers",
+      "title": "V counted a signed boundary twice",
+      "case": "With just four integers in range, the pinned reference draws 2147483648 and fails. V drew 2147483647 and passed.",
+      "body": "**One draw is enough.**\n\n```json\n{\"program\":{\"kind\":\"integer\",\"lo\":2147483646,\"hi\":2147483649,\"fail_at\":2147483648,\"fail_through\":2147483648},\"seed\":2391376802752943262,\"budget\":1}\n```\n\n| Candidate | Reference pool | Old V pool |\n| --- | ---: | ---: |\n| 2147483646 | 1 | 1 |\n| 2147483647 | 1 | 2 |\n| 2147483648 | 1 | 1 |\n| 2147483649 | 1 | 1 |\n\nThe maximum signed 32-bit value is also one less than a power of two. V appended it from both lists when building the narrow-range candidate pool. This changed the pool selection probability from 4% to 5% and also changed which integer a random index selected.\n\nV differed twice in the [original 33-path run](properties/reports/clever-scalar-before-matrix.json). Hegel reduced both discrepancies to a single draw. In the negative case the reference chose −2147483647 and V chose −2147483648, reversing which implementation failed. [Both minimized requests](properties/reports/v-landmarks-before.json) retain the original generation mismatch category.\n\n[V now inserts each candidate once](implementations/v/hegel/stream.v). The table includes the original boundary families, both reductions, 384 new cases and 84 direct checks around the pool switch at a span of 256. The [original campaign rerun](#F200) also covers all 21 scalar families.",
+      "matrix": "v-landmarks-matrix.json",
+      "campaigns": {
+        "v-landmarks-before.json": "96 original boundary programs and two minimized failures",
+        "v-landmarks-fresh.json": "384 new byte and signed boundary programs",
+        "landmark-pools.json": "84 endpoint and interior placements near signed limits"
+      }
     }
   ]
 }
