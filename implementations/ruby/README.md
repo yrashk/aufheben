@@ -76,6 +76,21 @@ A [fresh campaign](../../properties/reports/ruby-addresses-fresh.json)
 matched 150 more inputs. The native tests independently check UUID
 version and variant fields and IPv4 subnet membership.
 
+The shared checker accepts replay probes that fail after one complete
+IPv4, IPv6 or UUID draw. Both Ruby paths matched all 289 replay cases
+from the Lean campaign and IPv4 prefix sweep. The checks compare raw
+and compressed envelopes and require rejection when the last field is
+missing. These probes cover unshrunk failures only.
+
+Run from `properties/` with the pinned oracle environment
+
+```bash
+python address_replay.py reports/{lean-addresses,ipv4-prefixes}.json \
+  --worker ruby 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker ruby-meganemura-adapted 'ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb' \
+  --out /tmp/ruby-address-replay.json
+```
+
 ## Recursive generation
 
 The modern recursive builder supports depth limits, an adaptive leaf

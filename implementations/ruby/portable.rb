@@ -117,8 +117,8 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    replay = request[:op] == "replay" && %w[tuple tree list integer affine streams counted].include?(p[:kind])
-    fail_always = replay && %w[tuple tree].include?(p[:kind])
+    fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid].include?(p[:kind])
+    replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted].include?(p[:kind]))
     if replay
       blob = request.fetch(:blob)
       raise ArgumentError, "missing blob" unless blob.is_a?(String)

@@ -81,6 +81,26 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_address_replay_requires_every_component
+    samples = [
+      [{kind: "ipv4"}, [0, 50, 95, 246, 57], "50.95.246.57"],
+      [{kind: "ipv4", base: 0xc0000200, prefix: 24}, [0xc00002ff], "192.0.2.255"],
+      [{kind: "ipv6", mixed: true}, [1, 0, (1 << 64) - 1, 0], "ffffffffffffffff0000000000000000"],
+      [{kind: "uuid", version: 0, allow_nil: true}, [true], "0" * 32],
+      [{kind: "uuid", version: 4, allow_nil: false}, [0, 0], "00000000000040008000000000000000"]
+    ]
+    samples.each do |program, tape, expected|
+      request = {op: "replay", program:, blob: Hegel::Blob.encode(tape)}
+      reply = Portable.run(request)
+      assert_equal [expected], reply[:event][:draws]
+      assert_equal "fail", reply[:event][:verdict]
+      assert_equal tape, Hegel::Blob.decode(reply[:blob])
+      assert_raises(Hegel::ReproductionMismatch) do
+        Portable.run(request.merge(blob: Hegel::Blob.encode(tape[0...-1])))
+      end
+    end
+  end
+
   def test_binary_and_unicode_replay
     tape = [[0,255].pack("C*"), "Ω🙂"]
     blob = Hegel::Blob.encode(tape)
