@@ -1,0 +1,1464 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d28d128758e0bb99da5de872ae5a00ddae2f2248",
+  "sources": {
+    "address-next-family.json": {
+      "count": 16,
+      "sha256": "7fb5a0e6e0866e456af102e0cde36d1a8960d2fbcbe7b6d85bbc794b77fb92d1",
+      "start": 128
+    },
+    "address-next-gate.json": {
+      "count": 16,
+      "sha256": "c4e52552f1cd23215b25c70e7def180e562e2bb010f979525950767a02724e10",
+      "start": 64
+    },
+    "address-next-interval.json": {
+      "count": 16,
+      "sha256": "31f959f4e5adb1c12824a2f4e136d48994f155569a98957915d790d217b07af1",
+      "start": 96
+    },
+    "address-next-mixed.json": {
+      "count": 16,
+      "sha256": "d31faa101b01eb30f18308ce7f31da34a32cba60d91a9a6b7092d04b1b5c56ea",
+      "start": 112
+    },
+    "address-next-network.json": {
+      "count": 16,
+      "sha256": "4740a2d12848a9be5038d6d9591f427edd81e474a4a831e81b183e41006ac5d2",
+      "start": 80
+    },
+    "address-next-nullable.json": {
+      "count": 16,
+      "sha256": "146ce6b5ee7783b67a6da1d037001f00c8f02bdce42d5e6de5908df77be05bcf",
+      "start": 48
+    },
+    "address-next-pair.json": {
+      "count": 16,
+      "sha256": "7908a0d4554d61cfd9208aa054b2103c09802029b8deffc35936ef61712f9f01",
+      "start": 0
+    },
+    "address-next-plain.json": {
+      "count": 16,
+      "sha256": "fe4aacdea606290532684e18f66ef85f4956a0fd09581e81ca2433a9a21cfe84",
+      "start": 16
+    },
+    "address-next-version.json": {
+      "count": 16,
+      "sha256": "61dd99debc7fde8f986be55805989fb181581a681bcc1012229a2de26001425f",
+      "start": 32
+    }
+  },
+  "workers": {
+    "clojure": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clojure-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "cpp-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "csharp": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "elixir-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "erlang": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "fsharp": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "go": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "haskell": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "java": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "julia": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "lean": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nassersala": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "nim": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ocaml-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "odin": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "python-frontend": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "racket": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "rust-adapted": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "sbcl": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "semantical": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "typescript": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "zig": {
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    }
+  }
+}

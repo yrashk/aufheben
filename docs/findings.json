@@ -2054,6 +2054,56 @@
           "boolean-block-nested.json": "Nested tuples"
         }
       }
+    },
+    {
+      "id": "F233",
+      "category": "Generation",
+      "title": "V accepted both UUID words but rejected the same tuple",
+      "case": "Draw two integers from 0 through 18446744073709551615. Use seed 1468201 and eleven cases.",
+      "body": "A UUID contains two 64-bit words. V could draw those words inside a UUID, but its tuple parser required signed bounds. The upper bound is too large for a signed 64-bit integer.\n\n| Initial comparison | UUIDs without a version | Pairs of words |\n| --- | ---: | ---: |\n| V | 32/32 | 0/32 |\n| Each of the other 30 paths | 32/32 | 32/32 |\n\nV reported `outside signed 64-bit range` before calling the property. The six ranked tuple examples all used smaller integers, so the gap escaped that check.\n\n**What changed?** V now preserves unsigned bounds through generation and copying. The follow-up compares V and five more paths on both the original and fresh schedules. It also checks the distinction between drawing a UUID and copying a tuple field. See the [V guide](implementations/v/README.md).",
+      "matrix": "address-controls.json",
+      "campaigns": {
+        "address-law-pair.json": "Unsigned 64-bit tuple · first sample",
+        "address-law-plain.json": "Plain UUID · first sample",
+        "address-law-version.json": "Versioned UUID · first sample",
+        "address-law-nullable.json": "Nullable UUID · first sample",
+        "address-law-gate.json": "Nil decision · first sample",
+        "address-law-network.json": "IPv4 network · first sample",
+        "address-law-interval.json": "Host interval · first sample",
+        "address-law-mixed.json": "Mixed IP address · first sample",
+        "address-law-family.json": "IP family decision · first sample"
+      },
+      "followup": {
+        "matrix": "address-controls-recheck.json",
+        "campaigns": {
+          "address-law-pair.json": "Unsigned 64-bit tuple · first sample",
+          "address-law-plain.json": "Plain UUID · first sample",
+          "address-law-version.json": "Versioned UUID · first sample",
+          "address-law-nullable.json": "Nullable UUID · first sample",
+          "address-law-gate.json": "Nil decision · first sample",
+          "address-law-network.json": "IPv4 network · first sample",
+          "address-law-interval.json": "Host interval · first sample",
+          "address-law-mixed.json": "Mixed IP address · first sample",
+          "address-law-family.json": "IP family decision · first sample",
+          "address-next-pair.json": "Unsigned 64-bit tuple · fresh sample",
+          "address-next-plain.json": "Plain UUID · fresh sample",
+          "address-next-version.json": "Versioned UUID · fresh sample",
+          "address-next-nullable.json": "Nullable UUID · fresh sample",
+          "address-next-gate.json": "Nil decision · fresh sample",
+          "address-next-network.json": "IPv4 network · fresh sample",
+          "address-next-interval.json": "Host interval · fresh sample",
+          "address-next-mixed.json": "Mixed IP address · fresh sample",
+          "address-next-family.json": "IP family decision · fresh sample"
+        }
+      }
+    },
+    {
+      "id": "F234",
+      "category": "Generation",
+      "title": "Dart rounded a large negative integer differently",
+      "case": "Draw from −2⁶² through −2⁵¹ with seed 16633418754874844009 and eight cases. Inspect case four.",
+      "body": "Nine of 32 fresh probes of large integer intervals differed. The [reduced example](properties/reports/dart-address-before.json) shows the same bounds and seed giving different fourth draws.\n\n| Sampler | Integer |\n| --- | ---: |\n| Rust reference | −2755565807181461504 |\n| Dart before the fix | −2755565807181598208 |\n\nConverting a natural logarithm to base two in a single division introduced a small rounding error. The inverse distribution magnified it. Dart now splits the magnitude into a power of two and a fraction before taking the logarithm. Restoring the original expression makes the [native regression](implementations/dart/test.dart) fail.\n\nThe recheck includes the reduced input, all 320 original programs, both historical tail campaigns, network prefixes, addresses and mixed tuples.",
+      "matrix": "dart-address-recheck.json"
     }
   ]
 }

@@ -619,6 +619,45 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_address_controls(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return supplemental_data(json.loads((directory / f'{name}.json').read_text()), directory)
+
+        cases, initial = read('address-controls')
+        fresh, controls = read('address-new-controls')
+        repeated, final = read('address-controls-recheck')
+        self.assertEqual([len(cases), len(fresh)], [288, 144])
+        self.assertEqual(cases + fresh, repeated)
+        self.assertEqual(len(initial), 31)
+        self.assertEqual(initial.keys() - {'v'}, controls.keys())
+        self.assertEqual(initial['v']['errors'], 32)
+        self.assertEqual(initial['v']['matched'], 256)
+        self.assertEqual(initial['v']['error']['message'], 'outside signed 64-bit range')
+        self.assertEqual(set(final), {'blood', 'clever', 'dart', 'logtalk', 'prolog', 'v'})
+        for name in controls:
+            self.assertEqual(initial[name]['matched'], len(cases), name)
+            self.assertEqual(controls[name]['matched'], len(fresh), name)
+        for name, row in final.items():
+            self.assertEqual(row['matched'], len(repeated), name)
+        samples, result = read('dart-address-recheck')
+        self.assertEqual(len(samples), 1059)
+        self.assertEqual(result['dart']['matched'], len(samples))
+        first = json.loads((directory/'dart-address-before.json').read_text())
+        batch = next(b for b in first['batches'] if b['family'] == 'integer-tails')
+        self.assertEqual(batch['failures'], 9)
+        self.assertEqual(batch['findings'][0]['difference']['rust'], -2755565807181461504)
+        from hashlib import sha256
+        replay = json.loads((directory/'blood-addresses-replay.json').read_text())
+        raw = (directory/'blood-addresses-fresh.json').read_bytes()
+        self.assertEqual(replay['sources'], {'blood-addresses-fresh.json':
+                         dict(start=0, count=192, sha256=sha256(raw).hexdigest())})
+        self.assertEqual(replay['workers'], {'blood': {'matched': 192}})
+        folder = DOCS.parent/'implementations/dart'
+        self.assertIn((folder/'addresses.dart').read_text(), (folder/'README.md').read_text())
+
     def test_mixed_block_evidence(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -928,7 +967,8 @@ class CatalogTest(unittest.TestCase):
         package = DOCS.parent / 'implementations/clever'
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
-                'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay']
+                'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay',
+                'uuidVersionFour']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)

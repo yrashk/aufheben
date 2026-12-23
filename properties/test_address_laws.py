@@ -9,12 +9,16 @@ import oracle
 
 class AddressLaws(unittest.TestCase):
     def test_frozen_controls(self):
-        groups = generate(1468201, 32)
+        self.check_sample('law', 1468201, 32, 20)
+        self.check_sample('next', 1468307, 16, 13)
+
+    def check_sample(self, sample, seed, count, changes):
+        groups = generate(seed, count)
         for name, report in groups.items():
-            path = Path(__file__).parent / 'reports' / f'address-law-{name}.json'
+            path = Path(__file__).parent / 'reports' / f'address-{sample}-{name}.json'
             self.assertEqual(json.loads(path.read_text()), report)
         pairs = groups['pair']['examples']
-        self.assertEqual(sum(x['first_change'] == 11 for x in pairs), 20)
+        self.assertEqual(sum(x['first_change'] == 11 for x in pairs), changes)
         self.assertTrue(all((x['case']['budget'] > 10) == (x['first_change'] == 11)
                             for x in pairs))
         self.assertEqual({x['case']['program']['version'] for x in groups['version']['examples']},

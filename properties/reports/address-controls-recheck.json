@@ -1,0 +1,651 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d05c533207e82752bb54697a1c3834e5872547cb",
+  "sources": {
+    "address-law-family.json": {
+      "count": 32,
+      "sha256": "71f7f10bcba357a104bf20d86341362d5a53ac7a9193cdeb0b2b5f21137c1e52",
+      "start": 256
+    },
+    "address-law-gate.json": {
+      "count": 32,
+      "sha256": "c1c06dae4324c57bbc087c57449e5832241956cccc58535b895c950fe4338c4a",
+      "start": 128
+    },
+    "address-law-interval.json": {
+      "count": 32,
+      "sha256": "76c5f7cc97cc2d4c50f33bce62c873b26cbbb77f2a3a8952a47b6fae1064220f",
+      "start": 192
+    },
+    "address-law-mixed.json": {
+      "count": 32,
+      "sha256": "ceb78ab505bf0a67ce1ed75127bd63a53f5b57ab5f12c97fe671b8c09b9f4a37",
+      "start": 224
+    },
+    "address-law-network.json": {
+      "count": 32,
+      "sha256": "52cd2fccbc267920803be989cc85455a49fae3cd7ebf87117e7d947ff773c6c6",
+      "start": 160
+    },
+    "address-law-nullable.json": {
+      "count": 32,
+      "sha256": "6a2bb57d88704570d7cf952cd75d2595acd80db3faee3b1544c6f8b3d2c4a87a",
+      "start": 96
+    },
+    "address-law-pair.json": {
+      "count": 32,
+      "sha256": "cfe4a6289dbf748f13a6911dd45d84cd4fcc213551c08a8c284610d3ec0b7445",
+      "start": 0
+    },
+    "address-law-plain.json": {
+      "count": 32,
+      "sha256": "63151c5d68565848b4ebab7ba712cfdc8b84be55c317eb227b262fcc62168ba9",
+      "start": 32
+    },
+    "address-law-version.json": {
+      "count": 32,
+      "sha256": "e71f4cfc562caa8b6b589678f599e03c027f5d206fa0f7f23ec6117daef29a26",
+      "start": 64
+    },
+    "address-next-family.json": {
+      "count": 16,
+      "sha256": "7fb5a0e6e0866e456af102e0cde36d1a8960d2fbcbe7b6d85bbc794b77fb92d1",
+      "start": 416
+    },
+    "address-next-gate.json": {
+      "count": 16,
+      "sha256": "c4e52552f1cd23215b25c70e7def180e562e2bb010f979525950767a02724e10",
+      "start": 352
+    },
+    "address-next-interval.json": {
+      "count": 16,
+      "sha256": "31f959f4e5adb1c12824a2f4e136d48994f155569a98957915d790d217b07af1",
+      "start": 384
+    },
+    "address-next-mixed.json": {
+      "count": 16,
+      "sha256": "d31faa101b01eb30f18308ce7f31da34a32cba60d91a9a6b7092d04b1b5c56ea",
+      "start": 400
+    },
+    "address-next-network.json": {
+      "count": 16,
+      "sha256": "4740a2d12848a9be5038d6d9591f427edd81e474a4a831e81b183e41006ac5d2",
+      "start": 368
+    },
+    "address-next-nullable.json": {
+      "count": 16,
+      "sha256": "146ce6b5ee7783b67a6da1d037001f00c8f02bdce42d5e6de5908df77be05bcf",
+      "start": 336
+    },
+    "address-next-pair.json": {
+      "count": 16,
+      "sha256": "7908a0d4554d61cfd9208aa054b2103c09802029b8deffc35936ef61712f9f01",
+      "start": 288
+    },
+    "address-next-plain.json": {
+      "count": 16,
+      "sha256": "fe4aacdea606290532684e18f66ef85f4956a0fd09581e81ca2433a9a21cfe84",
+      "start": 304
+    },
+    "address-next-version.json": {
+      "count": 16,
+      "sha256": "61dd99debc7fde8f986be55805989fb181581a681bcc1012229a2de26001425f",
+      "start": 320
+    }
+  },
+  "workers": {
+    "blood": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "clever": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "dart": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "logtalk": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "prolog": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    },
+    "v": {
+      "address-law-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-law-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 32
+      },
+      "address-next-family.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-gate.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-interval.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-mixed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-network.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-nullable.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-pair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      },
+      "address-next-version.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 16
+      }
+    }
+  }
+}

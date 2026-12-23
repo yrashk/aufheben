@@ -652,6 +652,54 @@ def original_booleans(data):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def address_law(data):
+    directory = ROOT / 'properties/reports'
+    def read(name):
+        return supplemental_data(json.loads((directory / f'{name}.json').read_text()), directory)
+
+    cases, initial = read('address-controls')
+    fresh, subsequent = read('address-new-controls')
+    combined, reruns = read('address-controls-recheck')
+    require(cases + fresh == combined and initial.keys() - reruns.keys() == subsequent.keys(),
+            'Address comparison inputs or worker paths changed')
+    labels = worker_labels(data)
+    profiles = profile_links(data)
+    names = {key: worker_link(label, key, profiles) for key, label in labels.items()}
+    require(subsequent.keys().isdisjoint(reruns) and (subsequent.keys() | reruns.keys()) <= names.keys(),
+            'Unexpected address worker')
+    # Only combine the two disjoint control batches when both matched.
+    workers = {}
+    for key in subsequent:
+        require(initial[key]['matched'] == len(cases) and subsequent[key]['matched'] == len(fresh),
+                'Address control needs individual failure evidence')
+        workers[key] = dict(matched=len(combined), differences=0, errors=0)
+    sample = dict(inputs=combined, count=len(combined),
+                  workers={k: {'address-laws': row} for k, row in (workers | reruns).items()})
+    source = (ROOT / 'properties/address_laws.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'address_laws.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="address-laws"><summary>UUIDs and IP addresses · which choices change?</summary>
+    <p>Draw two unsigned 64-bit integers with seed 1. Repeat the run with a UUID.
+    The first ten cases use identical words. At case eleven the tuple can copy
+    its first word into the second position. The UUID keeps drawing fresh words.</p>
+    <table><thead><tr><th>Generator</th><th>First word</th><th>Second word</th></tr></thead>
+    <tbody><tr><th>Tuple</th><td>18402</td><td>18402</td></tr>
+    <tr><th>UUID</th><td>2048</td><td>31</td></tr>
+    <tr><th>UUID version 4</th><td>2048</td><td>31</td></tr></tbody></table>
+    <p>Changing the version changes the displayed identifier and leaves both recorded
+    words alone. <a href="implementation-dart.html#guide-inspect-a-uuid-before-and-after-formatting">Run the Dart example →</a></p>
+    <p>Three more comparisons use the same seed and budget. A nullable UUID starts
+    with the same decision as a Boolean with probability 0.1. An IPv4 network draws
+    the same integer as its inclusive interval. A mixed IP address starts with
+    the same choice as an integer from zero to one.</p>
+    <p>Each of 48 schedules runs nine programs. See
+    <a href="findings.html#F233">V’s original failure and the recheck</a>
+    and the <a href="{BLOB}/properties/reports/address-new-controls.json">fresh control runs</a>.
+    These generation checks are separate from the ranked families.</p>
+    {matrix('address-laws', names, sample, sample_kind='histories')}{code}</details>"""
+
+
 def mixed_block_law(data):
     directory = ROOT / 'properties/reports'
     links = []
@@ -910,6 +958,7 @@ def guide(items, branches, source, data):
     {boolean_law()}
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
+    {address_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}
