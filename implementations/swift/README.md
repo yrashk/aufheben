@@ -330,3 +330,25 @@ All 336 generated inputs per frontend matched. Both paths replayed all
 466 failing programs from the combined campaigns. Each also passed 466
 controls that changed the predicate while preserving the original tape.
 The other 206 programs had no failure to replay.
+
+## Removed replay predicates
+
+The checker reserves unconditional failure for tuple and tree replay
+probes. Removing `fail_at` from a counted, integer, affine or list
+program now produces an error. Moving an existing threshold beyond
+the recorded value still returns a passing event and the consumed
+choice tape. This fixes F111 in the shared Swift checker.
+
+From `properties/`, run the three paths with the pinned Python oracle
+
+```bash
+base=../implementations/swift
+paths=(--worker "$base/.build/debug/Check" --worker "$base/nassersala/.build/debug/Check"
+       --worker "$base/semantical/.build/debug/Check")
+python counted_replay.py reports/counted-replay.json "${paths[@]}"
+python scalar_replay.py "${paths[@]}"
+```
+
+Each Swift checker passed 1,799 counted replay checks, including three
+removed-predicate regressions, 128 further removals and 242 changed
+thresholds. Each also matched all 1,522 scalar replay variants.
