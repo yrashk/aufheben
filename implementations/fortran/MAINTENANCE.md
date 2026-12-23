@@ -240,3 +240,18 @@ From properties, run projection_replay.py with this worker and
 `--subset rejected` to compare an accepted multiple with the same
 choice mapped one unit higher. Both manual exercises and their
 documented mutations were checked alongside the worker.
+
+## Callback portability
+
+GNU Fortran 14.2 generated stack trampolines for the batch and postage
+callbacks and seven test callbacks that captured program state. Keep
+callbacks in modules, including those that currently need no state.
+The module variables in these serial examples retain the last draw
+for diagnostics. They are shared between calls.
+
+Run `make -B test`. The default flags treat trampoline warnings as
+errors. On Linux, check `readelf -W -l build/batch` for a GNU_STACK
+entry with RW permissions. All ten targets built by the test rule
+passed that check. Both manual mutations failed, the repaired postage
+case replayed successfully and the broken tray example shrank to
+one letter in slot one.

@@ -15,16 +15,14 @@ make build/aufheben.o
 
 ## Write a property
 
-Open [examples/duration.f90](examples/duration.f90). Save a copy before making changes.
+Open [examples/duration.f90](examples/duration.f90). Save a copy before making changes. Define the property in a module so you can pass it directly to `check` without capturing local variables from the program.
 
 ```fortran
-program duration
+module duration_properties
   use aufheben
   implicit none
-  integer :: failed
-  failed = check(round_trip, seed=42_wide, budget=100)
-  if (failed /= 0) error stop 'duration failed'
-  print '(a)', 'Duration passed'
+  private
+  public :: round_trip
 contains
   logical function round_trip(tc)
     type(test_case), intent(inout) :: tc
@@ -35,6 +33,16 @@ contains
     rest = mod(seconds, 60_wide)
     round_trip = minutes * 60 + rest == seconds
   end function
+end module
+
+program duration
+  use aufheben
+  use duration_properties, only: round_trip
+  implicit none
+  integer :: failed
+  failed = check(round_trip, seed=42_wide, budget=100)
+  if (failed /= 0) error stop 'duration failed'
+  print '(a)', 'Duration passed'
 end program
 ```
 
@@ -62,11 +70,33 @@ Extend the expression with `.and. rest >= 0 .and. rest < 60` to check that the c
 Open [examples/postage.f90](examples/postage.f90) and save a copy. Each stamp covers 100 grams. Check that the postage covers the letter and that one fewer stamp would leave it short.
 
 ```fortran
-program postage
+module postage_properties
   use aufheben
   implicit none
-  integer :: failed, length
+  private
+  public :: covered, weight
   integer(wide) :: weight
+contains
+  integer(wide) function stamps(grams)
+    integer(wide), intent(in) :: grams
+    stamps = (grams + 99) / 100
+  end function
+
+  logical function covered(tc)
+    type(test_case), intent(inout) :: tc
+    integer(wide) :: n
+    ! Start at one so a parcel always needs at least one stamp.
+    weight = tc%integer(1_wide, 500_wide)
+    n = stamps(weight)
+    covered = (n - 1) * 100 < weight .and. weight <= n * 100
+  end function
+end module
+
+program postage
+  use aufheben
+  use postage_properties, only: covered, weight
+  implicit none
+  integer :: failed, length
   character(:), allocatable :: saved
   if (command_argument_count() == 1) then
     call get_command_argument(1, length=length)
@@ -89,20 +119,6 @@ program postage
     end if
     print '(a)', 'Postage passed'
   end if
-contains
-  integer(wide) function stamps(grams)
-    integer(wide), intent(in) :: grams
-    stamps = (grams + 99) / 100
-  end function
-
-  logical function covered(tc)
-    type(test_case), intent(inout) :: tc
-    integer(wide) :: n
-    ! Start at one so a parcel always needs at least one stamp.
-    weight = tc%integer(1_wide, 500_wide)
-    n = stamps(weight)
-    covered = (n - 1) * 100 < weight .and. weight <= n * 100
-  end function
 end program
 ```
 

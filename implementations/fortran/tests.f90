@@ -1,49 +1,11 @@
-program tests
+module test_properties
   use aufheben
   use products
   implicit none
-  type(runner) :: r
-  type(test_case) :: tc
-  integer :: i
-  integer(wide) :: tail,last,threshold
+  private
+  public :: callback_checks, counted_checks, dependent_checks, product_checks, in_range, always_zero
+  integer(wide) :: last,threshold
   logical :: flag
-  call callback_checks()
-  call r%start(0_wide,2)
-  call r%next_case(tc)
-  if(tc%integer(-100_wide,100_wide)/=0)error stop 'simple'
-  if(tc%boolean())error stop 'simple flag'
-  call r%next_case(tc)
-  if(tc%integer(-100_wide,100_wide)/=58)error stop 'first random draw'
-  call r%start(2_wide**64-1,1)
-  call r%next_case(tc)
-  if(tc%boolean(0.0d0))error stop 'impossible'
-  if(.not.tc%boolean(1.0d0))error stop 'forced'
-  if(tc%integer(-100_wide,100_wide)/=-88)error stop 'unsigned seed'
-  call r%start(16633418762892719438_wide,32)
-  do i=1,13
-     call r%next_case(tc)
-     tail=tc%integer(72057594037927934_wide,1152921504606846979_wide)
-  end do
-  if(tail/=208145950648348608_wide)error stop 'rounded inverse CDF tail'
-  do i=0,31
-     if(check(in_range,int(i,wide),100)/=0)error stop 'bad interval'
-  end do
-  if(check(always_zero,0_wide,32)/=2)error stop 'negative control'
-  call r%start(6746062367690147287_wide,31)
-  do i=1,15
-     call r%next_case(tc)
-     tail=tc%integer(-2_wide**65,-2_wide**64-1)
-  end do
-  if(tail/=-25896504526037352448_wide)error stop 'negative inverse CDF tail'
-  call r%start(1_wide,12)
-  call r%next_case(tc)
-  call r%next_case(tc)
-  tail=tc%integer(limit-2_wide**96,limit)
-  if(tail/=170141183401243958097540682648397171333_wide)error stop 'high product limbs'
-  call counted_checks()
-  call dependent_checks()
-  call product_checks()
-  print '(a)', 'Fortran properties passed'
 contains
   subroutine callback_checks()
     character(:),allocatable::blob,raw
@@ -440,4 +402,52 @@ contains
     type(test_case), intent(inout) :: c
     always_zero=c%integer(-100_wide,100_wide)==0
   end function
+end module
+
+program tests
+  use aufheben
+  use products
+  use test_properties
+  implicit none
+  type(runner) :: r
+  type(test_case) :: tc
+  integer :: i
+  integer(wide) :: tail
+  call callback_checks()
+  call r%start(0_wide,2)
+  call r%next_case(tc)
+  if(tc%integer(-100_wide,100_wide)/=0)error stop 'simple'
+  if(tc%boolean())error stop 'simple flag'
+  call r%next_case(tc)
+  if(tc%integer(-100_wide,100_wide)/=58)error stop 'first random draw'
+  call r%start(2_wide**64-1,1)
+  call r%next_case(tc)
+  if(tc%boolean(0.0d0))error stop 'impossible'
+  if(.not.tc%boolean(1.0d0))error stop 'forced'
+  if(tc%integer(-100_wide,100_wide)/=-88)error stop 'unsigned seed'
+  call r%start(16633418762892719438_wide,32)
+  do i=1,13
+     call r%next_case(tc)
+     tail=tc%integer(72057594037927934_wide,1152921504606846979_wide)
+  end do
+  if(tail/=208145950648348608_wide)error stop 'rounded inverse CDF tail'
+  do i=0,31
+     if(check(in_range,int(i,wide),100)/=0)error stop 'bad interval'
+  end do
+  if(check(always_zero,0_wide,32)/=2)error stop 'negative control'
+  call r%start(6746062367690147287_wide,31)
+  do i=1,15
+     call r%next_case(tc)
+     tail=tc%integer(-2_wide**65,-2_wide**64-1)
+  end do
+  if(tail/=-25896504526037352448_wide)error stop 'negative inverse CDF tail'
+  call r%start(1_wide,12)
+  call r%next_case(tc)
+  call r%next_case(tc)
+  tail=tc%integer(limit-2_wide**96,limit)
+  if(tail/=170141183401243958097540682648397171333_wide)error stop 'high product limbs'
+  call counted_checks()
+  call dependent_checks()
+  call product_checks()
+  print '(a)', 'Fortran properties passed'
 end program
