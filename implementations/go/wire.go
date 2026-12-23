@@ -136,8 +136,8 @@ func ExecuteProgram(line []byte) (out []byte) {
 			}
 			tc := newCase(nil, tape)
 			event := tc.event(p, "final")
-			passingCount := p["kind"] == "counted" && p["fail_at"] != nil && event["verdict"] == "pass"
-			if (event["verdict"] != "fail" && !passingCount) || !tc.matchesReplay(tape) {
+			passing := p["fail_at"] != nil && event["verdict"] == "pass"
+			if (event["verdict"] != "fail" && !passing) || !tc.matchesReplay(tape) {
 				panic(errDidNotReproduce)
 			}
 			encoded, err := blob(tc.tape())

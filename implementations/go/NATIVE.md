@@ -44,7 +44,8 @@ its parent and inherits its distribution parameters. [Case state](case.go)
 keeps children in their original choice slots. The portable observer
 reports direct draws in callback order with the pinned frontend's span
 labels. The [blob codec](blob.go) writes nested records recursively. Replay
-checks each consumed child against its own tape, including empty branches.
+checks each consumed child against its own tape. A callback may leave
+unused choices in any child. Shrink trials require exact consumption.
 
 ## Shrinking nested integers
 

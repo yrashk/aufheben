@@ -145,8 +145,9 @@ err := hegel.Run(func(tc hegel.TestCase) {
 ```
 
 This fails with draws `9, true, -1`. The [API tests](clones_test.go) also
-reproduce the pinned oracle's blob and check that changing the shape
-invalidates it. The [idle chain campaign](../../properties/README.md#idle-clone-chains)
+reproduce the pinned oracle's blob. A replay may stop after drawing
+`9` or leave the child unused. Reading a Boolean in place of the
+integer still invalidates replay. The [idle chain campaign](../../properties/README.md#idle-clone-chains)
 covers generation, confirmation and replay. A chain ending in one integer
 also supports shrinking. For example, with seed 100 and budget ten, draw
 an integer from zero through ten inside two nested children. Fail on any
