@@ -378,7 +378,12 @@ fn run(req: &J) -> J {
                             } else {
                                 (&step[2], &step[3])
                             };
-                            draws.push(encode_big(&owner.big_integer(big(lo), big(hi))));
+                            // Match regular integer draws: the generator and its
+                            // primitive each form a span. Both participate in
+                            // selecting what to copy when the root also draws flags.
+                            let x = owner
+                                .span("integer", || owner.draw(gs::big_integers(big(lo), big(hi))));
+                            draws.push(encode_big(&x));
                         }
                         _ => panic!("unknown operation"),
                     }
@@ -815,4 +820,20 @@ fn float_tapes_preserve_zero_sign_and_nan_payload() {
             wire(f64::from_bits(bits))
         );
     }
+}
+
+#[test]
+fn cloned_stream_mutation_preserves_both_integer_spans() {
+    // A reduced program with two parent draws of each type. Missing an
+    // integer span shifts the selection of a copy group on callback 18.
+    let result = run(&json!({
+        "program":{"kind":"streams","lo":0,"hi":1,"steps":[
+            ["clone",0],["int",0],["int",0],["boolean",0],["boolean",0],["int",1]
+        ]},
+        "seed":1363374988791113145_u64,"budget":31
+    }));
+    let event = &result["trace"][17];
+    assert_eq!(event["draws"], json!([0, 0, true, false, 0]));
+    assert_eq!(event["choice_nodes"][1]["value"], 0);
+    assert_eq!(event["choice_nodes"][2]["value"], 0);
 }

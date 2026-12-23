@@ -306,3 +306,10 @@ integer to 17, reproduces its failure and rejects that tape when the
 threshold changes to 18. The reducer handles integer leaves, pairs
 and sibling integers. The broader interleaving campaign disables
 shrinking. Arbitrary clone trees are outside this reducer's scope.
+
+A reduced interleaving at seed `1363374988791113145` first disagreed
+on callback 18. Create one child, draw two integers in `0..=1` and two
+Booleans on the parent, then draw another integer on the child. The worker
+had registered only the primitive span of each parent integer. Restoring
+the generator span as well makes the copy pass select the same group as
+the reference. Both workers now draw `[0, 0, true, false, 0]` on that call.
