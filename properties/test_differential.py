@@ -1035,6 +1035,26 @@ for line in sys.stdin:
         trace = oracle.record(p, 0, 1)["trace"]
         self.assertEqual([e["draws"] for e in trace[8:11]], [[[1, 0]], [[1]], [[]]])
 
+    def test_variable_sum_window(self):
+        import oracle
+        p = dict(kind="list", minimum=1, maximum=2, lo=0, hi=5, fail_at=6, fail_through=8)
+        run = oracle.record(p, 8259400368433740188, 10)
+        events = {sum(e['draws'][0]): e for e in run['trace'] if e['draws']}
+        self.assertEqual([events[n]['verdict'] for n in range(5, 10)],
+                         ['pass', 'fail', 'fail', 'fail', 'pass'])
+        self.assertEqual(run['result']['draws'], [[1, 5]])
+        for total, wrong in [(6, 'pass'), (9, 'fail')]:
+            event = events[total]
+            original = event['verdict']
+            event['verdict'] = wrong
+            with self.assertRaisesRegex(ValueError, 'list sum verdict'):
+                oracle.validate_sum_history(p, run)
+            event['verdict'] = original
+        interrupted = next(e for e in run['trace'] if e['verdict'] == 'interrupted')
+        interrupted['accepted'] = True
+        with self.assertRaisesRegex(ValueError, 'invalid interrupted candidate'):
+            oracle.validate_sum_history(p, run)
+
     def test_fixed_pair_window_endpoints(self):
         import oracle
         p = dict(kind="list", minimum=2, maximum=2, lo=0, hi=5, fail_at=3, fail_through=5)

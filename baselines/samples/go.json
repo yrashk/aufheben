@@ -1181,6 +1181,21 @@
         "oracle": 45
       }
     },
+    "sum-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_extra_confirmation": 3,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 11,
+        "field": ".trace.length",
+        "index": 1014,
+        "oracle": 10
+      }
+    },
     "text": {
       "counts": {
         "skipped": 6
@@ -1334,7 +1349,7 @@
     "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5",
     "runtime": "go1.26.12"
   },
-  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
+  "inputs_sha256": "4a7658ffaed3b889ae139b13ee49f7462b8b8b3ba1cd2641c307a7de2505104f",
   "project": "go",
   "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f"
 }

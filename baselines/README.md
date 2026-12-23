@@ -519,8 +519,8 @@ for name in cpp csharp elixir erlang fsharp go haskell java lean ocaml odin \
 done
 ```
 
-The 169-family sample produced 7,113 seeded runs and 2,997 replays.
-5,063 runs and 2,465 replays matched. Inspect the first difference or
+The 170-family sample produced 7,221 seeded runs and 3,051 replays.
+5,132 runs and 2,508 replays matched. Inspect the first difference or
 error for each family before attributing a discrepancy to a binding.
 The site checks each report against the pinned version and input digest.
 
@@ -530,6 +530,11 @@ measurements. The input digest must match the old prefix, the reported
 identity and pinned revision must match, and the new inputs must belong
 to new families. A changed adapter or oracle requires a full run. Use
 a separate output file and compare the counts before replacing a sample.
+
+For `sum-window`, 18 originals matched 69 of 108 generated histories and
+43 of 54 replays. The OCaml adapter skipped all six variable-length
+programs. The replay differences include six extra confirmations, three
+searches and one error.
 
 For `fixed-pair-window` all 19 originals received all six programs.
 They matched 77 of 114 generated histories and 45 of 57 replays. The

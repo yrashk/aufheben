@@ -1337,6 +1337,26 @@
         "oracle": 2
       }
     },
+    "sum-window": {
+      "counts": {
+        "replay": 3,
+        "replay_extra_confirmation": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "replay_difference": {
+        "actual": 2,
+        "field": ".trace.length",
+        "index": 1014,
+        "oracle": 1
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[8].draws[0].length",
+        "index": 1014,
+        "oracle": 1
+      }
+    },
     "text": {
       "counts": {
         "skipped": 6
@@ -1503,7 +1523,7 @@
   "identity": {
     "core": "0.53.3"
   },
-  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
+  "inputs_sha256": "4a7658ffaed3b889ae139b13ee49f7462b8b8b3ba1cd2641c307a7de2505104f",
   "project": "semantical",
   "revision": "5ae3a97bbaa1829662be08beed6f4b5761a20b3f"
 }

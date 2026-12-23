@@ -1216,6 +1216,30 @@
         "oracle": "fail"
       }
     },
+    "sum-window": {
+      "counts": {
+        "replay": 3,
+        "replay_errors": 1,
+        "replay_matches": 1,
+        "run": 6
+      },
+      "replay_difference": {
+        "actual": 1,
+        "field": ".trace[0].draws[0][1]",
+        "index": 1019,
+        "oracle": 0
+      },
+      "replay_error": {
+        "index": 1018,
+        "message": "{hegel_stale_reproduction,<<\"AXic42RgYGBkZOBiBNJsMAYHFgYDAAfoAF0=\">>}"
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[2].draws[0].length",
+        "index": 1014,
+        "oracle": 1
+      }
+    },
     "text": {
       "counts": {
         "skipped": 6
@@ -1365,7 +1389,7 @@
     "core": "0.43.7",
     "runtime": "28"
   },
-  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
+  "inputs_sha256": "4a7658ffaed3b889ae139b13ee49f7462b8b8b3ba1cd2641c307a7de2505104f",
   "project": "erlang",
   "revision": "44b4c8e109313f14733b06f2025e64f3c65a0bc9"
 }

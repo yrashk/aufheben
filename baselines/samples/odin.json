@@ -1204,6 +1204,20 @@
         "oracle": 7
       }
     },
+    "sum-window": {
+      "counts": {
+        "replay": 3,
+        "replay_matches": 3,
+        "run": 6,
+        "run_matches": 3
+      },
+      "run_difference": {
+        "actual": 0,
+        "field": ".trace[2].draws[0][0]",
+        "index": 1014,
+        "oracle": 1
+      }
+    },
     "text": {
       "counts": {
         "skipped": 6
@@ -1353,7 +1367,7 @@
     "compiler": "dev-2026-08",
     "core": "0.43.7"
   },
-  "inputs_sha256": "27cfe25291d9793452267030403bb89cd59efbb75d8ccc70d9a6900e7789c912",
+  "inputs_sha256": "4a7658ffaed3b889ae139b13ee49f7462b8b8b3ba1cd2641c307a7de2505104f",
   "project": "odin",
   "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
 }
