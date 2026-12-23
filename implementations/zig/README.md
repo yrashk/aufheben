@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 33 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 37 native tests passed. The verifier matched 643 runs, 22,250 callbacks and 198 independent replays, skipping 96 unsupported runs.
 
 ## Native properties
 
@@ -130,8 +130,8 @@ python recheck.py reports/list-minima-before.json /tmp/minfresh187.json --replay
 `replayBlob` requires a failing verdict. Use `replayEvent` to inspect a
 passing callback after changing the predicate. Replay checks the types
 and bounds of consumed choices and re-encodes only that prefix. A tape
-holds up to 133 integer or Boolean records, enough for 66 elements and
-67 continuation choices. The reader accepts raw and zlib bodies. The
+holds up to 1,024 integer or Boolean records, including decisions from
+abandoned tree attempts. The reader accepts raw and zlib bodies. The
 writer tries fixed Huffman codes below 48 bytes and dynamic codes for
 48 through 128 bytes. It keeps the raw body if compression saves no space,
 the code lengths exceed DEFLATE limits or the body exceeds 128 bytes.
@@ -229,7 +229,7 @@ a caller-owned arena. A failing callback runs five confirmations and a
 final replay without minimization. The worker supports passing composite
 programs and explicit replay. Maximum recipe depth is 32 below the root,
 maximum collection length is 1,024, each case permits 65,536 recipe
-invocations and the blob codec accepts up to 129 choices. An impossible
+invocations and the blob codec accepts up to 1,024 choices. An impossible
 unique minimum can trigger a native filter health check. Python rejects
 that construction up front, so the health check is a Zig-only test.
 
@@ -292,11 +292,44 @@ See the [implementation notes](NATIVE.md) for source provenance.
 
 ### Shrinking after a deletion
 
-The 33 native tests include an observer for the first six probes after a
+The native tests include an observer for the first six probes after a
 successful deletion in F163. With Zig 0.14.1 the worker also matched 417
 histories including 268 failure replays and 268 changed predicates. Run
 from `properties/` using Bash and the [fresh 40 cases](../../properties/README.md#list-order-checks-after-the-scheduler-change).
 
 ```bash
 python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/after190.json --replay --check-fixed --worker ../implementations/zig/zig-out/bin/worker
+```
+
+## Binary trees
+
+Pass a tree recipe to `hegel.composite.check` or `hegel.composite.replay`.
+For example, this recipe produces integers or nested pairs of values.
+
+```zig
+const tree = hegel.composite.Recipe{
+    .kind = .tree,
+    .max_depth = 5,
+    .max_leaves = 7,
+    .parts = &.{.{ .kind = .integer, .bounds = .{ .lo = -3, .hi = 3 } }},
+};
+```
+
+Each branch is a two-element `.array`. The single child recipe draws the
+leaves. The depth limit is 64 edges and the leaf budget must be positive.
+The choice tape retains decisions from abandoned attempts. A full tree
+with 64 leaves uses 194 choices including its target and stop marker.
+General recursive shrinking remains open.
+
+From `properties/` with the pinned oracle, the following checks matched
+11 marker probes, 128 replay programs and 128 fresh variable-budget
+programs on Zig 0.14.1.
+
+```sh
+w=../implementations/zig/zig-out/bin/worker
+python tree_markers.py --worker zig "$w" --out /tmp/zigmarkers198.json
+python tree_replay.py reports/haskell-trees.json --worker "$w"
+python differential.py --family tree --family tree-limits --family tree-budgets \
+  --family tree-capacity --seed 1451982 --cases 32 --vary-budget \
+  --out /tmp/zigtrees198.json --worker "$w"
 ```

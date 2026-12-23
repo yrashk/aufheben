@@ -2,7 +2,7 @@
 const std = @import("std");
 const codec = std.base64.standard;
 pub const Choice = union(enum) { integer: i128, boolean: bool };
-pub const capacity = 133; // 66 elements plus all continuation markers
+pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
 pub const Records = struct {

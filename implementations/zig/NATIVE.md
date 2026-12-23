@@ -27,9 +27,16 @@ algorithms run entirely in [the Zig runner](src/hegel.zig).
 sequences and distinct integer collections in Zig. Its span grouping and
 prefix repair follow the [native Python engine](../python/hegel/engine.py).
 Empty generators at different positions contribute separate spans to the
-mutation schedule. Only generated mutations repair stale choices. Explicit
-replay checks types, bounds and forced continuations. The JSON adapter
+mutation schedule. Generated mutations repair stale choices. Explicit
+collection replay checks types, bounds and forced continuations. The JSON adapter
 normalizes sets after generation and preserves the original choice order.
+
+The binary tree generator follows the retry and span schedule in the
+[native Swift](../swift/Sources/Aufheben/Engine.swift) and
+[OCaml](../ocaml/hegel.ml) implementations. Zig handles every attempt
+locally. On replay, forced tree decisions occupy a slot and produce false
+even when its type is wrong. The forced stop after the third completed
+attempt can be omitted. Earlier ordinary retry markers are required.
 
 ## Variable list reduction
 

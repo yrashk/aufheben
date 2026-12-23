@@ -195,7 +195,7 @@ fn alwaysFail(_: []const i128) h.Verdict {
 const comp = h.composite;
 fn useComposite(v: J) bool {
     const kind = str(get(v, "kind")) catch return false;
-    if (eq(kind, "branch") or eq(kind, "unique") or eq(kind, "set")) return true;
+    if (eq(kind, "tree") or eq(kind, "branch") or eq(kind, "unique") or eq(kind, "set")) return true;
     if (eq(kind, "sequence")) {
         const element = get(get(v, "element"), "kind");
         if (element != .string) return false;
@@ -216,6 +216,13 @@ fn recipe(a: Allocator, v: J, depth: usize) anyerror!comp.Recipe {
     const kind = std.meta.stringToEnum(comp.Kind, try str(get(v, "kind"))) orelse return error.Unsupported;
     var p = comp.Recipe{ .kind = kind };
     switch (kind) {
+        .tree => {
+            p.max_depth = std.math.cast(usize, try int(get(v, "depth"))) orelse return error.InvalidProgram;
+            p.max_leaves = std.math.cast(usize, try int(get(v, "leaves"))) orelse return error.InvalidProgram;
+            const leaf = try a.alloc(comp.Recipe, 1);
+            leaf[0] = .{ .kind = .integer, .bounds = .{ .lo = try int(get(v, "lo")), .hi = try int(get(v, "hi")) } };
+            p.parts = leaf;
+        },
         .tuple, .branch => {
             const parts = get(v, "parts");
             if (parts != .array) return error.InvalidProgram;

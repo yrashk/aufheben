@@ -14,13 +14,15 @@ pub const Value = union(enum) {
     set: []const Value,
 };
 
-pub const Kind = enum { integer, boolean, sample, constant, affine, tuple, branch, sequence, unique, set };
+pub const Kind = enum { integer, boolean, sample, constant, affine, tuple, branch, sequence, unique, set, tree };
 
 pub const Recipe = struct {
     kind: Kind,
     parts: []const Recipe = &.{},
     values: []const Value = &.{},
     bounds: h.Range = .{ .lo = 0, .hi = 1 },
+    max_depth: usize = 0,
+    max_leaves: usize = 1,
     minimum: usize = 0,
     maximum: usize = 0,
     scale: i128 = 1,
@@ -30,6 +32,10 @@ pub const Recipe = struct {
         if (depth > 32 or p.maximum > 1024) return error.Unsupported;
         if (p.bounds.lo > p.bounds.hi or p.minimum > p.maximum) return error.InvalidProgram;
         switch (p.kind) {
+            .tree => {
+                if (p.parts.len != 1 or p.max_leaves == 0) return error.InvalidProgram;
+                if (p.max_depth > 64) return error.Unsupported;
+            },
             .sample => if (p.values.len == 0) return error.InvalidProgram,
             .branch => if (p.parts.len == 0) return error.InvalidProgram,
             .sequence => if (p.parts.len != 1) return error.InvalidProgram,
@@ -85,6 +91,7 @@ const Label = union(enum) {
     generator: *const Recipe,
     raw_integer,
     raw_boolean,
+    tree_pair,
 
     fn same(a: Label, b: Label) bool {
         if (std.meta.activeTag(a) != std.meta.activeTag(b)) return false;
@@ -158,6 +165,65 @@ const Case = struct {
         if (group) |g| try c.finish(g, offset);
         return x;
     }
+    // Target selection uses a uniform 64-bit word rather than the ordinary
+    // edge-biased integer sampler. It has no enclosing integer generator.
+    fn treeTarget(c: *Case, limit: usize) !usize {
+        const group = try c.start(.raw_integer);
+        const offset = c.nodes.items.len;
+        var target: usize = 2;
+        if (try c.next()) |v| {
+            if (v == .integer and v.integer >= 2 and v.integer <= limit) {
+                target = @intCast(v.integer);
+            } else if (c.strict) return error.InvalidReplay else target = @min(3, limit);
+        } else if (c.stream) |s| {
+            const n: u64 = limit - 1;
+            const product = @as(u128, s.word()) * n;
+            const low: u64 = @truncate(product);
+            target += @intCast(product >> 64);
+            if (low > 0 -% n and low +% @as(u64, @intCast((@as(u128, s.word()) * n) >> 64)) < low)
+                target += 1;
+        }
+        try c.nodes.append(.{ .value = .{ .integer = target }, .bounds = .{ .lo = 2, .hi = limit } });
+        try c.finish(group, offset);
+        return target;
+    }
+
+    // A forced tree flag occupies its own slot without consulting its input.
+    // A complete attempt's retry marker consumes no additional random word.
+    fn treeFlag(c: *Case, probability: f64, forced: bool, proposed: ?bool) !bool {
+        const group = try c.start(.raw_boolean);
+        const offset = c.nodes.items.len;
+        var value = false;
+        if (!forced) {
+            if (try c.next()) |v| {
+                if (c.strict and v != .boolean) return error.InvalidReplay;
+                value = v != .boolean or v.boolean;
+            } else if (c.stream) |s| value = proposed orelse s.boolean(probability);
+        }
+        try c.nodes.append(.{ .value = .{ .boolean = value }, .forced = forced, .probability = probability });
+        try c.finish(group, offset);
+        return value;
+    }
+
+    fn tree(c: *Case, p: *const Recipe) !Value {
+        const target = if (p.max_leaves >= 2 and try c.treeFlag(0.75, false, null)) try c.treeTarget(p.max_leaves) else 1;
+        var retries: usize = 0;
+        for (0..9) |i| {
+            const goal: f64 = @floatFromInt(@max(1, target >> @intCast(i)));
+            var attempt = TreeAttempt.init(p, goal, i);
+            const result = try attempt.subtree(c, 0) orelse continue;
+            var reachable: f64 = 1;
+            if (p.max_depth > 0) for (0..p.max_depth + 1) |_| {
+                if (2 * reachable >= goal) break;
+                reachable = TreeAttempt.grow(reachable);
+            };
+            const retry = 2 * @as(f64, @floatFromInt(attempt.used)) < goal and goal <= 2 * reachable;
+            if (!try c.treeFlag(0.5, retries >= 2, retry)) return result;
+            retries += 1;
+        }
+        return error.Interrupted;
+    }
+
     fn more(c: *Case, p: Recipe, n: usize, duplicates: usize) !bool {
         const stop = duplicates > @max(3, n * 2);
         if (stop and n < p.minimum) return error.Interrupted;
@@ -183,6 +249,7 @@ const Case = struct {
         const group = try c.start(.{ .generator = p });
         const offset = c.nodes.items.len;
         const value: Value = switch (p.kind) {
+            .tree => try c.tree(p),
             .integer => .{ .integer = try c.integer(p.bounds) },
             .boolean => .{ .boolean = try c.boolean(0.5, null, false) },
             .sample => p.values[try c.index(p.values.len)],
@@ -236,6 +303,57 @@ const Case = struct {
         const event = Event{ .phase = phase, .verdict = verdict, .value = value, .nodes = c.nodes.items };
         if (settings.observe) |observe| try observe(settings.context, event);
         return event;
+    }
+};
+
+// A branch has exactly two children. Build a probability profile by adding
+// high-growth levels until the target is reachable, then interpolating the
+// transition level. The depth limit always forces a leaf.
+const TreeAttempt = struct {
+    p: *const Recipe,
+    used: usize = 0,
+    boundary: usize,
+    middle: f64,
+    tail: f64,
+
+    fn grow(n: f64) f64 {
+        return (1 - @as(f64, 0.95)) + 1.9 * n;
+    }
+    fn init(p: *const Recipe, goal: f64, i: usize) TreeAttempt {
+        const tail = 1 / @as(f64, @floatFromInt(3 + 2 * i));
+        var low = (1 - tail) / (1 - 2 * tail);
+        var boundary: usize = 0;
+        while (boundary < p.max_depth and grow(low) < goal) : (boundary += 1)
+            low = grow(low);
+        const high = grow(low);
+        const middle = if (high <= goal) 0.95 else if (low >= goal) tail else tail + (0.95 - tail) * ((goal - low) / (high - low));
+        return .{ .p = p, .boundary = boundary, .middle = middle, .tail = tail };
+    }
+
+    // Null abandons an attempt without discarding its decisions or spans.
+    fn subtree(t: *TreeAttempt, c: *Case, depth: usize) anyerror!?Value {
+        const forced = depth >= t.p.max_depth;
+        const probability = if (forced) 0 else if (depth < t.boundary) 0.95 else if (depth == t.boundary) t.middle else t.tail;
+        if (!try c.treeFlag(probability, forced, null)) {
+            if (t.used == t.p.max_leaves) return null;
+            t.used += 1;
+            return try c.draw(&t.p.parts[0]);
+        }
+        const pair = try c.start(.tree_pair);
+        const start = c.nodes.items.len;
+        const fields = try c.alloc.alloc(Value, 2);
+        for (fields) |*field| {
+            const child = try c.start(.{ .generator = t.p });
+            const offset = c.nodes.items.len;
+            const result = try t.subtree(c, depth + 1);
+            try c.finish(child, offset);
+            field.* = result orelse {
+                try c.finish(pair, start);
+                return null;
+            };
+        }
+        try c.finish(pair, start);
+        return Value{ .array = fields };
     }
 };
 
@@ -445,4 +563,90 @@ test "generated prefixes repair stale choices while replay enforces constraints"
     }
     var marker = Case.init(a, null, &.{.{ .boolean = false }}, true);
     try std.testing.expectError(error.InvalidReplay, marker.draw(&.{ .kind = .sequence, .parts = &.{integerRecipe}, .minimum = 1, .maximum = 2 }));
+}
+
+test "binary tree preserves completed retries and reports the surviving pair" {
+    const p = Recipe{ .kind = .tree, .max_depth = 2, .max_leaves = 11, .parts = &.{.{ .kind = .integer, .bounds = .{ .lo = -3, .hi = 3 } }} };
+    const blob = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo=";
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const Property = struct {
+        fn checkPair(_: ?*anyopaque, v: Value) h.Verdict {
+            return if (v == .array and v.array[0].integer == 3 and v.array[1].integer == 0) .fail else .pass;
+        }
+    };
+    const e = try replay(arena.allocator(), p, .{ .property = Property.checkPair }, blob);
+    try std.testing.expectEqual(h.Verdict.fail, e.verdict);
+    try std.testing.expectEqual(11, e.nodes.len);
+    try std.testing.expectEqual(-2, e.nodes[3].value.integer);
+    try std.testing.expect(e.nodes[4].value.boolean);
+    try std.testing.expectEqual(h.Verdict.pass, (try replay(arena.allocator(), p, .{}, blob)).verdict);
+}
+
+test "binary tree forced flags consume damaged positions and restore missing third stop" {
+    const p = Recipe{ .kind = .tree, .parts = &.{.{ .kind = .integer, .bounds = .{ .lo = 1, .hi = 3 } }} };
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var input = tape.Records{};
+    var buf: tape.Buffer = undefined;
+    for (1..4) |n| {
+        input.append(.{ .integer = 2 });
+        input.append(.{ .integer = n });
+        if (n < 3) {
+            try std.testing.expectError(error.InvalidReplay, replay(arena.allocator(), p, .{}, input.encode(&buf)));
+            input.append(.{ .boolean = true });
+        }
+    }
+    const e = try replay(arena.allocator(), p, .{}, input.encode(&buf));
+    try std.testing.expectEqual(3, e.value.?.integer);
+    try std.testing.expectEqual(9, e.nodes.len);
+    for ([_]usize{ 0, 3, 6, 8 }) |i| try std.testing.expect(e.nodes[i].forced and !e.nodes[i].value.boolean);
+    input.append(.{ .boolean = true });
+    const stale = try replay(arena.allocator(), p, .{}, input.encode(&buf));
+    try std.testing.expectEqualDeep(e.nodes, stale.nodes);
+}
+
+test "tree root span preserves mutation order through discarded attempts" {
+    const p = Recipe{ .kind = .tree, .max_depth = 1, .max_leaves = 127, .parts = &.{.{ .kind = .integer, .bounds = .{ .lo = 1, .hi = 1 } }} };
+    const Watch = struct {
+        fn observe(ctx: ?*anyopaque, e: Event) !void {
+            const count: *usize = @ptrCast(@alignCast(ctx.?));
+            count.* += 1;
+            if (count.* == 12) {
+                try std.testing.expectEqual(1, e.value.?.integer);
+                try std.testing.expect(!e.nodes[0].value.boolean);
+            }
+        }
+    };
+    var count: usize = 0;
+    const status = try check(std.testing.allocator, p, .{ .seed = 3812040369152456223, .budget = 12, .context = &count, .observe = Watch.observe });
+    try std.testing.expectEqual(h.Status.pass, status);
+    try std.testing.expectEqual(12, count);
+}
+
+test "64-leaf tree survives a full tape round trip" {
+    const Full = struct {
+        fn append(input: *tape.Records, depth: usize) void {
+            input.append(.{ .boolean = depth > 0 });
+            if (depth == 0) {
+                input.append(.{ .integer = 0 });
+                return;
+            }
+            append(input, depth - 1);
+            append(input, depth - 1);
+        }
+    };
+    const p = Recipe{ .kind = .tree, .max_depth = 6, .max_leaves = 64, .parts = &.{integerRecipe} };
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    var input = tape.Records{};
+    var buf: tape.Buffer = undefined;
+    input.append(.{ .boolean = true });
+    input.append(.{ .integer = 64 });
+    Full.append(&input, 6);
+    input.append(.{ .boolean = false });
+    const e = try replay(arena.allocator(), p, .{}, input.encode(&buf));
+    try std.testing.expectEqual(194, e.nodes.len);
+    const second = try replay(arena.allocator(), p, .{}, try e.encode(&buf));
+    try std.testing.expectEqualDeep(e.nodes, second.nodes);
 }
