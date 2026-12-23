@@ -59,3 +59,10 @@ fn test_wide_replay_and_changed_predicate() ! {
 		}
 	}
 }
+
+fn test_unsigned_composition_tape_preserves_high_bit() ! {
+	g := Shape{ unsigned: Unsigned{ low: max_u64, high: max_u64 } }
+	row := g.generate(Settings{ seed: 42, budget: 1 })!.trace[0]
+	domain := WideIntegers{ low: big.zero_int, high: big.integer_from_u64(max_u64) }
+	assert domain.inspect(encode(row.choices)!)! == domain.high
+}

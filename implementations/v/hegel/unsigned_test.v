@@ -35,3 +35,18 @@ fn test_signed_unsigned_overlap() ! {
 		}
 	}
 }
+
+fn test_unsigned_product_keeps_copy_groups() ! {
+	field := Shape{ unsigned: Unsigned{ high: max_u64 } }
+	g := Shape{ kind: .tuple, parts: [field, field] }
+	run := g.generate(Settings{ seed: 1468201, budget: 12 })!
+	for i, row in run.trace {
+		for j, choice in row.choices {
+			n := choice.unsigned or { return error('missing unsigned choice') }
+			assert n.high == max_u64
+			assert n.value == row.draw.items[j].atom as u64
+			if i == 10 { assert n.value == 1205957 }
+			if i == 11 { assert n.value == 4831922791528 }
+		}
+	}
+}

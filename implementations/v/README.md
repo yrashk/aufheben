@@ -389,9 +389,25 @@ fn main() {
 }
 ```
 
-This API exposes individual choices and interruptions. It supports
-generation only, with signed 64-bit integers, up to 100 nested levels
-and a maximum of 1,024 elements per sequence.
+Use an unsigned interval to draw a pair of full-width words. After
+ten callbacks a copy can repeat either word inside the tuple.
+
+```v
+import hegel
+
+fn main() {
+    field := hegel.Shape{ unsigned: hegel.Unsigned{ high: max_u64 } }
+    pair := hegel.Shape{ kind: .tuple, parts: [field, field] }
+    report := pair.generate(hegel.Settings{ seed: 1468201, budget: 12 })!
+    assert report.trace[10].draw.items.all((it.atom as u64) == 1205957)
+}
+```
+
+Read the raw bounds and value through `trial.choices[i].unsigned`.
+This API exposes generation and interruptions with up to 100 nested
+levels and 1,024 elements per sequence. Unsigned integer leaves work
+in tuples, branches and sequences. Unique lists and sets use signed
+64-bit integers.
 
 For generation with raw choices, use `AddressGenerator`. This property
 checks a UUID invariant across 128 trials, including the minimal draw.

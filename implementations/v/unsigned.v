@@ -6,6 +6,11 @@ fn unsigned_value(x u64) string {
 	return if x <= u64(max_i64) { x.str() } else { '["integer","' + x.str() + '"]' }
 }
 
+fn unsigned_node(n hegel.UnsignedChoice) string {
+	x := unsigned_value(n.value)
+	return '{"type":"integer","value":' + x + ',"was_forced":false,"constraints":{"min_value":' + unsigned_value(n.low) + ',"max_value":' + unsigned_value(n.high) + ',"shrink_towards":0,"weights":null}}'
+}
+
 fn unsigned_run(s hegel.Settings, p Object, dependent bool) !string {
 	lo := number(p['lo']!)!
 	hi := number(p['hi']!)!
@@ -18,7 +23,7 @@ fn unsigned_run(s hegel.Settings, p Object, dependent bool) !string {
 		for n in row {
 			x := unsigned_value(n.value)
 			values << x
-			nodes << '{"type":"integer","value":' + x + ',"was_forced":false,"constraints":{"min_value":' + unsigned_value(n.low) + ',"max_value":' + unsigned_value(n.high) + ',"shrink_towards":0,"weights":null}}'
+			nodes << unsigned_node(n)
 		}
 		trace << '{"phase":"generate","verdict":"pass","draws":[' + values.join(',') + '],"choice_nodes":[' + nodes.join(',') + ']}'
 	}

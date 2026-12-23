@@ -70,6 +70,7 @@ fn integer(x i64) string {
 }
 
 fn node(n hegel.Choice) string {
+	if u := n.unsigned { return unsigned_node(u) }
 	if n.flag {
 		return '{"type":"boolean","value":' + (n.value != 0).str() + ',"was_forced":' + n.forced.str() + ',"constraints":{"p":' + float_wire(n.p) + '}}'
 	}

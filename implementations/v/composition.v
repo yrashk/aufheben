@@ -24,6 +24,16 @@ fn shape(p Object) !hegel.Shape {
 		'set' { hegel.ShapeKind.set }
 		else { return error('unsupported element') }
 	}
+	if kind == .integer {
+		high := number(p['hi']!)!
+		if high.i64().str() != high {
+			low := number(p['lo']!)!
+			if low.u64().str() != low || high.u64().str() != high {
+				return error('unsupported wide interval')
+			}
+			return hegel.Shape{ unsigned: hegel.Unsigned{ low: low.u64(), high: high.u64() } }
+		}
+	}
 	lo := if 'lo' in p { signed(p['lo']!)! } else { i64(0) }
 	hi := if 'hi' in p { signed(p['hi']!)! } else { i64(0) }
 	mut parts := []hegel.Shape{}
@@ -69,6 +79,7 @@ fn render_value(x hegel.Value) string {
 	return match atom {
 		bool { atom.str() }
 		i64 { integer(atom) }
+		u64 { unsigned_value(atom) }
 		string { json2.encode(atom) }
 	}
 }

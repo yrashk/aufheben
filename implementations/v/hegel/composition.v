@@ -16,11 +16,12 @@ pub enum ShapeKind {
 	tree
 }
 
-pub type Atom = bool | i64 | string
+pub type Atom = bool | i64 | string | u64
 
 pub struct Shape {
 pub:
 	kind    ShapeKind
+	unsigned ?Unsigned
 	probability f64 = 0.5
 	low     i64
 	high    i64
@@ -82,6 +83,11 @@ fn (g Shape) validate_shape(depth int) ! {
 	if depth > 100 || g.low > g.high || g.minimum < 0 || g.maximum < g.minimum || g.maximum > 1024 {
 		return error('invalid shape')
 	}
+	if bounds := g.unsigned {
+		if g.kind != .integer || bounds.low > bounds.high {
+			return error('invalid unsigned interval')
+		}
+	}
 	if g.kind == .boolean && (math.is_nan(g.probability) || g.probability < 0 || g.probability > 1) {
 		return error('invalid Boolean probability')
 	}
@@ -89,7 +95,7 @@ fn (g Shape) validate_shape(depth int) ! {
 		return error('invalid recursion limits')
 	}
 	if g.kind in [.sequence, .unique, .set] && g.parts.len != 1 { return error('missing element') }
-	if g.kind in [.unique, .set] && g.parts[0].kind != .integer {
+	if g.kind in [.unique, .set] && (g.parts[0].kind != .integer || g.parts[0].unsigned != none) {
 		return error('expected integer element')
 	}
 	if g.kind == .branch && g.parts.len == 0 { return error('empty branch') }
@@ -113,17 +119,37 @@ fn (mut c CompositeCase) integer(lo i64, hi i64) i64 {
 	mut x := center
 	if c.nodes.len < c.prefix.len {
 		n := c.prefix[c.nodes.len]
-		if !n.flag && n.value >= lo && n.value <= hi {
+		if center < hi { x++ } else if center > lo { x-- }
+		if wide := n.unsigned {
+			if hi >= 0 && wide.value >= u64(center) && wide.value <= u64(hi) {
+				x = i64(wide.value)
+			}
+		} else if !n.flag && n.value >= lo && n.value <= hi {
 			x = n.value
-		} else if center < hi {
-			x++
-		} else if center > lo {
-			x--
 		}
 	} else if !c.minimal {
 		x = c.child.integer(lo, hi)
 	}
 	c.nodes << Choice{ low: lo, high: hi, value: x }
+	c.groups['int'][slot].end = c.nodes.len
+	return x
+}
+
+fn (mut c CompositeCase) unsigned_integer(g Unsigned) u64 {
+	slot := c.open_span('int')
+	mut x := g.low
+	if c.nodes.len < c.prefix.len {
+		n := c.prefix[c.nodes.len]
+		if g.low < g.high { x++ }
+		if u := n.unsigned {
+			if u.value >= g.low && u.value <= g.high { x = u.value }
+		} else if !n.flag && n.value >= 0 && u64(n.value) >= g.low && u64(n.value) <= g.high {
+			x = u64(n.value)
+		}
+	} else if !c.minimal {
+		x = c.child.unsigned(g.low, g.high)
+	}
+	c.nodes << Choice{ unsigned: UnsignedChoice{ low: g.low, high: g.high, value: x } }
 	c.groups['int'][slot].end = c.nodes.len
 	return x
 }
@@ -152,7 +178,12 @@ fn (mut c CompositeCase) draw(g Shape) Value {
 	defer { c.groups[label][slot].end = c.nodes.len }
 	match g.kind {
 		.tree { return c.tree(g) }
-		.integer { return Value{ atom: c.integer(g.low, g.high) } }
+		.integer {
+			if bounds := g.unsigned {
+				return Value{ atom: c.unsigned_integer(bounds) }
+			}
+			return Value{ atom: c.integer(g.low, g.high) }
+		}
 		.boolean {
 			b := c.open_span('bool')
 			p := g.probability
@@ -240,6 +271,12 @@ fn (c CompositeCase) copy_span(groups [][]Span, mut rng Stream) []Choice {
 	a, b := group[math.min(i, k)], group[math.max(i, k)]
 	if a.start == a.end || b.start == b.end { return []Choice{} }
 	x, y := c.nodes[a.start], c.nodes[b.start]
+	if a_bounds := x.unsigned {
+		b_bounds := y.unsigned or { return []Choice{} }
+		if a_bounds.low != b_bounds.low || a_bounds.high != b_bounds.high { return []Choice{} }
+	} else if y.unsigned != none {
+		return []Choice{}
+	}
 	if x.flag != y.flag || x.low != y.low || x.high != y.high || x.p != y.p { return []Choice{} }
 	if b.end <= a.end {
 		mut prefix := c.nodes[..b.start].clone()
@@ -256,11 +293,17 @@ fn (c CompositeCase) copy_span(groups [][]Span, mut rng Stream) []Choice {
 }
 
 fn choice_key(nodes []Choice) string {
-	return nodes.map(if it.flag {
-		if it.value == 0 { 'f' } else { 't' }
-	} else {
-		it.value.str()
-	}).join(',')
+	mut keys := []string{cap: nodes.len}
+	for n in nodes {
+		if u := n.unsigned {
+			keys << u.value.str()
+		} else if n.flag {
+			keys << if n.value == 0 { 'f' } else { 't' }
+		} else {
+			keys << n.value.str()
+		}
+	}
+	return keys.join(',')
 }
 
 pub fn (g Shape) generate(s Settings) !CompositionReport {

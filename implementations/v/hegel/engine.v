@@ -40,6 +40,7 @@ pub:
 
 pub struct Choice {
 pub:
+	unsigned ?UnsignedChoice
 	value  i64
 	low    i64
 	high   i64

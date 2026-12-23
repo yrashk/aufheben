@@ -16,3 +16,10 @@ fn test_unsupported_shrink_distance() ! {
 		}
 	}
 }
+
+fn test_nested_unsigned_tuple_boundary() ! {
+	req := decode_json('{"program":{"kind":"tuple","parts":[{"kind":"integer","lo":-1,"hi":-1},{"kind":"tuple","parts":[{"kind":"integer","lo":["integer","18446744073709551615"],"hi":["integer","18446744073709551615"]}]}]},"seed":1,"budget":2}')!
+	out := execute(req)!
+	assert out.contains('"draws":[[-1,[["integer","18446744073709551615"]]]]')
+	assert out.contains('"value":["integer","18446744073709551615"]')
+}
