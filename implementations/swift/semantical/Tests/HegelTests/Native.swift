@@ -1,3 +1,4 @@
+import Foundation
 import Hegel
 import Testing
 
@@ -154,5 +155,32 @@ func capturesExpectations() throws {
             try property(settings:settings,reproducing:[failure.blob],test)
         }
         #expect(values == [edge])
+    }
+}
+
+@Test func addressAndUUIDReplay() throws {
+    let settings = Settings(testCases: 1, seed: .fixed(1452047))
+    var values: [(IPAddress, UUID)] = []
+    func test(_ tc: borrowing TestCase) throws {
+        let address = try tc.draw(Gen<IPAddress>.ipAddress(.ipv6))
+        let id = try tc.draw(Gen<UUID>.uuid(version: 5))
+        values.append((address, id))
+        throw Witness.threshold
+    }
+    do {
+        try property(settings: settings, test)
+        Issue.record("Missing address failure")
+    } catch let failure as PropertyFailure {
+        let expected = try #require(values.last)
+        values.removeAll()
+        try property(settings: settings, reproducing: [failure.blob]) { tc in
+            let address = try tc.draw(Gen<IPAddress>.ipAddress(.ipv6))
+            let id = try tc.draw(Gen<UUID>.uuid(version: 5))
+            values.append((address, id))
+        }
+        #expect(values.count == 1)
+        let (address, id) = try #require(values.last)
+        #expect(address == expected.0 && id == expected.1)
+        #expect(id.uuid.6 >> 4 == 5 && id.uuid.8 >> 6 == 2)
     }
 }

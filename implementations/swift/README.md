@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 19 | 643 | 22,250 | 198 | 96 |
-| Nassersala | 5 original + 7 local | 643 | 22,250 | 198 | 96 |
-| Semantical | 6 original + 8 local | 643 | 22,250 | 198 | 96 |
+| Shared engine | 21 | 679 | 23,402 | 198 | 60 |
+| Nassersala | 5 original + 8 local | 679 | 23,402 | 198 | 60 |
+| Semantical | 6 original + 9 local | 679 | 23,402 | 198 | 60 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -352,3 +352,41 @@ python scalar_replay.py "${paths[@]}"
 Each Swift checker passed 1,799 counted replay checks, including three
 removed-predicate regressions, 128 further removals and 242 changed
 thresholds. Each also matched all 1,522 scalar replay variants.
+
+## IP addresses and UUIDs
+
+Both frontends expose these local generators.
+
+```swift
+import Foundation
+import Hegel
+
+let network = Gen<IPAddress>.ipAddress(.subnet(base: 0xc0000200, prefix: 24))
+let either = Gen<IPAddress>.ipAddress(.mixed)
+let id = Gen<UUID>.uuid(version: 4)
+```
+
+`IPAddress` contains an IPv4 `UInt32` or IPv6 `UInt128`, with the first
+octet in the most significant byte. Choose `.ipv4` or `.ipv6` for a single
+family. IPv4 subnets require a canonical base and include both endpoints.
+UUID versions 1 through 5 set the version and variant bits. Only the
+unversioned generator accepts `allowNil: true`.
+
+From `properties/` after building all three checkers
+
+```bash
+base=../implementations/swift
+n=$base/nassersala/.build/debug/Check
+s=$base/semantical/.build/debug/Check
+families=(--family ipv4 --family ipv4-boundaries --family ipv6 --family uuid)
+python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452046 --out /tmp/sw204nassersala.json --worker "$n"
+python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452047 --out /tmp/sw204semantical.json --worker "$s"
+python report_matrix.py reports/{sbcl-addresses-before,ocaml-addresses-before,rust-addresses}.json \
+  /tmp/sw204{nassersala,semantical}.json --out /tmp/swiftaddr204.json \
+  --worker nassersala "$n" --worker semantical "$s" --worker swift "$base/.build/debug/Check"
+```
+
+Both frontends matched their 192 fresh cases each. The shared checker
+and both frontend checkers each matched all 1,158 entries across the
+five campaigns, including six reduced examples. The API tests replay
+combined address and UUID failures. General address shrinking is open.

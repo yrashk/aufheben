@@ -101,6 +101,8 @@ public indirect enum IntegerTree: Sendable {
 }
 
 public struct Harness {
+    let address: (Draws, IPRange) throws -> IPAddress
+    let uuid: (Draws, Int?, Bool) throws -> UUID
     let tree: (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree
     let integer: (Draws, ClosedRange<Int128>) throws -> Int128
     let wide: (Draws, ClosedRange<WideInteger>) throws -> WideInteger
@@ -108,12 +110,16 @@ public struct Harness {
     let bounds: ClosedRange<Int128>
 
     public init(bounds: ClosedRange<Int128> = Int128.min...Int128.max,
+                address: @escaping (Draws, IPRange) throws -> IPAddress = { try $0.ipAddress($1) },
+                uuid: @escaping (Draws, Int?, Bool) throws -> UUID = { try $0.uuid(version: $1, allowNil: $2) },
                 integer: @escaping (Draws, ClosedRange<Int128>) throws -> Int128 = { try $0.integer($1) },
                 wide: @escaping (Draws, ClosedRange<WideInteger>) throws -> WideInteger = { try $0.wideInteger($1) },
                 boolean: @escaping (Draws, Double) throws -> Bool = { try $0.boolean($1) },
                 tree: @escaping (Draws,Int,Int,ClosedRange<Int128>) throws -> IntegerTree = { tc,d,n,r in
                     try tc.binaryTree(depth:d,leaves:n,leaf:{ .leaf(try tc.integer(r)) },branch:IntegerTree.pair)
                 }) {
+        self.address = address
+        self.uuid = uuid
         self.tree = tree
         self.bounds = bounds
         self.integer = integer
@@ -123,6 +129,17 @@ public struct Harness {
 
     private func validate(_ p: JSON) throws {
         switch p["kind"].text {
+        case "ipv4":
+            if p["base"] != .null || p["prefix"] != .null {
+                guard let base = p["base"].number, UInt32(exactly:base) != nil,
+                      let prefix = p["prefix"].number, (0...32).contains(prefix),
+                      base & ((1 << (32 - prefix)) - 1) == 0 else { throw Problem.malformed }
+            }
+        case "ipv6":
+            guard case .bool = p["mixed"] else { throw Problem.malformed }
+        case "uuid":
+            guard let v = p["version"].number, (0...5).contains(v),
+                  case let .bool(nilOK) = p["allow_nil"], !nilOK || v == 0 else { throw Problem.malformed }
         case "tree":
             guard let d = p["depth"].number, (0...1024).contains(d),
                   let n = p["leaves"].number, (1...Int128(Int.max)).contains(n),
@@ -193,6 +210,23 @@ public struct Harness {
 
     private func draw(_ p: JSON, _ tc: Draws) throws -> JSON {
         switch p["kind"].text {
+        case "ipv4","ipv6":
+            let range: IPRange
+            if p["kind"].text == "ipv6" { range = p["mixed"] == .bool(true) ? .mixed : .ipv6 }
+            else if let base = p["base"].number {
+                range = .subnet(base: UInt32(base), prefix: Int(p["prefix"].number!))
+            } else { range = .ipv4 }
+            switch try address(tc,range) {
+            case .ipv4(let x):
+                return .string([24,16,8,0].map { String((x >> $0) & 255) }.joined(separator: "."))
+            case .ipv6(let x):
+                let hex = String(x,radix:16)
+                return .string(String(repeating:"0",count:32-hex.count) + hex)
+            }
+        case "uuid":
+            let v = Int(p["version"].number!)
+            let value = try uuid(tc,v == 0 ? nil : v,p["allow_nil"] == .bool(true))
+            return .string(value.uuidString.lowercased().replacingOccurrences(of:"-",with:""))
         case "tree":
             return try tree(tc,Int(p["depth"].number!),Int(p["leaves"].number!),
                             p["lo"].number!...p["hi"].number!).wire

@@ -105,3 +105,13 @@ translates narrow one-sided intervals before reduction and restores
 the exact value before each property call. The [codec](Sources/Aufheben/Tape.swift)
 uses minimal signed little-endian bytes. These additions leave both
 upstream fixed-width generator APIs intact.
+
+### IP addresses and UUIDs
+
+[Nassersala](nassersala/Sources/Hegel/Addresses.swift) and
+[Semantical](semantical/Sources/Hegel/Addresses.swift) each expose local
+`Gen` factories. Both call the [Swift implementation](Sources/Aufheben/Addresses.swift).
+The special network order follows the pinned core's `special.rs`
+([MIT license](LICENSE.hegel)). Component choices enter the tape without
+registering individually copyable spans. The checker invokes the public
+factories and converts the typed results to portable strings.

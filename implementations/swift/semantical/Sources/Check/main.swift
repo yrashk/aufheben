@@ -1,7 +1,12 @@
+import Foundation
 import Hegel
 import Conformance
 
-try Harness(integer: { source,range in
+try Harness(address: { source,range in
+    try TestCase(source).draw(Gen<IPAddress>.ipAddress(range))
+},uuid: { source,version,allowNil in
+    try TestCase(source).draw(Gen<UUID>.uuid(version: version, allowNil: allowNil))
+},integer: { source,range in
     try TestCase(source).draw(.integers(in:range))
 },wide: { source,range in
     try TestCase(source).draw(Gen<WideInteger>.wideInteger(in:range))

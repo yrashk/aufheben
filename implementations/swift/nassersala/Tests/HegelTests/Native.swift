@@ -1,3 +1,4 @@
+import Foundation
 import Hegel
 import Testing
 
@@ -109,5 +110,27 @@ private enum Witness: Error { case threshold }
     } catch let failure as PropertyFailure {
         let blob = try #require(failure.failures.first?.reproduceBlob)
         #expect(try replay(gen,blob:blob) == edge)
+    }
+}
+
+@Test func addressAndUUIDReplay() throws {
+    let recipe = zip(Gen<IPAddress>.ipAddress(.subnet(base: 0xc0000200, prefix: 24)),
+                     Gen<UUID>.uuid(version: 4))
+    var last: (IPAddress, UUID)?
+    do {
+        try forAll(recipe, testCases: 1, seed: 1452046) { value in
+            last = value
+            throw Witness.threshold
+        }
+        Issue.record("Missing address failure")
+    } catch let failure as PropertyFailure {
+        let blob = try #require(failure.failures.first?.reproduceBlob)
+        let value = try replay(recipe, blob: blob)
+        let expected = try #require(last)
+        #expect(value.0 == expected.0 && value.1 == expected.1)
+        #expect(value.1.uuid.6 >> 4 == 4 && value.1.uuid.8 >> 6 == 2)
+        #expect(throws: (any Error).self) {
+            try replay(Gen<IPAddress>.ipAddress(.subnet(base: 0, prefix: 32)), blob: blob)
+        }
     }
 }

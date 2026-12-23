@@ -1,8 +1,13 @@
+import Foundation
 import Hegel
 import Conformance
 import Aufheben
 
-try Harness(integer: { source,range in
+try Harness(address: { source,range in
+    try TestCase(source).draw(Gen<IPAddress>.ipAddress(range))
+},uuid: { source,version,allowNil in
+    try TestCase(source).draw(Gen<UUID>.uuid(version: version, allowNil: allowNil))
+},integer: { source,range in
     do {
         let tc = TestCase(source)
         if let lo = Int64(exactly: range.lowerBound), let hi = Int64(exactly: range.upperBound) {

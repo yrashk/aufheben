@@ -183,6 +183,10 @@ public final class Draws {
     }
 
     public func integer(_ range: ClosedRange<Int128>) throws -> Int128 {
+        try integer(range, recordSpans: true)
+    }
+
+    func integer(_ range: ClosedRange<Int128>, recordSpans: Bool) throws -> Int128 {
         let x: Int128
         if let tape, stream == nil || nodes.count < tape.count {
             guard nodes.count < tape.count else { throw EngineError.invalidTape }
@@ -196,8 +200,10 @@ public final class Draws {
         } else {
             x = stream?.integer(range) ?? max(range.lowerBound,min(0,range.upperBound))
         }
-        if let integerLabel { spans.single(integerLabel, nodes.count) }
-        spans.single(.rawInteger, nodes.count)
+        if recordSpans {
+            if let integerLabel { spans.single(integerLabel, nodes.count) }
+            spans.single(.rawInteger, nodes.count)
+        }
         nodes.append(.integer(x,range))
         return x
     }
@@ -225,7 +231,7 @@ public final class Draws {
         try flag(p,labeled:true)
     }
 
-    private func flag(_ p: Double, labeled: Bool = false) throws -> Bool {
+    func flag(_ p: Double, labeled: Bool = false, recordSpan: Bool = true) throws -> Bool {
         guard (0...1).contains(p) else { throw EngineError.invalidSettings }
         let x: Bool
         if !labeled && p == 0 { x = false }
@@ -242,7 +248,7 @@ public final class Draws {
             x = stream.root.word() < UInt64(p * 18446744073709551616.0)
         } else { x = p == 1 }
         if labeled { spans.single(.boolean, nodes.count) }
-        spans.single(.rawBoolean, nodes.count)
+        if recordSpan { spans.single(.rawBoolean, nodes.count) }
         nodes.append(.boolean(x,p))
         return x
     }

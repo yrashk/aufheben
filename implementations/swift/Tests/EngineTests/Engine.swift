@@ -286,3 +286,29 @@ private enum Bug: Error { case threshold }
     }
     #expect(failure == nil)
 }
+
+@Test func addressFields() throws {
+    var rows = [IPAddress]()
+    _ = try check(.init(seed: 6260705749513799524, budget: 11)) { tc in
+        rows.append(try tc.ipAddress(.ipv4))
+    }
+    #expect(rows.count == 11 && rows.last == .ipv4(0x07ec267f))
+    let bits = Int128(UInt64.max)
+    let blob = Tape.encode([.integer(0), .integer(bits), .integer(bits)])
+    var address: IPAddress?
+    _ = try check(.init(seed: 0, reproduce: blob)) { tc in
+        address = try tc.ipAddress(.ipv6)
+    }
+    #expect(address == .ipv6(.max))
+}
+
+@Test func uuidFields() throws {
+    for (fields, expected) in [([Value.boolean(true)], "00000000-0000-0000-0000-000000000000"),
+                               ([.boolean(false), .integer(0), .integer(0)], "00000000-0000-0000-0000-000000000001")] {
+        var result = ""
+        _ = try check(.init(seed: 0, reproduce: Tape.encode(fields))) { tc in
+            result = try tc.uuid(allowNil: true).uuidString
+        }
+        #expect(result == expected)
+    }
+}
