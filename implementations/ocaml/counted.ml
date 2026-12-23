@@ -143,8 +143,13 @@ let reduce root hi sized initial evaluate =
     let m,best = find 1 in
     let upper = limit m in
     let base =
-      if best = [1;1] then (if probe [1;0] then zeros m else best)
-      else (for i=1 to m do attempt (set best i 0) done; zeros m) in
+      match best with
+      | [1;x] when x > 0 ->
+          if probe [1;0] then zeros m else (
+            if x <> n && x > 1 then (inspect [x]; inspect [x]);
+            if x > 1 then attempt ~eligible:true [1;1];
+            [1;1])
+      | _ -> for i=1 to m do attempt (set best i 0) done; zeros m in
     (match best with
      | [2;a;b] ->
        if a=2 then attempt [1;1];

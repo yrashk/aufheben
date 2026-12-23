@@ -120,8 +120,14 @@ module internal Counted =
             let m,best = find 1
             let upper = limit m
             let current =
-                if best = [|1;1|] then
-                    if probe 0 false [|1;0|] then zeros m else best
+                if m=1 && best[1]>0 then
+                    if probe 0 false [|1;0|] then zeros m
+                    else
+                        let x = best[1]
+                        if x>1 && x<>n then
+                            for _ in 1..2 do inspect 0 [|x|]
+                        if x>1 then attempt true [|1;1|]
+                        [|1;1|]
                 else
                     for i in 1..m do attempt false (set i 0 best)
                     zeros m

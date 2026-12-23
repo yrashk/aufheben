@@ -101,9 +101,12 @@ attempt checks the sum again. Incomplete packets report an interruption.
 
 For [one positive reading](README.md#why-keep-one-reading), use
 `fail_at: 1`, no filter and a maximum from 1 through 10. The first
-failing packet must start with a reading of 1. The search retains that
-reading while trying longer packets and rechecks `fail_through` on
-each complete packet. Other positive minima remain unsupported.
+failing packet must start with a positive reading. If it exceeds 1,
+the search lowers it to 1 and tries longer packets in two rounds.
+Removing the count also produces two interrupted probes unless the
+first reading equals the original count. Each complete packet rechecks
+`fail_through`. A leading zero and higher failure thresholds remain
+unsupported for positive-sum shrinking.
 
 ## Replay by total
 

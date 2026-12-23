@@ -225,8 +225,9 @@ private def probes : IO Unit := do
     let xs ← draw (Gen.countedIntegers 10 false)
     last.set xs.toList
     assertThat ((xs.extract 1 xs.size).foldl (· + ·) 0 == 0) "positive"
-  let unitResult ← check "unit" positive {seed := some 38, maxExamples := 1}
-  ensure (unitResult.failures.size == 1 && (← last.get) == [1,1]) "lost unit reading"
+  for seed in [38,275] do
+    let unitResult ← check "unit" positive {seed := some seed, maxExamples := 1}
+    ensure (unitResult.failures.size == 1 && (← last.get) == [1,1]) "lost unit reading"
 
   let emptyTotal : Property Unit := do
     let xs ← draw (Gen.countedIntegers 10 false)

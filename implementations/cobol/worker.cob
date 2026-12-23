@@ -520,7 +520,7 @@ run-property.
                 move ah-count to ah-consumed
                 perform ah-judge-counted
                 if ah-verdict = 'fail'
-                    if ah-reading(1) not = 1 perform unsupported exit paragraph end-if
+                    if ah-reading(1) = 0 perform unsupported exit paragraph end-if
                     exit perform
                 end-if
                 perform ah-finish-counted

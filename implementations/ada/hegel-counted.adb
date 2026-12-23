@@ -215,6 +215,12 @@ package body Hegel.Counted is
                Reduce_Many;
             elsif Minimum = 1 then
                if First > 0 then Attempt (1, [0]); end if;
+               if Rule = Total_To_Unit and First > 1 then
+                  if First /= N then
+                     for Retry in 1 .. 2 loop Attempt (First, Empty); end loop;
+                  end if;
+                  Attempt (1, [1], True);
+               end if;
             else
                declare
                   Second : constant Size := Initial (2);
@@ -373,7 +379,7 @@ package body Hegel.Counted is
             Values : constant Readings (1 .. N) := Trial (2 .. N + 1);
          begin
             Decision := Judge (Subject (Values));
-            if Rule = Total_To_Unit and then Decision = Fail and then Values (1) /= 1 then
+            if Rule = Total_To_Unit and then Decision = Fail and then Values (1) = 0 then
                raise Constraint_Error;
             end if;
             Observe (N, Values, Generating, Decision, False);

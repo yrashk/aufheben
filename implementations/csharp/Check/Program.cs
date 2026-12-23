@@ -230,7 +230,7 @@ internal static class Program
         {
             if (!standalone && kind == "counted-sum" && (bool?)p["shrink"] == true &&
                 Number(p["fail_at"]) == 1 && phase == "generate" && o.Verdict == "fail" &&
-                (I)o.Case.Values[1] != 1) throw new ArgumentException("Unsupported first reading");
+                (I)o.Case.Values[1] == 0) throw new ArgumentException("Unsupported first reading");
             if (o.Error is not null and not Counterexample) throw o.Error;
             Dictionary<string, object?> entry = new()
             {

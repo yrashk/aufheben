@@ -436,7 +436,7 @@ public struct Harness {
         var unsupportedPacket = false
         func observe(_ event: Event) {
             if unitSum && event.phase == .generate && event.verdict == .fail {
-                unsupportedPacket = draws.list?.dropFirst().first?.number != 1
+                unsupportedPacket = draws.list?.dropFirst().first?.number == 0
             }
             if replay && event.verdict == .pass { replayBlob = event.blob }
             if event.verdict == .interrupted && (byTotal || p["kind"].text == "counted") {

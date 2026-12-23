@@ -68,7 +68,14 @@ struct Counted {
 
         if size == 1 {
             known.insert(original)
-            if original[1] != 0 { try probe([1,0]) }
+            let x = original[1]
+            if x != 0 { try probe([1,0]) }
+            if x > 1 && best[1] != 0 {
+                if x != n {
+                    for _ in 0..<2 { try probe([x]) }
+                }
+                try probe([1,1],0,true)
+            }
         } else if size == 2 {
             let a = original[1], b = original[2]
             var seen = Set(prior.filter { $0[0] == 1 }.map { $0[1] })

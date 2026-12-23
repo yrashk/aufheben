@@ -4374,7 +4374,7 @@ fun CountSearch.reduce(&mut this, pred: (I64) -> Bool?): Bool {
         }
         return true
     }
-    if (hi > 10 || (this.byTotal && (initial[1] != 1 || pred(1) != true))) { return false }
+    if (hi > 10 || (this.byTotal && (initial[1] < 1 || pred(1) != true))) { return false }
     var k = 1u64
     while (k < n) decreases (n-k) {
         val prefix = countSlice(initial,k)
@@ -4391,6 +4391,12 @@ fun CountSearch.reduce(&mut this, pred: (I64) -> Bool?): Bool {
     if (k == 1) {
         this.mark(countSlice(initial,1))
         if (a != 0) { this.probe(countZeros(1),0,false,pred) }
+        if (this.byTotal && a > 1) {
+            if (a != initial[0]) {
+                for (j in 0u64 until 2u64) { this.probe(countPrefix(a.truncU64(),0),0,false,pred) }
+            }
+            this.probe(changedWord(countZeros(1),1,1),0,true,pred)
+        }
     } else if (k == 2) {
         val b = initial[2]
         val left = changedWord(countZeros(2),2,b)

@@ -440,6 +440,12 @@ An empty packet passes. Keeping just the first reading still trips the
 meter, and changing that reading to zero makes the check pass. The final
 `[1,1]` means one reading of **1**.
 
+Change the seed to `275`. This time the readings are **7, 3, 3**.
+Look for the two accepted steps. First the meter still trips on **7**
+alone, then it still trips when the reducer lowers **7** to **1**.
+The two interrupted `[7]` attempts between them treat 7 as a count
+without any readings to follow it.
+
 ## When does an empty packet fail?
 
 Try the meter example again with `"shrink":true`, `"fail_at":0`,

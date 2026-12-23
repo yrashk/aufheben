@@ -261,7 +261,7 @@ let run req =
       (field "fail_through" = `Null || Z.leq (score ()) (num (field "fail_through"))) in
     if by_total && not replay && phase tc = Generate && fail && not reject &&
        field "shrink" = `Bool true && field "fail_at" = `Int 1 &&
-       not (Z.equal (num (List.nth (to_list x) 1)) Z.one) then invalid_arg "unsupported first reading";
+       Z.equal (num (List.nth (to_list x) 1)) Z.zero then invalid_arg "unsupported first reading";
     let verdict = if reject then "reject" else if fail then "fail" else "pass" in
     let name = match phase tc with
       | Generate -> "generate" | Shrink -> "shrink"

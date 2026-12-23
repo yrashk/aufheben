@@ -372,7 +372,7 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
     for e in ← events.get do
       if text e "phase" == "generate" && text e "verdict" == "fail" then
         let .arr xs := getVal e "draws" | return err "invalid packet"
-        unless xs[1]? == some (wire 1) do return err "unsupported first reading"
+        if xs[1]? == some (wire 0) then return err "unsupported first reading"
   let mut result := Json.mkObj [("status",.str "pass")]
   if let some f := report.failures[0]? then
     result := Json.mkObj [("status",.str "fail"),("blob",.str f.blob),("draws",← draws.get)]

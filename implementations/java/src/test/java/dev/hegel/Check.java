@@ -475,7 +475,7 @@ public final class Check {
                 "verdict",verdict,"phase",phase)).getAsJsonObject();
             if (byTotal && !keepFirst && number(p.get("fail_at")).equals(BigInteger.ONE) &&
                 phase.equals("generate") && verdict.equals("fail") &&
-                event.getAsJsonArray("draws").get(1).getAsInt()!=1)
+                event.getAsJsonArray("draws").get(1).getAsInt()==0)
                 throw new IllegalArgumentException("Unsupported first reading");
             if (phase.equals("shrink")) event.addProperty("accepted",accepted);
             trace.add(event);

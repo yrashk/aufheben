@@ -91,7 +91,12 @@ private def positive (s : Search) (initial : Row) : IO Unit := do
   let bound := limit hi s.sized size
   if size == 1 then
     s.known.modify (·.insert original)
-    if original[1]! != 0 then discard <| s.probe #[1,0]
+    let x := original[1]!
+    if x != 0 then discard <| s.probe #[1,0]
+    if x > 1 && (← s.best.get)[1]! != 0 then
+      if x != n then
+        for _ in [:2] do discard <| s.probe #[x]
+      discard <| s.probe #[1,1] 0 true
   else if size == 2 then
     let a := original[1]!
     let b := original[2]!

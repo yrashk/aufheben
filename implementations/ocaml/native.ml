@@ -969,12 +969,13 @@ let () =
 
 let () =
   let exception Tripped of int list in
-  let settings = Settings.with_seed64 ~test_cases:1 38L in
-  match run_hegel_test ~settings (fun tc ->
-    let readings = draw tc (counted ~maximum:10 ()) in
-    if List.fold_left (+) 0 readings > 0 then raise (Tripped readings)) with
-  | exception Tripped [1] -> ()
-  | () -> failwith "missed positive total"
+  List.iter (fun seed ->
+    let settings = Settings.with_seed64 ~test_cases:1 seed in
+    match run_hegel_test ~settings (fun tc ->
+      let readings = draw tc (counted ~maximum:10 ()) in
+      if List.fold_left (+) 0 readings > 0 then raise (Tripped readings)) with
+    | exception Tripped [1] -> ()
+    | () -> failwith "missed positive total") [38L;275L]
 
 (* Only the two readings contribute to the total. *)
 let () =

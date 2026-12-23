@@ -1,5 +1,5 @@
--- Reduce a counted sequence by length. A sum predicate can keep the
--- first reading when it is one and reducing it to zero would pass.
+-- Reduce a counted sequence by length. A sum predicate can retain a
+-- positive reading and lower it to one when zero would pass.
 module Hegel.Counted (reduce) where
 
 import Control.Exception (throwIO)
@@ -127,10 +127,14 @@ reduce parent hi sized (count:choices) evaluate = do
     m <- shorter 1
     let best = m : take m items
         bound = limit m
-    base <- if best == [1,1] then do
+    base <- case best of
+      [1,x] | x > 0 -> do
         failed <- probe [1,0] 0 False
-        pure (if failed then zeros m else best)
-      else do
+        if failed then pure (zeros m) else do
+          when (x > 1 && x /= n) $ replicateM_ 2 (probe [x] 0 False)
+          when (x > 1) (attempt True [1,1])
+          pure [1,1]
+      _ -> do
         forM_ [1..m] $ \i -> inspect (replace i 0 best)
         pure (zeros m)
     case best of

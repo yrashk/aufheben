@@ -62,7 +62,7 @@ ah-find-minimum.
 *> The original failure must satisfy the selected predicate.
 *> A positive minimum requires a maximum up to ten.
 ah-reduce-counted.
-    if ah-shrink-total = 1 and ah-fail-at = 1 and ah-reading(1) not = 1
+    if ah-shrink-total = 1 and ah-fail-at = 1 and ah-reading(1) = 0
         display 'Unsupported first reading' upon stderr
         stop run returning 1
     end-if
@@ -175,8 +175,20 @@ ah-reduce-short.
     end-perform
     move 1 to ah-element-start
     if ah-total-only = 1
-        move 1 to ah-sweeps
         move 2 to ah-element-start
+        if ah-old-reading(1) = 1
+            move 1 to ah-sweeps
+        else
+            *> Removing the count leaves a bare length, without a child.
+            if ah-old-reading(1) not = ah-old-count
+                move ah-old-reading(1) to ah-count
+                move 0 to ah-consumed
+                perform 2 times perform ah-probe-counted end-perform
+            end-if
+            move 1 to ah-count ah-consumed ah-reading(1) ah-improved
+            perform ah-probe-counted
+            move 0 to ah-improved
+        end-if
     end-if
     compute ah-first-longer = ah-minimum + 1
     perform ah-sweeps times

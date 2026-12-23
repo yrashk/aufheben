@@ -7,7 +7,7 @@ public sealed partial class TestCase
 
     /// <summary>Draw an integer count and one integer per element. Shrinking
     /// supports one sequence with a count predicate, or a sum predicate
-    /// minimized by an empty sequence or a leading one.</summary>
+    /// minimized by an empty sequence or one positive reading.</summary>
     public IReadOnlyList<I> DrawCounted(int maximum, bool sized = false)
     {
         Check();
@@ -191,9 +191,16 @@ internal sealed class CountedReducer(int[] initial, int maximum, bool sized, Str
         }
         var best = Prefix(initial, m);
         var basis = Zeros(m);
-        if (m == 1 && best[1] == 1)
+        if (m == 1 && best[1] > 0)
         {
-            if (!Probe(basis)) basis = best;
+            if (!Probe(basis))
+            {
+                int x = best[1];
+                if (x > 1 && x != n)
+                    for (int i = 0; i < 2; i++) Probe([x]);
+                basis = [1, 1];
+                if (x > 1) Attempt(basis, true);
+            }
         }
         else for (int i = 1; i <= m; i++) Attempt(With(best, i, 0));
         if (m == 2)

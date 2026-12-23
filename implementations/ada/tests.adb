@@ -365,6 +365,8 @@ procedure Tests is
       Unit_Sum := True;
       Hegel.Counted.Run (38, 1, 10, False, Observe'Access, Result, Fail_At => 1, Rule => Total_To_Unit);
       pragma Assert (Result = Failed);
+      Hegel.Counted.Run (275, 1, 10, False, Observe'Access, Result, Fail_At => 1, Rule => Total_To_Unit);
+      pragma Assert (Result = Failed);
    end Check_Generated_Total;
 
    procedure Check_Counted is

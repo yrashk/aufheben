@@ -11,7 +11,7 @@ package Hegel.Counted is
    --  Total_Without_Shrinking applies the filters and window to the sum
    --  of the readings. Supply a budget of 1..24 and maximum of 1..10.
    --  Total_To_Empty shrinks a failing sum with Fail_At = 0.
-   --  Total_To_Unit requires an unfiltered failure starting with one at Fail_At = 1.
+   --  Total_To_Unit requires an unfiltered failure starting with a positive reading at Fail_At = 1.
    --  Omit Fail_Through for an open upper bound on the total.
    --  An interrupted shrink attempt may have fewer Values than Count.
    procedure Run

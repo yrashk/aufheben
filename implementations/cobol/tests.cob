@@ -222,6 +222,12 @@ procedure division.
     perform ah-reduce-counted
     if ah-count not = 1 or ah-reading(1) not = 1 or ah-verdict not = 'fail'
         stop run returning 1 end-if
+    move 275 to ah-seed
+    perform ah-start-counted
+    perform ah-next-counted
+    perform ah-reduce-counted
+    if ah-count not = 1 or ah-reading(1) not = 1 or ah-verdict not = 'fail'
+        stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".

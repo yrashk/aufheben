@@ -167,8 +167,14 @@ final class CountedShrink extends ShrinkTrials {
             }
             var best=prefix(initial,m);
             base=zeros(m);
-            if (m==1 && best[1]==1) {
-                if (!probe(base,0,false)) base=best;
+            if (m==1 && best[1]>0) {
+                if (!probe(base,0,false)) {
+                    int x=best[1];
+                    if (x>1 && x!=n)
+                        for (int j=0;j<2;j++) probe(new int[]{x},0,false);
+                    base=new int[]{1,1};
+                    if (x>1) attempt(base,true);
+                }
             } else for (int i=1;i<=m;i++) attempt(with(best,i,0),false);
             if (m==2) {
                 if (best[1]==2) attempt(new int[]{1,1},false);

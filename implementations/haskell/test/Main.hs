@@ -309,7 +309,7 @@ run req = do
                      "choice_nodes" .= if phase == "unreported" then J.Null else J.toJSON (map node nodes)]
                      ++ ["accepted" .= accepted | phase == "shrink"]
         when (byTotal && not replay && get p "shrink" False && n "fail_at" == 1 &&
-              phase == "generate" && verdict == "fail" && take 1 (drop 1 xs) /= [wire 1])
+              phase == "generate" && verdict == "fail" && take 1 (drop 1 xs) == [wire 0])
           (fail "unsupported first reading")
         modifyIORef' ref (event:)
   r <- if replay then R.replayBlob observe (get req "blob" "") body else R.checkWith observe s body
