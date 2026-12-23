@@ -1,6 +1,6 @@
 program Worker;
 {$mode objfpc}{$H+}{$modeswitch nestedprocvars}
-uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts;
+uses SysUtils, fpjson, jsonparser, Hegel, Products, WideInts, IntegerTapes;
 
 type
   TTriple = array[0..2] of QWord;
@@ -16,6 +16,46 @@ begin
   if Value.JSONType <> jtNumber then raise EUnsupported.Create('not a number');
   Result := Value.AsString;
 end;
+
+function Tagged(const Value: String): String;
+begin
+  if (CompareInteger(Value, '-9223372036854775808') <= 0) or
+     (CompareInteger(Value, '9223372036854775807') > 0) then
+    Exit('["integer","' + Value + '"]');
+  Result := Value;
+end;
+
+{$push}{$Q+}
+function Replay(P: TJSONObject; const Blob: String): String;
+var
+  Choice: TRecordedInteger;
+  A, B, Value, Verdict: String;
+  I: Integer;
+begin
+  for I := 0 to P.Count-1 do
+    case P.Names[I] of
+      'kind','lo','hi','fail_at','fail_through': ;
+      'offset','scale': if P.Strings['kind'] <> 'affine' then raise EUnsupported.Create('mapping');
+      else raise EUnsupported.Create('replay modifier');
+    end;
+  A := Digits(P.Elements['lo']);
+  B := Digits(P.Elements['hi']);
+  Choice := ReplayInteger(Blob, A, B);
+  Value := Choice.Value;
+  if P.Strings['kind'] = 'affine' then
+    Value := IntToStr(StrToInt64(Value) * StrToInt64(Digits(P.Elements['scale']))
+                      + StrToInt64(Digits(P.Elements['offset'])))
+  else if P.Strings['kind'] <> 'integer' then raise EUnsupported.Create('replay kind');
+  Verdict := 'pass';
+  if (P.Find('fail_at') <> nil) and (CompareInteger(Value, Digits(P.Elements['fail_at'])) >= 0)
+     and ((P.Find('fail_through') = nil) or (CompareInteger(Value, Digits(P.Elements['fail_through'])) <= 0))
+    then Verdict := 'fail';
+  Result := '{"blob":"' + Choice.Blob + '","event":{"phase":"final","verdict":"' + Verdict
+    + '","draws":[' + Tagged(Value) + '],"choice_nodes":[{"type":"integer","value":'
+    + Tagged(Choice.Value) + ',"was_forced":false,"constraints":{"min_value":'
+    + Tagged(A) + ',"max_value":' + Tagged(B) + ',"weights":null,"shrink_towards":0}}]}}';
+end;
+{$pop}
 
 function Run(Input: TJSONObject): String;
 var
@@ -224,7 +264,8 @@ var
 begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
-  if (Input.Get('op','') = 'replay') or (P.Find('fail_at') <> nil)
+  if Input.Get('op','') = 'replay' then Exit(Replay(P, Input.Strings['blob']));
+  if (P.Find('fail_at') <> nil)
      or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'dependent'))
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);

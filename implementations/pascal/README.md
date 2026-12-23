@@ -40,8 +40,8 @@ until the first false result or until the case budget runs out.
 
 ## Build and check
 
-Tested with Free Pascal 3.2.2 on x86-64 Linux, including the RTL and FCL JSON
-units. From this directory run
+Tested with Free Pascal 3.2.2 on x86-64 Linux, including RTL, FCL JSON, FCL Base
+and paszlib. From this directory run
 
 ```sh
 ./build.sh
@@ -53,6 +53,38 @@ The tests check deterministic draws, budget one, singleton entropy, a
 512-case range property and an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` supports Boolean and bounded
 integer generation, filters and dependent triples.
+
+## Replay a reading after changing the alarm threshold
+
+A sensor recorded −129. The alarm used to sound below −100. Would that
+same reading still trigger it below −150? Open [replay.pas](replay.pas)
+or run `build/replay` after building the examples.
+
+```pascal
+program Replay;
+{$mode objfpc}{$H+}
+uses IntegerTapes;
+
+var
+  Reading: TRecordedInteger;
+begin
+  Reading := ReplayInteger('AXicY2QAAi4mIFH/HwACZwGM', '-200', '200');
+  WriteLn(Reading.Value);
+  WriteLn(CompareInteger(Reading.Value, '-100') < 0);
+  WriteLn(CompareInteger(Reading.Value, '-150') < 0);
+end.
+```
+
+You should see `-129`, `TRUE`, then `FALSE`. Only the alarm rule changed.
+Now change the lower bound in `ReplayInteger` from `'-200'` to `'-128'`.
+The recording falls outside the sensor’s legal range, so the call raises
+`ERecording` before either rule runs.
+
+Bounds and readings use decimal strings so you can replay values beyond
+the compiler’s integer range. Use `CompareInteger` for numeric order.
+The returned `Blob` holds just the consumed choice, ready for another run.
+
+## Reproduce the sampling checks
 
 The first varied-budget run found two errors in large negative draws.
 At seed 16633418754874828672 and budget three, the last result was

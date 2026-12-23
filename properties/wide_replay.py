@@ -32,7 +32,18 @@ def event(p, x, verdict):
     return ref.encode(dict(phase='final', verdict=verdict, draws=[x], choice_nodes=[node]))
 
 
-def probes(case):
+def suffixes(raw):
+    # Reuse the very same bytes with a different declared record count.
+    # The clone holds a Boolean, a wide integer and two raw code points.
+    child = (b'\x05' + (3).to_bytes(4, 'little') + b'\x01\x01' + raw[4:]
+             + b'\x04' + (2).to_bytes(4, 'little') + b'A\0\0\0\0\xd8\0\0')
+    declared = (2).to_bytes(4, 'little') + raw[4:] + child
+    yield 'complete_child', declared, 'fail'
+    yield 'short_child', declared[:-1], None
+    yield 'undeclared_child', raw + child[:-1], 'fail'
+
+
+def probes(case, suffix=False):
     seed = case['seed']
     p = dict(case['program'], fail_at=case['program']['lo'])
     run = ref.record(p, seed, budget=1, phases=(ref.h.Phase.generate,))
@@ -43,7 +54,7 @@ def probes(case):
             ref.encode(run['trace'][-1]), event(p, x, 'fail')):
         raise ValueError(('invalid reference failure', case))
     same = dict(p, fail_at=x, fail_through=x)
-    for name, program, encoded, verdict in [
+    variants = [
         ('original', p, blob, 'fail'),
         ('raw', same, envelope(raw), 'fail'),
         ('compressed', same, envelope(raw, True), 'fail'),
@@ -54,15 +65,22 @@ def probes(case):
         ('exclude_low', dict(same, lo=x+1, hi=x+2), blob, None),
         ('exclude_high', dict(same, lo=x-2, hi=x-1), blob, None),
         ('truncated', same, envelope(raw[:-1]), None),
-    ]:
-        if name == 'truncated':
+    ]
+    if suffix:
+        variants = [('original', p, blob, 'fail')]
+        for label, body, outcome in suffixes(raw):
+            for compressed in (False, True):
+                name = label + ('_compressed' if compressed else '_raw')
+                variants.append((name, same, envelope(body, compressed), outcome))
+    for name, program, encoded, verdict in variants:
+        if name == 'truncated' or name.startswith('short_child'):
             with redirect_stderr(io.StringIO()):
                 try:
                     ref.record(program, seed, encoded)
                 except ref.h.InvalidArgument:
                     pass
                 else:
-                    raise ValueError('reference accepted truncated integer')
+                    raise ValueError('reference accepted truncated record')
         else:
             oracle_check(program, seed, encoded, [x] if verdict == 'fail' else None)
         req = dict(op='replay', program=ref.encode(program), blob=encoded)
@@ -118,6 +136,7 @@ def measure(command, examples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
+    parser.add_argument('--suffix', action='store_true', help='check declared and trailing nested records')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     commands = dict(args.worker)
@@ -135,7 +154,7 @@ def main():
             raise ValueError('different oracle')
         report['sources'][path.name] = dict(start=len(examples), count=len(source['examples']),
                                           sha256=hashlib.sha256(data).hexdigest())
-        examples.extend(list(probes(row['case'])) for row in source['examples'])
+        examples.extend(list(probes(row['case'], args.suffix)) for row in source['examples'])
     with ThreadPoolExecutor(max_workers=3) as pool:
         tasks = {key: pool.submit(measure, cmd, examples) for key, cmd in commands.items()}
         for key, task in tasks.items():

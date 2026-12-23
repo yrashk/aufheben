@@ -16,8 +16,15 @@ fallback when floating-point endpoints coincide. The worker preserves
 large integers as tagged decimal strings. Filters, dependent triples and
 tuple leaves retain their 64-bit interfaces.
 
-General shrinking, failure replay, standalone corpus verification,
-wider integers and collection generation remain open. Structural copy
+[IntegerTapes](integertapes.pas) uses FCL Base and paszlib for raw and
+compressed recordings. It validates every declared choice, including
+nested clones through depth 100, and replays one unfiltered integer.
+The decoded tape limit is 1 MiB and the first integer may use up to
+4,096 bytes. The worker also supports checked signed 64-bit affine
+projections. Generation still uses the existing bounded sampler.
+
+General shrinking, multi-draw replay, standalone corpus verification,
+wider integer generation and collection generation remain open. Structural copy
 proposals cover dependent triples and fixed mixed products. Public
 properties can still draw multiple values with dynamic bounds.
 

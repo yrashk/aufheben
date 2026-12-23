@@ -1,7 +1,29 @@
 program Tests;
 {$mode objfpc}
 {$modeswitch nestedprocvars}
-uses Hegel, Products, WideInts;
+uses Hegel, Products, WideInts, IntegerTapes;
+
+procedure CheckReplay;
+const
+  Big = '1461501637330902918203684832716283019655932542977';
+  procedure Invalid(const Blob, Lower, Upper: String);
+  begin
+    try
+      ReplayInteger(Blob, Lower, Upper);
+      Assert(False);
+    except
+      on ERecording do ;
+    end;
+  end;
+begin
+  Assert(ReplayInteger('AXicY2QAAi5RIMHIgAkYAQNlACM=', Big, Big).Value = Big);
+  Assert(ReplayInteger('AXicY2QAAi4mIFH/HwACZwGM', '-200', '200').Blob = 'AAEAAAAACgIAAAB//w==');
+  Assert(ReplayInteger('AAEAAAAACgIAAACAAA==', '128', '128').Value = '128');
+  Assert(ReplayInteger('AAEAAAAACgEAAACA', '-128', '-128').Value = '-128');
+  Invalid('AAEAAAAACgIAAAB//w==', '-128', '128');
+  Invalid('AAEAAAAACgIAAAB/', '-200', '200');
+  Invalid('AAEAAAAACgIAAACAAA==', '0', '127');
+end;
 
 procedure CheckCopies;
 const
@@ -83,6 +105,7 @@ var
   Bits: QWord;
   I: Integer;
 begin
+  CheckReplay;
   CheckCopies;
   CheckMixed;
   { The second draw crosses the signed 64-bit boundary. }
