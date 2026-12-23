@@ -69,6 +69,29 @@ test "shrink and replay a square counterexample" {
 }
 ```
 
+## Generate bytes and Unicode text
+
+`Sized.prepare` builds a reusable alphabet and edge cases. Text lengths count
+Unicode scalars. For example, a rocket occupies one position in this draw.
+
+```blood
+let spec = Sized { minimum: 1, maximum: 8, low: 1, high: 0, include: "β🚀" }
+if spec.prepare() is .Some(g) {
+    let root = Stream.new(42)
+    let stream = root.child(false)
+    let value = g.draw(mut stream)
+    let text = as_text(value)
+    assert std.text.char_count(text) == value.len()
+}
+```
+
+The empty range `low: 1, high: 0` restricts the alphabet to the included
+characters. Omitting both bounds allows every Unicode scalar except explicit
+exclusions. Set `bytes_only: true` to draw bytes instead. Both modes return
+a vector of unsigned 32-bit values. Use `g.blob(value)` and `g.replay(blob)`
+to round-trip a single choice. The current size limit is 1,024 bytes or
+scalars. Shrinking sized choices remains open.
+
 ## Build the worker
 
 Build with [Blood v0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19). The Linux x86-64 release used here has SHA-256 `1ed9c1a22f26a5de04901a0cd2ac4e5dc86fc74dc1151231d30cc01f88a1b9c8`. Blood reports compiler `5e13f0cd`. Tests ran on x86-64 Linux with Clang 21.0.0.
@@ -94,7 +117,7 @@ Blood's built-in property runner supplies seeds and test domains through `std.Ta
 
 For an affine generator, set `scale` and `offset` on `Integers`. The predicate receives the mapped draw while the tape stores the raw choice. A stable failure triggers five confirmation calls, then shrink attempts and a final call. `check` returns `.None` for invalid bounds, a zero budget, overflow in the projection, a failure interval wider than 2⁶³ − 6, or a failure that disappears during confirmation or final replay.
 
-Eleven Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the three seeded properties on Blood’s test VM.
+Blood tests cover deterministic draws, dependent bounds, scalar shrinking, affine projections, signed integer encoding, exact replay, binary and Unicode generation and changed predicates. Use `BLOOD_NO_VERDICT_CACHE=1 blood test --seeds 64` to run 64 cases for each of the four seeded properties on Blood’s test VM.
 
 To replay a saved scalar failure, send the following line to the worker.
 
@@ -102,7 +125,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Replay accepts one signed 64-bit choice in raw or zlib envelopes and rejects unsupported layouts. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, collections beyond flatmap flags, cloned streams and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Replay accepts one signed 64-bit choice in raw or zlib envelopes and rejects unsupported layouts. Multi-choice failure generation and shrinking, arbitrary-width integers, floats, recursive generators, general lists and maps, cloned streams and database support remain open.
 
 ## Differential checks
 
@@ -140,6 +163,22 @@ python differential.py "${families[@]}" --cases 32 --seed 1452121 --vary-budget 
 python recheck.py /tmp/blood212z.json --replay --check-fixed --worker ../implementations/blood/worker
 ```
 
+The binary and Unicode campaign matched 320 generated histories and 320
+independent replays. The replay check exercises raw and compressed envelopes
+and rejects truncated tapes when the program requires a choice. A separate
+comparison matched 1,522 historical inputs.
+
+```bash
+w=../implementations/blood/worker
+python differential.py --family binary --family byte-lengths --family byte-plateau \
+  --family text --family alphabet --family alphabet-order --family unicode \
+  --family unicode-seams --family string-boundaries --family character-filters \
+  --cases 32 --seed 1452131 --vary-budget --out /tmp/blood213.json --worker "$w"
+python address_replay.py /tmp/blood213.json --out /tmp/blood213replay.json --worker blood "$w"
+python report_matrix.py reports/{nim-strings,clojure-sized,rust-sized,haskell-sized-before}.json \
+  --out /tmp/blood213hist.json --worker blood "$w"
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 464 of 739 histories, comprising 16,153 callbacks, and independently verified 134 failure blobs and final events. It skipped 275 histories. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 492 of 739 histories, comprising 16,988 callbacks, and independently verified 134 failure blobs and final events. It skipped 247 histories. The skipped histories do not count as generation matches.

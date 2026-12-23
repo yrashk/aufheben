@@ -57,7 +57,7 @@ fn fits(p: std.json.Cursor) -> bool fails { std.json.Bad } {
 fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, std.Malformed } {
     let p = run.field("program")?
     let kind = p.field("kind")?.as_str()?
-    if kind != "boolean" && kind != "weighted" {
+    if kind != "boolean" && kind != "weighted" && kind != "text" && kind != "binary" && kind != "characters" {
         if !(kind == "integer" || kind == "affine" || kind == "filter" || kind == "flatmap" || kind == "dependent") || !fits(p)? {
             total.skipped = total.skipped+1
             return

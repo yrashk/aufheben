@@ -1,0 +1,211 @@
+namespace hegel
+
+/// Bounds are byte counts for binary data and Unicode scalar counts for text.
+pub struct Sized {
+    minimum: u64
+    maximum: u64
+    bytes_only: bool = false
+    low: u32 = 0
+    high: u32 = 0x10ffff
+    limit: u32 = 0x10ffff
+    include: str = ""
+    exclude: str = ""
+}
+
+@derive(Copy)
+pub struct Interval { low: u32, high: u32 }
+
+pub struct SizedGenerator {
+    spec: Sized
+    intervals: Vec<Interval>
+    size: u64 = 0
+    start: u64 = 0
+    stop: u64 = 0
+    pool: Vec<Vec<u32>>
+}
+
+fn scalars(text: str) -> Vec<u32> {
+    let out = Vec.new<u32>()
+    for i in 0..text.len() {
+        if std.text.is_char_boundary(text,i) { out.push(std.text.scalar_at(text,i)) }
+    }
+    out
+}
+
+pub fn as_text(value: Vec<u32>) -> str {
+    let result = ""
+    for cp in value { std.text.push_scalar(mut result,cp) }
+    result
+}
+
+// Split only at boundaries where membership can change. A full alphabet
+// takes two intervals, with a gap for surrogate code points.
+fn Sized.ranges(s: Sized) -> Option<Vec<Interval>> {
+    let spans = Vec.new<Interval>()
+    if s.bytes_only { return .Some(spans) }
+    if s.high > 0x10ffff || s.low > 0x10ffff || s.limit > 0x10ffff { return .None }
+    let excluded = scalars(s.exclude)
+    let included = scalars(s.include)
+    let cuts: Vec<u32> = [s.low,s.high+1,s.limit+1,0xd800,0xe000]
+    for x in included {
+        if x > s.limit || excluded.contains(x) { return .None }
+        cuts.push(x)
+        cuts.push(x+1)
+    }
+    for x in excluded {
+        cuts.push(x)
+        cuts.push(x+1)
+    }
+    cuts.sort()
+    let start = cuts[0]
+    for end in cuts {
+        if end == start { continue }
+        let x = start
+        start = end
+        if x > s.limit || (x >= 0xd800 && x < 0xe000) || excluded.contains(x) { continue }
+        if (x < s.low || x > s.high) && !included.contains(x) { continue }
+        if !spans.is_empty() && spans[spans.len()-1].high+1 == x {
+            let last = spans.len()-1
+            spans[last] = Interval { low: spans[last].low, high: end-1 }
+        } else { spans.push(Interval { low: x, high: end-1 }) }
+    }
+    .Some(spans)
+}
+
+fn SizedGenerator.at(g: SizedGenerator, i: u64) -> u32 {
+    let j = if i < g.stop-g.start { i+g.start } else if i < g.stop { g.stop-1-i } else { i }
+    for span in g.intervals {
+        let count = (span.high-span.low+1).to_u64()
+        if j < count { return span.low + j.to_u32() }
+        j = j-count
+    }
+    assert false
+    0
+}
+
+fn SizedGenerator.accepts(g: SizedGenerator, value: Vec<u32>) -> bool {
+    if value.len() < g.spec.minimum || value.len() > g.spec.maximum { return false }
+    for x in value {
+        if g.spec.bytes_only {
+            if x > 255 { return false }
+        } else {
+            let found = false
+            for span in g.intervals {
+                if x >= span.low && x <= span.high { found = true
+                    break }
+            }
+            if !found { return false }
+        }
+    }
+    true
+}
+
+fn repeated(cp: u32, n: u64) -> Vec<u32> {
+    let out = Vec.new<u32>()
+    for i in 0..n { out.push(cp) }
+    out
+}
+
+pub fn Sized.prepare(s: Sized) -> Option<SizedGenerator> {
+    if s.minimum > s.maximum || s.maximum > 1024 { return .None }
+    let .Some(intervals) = s.ranges() else { return .None }
+    let g = SizedGenerator { spec: s.clone(), intervals, pool: [] }
+    for span in g.intervals {
+        g.size = g.size + (span.high+1-span.low).to_u64()
+        if span.low < 48 { g.start = g.start + (std.num.min(span.high+1,48)-span.low).to_u64() }
+        if span.low < 90 { g.stop = g.stop + (std.num.min(span.high+1,90)-span.low).to_u64() }
+    }
+    g.stop = std.num.min(g.size,g.stop+1)
+    if s.bytes_only {
+        g.pool.push(repeated(0,s.minimum))
+        if s.minimum == 0 && s.maximum > 0 { g.pool.push([0]) }
+        if s.minimum <= 1 && s.maximum > 0 { g.pool.push([255]) }
+    } else if g.size == 0 {
+        if s.minimum > 0 { return .None }
+        g.pool.push([])
+    } else {
+        // Repeated entries affect the probability of a draw.
+        let first = g.at(0)
+        g.pool.push(repeated(first,s.minimum))
+        if s.minimum == 0 && s.maximum > 0 { g.pool.push([]) }
+        for n in [1u64,2] {
+            if n >= s.minimum && n <= s.maximum { g.pool.push(repeated(first,n)) }
+        }
+        for text in text_constants() {
+            let value = scalars(text)
+            if g.accepts(value) { g.pool.push(value) }
+        }
+    }
+    .Some(g)
+}
+
+fn SizedGenerator.length(g: SizedGenerator, mut s: Stream) -> u64 {
+    let delta = g.spec.maximum-g.spec.minimum
+    if delta == 0 { return g.spec.minimum }
+    let u = s.unit()
+    if u == 0.0 { return g.spec.maximum }
+    let mean = std.num.max(g.spec.minimum,5).to_f64().min(delta.to_f64()/2.0)
+    let extra = (u.ln() / (1.0-1.0/(2.0+mean)).ln()).to_u64()
+    std.num.min(g.spec.maximum,g.spec.minimum+extra)
+}
+
+pub fn SizedGenerator.draw(g: SizedGenerator, mut s: Stream) -> Vec<u32> {
+    if s.minimal || (!g.spec.bytes_only && g.size == 0) { return g.pool[0].clone() }
+    if s.unit() < (g.pool.len().to_f64()*0.01).min(0.5) {
+        return g.pool[s.index(g.pool.len())].clone()
+    }
+    let out = Vec.new<u32>()
+    if g.spec.bytes_only {
+        let n = g.length(mut s)
+        for i in 0..n { out.push(((s.word() >> 32) & 255).to_u32()) }
+        return out
+    }
+    let count = 1 + s.index(std.num.min(10,g.size))
+    let chars = Vec.new<u32>()
+    for i in 0..count {
+        let j = if g.size <= 256 { s.index(g.size) }
+                else if s.unit() < 0.2 { 256+s.index(g.size-256) }
+                else { s.index(256) }
+        chars.push(g.at(j))
+    }
+    let n = g.length(mut s)
+    for i in 0..n { out.push(chars[s.index(count)]) }
+    out
+}
+
+pub fn SizedGenerator.blob(g: SizedGenerator, value: Vec<u32>) -> Option<str> {
+    if !g.accepts(value) { return .None }
+    let raw = Vec.new<u8>()
+    if !g.spec.bytes_only && g.size == 0 {
+        raw.push_u32_le(0)
+        return .Some(envelope(raw))
+    }
+    raw.push_u32_le(1)
+    raw.push(if g.spec.bytes_only { 3 } else { 4 })
+    raw.push_u32_le(value.len().to_u32())
+    for x in value {
+        if g.spec.bytes_only { raw.push(x.to_u8()) } else { raw.push_u32_le(x) }
+    }
+    .Some(envelope(raw))
+}
+
+pub fn SizedGenerator.replay(g: SizedGenerator, blob: str) -> Option<Vec<u32>> {
+    let .Some(raw) = payload(blob) else { return .None }
+    let count = std.bytes.load_u32_le(raw,0)
+    if !g.spec.bytes_only && g.size == 0 {
+        if count == 0 && raw.len() == 4 { return .Some([]) }
+        return .None
+    }
+    let tag: u8 = if g.spec.bytes_only { 3 } else { 4 }
+    if count != 1 || raw.len() < 9 || raw[4] != tag { return .None }
+    let n = std.bytes.load_u32_le(raw,5).to_u64()
+    let width: u64 = if g.spec.bytes_only { 1 } else { 4 }
+    if n < g.spec.minimum || n > g.spec.maximum || raw.len() != 9+n*width { return .None }
+    let value = Vec.new<u32>()
+    for i in 0..n {
+        value.push(if g.spec.bytes_only { raw[9+i].to_u32() }
+                   else { std.bytes.load_u32_le(raw,9+4*i) })
+    }
+    if !g.accepts(value) { return .None }
+    .Some(value)
+}

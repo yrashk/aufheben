@@ -1,0 +1,80 @@
+namespace hegel
+
+fn sized_spec(p: std.json.Cursor, kind: str) -> Option<SizedGenerator> fails { std.json.Bad } {
+    if kind == "characters" {
+        let codec = p.field("codec")?.as_str()?
+        let limit: u32 = if codec == "ascii" { 127 }
+            else if codec == "latin-1" || codec == "iso-8859-1" { 255 }
+            else if codec == "utf-8" { 0x10ffff } else { return .None }
+        let low = p.field("min_codepoint")?.as_u64()?
+        let high = p.field("max_codepoint")?.as_u64()?
+        if low > 0x10ffff || high > 0x10ffff { return .None }
+        let spec = Sized {
+            minimum: 1, maximum: 1, limit, low: low.to_u32(), high: high.to_u32(),
+            include: p.field("include_characters")?.as_str()?,
+            exclude: p.field("exclude_characters")?.as_str()?,
+        }
+        return spec.prepare()
+    }
+    let minimum = p.field("minimum")?.as_u64()?
+    let maximum = p.field("maximum")?.as_u64()?
+    if kind == "text" && p.get_field("alphabet")? is .Some(a) {
+        if a.kind()? != .Null {
+            let spec = Sized { minimum, maximum, low: 1, high: 0, include: a.as_str()? }
+            return spec.prepare()
+        }
+    }
+    let spec = Sized { minimum, maximum, bytes_only: kind == "binary" }
+    spec.prepare()
+}
+
+fn sized_event(g: SizedGenerator, value: Vec<u32>, replay: bool) -> str {
+    let draw = ""
+    let typ = if g.spec.bytes_only { "bytes" } else { "string" }
+    let bounds = "\"min_size\":${g.spec.minimum},\"max_size\":${g.spec.maximum}"
+    if g.spec.bytes_only {
+        let bytes = Vec.new<u8>()
+        for x in value { bytes.push(x.to_u8()) }
+        draw = "[\"bytes\",\"${std.enc.base64_str(bytes,.Standard)}\"]"
+    } else {
+        draw = std.json.encode(as_text(value))
+        bounds.push(",\"intervals\":[")
+        let first = true
+        for span in g.intervals {
+            if !first { bounds.push(",") }
+            first = false
+            bounds.push("[${span.low},${span.high}]")
+        }
+        bounds.push("]")
+    }
+    let node = if !g.spec.bytes_only && g.size == 0 { "" } else {
+        "{\"type\":\"$typ\",\"value\":$draw,\"was_forced\":false,\"constraints\":{$bounds}}"
+    }
+    let phase = if replay { "final" } else { "generate" }
+    let verdict = if replay { "fail" } else { "pass" }
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[$draw],\"choice_nodes\":[$node]}"
+}
+
+fn sized_run(req: std.json.Cursor, p: std.json.Cursor, kind: str, op: str) -> str fails { std.json.Bad } {
+    let .Some(g) = sized_spec(p,kind)? else { return BAD.clone() }
+    if op == "replay" {
+        let .Some(value) = g.replay(req.field("blob")?.as_str()?) else { return BAD.clone() }
+        let .Some(blob) = g.blob(value) else { return BAD.clone() }
+        return "{\"event\":${sized_event(g,value,true)},\"blob\":\"$blob\"}"
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let root = Stream.new(seed)
+    let out = "{\"trace\":["
+    for i in 0..budget {
+        if i > 0 { out.push(",") }
+        let stream = root.child(i == 0 && budget > 1)
+        out.push(sized_event(g,g.draw(mut stream),false))
+        if !g.spec.bytes_only && g.size == 0 { break }
+    }
+    out.push("],\"result\":{\"status\":\"pass\"}}")
+    out
+}
