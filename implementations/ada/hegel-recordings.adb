@@ -83,13 +83,65 @@ package body Hegel.Recordings is
       end;
    end Payload;
 
-   function Replay_Integer (Blob : String; Lower, Upper : Integer_Value)
-     return Recording
+   function Less (A, B : String) return Boolean is
+      procedure Check (S : String) is
+         I : constant Positive := S'First + Boolean'Pos (S (S'First) = '-');
+      begin
+         Require (I <= S'Last and then (S (I) /= '0' or S = "0"));
+         for C of S (I .. S'Last) loop Require (C in '0' .. '9'); end loop;
+      end Check;
+      Negative : constant Boolean := A (A'First) = '-';
+   begin
+      Check (A);
+      Check (B);
+      if Negative /= (B (B'First) = '-') then return Negative; end if;
+      if A'Length = B'Length then return (if Negative then A > B else A < B); end if;
+      return (if Negative then A'Length > B'Length else A'Length < B'Length);
+   end Less;
+
+   --  GNAT 14 limits Big_Integer to 201 limbs. Convert the wire value
+   --  directly to decimal groups so a longer recording is still usable.
+   function Decimal (Raw : String) return String is
+      Base : constant := 1_000_000_000;
+      Parts : array (1 .. Raw'Length + 1) of Long_Long_Integer := [others => 0];
+      N : Positive := 1;
+      Negative : constant Boolean := Character'Pos (Raw (Raw'Last)) >= 128;
+      Carry : Long_Long_Integer;
+      Result : Unbounded_String;
+   begin
+      for I in reverse Raw'Range loop
+         Carry := Character'Pos (Raw (I));
+         if Negative then
+            Carry := 255 - Carry + Boolean'Pos (I = Raw'First);
+         end if;
+         for J in 1 .. N loop
+            Carry := Carry + Parts (J) * 256;
+            Parts (J) := Carry mod Base;
+            Carry := Carry / Base;
+         end loop;
+         if Carry > 0 then
+            N := N + 1;
+            Parts (N) := Carry;
+         end if;
+      end loop;
+      if Negative then Append (Result, '-'); end if;
+      for J in reverse 1 .. N loop
+         declare
+            Text : constant String := Parts (J)'Image;
+         begin
+            if J < N then Append (Result, String'(1 .. 10 - Text'Length => '0')); end if;
+            Append (Result, Text (2 .. Text'Last));
+         end;
+      end loop;
+      return To_String (Result);
+   end Decimal;
+
+   function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording
    is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
       Bytes : Unbounded_String;
-      X : Integer_Value := 0;
+      X : Unbounded_String;
 
       function Take (Count : Natural) return Positive is
          First : constant Positive := Pos;
@@ -152,14 +204,24 @@ package body Hegel.Recordings is
          loop
             N := N - 1;
          end loop;
-         if Byte (N) >= 128 then X := -1; end if;
-         for I in reverse 1 .. N loop
-            X := X * 256 + To_Big_Integer (Byte (I));
-         end loop;
-         Require (Lower <= X and X <= Upper);
+         X := To_Unbounded_String (Decimal (Raw (1 .. N)));
+         Require (not Less (To_String (X), Lower) and not Less (Upper, To_String (X)));
          return (X, Encode (ASCII.NUL & ASCII.SOH & (1 .. 4 => ASCII.NUL)
                    & ASCII.LF & Character'Val (N mod 256) & Character'Val (N / 256)
                    & ASCII.NUL & ASCII.NUL & Raw (1 .. N)));
       end;
+   end Replay_Decimal;
+
+   function Replay_Integer (Blob : String; Lower, Upper : Integer_Value)
+     return Recording
+   is
+      function Text (X : Integer_Value) return String is
+         S : constant String := To_String (X);
+      begin
+         return (if S (1) = ' ' then S (2 .. S'Last) else S);
+      end Text;
+      Result : constant Decimal_Recording := Replay_Decimal (Blob, Text (Lower), Text (Upper));
+   begin
+      return (From_String (To_String (Result.Value)), Result.Blob);
    end Replay_Integer;
 end Hegel.Recordings;

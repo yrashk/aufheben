@@ -40,6 +40,8 @@ may follow each fresh callback starting with the tenth.
 [Hegel.Recordings](hegel-recordings.adb) reads a single integer from a V1
 recording and validates the remaining declared records through 100 nested
 clones. The worker can apply an affine map while retaining the raw choice.
-Ada 2022 big integers handle the signed value and the comparisons. System
+`Replay_Decimal` converts signed bytes directly to decimal and compares
+signed strings. GNAT 14 limits big integers to 201 limbs. The typed
+`Replay_Integer` convenience API and affine maps retain that runtime limit. System
 zlib supplies only decompression and checksum validation. The tape limit
 is 1 MiB after decoding and the consumed integer can use up to 4,096 bytes.

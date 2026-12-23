@@ -154,3 +154,14 @@ uses `[[?,[#,?]],[?,[#,?]]]` with fair flags and intervals 33…36 and
 the right produces `[[false,[35,true]],[false,[-66,true]]]`. The
 copied 35 falls outside the destination interval, so it becomes −66,
 one step from the closest endpoint to zero.
+
+## Replay beyond the compiler’s integer range
+
+The example above uses Ada’s `Big_Integer` type. In GNAT 14 even that
+type has a limit. For a sensor whose readings can exceed 6,432 bits,
+use `Replay_Decimal` with signed decimal bounds. Its `Value` is an
+unbounded string. Use `Less` to compare two readings in numeric order.
+
+After building the worker, run the [regression](../../properties/test_ada_recordings.py)
+from `properties/` with `python -m unittest test_ada_recordings`. It replays
+both signs across the limit and finishes with zero in the same worker.

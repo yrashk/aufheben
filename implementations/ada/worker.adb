@@ -100,35 +100,40 @@ procedure Worker is
       use Ada.Numerics.Big_Numbers.Big_Integers;
       P : constant String := Wire.Field (Line, "program");
       Kind : constant String := Unquote (Wire.Field (P, "kind"));
-      function Read (Name : String) return Big_Integer is
+      use Hegel.Recordings;
+      function Read (Name : String) return String is
          Text : constant String := Wire.Field (P, Name);
       begin
          if Text (Text'First) = '[' then
             for I in Text'Range loop
                if Text (I) = ',' then
-                  return From_String (Unquote (Ada.Strings.Fixed.Trim
-                    (Text (I+1 .. Text'Last-1), Ada.Strings.Both)));
+                  return Unquote (Ada.Strings.Fixed.Trim
+                    (Text (I+1 .. Text'Last-1), Ada.Strings.Both));
                end if;
             end loop;
          end if;
-         return From_String (Text);
+         return Text;
       end Read;
-      function Encoded (X : Big_Integer) return String is
-         Text : constant String := Ada.Strings.Fixed.Trim
-           (Ada.Numerics.Big_Numbers.Big_Integers.To_String (X), Ada.Strings.Both);
+      function Encoded (Text : String) return String is
+        (if not Less ("-9223372036854775808", Text) or Less ("9223372036854775807", Text)
+         then "[""integer"",""" & Text & """]" else Text);
+      A : constant String := Read ("lo");
+      B : constant String := Read ("hi");
+      Choice : constant Decimal_Recording := Replay_Decimal (Unquote (Wire.Field (Line, "blob")), A, B);
+      X : constant String := To_String (Choice.Value);
+      function Project return String is
+         Y : Big_Integer;
       begin
-         return (if X <= -2**63 or X >= 2**63 then "[""integer"",""" & Text & """]" else Text);
-      end Encoded;
-      A : constant Big_Integer := Read ("lo");
-      B : constant Big_Integer := Read ("hi");
-      Choice : constant Hegel.Recordings.Recording :=
-        Hegel.Recordings.Replay_Integer (Unquote (Wire.Field (Line, "blob")), A, B);
-      X : constant Big_Integer := Choice.Value;
-      Value : constant Big_Integer :=
-        (if Kind = "affine" then X * Read ("scale") + Read ("offset") else X);
+         if Kind /= "affine" then return X; end if;
+         Y := From_String (X) * From_String (Read ("scale")) + From_String (Read ("offset"));
+         return Ada.Strings.Fixed.Trim (To_String (Y), Ada.Strings.Both);
+      exception
+         when Storage_Error => raise Unsupported;
+      end Project;
+      Value : constant String := Project;
       Failed : constant Boolean :=
-        Wire.Field (P, "fail_at") /= "" and then Read ("fail_at") <= Value
-        and then (Wire.Field (P, "fail_through") = "" or else Value <= Read ("fail_through"));
+        Wire.Field (P, "fail_at") /= "" and then not Less (Value, Read ("fail_at"))
+        and then (Wire.Field (P, "fail_through") = "" or else not Less (Read ("fail_through"), Value));
    begin
       if (Kind /= "integer" and Kind /= "affine") or Wire.Field (P, "even_only") /= ""
         or Wire.Field (P, "multiple_of") /= "" or Wire.Field (P, "weights") /= ""
