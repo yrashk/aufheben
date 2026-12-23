@@ -31,7 +31,9 @@ make FIAT=/path/to/fiatasm build/worker
 
 The first command runs the property and verifies the counter with two
 budgets and a second seed. The second builds a JSON-lines worker with
-libjson-c.so.5. The property test needs only Fiat, a C compiler and libm.
+libjson-c.so.5, GMP, zlib and OpenSSL’s base64 codec. On Debian install
+`libjson-c-dev libgmp-dev zlib1g-dev libssl-dev` for the worker.
+The standalone tests need only Fiat, a C compiler and libm.
 
 ## Try a weighted draw
 
@@ -49,6 +51,29 @@ state word using `bits(p)` as shown in [worker.c](worker.c). The callback
 receives a second value in `r1`, set to one when the probability forces
 the result. Only zero and one skip the random word.
 
+## Can true stand in for one?
+
+A counter accepts 0 or 1. You saved two choices, the integer 1 and the
+Boolean true. The property now reads only the integer. Does the order
+of the two saved choices matter?
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":1,"fail_at":1},"blob":"AAIAAAAACgEAAAABAQE="}
+{"op":"replay","program":{"kind":"integer","lo":0,"hi":1,"fail_at":1},"blob":"AAIAAAABAQAKAQAAAAE="}
+JSON
+```
+
+The first reply contains `"draws":[1]` and `"verdict":"fail"`. The callback
+ran and found the failure again. The returned recording contains just
+the integer. The second reply is an error. The Boolean comes first and
+replay cannot skip it to find the integer.
+
+Change `fail_at` to 2 in both requests. The first callback now passes.
+The second recording still cannot supply an integer. The
+[standalone test](replay_test.c) calls [the Lira decoder](replay.fi)
+directly. Run it with `make FIAT=/path/to/fiatasm test-replay`.
+
 ## What runs where
 
 Lira splits the random stream, schedules the draws and calls the property.
@@ -57,7 +82,8 @@ acceptance test. A third device writes the worker's trace. The property
 example uses only the two math devices.
 
 The worker handles fair and weighted Booleans and bounded integers. It stops on failure without shrinking
-or encoding replay blobs. It matched 160 fresh Boolean histories at
+or saving a new failure during generation. Single-integer replay accepts
+existing recordings, including affine projections. It matched 160 fresh Boolean histories at
 seed 1462930. A budget of one skips the initial simplest example.
 
 ## Follow the random stream through a tuple

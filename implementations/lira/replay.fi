@@ -1,0 +1,171 @@
+include "lib/lira-x64.fi"
+include "lib/elf-obj.fi"
+
+; replay(devices, payload, length, workspace)
+; Workspace: 101 frame counts (808 bytes), then the canonical V1 tape.
+; Return 0 on incompatible input, 1 on pass, 2 on failure.
+obj.func "replay"
+    c.enter
+    mov s0, r1
+    mov s1, r1
+    add s1, r2
+    mov s2, r3
+    mov s3, r3
+    mov s4, r3
+    add s4, 808
+    jlt r2, 6, invalid
+    ld4 r0, [s0 + 0]
+    jeq r0, 0, invalid
+    st [s2 + 0], r0
+    ld1 r0, [s0 + 4]
+    jne r0, 0, invalid
+    add s0, 4
+    ; Capture only the first top-level integer.
+    set r6, 1
+next_record:
+    ld r0, [s2 + 0]
+    jeq r0, 0, end_list
+    sub r0, 1
+    st [s2 + 0], r0
+    jge s0, s1, invalid
+    ld1 r0, [s0 + 0]
+    add s0, 1
+    jeq r0, 0, integer
+    set r1, 1
+    jeq r0, 1, skip
+    set r1, 8
+    jeq r0, 2, skip
+    jgt r0, 5, invalid
+    mov r2, s1
+    sub r2, s0
+    jlt r2, 4, invalid
+    ld4 r1, [s0 + 0]
+    add s0, 4
+    jeq r0, 3, skip
+    jeq r0, 5, clone_list
+    shl r1, 2
+skip:
+    add s0, r1
+    jgt s0, s1, invalid
+    jmp next_record
+clone_list:
+    add s2, 8
+    jge s2, s4, invalid
+    st [s2 + 0], r1
+    jmp next_record
+end_list:
+    jeq s2, s3, complete
+    sub s2, 8
+    jmp next_record
+
+integer:
+    jge s0, s1, invalid
+    ld1 r0, [s0 + 0]
+    add s0, 1
+    jgt r0, 10, invalid
+    jeq r0, 10, variable
+    mov r2, r0
+    jlt r2, 5, fixed
+    sub r2, 5
+fixed:
+    set r1, 1
+    shlv r1, r2
+    jmp magnitude
+variable:
+    mov r2, s1
+    sub r2, s0
+    jlt r2, 4, invalid
+    ld4 r1, [s0 + 0]
+    add s0, 4
+magnitude:
+    jeq r6, 0, skip
+    set r6, 0
+    jgt r1, 4096, invalid
+    mov r2, s1
+    sub r2, s0
+    jgt r1, r2, invalid
+    mov r3, s4
+    add r3, 10
+    set r2, 0
+copy_byte:
+    jeq r2, r1, sign
+    ld1 r4, [s0 + 0]
+    st1 [r3 + 0], r4
+    add s0, 1
+    add r3, 1
+    add r2, 1
+    jmp copy_byte
+sign:
+    jeq r1, 0, extend
+    jlt r0, 5, trim
+    jeq r0, 10, trim
+extend:
+    ; Unsigned widths and empty magnitudes require a nonnegative sign.
+    set r4, 0
+    st1 [r3 + 0], r4
+    add r3, 1
+    add r1, 1
+trim:
+    jeq r1, 1, header
+    ld1 r4, [r3 + -1]
+    ld1 r5, [r3 + -2]
+    jlt r5, 128, positive
+    jne r4, 255, header
+    jmp remove_byte
+positive:
+    jne r4, 0, header
+remove_byte:
+    sub r1, 1
+    sub r3, 1
+    jmp trim
+header:
+    set r4, 1
+    st4 [s4 + 0], r4
+    set r4, 0
+    st1 [s4 + 4], r4
+    set r4, 10
+    st1 [s4 + 5], r4
+    st4 [s4 + 6], r1
+    jmp next_record
+
+complete:
+    ; Import the signed value, then compare against the legal interval.
+    mov r0, s4
+    add r0, 10
+    ld4 r1, [s4 + 6]
+    mov r2, r0
+    add r2, r1
+    ld1 r2, [r2 + -1]
+    shr r2, 7
+    dev 0
+    set r0, 0
+    set r1, 1
+    dev 1
+    jlt r0, 0, invalid
+    set r0, 0
+    set r1, 2
+    dev 1
+    jgt r0, 0, invalid
+    ; Slot 3 = multiplier * slot 0 + offset. Test the projected value.
+    dev 2
+    jeq r0, 0, passed
+    mov s0, r0
+    set r0, 3
+    set r1, 4
+    dev 1
+    jlt r0, 0, passed
+    jeq s0, 1, failed
+    set r0, 3
+    set r1, 5
+    dev 1
+    jgt r0, 0, passed
+failed:
+    set r0, 2
+    c.leave
+passed:
+    set r0, 1
+    c.leave
+invalid:
+    set r0, 0
+    c.leave
+obj.end

@@ -27,3 +27,19 @@ beside `boundary`. The fixed-point representation uses 44 fractional
 bits. It can round differently from the Rust floating-point calculation
 for draws extremely close to a boundary. The scalar Boolean property
 example still runs without JSON support.
+
+## Replay a single integer
+
+[replay.fi](replay.fi) reads every declared V1 record. Lira checks choice
+types, nested lengths and legal bounds, extends unsigned legacy values,
+removes redundant sign bytes and constructs the returned tape. It checks
+the failure window after projection. The frame stack holds the outer list
+and 100 nested clones. The consumed integer may occupy up to 4,096 bytes.
+The JSON worker limits decoded recordings to 1 MiB.
+
+[worker.c](worker.c) uses OpenSSL EVP for base64, zlib for decompression
+and GMP for integer import, comparison, decimal conversion and affine
+arithmetic. These devices are single-threaded. The [test driver](replay_test.c)
+substitutes small integer operations and calls the assembled object without
+those libraries or JSON. Replay does not extend generation bounds or add
+general shrinking.

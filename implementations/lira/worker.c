@@ -71,6 +71,124 @@ int main(void) {
     assert(memcmp(child, state+4, sizeof child) == 0);
 }
 #else
+// The replay device exposes exact arithmetic and envelope I/O. Lira
+// selects the choice, validates the tape, normalizes it and decides the verdict.
+#include <gmp.h>
+#include <openssl/evp.h>
+#include <zlib.h>
+enum { TAPE_LIMIT = 1<<20, INTEGER_LIMIT = 4096 };
+struct workspace {
+    U remaining[101];
+    unsigned char tape[10 + INTEGER_LIMIT];
+};
+static mpz_t slots[8]; // raw, low, high, projected, floor, ceiling, scale, offset
+static U endpoints;
+
+static void import_signed(const unsigned char *p, U n, U negative) {
+    mpz_import(slots[0],n,-1,1,0,0,p);
+    if (negative) {
+        mpz_set_ui(slots[3],0);
+        mpz_setbit(slots[3],8*n);
+        mpz_sub(slots[0],slots[0],slots[3]);
+    }
+}
+static int64_t compare_slots(U i, U j) { return mpz_cmp(slots[i],slots[j]); }
+static U project(void) {
+    mpz_mul(slots[3],slots[0],slots[6]);
+    mpz_add(slots[3],slots[3],slots[7]);
+    return endpoints;
+}
+struct replay_devices {
+    void (*load)(const unsigned char *,U,U);
+    int64_t (*compare)(U,U);
+    U (*map)(void);
+};
+extern U replay(struct replay_devices *, const unsigned char *, U, struct workspace *);
+
+static int read_number(Json *v, int i) {
+    if (!v) return 0;
+    if (json_object_get_type(v)==5) {
+        if (json_object_array_length(v)!=2) return 0;
+        const char *tag=json_object_get_string(json_object_array_get_idx(v,0));
+        if (!tag || strcmp(tag,"integer")) return 0;
+        v=json_object_array_get_idx(v,1);
+        if (!v || json_object_get_type(v)!=6) return 0;
+    } else if (json_object_get_type(v)!=3) return 0;
+    const char *s=json_object_get_string(v);
+    return s && strlen(s)<=12000 && !mpz_set_str(slots[i],s,10);
+}
+static void emit_number(int i) {
+    int tagged = !mpz_fits_slong_p(slots[i]) || mpz_cmp_si(slots[i],INT64_MIN)==0;
+    if (tagged) fputs("[\"integer\",\"",stdout);
+    mpz_out_str(stdout,10,slots[i]);
+    if (tagged) fputs("\"]",stdout);
+}
+static int replay_request(Json *r, Json *p, const char *kind) {
+    struct replay_devices devices={import_signed,compare_slots,project};
+    struct workspace work;
+    const char *text=json_object_get_string(get(r,"blob"));
+    if (!text || !kind || (strcmp(kind,"integer") && strcmp(kind,"affine")) ||
+        get(p,"multiple_of") || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
+        return 0;
+    size_t len=strlen(text);
+    if (len<4 || len%4 || len>2*TAPE_LIMIT) return 0;
+    unsigned char *decoded=malloc(len), *data=malloc(TAPE_LIMIT);
+    U result=0;
+    for (int i=0;i<8;i++) mpz_init(slots[i]);
+    if (!decoded || !data || !read_number(get(p,"lo"),1) || !read_number(get(p,"hi"),2)) goto done;
+    mpz_set_ui(slots[6],1);
+    if (!strcmp(kind,"affine") &&
+        (!read_number(get(p,"scale"),6) || !read_number(get(p,"offset"),7))) goto done;
+    endpoints=0;
+    if (get(p,"fail_at")) {
+        if (!read_number(get(p,"fail_at"),4)) goto done;
+        endpoints=1;
+        if (get(p,"fail_through")) {
+            if (!read_number(get(p,"fail_through"),5)) goto done;
+            endpoints=2;
+        }
+    }
+    int n=EVP_DecodeBlock(decoded,(const unsigned char *)text,len);
+    n-=(text[len-1]=='=')+(text[len-2]=='=');
+    if (n<2) goto done;
+    unsigned char *roundtrip=malloc(len+1);
+    if (!roundtrip) goto done;
+    int valid=EVP_EncodeBlock(roundtrip,decoded,n)==(int)len && !memcmp(roundtrip,text,len);
+    free(roundtrip);
+    if (!valid) goto done;
+    unsigned long size=TAPE_LIMIT;
+    if (decoded[0]==1) {
+        if (uncompress(data,&size,decoded+1,n-1)!=Z_OK) goto done;
+    } else if (!decoded[0] && n-1<=TAPE_LIMIT) {
+        size=n-1;
+        memcpy(data,decoded+1,size);
+    } else goto done;
+    result=replay(&devices,data,size,&work);
+    if (result) {
+        uint32_t width;
+        memcpy(&width,work.tape+6,4);
+        if (!width || width>INTEGER_LIMIT) { result=0; goto done; }
+        unsigned char raw[11+INTEGER_LIMIT]={0}, encoded[5600];
+        memcpy(raw+1,work.tape,width+10);
+        EVP_EncodeBlock(encoded,raw,width+11);
+        printf("{\"blob\":\"%s\",\"event\":{\"phase\":\"final\",\"verdict\":\"%s\",\"draws\":[",
+               encoded,result==1?"pass":"fail");
+        emit_number(3);
+        fputs("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":",stdout);
+        emit_number(0);
+        fputs(",\"was_forced\":false,\"constraints\":{\"min_value\":",stdout);
+        emit_number(1);
+        fputs(",\"max_value\":",stdout);
+        emit_number(2);
+        puts(",\"weights\":null,\"shrink_towards\":0}}]}}");
+    }
+done:
+    for (int i=0;i<8;i++) mpz_clear(slots[i]);
+    free(decoded);
+    free(data);
+    return result!=0;
+}
+
 // The JSON device keeps the tuple shape and serializes the flat tape
 // produced by Lira. Only Lira advances the stream or decides a draw.
 enum { MAX_LEAVES = 64, MAX_NODES = 34 * MAX_LEAVES };
@@ -200,7 +318,10 @@ int main(void) {
         count = position = 0;
         cursor = nodes;
         U *history;
-        if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
+        const char *op = json_object_get_string(get(r,"op"));
+        if (op && !strcmp(op,"replay")) {
+            if (!replay_request(r,p,kind)) puts("{\"error\":\"unsupported or invalid replay\"}");
+        } else if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
             !compile(p,0) || !(history = calloc((budget+1)*count,sizeof(U)))) {
             puts("{\"error\":\"unsupported program\"}");
         } else {
