@@ -18,6 +18,11 @@ fn verify(path string) ! {
 			raw := execute(req) or {
 				if err.msg() in ['unsupported program', 'unsupported element',
 					'outside signed 64-bit range', 'shrink distance too large'] {
+					result := run['result']!.as_map()
+					if run['program']!.as_map()['kind']!.str() == 'list' && result['status']!.str() == 'fail' {
+						verify_replay(run, result, file, i)!
+						replays++
+					}
 					skipped++
 					continue
 				}
@@ -38,18 +43,22 @@ fn verify(path string) ! {
 			calls += trace.len
 			result := run['result']!.as_map()
 			if result['status']!.str() == 'fail' {
-				mut replay := Object{}
-				replay['program'] = run['program']!
-				replay['op'] = 'replay'
-				replay['blob'] = result['blob']!
-				result_event := decode_json(execute(replay)!)!
-				if result_event['event']! != expected.last() || result_event['blob']! != result['blob']! {
-					return error('${file} run ${i}: replay mismatch')
-				}
+				verify_replay(run, result, file, i)!
 				replays++
 			}
 		}
 	}
 	if runs == 0 { return error('no supported histories') }
 	println('${runs} runs, ${calls} callbacks, ${replays} replays, ${skipped} skipped')
+}
+
+fn verify_replay(run Object, result Object, file string, i int) ! {
+	mut replay := Object{}
+	replay['program'] = run['program']!
+	replay['op'] = 'replay'
+	replay['blob'] = result['blob']!
+	result_event := decode_json(execute(replay)!)!
+	if result_event['event']! != run['trace']!.as_array().last() || result_event['blob']! != result['blob']! {
+		return error('${file} run ${i}: replay mismatch')
+	}
 }

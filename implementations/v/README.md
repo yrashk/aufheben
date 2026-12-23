@@ -18,7 +18,8 @@ build/worker ../../fixtures
 
 Without an argument the worker reads one JSON request per line. With
 the directory argument it matched 572 frozen runs, 19,462 callbacks
-and 134 independent failure replays. It skipped 167 unsupported runs.
+and 198 independent failure replays. Of the 167 runs skipped for
+generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
 counterexample to the claim that every value is below 17. The
