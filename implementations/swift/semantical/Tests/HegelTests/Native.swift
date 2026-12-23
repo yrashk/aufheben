@@ -63,6 +63,23 @@ func capturesExpectations() throws {
     }
 }
 
+@Test func wideDependentInterval() throws {
+    let base = try #require(WideInteger("1361129467683753853853498429727072845824")) // 2^130
+    let top = try #require(WideInteger("1361129467683753853853498429727072845951"))
+    let endpoints = Gen<WideInteger>.wideInteger(in: base...top)
+    var rows = [[WideInteger]]()
+    try property(settings:Settings(testCases:12,seed:.fixed(0))) { tc in
+        let a = try tc.draw(endpoints)
+        let b = try tc.draw(endpoints)
+        let c = try tc.draw(Gen<WideInteger>.wideInteger(in: min(a,b)...max(a,b)))
+        rows.append([a,b,c])
+    }
+    let a = try #require(WideInteger("1361129467683753853853498429727072845890")) // +66
+    let b = try #require(WideInteger("1361129467683753853853498429727072845838")) // +14
+    let c = try #require(WideInteger("1361129467683753853853498429727072845876")) // +52
+    #expect(Array(rows.suffix(3)) == [[a,b,c],[b,b,b],[a,a,a]])
+}
+
 @Test func dependentInterval() throws {
     let settings = Settings(testCases: 11,seed: .fixed(15_755_400_384_264_957_320))
     var rows = [[Int]]()

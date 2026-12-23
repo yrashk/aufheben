@@ -37,7 +37,11 @@ private enum JSON: Decodable, Equatable {
         if let a = list, a.count == 2, a[0].text == "integer", let s = a[1].text { return WideInteger(s) }
         return nil
     }
-    var usesWide: Bool { self["kind"].text == "integer" && (self["lo"].number == nil || self["hi"].number == nil) }
+    var usesWide: Bool {
+        let kind = self["kind"].text
+        return (kind == "integer" || kind == "dependent") &&
+            (self["lo"].number == nil || self["hi"].number == nil)
+    }
     static func wire(_ n: WideInteger) -> JSON {
         if let x = n.int128 { return .wire(x) }
         return .array([.string("integer"),.string(n.description)])
@@ -358,11 +362,20 @@ public struct Harness {
             if p["kind"].text == "subsequence" { indices.sort() }
             return .array(indices.map { values[$0] })
         case "dependent":
-            let interval = p["lo"].number!...p["hi"].number!
-            let a = try integer(tc, interval)
-            let b = try integer(tc, interval)
-            let c = try integer(tc, min(a,b)...max(a,b))
-            return .array([.wire(a),.wire(b),.wire(c)])
+            // Keep the same generator type even if the third interval
+            // happens to fit into Int128 after drawing the endpoints.
+            func triple<T: Comparable>(_ interval: ClosedRange<T>,
+                using draw: (Draws, ClosedRange<T>) throws -> T,
+                encode: (T) -> JSON) throws -> JSON {
+                let a = try draw(tc,interval)
+                let b = try draw(tc,interval)
+                let c = try draw(tc,min(a,b)...max(a,b))
+                return .array([encode(a),encode(b),encode(c)])
+            }
+            if p.usesWide {
+                return try triple(p["lo"].wide!...p["hi"].wide!, using:wide, encode:JSON.wire)
+            }
+            return try triple(p["lo"].number!...p["hi"].number!, using:integer, encode:JSON.wire)
         case "counted":
             return .array(try tc.countedIntegers(upTo: Int(p["hi"].number!),
                 sized: p["sized"] == .bool(true), using: integer).map(JSON.wire))

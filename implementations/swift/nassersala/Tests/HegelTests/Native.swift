@@ -20,6 +20,26 @@ private enum Witness: Error { case threshold }
     }
 }
 
+@Test func wideDependentInterval() throws {
+    let base = try #require(WideInteger("1361129467683753853853498429727072845824")) // 2^130
+    let top = try #require(WideInteger("1361129467683753853853498429727072845951"))
+    let endpoints = Gen<WideInteger>.wideInteger(in: base...top)
+    var rows = [[WideInteger]]()
+    let triple = Gen<[WideInteger]> { tc in
+        let a = try tc.draw(endpoints)
+        let b = try tc.draw(endpoints)
+        let c = try tc.draw(Gen<WideInteger>.wideInteger(in: min(a,b)...max(a,b)))
+        return [a,b,c]
+    }
+    try forAll(triple,testCases:12,seed:0) { row in
+        rows.append(row)
+    }
+    let a = try #require(WideInteger("1361129467683753853853498429727072845890")) // +66
+    let b = try #require(WideInteger("1361129467683753853853498429727072845838")) // +14
+    let c = try #require(WideInteger("1361129467683753853853498429727072845876")) // +52
+    #expect(Array(rows.suffix(3)) == [[a,b,c],[b,b,b],[a,a,a]])
+}
+
 @Test func dependentInterval() throws {
     let triple = Gen<[Int64]> { tc in
         let bit = Gen<Int64>.int(in: 0...1)

@@ -78,9 +78,9 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 29 | 739 | 25,261 | 198 | 0 |
-| Nassersala | 5 original + 12 local | 739 | 25,261 | 198 | 0 |
-| Semantical | 6 original + 13 local | 739 | 25,261 | 198 | 0 |
+| Shared engine | 30 | 739 | 25,261 | 198 | 0 |
+| Nassersala | 5 original + 13 local | 739 | 25,261 | 198 | 0 |
+| Semantical | 6 original + 14 local | 739 | 25,261 | 198 | 0 |
 
 With no arguments each checker accepts JSON lines. The frontend checkers
 exercise the public generators on the common runner. The runner supplies
@@ -135,6 +135,34 @@ Run from `properties` with the worker paths above.
 python differential.py --family dependent --family dependent-edges --family dependent-compact --family dependent-unsigned --family dependent-span --family signed-wide-tail --family unsigned64 --cases 32 --seed 7159486511 --vary-budget --out /tmp/swift-dependent.json --worker "$n"
 python recheck.py /tmp/swift-dependent.json reports/dependent-compact-before.json --worker "$w" --worker "$n" --worker "$s"
 ```
+
+### Draw between endpoints beyond Int128
+
+Both frontends expose `Gen<WideInteger>`. In Semantical’s API this
+property draws two endpoints in the 128-value interval starting at 2¹³⁰.
+The third draw must lie between the first two, in either order.
+
+```swift
+import Hegel
+
+enum Failure: Error { case outsideEndpoints }
+let base = WideInteger("1361129467683753853853498429727072845824")!
+let top = WideInteger("1361129467683753853853498429727072845951")!
+let endpoints = Gen<WideInteger>.wideInteger(in: base...top)
+try property(settings: Settings(testCases: 12, seed: .fixed(0))) { tc in
+    let a = try tc.draw(endpoints)
+    let b = try tc.draw(endpoints)
+    let interval = min(a,b)...max(a,b)
+    let c = try tc.draw(Gen<WideInteger>.wideInteger(in: interval))
+    guard interval.contains(c) else { throw Failure.outsideEndpoints }
+}
+```
+
+For the [Nassersala version](nassersala/Tests/HegelTests/Native.swift),
+`wideDependentInterval` packages the same three draws in a generator for
+`forAll`. Measured as offsets from the lower bound, callback ten gives
+`[66, 14, 52]`. Copying one endpoint onto the other leaves a single legal
+third value. The next two callbacks give `[14, 14, 14]` and `[66, 66, 66]`.
 
 ## Collections and filter retries
 
