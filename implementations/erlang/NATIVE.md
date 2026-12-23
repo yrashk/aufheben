@@ -82,3 +82,14 @@ The [stream](src/hegel_stream.erl) samples a uniform leaf target from
 a full 64-bit word. The [runner](src/hegel.erl) records the retry decision
 without consuming a random word. During generation, an invalid copied
 target is repaired within the new bounds. Explicit replay rejects it.
+
+## Count-prefixed draws
+
+`hegel:draw_counted/3` is a local extension. Each call records the count
+and all elements as ordinary integer draws. The [reducer](src/hegel_counted.erl)
+uses the counted search order from [Aufheben's Python implementation](../python/hegel/counted.py).
+The Erlang callbacks decide which shorter counts reproduce the same failure.
+The reducer reserves a child stream for each continuation, retains completed
+and interrupted probes, and restores process-local state on exit. The
+[worker](test/aufheben_check.erl) checks changed predicates by observing a
+completed replay. Public `hegel:reproduce/3` retains its stale-failure exception.

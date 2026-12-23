@@ -51,19 +51,31 @@ generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
     Replay = case maps:get(<<"op">>,Req,<<"run">>) of <<"run">> -> false; <<"replay">> -> true end,
-    ListReplay = Replay andalso maps:get(<<"kind">>,P) == <<"list">>,
+    Kind = maps:get(<<"kind">>,P),
+    ListReplay = Replay andalso Kind == <<"list">>,
+    case Replay andalso lists:member(Kind,[<<"integer">>,<<"affine">>,<<"counted">>])
+         andalso not is_integer(maps:get(<<"fail_at">>,P,undefined)) of
+        true -> error(missing_replay_threshold);
+        false -> ok
+    end,
     case ListReplay andalso not is_integer(maps:get(<<"fail_at">>,P,undefined)) of
         true -> error(missing_list_threshold);
         false -> ok
     end,
     (supported(P) orelse ListReplay) orelse error(unsupported),
-    G = generator(P),
+    DrawFn = case Kind == <<"counted">> of
+        true ->
+            fun(TC) -> length(hegel:draw_counted(TC,maps:get(<<"hi">>,P),maps:get(<<"sized">>,P,false))) end;
+        false ->
+            G = generator(P),
+            fun(TC) -> hegel:draw(TC,G) end
+    end,
     Property = fun(TC) ->
-        Draw = hegel:draw(TC,G),
+        Draw = DrawFn(TC),
         X = case P of #{<<"kind">> := <<"list">>} -> lists:sum(Draw); _ -> Draw end,
         case P of
             #{<<"kind">> := <<"dependent">>} ->
-                Y = hegel:draw(TC,G),
+                Y = DrawFn(TC),
                 hegel:draw(TC,hegel_gen:dependent_integer(min(X,Y),max(X,Y)));
             _ -> ok
         end,
@@ -96,6 +108,9 @@ run(#{<<"program">> := Input}=Req) ->
                 Run = hegel:run(Property,Opts#{seed => decode(maps:get(<<"seed">>,Req))}),
                 Result = case Run of
                     #{status := passed} -> #{status => pass};
+                    #{status := failed} when Kind == <<"counted">>, map_get(<<"hi">>,P) > 10,
+                                            map_get(<<"fail_at">>,P) > 0 ->
+                        error(unsupported_counted_shrink);
                     #{status := failed,failures := [#{reason := counterexample,blob := B}]} ->
                         #{status => fail,draws => maps:get(draws,hd(get(R))),blob => B};
                     #{error := filter_too_much} -> #{status => health_check,check => filter_too_much};
@@ -125,6 +140,7 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
+supported(#{<<"kind">> := <<"counted">>,<<"lo">> := 0,<<"hi">> := H}) -> is_integer(H) andalso H >= 0;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})
     when A < B -> true;

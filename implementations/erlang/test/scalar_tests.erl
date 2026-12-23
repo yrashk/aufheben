@@ -347,3 +347,66 @@ tree_size({A,B}) ->
     {DB,NB} = tree_size(B),
     {1+max(DA,DB),NA+NB};
 tree_size(X) when is_boolean(X) -> {0,1}.
+
+counted_bounds_test() ->
+    ?HEGEL_CHECK(fun(TC) ->
+        High = hegel:draw(TC,hegel_gen:integer(0,65)),
+        Sized = hegel:draw(TC,hegel_gen:boolean()),
+        Xs = hegel:draw_counted(TC,High,Sized),
+        ?assert(length(Xs) =< High),
+        Limit = if Sized -> High div max(1,length(Xs)); true -> High end,
+        ?assert(lists:all(fun(X) -> X >= 0 andalso X =< Limit end,Xs))
+    end,(opts())#{test_cases := 128}).
+
+counted_run(High,Sized,K,Seed,Budget) ->
+    Ref = make_ref(),
+    Observe = fun(E) -> self() ! {Ref,E} end,
+    Body = fun(TC) ->
+        Xs = hegel:draw_counted(TC,High,Sized),
+        hegel:assume(length(Xs) rem max(1,K) == 0),
+        length(Xs) >= K andalso error({found,Xs})
+    end,
+    #{status := failed,failures := [#{blob := Blob,reason := {found,Xs}}]} =
+        hegel:run(Body,#{observe => Observe,seed => Seed,test_cases => Budget,print_blob => false}),
+    ?assertEqual(lists:duplicate(K,0),Xs),
+    ?assertEqual([K|Xs],hegel_tape:decode(Blob)),
+    ?assertError({found,Xs},hegel:reproduce(Body,Blob)),
+    collect_events(Ref).
+
+collect_events(Ref) -> receive {Ref,E} -> [E|collect_events(Ref)] after 0 -> [] end.
+
+counted_continuation_test() ->
+    Events = counted_run(17,true,0,0,3),
+    ?assertEqual(33,length(Events)),
+    ?assertMatch(#{phase := shrink,verdict := interrupted,
+                   draws := [17,0,1,0,1,1,0,0,0,0,1,1,0,0,1,1,0]},lists:nth(8,Events)).
+
+counted_duplicates_test() ->
+    Events = counted_run(15,false,0,7624080738303461111,1),
+    ?assertEqual(67,length(Events)),
+    ?assertEqual([[11,0,0,2,12,8,8,0,9,6,0,0],[11,0,0,2,12,0,0,0,9,6,0,0],[0]],
+                 [Xs || #{accepted := true,draws := Xs} <- Events]).
+
+counted_positive_minimum_test() ->
+    Sized = counted_run(10,true,3,7,32),
+    ?assertEqual(395,length(Sized)),
+    ?assertMatch(#{draws := [4,2,1,0],verdict := interrupted},lists:nth(42,Sized)),
+    Ordinary = counted_run(10,false,7,301,32),
+    ?assertEqual(169,length(Ordinary)),
+    ?assertMatch(#{draws := [7,2,0,4,2,2,0,0],accepted := true},lists:nth(66,Ordinary)).
+
+counted_replay_test() ->
+    Blob = hegel_tape:encode([1,10,9]),
+    P = #{<<"kind">> => <<"counted">>,<<"lo">> => 0,<<"hi">> => 10,
+          <<"sized">> => true,<<"fail_at">> => 2},
+    Req = #{<<"op">> => <<"replay">>,<<"program">> => P,<<"blob">> => Blob},
+    #{event := #{verdict := pass,draws := [1,10]},blob := Used} = aufheben_check:run(Req),
+    ?assertEqual([1,10],hegel_tape:decode(Used)),
+    ?assertError(missing_replay_threshold,
+                 aufheben_check:run(Req#{<<"program">> := maps:remove(<<"fail_at">>,P)})),
+    Fail = fun(TC) -> error({found,hegel:draw_counted(TC,10,true)}) end,
+    ?assertError({found,[10]},hegel:reproduce(Fail,Blob)),
+    [begin B = hegel_tape:encode(T),
+           ?assertError({hegel_stale_reproduction,B},hegel:reproduce(Fail,B))
+     end || T <- [[2,10,9],[2,1],[true,1],[1,true]]],
+    ok.

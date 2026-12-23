@@ -36,7 +36,7 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and twenty-six local tests passed. The local suite
+All six upstream hegel_tests and thirty-one local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 643 runs with 22,250 callbacks and 198 independent
@@ -64,7 +64,7 @@ forced-flag control detected nine mismatches and reduced the first to 0…5.
 The portable run adapter covers boolean, weighted boolean, integer and
 affine generators, constants, samples, nested tuples, branches, filters,
 dependent Boolean lists and distinct or positional collections. Exact shrinking
-covers a single integer, fixed pairs and selected variable lists. Other failures receive confirmation and
+covers a single integer, fixed pairs, selected variable lists and counted draws. Other failures receive confirmation and
 final replay. General reduction for mapped, filtered and dependent generators remains open.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
@@ -217,3 +217,60 @@ a forced flag only inside an abandoned attempt. Ten of twelve programs
 exposed this difference. The reduction kept the final draw of 0 on both
 sides while changing the first choice of the fourth callback. With the
 control disabled, all twelve programs and the reduction matched.
+
+## Count-prefixed integer draws
+
+`hegel:draw_counted(TC, High, Sized)` draws a count N from 0 through High
+and returns N integers. With `Sized = true`, each integer is between
+0 and `High div max(1,N)`. With `false`, the upper bound stays at High.
+The trace exposes the count and each element separately.
+
+```erlang
+Property = fun(TC) ->
+    Xs = hegel:draw_counted(TC,10,true),
+    hegel:assume(length(Xs) rem 3 == 0),
+    length(Xs) >= 3 andalso error({found,Xs})
+end,
+#{failures := [#{reason := {found,[0,0,0]},blob := Blob}]} =
+    hegel:run(Property,#{test_cases => 32,seed => 7,print_blob => false}),
+hegel:reproduce(Property,Blob). % raises {found,[0,0,0]}
+```
+
+The reducer covers a single count-prefixed sequence starting at zero.
+A positive minimum requires High at most ten. An empty minimum also
+supports larger counts and continuations. General element predicates
+and reductions combining multiple counted sequences remain open.
+
+One regression came from shrinking eleven elements at seed
+7624080738303461111 with High 15, a one-case budget and an ordinary
+unsized draw. The initial tape contained three copies of 13 and two
+of 8. Jumping directly to count zero missed two accepted probes.
+The [native regression](test/scalar_tests.erl) now checks both grouped
+reductions and the complete callback count. At High 17 a separate
+probe requests 17 fresh elements but stops after the 16th, retaining
+the partial callback.
+
+From `properties/` with the pinned oracle and compiled worker, run
+
+```bash
+w=../implementations/erlang/worker.sh
+families=()
+for f in $(python -c 'from differential import FAMILIES; print(*[f for f in FAMILIES if f.startswith(("counted-", "sized-"))])'); do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --seed 1452003 --cases 16 --vary-budget --out /tmp/erl200f.json --worker "$w"
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+# Deliberate truncation. Expect a nonzero exit.
+python differential.py --family counted-continuation --cases 12 --control --seed 1452008 --vary-budget --out /tmp/erl200ctrl.json --worker "$w"
+python recheck.py /tmp/erl200ctrl.json --replay --check-fixed --worker "$w"
+```
+
+The 18 families matched on all 288 fresh programs. Replay checks cover
+changed and removed predicates, narrowed bounds, shorter and longer
+counts, truncated suffixes and wrong choice types. All 128 unshrunk
+inputs and 64 minimized inputs matched, including the latter's full
+histories. The control reduced the continuation limit from 16 to 15.
+Seven of twelve programs exposed the missing draw. With the control off,
+all twelve programs and the reduction matched, including twelve failure
+replays and twelve changed predicates.

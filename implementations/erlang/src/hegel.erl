@@ -1,6 +1,6 @@
 -module(hegel).
 -export([check/1, check/2, run/1, run/2, reproduce/2, reproduce/3,
-         draw/2, draw/3, draw_silent/2, current_test_case/0,
+         draw/2, draw/3, draw_counted/3, draw_silent/2, current_test_case/0,
          assume/1, reject/0, note/1, note/2,
          choice/2, span/3, on_cleanup/1]).
 
@@ -62,6 +62,22 @@ draw(TC, Name, Generator) ->
     note(TC, [to_text(Name), " = ", hegel_gen:format(Generator, Value)]),
     record_value(TC,draws,Value),
     Value.
+%% The count and each element are independent public draws. Keep their
+%% integer spans separate so a copied count can change the callback length.
+draw_counted(TC,High,Sized) when is_integer(High), High >= 0, is_boolean(Sized) ->
+    State = get(TC),
+    case maps:get(pos,State) of
+        1 -> put(TC,State#{counted => {High,Sized}});
+        _ -> ok
+    end,
+    N = draw(TC,"count",hegel_gen:integer(0,High)),
+    Limit = hegel_counted:limit(High,Sized,N),
+    G = hegel_gen:integer(0,Limit),
+    draw_elements(TC,G,N,[]).
+
+draw_elements(_,_,0,Acc) -> lists:reverse(Acc);
+draw_elements(TC,G,N,Acc) -> draw_elements(TC,G,N-1,[draw(TC,G)|Acc]).
+
 draw_silent(TC, Generator) -> hegel_gen:run(Generator, TC).
 
 current_test_case() ->
@@ -209,7 +225,8 @@ invoke({Property,Opts},Phase,Source,Eligible) ->
             F(if Phase == shrink -> E#{accepted => Eligible andalso Verdict == fail}; true -> E end);
         _ -> ok
     end,
-    #{nodes => Nodes,spans => maps:get(spans,State),values => [V || #{value := V} <- Nodes],result => Result,
+    #{nodes => Nodes,spans => maps:get(spans,State),counted => maps:get(counted,State,none),
+      values => [V || #{value := V} <- Nodes],result => Result,
       output => iolist_to_binary(lists:join(<<"\n">>,lists:reverse(Notes)))}.
 
 propose(Root,Seen,{Xs,Groups,N}) when N > 0 ->
@@ -260,7 +277,7 @@ generate({_,Opts}=Config,Parent,Left,V,I,Seen,Pending) ->
 passed() -> #{status => passed,failures => []}.
 failed_run(Reason,Fs) -> #{status => error,error => Reason,failures => Fs}.
 
-finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin := Origin}=First,Root) ->
+finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans,counted := Counted},#{origin := Origin}=First,Root) ->
     Confirm = fun(Phase,Tape) ->
         case invoke(Config,Phase,Tape,false) of
             #{result := {failed,#{origin := Origin}=F},values := Tape,output := Out} -> F#{output => Out};
@@ -277,6 +294,8 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans},#{origin :=
         end,
         Outer = lists:keyfind(0,1,Spans),
         Best = case Nodes of
+            _ when Counted /= none, length(Xs) == hd(Xs)+1 ->
+                hegel_counted:reduce(Root,Counted,Xs,Evaluate);
             [#{type := integer,value := X,constraints := #{min_value := L,max_value := H}}] ->
                 [hegel_shrink:integer(L,H,X,fun(N,Eligible) ->
                     Coarse = L == 0 andalso X =< 10 andalso N == 0,
