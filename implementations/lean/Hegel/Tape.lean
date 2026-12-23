@@ -7,6 +7,7 @@ inductive Value where
   | floating (bits : UInt64)
   | bytes (x : Array UInt8)
   | text (x : String)
+  | rawText (encoded : Array UInt8)
   | integer (x : Int)
   | boolean (x : Bool)
   | clone (encoded : Array UInt8)
@@ -84,6 +85,7 @@ def encode (values : Tape) : String := Id.run do
     | .text x =>
       raw := put32 (raw.push 4) x.length
       for c in x.toList do raw := put32 raw c.toNat
+    | .rawText bytes => raw := put32 (raw.push 4) (bytes.size / 4) ++ ByteArray.mk bytes
     | .clone bytes => raw := raw.push 5 ++ ByteArray.mk bytes
     | .boolean b => raw := (raw.push 1).push (if b then 1 else 0)
     | .integer x =>
@@ -143,13 +145,21 @@ private def records (raw : ByteArray) (start : Nat) : Nat → Option (Tape × Na
           i := i+n
         else
           guard (i+4*n <= raw.size)
+          -- A complete unused text choice may contain arbitrary u32
+          -- words. Keep non-scalar records separate from drawable text.
+          let start := i
+          let stop := i + 4*n
           let mut s := ""
           for _ in [:n] do
             let c := number raw i 4
-            guard (c < 0xd800 || (c >= 0xe000 && c <= 0x10ffff))
+            if c > 0x10ffff || (c >= 0xd800 && c <= 0xdfff) then break
             s := s.push (Char.ofNat c)
             i := i+4
-          values := values.push (.text s)
+          if i == stop then
+            values := values.push (.text s)
+          else
+            values := values.push (.rawText (raw.extract start stop).data)
+            i := stop
         continue
       if kind == 5 then
         let (_, stop) ← records raw (i-1) fuel

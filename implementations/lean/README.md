@@ -286,3 +286,11 @@ a changed predicate, a changed bound and explicit signed-zero and NaN tapes.
 The verifier matched 739 runs, 25,261 callbacks and 198 replays without
 skips. All 864 standalone replay probes, 36 paired boundary checks and
 384 singleton decimal endpoints matched. General float shrinking remains open.
+
+## Unused text on replay
+
+The [native probes](Tests.lean) replay a failing flag followed by
+a text record containing a surrogate endpoint, 0x110000 or 0xffffffff.
+Unused words are opaque. A draw that reaches these records reports an
+overrun. A missing byte invalidates the tape even if the property
+would fail on the flag.

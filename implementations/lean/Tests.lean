@@ -46,6 +46,18 @@ private def wide : Property Unit := do
   assertThat (Internal.decode (Internal.encode values) == some values) "tape round trip"
 
 private def probes : IO Unit := do
+  -- A true flag followed by one surrogate endpoint or an oversized word.
+  for blob in ["AAIAAAABAQQBAAAAANgAAA==", "AAIAAAABAQQBAAAA/98AAA==",
+               "AAIAAAABAQQBAAAAAAARAA==", "AAIAAAABAQQBAAAA/////w=="] do
+    let before ← replay blob (do
+      let b ← draw Gen.bool
+      assertThat (!b) "flag")
+    ensure (before.status == .failed) "unused text prevented replay"
+    let consumed ← replay blob (do
+      let _ ← draw Gen.bool
+      let _ ← draw (Gen.text 1 1 none))
+    ensure (consumed.status == .overrun) "drew non-scalar text"
+  ensure (Internal.decode "AAIAAAABAQQBAAAAANgA" == none) "accepted truncated text"
   let blob := "AXicfcahAQAABATAe5H99xU17QaJjhd1sAkyAFI="
   let listSum (threshold : Int) : Property Unit := do
     let xs ← draw (Gen.array (Gen.int 0 2) 5 7)
