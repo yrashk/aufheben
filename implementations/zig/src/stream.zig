@@ -237,11 +237,25 @@ pub fn wideInteger(s: *Stream, lo: i1096, hi: i1096) i1096 {
     if (lo >= std.math.minInt(i128) and hi <= std.math.maxInt(i128))
         return s.integer(@intCast(lo), @intCast(hi));
     const u = s.unit();
-    const a, const b, const c, _ = s.weights;
+    const a = s.weights[0];
     if (u < a) {
         const n: usize = if (hi == lo + 1) 2 else if (hi == lo + 2) 3 else 4;
         return ([_]i1096{ lo, hi, lo + 1, hi - 1 })[s.index(n)];
     }
+    const width: usize = @min(128, 1096 - @clz(@as(u1096, @bitCast(hi)) -% @as(u1096, @bitCast(lo))));
+    if (s.landmark(lo, hi, width, u)) |v| return v;
+    const center = std.math.clamp(@as(i1096, 0), lo, hi);
+    const below = @abs(lo - center);
+    const above = @abs(hi - center);
+    const span = @max(below, above);
+    const magnitude = s.wideMagnitude(span);
+    if (magnitude <= below and (magnitude > above or s.word() >> 63 != 0))
+        return center -% @as(i1096, @bitCast(magnitude));
+    return center + @as(i1096, @intCast(magnitude));
+}
+
+pub fn landmark(s: *Stream, lo: i1096, hi: i1096, width: usize, u: f64) ?i1096 {
+    const a, const b, const c, _ = s.weights;
     if (u < a + b) {
         var pool = Pool{};
         for (special.xs[0..special.len]) |x| {
@@ -252,7 +266,6 @@ pub fn wideInteger(s: *Stream, lo: i1096, hi: i1096) i1096 {
     if (u < a + b + c) {
         var powers: [256]i1096 = undefined;
         var n: usize = 0;
-        const width: usize = @min(128, 1096 - @clz(@as(u1096, @bitCast(hi)) -% @as(u1096, @bitCast(lo))));
         for (0..2 * width) |i| {
             const power = @as(i1096, 1) << @intCast(if (i < width) width - i else i - width + 1);
             const x = if (i < width) -power else power;
@@ -263,12 +276,12 @@ pub fn wideInteger(s: *Stream, lo: i1096, hi: i1096) i1096 {
         }
         if (n > 0) return powers[s.index(n)];
     }
-    const center = std.math.clamp(@as(i1096, 0), lo, hi);
-    const below = @abs(lo - center);
-    const above = @abs(hi - center);
-    const span = @max(below, above);
+    return null;
+}
+
+pub fn wideMagnitude(s: *Stream, span: u1096) u1096 {
     const lower = cdf(-0.5);
-    const x = inverse(lower + s.unit() * (cdf(@min(real(span), std.math.floatMax(f64)) + 0.5) - lower));
+    const x = inverse(lower + s.unit() * (cdf(boundedReal(span) + 0.5) - lower));
     const size: u1096 = if (!std.math.isFinite(x)) span else @intFromFloat(@floor(x + 0.5));
     const width = 1096 - @clz(@min(span, size));
     var magnitude: u1096 = 0;
@@ -287,7 +300,12 @@ pub fn wideInteger(s: *Stream, lo: i1096, hi: i1096) i1096 {
             }
         }
     }
-    if (magnitude <= below and (magnitude > above or s.word() >> 63 != 0))
-        return center -% @as(i1096, @bitCast(magnitude));
-    return center + @as(i1096, @intCast(magnitude));
+    return magnitude;
+}
+
+// Clamp before conversion. An oversized limb count can overflow the
+// exponent while Zig lowers an integer wider than binary64.
+fn boundedReal(span: u1096) f64 {
+    if (span >> 1024 != 0) return std.math.floatMax(f64);
+    return @min(real(span), std.math.floatMax(f64));
 }

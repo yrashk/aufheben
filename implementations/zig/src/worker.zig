@@ -495,6 +495,54 @@ fn sizedRun(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     return out.items;
 }
 
+const Big = h.arbitrary.Big;
+fn bigInt(a: Allocator, v: J) !Big {
+    if (v == .integer) return Big.initSet(a, v.integer);
+    if (v != .array or v.array.items.len != 2 or !eq(try str(v.array.items[0]), "integer")) return error.InvalidInteger;
+    const text = try str(v.array.items[1]);
+    var n = try Big.init(a);
+    try n.setString(10, text);
+    if (n.bitCountAbs() < 64 or !eq(try n.toString(a, 10, .lower), text)) return error.InvalidInteger;
+    return n;
+}
+const BigWire = struct {
+    value: Big,
+    pub fn jsonStringify(self: BigWire, js: anytype) !void {
+        const n = self.value;
+        if (n.bitCountAbs() < 64) return js.write(n.toInt(i64) catch unreachable);
+        try js.write(.{ "integer", n.toString(n.allocator, 10, .lower) catch |err| switch (err) {
+            error.InvalidBase => unreachable,
+            error.OutOfMemory => return error.OutOfMemory,
+        } });
+    }
+};
+fn bigRun(a: Allocator, req: J, default_budget: usize, dependent: bool) ![]const u8 {
+    const raw = get(req, "program");
+    const seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
+    const budget = if (get(req, "budget") == .null) default_budget else std.math.cast(usize, try int(get(req, "budget"))) orelse return error.InvalidBudget;
+    if (budget > 100000) return error.InvalidBudget;
+    const bounds = h.arbitrary.Range{ .lo = try bigInt(a, get(raw, "lo")), .hi = try bigInt(a, get(raw, "hi")) };
+    var g = try h.arbitrary.Generator.init(a, seed, budget, bounds, dependent);
+    var out = std.ArrayList(u8).init(a);
+    const w = out.writer();
+    try w.writeAll("{\"trace\":[");
+    while (try g.next()) |row| {
+        if (g.count > 1) try w.writeByte(',');
+        const draws = [_]BigWire{ .{ .value = row[0] }, .{ .value = row[1] }, .{ .value = row[2] } };
+        const slice = draws[0..if (dependent) @as(usize, 3) else 1];
+        try w.writeAll("{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":");
+        try std.json.stringify(slice, .{}, w);
+        try w.writeAll(",\"choice_nodes\":[");
+        for (slice, 0..) |value, i| {
+            if (i > 0) try w.writeByte(',');
+            const r = if (i == 2) h.arbitrary.Range.between(row[0], row[1]) else bounds;
+            try std.json.stringify(.{ .type = "integer", .value = value, .was_forced = false, .constraints = .{ .min_value = BigWire{ .value = r.lo }, .max_value = BigWire{ .value = r.hi }, .weights = null, .shrink_towards = 0 } }, .{}, w);
+        }
+        try w.writeAll("]}");
+    }
+    try w.writeAll("],\"result\":{\"status\":\"pass\"}}");
+    return out.items;
+}
 fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     const raw = get(req, "program");
     const kind = try str(get(raw, "kind"));
@@ -502,6 +550,21 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     if (eq(kind, "streams")) return branchRun(a, req, default_budget);
     if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
+    const dependent = eq(kind, "dependent");
+    if ((dependent or eq(kind, "integer")) and (get(req, "op") == .null or eq(try str(get(req, "op")), "run")) and
+        get(raw, "fail_at") == .null and get(raw, "fail_through") == .null and get(raw, "multiple_of") == .null and !flag(get(raw, "even_only")))
+    {
+        inline for (.{ "lo", "hi" }) |key| {
+            const v = get(raw, key);
+            if (v == .array) {
+                if (dependent) {
+                    _ = parseInteger(i128, v) catch return bigRun(a, req, default_budget, true);
+                } else {
+                    _ = parseInteger(i1096, v) catch return bigRun(a, req, default_budget, false);
+                }
+            }
+        }
+    }
     if (eq(kind, "integer")) {
         inline for (.{ "lo", "hi", "fail_at", "fail_through", "multiple_of" }) |key| {
             const value = get(raw, key);

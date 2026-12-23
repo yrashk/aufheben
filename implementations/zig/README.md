@@ -40,7 +40,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 57 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 59 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -312,7 +312,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, signed i1096 scalar and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, arbitrary-width scalar and dependent integer generation and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary-precision shrinking and replay beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -360,12 +360,40 @@ python differential.py --family tree --family tree-limits --family tree-budgets 
   --out /tmp/zigtrees198.json --worker "$w"
 ```
 
+## Arbitrary-width integer generation
+
+Use a run-scoped arena for `hegel.arbitrary.Generator`. With the final
+argument set to `true`, it draws two endpoints and a third integer in the
+closed interval between them. For a scalar, pass `false` and read slot zero.
+
+```zig
+var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+defer arena.deinit();
+const a = arena.allocator();
+var low = try hegel.arbitrary.Big.initSet(a, 1);
+try low.shiftLeft(&low, 4096);
+var high = try hegel.arbitrary.Big.init(a);
+try high.addScalar(&low, 32);
+var g = try hegel.arbitrary.Generator.init(a, 42, 24, .{ .lo = low, .hi = high }, true);
+while (try g.next()) |row| {
+    const range = hegel.arbitrary.Range.between(row[0], row[1]);
+    std.debug.assert(row[2].order(range.lo) != .lt and row[2].order(range.hi) != .gt);
+}
+```
+
+Treat the rows and bounds as immutable until the arena is released. A
+copied endpoint changes the third interval, so the generator recomputes
+that interval and repairs an out-of-range third draw. Only the probability
+calculation uses a saturated floating-point distance. The endpoints and
+the returned values retain every limb. The worker uses this generator for
+unfiltered passing runs beyond the fixed-width paths. Threshold failure,
+shrinking and replay still require the fixed-width APIs below.
+
 ## Scalar integers beyond i128
 
 Use `hegel.wide.check` with `hegel.wide.Settings` for signed integers up to
 1,096 bits. The callback receives the context and an `i1096` value. The worker
-uses this path for scalar integers whose constraints or thresholds exceed
-i128. Nested recipes still use i128.
+uses this path for scalar integer constraints or thresholds above i128 through i1096. Nested recipes still use i128.
 
 ```zig
 const edge = @as(i1096, 1) << 127;

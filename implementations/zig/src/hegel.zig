@@ -1,3 +1,4 @@
+pub const arbitrary = @import("arbitrary.zig");
 pub const branches = @import("branches.zig");
 pub const floats = @import("floats.zig");
 pub const sized = @import("sized.zig");
@@ -9,6 +10,7 @@ test {
     _ = sized;
     _ = floats;
     _ = wide;
+    _ = arbitrary;
 }
 // Scalar property runner. All mutable state belongs to a single check.
 const std = @import("std");
