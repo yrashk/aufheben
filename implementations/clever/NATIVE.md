@@ -195,3 +195,18 @@ For structured inputs the worker reads both protected numeric tokens and
 original JSON types. The protected tokens supply exact decimal digits,
 and the original types distinguish strings from numbers. The standalone
 verifier checks both views of supported structured traces.
+
+**Variable-length integer lists.** Clever follows the adaptive passes in
+[V's list reducer](../v/hegel/list_shrink.v). The search records complete
+and interrupted attempts on alternating Boolean and integer tapes. A
+deletion can shift an integer into a marker slot. The interpreter applies
+the minimum length before deciding whether that marker terminates the
+list. Repeated-window cuts compare marker constraints as well as values.
+A longer observed tape suppresses redundant interrupted prefixes.
+
+The scheduler prioritizes passes that shorten the list, then those that
+lower it lexicographically. Grouped duplicate reductions, individual
+integer simplification, offsets and redistribution operate on the current
+best list. A fresh boundary probe advances the root stream by four words.
+A continuation can draw up to eight new integers before an open marker
+interrupts the callback. The final predicate runs on the decoded tape.

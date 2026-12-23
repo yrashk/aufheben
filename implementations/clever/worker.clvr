@@ -555,7 +555,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
 
 fun main(io: Io): U8 {
     if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
-        if (!fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
+        if (!variableListControls() || !fixedPairControls() || !shapeControls() || !treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
         for (i in 0u64 until 4096u64) {
             val seed = mix(42,i)
             if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
@@ -1895,7 +1895,15 @@ fun seriesResponse(p: &JsonValue, kind: &String, seed: U64, budget: U64): Bytes?
     var population = Buf<String>()
     val g = seriesProgram(p,kind,population) ?: return null
     if (p.get("fail_at") != null) {
-        if (kind != "list" || !g.fixedPair() || flag(p,"even_only") || p.get("multiple_of") != null) { return null }
+        if (kind != "list" || flag(p,"even_only") || p.get("multiple_of") != null) { return null }
+        if (!g.fixedPair()) {
+            val low = listThreshold(token(p,"fail_at") ?: "") ?: return null
+            var high = MAX.toI128()*1024
+            if (p.get("fail_through") != null) {
+                high = listThreshold(token(p,"fail_through") ?: "") ?: return null
+            }
+            return g.checkListSum(seed,budget,low,high)
+        }
         val start = parseWhole((token(p,"fail_at") ?: "").utf8) ?: return null
         val stop = parseWhole((token(p,"fail_through") ?: "0").utf8) ?: return null
         val bounded = p.get("fail_through") != null
@@ -2038,8 +2046,7 @@ fun Series.listBlob(&this, row: &Row): String {
         out.append(choice.sub(5,choice.len-5))
     }
     if (this.variable()) { out.append(b"\x01\x00") }
-    if (this.counted() || this.fixedPair()) { return tinyEnvelope(out,out.sub(1,out.len-1)) }
-    tapeEncode(out)
+    tinyEnvelope(out,out.sub(1,out.len-1))
 }
 
 // The sum of 1,024 signed 64-bit choices fits in I128. Saturating
@@ -2103,7 +2110,7 @@ fun listPredicates(): Bool {
     val g = Series(Shape.Numbers,0,9,1,3,1)
     val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
     val row = g.inspectList(blob) ?: return false
-    if (g.listBlob(row) != blob) { return false }
+    if ((decodeTape(g.listBlob(row)) ?: return false) != (decodeTape(blob) ?: return false)) { return false }
     val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
     fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
 }
@@ -5286,3 +5293,760 @@ fun fixedPairControls(): Bool {
     small.replayList(tape) { xs -> xs[0] == 0 && xs[1] == 1 }
 }
 law fixedPairOrder(): fixedPairControls()
+
+// A variable list's tape alternates continuation markers and integer
+// choices. A cut may end before the marker or after an open marker.
+data ListTrial(val tape: Buf<I64>, val interrupted: Bool, val failed: Bool, val accepted: Bool)
+data ListSearch(val g: Series, val rng: Stream, val low: I128, val high: I128,
+                val best: Buf<I64>, val checkpoint: Buf<I64>, val changed: Buf<Bool>,
+                val index: U64, val wins: U64, val trace: Buf<ListTrial>)
+
+fun listTape(xs: &Buf<I64>, open: Bool): Buf<I64> {
+    var tape = Buf<I64>()
+    for (i in 0u64 until xs.len) { tape.push(1); tape.push(xs[i]) }
+    tape.push(if (open) { 1i64 } else { 0i64 })
+    tape
+}
+
+fun listDrop(xs: &Buf<I64>, start: U64, end: U64): Buf<I64> {
+    var ys = Buf<I64>()
+    for (i in 0u64 until xs.len) { if (i < start || i >= end) { ys.push(xs[i]) } }
+    ys
+}
+
+fun listHead(xs: &Buf<I64>, n: U64): Buf<I64> = listDrop(xs,n,xs.len)
+fun listSum(xs: &Buf<I64>): I128 {
+    var sum = 0i128
+    for (i in 0u64 until xs.len) { sum = sum+xs[i].toI128() }
+    sum
+}
+
+fun listFlags(n: U64): Buf<Bool> {
+    var flags = Buf<Bool>()
+    for (i in 0u64 until n) { flags.push(false) }
+    flags
+}
+
+fun ListSearch.attempt(&mut this, xs: &Buf<I64>, mode: Proposal): Bool {
+    if (this.wins >= 500 || xs.len < this.g.minimum || xs.len > this.g.maximum) { return false }
+    val better = xs.len < this.best.len || (xs.len == this.best.len && countBefore(xs,this.best))
+    if (!better && mode == Proposal.Reduce) { return false }
+    val eligible = better && mode != Proposal.Inspect
+    val tape = listTape(xs,false)
+    var known = false
+    var failed = false
+    if (mode != Proposal.Resume) {
+        for (i in 0u64 until this.trace.len) {
+            if (!this.trace[i].interrupted && this.trace[i].tape.share() == tape) {
+                known = true
+                failed = this.trace[i].failed
+                break
+            }
+        }
+    }
+    if (!known) {
+        if (mode == Proposal.Probe) { for (i in 0u64 until 4u64) { this.rng.word() } }
+        val sum = listSum(xs)
+        failed = sum >= this.low && sum <= this.high
+        this.trace.push(ListTrial(tape,false,failed,eligible && failed))
+    }
+    if (!eligible || !failed) { return false }
+    if (xs.len != this.checkpoint.len) { this = this.copy(changed = listFlags(xs.len)) }
+    else {
+        for (i in 0u64 until xs.len) { if (xs[i] != this.checkpoint[i]) { this.changed[i] = true } }
+    }
+    this = this.copy(best = xs.share(),wins = this.wins+1)
+    true
+}
+
+fun ListSearch.replace(&mut this, i: U64, x: I64, mode: Proposal): Bool {
+    if (this.best[i] == x) { return true }
+    if (x < 0 || x > this.g.hi) { return false }
+    val xs = changedWord(this.best,i,x)
+    this.attempt(xs,mode)
+}
+
+fun ListSearch.interrupt(&mut this, tape: &Buf<I64>, probe: Bool) {
+    if (this.wins >= 500) { return }
+    if (!probe) {
+        for (i in 0u64 until this.trace.len) {
+            // A complete example or a longer interrupted example predicts
+            // the prefix. Equal, exhausted attempts still call the property.
+            if (this.trace[i].tape.len > tape.len) {
+                var same = true
+                for (j in 0u64 until tape.len) {
+                    if (this.trace[i].tape[j] != tape[j]) { same = false; break }
+                }
+                if (same) { return }
+            }
+        }
+    }
+    this.trace.push(ListTrial(tape.share(),true,false,false))
+}
+
+fun ListSearch.raw(&mut this, tape: &Buf<I64>) {
+    var xs = Buf<I64>()
+    var partial = Buf<I64>()
+    for (i in 0u64 until tape.len) {
+        if (i%2 == 1) { xs.push(tape[i]); partial.push(tape[i]) }
+        else if (tape[i] == 0 && xs.len >= this.g.minimum) {
+            this.attempt(xs,Proposal.Reduce)
+            return
+        } else { partial.push(1) }
+    }
+    this.interrupt(partial,false)
+}
+
+fun ListSearch.remove(&mut this) {
+    while (true) decreases (this.best.len) {
+        val n = this.best.len
+        var last = n
+        for (k in 0u64 until 2*n) {
+            if (k >= 2*this.best.len) { break }
+            val i = k/2
+            val xs = listDrop(this.best,i,i+1)
+            if (this.best.len == this.g.minimum && last != i) {
+                last = i
+                this.raw(listTape(xs,false))
+            } else { this.attempt(xs,Proposal.Reduce) }
+        }
+        if (n == this.best.len) { break }
+    }
+}
+
+// Visit the previous occurrence of each typed window, longest first.
+// Cuts are replayed from the right, with the longest cut first on ties.
+fun ListSearch.repeated(&mut this) {
+    val tape = listTape(this.best,false)
+    val n = tape.len
+    var cuts = Buf<Span>()
+    for (offset in 0u64 until 4u64) {
+        val width = 4-offset
+        if (width <= n) {
+            for (i in 0u64 until n-width+1) {
+                for (d in 1u64 until i/2+1) {
+                    val j = i-2*d
+                    var same = true
+                    for (k in 0u64 until width) {
+                        if (tape[i+k] != tape[j+k]) { same = false; break }
+                    }
+                    if (same) {
+                        val cut = Span(j,i)
+                        var found = false
+                        for (h in 0u64 until cuts.len) { if (cuts[h] == cut) { found = true; break } }
+                        // Forced and optional markers share a key. Check
+                        // the full constraints on the nearest occurrence.
+                        for (k in 0u64 until width) {
+                            if ((j+k)%2 == 0 && j+k < 2*this.g.minimum && i+k >= 2*this.g.minimum) {
+                                same = false
+                            }
+                        }
+                        if (!found && same) { cuts.push(cut) }
+                        break
+                    }
+                }
+            }
+        }
+    }
+    for (i in 0u64 until cuts.len) {
+        for (j in i+1 until cuts.len) {
+            val x = cuts[i]
+            val y = cuts[j]
+            if (x.lo < y.lo || (x.lo == y.lo && x.hi < y.hi)) { cuts[i] = y; cuts[j] = x }
+        }
+        val current = listTape(this.best,false)
+        if (cuts[i].hi <= current.len) { this.raw(listDrop(current,cuts[i].lo,cuts[i].hi)) }
+    }
+}
+
+fun ListSearch.chunks(&mut this) {
+    if (this.best.len < 2) { return }
+    val tape = listTape(this.best,false)
+    val n = tape.len
+    val left = smaller(5,n-1)
+    for (d in 0u64 until left) {
+        val k = left-d
+        for (i in 0u64 until n-k+1) { this.raw(listDrop(tape,i,i+k)) }
+    }
+    val right = smaller(8,n-1)
+    for (d in 0u64 until right) {
+        val k = right-d
+        for (j in 0u64 until n-k) {
+            val i = n-k-1-j
+            var xs = listDrop(tape,i,i+k)
+            this.raw(xs)
+            if (i > 0 && tape[i-1] != 0) { xs[i-1] = xs[i-1]-1; this.raw(xs) }
+        }
+    }
+    this.repeated()
+    val current = listTape(this.best,false)
+    var k = current.len
+    while (k > 0) decreases (k) {
+        var i = 0u64
+        while (i+k <= current.len) decreases (current.len-i) {
+            if (current[i] == 0) { i = i+1 }
+            else {
+                val first = i+i%2
+                if ((first >= 2*this.g.minimum || first >= i+k) &&
+                    (i+k < current.len || this.best.len < this.g.maximum)) {
+                    var copy = current.share()
+                    for (j in i until i+k) { copy[j] = 0 }
+                    this.raw(copy)
+                }
+                i = i+k
+            }
+        }
+        k = k/2
+    }
+}
+
+enum ListMove { Zero, Shift, Step, DoubleStep, Subtract }
+
+fun ListSearch.groupStep(&mut this, places: &Buf<U64>, base: &Buf<I64>, mode: ListMove, k: I64): Bool {
+    var xs = this.best.share()
+    for (j in 0u64 until places.len) {
+        val i = places[j]
+        var x = 0i64
+        if (mode == ListMove.Shift && k < 63) { x = (base[i].truncU64() >> k.truncU64()).truncI64() }
+        if (mode == ListMove.Step) { x = xs[i]-k }
+        if (mode == ListMove.DoubleStep) {
+            if (k > xs[i]/2) { return false }
+            x = xs[i]-2*k
+        }
+        if (mode == ListMove.Subtract) { x = base[i]-k }
+        if (x < 0) { return false }
+        xs[i] = x
+    }
+    this.attempt(xs,Proposal.Reduce)
+}
+
+fun ListSearch.group(&mut this, places: &Buf<U64>, mode: ListMove) {
+    val base = this.best.share()
+    var k = 1i64
+    for (i in 0u64 until 68u64) {
+        if (!this.groupStep(places,base,mode,k)) { break }
+        if (k > MAX/2) { return }
+        k = if (k < 5) { k+1 } else { k*2 }
+    }
+    if (k <= 5) { return }
+    var a = k/2
+    while (k-a > 1) decreases ((k-a).truncU64()) {
+        val mid = a+(k-a)/2
+        if (this.groupStep(places,base,mode,mid)) { a = mid } else { k = mid }
+    }
+}
+
+fun ListSearch.offset(&mut this) {
+    var places = Buf<U64>()
+    for (i in 0u64 until this.best.len) {
+        if (this.best[i] != 0 && this.changed[i]) { places.push(i) }
+    }
+    if (places.len > 1) {
+        this.group(places,ListMove.Subtract)
+        val current = this.best.share()
+        this = this.copy(changed = listFlags(current.len),checkpoint = current)
+    }
+}
+
+fun ListSearch.reduceGroup(&mut this, places: &Buf<U64>) {
+    val base = this.best.share()
+    this.groupStep(places,base,ListMove.Zero,0)
+    this.group(places,ListMove.Shift)
+    if (this.best[places[0]] != 0) { this.group(places,ListMove.DoubleStep) }
+    if (this.best[places[0]] != 0) { this.group(places,ListMove.Step) }
+}
+
+fun ListSearch.duplicates(&mut this) {
+    if (this.best.len <= 1) { return }
+    if (this.g.minimum == 0) { this.attempt(Buf<I64>(),Proposal.Reduce) }
+    while (true) decreases (501u64-this.wins) {
+        val snapshot = this.best.share()
+        for (i in 0u64 until snapshot.len) {
+            val x = snapshot[i]
+            var places = Buf<U64>()
+            for (j in 0u64 until snapshot.len) { if (snapshot[j] == x) { places.push(j) } }
+            if (x != 0 && places[0] == i && places.len > 1) {
+                this.reduceGroup(places)
+                if (places.len >= 3 && places.len <= 8) {
+                    for (skip in 0u64 until places.len) {
+                        var subset = Buf<U64>()
+                        var fresh = true
+                        for (j in 0u64 until places.len) {
+                            if (this.best[places[j]] != x) { fresh = false }
+                            if (j != skip) { subset.push(places[j]) }
+                        }
+                        if (!fresh) { break }
+                        this.reduceGroup(subset)
+                    }
+                }
+            }
+        }
+        if (snapshot == this.best) { break }
+    }
+}
+
+fun ListSearch.active(&this): I64 = this.best[this.index]
+fun ListSearch.magnitude(&mut this, x: I64): Bool {
+    val i = this.index
+    if (!this.replace(i,x,Proposal.Reduce)) { return false }
+    this.offset()
+    true
+}
+
+fun ListSearch.step(&mut this, mode: U8, x: I64, k: I64): Bool {
+    val bits = k.truncU64()
+    if (mode == 0) {
+        val width = bitWidth(x)
+        if (bits >= width) { return false }
+        val mask = ((1u64 << (width-bits))-1).truncI64()
+        return this.magnitude(x & mask)
+    }
+    if (mode == 1) {
+        val y = if (bits >= 63) { 0i64 } else { (x.truncU64() >> bits).truncI64() }
+        return k < 128 && this.magnitude(y)
+    }
+    if (mode == 2) { return k <= x/2 && this.magnitude(x-2*k) }
+    k <= x && this.magnitude(x-k)
+}
+
+fun ListSearch.search(&mut this, mode: U8) {
+    val x = distance(this.active())
+    var k = 1i64
+    for (i in 0u64 until 68u64) {
+        if (!this.step(mode,x,k)) { break }
+        if (k > MAX/2) { return }
+        k = if (k < 5) { k+1 } else { 2*k }
+    }
+    if (k <= 5) { return }
+    var a = k/2
+    while (k-a > 1) decreases ((k-a).truncU64()) {
+        val mid = a+(k-a)/2
+        if (this.step(mode,x,mid)) { a = mid } else { k = mid }
+    }
+}
+
+fun ListSearch.simplify(&mut this) {
+    this.magnitude(0)
+    this.magnitude(1)
+    this.search(0)
+    val x = distance(this.active())
+    val width = bitWidth(x)
+    if (width > 8) {
+        this.magnitude((x.truncU64() >> (width-8)).truncI64())
+        this.magnitude(x & 255)
+    }
+    while (this.active() != 0) decreases (501u64-this.wins) {
+        val before = distance(this.active())
+        this.search(1)
+        for (i in 0u64 until 4u64) {
+            val d = if (i == 3) { 10i64 } else { 3+2*i.truncI64() }
+            val m = distance(this.active())
+            if (m >= d) { this.magnitude(m/d) }
+        }
+        var n = distance(this.active())
+        for (i in 2u64 until 1001u64) {
+            val d = i.truncI64()
+            if (d*d > n) { break }
+            val q = stripFactors(n,d)
+            if (d > 7 && q < n) {
+                val m = distance(this.active())
+                this.magnitude(m/d)
+            }
+            n = q
+        }
+        if (n > 7) {
+            val m = distance(this.active())
+            this.magnitude(m/n)
+        }
+        for (i in 0u64 until 2u64) {
+            val m = distance(this.active())
+            if (m == 0) { break }
+            val base = if (i == 0) { 10i64 } else { 2i64 }
+            val power = m/stripFactors(m,base)
+            if (power > 1 && power < m) { this.magnitude(power) }
+        }
+        this.search(2)
+        this.search(3)
+        if (before == distance(this.active())) { break }
+    }
+    val size = bitWidth(distance(this.active()))
+    if (size > 8) {
+        var stride = 1u64
+        var k = 2u64
+        while (k < size) decreases (128u64-k) {
+            val y = this.active()/(1u64 << (size-k)).truncI64()
+            val index = this.index
+            if (this.replace(index,y,Proposal.Reduce)) { break }
+            if (k >= 8 && (k & (k-1)) == 0) { stride = k/2 }
+            k = k+stride
+        }
+    }
+}
+
+fun ListSearch.numeric(&mut this, bisect: Bool) {
+    while (true) decreases (501u64-this.wins) {
+        val old = this.wins
+        for (i in 0u64 until this.best.len) {
+            if (bisect) {
+                var a = 0i64
+                var b = this.best[i]
+                while (b-a > 1) decreases ((b-a).truncU64()) {
+                    val mid = a+(b-a)/2
+                    if (this.replace(i,mid,Proposal.Reduce)) { b = mid } else { a = mid }
+                }
+            } else {
+                this = this.copy(index = i)
+                this.simplify()
+            }
+        }
+        if (old == this.wins) { break }
+    }
+}
+
+fun ListSearch.two(&mut this, i: U64, x: I64, j: U64, y: I64): Bool {
+    var xs = this.best.share()
+    xs[i] = x
+    xs[j] = y
+    this.attempt(xs,Proposal.Reduce)
+}
+
+fun ListSearch.transfer(&mut this) {
+    val n = this.best.len
+    while (true) decreases (501u64-this.wins) {
+        val before = this.wins
+        for (gap in 1u64 until smaller(n,8)) {
+            for (k in 0u64 until n-gap) {
+                val i = n-gap-1-k
+                val j = i+gap
+                val total = this.best[i]+this.best[j]
+                var a = 0i64
+                var b = this.best[i]
+                if (total > this.g.hi || !this.two(i,0,j,total)) {
+                    while (b-a > 1) decreases ((b-a).truncU64()) {
+                        val mid = a+(b-a)/2
+                        if (total-mid <= this.g.hi && this.two(i,mid,j,total-mid)) { b = mid }
+                        else { a = mid }
+                    }
+                }
+            }
+        }
+        if (before == this.wins) { break }
+    }
+}
+
+fun lowerTargets(x: I64): Buf<I64> {
+    var xs = Buf<I64>()
+    xs.push(0)
+    if (x > 1) { xs.push(x-1) }
+    xs
+}
+
+fun ListSearch.openEnd(&mut this, xs: &Buf<I64>) {
+    val tape = listTape(xs,true)
+    for (i in 0u64 until 3u64) { this.raw(tape) }
+}
+
+fun ListSearch.coordinated(&mut this) {
+    val n = this.best.len
+    if (n < 2) { return }
+    for (i in 0u64 until n) {
+        for (j in i+1 until smaller(n,i+4)) {
+            var places = Buf<U64>()
+            places.push(i)
+            places.push(j)
+            this.group(places,ListMove.Subtract)
+        }
+    }
+    if (n < this.g.maximum) {
+        val tail = listHead(this.best,n-1)
+        if (this.attempt(tail,Proposal.Reduce)) { return }
+    }
+    for (i in 0u64 until n) {
+        val prefix = listHead(this.best,i)
+        if (this.attempt(prefix,Proposal.Reduce)) { return }
+        val a = this.best[i]
+        val targets = lowerTargets(a)
+        for (t in 0u64 until targets.len) {
+            val v = targets[t]
+            if (v < a) {
+                this.replace(i,v,Proposal.Reduce)
+                var xs = listHead(this.best,i+1)
+                xs[i] = v
+                if (this.attempt(xs,Proposal.Reduce) && this.best.len < n) { return }
+                if (i == n-1 && n < this.g.maximum) { this.openEnd(xs) }
+            }
+        }
+    }
+    for (i in 0u64 until n-1) {
+        val a = this.best[i]
+        val b = this.best[i+1]
+        val targets = lowerTargets(a)
+        for (t in 0u64 until targets.len) {
+            val v = targets[t]
+            if (v < a) {
+                var moved = false
+                for (bit in 0u64 until 3u64) {
+                    val y = b+(1u64 << bit).truncI64()
+                    if (y <= this.g.hi && this.two(i,v,i+1,y)) { moved = true; break }
+                }
+                if (!moved) {
+                    for (bit in 0u64 until 8u64) {
+                        val k = (1u64 << bit).truncI64()
+                        if (k > this.g.hi) { break }
+                        this.two(i,v,i+1,k-1)
+                        this.two(i,v,i+1,k)
+                    }
+                    val hi = this.g.hi
+                    this.two(i,v,i+1,hi)
+                }
+            }
+        }
+    }
+    for (i in 0u64 until n-2) {
+        val targets = lowerTargets(this.best[i])
+        for (t in 0u64 until targets.len) {
+            if (targets[t] < this.best[i]) {
+                var xs = listHead(this.best,i+2)
+                xs[i] = targets[t]
+                if (this.attempt(xs,Proposal.Reduce)) { return }
+            }
+        }
+    }
+    if (n < this.g.maximum) {
+        val targets = lowerTargets(this.best[n-2])
+        for (t in 0u64 until targets.len) {
+            val xs = changedWord(this.best,n-2,targets[t])
+            this.openEnd(xs)
+        }
+    }
+}
+
+fun ListSearch.together(&mut this) {
+    if (this.best.len == 0) { return }
+    if (this.best.len >= 2) {
+        if (listSum(this.best) > this.g.hi.toI128()) { this.coordinated(); return }
+        if (this.best.len < this.g.maximum) {
+            val short = listHead(this.best,this.best.len-1)
+            this.attempt(short,Proposal.Reduce)
+        }
+    }
+    for (k in 1u64 until this.best.len) {
+        val prefix = listHead(this.best,k)
+        this.attempt(prefix,Proposal.Reduce)
+    }
+    val targets = lowerTargets(this.best[this.best.len-1])
+    for (t in 0u64 until targets.len) {
+        val xs = changedWord(this.best,this.best.len-1,targets[t])
+        this.attempt(xs,Proposal.Reduce)
+        if (this.best.len < this.g.maximum) { this.openEnd(xs) }
+    }
+}
+
+// Each fresh bound probe advances the root by one child. The next
+// continuation uses that stream for at most eight extra integers.
+fun ListSearch.neighbors(&mut this) {
+    val hi = this.g.hi
+    for (i in 0u64 until this.best.len) {
+        val x = this.best[i]
+        this.replace(i,x+1,Proposal.Probe)
+        this.replace(i,hi,Proposal.Probe)
+    }
+    if (this.best.len > 0 && this.best.len < this.g.maximum) {
+        var child = this.rng.child(false)
+        var xs = this.best.share()
+        val cutoff = clamp((256.0*(1.0-this.g.probability())).truncI64(),1,255).truncU64()
+        for (i in 0u64 until 8u64) {
+            xs.push(child.integer(0,hi))
+            if (xs.len == this.g.maximum || (child.rng.word() & 255u64) < cutoff) {
+                this.attempt(xs,Proposal.Resume)
+                break
+            }
+            if (i == 7) { this.interrupt(listTape(xs,true),true) }
+        }
+    }
+    for (i in 0u64 until this.best.len) {
+        val x = this.best[i]
+        for (d in 1u64 until 6u64) {
+            this.replace(i,x+d.truncI64(),Proposal.Inspect)
+            this.replace(i,x-d.truncI64(),Proposal.Inspect)
+        }
+    }
+}
+
+enum ListPass { Remove, Duplicates, Zero, Sort, Chunks, Numeric, Bisect, Offset, Transfer, Together, Neighbors }
+
+fun ListSearch.runPass(&mut this, pass: ListPass) {
+    if (pass == ListPass.Remove) { this.remove() }
+    else if (pass == ListPass.Duplicates) { this.duplicates() }
+    else if (pass == ListPass.Zero) {
+        if (this.g.minimum > 0) {
+            var zeros = Buf<I64>()
+            for (i in 0u64 until this.g.minimum) { zeros.push(0) }
+            this.attempt(zeros,Proposal.Reduce)
+        }
+        while (true) decreases (501u64-this.wins) {
+            val old = this.wins
+            for (i in 0u64 until this.best.len) { this.replace(i,0,Proposal.Reduce) }
+            if (old == this.wins) { break }
+        }
+    } else if (pass == ListPass.Sort) {
+        var xs = this.best.share()
+        xs.sort()
+        this.attempt(xs,Proposal.Reduce)
+    } else if (pass == ListPass.Chunks) { this.chunks() }
+    else if (pass == ListPass.Numeric || pass == ListPass.Bisect) { this.numeric(pass == ListPass.Bisect) }
+    else if (pass == ListPass.Offset) { this.offset() }
+    else if (pass == ListPass.Transfer) { this.transfer() }
+    else if (pass == ListPass.Together) { this.together() }
+    else { this.neighbors() }
+}
+
+fun ListSearch.reduce(&mut this) {
+    val original = this.best.share()
+    for (i in 0u64 until original.len) {
+        if (original[i] <= 10) { this.replace(i,0,Proposal.Inspect) }
+    }
+    var order = Buf<ListPass>()
+    order.push(ListPass.Remove)
+    order.push(ListPass.Duplicates)
+    order.push(ListPass.Zero)
+    order.push(ListPass.Sort)
+    order.push(ListPass.Chunks)
+    order.push(ListPass.Numeric)
+    order.push(ListPass.Bisect)
+    order.push(ListPass.Offset)
+    order.push(ListPass.Transfer)
+    order.push(ListPass.Together)
+    order.push(ListPass.Neighbors)
+    while (this.wins < 500) decreases (501u64-this.wins) {
+        var shorter = Buf<ListPass>()
+        var improved = Buf<ListPass>()
+        var idle = Buf<ListPass>()
+        for (i in 0u64 until order.len) {
+            val pass = order[i]
+            val n = this.best.len
+            val wins = this.wins
+            this.runPass(pass)
+            if (this.best.len < n) { shorter.push(pass) }
+            else if (this.wins > wins) { improved.push(pass) }
+            else { idle.push(pass) }
+        }
+        if (shorter.len+improved.len == 0) { break }
+        for (i in 0u64 until improved.len) { shorter.push(improved[i]) }
+        for (i in 0u64 until idle.len) { shorter.push(idle[i]) }
+        order = shorter
+    }
+}
+
+fun Series.writeList(&this, trial: &ListTrial, phase: &String, out: &mut Buf<U8>) {
+    val verdict = if (trial.interrupted) { "interrupted" } else if (trial.failed) { "fail" } else { "pass" }
+    val head = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":["
+    out.append(head.utf8)
+    if (!trial.interrupted) {
+        var xs = Buf<I64>()
+        for (i in 0u64 until trial.tape.len/2) { xs.push(trial.tape[2*i+1]) }
+        countValues(xs,out)
+    }
+    out.append(b"],\"choice_nodes\":")
+    if (phase == "unreported") { out.append(b"null") }
+    else {
+        val p = this.probability().toStr()
+        out.push(91u8)
+        for (i in 0u64 until trial.tape.len) {
+            if (i > 0) { out.push(44u8) }
+            if (i%2 == 0) {
+                val forced = i/2 < this.minimum || i/2 == this.maximum
+                val yes = trial.tape[i] != 0
+                val node = "{\"type\":\"boolean\",\"value\":$yes,\"was_forced\":$forced,\"constraints\":{\"p\":$p}}"
+                out.append(node.utf8)
+            } else { out.append(intNode(trial.tape[i],0,this.hi).utf8) }
+        }
+        out.push(93u8)
+    }
+    if (phase == "shrink") {
+        val accepted = ",\"accepted\":${trial.accepted}"
+        out.append(accepted.utf8)
+    }
+    out.push(125u8)
+}
+
+fun Series.checkListSum(&this, seed: U64, budget: U64, low: I128, high: I128): Bytes? {
+    if (this.shape != Shape.Numbers || this.minimum >= this.maximum || this.maximum > 1024 ||
+        this.lo != 0 || this.hi < 0 || this.hi > MAX/2 || budget == 0 || budget > 10000) { return null }
+    var root = stream(seed)
+    var seen = hashSetOf<Bytes>()
+    var copies = Copies(Buf<I64>(),0)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until budget) {
+        val prefix = copies.next(root,this,seen)
+        var child = root.child(i == 0 && budget > 1)
+        val row = this.draw(child,prefix)
+        val sum = listSum(row.words)
+        val failed = low <= sum && sum <= high
+        val first = ListTrial(listTape(row.words,false),false,failed,false)
+        if (i > 0) { out.push(44u8) }
+        this.writeList(first,"generate",out)
+        if (failed) {
+            for (j in 0u64 until 5u64) {
+                val repeat = listSum(row.words)
+                if (repeat < low || repeat > high) { return null }
+                out.push(44u8)
+                this.writeList(first,"unreported",out)
+            }
+            var search = ListSearch(this,root,low,high,row.words.share(),row.words.share(),
+                                    listFlags(row.words.len),0,0,Buf<ListTrial>())
+            search.trace.push(first)
+            search.reduce()
+            for (j in 1u64 until search.trace.len) {
+                out.push(44u8)
+                this.writeList(search.trace[j],"shrink",out)
+            }
+            val blob = this.listBlob(Row(search.best.share(),false))
+            val replay = this.inspectList(blob) ?: return null
+            val last = listSum(replay.words)
+            if (last < low || last > high || replay.words != search.best) { return null }
+            out.push(44u8)
+            this.writeList(ListTrial(listTape(replay.words,false),false,true,false),"final",out)
+            val result = "],\"result\":{\"status\":\"fail\",\"blob\":\"$blob\",\"draws\":["
+            out.append(result.utf8)
+            countValues(replay.words,out)
+            out.append(b"]}}")
+            return out
+        }
+        if (row.words.len > 1) {
+            seen.add(rowKey(row.words))
+            if (i >= 9 && prefix.len == 0) { copies = Copies(row.words.share(),5) }
+        }
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+// This counterexample needs three positions. No pair of legal values
+// can reach twelve, and the two later choices can carry at most ten.
+fun variableListControls(): Bool {
+    val g = Series(Shape.Numbers,0,5,2,6,1)
+    val reply = g.checkListSum(42,40,12,30) ?: return false
+    val record = parse(reply) ?: return false
+    val trace = record.get("trace") ?: return false
+    var cuts = 0u64
+    for (i in 0u64 until trace.size()) {
+        val event = trace.at(i) ?: return false
+        if ((token(event,"verdict") ?: "") == "interrupted") {
+            if ((event.get("draws") ?: return false).size() != 0) { return false }
+            cuts = cuts+1
+        }
+    }
+    if (trace.size() != 132 || cuts != 59) { return false }
+    val blob = token(record.get("result") ?: return false,"blob") ?: return false
+    if (!g.replayList(blob) { xs -> xs.len == 3 && xs[0] == 2 && xs[1] == 5 && xs[2] == 5 } ||
+        g.replayList(blob) { xs -> listSum(xs) >= 13 }) { return false }
+    val window = Series(Shape.Numbers,0,9,1,5,1)
+    val run = window.checkListSum(44,40,5,7) ?: return false
+    val doc = parse(run) ?: return false
+    val tape = token(doc.get("result") ?: return false,"blob") ?: return false
+    (doc.get("trace") ?: return false).size() == 66 &&
+        window.replayList(tape) { xs -> xs.len == 1 && xs[0] == 5 }
+}
+law variableListShrink(): variableListControls()

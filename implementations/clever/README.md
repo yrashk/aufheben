@@ -333,7 +333,7 @@ fun listPredicates(): Bool {
     val g = Series(Shape.Numbers,0,9,1,3,1)
     val blob = "AAUAAAABAQAKAQAAAAEBAQAKAQAAAAMBAA=="
     val row = g.inspectList(blob) ?: return false
-    if (g.listBlob(row) != blob) { return false }
+    if ((decodeTape(g.listBlob(row)) ?: return false) != (decodeTape(blob) ?: return false)) { return false }
     val fails = g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 4 }
     fails && !g.replayList(blob) { xs -> xs.len == 2 && xs[0]+xs[1] >= 5 }
 }
