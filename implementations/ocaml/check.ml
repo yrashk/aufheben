@@ -17,8 +17,22 @@ let wire x =
   if Float.is_finite x && Int64.bits_of_float x<>Int64.min_int then `Float x
   else `List [`String "float"; encode (Z.of_int64_unsigned (Int64.bits_of_float x))]
 
-let node choice =
+(* The IDs are the pinned generator/primitive labels exposed by Python.
+   Native span offsets are local to the child, including interrupted draws. *)
+let child_span (label,a,b) =
+  let id = match label with
+    | "integer" -> "12151622342271564127"
+    | "int" -> "4292566895643532246"
+    | "boolean" -> "11831254163728645249"
+    | "bool" -> "14264759746430117512"
+    | _ -> invalid_arg "unsupported child span" in
+  `List [`String id; `Int a; `Int b; `Bool false]
+
+let rec node choice =
   let kind,value,forced,constraints = match choice with
+    | Clone child ->
+      "clone",`List (List.map node (choices child)),false,
+      ["spans",`List (List.map child_span (spans child))]
     | Float (lo,hi,snm,nan,inf,v) ->
       "float",wire v,false,["min_value",wire lo;"max_value",wire hi;
         "allow_nan",`Bool nan;"allow_infinity",`Bool inf;"smallest_nonzero_magnitude",`Float snm]
@@ -170,6 +184,24 @@ and generate tc p =
     else encode (draw tc g)
   | _ -> invalid_arg "unsupported generator"
 
+let stream_steps tc field drawn =
+  let steps = to_list (field "steps") in
+  let streams = Array.make (1+List.length steps) tc and count = ref 1 in
+  List.iter (fun step -> match to_list step with
+    | `String op :: `Int n :: args when n >= 0 && n < !count ->
+      let owner = streams.(n) in
+      let add value = drawn := value :: !drawn in
+      let integer lo hi =
+        add (encode (draw owner (Generators.wide_integers ~lo:(num lo) ~hi:(num hi)))) in
+      (match op,args with
+       | "clone",[] -> streams.(!count) <- clone owner; incr count
+       | "int",[] -> integer (field "lo") (field "hi")
+       | "int",[lo;hi] -> integer lo hi
+       | "boolean",[] -> add (`Bool (draw owner (Generators.booleans ())))
+       | _ -> invalid_arg "stream operation")
+    | _ -> invalid_arg "stream reference") steps;
+  `List (List.rev !drawn)
+
 exception Failed of string
 
 let run req =
@@ -180,26 +212,31 @@ let run req =
     | _ -> invalid_arg "unsupported operation"
   in
   let counted = field "kind" = `String "counted" in
-  let inspect = replay && (counted ||
+  let streams = field "kind" = `String "streams" in
+  let inspect = replay && (counted || streams ||
     List.mem (field "kind") [`String "list"; `String "integer"; `String "affine"]) in
   if inspect && field "fail_at" = `Null then invalid_arg "missing replay predicate";
   let history = ref [] and passing = ref None in
   let body tc =
-    let x = try scalar tc (get req "program") with
+    let drawn = ref [] in
+    let x = try if streams then stream_steps tc field drawn else scalar tc (get req "program") with
       | Interrupted when phase tc = Generate ->
         history := `Assoc ["draws",`List []; "choice_nodes",`List (List.map node (choices tc));
           "phase",`String "generate"; "verdict",`String "interrupted"] :: !history;
         raise Interrupted
       | Did_not_reproduce when phase tc = Shrink ->
         let nodes = List.map node (choices tc) in
-        let partial = if counted then List.map (fun n -> get n "value") nodes else [] in
+        let partial = if streams then List.rev !drawn else if counted then List.map (fun n -> get n "value") nodes else [] in
         history := `Assoc ["draws",`List partial; "choice_nodes",`List nodes;
           "phase",`String "shrink"; "verdict",`String "interrupted";
           "accepted",`Bool false] :: !history;
         raise Did_not_reproduce
     in
     let score () =
-      if counted then num (List.hd (to_list x))
+      if streams then List.fold_left (fun sum x ->
+          Z.add sum (match x with `Bool b -> Z.of_int (Bool.to_int b) | _ -> num x))
+        Z.zero (to_list x)
+      else if counted then num (List.hd (to_list x))
       else if field "kind" = `String "list" then
         List.fold_left (fun total v -> Z.add total (num v)) Z.zero (to_list x)
       else num x
@@ -218,7 +255,7 @@ let run req =
     let nodes = if phase tc = Unreported then `Null else `List (List.map node (choices tc)) in
     let extra = if phase tc = Shrink then
         ["accepted",`Bool (eligible tc && fail && not reject)] else [] in
-    let draws = if counted || field "kind" = `String "dependent" then x else `List [x] in
+    let draws = if streams || counted || field "kind" = `String "dependent" then x else `List [x] in
     let event = `Assoc (["draws",draws; "choice_nodes",nodes;
       "phase",`String name; "verdict",`String verdict] @ extra) in
     history := event :: !history;
@@ -233,7 +270,7 @@ let run req =
     ~suppress_filter:(field "suppress_filter" = `Bool true) seed in
   let failure_blobs = if replay then [to_string (get req "blob")] else [] in
   let result fields = `Assoc ["trace",`List (List.rev !history); "result",`Assoc fields] in
-  match run_hegel_test ~settings ~failure_blobs body with
+  match run_hegel_test ~shrink_clones:(field "shrink" = `Bool true) ~settings ~failure_blobs body with
   | () -> result ["status",`String "pass"]
   | exception Filter_too_much ->
     result ["status",`String "health_check"; "check",`String "filter_too_much"]
@@ -260,7 +297,7 @@ let verify path =
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))
         | _ -> false in
-      let simple = get p "kind" = `String "counted" || simple p in
+      let simple = List.mem (get p "kind") [`String "counted";`String "streams"] || simple p in
       let check expected actual =
         if not (J.equal expected actual) then failwith (file ^ " " ^ J.to_string p ^ " " ^
           J.to_string (get item "seed") ^ " " ^ J.to_string actual)

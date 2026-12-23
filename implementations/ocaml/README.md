@@ -376,3 +376,59 @@ python report_matrix.py reports/{rust-floats,rust-adapted-floats,float-rank-befo
 python address_replay.py reports/rust-floats.json --jobs 2 --out /tmp/ocamr208.json "${workers[@]}"
 python float_bounds.py --out /tmp/ocamb208.json "${workers[@]}"
 ```
+
+## Cloned streams
+
+`clone tc` creates a child that accepts the same generators as its parent.
+An idle child still reserves a tape position. Drawing from the children
+in reverse order does not swap the recorded values. Both frontends
+provide this extension through the same native OCaml engine.
+
+```ocaml
+open Hegel
+
+let () =
+  let settings = Settings.create ~seed:14 ~test_cases:32 () in
+  let gen = Generators.integers ~min_value:0 ~max_value:99 () in
+  run_hegel_test ~settings (fun tc ->
+    let first = clone tc in
+    let second = clone tc in
+    let x = draw second gen in
+    let y = draw first gen in
+    assert (x + y < 80))
+```
+
+This property intentionally fails. The final draws are 31 and 49. The
+blob `AXicY2JgYGBlBBIMXCDSEIktDwAEzAB1` records 49 in the first
+child and 31 in the second. Pass it in `~failure_blobs:[blob]` to
+replay. Raising the threshold to 81 makes the failure stale.
+
+Shrinking covers nested chains ending in one or two integers and two
+siblings with one integer each. For unequal pair bounds the reducer
+supports two intervals starting at zero. Other schedules can generate,
+confirm and replay a counterexample without minimizing it. Use
+`~shrink_clones:false` for generation-only clone programs.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run in Bash
+
+```bash
+w=../implementations/ocaml/_build/default
+workers=(--worker "$w/check.exe" --worker "$w/adapted/check.exe")
+families=()
+for name in $(python -c 'import json; print(*[k for k in json.load(open("reports/matrix.json"))["workers"]["ocaml"] if k.startswith("clone-")])'); do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --seed 1452102 --cases 12 --vary-budget \
+  --worker "$w/check.exe" --out /tmp/ocaml210.json
+python recheck.py /tmp/ocaml210.json "${workers[@]}" --replay --check-fixed
+python recheck.py /tmp/ocaml210.json "${workers[@]}" --replay-only --check-fixed
+python clone_replay.py /tmp/ocaml210.json "${workers[@]}"
+python recheck.py reports/*clone*.json "${workers[@]}" --reduced-only --replay --check-fixed
+```
+
+On OCaml 5.3.0 and Dune 3.25.0 both paths matched 312 varied-budget
+programs across 26 families, 218 independent failures and 218 changed
+predicates each. Each passed 1,508 edited replay checks, including 72
+rescheduled draws and 117 widened domains. The nine historical reductions
+also matched, including seven failures and their changed predicates.
+These are sampled results. The two frontends share the same reducer.

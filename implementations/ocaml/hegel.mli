@@ -8,6 +8,7 @@ type test_case
 type printable
 type ('a, 'p) generator
 type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+  | Clone of test_case
   | Float of float * float * float * bool * bool * float
   | Bytes of int * int * string
   | Text of int * int * (int * int) list * string
@@ -56,8 +57,11 @@ end
 val draw : ?label:string -> ?loc:Lexing.position -> test_case -> ('a, printable) generator -> 'a
 val draw_silent : test_case -> ('a, 'p) generator -> 'a
 val assume : test_case -> bool -> unit
+(* Reserve a nested tape slot. The child and its parent share a callback lifetime. *)
+val clone : test_case -> test_case
+val spans : test_case -> (string * int * int) list
 val choices : test_case -> choice list
 val failure_blob : test_case -> string
-val run_hegel_test : ?settings:Settings.t -> ?failure_blobs:string list -> (test_case -> unit) -> unit
+val run_hegel_test : ?shrink_clones:bool -> ?settings:Settings.t -> ?failure_blobs:string list -> (test_case -> unit) -> unit
 val phase : test_case -> phase
 val eligible : test_case -> bool

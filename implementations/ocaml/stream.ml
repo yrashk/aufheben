@@ -48,6 +48,9 @@ let rec gamma r shape =
       then d *. v else sample ()
     in sample ()
 
+(* Child cases inherit both mixtures. Only a fresh root case draws weights. *)
+let child parent = {parent with state = Array.init 4 (fun _ -> word parent)}
+
 let spawn parent =
   let r = { state = Array.init 4 (fun _ -> word parent); weights = [||]; float_weights = [||] } in
   let draws = Array.map (gamma r) [|0.08; 0.8; 0.12; 2.2|] in

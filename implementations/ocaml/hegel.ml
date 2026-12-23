@@ -12,12 +12,13 @@ module Settings = struct
     in with_seed64 ?test_cases seed
 end
 
+type phase = Generate | Unreported | Shrink | Final
 type choice = Continuation of float * bool * bool | Boolean of float * bool | Integer of Z.t * Z.t * Z.t
+  | Clone of test_case
   | Float of float * float * float * bool * bool * float
   | Bytes of int * int * string
   | Text of int * int * (int * int) list * string
-type phase = Generate | Unreported | Shrink | Final
-type test_case = {
+and test_case = {
   phase : phase;
   eligible : bool;
   rng : Stream.t option;
@@ -27,7 +28,8 @@ type test_case = {
   mutable position : int;
   mutable counted : (int * bool) option;
   mutable collection : (int * int * float * bool) option;
-  mutable closed : bool;
+  depth : int;
+  closed : bool ref;
 }
 type printable
 type ('a,'p) generator = test_case -> 'a
@@ -42,16 +44,17 @@ exception Did_not_reproduce
 let phase tc = tc.phase
 let eligible tc = tc.eligible
 let choices tc = List.rev tc.nodes
-let values tc =
+let rec values tc =
   List.rev_map (function
     | Continuation (_,v,_) | Boolean (_,v) -> Tape.Flag v
+    | Clone child -> Tape.Clone (values child)
     | Float (_,_,_,_,_,x) -> Tape.Float (Int64.bits_of_float x)
     | Bytes (_,_,s) -> Tape.Bytes s
     | Text (_,_,_,s) -> Tape.Text s
     | Integer (_,_,v) -> Tape.Number v) tc.nodes
 let failure_blob tc = Tape.encode (values tc)
 
-let ensure_open tc = if tc.closed then invalid_arg "closed test case"
+let ensure_open tc = if !(tc.closed) then invalid_arg "closed test case"
 let next tc =
   ensure_open tc;
   match tc.tape with
@@ -59,6 +62,20 @@ let next tc =
   | Some [] when tc.phase = Generate -> None
   | Some [] -> raise Did_not_reproduce
   | Some (x::xs) -> tc.tape <- Some xs; Some x
+
+let clone tc =
+  if tc.depth >= 100 then raise (Usage_error "clone depth");
+  let tape = match next tc with
+    | None -> None
+    | Some (Tape.Clone records) -> Some records
+    | Some _ -> raise Did_not_reproduce in
+  let child = {tc with depth=tc.depth+1; tape; rng=Option.map Stream.child tc.rng;
+               nodes=[]; spans=[]; position=0; collection=None; counted=None} in
+  tc.nodes <- Clone child :: tc.nodes;
+  tc.position <- tc.position+1;
+  child
+
+let spans tc = List.rev_map (fun (label,a,b) -> label,a,!b) tc.spans
 
 (* Keep generator and primitive spans in encounter order. Empty spans can
    be selected but cannot contribute a choice to a mutation. *)
@@ -102,6 +119,9 @@ module Generators = struct
   let flag ?(labeled=false) p =
     fun tc ->
       if not (p >= 0. && p <= 1.) then raise (Usage_error "requires a probability in [0.0, 1.0]");
+      if tc.depth > 0 && tc.tape = Some [] && tc.phase <> Generate then (
+        if labeled then mark ~empty:true tc "boolean";
+        mark ~empty:true tc "bool");
       let v = if not labeled && p = 0. then (forced_tree tc; false) else match next tc with
         | Some (Tape.Flag b) when (p > 0. && p < 1.) || b = (p = 1.) -> b
         | Some _ when tc.phase = Generate -> p > 0.
@@ -198,6 +218,9 @@ module Generators = struct
   let number ?(dependent=false) ?(primitive=true) ~label ~lo ~hi =
     fun tc ->
       if Z.gt lo hi then raise (Usage_error "generate_integer requires min_value <= max_value");
+      if tc.depth > 0 && tc.tape = Some [] && tc.phase <> Generate then (
+        if label <> "" then mark ~empty:true tc label;
+        if primitive then mark ~empty:true tc "int");
       let v = match next tc with
         | Some (Tape.Number x) when Z.leq lo x && Z.leq x hi -> x
         (* Only generated prefixes may change later bounds. *)
@@ -386,15 +409,36 @@ let draw ?label:(_ : string option) ?loc:(_ : Lexing.position option) tc gen =
 let draw_silent tc gen = draw tc gen
 let assume tc ok = ensure_open tc; if not ok then raise Reject
 
-let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
+let clone_reducer stream tc evaluate =
+  let rec descend depth tc = match choices tc with
+    | [Clone child] -> descend (depth+1) child
+    | [Integer (a,b,x)] when depth>0 ->
+      Clone_shrink.chain stream depth [|a,b,x|] evaluate
+    | [Integer (a,b,x);Integer (l,h,y)] when depth>0 &&
+        ((a,b)=(l,h) || (Z.equal a Z.zero && Z.equal l Z.zero)) ->
+      Clone_shrink.chain stream depth [|a,b,x;l,h,y|] evaluate
+    | [Clone left;Clone right] when depth=0 ->
+      (match choices left,choices right with
+       | [Integer (a,b,x)],[Integer (l,h,y)] ->
+         Clone_shrink.siblings stream [|a,b,x;l,h,y|] evaluate
+       | _ -> values tc)
+    | _ -> values tc in
+  descend 0 tc
+
+let run_hegel_test ?(shrink_clones=true) ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
   let make ?(eligible=false) phase rng tape =
-    { rng; tape; nodes=[]; spans=[]; position=0; collection=None; counted=None; closed=false; phase; eligible }
+    { rng; tape; nodes=[]; spans=[]; position=0; collection=None; counted=None; depth=0; closed=ref false; phase; eligible }
   in
   let invoke tc =
-    Fun.protect ~finally:(fun () -> tc.closed <- true) (fun () -> body tc)
+    Fun.protect ~finally:(fun () -> tc.closed := true) (fun () -> body tc)
   in
   let numbers = List.map (fun x -> Tape.Number x) in
-  let minimize encode initial reduce =
+  (* Confirmation must consume the entire candidate at every depth.
+     Explicit blob replay below may deliberately consume only a prefix. *)
+  let rec consumed tc =
+    tc.tape = Some [] &&
+    List.for_all (function Clone child -> consumed child | _ -> true) tc.nodes in
+  let minimize ?(checks=5) encode initial reduce =
     let replay phase values eligible =
       let tc = make ~eligible phase None (Some (encode values)) in
       match invoke tc with
@@ -402,13 +446,13 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
       | exception (Reject | Interrupted | Did_not_reproduce) -> None
       | exception (Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
       | exception exn ->
-        if tc.tape = Some [] then Some (exn, Printexc.get_raw_backtrace ()) else None
+        if consumed tc then Some (exn, Printexc.get_raw_backtrace ()) else None
     in
     let confirm phase x = match replay phase x false with
       | None -> raise Unstable_failure
       | Some failure -> failure
     in
-    for _ = 1 to 5 do ignore (confirm Unreported initial) done;
+    for _ = 1 to checks do ignore (confirm Unreported initial) done;
     let best = reduce (fun x eligible ->
       Option.is_some (replay Shrink x eligible)) in
     let error, trace = confirm Final best in
@@ -476,7 +520,10 @@ let run_hegel_test ?(settings=Settings.create ()) ?(failure_blobs=[]) body =
           else loop valid rejected
         | exception (Usage_error _ | Out_of_memory | Stack_overflow | Sys.Break as exn) -> raise exn
         | exception exn ->
-          match tc.counted with
+          if List.exists (function Clone _ -> true | _ -> false) tc.nodes then
+            minimize ~checks:(if shrink_clones then 5 else 4) Fun.id (values tc)
+              (if shrink_clones then clone_reducer root tc else fun _ -> values tc)
+          else match tc.counted with
           | Some (maximum,sized) ->
             let initial = List.map (function
               | Integer (_,_,x) -> Z.to_int x

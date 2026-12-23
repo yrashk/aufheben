@@ -126,3 +126,21 @@ The [shared suite](native.ml) adds five float examples from the pinned
 OCaml primitive tests under [MIT](LICENSE.hegel), using local assertion
 helpers. Separate tests cover excluded endpoints, overflow projection,
 a changed predicate and a bound that rejects the recorded choice.
+
+## Child streams
+
+`Hegel.clone` is a local extension inherited by the adaptation.
+The [stream](stream.ml) takes four consecutive words from its parent
+and inherits the parent's sampling weights. The [runner](hegel.ml)
+retains live children in creation order and closes all of them when
+the callback returns. Recursive choice encoding uses the existing
+[OCaml tape codec](tape.ml). Only the [worker](check.ml) translates
+the native span names to the pinned generator and primitive IDs.
+
+The [clone reducer](clone_shrink.ml) follows the passes exercised by
+the [Nim implementation](../nim/src/hegel/clone_shrink.nim), using
+Zarith for signed distances and the local [integer search](shrink.ml).
+It caches completed probes and replays incomplete deletions to preserve
+interrupted events. The [native suite](native.ml) exercises both
+frontends, checking sibling order, stale predicates, child lifetimes,
+unstable consumption, exact attempt counts and independent blob replay.
