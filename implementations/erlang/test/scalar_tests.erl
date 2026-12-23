@@ -410,3 +410,34 @@ counted_replay_test() ->
            ?assertError({hegel_stale_reproduction,B},hegel:reproduce(Fail,B))
      end || T <- [[2,10,9],[2,1],[true,1],[1,true]]],
     ok.
+
+address_mutation_test() ->
+    Ref = make_ref(),
+    Body = fun(TC) -> self() ! {Ref,hegel:draw(TC,hegel_gen:ipv4())} end,
+    hegel:check(Body,#{seed => 6260705749513799524,test_cases => 11}),
+    Rows = [receive {Ref,X} -> X after 100 -> error(no_draw) end || _ <- lists:seq(1,11)],
+    ?assertEqual({7,236,38,127},lists:last(Rows)).
+
+address_constraints_test() ->
+    G = hegel_gen:ipv4({192,0,2,254},31),
+    hegel:check(fun(TC) ->
+        {192,0,2,N} = hegel:draw(TC,G),
+        ?assert(N == 254 orelse N == 255),
+        ?assert(lists:member(tuple_size(hegel:draw(TC,hegel_gen:ip())),[4,8])),
+        ?assertMatch(<<_:48,4:4,_:12,2:2,_:62>>,hegel:draw(TC,hegel_gen:uuid(4,false)))
+    end,(opts())#{test_cases => 128}),
+    ?assertError(badarg,hegel_gen:ipv4({192,0,2,1},24)),
+    ?assertError(function_clause,hegel_gen:uuid(5,true)).
+
+address_replay_test() ->
+    Blob = hegel_tape:encode([1,18,(1 bsl 121)-1,true,0,0]),
+    Body = fun(TC) ->
+        IP = hegel:draw(TC,hegel_gen:ipv6()),
+        Nil = hegel:draw(TC,hegel_gen:uuid(undefined,true)),
+        Raw = hegel:draw(TC,hegel_gen:uuid()),
+        {IP,Nil,Raw}
+    end,
+    Expected = {{16#fdff,65535,65535,65535,65535,65535,65535,65535},<<0:128>>,<<1:128>>},
+    ?assertError({found,Expected},hegel:reproduce(fun(TC) -> error({found,Body(TC)}) end,Blob)),
+    ?assertError({hegel_stale_reproduction,Blob},
+                 hegel:reproduce(fun(TC) -> ?assertEqual(Expected,Body(TC)) end,Blob)).

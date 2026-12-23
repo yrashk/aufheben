@@ -101,3 +101,11 @@ reduction. Each trial invokes the real callback, and the runner confirms
 the final failure from the consumed tape. The [guide](README.md#counted-integer-draws)
 documents limits on count predicates. This helper is an Aufheben
 extension to both frontends.
+
+The [address generators](lib/hegel/addresses.ex) are local extensions
+available through both generator modules. They build OTP tuples and
+16-byte UUID binaries using the selected Elixir frontend. The ordered
+network constants follow Hegel's MIT-licensed special.rs via the
+[Aufheben Rust port](../rust/src/addresses.rs). The new raw Boolean
+option omits the nil flag's copy span. Internal integer fields likewise
+record choices without opening their own spans.

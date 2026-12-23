@@ -610,6 +610,60 @@ defmodule Hegel.NativeTest do
       assert Tape.decode(failure.blob) == prefix ++ [false]
     end
   end
+
+  test "internal IPv4 fields do not seed a mutation at callback eleven" do
+    body = fn tc -> send(self(), {:address, TestCase.draw!(tc, Generators.ipv4())}) end
+    assert :ok = Hegel.test!(body, seed: 6_260_705_749_513_799_524, test_cases: 11)
+
+    rows =
+      for _ <- 1..11 do
+        assert_received {:address, x}
+        x
+      end
+
+    assert List.last(rows) == {7, 236, 38, 127}
+  end
+
+  test "native addresses preserve subnet membership and UUID version bits" do
+    addr = Generators.ipv4({192, 0, 2, 254}, 31)
+    g = Generators.uuid(version: 4)
+
+    Hegel.test!(
+      fn tc ->
+        assert {192, 0, 2, n} = TestCase.draw!(tc, addr)
+        assert n in 254..255
+        assert tuple_size(TestCase.draw!(tc, Generators.ip())) in [4, 8]
+        assert <<_::48, 4::4, _::12, 2::2, _::62>> = TestCase.draw!(tc, g)
+      end,
+      @opts
+    )
+
+    assert_raise ArgumentError, fn -> Generators.ipv4({192, 0, 2, 1}, 24) end
+    assert_raise ArgumentError, fn -> Generators.uuid(version: 5, allow_nil: true) end
+  end
+
+  test "IPv6 and UUID replay uses the entire host field and only one nil flag" do
+    blob = Tape.encode([1, 18, (1 <<< 121) - 1, true, 0, 0])
+
+    body = fn tc ->
+      ip = TestCase.draw!(tc, Generators.ipv6())
+      nil_bytes = TestCase.draw!(tc, Generators.uuid(allow_nil: true))
+      unrestricted = TestCase.draw!(tc, Generators.uuid())
+      {ip, nil_bytes, unrestricted}
+    end
+
+    expected = {{0xFDFF, 65535, 65535, 65535, 65535, 65535, 65535, 65535}, <<0::128>>, <<1::128>>}
+    assert :ok = Hegel.replay_blob!(fn tc -> assert body.(tc) == expected end, blob)
+
+    failure =
+      assert_raise Failure, fn ->
+        Hegel.replay_blob!(fn tc -> if body.(tc) == expected, do: raise("found") end, blob,
+          print_blob: false
+        )
+      end
+
+    assert failure.blob == blob
+  end
 end
 
 defmodule Hegel.CountedTest do

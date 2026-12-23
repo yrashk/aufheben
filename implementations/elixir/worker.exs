@@ -13,6 +13,28 @@ defmodule Portable do
   defp encode(m) when is_map(m), do: Map.new(m, fn {k, x} -> {k, encode(x)} end)
   defp encode(x), do: x
 
+  defp ip_text(ip) when tuple_size(ip) == 4, do: List.to_string(:inet.ntoa(ip))
+
+  defp ip_text(ip) do
+    bytes = for part <- Tuple.to_list(ip), into: <<>>, do: <<part::16>>
+    Base.encode16(bytes, case: :lower)
+  end
+
+  defp generator(%{"kind" => "ipv4", "base" => base, "prefix" => prefix}) do
+    <<a, b, c, d>> = <<base::32>>
+    Generator.map(Generators.ipv4({a, b, c, d}, prefix), &ip_text/1)
+  end
+
+  defp generator(%{"kind" => "ipv4"}), do: Generator.map(Generators.ipv4(), &ip_text/1)
+
+  defp generator(%{"kind" => "ipv6", "mixed" => mixed}),
+    do: Generator.map(if(mixed, do: Generators.ip(), else: Generators.ipv6()), &ip_text/1)
+
+  defp generator(%{"kind" => "uuid", "version" => v, "allow_nil" => allow}) do
+    g = Generators.uuid(version: if(v != 0, do: v), allow_nil: allow)
+    Generator.map(g, &Base.encode16(&1, case: :lower))
+  end
+
   defp generator(%{"kind" => "boolean"}), do: Generators.boolean()
   defp generator(%{"kind" => "weighted", "p" => p}), do: Generators.boolean(p)
 
@@ -225,6 +247,9 @@ defmodule Portable do
         "affine",
         "boolean",
         "weighted",
+        "ipv4",
+        "ipv6",
+        "uuid",
         "constant",
         "sample",
         "filter",

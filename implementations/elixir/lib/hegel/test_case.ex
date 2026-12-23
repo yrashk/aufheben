@@ -127,8 +127,8 @@ defmodule Hegel.TestCase do
     )
   end
 
-  def generate_raw!(tc, %{type: :boolean, p: p}) do
-    mark(tc, [:boolean, :bool])
+  def generate_raw!(tc, %{type: :boolean, p: p} = schema) do
+    mark(tc, Map.get(schema, :labels, [:boolean, :bool]))
     forced = p == 0 or p == 1
 
     choice(

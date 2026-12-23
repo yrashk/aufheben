@@ -105,4 +105,15 @@ defmodule Hegel.Generators do
       Hegel.TestCase.draw_list(tc, g, low, high, Keyword.get(opts, :group_elements, true))
     end)
   end
+
+  @doc "Generate an IPv4 tuple."
+  defdelegate ipv4(), to: Hegel.Addresses
+  @doc "Generate an IPv4 tuple in a canonical network, including its endpoints."
+  defdelegate ipv4(base, prefix), to: Hegel.Addresses
+  @doc "Generate an IPv6 tuple."
+  defdelegate ipv6(), to: Hegel.Addresses
+  @doc "Generate an IPv4 or IPv6 tuple."
+  defdelegate ip(), to: Hegel.Addresses
+  @doc "Generate 16 UUID bytes with optional :version (1..5) or :allow_nil."
+  def uuid(opts \\ []), do: Hegel.Addresses.uuid(opts)
 end

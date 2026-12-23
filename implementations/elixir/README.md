@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-30 self-hosted tests include nested runs, wide integers, filter limits,
+33 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 643 complete runs, 22,250 callbacks and 198
-standalone failure replays. It skipped 96 other runs. The optional upstream
+The verifier matched 679 complete runs, 23,402 callbacks and 198
+standalone failure replays. It skipped 60 other runs. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -255,3 +255,21 @@ python recheck.py reports/{counted-three-wide,counted-zero-fresh,counted-one,cou
   --replay --check-fixed --worker ../implementations/elixir/worker.sh \
   --worker ../implementations/elixir/adapted/worker.sh
 ```
+
+## IP addresses and UUIDs
+
+Draw tuples suitable for OTP's inet functions with `Generators.ipv4()`,
+`Generators.ipv6()` or mixed `Generators.ip()`.
+`Generators.ipv4({192, 0, 2, 254}, 31)` includes both endpoints and
+requires a canonical network. `Generators.uuid(version: 4)` returns 16
+bytes with the requested version and variant bits. Versions 1 through
+5 are supported. `Generators.uuid()` excludes zero and leaves other bits
+unrestricted. `Generators.uuid(allow_nil: true)` adds a separate nil flag.
+
+The [native tests](test/native_test.exs) check the eleventh IPv4 draw
+from [F178](https://yrashk.com/aufheben/findings.html#F178), subnet
+membership and UUID bits. A combined replay checks a 121-bit IPv6 offset,
+a nil UUID and a zero input mapped to UUID one. The changed property
+passes on the same tape. General address shrinking remains unverified.
+See the [Erlang guide](../erlang/README.md#ip-addresses-and-uuids)
+for the combined generation comparison.

@@ -93,3 +93,10 @@ The reducer reserves a child stream for each continuation, retains completed
 and interrupted probes, and restores process-local state on exit. The
 [worker](test/aufheben_check.erl) checks changed predicates by observing a
 completed replay. Public `hegel:reproduce/3` retains its stale-failure exception.
+
+The new hegel_gen IP and UUID functions call [hegel_addresses](src/hegel_addresses.erl)
+and rely on local raw choice variants in hegel.erl. These keep the
+choice nodes visible without copying individual fields during mutation.
+The ordered network constants follow Hegel's MIT-licensed special.rs via
+the [Aufheben Rust port](../rust/src/addresses.rs). Address tuples and
+byte binaries stay native until the comparison worker formats them.

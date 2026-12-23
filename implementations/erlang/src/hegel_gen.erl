@@ -1,4 +1,5 @@
 -module(hegel_gen).
+-export([ip/0, ipv4/0, ipv4/2, ipv6/0, uuid/0, uuid/2]).
 -export([boolean/0, boolean/1, integer/0, integer/2,
          dependent_integer/2, unique/3, permutation/1, subsequence/3, dict/4, shape/1,
          constant/1, sampled_from/1, one_of/1,
@@ -8,6 +9,23 @@
 
 -record(gen, {run, format, shape = custom}).
 -opaque t(A) :: #gen{run :: fun((term()) -> A), format :: fun((string(), list()) -> iodata())}.
+
+ip() -> labeled(ip,fun hegel_addresses:ip/1).
+ipv4() -> labeled(ipv4,fun hegel_addresses:ipv4/1).
+ipv6() -> labeled(ipv6,fun hegel_addresses:ipv6/1).
+ipv4({A,B,C,D},Prefix) when is_integer(Prefix), Prefix >= 0, Prefix =< 32 ->
+    lists:all(fun(X) -> is_integer(X) andalso X >= 0 andalso X =< 255 end,[A,B,C,D])
+        orelse error(badarg),
+    <<Low:32>> = <<A,B,C,D>>,
+    Mask = (1 bsl (32-Prefix))-1,
+    Low band Mask == 0 orelse error(badarg),
+    labeled(ipv4,fun(TC) -> hegel_addresses:ipv4(TC,Low,Low+Mask) end).
+
+uuid() -> uuid(undefined,false).
+uuid(Version,AllowNil)
+  when Version == undefined, is_boolean(AllowNil);
+       is_integer(Version), Version >= 1, Version =< 5, AllowNil == false ->
+    labeled(uuid,fun(TC) -> hegel_addresses:uuid(TC,Version,AllowNil) end).
 
 boolean() -> boolean(0.5).
 boolean(P) when is_float(P), P >= 0.0, P =< 1.0 ->

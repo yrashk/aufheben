@@ -153,13 +153,13 @@ choice(TC,{continuation,P,Required,Stop}) ->
     choose(TC,continuation,#{p => P},Forced,
            fun(S) -> Required orelse (not Stop andalso S /= simple andalso hegel_stream:continue_list(S,P)) end,
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == Required) end);
-choice(TC,{K,L,H}) when K == integer; K == dependent ->
+choice(TC,{K,L,H}) when K == integer; K == dependent; K == raw_integer ->
     choose(TC,K,#{min_value => L,max_value => H,shrink_towards => 0,weights => null},
            false,fun(S) -> hegel_stream:integer(S,L,H) end,
            fun(X) -> is_integer(X) andalso X >= L andalso X =< H end);
-choice(TC,{boolean,P}) ->
+choice(TC,{K,P}) when K == boolean; K == raw_boolean ->
     Forced = P == 0 orelse P == 1,
-    choose(TC,boolean,#{p => P},Forced,
+    choose(TC,K,#{p => P},Forced,
            fun(S) -> P == 1 orelse (not Forced andalso S /= simple andalso hegel_stream:coin(S,P)) end,
            fun(X) -> is_boolean(X) andalso (not Forced orelse X == (P == 1)) end).
 
@@ -189,6 +189,9 @@ record_choice(TC,Kind,C,Forced,X,Next) ->
     %% A continuation occupies a choice position but is not an element.
     {Type,Updated} = case Kind of
         continuation -> {boolean,Spans};
+        %% Address fields are visible choices without independent copy spans.
+        raw_integer -> {integer,Spans};
+        raw_boolean -> {boolean,Spans};
         dependent -> {integer,[{Id,integer,{Pos,Pos+1}}|Spans]};
         _ -> {Kind,[{Id,Kind,{Pos,Pos+1}}|Spans]}
     end,
@@ -198,7 +201,7 @@ record_choice(TC,Kind,C,Forced,X,Next) ->
 
 %% Copied choices may land on different types or bounds. Explicit replay
 %% never calls this repair path.
-repair(integer,#{min_value := L,max_value := H},_,Draw) ->
+repair(K,#{min_value := L,max_value := H},_,Draw) when K == integer; K == raw_integer ->
     X = Draw(simple),
     if X < H -> X+1; X > L -> X-1; true -> X end;
 repair(dependent,_,_,Draw) -> Draw(simple);

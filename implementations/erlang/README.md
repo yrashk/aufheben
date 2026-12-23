@@ -36,11 +36,11 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and thirty-one local tests passed. The local suite
+All six upstream hegel_tests and thirty-four local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 643 runs with 22,250 callbacks and 198 independent
-replays. It skipped 96 unsupported runs.
+The verifier matched 679 runs with 23,402 callbacks and 198 independent
+replays. It skipped 60 unsupported runs.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -274,3 +274,36 @@ histories. The control reduced the continuation limit from 16 to 15.
 Seven of twelve programs exposed the missing draw. With the control off,
 all twelve programs and the reduction matched, including twelve failure
 replays and twelve changed predicates.
+
+## IP addresses and UUIDs
+
+`hegel_gen:ip()` generates an IPv4 or IPv6 tuple for OTP's inet functions.
+Use `ipv4/0` or `ipv6/0` to choose the address family.
+`hegel_gen:ipv4({192,0,2,254},31)` accepts a canonical network
+and includes both endpoints. `hegel_gen:uuid()` returns 16 non-all-zero
+bytes. Use `hegel_gen:uuid(undefined,true)` for a separate nil branch or
+`hegel_gen:uuid(4,false)` to set version and variant bits. The supported
+versions are 1 through 5.
+
+The [tests](test/scalar_tests.erl) check the eleventh IPv4 draw from
+[F178](https://yrashk.com/aufheben/findings.html#F178), generated bounds
+and a replay combining a 121-bit IPv6 field with nil and unrestricted
+UUIDs. Changing the failure to a passing check makes the tape stale.
+General address shrinking remains unverified.
+
+From `properties/` with all three workers compiled, run
+
+```bash
+export MIX_ENV=dev
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
+  --cases 48 --vary-budget --seed 1452046 --out /tmp/beam-addr204.json \
+  --worker ../implementations/erlang/worker.sh
+python report_matrix.py reports/{sbcl-addresses-before,ocaml-addresses-before,rust-addresses}.json \
+  /tmp/beam-addr204.json --out /tmp/beamaddrjoint204.json \
+  --worker erlang ../implementations/erlang/worker.sh \
+  --worker elixir ../implementations/elixir/worker.sh \
+  --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
+```
+
+All three paths matched the 192 fresh programs and 774 saved histories
+each, including six reduced mutation witnesses.

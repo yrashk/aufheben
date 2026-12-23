@@ -9,9 +9,9 @@ mix test
 ./worker.sh ../../../fixtures
 ```
 
-The verifier matched 643 runs, 22,250 callbacks and 198 blob replays.
-It skipped 96 runs. The 42 tests include 12 selected upstream tests and
-30 shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
+The verifier matched 679 runs, 23,402 callbacks and 198 blob replays.
+It skipped 60 runs. The 45 tests include 12 selected upstream tests and
+33 shared native tests. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
 ```elixir
@@ -74,3 +74,7 @@ through this project's own `Hegel.Generators.integer/1`. The count and
 each element are separate calls. The shared reducer reruns the property
 for shorter sequences, generated continuations and changes to duplicate
 elements. See the linked guide for supported predicates and test commands.
+
+The adapted frontend also exposes the [local IP and UUID generators](../README.md#ip-addresses-and-uuids)
+through Hegel.Generators. It loads the shared native code with its
+own generator struct and runs the same three address tests.

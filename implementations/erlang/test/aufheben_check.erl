@@ -11,6 +11,20 @@ encode(X) when is_list(X) -> lists:map(fun encode/1,X);
 encode(X) when is_map(X) -> maps:map(fun(_,V) -> encode(V) end,X);
 encode(X) -> X.
 
+ip_text(Tuple) when tuple_size(Tuple) == 4 -> list_to_binary(inet:ntoa(Tuple));
+ip_text(Tuple) ->
+    binary:encode_hex(<< <<N:16>> || N <- tuple_to_list(Tuple) >>,lowercase).
+
+generator(#{<<"kind">> := <<"ipv4">>,<<"base">> := Base,<<"prefix">> := P}) ->
+    <<A,B,C,D>> = <<Base:32>>,
+    hegel_gen:map(fun ip_text/1,hegel_gen:ipv4({A,B,C,D},P));
+generator(#{<<"kind">> := <<"ipv4">>}) -> hegel_gen:map(fun ip_text/1,hegel_gen:ipv4());
+generator(#{<<"kind">> := <<"ipv6">>,<<"mixed">> := Mixed}) ->
+    G = case Mixed of true -> hegel_gen:ip(); false -> hegel_gen:ipv6() end,
+    hegel_gen:map(fun ip_text/1,G);
+generator(#{<<"kind">> := <<"uuid">>,<<"version">> := V,<<"allow_nil">> := Allow}) ->
+    Version = case V of 0 -> undefined; _ -> V end,
+    hegel_gen:map(fun(X) -> binary:encode_hex(X,lowercase) end,hegel_gen:uuid(Version,Allow));
 generator(#{<<"kind">> := <<"constant">>,<<"value">> := V}) -> hegel_gen:constant(V);
 generator(#{<<"kind">> := <<"sample">>,<<"values">> := Vs}) -> hegel_gen:sampled_from(Vs);
 generator(#{<<"kind">> := <<"boolean">>}) -> hegel_gen:boolean();
@@ -151,7 +165,7 @@ supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
 supported(#{<<"kind">> := K,<<"parts">> := Parts}) when K == <<"tuple">>; K == <<"branch">> ->
     lists:all(fun supported/1, Parts);
 supported(#{<<"kind">> := Kind}) ->
-    lists:member(Kind,[<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
+    lists:member(Kind,[<<"ipv4">>,<<"ipv6">>,<<"uuid">>,<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
                        <<"affine">>,<<"sample">>,<<"constant">>,<<"set">>,<<"unique">>,
                        <<"filter">>,<<"flatmap">>,<<"permutation">>,<<"subsequence">>,<<"dict">>]).
 
