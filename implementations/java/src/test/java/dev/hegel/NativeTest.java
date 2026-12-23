@@ -22,6 +22,16 @@ class NativeTest {
         assertEquals(11,Check.run(p,0,11).getAsJsonArray("trace").size());
     }
 
+    @Test void countedSweepAfterInPlaceReduction() {
+        var p = JsonParser.parseString("""
+            {"kind":"counted","lo":0,"hi":4,"fail_at":3,"fail_through":3}
+            """).getAsJsonObject();
+        var trace = Check.run(p,0,1).getAsJsonArray("trace");
+        assertEquals("[3,1,0,3]",trace.get(0).getAsJsonObject().get("draws").toString());
+        assertEquals(42,trace.size());
+        assertEquals("[3,0,0,0]",trace.get(41).getAsJsonObject().get("draws").toString());
+    }
+
     @Test void countedCallbacks() {
         var calls = new java.util.ArrayList<Integer>();
         var report = Hegel.run(tc -> {

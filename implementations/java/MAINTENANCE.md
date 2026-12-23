@@ -346,3 +346,9 @@ Run each with `java -cp build/main:build/manual` and its class name.
 Booking and Overlap passed. The mistakes lost minutes at 1 and collided
 at 30. The list regression checks nine rejected sums in twenty callbacks.
 See the [list campaigns](../../properties/README.md#list-schedules).
+
+The matrix rerun exposed missing second sweeps after in-place counted
+reductions. Seed zero with maximum four and failure only at length three
+gave 41 callbacks instead of 42. After retaining the unreduced prefix,
+84 tests passed with the same frozen totals. The manual programs and
+mutations gave the same outcomes. General counted reduction remains open.

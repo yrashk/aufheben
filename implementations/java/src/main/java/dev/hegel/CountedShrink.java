@@ -166,6 +166,8 @@ final class CountedShrink extends ShrinkTrials {
                 for (int j=0;j<3;j++) probe(new int[]{m},16,false);
             }
             var best=prefix(initial,m);
+            // many() reduces best in place. Compare against the original prefix.
+            var original=best.clone();
             base=zeros(m);
             if (m==1 && best[1]>0) {
                 if (!probe(base,0,false)) {
@@ -182,7 +184,7 @@ final class CountedShrink extends ShrinkTrials {
                 for (int x : new int[]{0,1,2,4,3,7,8,limit(2)})
                     if (x<=limit(2)) attempt(new int[]{1,x},false);
             } else if (m>=3) many(best,m);
-            sweep(m,!Arrays.equals(base,best),base);
+            sweep(m,!Arrays.equals(base,original),base);
         }
         var last=evaluate(tape(base),"final",false);
         if (last.failure()==null) return flaky();
