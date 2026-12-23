@@ -196,6 +196,14 @@ procedure division.
     move 'AXic7dQ5EQAgEATBvYQAV/yffz8ggfhqWkSbnqggpVxq62OufQQA8OHjdrvGvwYX' to rec-blob
     perform rec-replay
     if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 35 end-if
+    move 'AXicY2YAAi5GIMEEoaA8BgACLAAn' to rec-blob
+    move '0' to rec-low
+    move '4' to rec-high
+    move 1 to rec-sized
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-list-size not = 2 or rec-element-high not = '2'
+        or rec-element(1) not = '0' or rec-element(2) not = '0'
+        or rec-canonical not = rec-blob stop run returning 51 end-if
     move 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ==' to rec-blob
     move '0' to rec-low
     move '66' to rec-high

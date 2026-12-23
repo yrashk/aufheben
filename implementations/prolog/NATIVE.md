@@ -176,5 +176,15 @@ The failure interval can stop at any count through the maximum. After
 dropping extra readings the reducer tries the smallest value and checks
 neighboring counts. Changing the shared bound can force fresh draws.
 The native tests exercise an interrupted two-reading probe and a changed
-failure interval on the final recording. Larger failing minima and
+failure interval on the final recording.
+
+## Keeping a pair
+
+With maxima from 2 to 10, count two can be the first failure because
+one passes or because a filter rejects it. The reducer tries the original
+first reading and three fresh readings before keeping two. It remembers
+which single readings it has tried when it checks deletions. A shared
+allowance triggers fresh draws only when the new element limit changes.
+If the filter excludes the entire failure interval, generation continues
+under the normal budget and health checks. Larger failing minima and
 element-dependent shrinking remain open.

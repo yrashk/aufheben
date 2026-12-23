@@ -16,7 +16,7 @@ report_limit:
     rem r5, r6
     set r4, 1
     jne r5, 0, report_ready
-    ld r5, [s0 + 2288]
+    ld r5, [s0 + 2296]
     set r4, 0
     jlt r3, r5, report_ready
     ld r5, [s0 + 2240]
@@ -44,8 +44,8 @@ repeat_count:
     call report_count
     sub s3, 1
     jne s3, 0, repeat_count
-    ld r0, [s0 + 2288]
-    jeq r0, 1, single_start
+    ld r0, [s0 + 2296]
+    jne r0, 0, single_start
     jeq s2, 0, begin_sweeps
     jle s2, 10, reduce_small
     ; Probe one small element at a time, restoring it after the call.
@@ -190,7 +190,7 @@ encode_choice:
     jne r0, 0, encode_choice
     sub r1, s0
     sub r1, 2264
-    st [s0 + 2296], r1
+    st [s0 + 2304], r1
     set r0, 3
     c.leave
 
@@ -205,10 +205,11 @@ endpoint_limit:
     call spawn
     push s4
     set s4, 1
-    ld s3, [s0 + 2288]
+    ld s3, [s0 + 128]
     set r0, 0
     ld r1, [s0 + 656]
     st [r1 + 8], r0
+    st [r1 + 16], r0
 endpoint_draw:
     ld s2, [s0 + 64]
     shl s2, 16

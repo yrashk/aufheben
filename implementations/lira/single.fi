@@ -1,7 +1,8 @@
-; The empty tape passes. Shorten to the first reading, then try zero.
-; s1 points at the failing history slot, s4 at the proposal. Reuse
-; unused tuple slots for sweep state: 72 sweeps, 80 retries, 88 count,
-; 96 repairs, 104 seen reading mask, 112 element, 120 reserve stream.
+; Counted reduction with one or two surviving readings.
+; s1 is the initial tape, s4 the proposal buffer. Unused tuple slots:
+; 72 sweeps, 80 retries, 88 count, 96 repairs, 104 singleton cache,
+; 112 element, 120 reserve child, 128 retained count, 136 reading bound,
+; 144 changed, 152 current slot, 160/168 per-slot masks.
 single_start:
     set r0, 0
     st [s4 + 0], r0
@@ -9,141 +10,318 @@ single_start:
     set r1, 1
     set r2, 2
     call report_count
-    ld r0, [s1 + 8]
-    set r1, 1
-    shlv r1, r0
-    st [s0 + 104], r1
-    jeq s2, 1, single_zero
-    set r2, 3
-    call single_pair
-single_zero:
-    set r0, 1
+    ld r0, [s0 + 2296]
+    ld r1, [s0 + 2200]
+    jeq r1, 1, positive_limit
+    mov r0, r1
+positive_limit:
+    st [s0 + 128], r0
+    ld r1, [s0 + 2208]
+    ld r2, [s0 + 2216]
+    jeq r2, 0, positive_bound
+    div r1, r0
+positive_bound:
+    st [s0 + 136], r1
     ld r1, [s1 + 8]
-    jeq r1, 0, single_ready
+    set r2, 1
+    shlv r2, r1
+    st [s0 + 160], r2
+    st [s0 + 144], r1
+    jeq r0, 2, pair_start
+    jeq s2, 1, single_zero
+    mov r0, r1
+    set r2, 3
+    call singleton
+single_zero:
+    ld r1, [s1 + 8]
+    jeq r1, 0, positive_ready
     set r0, 0
     set r2, 2
-    call single_pair
+    call singleton
+    jmp positive_ready
+
+pair_start:
+    ld r2, [s1 + 16]
+    or r1, r2
+    st [s0 + 144], r1
+    set r0, 1
+    shlv r0, r2
+    st [s0 + 168], r0
+    ; Retain the first reading, then try three fresh continuations.
+    ld r0, [s1 + 8]
+    call remember_short
+    set r0, 3
+    st [s0 + 96], r0
+pair_fresh:
+    call spawn
+    ld s2, [s0 + 2208]
+    shl s2, 16
+    push s4
+    set s4, 1
+    call draw_integer
+    pop s4
+    call remember_short
+    ld r0, [s0 + 96]
+    sub r0, 1
+    st [s0 + 96], r0
+    jne r0, 0, pair_fresh
+    ld r0, [s1 + 0]
+    jeq r0, 2, pair_first
+    ld r0, [s1 + 8]
+    ld r1, [s1 + 16]
+    set r2, 3
+    call pair_report
+pair_first:
+    ld r0, [s1 + 8]
+    jeq r0, 0, pair_second
+    set r0, 0
+    ld r1, [s1 + 16]
+    set r2, 2
+    call pair_report
+pair_second:
+    ld r1, [s1 + 16]
+    jeq r1, 0, pair_delete
+    ld r0, [s1 + 8]
+    set r1, 0
+    set r2, 2
+    call pair_report
+pair_delete:
+    ld r0, [s1 + 8]
+    jne r0, 2, pair_both
+    set r0, 1
+    call try_short
+pair_both:
+    ld r0, [s1 + 8]
+    jeq r0, 0, pair_shorter
+    ld r1, [s1 + 16]
+    jeq r1, 0, pair_shorter
+    set r0, 0
+    set r1, 0
+    set r2, 3
+    call pair_report
+pair_shorter:
+    ; Deletion, redistribution and lower-and-bump probes.
+    set r0, 0
+    call try_short
+    set r0, 1
+    call try_short
     set r0, 2
-single_ready:
+    call try_short
+    set r0, 4
+    call try_short
+    set r0, 3
+    call try_short
+    set r0, 7
+    call try_short
+    set r0, 8
+    call try_short
+    ld r0, [s0 + 136]
+    call try_short
+positive_ready:
+    set r0, 1
+    ld r1, [s0 + 144]
+    jeq r1, 0, positive_begin
+    set r0, 2
+positive_begin:
     st [s0 + 72], r0
-single_sweep:
-    ld r0, [s0 + 2208]
-    jeq r0, 1, single_elements
-    set r0, 2
+positive_sweep:
+    ld r0, [s0 + 128]
+    add r0, 1
+    ld r1, [s0 + 2208]
+    jgt r0, r1, positive_elements
     call endpoint_count
     ld r0, [s0 + 2208]
-    jeq r0, 2, single_elements
+    ld r1, [s0 + 128]
+    add r1, 1
+    jeq r0, r1, positive_elements
     call endpoint_count
-single_elements:
-    ; Even complete endpoint probes reserve a stream unless cached.
+positive_elements:
     set r0, 1
     st [s0 + 120], r0
-    call single_element
-    ld r0, [s0 + 2208]
-    call single_element
+    call probe_slots
     set r0, 0
     st [s0 + 120], r0
     set r0, 6
     st [s0 + 80], r0
-single_retry:
-    set r0, 2
-single_neighbor:
+positive_retry:
+    ld r0, [s0 + 128]
+    add r0, 1
+positive_neighbor:
     st [s0 + 88], r0
     ld r1, [s0 + 2208]
-    jgt r0, r1, single_values
-    jeq r0, r1, single_divergence
-    jeq r0, 2, single_divergence
+    jgt r0, r1, positive_values
+    jeq r0, r1, positive_divergence
+    ld r2, [s0 + 128]
+    add r2, 1
+    jeq r0, r2, positive_divergence
     ld r2, [s1 + 0]
-    jne r0, r2, single_partial
-    ld r2, [s1 + 8]
-    jeq r2, 0, single_divergence
-single_partial:
+    jne r0, r2, positive_partial
+    ld r2, [s0 + 144]
+    jeq r2, 0, positive_divergence
+positive_partial:
     st [s4 + 0], r0
     set r1, 0
     st [s4 + 8], r1
-    mov r0, s4
-    set r1, 2
-    set r2, 2
-    call report_count
-single_divergence:
-    ; Sharing changes the reading bound. Try five fresh continuations
-    ; within the two slots available in the current target.
+    st [s4 + 16], r1
+    call partial_report
+positive_divergence:
+    ; Repair only if the actual bound changed after division.
     ld r0, [s0 + 2216]
-    jeq r0, 0, single_next
+    jeq r0, 0, positive_next
+    ld r0, [s0 + 88]
+    ld r1, [s0 + 2208]
+    div r1, r0
+    ld r2, [s0 + 136]
+    jeq r1, r2, positive_next
+    shl r1, 16
+    st [s0 + 64], r1
     set r0, 5
     st [s0 + 96], r0
 single_repair:
     call spawn
     ld r0, [s0 + 88]
     st [s4 + 0], r0
-    ld s2, [s0 + 2208]
-    div s2, r0
-    shl s2, 16
     push s4
     set s4, 1
+    ld s2, [s0 + 64]
     call draw_integer
+    ld r1, [s0 + 656]
+    st [r1 + 8], r0
+    ld r0, [s0 + 128]
+    jeq r0, 1, repair_done
+    ld s2, [s0 + 64]
+    call draw_integer
+    ld r1, [s0 + 656]
+    st [r1 + 16], r0
+repair_done:
     pop s4
-    st [s4 + 8], r0
-    mov r0, s4
-    set r1, 2
-    set r2, 2
-    call report_count
+    call partial_report
     ld r0, [s0 + 96]
     sub r0, 1
     st [s0 + 96], r0
     jne r0, 0, single_repair
-single_next:
+positive_next:
     ld r0, [s0 + 88]
     add r0, 1
-    jle r0, 6, single_neighbor
-single_values:
-    set r0, 1
-single_value:
-    call single_element
-    ld r0, [s0 + 112]
-    ld r1, [s0 + 2208]
-    jge r0, r1, single_end
-    add r0, 1
-    jle r0, 5, single_value
-single_end:
+    ld r1, [s0 + 128]
+    add r1, 5
+    jle r0, r1, positive_neighbor
+positive_values:
+    call probe_slots
     ld r0, [s0 + 80]
     sub r0, 1
     st [s0 + 80], r0
-    jne r0, 0, single_retry
+    jne r0, 0, positive_retry
     ld r0, [s0 + 72]
     sub r0, 1
     st [s0 + 72], r0
-    jne r0, 0, single_sweep
+    jne r0, 0, positive_sweep
+    ld r0, [s0 + 128]
+    st [s4 + 0], r0
+    mov r1, r0
+    add r1, 1
     set r0, 0
+    st [s4 + 8], r0
+    st [s4 + 16], r0
+    mov r0, s4
     set r2, 4
-    call single_pair
+    call report_count
     jmp count_encode
 
-single_element:
+probe_slots:
+    set r0, 0
+slot_start:
+    st [s0 + 152], r0
+    set r0, 1
+    ld r1, [s0 + 120]
+    jeq r1, 0, slot_loop
+    call positive_element
+    ld r0, [s0 + 136]
+    call positive_element
+    jmp slot_next
+slot_loop:
+    call positive_element
+    ld r0, [s0 + 112]
+    ld r1, [s0 + 136]
+    jge r0, r1, slot_next
+    add r0, 1
+    jle r0, 5, slot_loop
+slot_next:
+    ld r0, [s0 + 152]
+    add r0, 1
+    ld r1, [s0 + 128]
+    jlt r0, r1, slot_start
+    return
+
+positive_element:
     st [s0 + 112], r0
     set r1, 1
     shlv r1, r0
-    ld r2, [s0 + 104]
+    ld r4, [s0 + 152]
+    shl r4, 3
+    add r4, s0
+    ld r2, [r4 + 160]
     mov r3, r2
     and r3, r1
-    jne r3, 0, single_cached
+    jne r3, 0, positive_cached
     or r2, r1
-    st [s0 + 104], r2
+    st [r4 + 160], r2
     ld r1, [s0 + 120]
-    jeq r1, 0, single_emit
+    jeq r1, 0, positive_emit
     call spawn
     ld r0, [s0 + 112]
-single_emit:
-    set r2, 2
-    call single_pair
-single_cached:
+positive_emit:
+    ld r1, [s0 + 152]
+    shl r1, 3
+    add r1, s4
+    set r2, 0
+    st [s4 + 8], r2
+    st [s4 + 16], r2
+    st [r1 + 8], r0
+    ld r0, [s0 + 128]
+    st [s4 + 0], r0
+    call partial_report
+positive_cached:
     return
 
-single_pair:
+partial_report:
+    mov r0, s4
+    ld r1, [s0 + 128]
+    add r1, 1
+    set r2, 2
+    call report_count
+    return
+
+try_short:
+    ld r1, [s0 + 136]
+    jgt r0, r1, positive_cached
+    set r1, 1
+    shlv r1, r0
+    ld r2, [s0 + 104]
+    and r2, r1
+    jne r2, 0, positive_cached
+remember_short:
+    set r1, 1
+    shlv r1, r0
+    ld r2, [s0 + 104]
+    or r2, r1
+    st [s0 + 104], r2
+    set r2, 2
+singleton:
     set r1, 1
     st [s4 + 0], r1
     st [s4 + 8], r0
     mov r0, s4
     set r1, 2
+    call report_count
+    return
+
+pair_report:
+    st [s4 + 8], r0
+    st [s4 + 16], r1
+    set r1, 2
+    st [s4 + 0], r1
+    mov r0, s4
+    set r1, 3
     call report_count
     return

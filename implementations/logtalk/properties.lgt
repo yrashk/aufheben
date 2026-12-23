@@ -69,6 +69,14 @@
         ( N =:= 0 -> Verdict = pass ; Verdict = fail ).
 :- end_object.
 
+:- object(paired_batch).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N mod 2 =\= 0 -> Verdict = reject(false)
+        ; N > 0, N =< 4 -> Verdict = fail
+        ; Verdict = pass ).
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -100,6 +108,11 @@
         hegel::replay_list(integer(-5,5), sizes(2,3), Marked, [-3,5]),
         hegel::marked_blob([-3,5], "AAUAAAABAQAKAQAAAP0BAQAKAQAAAAUBAA=="),
         \+ hegel::replay_list(integer(-5,4), sizes(2,3), Marked, _),
+        hegel::run_counted(counted(6,shared), 42, 32, paired_batch,
+                           PairSteps, counterexample([0,0], PairToken)),
+        PairToken = "AXicY2YAAi5GIMEEoaA8BgACLAAn",
+        hegel::replay_counted(integer(0,6), shared, PairToken, [0,0]),
+        {length(PairSteps,296)},
         hegel::run_counted(counted(6,shared), 8, 1, empty_only,
                            Steps, counterexample([0], Single)),
         Single = "AAIAAAAACgEAAAABAAoBAAAAAA==",

@@ -176,7 +176,7 @@ request-case.
     move -1 to ah-fail-through
     move '"fail_at":' to field-name perform extract-field
     if field-token not = space
-        if boolean-case not = 3 or (field-token not = '0' and field-token not = '1')
+        if boolean-case not = 3 or (field-token not = '0' and field-token not = '1' and field-token not = '2')
             perform unsupported exit paragraph
         end-if
         compute ah-fail-at = function numval(field-token)
@@ -218,10 +218,6 @@ request-case.
     move '"suppress_filter":' to field-name perform extract-field
     move 0 to suppress-health
     if field-token = 'true' move 1 to suppress-health end-if
-    if ah-fail-at = 1 and (ah-maximum < 1 or ah-maximum > 10
-        or ah-fail-through < 1 or divisor not = 1 or require-even not = 0)
-        perform unsupported exit paragraph
-    end-if
     perform run-property.
 
 parse-probability.
@@ -492,6 +488,10 @@ run-property.
     if boolean-case = 3
         move divisor to ah-divisor
         move require-even to ah-even
+        perform ah-find-minimum
+        if ah-minimum > 2 or (ah-minimum > 0 and ah-maximum > 10)
+            perform unsupported exit paragraph
+        end-if
         perform ah-start-counted
     else
         perform ah-start

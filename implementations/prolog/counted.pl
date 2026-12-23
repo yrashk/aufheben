@@ -39,12 +39,13 @@ shrink(Initial,H,Mode,Judge,R,Steps,Best) :-
     ( between(1,10,N) ->
         attempt(H,Mode,Judge,probe([0],false),Zero),
         Zero=step(_,_,_,Verdict,_), Steps=[Zero|Rest],
-        ( Verdict=fail -> Best=[0], neighbors(N,H,Plan)
-        ; Verdict=pass, H=<10, Best=[1,0], one_element(Initial,H,Mode,Plan) )
-    ; Best=[0], Rest=Steps,
+        ( Verdict=fail ->
+            Best=[0], neighbors(N,H,Plan), execute(Plan,H,Mode,Judge,R,Rest)
+        ; Verdict=pass, H=<10, positive(Initial,H,Mode,Judge,R,Rest,Best) )
+    ; Best=[0],
       ( N=0 -> Coarse=[] ; reductions(Initial,Coarse) ),
-      neighbors(N,H,More), append(Coarse,More,Plan) ),
-    execute(Plan,H,Mode,Judge,R,Rest).
+      neighbors(N,H,More), append(Coarse,More,Plan),
+      execute(Plan,H,Mode,Judge,R,Steps) ).
 
 % For a long sequence probe individual small elements in source order,
 % then simplify repeated values cumulatively until the count changes.
@@ -73,33 +74,78 @@ neighbors(N,H,Probes) :-
     append(Growth,Dry,Sweep),
     ( N>10 -> append(Sweep,Sweep,Probes) ; Probes=Sweep ).
 
-% A one-reading minimum keeps the first value while dropping the tail.
-% A changed first reading restarts the sweep. The second sweep revisits
-% sizes and incomplete neighbors, but skips already known element values.
-one_element([N,First|_],H,Mode,Plan) :-
-    ( N>1 -> Short=[probe([1,First],true)] ; Short=[] ),
-    ( First>0 -> Zero=[probe([1,0],false)] ; Zero=[] ),
-    list_to_set([2,H],Sizes),
-    findall(extend([K,0],16),(member(K,Sizes),between(2,H,K)),Growth),
-    list_to_set([1,H],Edges),
-    findall(extend([1,X],16),(member(X,Edges), X=\=First),Bounds),
-    Last is min(5,H),
-    findall(probe([1,X],false),
-            (between(2,Last,X), X=\=First, X=\=H),Interior),
-    End is min(6,H),
-    findall(Proposal,(between(2,End,K),adjacent(K,N,H,Mode,First,Proposal)),Near),
-    findall(P,(between(1,5,_),member(P,Near)),Retries),
-    ( First>0 -> append([Growth,Near,Retries],Restart) ; Restart=[] ),
-    append([Short,Zero,Growth,Bounds,Near,Interior,Retries,Restart],Plan).
+% Keep the first reading and ask the judge whether one is enough.
+% A filtered count is evaluated before the failure interval.
+positive([N,A|Xs],H,Mode,Judge,R,Steps,Best) :-
+    ( N=1 -> Verdict=fail, Steps=Rest
+    ; attempt(H,Mode,Judge,probe([1,A],Accepted),One),
+      One=step(_,_,_,Verdict,_), Steps=[One|Rest],
+      ( Verdict=fail -> Accepted=true ; Accepted=false ) ),
+    ( Verdict=fail ->
+        Best=[1,0],
+        ( A>0 -> Coarse=[probe([1,0],false)] ; Coarse=[] ),
+        sweep(N,[A],H,Mode,[[1,A]],Later),
+        append(Coarse,Later,Plan), execute(Plan,H,Mode,Judge,R,Rest)
+    ; Xs=[B|_], Best=[2,0,0],
+      Fresh=extend([1],16),
+      execute([Fresh,Fresh,Fresh],H,Mode,Judge,R,Short,Next),
+      findall(X,member(step(_,_,[1,X],_,_),Short),Drawn),
+      pair_plan(N,A,B,H,Mode,[A|Drawn],Plan),
+      execute(Plan,H,Mode,Judge,Next,Long), append(Short,Long,Rest) ).
 
-adjacent(K,N,H,_,First,probe([K,0],false)) :-
-    K=\=2, K=\=H, (K=:=N -> First>0 ; true).
-adjacent(K,_,_,shared,_,extend([K],1)) :- between(1,5,_).
+% Deletion probes may revisit an earlier one-reading attempt. Preserve
+% their order, but check each distinct completed tape only once.
+pair_plan(N,A,B,H,Mode,Seen,Plan) :-
+    limit(H,Mode,2,Bound),
+    ( N>2 -> Pair=[probe([2,A,B],true)] ; Pair=[] ),
+    ( A>0 -> Left=[probe([2,0,B],false)] ; Left=[] ),
+    ( B>0 -> Right=[probe([2,A,0],false)] ; Right=[] ),
+    ( A=:=2, \+ memberchk(1,Seen) ->
+        Early=[probe([1,1],false)], Known=[1|Seen]
+    ; Early=[], Known=Seen ),
+    ( A>0, B>0 -> Zero=[probe([2,0,0],true)] ; Zero=[] ),
+    list_to_set([0,1,2,4,3,7,8,Bound],Offsets),
+    findall(probe([1,X],false),
+            (member(X,Offsets), X=<Bound, \+ memberchk(X,Known)),Shorter),
+    sweep(N,[A,B],H,Mode,[[2,A,0],[2,0,B]],Later),
+    append([Pair,Left,Right,Early,Zero,Shorter,Later],Plan).
+
+% A change to any surviving value restarts the size and neighbor sweep.
+% Individual readings already seen on the first sweep are not retried.
+sweep(N,Values,H,Mode,Known,Plan) :-
+    length(Values,Size), length(Zeros,Size), maplist(=(0),Zeros),
+    limit(H,Mode,Size,Bound), Start is Size+1,
+    list_to_set([Start,H],Sizes),
+    findall(extend([K|Zeros],16),(member(K,Sizes),between(Start,H,K)),Growth),
+    list_to_set([1,Bound],Edges),
+    elements(Zeros,Edges,Known,Outer),
+    findall(extend(Xs,16),member(Xs,Outer),Bounds),
+    Last is min(5,Bound), numlist(1,Last,Small),
+    append(Outer,Known,Visited), elements(Zeros,Small,Visited,Inner),
+    findall(probe(Xs,false),member(Xs,Inner),Interior),
+    End is min(Size+5,H),
+    findall(Proposal,(between(Start,End,K),
+                     adjacent(K,N,H,Mode,Values,Zeros,Proposal)),Near),
+    findall(P,(between(1,5,_),member(P,Near)),Retries),
+    ( Values==Zeros -> Restart=[] ; append([Growth,Near,Retries],Restart) ),
+    append([Growth,Bounds,Near,Interior,Retries,Restart],Plan).
+
+elements(Zeros,Choices,Known,Probes) :-
+    length(Zeros,Size),
+    findall([Size|Xs],(nth0(I,Zeros,0,Rest),member(X,Choices),nth0(I,Xs,X,Rest),
+                       \+ memberchk([Size|Xs],Known)),Probes).
+
+adjacent(K,N,H,_,Values,Zeros,probe([K|Zeros],false)) :-
+    length(Zeros,Size), K=\=Size+1, K=\=H, (K=:=N -> Values\==Zeros ; true).
+adjacent(K,_,H,shared,_,Zeros,extend([K],Size)) :-
+    length(Zeros,Size), H//K=\=H//Size, between(1,5,_).
 
 % Even a complete prefix with an extension allowance consumes a child
 % stream. This matters when the next proposal needs fresh readings.
-execute([],_,_,_,_,[]).
-execute([Command|Rest],H,Mode,Judge,R0,[Step|Steps]) :-
+execute(Plan,H,Mode,Judge,R,Steps) :- execute(Plan,H,Mode,Judge,R,Steps,_).
+
+execute([],_,_,_,R,[],R).
+execute([Command|Rest],H,Mode,Judge,R0,[Step|Steps],Final) :-
     ( Command=extend([N|Prefix],Allowance) ->
         spawn(R0,R,Child), limit(H,Mode,N,High),
         length(Prefix,Used), K is min(Allowance,N-Used), length(Tail,K),
@@ -107,7 +153,7 @@ execute([Command|Rest],H,Mode,Judge,R0,[Step|Steps]) :-
         Probe=probe([N|Xs],false)
     ; Probe=Command, R=R0 ),
     attempt(H,Mode,Judge,Probe,Step),
-    execute(Rest,H,Mode,Judge,R,Steps).
+    execute(Rest,H,Mode,Judge,R,Steps,Final).
 
 readings(_,[]) --> [].
 readings(H,[X|Xs]) --> choose(integer(0,H),X), readings(H,Xs).
@@ -119,6 +165,6 @@ attempt(H,Mode,Judge,probe([N|Xs],Accepted),
         step(shrink,Accepted,[N|Xs],V,[integer(0,H,N)|Nodes])) :-
     limit(H,Mode,N,High), maplist(reading(High),Xs,Nodes),
     ( length(Xs,N) -> once(call(Judge,N,V)) ; V=interrupted ),
-    ( Accepted=true -> V=fail ; true ).
+    ( Accepted==true -> V=fail ; true ).
 
 reading(H,X,integer(0,H,X)) :- between(0,H,X).

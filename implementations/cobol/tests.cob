@@ -146,6 +146,28 @@ procedure division.
             if probe-count not = 104 or interrupted-count not = 90 stop run returning 1 end-if
         end-if
     end-perform
+    *> Only an even count can fail in the window 1..2.
+    move 0 to ah-seed probe-count interrupted-count
+    move 12 to ah-budget
+    move 1 to ah-sized
+    move 2 to ah-divisor ah-fail-through
+    perform ah-start-counted
+    perform 10 times
+        perform ah-next-counted
+        move ah-count to ah-consumed
+        perform ah-judge-counted
+        if ah-verdict = 'reject' move 0 to ah-accepted end-if
+        perform ah-finish-counted
+    end-perform
+    if ah-verdict not = 'fail' or ah-count not = 2
+        or ah-reading(1) not = 1 or ah-reading(2) not = 2 stop run returning 1 end-if
+    perform ah-reduce-counted
+    if probe-count not = 141 or interrupted-count not = 120
+        or ah-verdict not = 'fail' or ah-phase not = 'final' or ah-count not = 2
+        or ah-reading(1) not = 0 or ah-reading(2) not = 0 stop run returning 1 end-if
+    move 3 to ah-divisor
+    perform ah-find-minimum
+    if ah-minimum not = -1 stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
@@ -153,6 +175,14 @@ copy "counted.cpy".
 copy "counted-reduce.cpy".
 ah-observe-counted.
     add 1 to probe-count
+    if ah-divisor = 2
+        if ah-verdict = 'interrupted'
+            add 1 to interrupted-count
+            if ah-consumed not = 2 or ah-count <= 2 stop run returning 1 end-if
+        end-if
+        if ah-count = 1 and ah-verdict not = 'reject' stop run returning 1 end-if
+        exit paragraph
+    end-if
     if ah-fail-at = 1
         if ah-count = 0 and ah-verdict not = 'pass' stop run returning 1 end-if
         if ah-verdict = 'interrupted'

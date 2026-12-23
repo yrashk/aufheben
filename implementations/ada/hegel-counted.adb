@@ -20,6 +20,7 @@ package body Hegel.Counted is
       Prefix : Natural;
       N, Cap : Size;
       Decision : Verdict;
+      Minimum : Size := 0;
 
       function Judge (Count : Size) return Verdict is
         (if Count mod Multiple_Of /= 0 or (Even_Only and Count mod 2 /= 0) then Reject
@@ -28,10 +29,12 @@ package body Hegel.Counted is
       procedure Reduce (Initial : Readings) is
          Best, Probe : Readings := Initial;
          Empty : constant Readings := [];
+         Singles : array (Size) of Boolean := [others => False];
          Frequencies : array (Size) of Natural := [others => 0];
 
          procedure Attempt (Count : Size; Values : Readings; Improved : Boolean := False) is
          begin
+            if Count = 1 and Values'Length = 1 then Singles (Values (1)) := True; end if;
             Observe (Count, Values, Shrink,
                      (if Values'Length < Count then Interrupted else Judge (Count)), Improved);
          end Attempt;
@@ -49,47 +52,82 @@ package body Hegel.Counted is
             Attempt (Count, Values);
          end Extend;
 
-         procedure Reduce_One is
-            First : constant Size := Initial (1);
-            Tried : array (Size) of Boolean := [others => False];
+         procedure Reduce_Short is
+            Bound : constant Size := (if Sized then Maximum / Minimum else Maximum);
+            Zeros : constant Readings (1 .. Minimum) := [others => 0];
+            Changed : constant Boolean := Initial (1 .. Minimum) /= Zeros;
+            Tried : array (1 .. Minimum, Size) of Boolean := [others => [others => False]];
 
-            procedure Element (X : Size; With_Child : Boolean) is
+            procedure Shorter (X : Size) is
             begin
-               if Tried (X) then return; end if;
-               Tried (X) := True;
-               if With_Child then Extend (1, [X]); else Attempt (1, [X]); end if;
+               if X <= Bound and not Singles (X) then Attempt (1, [X]); end if;
+            end Shorter;
+
+            procedure Element (I : Positive; X : Size; With_Child : Boolean) is
+               Values : Readings := Zeros;
+            begin
+               if Tried (I, X) then return; end if;
+               Tried (I, X) := True;
+               Values (I) := X;
+               if With_Child then Extend (Minimum, Values); else Attempt (Minimum, Values); end if;
             end Element;
+
+            First : constant Size := Initial (1);
          begin
             Attempt (0, Empty);
-            if N > 1 then Attempt (1, [First], True); end if;
-            if First > 0 then Attempt (1, [0]); end if;
-            Tried (First) := True;
-            for Sweep in 1 .. (if First = 0 then 1 else 2) loop
-               if Maximum >= 2 then Extend (2, [0]); end if;
-               if Maximum > 2 then Extend (Maximum, [0]); end if;
-               Element (1, True);
-               Element (Maximum, True);
+            if Minimum = 2 then
+               --  Save the observed one-item prefixes before considering
+               --  deletions. Each of the three retries draws a fresh value.
+               Attempt (1, [First]);
+               for Retry in 1 .. 3 loop Extend (1); end loop;
+            end if;
+            if N > Minimum then Attempt (Minimum, Initial (1 .. Minimum), True); end if;
+            if Minimum = 1 then
+               if First > 0 then Attempt (1, [0]); end if;
+            else
+               declare
+                  Second : constant Size := Initial (2);
+                  Candidates : constant Readings := [0, 1, 2, 4, 3, 7, 8, Bound];
+               begin
+                  if First /= 0 then Attempt (2, [0, Second]); end if;
+                  if Second /= 0 then Attempt (2, [First, 0]); end if;
+                  if First = 2 then Shorter (1); end if;
+                  if First /= 0 and Second /= 0 then Attempt (2, Zeros, True); end if;
+                  for X of Candidates loop Shorter (X); end loop;
+               end;
+            end if;
+
+            --  These single-position alternatives were just visited.
+            for I in 1 .. Minimum loop Tried (I, Initial (I)) := True; end loop;
+            for Sweep in 1 .. (if Changed then 2 else 1) loop
+               if Maximum > Minimum then Extend (Minimum + 1, Zeros); end if;
+               if Maximum > Minimum + 1 then Extend (Maximum, Zeros); end if;
+               for I in 1 .. Minimum loop
+                  Element (I, 1, True);
+                  Element (I, Bound, True);
+               end loop;
                for Repeat in 1 .. 6 loop
-                  for K in 2 .. Natural'Min (6, Maximum) loop
-                     if K /= 2 and K /= Maximum and (K /= N or First /= 0) then
-                        Attempt (K, [0]);
+                  for K in Minimum + 1 .. Natural'Min (Minimum + 5, Maximum) loop
+                     if K /= Minimum + 1 and K /= Maximum and (K /= N or Changed) then
+                        Attempt (K, Zeros);
                      end if;
-                     if Sized then
-                        --  The changed bound triggers five one-reading repairs.
-                        for Retry in 1 .. 5 loop Extend (K, Extra => 1); end loop;
+                     if Sized and Maximum / K /= Bound then
+                        for Retry in 1 .. 5 loop Extend (K, Extra => Minimum); end loop;
                      end if;
                   end loop;
-                  for X in 1 .. Natural'Min (5, Maximum) loop Element (X, False); end loop;
+                  for I in 1 .. Minimum loop
+                     for X in 1 .. Natural'Min (5, Bound) loop Element (I, X, False); end loop;
+                  end loop;
                end loop;
             end loop;
-            Observe (1, [0], Final, Fail, False);
-         end Reduce_One;
+            Observe (Minimum, Zeros, Final, Fail, False);
+         end Reduce_Short;
       begin
          for Repeat in 1 .. 5 loop
             Observe (N, Initial, Unreported, Fail, False);
          end loop;
-         if Fail_At = 1 then
-            Reduce_One;
+         if Minimum > 0 then
+            Reduce_Short;
             return;
          end if;
          if N in 1 .. 10 then
@@ -151,11 +189,15 @@ package body Hegel.Counted is
          if not Seen.Contains (Trial (1 .. Width)) then Prefix := Width; end if;
       end Propose;
    begin
-      if Fail_At > 1 or else (Fail_At = 1 and then
-        (Maximum not in 1 .. 10 or Fail_Through < 1 or Multiple_Of /= 1 or Even_Only))
-      then
-         raise Constraint_Error;
-      end if;
+      --  A failure window can be empty after filtering. In that case
+      --  only the ordinary generation and health checks apply.
+      for K in 0 .. Maximum loop
+         if Judge (K) = Fail then
+            Minimum := K;
+            if K > 2 or (K > 0 and Maximum > 10) then raise Constraint_Error; end if;
+            exit;
+         end if;
+      end loop;
       Result := Complete;
       while Valid < Budget loop
          Prefix := 0;

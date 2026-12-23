@@ -186,6 +186,29 @@ The smallest failure is a single reading of zero. Its recording
 `1` and the reading `0`. Replay it with a failure threshold of two
 and the sample passes.
 
+### What if the meter reads in pairs?
+
+Keep the same failure rule, but accept only even counts. Reuse the
+declarations above and follow the [filtered test](tests.pas).
+
+```pascal
+Series.Init(0, 12, 6, True, 2);
+Series.Next(Values, Accepted);
+Series.Next(Values, Accepted);
+Series.Next(Values, Accepted);
+Steps := Series.ReduceWindow(1, 6);
+```
+
+At seed zero the empty sample passes. The next sample has five
+readings and the filter rejects it. The third has two readings,
+`[2, 0]`, and fails. A single reading cannot survive the filter.
+The smallest failure is `[0, 0]`. Its recording
+`AXicY2YAAi5GIMEEoaA8BgACLAAn` starts with the count two.
+
+Change the failure rule to exactly one reading and no accepted sample
+can fail. The worker still records rejected samples and checks whether
+the filter discards too many.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

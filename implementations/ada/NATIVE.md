@@ -127,5 +127,15 @@ maxima from 1 to 10 without filters. An explicit `multiple_of = 1` is also
 accepted. When the count grows, the reducer tries extensions with the
 first reading held at zero. Shared bounds trigger additional one-reading
 attempts. The original count and first value determine which duplicates
-to skip. Generation with larger failure minima or element predicates
-remains open.
+to skip.
+
+## Shrinking to two readings
+
+The [filter example](README.md#can-a-filter-rule-out-every-failure) shows
+how to reach a minimum of two with `fail_at = 1`. Setting `fail_at = 2`
+works directly. For maxima up to 10, the reducer tracks previous
+one-reading attempts separately from changes to each position of the
+pair. When the shared limit changes, it redraws both readings on each
+repair. If the filter excludes the whole failure window, generation
+continues under the usual budget and health checks. Generation with
+larger failure minima or element predicates remains open.

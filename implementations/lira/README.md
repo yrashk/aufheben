@@ -327,3 +327,22 @@ reading. Follow [`single_repair`](single.fi) to see the runner try five
 fresh values for each of three larger counts, across six rounds.
 Those 90 extra attempts use up the two available choices on the count
 and first reading. Each needs at least one more reading to finish.
+
+## Why can a failing count never occur?
+
+Accept only even batches and fail if the meter sends exactly one
+reading. Does the runner ever draw a single reading? Count the
+verdicts after building the worker.
+
+```sh
+printf '%s\n' '{"seed":1,"budget":8,"program":{"kind":"counted","lo":0,"hi":4,"multiple_of":2,"fail_at":1,"fail_through":1}}' |
+  build/worker | grep -o '"verdict":"[a-z]*"' | sort | uniq -c
+```
+
+Expect **8 passes and 12 rejections**. The meter did send a single
+reading several times. The filter rejected every odd batch before the
+failure rule could run.
+
+Change `fail_through` to 2 and remove the pipeline after `build/worker`.
+The first pair now fails. The final tape `[2, 0, 0]` contains a count of
+two followed by two readings of zero.

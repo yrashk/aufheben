@@ -134,6 +134,28 @@ Set `ah-fail-at` to 1 and `ah-fail-through` to 4. After
 `sized: false`. Both runs reach the same minimum. Sharing the maximum
 changes the allowed range during shrinking and causes extra attempts.
 
+## Can a filter rule out every failure?
+
+Suppose a sample fails when it contains one or two readings. First accept
+only pairs, then only groups of three. Keep the seed and budget fixed.
+
+```sh
+build/worker <<'EOF'
+{"seed":0,"budget":12,"program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":1,"fail_through":2,"multiple_of":2}}
+{"seed":0,"budget":12,"program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":1,"fail_through":2,"multiple_of":3}}
+EOF
+```
+
+Look at the tenth draw in each trace. Both produce `[2, 1, 2]`, a count
+of two followed by readings of one and two. The first run shrinks the
+readings to zero. It cannot drop a reading because the filter rejects
+odd counts. The second run rejects this very sample. Only counts of zero
+and three survive, so all 12 accepted samples pass.
+
+Set `ah-divisor` and `ah-fail-through` to 2 and `ah-fail-at` to 1.
+The [native checks](tests.cob) use `ah-find-minimum` to inspect the rule
+before drawing. A value of −1 in `ah-minimum` means no count can fail.
+
 ## Replay a negative balance
 
 Suppose an account used to allow an overdraft of 20. A saved balance

@@ -11,26 +11,35 @@ typedef CountedEvent = ({
 });
 
 /// Check that each accepted sample contains more than [minimumExclusive]
-/// readings. Set [allowEmpty] to exempt empty samples. In that case the
-/// smallest counterexample has one reading, with value zero.
+/// readings. Set [allowEmpty] to exempt empty samples, or [ignoreBelow]
+/// to exempt a range of small counts. Filters run before the length check.
 String checkReadingCount({
   required int maximum,
   required int seed,
   required int cases,
   int minimumExclusive = 0,
   bool allowEmpty = false,
+  int ignoreBelow = 0,
   int multipleOf = 1,
   bool sized = false,
   required void Function(CountedEvent) observe,
 }) {
   if (minimumExclusive < 0) throw ArgumentError.value(minimumExclusive);
-  if (allowEmpty &&
-      (maximum < 1 ||
-          maximum > 10 ||
-          minimumExclusive < 1 ||
-          multipleOf != 1)) {
-    throw ArgumentError(
-      'A nonempty minimum needs an unfiltered maximum of 1..10 and a positive threshold',
+  if (multipleOf < 1 || ignoreBelow < 0)
+    throw ArgumentError('Invalid count bounds');
+  final start = max(ignoreBelow, allowEmpty ? 1 : 0);
+  // Search the small domain directly, even for a very large divisor.
+  if (maximum < 0 || maximum > 65) throw ArgumentError.value(maximum);
+  var size = start;
+  while (size <= maximum && size % multipleOf != 0) {
+    size++;
+  }
+  if (size <= minimumExclusive &&
+      size <= maximum &&
+      size > 0 &&
+      (maximum > 10 || size > 2)) {
+    throw UnsupportedError(
+      'Nonempty reductions support one or two readings and a maximum through ten',
     );
   }
   final parent = _Stream.seeded(seed);
@@ -56,7 +65,7 @@ String checkReadingCount({
         ? 'interrupted'
         : n % multipleOf != 0
         ? 'reject'
-        : (!allowEmpty || n > 0) && n <= minimumExclusive
+        : n >= start && n <= minimumExclusive
         ? 'fail'
         : 'pass';
     observe((
@@ -77,7 +86,7 @@ String checkReadingCount({
     sized: sized,
     multipleOf: multipleOf,
     failThrough: minimumExclusive,
-    failFrom: allowEmpty ? 1 : 0,
+    failFrom: start,
     observe: (tc, xs, _) {
       initial = xs;
       emit(xs, 'generate', generated: tc);
@@ -88,50 +97,85 @@ String checkReadingCount({
     emit(initial, 'unreported');
   }
   final n = initial.first;
-  if (allowEmpty) {
-    final first = initial[1];
+  if (size > 0) {
+    final retained = initial.sublist(1, size + 1);
+    final zeros = List.filled(size, 0);
+    final bound = limit(size);
     emit([0], 'shrink');
-    if (n > 1) emit([1, first], 'shrink', accepted: true);
-    if (first != 0) emit([1, 0], 'shrink');
+    final singles = <int>{};
+    if (size == 2) {
+      // First reuse the prefix, then try three random continuations.
+      for (var i = 0; i < 4; i++) {
+        final x = i == 0
+            ? retained.first
+            : TestCase._(parent.spawn()).integer(0, maximum);
+        singles.add(x);
+        emit([1, x], 'shrink');
+      }
+    }
+    if (n > size) emit([size, ...retained], 'shrink', accepted: true);
+    for (var i = 0; i < size; i++) {
+      if (retained[i] != 0)
+        emit([size, ...(List.of(retained)..[i] = 0)], 'shrink');
+    }
+    if (size == 2) {
+      void shorter(int x) {
+        if (x <= bound && singles.add(x)) emit([1, x], 'shrink');
+      }
 
-    // The first reading has already been tested. A restarted sweep
-    // remembers complete probes, but retries interrupted ones.
-    final seen = {first};
-    void element(int value, {bool reserve = false}) {
-      if (!seen.add(value)) return;
-      if (reserve) parent.spawn();
-      emit([1, value], 'shrink');
+      if (retained.first == 2) shorter(1);
+      if (retained.every((x) => x != 0))
+        emit([2, 0, 0], 'shrink', accepted: true);
+      // Deletion and redistribution, then lower-and-bump offsets.
+      for (final x in [0, 1, 2, 4, 3, 7, 8, bound]) {
+        shorter(x);
+      }
+    }
+    // Each position caches complete probes independently. Incomplete
+    // proposals remain eligible on the next pass.
+    final known = [
+      for (final x in retained) {x},
+    ];
+    void elements(Iterable<int> values, {bool reserve = false}) {
+      for (var i = 0; i < size; i++) {
+        for (final value in values) {
+          if (!known[i].add(value)) continue;
+          if (reserve) parent.spawn();
+          emit([size, ...(List.of(zeros)..[i] = value)], 'shrink');
+        }
+      }
     }
 
-    for (var sweep = 0; sweep < (first == 0 ? 1 : 2); sweep++) {
-      for (final count in {2, maximum}) {
-        if (count < 2 || count > maximum) continue;
+    final changed = retained.any((x) => x != 0);
+    for (var sweep = 0; sweep < (changed ? 2 : 1); sweep++) {
+      for (final count in {size + 1, maximum}) {
+        if (count <= size || count > maximum) continue;
         final child = TestCase._(parent.spawn());
         emit([
           count,
-          0,
-          ...List.generate(count - 1, (_) => child.integer(0, limit(count))),
+          ...zeros,
+          ...List.generate(count - size, (_) => child.integer(0, limit(count))),
         ], 'shrink');
       }
-      element(1, reserve: true);
-      element(maximum, reserve: true);
+      elements([1, bound], reserve: true);
       for (var retry = 0; retry < 6; retry++) {
-        for (var k = 2; k <= min(maximum, 6); k++) {
-          if (k != 2 && k != maximum && (k != n || first != 0))
-            emit([k, 0], 'shrink');
-          if (limit(k) != limit(1)) {
+        for (var k = size + 1; k <= min(maximum, size + 5); k++) {
+          if (k != size + 1 && k != maximum && (k != n || changed))
+            emit([k, ...zeros], 'shrink');
+          if (limit(k) != bound) {
             for (var repair = 0; repair < 5; repair++) {
               final child = TestCase._(parent.spawn());
-              emit([k, child.integer(0, limit(k))], 'shrink');
+              emit([
+                k,
+                ...List.generate(size, (_) => child.integer(0, limit(k))),
+              ], 'shrink');
             }
           }
         }
-        for (var value = 1; value <= min(maximum, 5); value++) {
-          element(value);
-        }
+        elements(Iterable.generate(min(bound, 5), (i) => i + 1));
       }
     }
-    emit([1, 0], 'final');
+    emit([size, ...zeros], 'final');
     return status;
   }
   // Coarse probes try each small choice. For a large leading count,

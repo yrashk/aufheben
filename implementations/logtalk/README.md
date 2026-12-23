@@ -288,6 +288,32 @@ basket passes. A single item still fails, even when its price reaches
 zero. The recording holds `[1,0]`. The first number is the count and
 the second is the price. The replay returns just the prices, `[0]`.
 
+### Sell items in pairs
+
+Suppose a shop ignores incomplete pairs and flags small orders of one
+to four items. The [paired_batch object](properties.lgt) checks the
+pairing rule first.
+
+```logtalk
+:- object(paired_batch).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N mod 2 =\= 0 -> Verdict = reject(false)
+        ; N > 0, N =< 4 -> Verdict = fail
+        ; Verdict = pass ).
+:- end_object.
+```
+
+```logtalk
+?- hegel::run_counted(counted(6,shared), 42, 32, paired_batch,
+                      PairSteps, counterexample([0,0], PairToken)),
+   hegel::replay_counted(integer(0,6), shared, PairToken, [0,0]).
+```
+
+The first failing basket has four items. A single item is in the failure
+interval, but it cannot form a pair. The smallest failing basket contains
+two free items. The recording holds `[2,0,0]`, including the count.
+
 ## What if the receipt starts with a count?
 
 The till saves `[2,1,33,66]`. The first number says to read two prices.

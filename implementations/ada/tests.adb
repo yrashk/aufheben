@@ -237,6 +237,42 @@ procedure Tests is
       pragma Assert (Hegel.Recordings.Replay_Counted (Saved, 4, True).Size = 2);
    end Check_One_Minimum;
 
+   procedure Check_Filtered_Minimum is
+      use Hegel.Counted;
+      Result : Status;
+      Calls, Rejected, Cut_Short : Natural := 0;
+      Saved : constant String := Ada.Strings.Unbounded.To_String (Hegel.Recordings.Save_Small ([2, 0, 0]));
+      procedure Observe
+        (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
+         Decision : Verdict; Improved : Boolean)
+      is
+      begin
+         Calls := Calls + 1;
+         if Stage = Final then
+            pragma Assert (N = 2 and Values = [0, 0] and Decision = Fail);
+         elsif Decision = Interrupted then
+            Cut_Short := Cut_Short + 1;
+            pragma Assert (N > 2 and Values'Length = 2);
+         elsif Decision = Reject then
+            Rejected := Rejected + 1;
+         end if;
+         if Improved then pragma Assert (Stage = Shrink and N = 2); end if;
+      end Observe;
+   begin
+      Hegel.Counted.Run (0, 12, 4, True, Observe'Access, Result,
+                         Multiple_Of => 2, Fail_At => 1, Fail_Through => 2);
+      pragma Assert (Result = Failed and Calls = 151 and Rejected = 13 and Cut_Short = 120);
+      pragma Assert (Saved = "AXicY2YAAi5GIMEEoaA8BgACLAAn");
+      pragma Assert (Hegel.Recordings.Replay_Counted (Saved, 4, True).Size = 3);
+
+      --  No multiple of three is in the failure window.
+      Calls := 0;
+      Rejected := 0;
+      Hegel.Counted.Run (0, 12, 4, True, Observe'Access, Result,
+                         Multiple_Of => 3, Fail_At => 1, Fail_Through => 2);
+      pragma Assert (Result = Complete and Calls = 29 and Rejected = 17);
+   end Check_Filtered_Minimum;
+
    procedure Check_Counted is
       use Hegel.Counted;
       Result : Status;
@@ -275,6 +311,7 @@ begin
    Check_Counted;
    Check_Empty_Minimum;
    Check_One_Minimum;
+   Check_Filtered_Minimum;
    Check_Replay;
    Check_List;
    for V of Values loop

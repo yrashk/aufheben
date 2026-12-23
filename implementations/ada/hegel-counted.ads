@@ -6,7 +6,7 @@ package Hegel.Counted is
    type Verdict is (Pass, Reject, Fail, Interrupted);
 
    --  Accepted counts in Fail_At..Fail_Through fail. A minimum of one
-   --  requires an unfiltered sequence and Maximum in 1..10.
+   --  or two after filtering requires Maximum in 1..10.
    --  An interrupted shrink attempt may have fewer Values than Count.
    procedure Run
      (Seed : Seed_Type; Budget : Positive; Maximum : Size; Sized : Boolean;

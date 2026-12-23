@@ -58,3 +58,12 @@ for shared in false true; do
     test "$(printf '%s\n' "$row" | grep -o '"verdict":"interrupted"' | wc -l)" -eq "$expected"
     printf '%s\n' "$row" | grep -q '"result":{"status":"fail","draws":\[1,0\],"blob":"AAIAAAAACgEAAAABAAoBAAAAAA=="}'
 done
+
+# Keeping the first reading succeeds without a filter and is rejected
+# when readings must come in pairs. The compressed final tape is identical.
+for divisor in 1 2; do
+    row=$(printf '{"seed":1,"budget":8,"program":{"kind":"counted","lo":0,"hi":4,"multiple_of":%s,"fail_at":2,"fail_through":4}}\n' "$divisor" | build/worker)
+    case "$divisor" in 1) verdict=pass;; 2) verdict=reject;; esac
+    printf '%s\n' "$row" | grep -Fq "\"draws\":[1,3],\"phase\":\"shrink\",\"verdict\":\"$verdict\""
+    printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[2,0,0],"blob":"AXicY2YAAi5GIMEEoaA8BgACLAAn"}'
+done

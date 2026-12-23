@@ -147,6 +147,30 @@ begin
   Assert(Length(Steps) = 104);
   Assert((Steps[11].Verdict = 'interrupted') and (Steps[11].Draws[0] = 2));
   Assert((Steps[11].Draws[1] = 1) and (Steps[12].Draws[1] = 2));
+
+  { The same sample of three can instead require two readings. }
+  Series.Init(1, 12, 6, False);
+  for I := 1 to 2 do Series.Next(Values, Accepted);
+  Steps := Series.ReduceWindow(2,6);
+  Assert(Length(Steps) = 57);
+  for I := 6 to 9 do Assert(Steps[I].Verdict = 'pass');
+  Assert(Steps[10].Accepted and (Steps[10].Draws[1] = 5) and (Steps[10].Draws[2] = 6));
+  Assert(Steps[13].Accepted and (Steps[13].Draws[1] = 0) and (Steps[13].Draws[2] = 0));
+
+  { Filtering out odd counts makes two the first admissible failure. }
+  Series.Init(0, 12, 6, True, 2);
+  Series.Next(Values, Accepted);
+  Series.Next(Values, Accepted);
+  Assert(not Accepted and (Length(Values) = 5));
+  Series.Next(Values, Accepted);
+  Assert(Accepted);
+  Expect([2,0]);
+  Steps := Series.ReduceWindow(1,6);
+  Assert(Length(Steps) = 288);
+  for I := 0 to High(Steps) do Assert(not Steps[I].Accepted);
+  for I := 6 to 9 do Assert(Steps[I].Verdict = 'reject');
+  Assert((Steps[20].Verdict = 'interrupted') and (Steps[20].Draws[2] = 2));
+  Assert(RecordSmallIntegers(Steps[287].Draws) = 'AXicY2YAAi5GIMEEoaA8BgACLAAn');
 end;
 
 procedure CheckListReplay;

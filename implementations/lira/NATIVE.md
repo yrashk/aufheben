@@ -85,7 +85,7 @@ The count determines the verdict and occupies one of 1,025 integer slots.
 A zero-based maximum through 2³¹ − 1 permits up to 1,024 actual readings.
 C translates the JSON fields and prints the constraints returned by
 Lira. Run `make FIAT=/path/to/fiatasm test-replay` to exercise the
-decoder directly. Shrinking to two or more readings remains open.
+decoder directly. Shrinking to three or more readings remains open.
 
 [`counted.fi`](counted.fi) generates zero-based counts up to 65 with
 budgets of 1–100 passes. Lira chooses the element bounds, copies spans,
@@ -104,3 +104,10 @@ divisibility on the recorded count before reading its suffix.
 without filtering, for maxima from one through ten. The runner caches
 complete one-reading probes and retries interrupted attempts. Both
 reducers use the same V1 writer in [reduce.fi](reduce.fi).
+
+The same [reducer](single.fi) now also keeps two readings. It checks
+the divisor before the failure interval and retries shortened prefixes
+with fresh values. Each position caches complete probes separately.
+[The writer](pack.fi) compresses the final pair. The device encodes
+the resulting envelope as base64. Positive minima through two use
+maxima through ten.

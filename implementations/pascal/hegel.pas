@@ -560,6 +560,11 @@ var
     Inc(Used);
   end;
 
+  function Bound(Amount: Integer): Integer;
+  begin
+    if Sized then Result := Maximum div Amount else Result := Maximum;
+  end;
+
   procedure Probe(const Prefix: array of Byte; Extra: Integer);
   var
     TC: TCase;
@@ -567,8 +572,7 @@ var
     K, Upper: Integer;
   begin
     if Extra > 0 then TC := Root.NextCase;
-    Upper := Maximum;
-    if Sized then Upper := Maximum div Prefix[0];
+    Upper := Bound(Prefix[0]);
     SetLength(Row, Min(Prefix[0]+1, Length(Prefix)+Extra));
     for K := 0 to High(Prefix) do Row[K] := Prefix[K];
     for K := Length(Prefix) to High(Row) do Row[K] := TC.DrawInteger(0, Upper);
@@ -614,46 +618,97 @@ var
     Emit([0], 'final', False);
   end;
 
-  procedure Singleton;
+  procedure Pair;
+  const LowerAndBump: array[0..6] of Byte = (0,1,2,4,3,7,8);
   var
-    First, Pass, Retry, K, J: Integer;
-    Known: set of Byte;
+    A, B, J: Integer;
+    Shorter: set of Byte;
 
-    procedure Element(X, Extra: Byte);
+    procedure TryShorter(X: Byte);
     begin
-      if X in Known then Exit;
-      Include(Known,X);
-      Probe([1,X],Extra);
+      if (X > Bound(2)) or (X in Shorter) then Exit;
+      Include(Shorter,X);
+      Probe([1,X],0);
     end;
 
   begin
-    First := Original[1];
-    Emit([0], 'shrink', False);
-    if N > 1 then Emit([1,First], 'shrink', True);
-    if First <> 0 then Emit([1,0], 'shrink', False);
-    Known := [First];
-    for Pass := 1 to 1+Ord(First<>0) do begin
-      if Maximum >= 2 then Probe([2,0],16);
-      if Maximum > 2 then Probe([Maximum,0],16);
+    A := Original[1];
+    B := Original[2];
+    Shorter := [A];
+    Probe([1,A],0);
+    for J := 1 to 3 do begin
+      Probe([1],16);
+      Include(Shorter, Steps[Used-1].Draws[1]);
+    end;
+    if N > 2 then Emit([2,A,B],'shrink',True);
+    if A <> 0 then Probe([2,0,B],0);
+    if B <> 0 then Probe([2,A,0],0);
+    if A = 2 then TryShorter(1);
+    if (A <> 0) and (B <> 0) then Emit([2,0,0],'shrink',True);
+    for J := Low(LowerAndBump) to High(LowerAndBump) do TryShorter(LowerAndBump[J]);
+    TryShorter(Bound(2));
+  end;
+
+  procedure Sweep(Amount: Integer);
+  var
+    Pass, Retry, K, J, Upper: Integer;
+    Known: array[1..2] of set of Byte;
+    Row: TReadings;
+    Changed: Boolean;
+
+    procedure Element(Index, X, Extra: Integer);
+    begin
+      if X in Known[Index] then Exit;
+      Include(Known[Index],X);
+      Row[0] := Amount;
+      Row[Index] := X;
+      Probe(Row, Extra);
+      Row[Index] := 0;
+    end;
+
+  begin
+    Upper := Bound(Amount);
+    Changed := False;
+    SetLength(Row, Amount+1);
+    for J := 1 to Amount do begin
+      Known[J] := [Original[J]];
+      if Original[J] <> 0 then Changed := True;
+    end;
+    for Pass := 1 to 1+Ord(Changed) do begin
+      if Maximum > Amount then begin
+        Row[0] := Amount+1;
+        Probe(Row,16);
+      end;
+      if Maximum > Amount+1 then begin
+        Row[0] := Maximum;
+        Probe(Row,16);
+      end;
       { A complete endpoint probe also allocates a fresh child stream. }
-      Element(1,16);
-      Element(Maximum,16);
+      for J := 1 to Amount do begin
+        Element(J,1,16);
+        Element(J,Upper,16);
+      end;
       for Retry := 1 to 6 do begin
-        for K := 2 to Min(6, Maximum) do begin
-          if (K <> 2) and (K <> Maximum) and ((K <> N) or (First <> 0)) then Probe([K,0],0);
-          if Sized then
-            for J := 1 to 5 do Probe([K],1);
+        for K := Amount+1 to Min(Amount+5,Maximum) do begin
+          if (K <> Amount+1) and (K <> Maximum) and ((K <> N) or Changed) then begin
+            Row[0] := K;
+            Probe(Row,0);
+          end;
+          if Bound(K) <> Upper then
+            for J := 1 to 5 do Probe([K],Amount);
         end;
-        for K := 1 to Min(5, Maximum) do Element(K,0);
+        for J := 1 to Amount do
+          for K := 1 to Min(5,Upper) do Element(J,K,0);
       end;
     end;
-    Emit([1,0], 'final', False);
+    Row[0] := Amount;
+    Emit(Row,'final',False);
   end;
 
 begin
   if Calls = 0 then raise ERangeError.Create('no counted sample');
-  if (Minimum < 0) or (Minimum > 1) or
-     ((Minimum = 1) and ((Maximum > 10) or (Divisor <> 1))) then
+  if (Minimum < 0) or (Minimum > 2) or
+     ((Minimum > 0) and ((Maximum > 10) or (Divisor > 2))) then
     raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
@@ -662,7 +717,18 @@ begin
   SetLength(Steps, 64);
   Used := 0;
   for I := 1 to 5 do Emit(Slice(Original,N+1), 'unreported', False);
-  if Minimum = 1 then Singleton else Empty;
+  if Minimum = 0 then Empty
+  else begin
+    Emit([0],'shrink',False);
+    if (Minimum = 1) and (Divisor = 1) then begin
+      if N > 1 then Emit([1,Original[1]],'shrink',True);
+      if Original[1] <> 0 then Emit([1,0],'shrink',False);
+      Sweep(1);
+    end else begin
+      Pair;
+      Sweep(2);
+    end;
+  end;
   SetLength(Steps, Used);
   Result := Steps;
 end;

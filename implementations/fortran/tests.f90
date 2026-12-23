@@ -121,6 +121,30 @@ contains
     if(size(history)/=104)error stop 'shared singleton sweep'
     if(history(12)%verdict/='interrupted'.or.any(history(12)%draws/=[2,1]))error stop 'partial probe'
     if(any(history(13)%draws/=[2,2]))error stop 'child stream reuse'
+
+    ! The same failing sample of three can instead require two readings.
+    call series%start(1_wide,12,6,.false.)
+    do k=1,2
+       call series%next(xs,accepted)
+    end do
+    call series%reduce_window(2,6,history)
+    if(size(history)/=57.or.count(history%accepted)/=2)error stop 'pair sweep'
+    if(any(history(7:10)%verdict/='pass'))error stop 'singleton candidates'
+    if(.not.history(11)%accepted.or.any(history(11)%draws/=[2,5,6]))error stop 'keep first pair'
+    if(.not.history(14)%accepted.or.any(history(14)%draws/=[2,0,0]))error stop 'empty both readings'
+
+    ! Filtering out odd counts makes two the first admissible failure.
+    call series%start(0_wide,12,6,.true.,multiple_of=2)
+    call series%next(xs,accepted)
+    call series%next(xs,accepted)
+    if(accepted.or.size(xs)/=5)error stop 'odd count'
+    call series%next(xs,accepted)
+    if(.not.accepted.or.any(xs/=[2,0]))error stop 'first even failure'
+    call series%reduce_window(1,6,history)
+    if(size(history)/=288.or.any(history%accepted))error stop 'filtered pair sweep'
+    if(any(history(7:10)%verdict/='reject'))error stop 'rejected singletons'
+    if(history(21)%verdict/='interrupted'.or.any(history(21)%draws/=[3,0,2]))error stop 'partial triple'
+    if(any(history(288)%draws/=[2,0,0]))error stop 'final pair'
   end subroutine
 
   subroutine dependent_checks()

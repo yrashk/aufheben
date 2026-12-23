@@ -588,8 +588,8 @@ contains
     type(counted_probe),allocatable::steps(:)
     integer,allocatable::original(:)
     integer::n,i,used
-    if(minimum/=0.and.minimum/=1)error stop 'unsupported counted minimum'
-    if(minimum==1.and.(self%maximum>10.or.self%divisor/=1))error stop 'unsupported singleton reduction'
+    if(minimum<0.or.minimum>2)error stop 'unsupported counted minimum'
+    if(minimum>0.and.(self%maximum>10.or.self%divisor>2))error stop 'unsupported positive reduction'
     if(self%calls==0)error stop 'no counted sample'
     n=self%seen(0,self%calls)
     if(n<minimum.or.n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
@@ -599,10 +599,18 @@ contains
     do i=1,5
        call emit(original,'unreported',.false.)
     end do
-    if(minimum==1)then
-       call singleton()
-    else
+    if(minimum==0)then
        call empty()
+    else
+       call emit([0],'shrink',.false.)
+       if(minimum==1.and.self%divisor==1)then
+          if(n>1)call emit([1,original(2)],'shrink',.true.)
+          if(original(2)/=0)call emit([1,0],'shrink',.false.)
+          call sweep(1)
+       else
+          call pair()
+          call sweep(2)
+       end if
     end if
     history=steps(:used)
   contains
@@ -643,40 +651,91 @@ contains
       call emit([0],'final',.false.)
     end subroutine
 
-    subroutine singleton()
-      integer::first,pass,retry,k,j,hi
-      logical::known(0:10)
+    integer function bound(amount)
+      integer,intent(in)::amount
+      bound=self%maximum
+      if(self%sized)bound=bound/amount
+    end function
+
+    subroutine pair()
+      integer::a,b,j,order(8)
+      logical::shorter(0:10)
+      a=original(2)
+      b=original(3)
+      shorter=.false.
+      shorter(a)=.true.
+      call probe([1,a],0)
+      do j=1,3
+         call probe([1],16)
+         shorter(steps(used)%draws(2))=.true.
+      end do
+      if(n>2)call emit([2,a,b],'shrink',.true.)
+      if(a/=0)call probe([2,0,b],0)
+      if(b/=0)call probe([2,a,0],0)
+      ! The first element can also equal the count. Try a smaller
+      ! singleton before moving all duplicate readings together.
+      if(a==2)call try_shorter(shorter,1)
+      if(a/=0.and.b/=0)call emit([2,0,0],'shrink',.true.)
+      order=[0,1,2,4,3,7,8,bound(2)]
+      do j=1,size(order)
+         call try_shorter(shorter,order(j))
+      end do
+    end subroutine
+
+    subroutine try_shorter(shorter,x)
+      logical,intent(inout)::shorter(0:)
+      integer,intent(in)::x
+      if(x>bound(2).or.shorter(x))return
+      shorter(x)=.true.
+      call probe([1,x],0)
+    end subroutine
+
+    subroutine sweep(amount)
+      integer,intent(in)::amount
+      integer::pass,retry,k,j,hi,upper,zeros(amount)
+      logical::changed,known(amount,0:10)
       hi=self%maximum
-      first=original(2)
-      call emit([0],'shrink',.false.)
-      if(n>1)call emit([1,first],'shrink',.true.)
-      if(first/=0)call emit([1,0],'shrink',.false.)
+      upper=bound(amount)
+      zeros=0
       known=.false.
-      known(first)=.true.
-      do pass=1,merge(2,1,first/=0)
-         if(hi>=2)call probe([2,0],16)
-         if(hi>2)call probe([hi,0],16)
-         ! The endpoint probes allocate a fresh stream even with a full prefix.
-         if(.not.known(1))call probe([1,1],16)
-         known(1)=.true.
-         if(.not.known(hi))call probe([1,hi],16)
-         known(hi)=.true.
+      do j=1,amount
+         known(j,original(j+1))=.true.
+      end do
+      changed=any(original(2:amount+1)/=0)
+      do pass=1,merge(2,1,changed)
+         if(hi>amount)call probe([amount+1,zeros],16)
+         if(hi>amount+1)call probe([hi,zeros],16)
+         ! Endpoint probes allocate a fresh stream even with a full prefix.
+         call elements(known,[1,upper],16)
          do retry=1,6
-            do k=2,min(6,hi)
-               if(k/=2.and.k/=hi.and.(k/=n.or.first/=0))call probe([k,0],0)
-               if(self%sized)then
+            do k=amount+1,min(amount+5,hi)
+               if(k/=amount+1.and.k/=hi.and.(k/=n.or.changed))call probe([k,zeros],0)
+               if(bound(k)/=upper)then
                   do j=1,5
-                     call probe([k],1)
+                     call probe([k],amount)
                   end do
                end if
             end do
-            do k=1,min(5,hi)
-               if(.not.known(k))call probe([1,k],0)
-               known(k)=.true.
-            end do
+            call elements(known,[(j,j=1,min(5,upper))],0)
          end do
       end do
-      call emit([1,0],'final',.false.)
+      call emit([amount,zeros],'final',.false.)
+    end subroutine
+
+    subroutine elements(known,values,extra)
+      logical,intent(inout)::known(:,0:)
+      integer,intent(in)::values(:),extra
+      integer::row(size(known,1)),i,j,x
+      do i=1,size(row)
+         do j=1,size(values)
+            x=values(j)
+            if(known(i,x))cycle
+            known(i,x)=.true.
+            row=0
+            row(i)=x
+            call probe([size(row),row],extra)
+         end do
+      end do
     end subroutine
 
     subroutine probe(prefix,extra)
@@ -684,8 +743,7 @@ contains
       integer::row(1+min(prefix(1),size(prefix)-1+extra)),j,upper
       type(test_case)::tc
       if(extra>0)call self%root%next_case(tc)
-      upper=self%maximum
-      if(self%sized)upper=upper/prefix(1)
+      upper=bound(prefix(1))
       row(:size(prefix))=prefix
       do j=size(prefix)+1,size(row)
          row(j)=int(tc%integer(0_wide,int(upper,wide)))

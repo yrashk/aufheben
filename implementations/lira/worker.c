@@ -266,10 +266,10 @@ struct plan {
     U divisor, maximum, shared, rejected, mode;
     int64_t fail_through;
     U verdict, limit;
-    unsigned char envelope[24];
+    unsigned char envelope[32];
     U fail_at, encoded_length;
 };
-_Static_assert(sizeof(struct plan)==2304 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==2312 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
@@ -409,7 +409,8 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget)
     int64_t hi=json_object_get_int64(get(p,"hi"));
     int64_t divisor=get(p,"multiple_of") ? json_object_get_int64(get(p,"multiple_of")) : 1;
     int64_t start=json_object_get_int64(get(p,"fail_at"));
-    if (start<0 || start>1 || (start==1 && (hi<1 || hi>10 || divisor!=1))) return 0;
+    int64_t end=get(p,"fail_through") ? json_object_get_int64(get(p,"fail_through")) : hi;
+    if (start<0 || start>2 || (start>0 && (hi>10 || (divisor>2 && divisor<=hi && divisor<=end)))) return 0;
     if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
         json_object_get_int64(get(p,"lo")) || divisor<1 ||
         (get(p,"fail_through") && (!get(p,"fail_at") || json_object_get_int64(get(p,"fail_through"))<start)) ||
@@ -426,8 +427,11 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget)
     fputs("{\"trace\":[",stdout);
     U status=check(table,state.streams,json_object_get_uint64(seed),budget);
     if (status==3) {
-        unsigned char encoded[33];
-        EVP_EncodeBlock(encoded,state.envelope,state.encoded_length);
+        unsigned char encoded[45], compressed[32];
+        U scratch[18750]={0};
+        U size=pack(scratch,state.envelope+1,state.encoded_length-1,compressed);
+        if (size) EVP_EncodeBlock(encoded,compressed,size);
+        else EVP_EncodeBlock(encoded,state.envelope,state.encoded_length);
         fputs("],\"result\":{\"status\":\"fail\",\"draws\":[",stdout);
         for (U i=0; i<=state.proposal[0]; i++) printf("%s%lu",i?",":"",state.proposal[i]);
         printf("],\"blob\":\"%s\"}}\n",encoded);

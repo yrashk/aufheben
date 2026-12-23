@@ -3,6 +3,7 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  checkPairSample();
   checkSingleSample();
   checkEmptySample();
   checkCountedSchedule();
@@ -707,5 +708,41 @@ void checkSingleSample() {
     );
     if (status != (shared ? 'fail' : 'pass'))
       throw StateError('late one-reading failure');
+  }
+}
+
+void checkPairSample() {
+  for (final group in [1, 2]) {
+    final events = <CountedEvent>[];
+    checkReadingCount(
+      seed: 1,
+      cases: 8,
+      maximum: 4,
+      ignoreBelow: 2,
+      minimumExclusive: 4,
+      multipleOf: group,
+      observe: events.add,
+    );
+    final shorter = events.firstWhere((e) => e.tape.first == 1);
+    if (shorter.tape.join(',') != '1,3' ||
+        shorter.verdict != (group == 1 ? 'pass' : 'reject') ||
+        events.singleWhere((e) => e.accepted).tape.join(',') != '2,0,0') {
+      throw StateError('pair reduction');
+    }
+  }
+  final events = <CountedEvent>[];
+  final status = checkReadingCount(
+    seed: 1,
+    cases: 8,
+    maximum: 4,
+    allowEmpty: true,
+    minimumExclusive: 1,
+    multipleOf: 2,
+    observe: events.add,
+  );
+  if (status != 'pass' ||
+      events.where((e) => e.verdict == 'reject').length != 12 ||
+      events.length != 20) {
+    throw StateError('filtered singleton should be unreachable');
   }
 }

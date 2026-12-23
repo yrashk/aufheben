@@ -588,3 +588,24 @@ The runner tries fresh values when the old range no longer applies.
 | --- | ---: | --- |
 | Four per reading | 6 | `[1, 0]` |
 | Four shared | 96 | `[1, 0]` |
+
+## What happens to a single reading?
+
+A meter sends a batch of two readings, 3 and 4. The property fails for
+batches of two to four. What happens when the runner tries keeping just
+the first reading? Run [`dart pairs.dart`](pairs.dart) to change the filter.
+
+```text
+Group 1  [1, 3]  pass
+Smallest failure  [2, 0, 0]
+Group 2  [1, 3]  reject
+Smallest failure  [2, 0, 0]
+```
+
+With `multipleOf: 1` the property sees the single reading. It passes
+because `ignoreBelow: 2` exempts small batches. With `multipleOf: 2`
+the filter drops the batch before the property runs.
+
+Try setting `ignoreBelow` and `minimumExclusive` to 1. Now only a
+singleton can fail. With the even filter, the runner spends all eight
+passing cases without finding a failure.

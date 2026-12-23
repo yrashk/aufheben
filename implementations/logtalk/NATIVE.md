@@ -66,5 +66,9 @@ object. It uses the [shared reducer](../prolog/NATIVE.md#shrinking-a-count-to-ze
 when zero fails and the upper bound is at most 65. When zero passes and one
 fails, the [single-item reducer](../prolog/NATIVE.md#keeping-one-reading)
 supports maxima from 1 to 10. The object tests check both the empty basket
-and a basket containing one free item. Larger failing minima and
-price-dependent shrinking remain open.
+and a basket containing one free item.
+
+The [pair reducer](../prolog/NATIVE.md#keeping-a-pair) supports maxima
+from 2 to 10 when one item passes or is rejected. The `paired_batch`
+object rejects odd counts and reproduces the final pair using its saved
+recording. Larger failing minima and price-dependent shrinking remain open.

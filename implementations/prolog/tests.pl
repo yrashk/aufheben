@@ -81,6 +81,34 @@ fail_count(_,fail).
 
 empty_only(N,V) :- ( N=:=0 -> V=pass ; V=fail ).
 
+paired_batch(N,V) :-
+    ( N mod 2 =\= 0 -> V=reject(false)
+    ; between(1,4,N) -> V=fail
+    ; V=pass ).
+
+two_reading_tests :-
+    run_counted(counted(6,shared),42,32,paired_batch,Steps,counterexample([0,0],Token)),
+    Token="AXicY2YAAi5GIMEEoaA8BgACLAAn",
+    replay_counted(integer(0,6),shared,Token,[0,0]),
+    length(Steps,296), nth1(7,Steps,step(generate,none,[4,0,1,0,1],fail,_)),
+    findall(X,member(step(shrink,_,[1,X],reject(false),_),Steps),[0,5,5,6,1,2,3]),
+    nth1(18,Steps,step(shrink,true,[2,0,1],fail,_)),
+    last(Steps,step(final,none,[2,0,0],fail,_)),
+    P=_{kind:"counted",lo:0,hi:6,fail_at:2,fail_through:4},
+    answer(_{program:P,seed:42,budget:32},Plain),
+    length(Plain.trace,62), Plain.result.blob=Token,
+    findall(D,(member(E,Plain.trace), E.phase=shrink, E.accepted=true, D=E.draws),
+            [[2,5,6],[2,0,0]]),
+    Filtered=P.put(_{sized:true,multiple_of:2,fail_at:1}),
+    answer(_{program:Filtered,op:"replay",blob:Token},R),
+    R.event.verdict=fail, R.event.draws=[2,0,0],
+    answer(_{program:Filtered.put(fail_through,1),op:"replay",blob:Token},Fixed),
+    Fixed.event.verdict=pass, Fixed.blob=Token,
+    Impossible=Filtered.put(_{hi:4,fail_through:1}),
+    answer(_{program:Impossible,seed:42,budget:8},Passed),
+    Passed.result.status=pass, length(Passed.trace,10),
+    findall(D,(member(E,Passed.trace),E.verdict=reject,D=E.draws),[[1,1],[3,0,1,0]]).
+
 one_reading_tests :-
     run_counted(counted(6,shared),8,1,empty_only,History,counterexample([0],Token)),
     Token="AAIAAAAACgEAAAABAAoBAAAAAA==",
@@ -278,6 +306,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    two_reading_tests,
     one_reading_tests,
     counted_failure_tests,
     counted_generation_tests,

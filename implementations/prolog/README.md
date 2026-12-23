@@ -293,6 +293,31 @@ recording. The judge sees the count 1 and the caller gets the list
 `[0]`. To reproduce the failure, keep the count with the reading in
 `Token`.
 
+### What if readings come in pairs?
+
+A sensor sends complete pairs. Ignore odd counts and flag batches of
+one to four readings. The order of those checks matters.
+
+```prolog
+paired_batch(N,V) :-
+    ( N mod 2 =\= 0 -> V=reject(false)
+    ; between(1,4,N) -> V=fail
+    ; V=pass ).
+```
+
+Load [tests.pl](tests.pl) and run the query.
+
+```prolog
+?- run_counted(counted(6,shared),42,32,paired_batch,Steps,
+               counterexample([0,0],Token)),
+   replay_counted(integer(0,6),shared,Token,[0,0]).
+```
+
+The first failure is `[0,1,0,1]`. Dropping all the readings gives a pass.
+Keeping one gives a rejection, even though 1 is inside the failure
+interval. The smallest failure is a pair of zeros. Try changing the
+interval to `between(1,1,N)`. Every count that could fail is now rejected.
+
 ## Let the first number tell you how many to read
 
 The meter now saves a count followed by its readings. The recording

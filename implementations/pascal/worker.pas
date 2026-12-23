@@ -446,7 +446,7 @@ begin
   Through := -1;
   if P.Find('fail_at') <> nil then begin
     MinimumCount := StrToInt(Digits(P.Elements['fail_at']));
-    if (Kind <> 'counted') or (MinimumCount < 0) or (MinimumCount > 1) then
+    if (Kind <> 'counted') or (MinimumCount < 0) or (MinimumCount > 2) then
       raise EUnsupported.Create('failure predicate');
     Through := P.Get('fail_through', MaxGeneratedCount);
     if Through < MinimumCount then raise EUnsupported.Create('invalid upper threshold');
@@ -481,8 +481,10 @@ begin
     Mask := 0;
     Share := P.Get('sized', False);
     if EvenOnly and Odd(Modulus) and (Modulus <= MaxGeneratedCount) then Modulus := Modulus * 2;
-    if (MinimumCount = 1) and ((Hi < 1) or (Hi > 10) or (Modulus <> 1)) then
-      raise EUnsupported.Create('unsupported singleton reduction');
+    { A window missing every admissible count needs no reducer. }
+    if (MinimumCount > 0) and (Modulus <= Through) and (Modulus <= Int64(Hi))
+       and ((Hi > 10) or (Modulus > 2)) then
+      raise EUnsupported.Create('unsupported counted reduction');
     Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus);
   end;
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then

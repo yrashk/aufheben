@@ -42,3 +42,13 @@
 01 ah-neighbour binary-long.
 01 ah-single-cache.
     02 ah-single-tried binary-char occurs 11.
+01 ah-minimum binary-long.
+01 ah-short-bound binary-long.
+01 ah-coordinate-index binary-long.
+01 ah-first-longer binary-long.
+01 ah-site-cache.
+    02 ah-site occurs 2.
+        03 ah-site-tried binary-char occurs 11.
+01 ah-order pic x(7) value '0124378'.
+01 ah-order-index binary-long.
+01 ah-short-share binary-long.

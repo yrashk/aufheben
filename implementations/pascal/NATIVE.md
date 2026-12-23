@@ -129,8 +129,8 @@ for `counted-zero` and `counted-continuation`.
 [`ReduceWindow`](README.md#what-if-an-empty-sample-passes)
 takes the inclusive lower and upper bounds of the failure window.
 For a lower bound of one, generation supports maxima from 1 to 10,
-both sizing modes and an optional divisor of one. Larger divisors
-and higher failing minima remain open.
+both sizing modes and an optional divisor of one. An even-count
+filter changes the smallest failure to a pair.
 
 The reducer first checks zero, keeps the first reading and tries
 lowering it. If the shared bound changes, the reducer draws one
@@ -142,3 +142,22 @@ At seed 8423265 all 32 varied-budget `counted-one` programs matched.
 An additional 220 runs covered every upper threshold at budgets one
 and twelve. All 164 failures replayed with both the original predicate
 and a raised threshold.
+
+### Counted failures at two
+
+The [pair example](README.md#what-if-the-meter-reads-in-pairs) covers
+the first admissible failing count of two. The worker supports
+`fail_at = 2` with divisor one or two, and `fail_at = 1` with divisor
+two. Maxima through ten support this reduction. Windows that contain
+no admissible count still run the generator and its filter checks.
+Higher failing minima remain open.
+
+Before retaining the pair, the reducer tries one original reading
+and three fresh ones. It tracks which singletons it has already
+tried. A shared maximum can change the bounds for longer samples,
+so the reducer can draw two more readings to probe those bounds.
+
+At seed 8423275 all 24 varied-budget programs in each of `counted-two`
+and `counted-filter-window` matched. Another 216 runs covered budgets
+one and twelve with shared and independent bounds. All 114 failures
+replayed with the original predicate and a raised threshold.
