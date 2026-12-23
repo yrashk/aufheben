@@ -1,0 +1,39 @@
+*> Public inputs and results. Only read the results when rec-ok is 1.
+01 rec-blob pic x(8192).
+01 rec-low pic x(4096).
+01 rec-high pic x(4096).
+01 rec-value pic x(4096).
+01 rec-canonical pic x(8192).
+01 rec-ok usage binary-char.
+01 rec-alphabet pic x(64) value 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.
+01 rec-envelope pic x(8192).
+01 rec-data pic x(1048576).
+01 rec-bytes pic x(1536).
+01 rec-size usage binary-long.
+01 rec-limit usage binary-long.
+01 rec-out-size usage binary-long-long.
+01 rec-pos usage binary-long.
+01 rec-i usage binary-long.
+01 rec-j usage binary-long.
+01 rec-k usage binary-long.
+01 rec-acc usage binary-long.
+01 rec-pad usage binary-long.
+01 rec-bits usage binary-long.
+01 rec-width usage binary-long.
+01 rec-tag usage binary-long.
+01 rec-len usage binary-long-long.
+01 rec-count usage binary-long-long.
+01 rec-depth usage binary-long.
+01 rec-frames.
+    02 rec-left usage binary-long-long occurs 101.
+01 rec-used usage binary-long.
+01 rec-negative usage binary-char.
+01 rec-limbs.
+    02 rec-part usage binary-long occurs 400.
+01 rec-carry usage binary-long-long.
+01 rec-chunk pic 9(9).
+01 rec-leading pic z(8)9.
+01 rec-a pic x(4096).
+01 rec-b pic x(4096).
+01 rec-order usage binary-long.
+01 rec-check pic x(4096).

@@ -9,7 +9,17 @@ copy "aufheben-data.cpy".
 01 input-size usage binary-long.
 01 compact-line pic x(8192).
 01 field-name pic x(24).
-01 field-token pic x(64).
+01 field-token pic x(8192).
+copy "recordings-data.cpy".
+01 replay-floor pic x(4096).
+01 replay-ceiling pic x(4096).
+01 replay-draw pic x(4096).
+01 replay-affine usage binary-char.
+01 replay-result pic s9(37) packed-decimal.
+01 replay-scale pic s9(18) packed-decimal.
+01 replay-offset pic s9(18) packed-decimal.
+01 replay-text pic -(37)9.
+01 replay-number pic x(4096).
 01 remaining-text pic x(8192).
 01 start-at usage binary-long.
 01 valid-count usage binary-long.
@@ -80,6 +90,10 @@ request-case.
     end-if
     move function substitute(compact-line, '["integer","', space, '"]', space) to compact-line
     move '"op":' to field-name perform extract-field
+    if field-token = '"replay"'
+        perform replay-case
+        exit paragraph
+    end-if
     if field-token not = space and field-token not = '"run"'
         perform unsupported exit paragraph
     end-if
@@ -415,3 +429,95 @@ emit-event.
                 ',"weights":null,"shrink_towards":0}}]}' with no advancing
     end-if.
 copy "aufheben.cpy".
+
+copy "recordings.cpy".
+
+replay-case.
+    move '"kind":' to field-name perform extract-field
+    evaluate field-token
+      when '"integer"' move 0 to replay-affine
+      when '"affine"' move 1 to replay-affine
+      when other perform unsupported exit paragraph
+    end-evaluate
+    move '"even_only":' to field-name perform extract-field
+    if field-token not = spaces perform unsupported exit paragraph end-if
+    move '"multiple_of":' to field-name perform extract-field
+    if field-token not = spaces perform unsupported exit paragraph end-if
+    move '"weights":' to field-name perform extract-field
+    if field-token not = spaces perform unsupported exit paragraph end-if
+    move '"shrink_towards":' to field-name perform extract-field
+    if field-token not = spaces perform unsupported exit paragraph end-if
+    move '"blob":' to field-name perform extract-field
+    compute scan-at = function length(function trim(field-token))
+    if scan-at < 3 perform unsupported exit paragraph end-if
+    if field-token(1:1) not = '"' or field-token(scan-at:1) not = '"'
+        perform unsupported exit paragraph
+    end-if
+    move field-token(2:scan-at - 2) to rec-blob
+    move 1 to rec-ok
+    move '"lo":' to field-name perform replay-field move field-token to rec-low
+    move '"hi":' to field-name perform replay-field move field-token to rec-high
+    move '"fail_at":' to field-name perform replay-field move field-token to replay-floor
+    move '"fail_through":' to field-name perform replay-field move field-token to replay-ceiling
+    if rec-ok = 0 perform unsupported exit paragraph end-if
+    perform rec-replay
+    if rec-ok = 0 perform unsupported exit paragraph end-if
+    move rec-value to replay-draw
+    if replay-affine = 1
+        if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
+        move '"scale":' to field-name perform affine-operand
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        compute replay-scale = function numval(field-token)
+        move '"offset":' to field-name perform affine-operand
+        if rec-ok = 0 perform unsupported exit paragraph end-if
+        compute replay-offset = function numval(field-token)
+        compute replay-result = function numval(rec-value) * replay-scale + replay-offset
+        move replay-result to replay-text
+        move function trim(replay-text) to replay-draw
+    end-if
+    move 'pass' to verdict-text
+    if replay-floor not = space
+        move replay-floor to rec-a move replay-draw to rec-b perform rec-compare
+        if rec-order <= 0
+            move 'fail' to verdict-text
+            if replay-ceiling not = space
+                move replay-draw to rec-a move replay-ceiling to rec-b perform rec-compare
+                if rec-order > 0 move 'pass' to verdict-text end-if
+            end-if
+        end-if
+    end-if
+    if rec-ok = 0 perform unsupported exit paragraph end-if
+    display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
+        function trim(verdict-text) '","draws":[' with no advancing
+    move replay-draw to replay-number perform display-integer
+    display '],"choice_nodes":[{"type":"integer","value":' with no advancing
+    move rec-value to replay-number perform display-integer
+    display ',"was_forced":false,"constraints":{"min_value":' with no advancing
+    move rec-low to replay-number perform display-integer
+    display ',"max_value":' with no advancing
+    move rec-high to replay-number perform display-integer
+    display ',"weights":null,"shrink_towards":0}}]}}'.
+
+replay-field.
+    perform extract-field
+    if function length(function trim(field-token)) > length of rec-value move 0 to rec-ok end-if.
+
+affine-operand.
+    perform extract-field
+    if function length(function trim(field-token)) > 18 or function test-numval(field-token) not = 0
+        move 0 to rec-ok
+    end-if.
+
+display-integer.
+    move replay-number to rec-a
+    if rec-a(1:1) = '-'
+        move '-9223372036854775808' to rec-b perform rec-compare
+        compute rec-order = 0 - rec-order
+    else
+        move '9223372036854775808' to rec-b perform rec-compare
+    end-if
+    if rec-order >= 0
+        display '["integer","' function trim(replay-number) '"]' with no advancing
+    else
+        display function trim(replay-number) with no advancing
+    end-if.

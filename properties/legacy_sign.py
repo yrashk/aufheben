@@ -37,7 +37,7 @@ def schedules(seed, count):
                            word=str(value))
 
 
-def probes(case):
+def probes(case, suffix=False):
     bits, tag, word = case['bits'], case['tag'], int(case['word'])
     negative = word - (1 << bits)
     x, other = (negative, word) if tag < 5 else (word, negative)
@@ -45,22 +45,36 @@ def probes(case):
     both = dict(kind='integer', lo=negative, hi=word, fail_at=x, fail_through=x)
     exact = dict(both, lo=x, hi=x)
     raw = tape(x)
-    for name, program, data, verdict in [
+    variants = [
         ('original', exact, raw, 'fail'),
         ('legacy', both, legacy, 'fail'),
         ('moved_window', dict(both, fail_at=other, fail_through=other), legacy, 'pass'),
         ('other_domain', dict(both, lo=other, hi=other, fail_at=other, fail_through=other), legacy, None),
         ('short', both, legacy[:-1], None),
-    ]:
+    ]
+    if suffix:
+        # A second legacy record is decoded but never consumed. Flip the
+        # signedness of just that record, then corrupt its width or length.
+        pair = b'\2' + legacy[1:] + legacy[4:]
+        opposite = pair[:-bits//8-1] + bytes([(tag+5) % 10]) + pair[-bits//8:]
+        unknown = pair[:-bits//8-1] + b'\x0b' + pair[-bits//8:]
+        variants = [
+            ('legacy', both, legacy, 'fail'),
+            ('opposite', both, opposite, 'fail'),
+            ('ignored', both, b'\1' + unknown[1:], 'fail'),
+            ('bad_width', both, unknown, None),
+            ('short', both, opposite[:-1], None),
+        ]
+    for name, program, data, verdict in variants:
         blob = envelope(data, case['compressed'])
-        if name == 'short':
+        if name in ('short', 'bad_width'):
             with redirect_stderr(io.StringIO()):
                 try:
                     ref.record(program, 0, blob)
                 except ref.h.InvalidArgument:
                     pass
                 else:
-                    raise ValueError('truncated legacy integer decoded')
+                    raise ValueError('invalid legacy integer decoded')
         else:
             oracle_check(program, 0, blob, [x] if verdict == 'fail' else None)
         req = dict(op='replay', program=ref.encode(program), blob=blob)
@@ -72,6 +86,7 @@ def main():
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--seed', type=int, default=1473001)
     parser.add_argument('--cases', type=int, default=32)
+    parser.add_argument('--suffix', action='store_true', help='validate unconsumed legacy records')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
     if args.cases < 1 or len(dict(args.worker)) != len(args.worker):
@@ -80,7 +95,7 @@ def main():
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
                   revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
                   seed=args.seed, count=args.cases, examples=cases, workers={})
-    examples = [list(probes(case)) for case in cases]
+    examples = [list(probes(case, args.suffix)) for case in cases]
     with ThreadPoolExecutor(max_workers=3) as pool:
         tasks = {key: pool.submit(measure, cmd, examples, 'legacy') for key, cmd in args.worker}
         for key, task in tasks.items():

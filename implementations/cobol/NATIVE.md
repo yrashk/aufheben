@@ -86,3 +86,18 @@ With hegeltest 0.6.1 and libhegel 0.53.8, the worker matched all 192
 copy histories at budget 24 and 96 flat, grouped and nested block
 histories at budgets 11 through 32. It also matched all 128 mixed
 block histories with positive, negative, reversed and nested fields.
+
+## Replaying one integer
+
+[Recording storage](recordings-data.cpy) and [replay procedures](recordings.cpy)
+provide a standalone copybook API. COBOL decodes base64, walks the declared
+V1 records, converts signed bytes to decimal groups of nine digits and
+returns just the consumed choice. System zlib decompresses the first stream.
+The current build uses the 64-bit Linux zlib ABI.
+
+The copybooks accept 8,192 base64 characters, 1 MiB of decoded data,
+1,536 bytes for the first integer, 4,096 characters per decimal bound
+and 100 nested clones. The JSON worker has a separate 8,191-character
+line limit. It can apply an affine map when the input and both operands
+each fit 18 decimal characters including the sign. Generation still
+uses signed 16-bit bounds.

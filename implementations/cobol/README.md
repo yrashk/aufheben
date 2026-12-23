@@ -46,7 +46,43 @@ subtraction and the first unequal pair prints its callback number.
 ---
 
 The free-format copybooks run with GnuCOBOL 3.2.0 on Linux x86-64.
-Run `make test` to compile and run the example and native checks.
+Install the system zlib development package (`zlib1g-dev` on Debian) for
+replay. Run `make test` to compile and run the examples and native checks.
+
+## Replay a negative balance
+
+Suppose an account used to allow an overdraft of 20. A saved balance
+of −1 was legal. Can you replay that same balance after removing the
+overdraft? Run `make build/replay && build/replay` to try it.
+
+```cobolfree
+identification division.
+program-id. saved-reading.
+data division.
+working-storage section.
+copy "recordings-data.cpy".
+procedure division.
+    move 'AAEAAAAAAP8=' to rec-blob
+    move '-20' to rec-low
+    move '20' to rec-high
+    perform rec-replay
+    if rec-ok not = 1 stop run returning 1 end-if
+    display function trim(rec-value)
+    move rec-canonical to rec-blob
+    move '0' to rec-low
+    perform rec-replay
+    if rec-ok = 0 display 'Outside the new range' end-if
+    goback.
+copy "recordings.cpy".
+```
+
+[The program](replay.cob) prints `-1`, then `Outside the new range`.
+The first call converts a legacy signed byte to the current recording
+format. The second call reads that new recording with a lower bound of
+zero. Check `rec-ok` before using either `rec-value` or `rec-canonical`.
+
+Try keeping the lower bound at `'-1'`. The second replay now succeeds
+because the interval includes its endpoints.
 
 ## Write an addition property
 
@@ -78,7 +114,7 @@ hegeltest 0.6.1 and libhegel 0.53.8. Integer intervals can span the
 full signed 16-bit range from −32,768 through 32,767. The protocol adapter targets
 scalar requests below 8,192 characters with budgets through 1,000.
 It includes rejection filters, health checks and exhaustion. Wider
-intervals, arbitrary compound generators, shrinking, blob replay and independent
+intervals, arbitrary compound generators, shrinking, multi-draw replay and independent
 corpus verification remain open.
 
 ## Keep a Boolean stream across tuple levels
