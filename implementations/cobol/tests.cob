@@ -40,6 +40,25 @@ procedure division.
     perform ah-next-case
     perform ah-draw-integer
     if ah-value not = -88 stop run returning 1 end-if
+    *> The adjacent binary64 probabilities straddle the next word.
+    move 1543962 to ah-seed
+    move 0.706340004723616 to ah-probability
+    perform ah-start
+    perform ah-next-case
+    perform ah-draw-boolean
+    if ah-cut not = 13029673296159340544 or ah-boolean not = 0
+        stop run returning 1
+    end-if
+    move 0.7063400047236161 to ah-probability
+    perform ah-start
+    perform ah-next-case
+    perform ah-draw-boolean
+    if ah-cut not = 13029673296159342592 or ah-boolean not = 1
+        stop run returning 1
+    end-if
+    move 5.421010862427522e-20 to ah-probability
+    perform ah-probability-cut
+    if ah-cut not = 1 stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".

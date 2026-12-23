@@ -29,3 +29,19 @@ the random word. The worker now preserves the original probability for
 observations and maps tiny positives to the least positive decimal in
 the sampler. Its threshold is still zero and the word is consumed.
 The [worker regression](Makefile) checks this distinction.
+
+## Adjacent Boolean probabilities
+
+Use seed 1543962 and budget one. The draw compares the word
+`13029673296159342338` to an exclusive upper bound. With
+`0.706340004723616`, the reference returns false. The next binary64
+probability `0.7063400047236161` returns true. The initial COBOL worker
+returned false twice because multiplying the second **decimal** by 2⁶⁴
+and truncating gave `13029673296159341987`. The corresponding binary64
+threshold is `13029673296159342592`.
+
+The [sampler](aufheben.cpy) now normalizes the decimal coefficient, rounds
+the binary significand to nearest with ties to even, and then computes
+the unsigned threshold. The [tests](tests.cob) pin both decisions and
+the threshold near 2⁻⁶⁴. With GnuCOBOL 3.2.0, all 32 decision probes,
+64 endpoint probes and 32 fair-coin histories matched after this change.

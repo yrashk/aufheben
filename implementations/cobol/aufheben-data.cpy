@@ -4,7 +4,7 @@
 01 ah-min usage binary-long.
 01 ah-max usage binary-long.
 01 ah-value usage binary-long.
-01 ah-probability pic 9v9(33) packed-decimal value 0.5.
+01 ah-probability pic 9v9(37) packed-decimal value 0.5.
 01 ah-boolean usage binary-char unsigned.
 
 *> Internal state. Binary words use the machine representation so CBL_XOR
@@ -39,4 +39,7 @@
 01 ah-size usage binary-long.
 01 ah-absolute usage binary-long.
 01 ah-threshold pic 9v99.
+01 ah-denominator pic 9(36) packed-decimal.
+01 ah-significand pic 9(16) packed-decimal.
+01 ah-cut pic 9(20) packed-decimal.
 01 ah-low usage binary-double unsigned.

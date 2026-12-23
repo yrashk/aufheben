@@ -89,13 +89,13 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-probability = function numval-f(field-token)
-        *> Positive probabilities below the 33-digit decimal resolution
+        *> Positive probabilities below the 37-digit decimal resolution
         *> still consume a word and have an unforced zero threshold.
         if ah-probability = 0
             perform varying scan-at from 1 by 1 until scan-at > length of field-token
                 if field-token(scan-at:1) = 'E' or space exit perform end-if
                 if field-token(scan-at:1) >= '1' and field-token(scan-at:1) <= '9'
-                    move 0.000000000000000000000000000000001 to ah-probability
+                    move 0.0000000000000000000000000000000000001 to ah-probability
                     exit perform
                 end-if
             end-perform

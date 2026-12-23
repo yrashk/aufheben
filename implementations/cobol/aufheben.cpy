@@ -107,9 +107,25 @@ ah-draw-boolean.
         when ah-probability = 0 or ah-simple = 1 continue
         when other
             perform ah-step
-            compute ah-x = ah-probability * ah-base
-            if ah-mixed < ah-x move 1 to ah-boolean end-if
+            perform ah-probability-cut
+            if ah-mixed < ah-cut move 1 to ah-boolean end-if
     end-evaluate.
+
+*> Match the binary64 probability represented by the decimal token.
+*> Normalize into [2**52, 2**53) and round its significand once.
+*> For p below 2**-65 the entire rounded cut is smaller than one.
+ah-probability-cut.
+    if ah-probability * ah-base < 0.5
+        move 0 to ah-cut
+        exit paragraph
+    end-if
+    move 9007199254740992 to ah-denominator
+    perform until ah-probability * ah-denominator >= 4503599627370496
+        multiply 2 by ah-denominator
+    end-perform
+    compute ah-significand rounded mode is nearest-even =
+        ah-probability * ah-denominator
+    compute ah-cut = ah-significand * ah-base / ah-denominator.
 
 ah-draw-integer.
     if ah-min < -255 or ah-max > 255 or ah-min > ah-max or ah-max - ah-min > 255
