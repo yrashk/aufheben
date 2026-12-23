@@ -127,9 +127,6 @@ func ExecuteProgram(line []byte) (out []byte) {
 	var result object
 	switch req["op"] {
 	case nil, "run":
-		if p["kind"] == "counted-sum" {
-			panic("counted-sum requires replay")
-		}
 		result = program(p, unsigned(req["seed"]), int(req["budget"].(int64)))
 	case "replay":
 		if p["kind"] == "counted" || p["kind"] == "counted-sum" || p["kind"] == "streams" {

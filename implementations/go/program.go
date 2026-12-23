@@ -353,6 +353,15 @@ func program(p object, seed uint64, budget int) object {
 	if budget < 1 {
 		panic("invalid budget")
 	}
+	if p["kind"] == "counted-sum" {
+		hi := p["hi"].(int64)
+		if p["shrink"] != false || budget > 24 || hi < 1 || hi > 10 || p["fail_at"] == nil ||
+			asBig(p["fail_at"]).Sign() < 0 ||
+			(p["fail_through"] != nil && asBig(p["fail_through"]).Cmp(asBig(p["fail_at"])) < 0) ||
+			(p["multiple_of"] != nil && asBig(p["multiple_of"]).Sign() < 1) {
+			panic("unsupported counted total generation")
+		}
+	}
 	r := seeded(seed)
 	valid, invalid := 0, 0
 	seen := map[string]bool{}
@@ -398,15 +407,37 @@ func program(p object, seed uint64, budget int) object {
 	if result["status"] == "fail" {
 		if p["kind"] == "counted" {
 			trace, result = shrinkCounted(p, trace, r)
-		} else if p["kind"] == "streams" {
-			if p["shrink"] == true {
-				trace, result = shrinkStream(p, trace, failing, r)
-			} else {
-				trace, result = confirmStreams(p, trace, failing.tape())
-			}
+		} else if p["kind"] == "streams" && p["shrink"] == true {
+			trace, result = shrinkStream(p, trace, failing, r)
+		} else if p["kind"] == "counted-sum" || p["kind"] == "streams" {
+			trace, result = confirmFailure(p, trace, failing.tape())
 		} else {
 			trace, result = shrink(p, trace, r)
 		}
 	}
 	return object{"trace": trace, "result": result}
+}
+
+// Without shrinking, confirm the generated tape four times before the final callback.
+func confirmFailure(p object, trace []object, tape []any) ([]object, object) {
+	encoded, err := blob(tape)
+	if err != nil {
+		panic(err)
+	}
+	for i := 0; i < 5; i++ {
+		phase := "unreported"
+		if i == 4 {
+			phase = "final"
+		}
+		tc := newCase(nil, tape)
+		e := tc.event(p, phase)
+		if !tc.matches(tape) || e["verdict"] != "fail" {
+			panic(errDidNotReproduce)
+		}
+		if phase == "unreported" {
+			e["choice_nodes"] = nil
+		}
+		trace = append(trace, e)
+	}
+	return trace, object{"status": "fail", "draws": trace[len(trace)-1]["draws"], "blob": encoded}
 }

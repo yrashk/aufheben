@@ -331,7 +331,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         }
         return lo<=hi
     case "counted","counted-sum":
-        if kind=="counted-sum" && !replay {return false}
+        if kind=="counted-sum" && !replay && ((p["shrink"].(bool) or_else true) || "fail_at" not_in p) {return false}
         hi,high,ok := number(p["hi"])
         return num(p["lo"])==0 && ok && !high && hi>=0 && (hi<=1024 || replay && hi<=i128(max(int)))
     case "tuple","branch":
@@ -361,6 +361,7 @@ run :: proc(req: j.Object,budget:=32) -> string {
     d := Data{p=p,replay=replay,allocator=context.allocator,events=strings.builder_make()}
     settings := h.Settings{test_cases=int(req["budget"].(i64) or_else i64(budget)),seed=u64(num(req["seed"])),
                            database="",print_blob=false,observe=observe,observer_data=&d}
+    if kind=="counted-sum" && !replay {settings.phases=h.Phases{.Generate}}
     if p["suppress_filter"].(bool) or_else false {settings.suppress_health_checks=h.Health_Checks{.Filter_Too_Much}}
     if replay {
         settings.reproduce = req["blob"].(string) or_else ""

@@ -135,5 +135,6 @@ This change covers both native Ruby paths. Upstream bindings are unchanged.
 
 The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
-count and unused suffix contribute nothing. Generation and shrinking by
-total remain open.
+count and unused suffix contribute nothing. With `shrink: false`,
+generation stops at the first failure. The engine replays the failure with `shrink_counted: false`.
+Shrinking by total remains open.

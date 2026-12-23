@@ -59,4 +59,16 @@ returns the checked prefix even when a raised threshold passes.
 [The native tests](tests/check.nim) also change the divisor to
 exercise rejection.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+[`generate`](src/hegel/generation.nim) replays the failing choices
+through the same callback four times, then once with complete choice
+nodes. The [tests](tests/check.nim) compare this result with the
+shared budget on the same seed.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

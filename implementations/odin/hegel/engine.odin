@@ -158,13 +158,15 @@ finish :: proc(e: ^Engine,trial: Trial,root: ^Root) {
     nodes := trial.nodes
     xs := make([]Value,len(nodes))
     for node,i in nodes {xs[i] = node.value}
-    for _ in 0..<5 {
+    shrinking := .Shrink in (e.opts.phases.? or_else ALL_PHASES)
+    checks := shrinking ? 5 : 4
+    for _ in 0..<checks {
         if execute(e,"unreported",tape=xs).kind!=.Failed {
             run_error(e,"Flaky")
             return
         }
     }
-    if .Shrink in (e.opts.phases.? or_else ALL_PHASES) {
+    if shrinking {
         if spec,ok := trial.counted.?; ok && len(xs)>0 && xs[0].x==i128(len(xs)-1) {
             xs = reduce_counted(e,root,spec,xs)
         } else if bounds,ok := trial.list_spec.?; ok && variable_list(trial,bounds) {

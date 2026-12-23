@@ -120,7 +120,10 @@ module Portable
     p = request.fetch(:program)
     fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid binary text characters float].include?(p[:kind])
     replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted counted-sum].include?(p[:kind]))
-    raise NotImplementedError, "counted-sum requires replay" if !replay && p[:kind] == "counted-sum"
+    by_total = p[:kind] == "counted-sum"
+    if !replay && by_total && (p[:shrink] != false || !p[:fail_at])
+      raise NotImplementedError, "counted-sum requires a threshold and shrink=false"
+    end
     if replay
       blob = request.fetch(:blob)
       raise ArgumentError, "missing blob" unless blob.is_a?(String)
@@ -131,7 +134,7 @@ module Portable
     gen = compile(p) unless replay && p[:kind] == "streams"
     trace = []
     engine = Hegel::Engine.new(seed: replay ? 0 : request[:seed], test_cases: request.fetch(:budget,32),
-                               suppress: p[:suppress_filter], shrink_branches: p[:shrink], observer: trace.method(:<<)) do |tc|
+                               suppress: p[:suppress_filter], shrink_counted: !by_total, shrink_branches: p[:shrink], observer: trace.method(:<<)) do |tc|
       x = case p[:kind]
           when "streams"
             streams = [tc]

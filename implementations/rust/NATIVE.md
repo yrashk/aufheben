@@ -137,4 +137,17 @@ The [shared worker](src/bin/check.rs) calls each frontend’s
 `IBig`. Both worker test suites include
 `counted_sum_excludes_count_and_trailing_choice`.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+Both frontends use
+[`Settings::shrink_counted(false)`](src/lib.rs) to confirm the original
+packet four times and report it once. The worker test
+`counted_sum_confirms_the_first_packet` checks the unreported phases
+and the explicit final observation.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

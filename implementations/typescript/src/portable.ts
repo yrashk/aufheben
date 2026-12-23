@@ -6,7 +6,7 @@ import { bits, real } from "./floats.js";
 type Program =
   | { kind: "streams"; steps: (["clone" | "boolean", number] | ["int", number, bigint?, bigint?])[];
       lo: bigint; hi: bigint; shrink?: boolean; fail_at?: bigint; fail_through?: bigint }
-  | { kind: "counted" | "counted-sum"; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
+  | { kind: "counted" | "counted-sum"; shrink?: boolean; lo: bigint; hi: bigint; sized?: boolean; multiple_of?: bigint;
       fail_at?: bigint; fail_through?: bigint }
   | {
       kind: "characters";
@@ -212,7 +212,7 @@ function supportedCounted(p: Extract<Program, { kind: "counted" | "counted-sum" 
 }
 export function supported(p: Program): boolean {
   if (p.kind === "streams") return true;
-  if (p.kind === "counted-sum") return false;
+  if (p.kind === "counted-sum") return p.shrink === false && p.fail_at !== undefined && supportedCounted(p, 65n);
   if (p.kind === "counted")
     return supportedCounted(p, 65n);
   if (p.kind === "float") return true;
@@ -354,7 +354,7 @@ export function run({ seed, budget = 32, program }: Request) {
   let draws: unknown[] = [];
   const result = execute(
     property(program, (x) => (draws = eventDraws(program, x))),
-    { seed, testCases: budget },
+    { seed, testCases: budget, shrinkCounted: program.kind !== "counted-sum" },
     (out, phase, accepted) => {
       if (out.verdict === "fail" && out.error !== failure) throw out.error;
       trace.push({

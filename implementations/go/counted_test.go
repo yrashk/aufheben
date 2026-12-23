@@ -67,3 +67,21 @@ func TestReplayCountedSum(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateCountedSum(t *testing.T) {
+	p := object{"kind": "counted-sum", "lo": int64(0), "hi": int64(10), "fail_at": int64(13), "shrink": false}
+	r := program(p, 275, 1)
+	trace := r["trace"].([]object)
+	if len(trace) != 6 || trace[5]["phase"] != "final" || r["result"].(object)["blob"] != "AXicY2EAAi5GIMEModhReMwABDgAQQ==" {
+		t.Fatal(r)
+	}
+	for _, e := range trace[1:5] {
+		if e["phase"] != "unreported" || e["choice_nodes"] != nil {
+			t.Fatal(e)
+		}
+	}
+	p["sized"] = true
+	if program(p, 275, 1)["result"].(object)["status"] != "pass" {
+		t.Fatal("shared packet exceeded its limit")
+	}
+}

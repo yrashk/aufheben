@@ -172,4 +172,16 @@ count still determines the reading bounds. Run
 `v -cc tcc test list_replay_test.v` to check the threshold and
 the canonical prefix.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+[`Counted.check_total`](hegel/counted.v) passes the sum of the readings
+to a native callback. It confirms a failure four times and emits the
+original choices in the final event. Run
+`v -cc tcc test hegel/counted_test.v` to compare the two limits.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

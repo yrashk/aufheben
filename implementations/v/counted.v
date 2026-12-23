@@ -9,10 +9,19 @@ fn counted_run(s hegel.Settings, p Object) !string {
 	if divisor <= 0 { return error('invalid divisor') }
 	threshold := 'fail_at' in p
 	start := if threshold { signed(p['fail_at']!)! } else { i64(0) }
-	last := if 'fail_through' in p { signed(p['fail_through']!)! } else { g.high }
-	return response(g.check(s, fn [even, divisor, threshold, start, last] (n i64) hegel.Verdict {
+	total := p['kind']!.str() == 'counted-sum'
+	last := if 'fail_through' in p { signed(p['fail_through']!)! } else if total { i64(max_i64) } else { g.high }
+	if total {
+		shrink := p['shrink']!
+		if shrink !is bool || shrink.bool() || !threshold || start < 0 || last < start {
+			return error('invalid total settings')
+		}
+	}
+	property := fn [even, divisor, threshold, start, last] (n i64) hegel.Verdict {
 		if (even && n % 2 != 0) || n % divisor != 0 { return .reject }
 		if threshold && n >= start && n <= last { return .fail }
 		return .pass
-	})!)
+	}
+	if total { return response(g.check_total(s, property)!) }
+	return response(g.check(s, property)!)
 }

@@ -530,3 +530,16 @@ block:
   doAssert replayResponse(p, packet)["event"]["verdict"].str == "pass"
   p["multiple_of"] = %3
   doAssertRaises(ValueError): discard replayResponse(p, packet)
+
+block:
+  let p = %*{"kind":"counted-sum","lo":0,"hi":10,"fail_at":13,"shrink":false}
+  let run = generate(p,seeded(275),1)
+  doAssert run["result"]["draws"] == %*[3,7,3,3]
+  doAssert run["trace"].len == 6
+  for i in 1..4:
+    doAssert run["trace"][i]["phase"].str == "unreported"
+    doAssert run["trace"][i]["choice_nodes"].kind == JNull
+  p["sized"] = %true
+  doAssert generate(p,seeded(275),1)["result"]["status"].str == "pass"
+  p["shrink"] = %true
+  doAssertRaises(ValueError): discard generate(p,seeded(275),1)

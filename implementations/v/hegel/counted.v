@@ -9,6 +9,7 @@ pub type CountProperty = fn (i64) Verdict
 
 struct CountSearch {
 	spec     Counted
+	total    bool
 	property CountProperty @[required]
 mut:
 	rng     Stream
@@ -65,17 +66,32 @@ fn (mut d CountSearch) trial(prefix []i64, extra int, minimal bool, phase Phase,
 		xs << x
 		nodes << Choice{ value: x, high: bound }
 	}
-	v := if xs.len == n + 1 { d.property(n) } else { Verdict.interrupted }
+	mut metric := n
+	if d.total {
+		metric = 0
+		for reading in xs[1..] { metric += reading }
+	}
+	v := if xs.len == n + 1 { d.property(metric) } else { Verdict.interrupted }
 	e := Event{ phase: phase, draws: xs, nodes: nodes, verdict: v, accepted: eligible && v == .fail }
 	d.trace << e
 	return e
 }
 
 pub fn (g Counted) check(s Settings, property CountProperty) !Report {
+	return g.check_mode(s, property, false)
+}
+
+// Evaluate the reading total and keep the original failing packet.
+pub fn (g Counted) check_total(s Settings, property CountProperty) !Report {
+	if g.high < 1 || g.high > 10 || s.budget > 24 { return error('invalid total settings') }
+	return g.check_mode(s, property, true)
+}
+
+fn (g Counted) check_mode(s Settings, property CountProperty, total bool) !Report {
 	if g.low != 0 || g.high < 0 || g.high > 1024 || s.budget < 1 {
 		return error('invalid count settings')
 	}
-	mut d := CountSearch{ spec: g, property: property, rng: root(s.seed) }
+	mut d := CountSearch{ spec: g, total: total, property: property, rng: root(s.seed) }
 	mut seen := map[string]bool{}
 	mut source := Event{}
 	mut left, mut valid, mut bad := 0, 0, 0
@@ -97,12 +113,13 @@ pub fn (g Counted) check(s Settings, property CountProperty) !Report {
 		if e.verdict == .fail {
 			d.initial = e.draws.clone()
 			d.best = e.draws.clone()
-			for _ in 0 .. 5 {
+			checks := if total { 4 } else { 5 }
+			for _ in 0 .. checks {
 				if d.trial(d.initial, 0, false, .unreported, false).verdict != .fail {
 					return error('unstable counted property')
 				}
 			}
-			d.reduce()!
+			if !total { d.reduce()! }
 			last := d.trial(d.best, 0, false, .final, false)
 			if last.verdict != .fail { return error('unstable counted minimum') }
 			return Report{ status: .fail, trace: d.trace, blob: encode(last.nodes)! }

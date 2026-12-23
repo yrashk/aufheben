@@ -17,6 +17,7 @@ export enum HealthCheck {
   FilterTooMuch = "filter_too_much",
 }
 export interface Settings {
+  shrinkCounted?: boolean;
   suppressHealthCheck?: HealthCheck[];
   derandomize?: boolean;
   database?: typeof Database.disabled;
@@ -384,7 +385,8 @@ export function execute(
         ));
       const branched = nodes.some(n => n.type === "clone");
       if (branched || outcome.tc.counted || list || (nodes.length === 1 && first.type === "integer")) {
-        const confirmations = branched && !outcome.tc.shrinkChildren ? 4 : 5;
+        const keepCounted = outcome.tc.counted && settings.shrinkCounted === false;
+        const confirmations = keepCounted || (branched && !outcome.tc.shrinkChildren) ? 4 : 5;
         for (let i = 0; i < confirmations; i++) {
           const confirmation = invoke(fn, null, tape);
           observe?.(confirmation, "unreported");
@@ -406,7 +408,7 @@ export function execute(
         if (branched) {
           if (outcome.tc.shrinkChildren) tape = shrinkClones(nodes, evaluate);
         } else if (outcome.tc.counted && tape.length === Number(first.value) + 1) {
-          tape = shrinkCounted(tape.map(Number), outcome.tc.counted, stream, evaluate);
+          if (!keepCounted) tape = shrinkCounted(tape.map(Number), outcome.tc.counted, stream, evaluate);
         } else if (list && element.type === "integer") {
           const xs = nodes.flatMap((n) => (n.type === "integer" ? [n.value] : []));
           tape = shrinkList(xs, element.constraints.max_value, outcome.tc.listMin, max, stream, evaluate);

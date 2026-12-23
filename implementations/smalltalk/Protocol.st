@@ -127,7 +127,7 @@ answer: request
     (request at: 'op' ifAbsent: ['run']) = 'run'
         ifFalse: [self error: 'Unsupported operation'].
     p := request at: 'program'.
-    (p at: 'kind') = 'counted' ifTrue: [^ AufhebenCounted answer: request].
+    (#('counted' 'counted-sum') includes: (p at: 'kind')) ifTrue: [^ AufhebenCounted answer: request].
     (p at: 'kind') = 'float' ifTrue: [^ AufhebenFloatGeneration answer: request].
     (#('binary' 'ipv4' 'ipv6' 'uuid' 'text') includes: (p at: 'kind'))
         ifTrue: [^ AufhebenByteGeneration answer: request].

@@ -355,7 +355,18 @@ fn run(req: &J) -> J {
         "replay" => true,
         _ => panic!("unsupported operation"),
     };
-    assert!(!total || replay, "counted-sum requires replay");
+    if total && !replay {
+        assert!(
+            p["shrink"] == false
+                && matches!(p["hi"].as_u64(), Some(1..=10))
+                && matches!(req["budget"].as_u64(), Some(1..=24))
+                && !p["fail_at"].is_null()
+                && big(&p["fail_at"]) >= IBig::ZERO
+                && (p["fail_through"].is_null() || big(&p["fail_through"]) >= big(&p["fail_at"]))
+                && (p["multiple_of"].is_null() || big(&p["multiple_of"]) > IBig::ZERO),
+            "unsupported counted total generation"
+        );
+    }
     let count_max = if counted {
         let hi = p["hi"].as_u64().and_then(|n| usize::try_from(n).ok());
         assert!(
@@ -500,6 +511,7 @@ fn run(req: &J) -> J {
     let runner = Hegel::new(body).settings(
         Settings::new()
             .shrink_clones(!streams || p["shrink"] == true)
+            .shrink_counted(!total)
             .test_cases(budget)
             .seed(Some(seed))
             .suppress_filter(p["suppress_filter"] == true),
@@ -922,4 +934,20 @@ fn counted_sum_excludes_count_and_trailing_choice() {
     assert_eq!(event["verdict"], "fail");
     request["program"]["fail_at"] = json!(35);
     assert_eq!(run(&request)["event"]["verdict"], "pass");
+}
+
+#[test]
+fn counted_sum_confirms_the_first_packet() {
+    let mut request = json!({"seed":275,"budget":1,"program":{"kind":"counted-sum",
+        "lo":0,"hi":10,"shrink":false,"fail_at":13}});
+    let failure = run(&request);
+    assert_eq!(failure["result"]["draws"], json!([3, 7, 3, 3]));
+    assert_eq!(failure["trace"].as_array().unwrap().len(), 6);
+    for i in 1..5 {
+        assert_eq!(failure["trace"][i]["phase"], "unreported");
+        assert_eq!(failure["trace"][i]["choice_nodes"], J::Null);
+    }
+    assert_eq!(failure["trace"][5]["phase"], "final");
+    request["program"]["sized"] = json!(true);
+    assert_eq!(run(&request)["result"]["status"], "pass");
 }

@@ -169,4 +169,16 @@ The predicate adds `draws[1..]` in an `i256` accumulator and
 checks divisibility before the failure interval. `zig build test`
 exercises rejection and the failure boundary.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+Set `.sum_readings = true` and `.shrink_counted = false` on a
+[`Program`](src/hegel.zig) of kind `.counted`. After four unreported
+checks the runner invokes the property one last time on the original
+choices. `zig build test` compares shared and independent limits.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

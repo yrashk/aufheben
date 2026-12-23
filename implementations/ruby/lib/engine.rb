@@ -13,13 +13,14 @@ module Hegel
     Outcome = Data.define(:tc, :verdict, :error)
     attr_reader :final, :blob
 
-    def initialize(seed:, test_cases:, suppress: false, shrink_branches: true, observer: nil, &property)
+    def initialize(seed:, test_cases:, suppress: false, shrink_branches: true, shrink_counted: true, observer: nil, &property)
       raise ArgumentError, "property required" unless property
       unless test_cases.is_a?(Integer) && test_cases.between?(1, Stream::MASK)
         raise ArgumentError, "expected a positive test_cases budget"
       end
       @rng = Stream.seeded(seed || Random.new_seed & Stream::MASK)
       @shrink_branches = shrink_branches
+      @shrink_counted = shrink_counted
       @budget, @suppress, @observer, @property = test_cases, suppress, observer, property
     end
 
@@ -78,7 +79,8 @@ module Hegel
     def reduce(tc)
       tape = tc.values
       if tc.root.is_a?(Array) && tc.root.first == :counted && tape.size == tape.first+1
-        confirm(tape, 5)
+        confirm(tape, @shrink_counted ? 5 : 4)
+        return replay(Blob.encode(tape)) unless @shrink_counted
         reducer = Counted.new(tape, *tc.root.drop(1)) do |prefix, extra, adopt|
           stream = @rng.spawn if extra.positive?
           invoke(stream, prefix, "shrink", adopt, true, choice_limit: prefix.size+extra)

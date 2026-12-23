@@ -243,8 +243,6 @@ proc event*(tc: TestCase, p: JsonNode, phase = "generate"): JsonNode =
         of "boolean": draws.add(parent.draw(%*{"kind":"boolean"}))
         else: raise newException(ValueError,"unsupported stream operation")
     elif p["kind"].str in ["counted", "counted-sum"]:
-      if p["kind"].str == "counted-sum" and phase != "final":
-        raise newException(ValueError,"counted-sum requires replay")
       let lo = p["lo"].asInt
       let hi = p["hi"].asInt
       let n = tc.intDraw(lo, hi)
@@ -317,6 +315,13 @@ include clone_shrink
 
 proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
   if budget <= 0: raise newException(ValueError,"invalid budget")
+  if p["kind"].str == "counted-sum":
+    if not p.hasKey("shrink") or p["shrink"] != %false or budget > 24 or
+        p["lo"].asInt != 0 or p["hi"].asInt notin 1..10 or not p.hasKey("fail_at") or
+        p["fail_at"].asBig < initBigInt(0) or
+        (p.hasKey("fail_through") and p["fail_through"].asBig < p["fail_at"].asBig) or
+        (p.hasKey("multiple_of") and p["multiple_of"].asBig <= initBigInt(0)):
+      raise newException(ValueError,"unsupported counted total generation")
   var valid, invalid = 0
   var seen = initHashSet[seq[JsonNode]]()
   let trace = newJArray()
@@ -351,17 +356,18 @@ proc generate*(p: JsonNode, rng: Stream, budget: int): JsonNode =
           emit(initCase(rng.spawn, proposal))
           if done: break
   if outcome["status"].str == "fail":
-    if p["kind"].str == "streams":
+    if p["kind"].str in ["streams", "counted-sum"]:
       let shrinking = p{"shrink"}.getBool
       let initial = trace[^1]["choice_nodes"].elems
       var tape = values(initial)
       for i in 1..(4+ord(shrinking)):
         let e = initCase(nil,tape,true).event(p,"unreported")
+        if e["verdict"].str != "fail": raise newException(ValueError,"unstable failure")
         e["choice_nodes"] = newJNull()
         trace.add(e)
       if shrinking: tape = reduceClones(p,trace,rng,initial)
       trace.add(initCase(nil,tape,true).event(p,"final"))
-      if trace[^1]["verdict"].str != "fail": raise newException(ValueError,"unstable clone failure")
+      if trace[^1]["verdict"].str != "fail": raise newException(ValueError,"unstable failure")
       outcome["draws"] = trace[^1]["draws"]
       outcome["blob"] = %blob(tape)
     elif p["kind"].str == "counted": outcome = shrinkCounted(p,trace,rng)

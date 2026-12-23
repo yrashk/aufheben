@@ -149,5 +149,6 @@ interval starting at 2¹²⁸. This path supports generation only.
 
 The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
-count and unused suffix contribute nothing. Generation and shrinking by
-total remain open.
+count and unused suffix contribute nothing. With `shrink: false`,
+generation stops at the first failure. The worker selects only the `.Generate` phase in `Settings`.
+Shrinking by total remains open.

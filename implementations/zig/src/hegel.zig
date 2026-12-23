@@ -43,6 +43,7 @@ pub const Program = struct {
     divisor: i128 = 2,
     multiple_of: i128 = 1,
     sum_readings: bool = false,
+    shrink_counted: bool = true,
     even_only: bool = false,
     suppress_filter: bool = false,
     sized: bool = false,
@@ -103,7 +104,8 @@ pub const Program = struct {
     }
     pub fn validate(self: Program) !void {
         try self.validateForReplay();
-        if (self.sum_readings) return error.Unsupported;
+        if (self.sum_readings and (self.shrink_counted or self.bounds.hi < 1 or self.bounds.hi > 10 or self.fail_at == null)) return error.Unsupported;
+        if (self.sum_readings and (self.fail_at.? < 0 or (self.fail_through orelse self.fail_at.?) < self.fail_at.?)) return error.InvalidProgram;
         if (self.kind == .counted and self.bounds.hi >= capacity) return error.Unsupported;
         if (self.kind == .list) {
             const limit: usize = if (self.minimum == self.maximum) fixed_list_capacity else capacity;
@@ -364,7 +366,7 @@ pub fn replay(p: Program, settings: Settings, values: Values) !Event {
 pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Result {
     try p.validate();
     if (p.kind == .list and p.fail_at != null and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
-    if (settings.budget == 0) return error.InvalidBudget;
+    if (settings.budget == 0 or (p.sum_readings and settings.budget > 24)) return error.InvalidBudget;
     const r = Runner{ .p = p, .settings = settings };
     var root = Stream.root(settings.seed);
     var valid: usize = 0;
@@ -412,9 +414,12 @@ pub fn check(allocator: std.mem.Allocator, p: Program, settings: Settings) !Resu
 
             .fail => {
                 if (p.kind != .counted and p.kind != .integer and p.kind != .affine and !p.fixedPair() and !p.variableIntegers()) return error.Unsupported;
-                for (0..5) |_| if ((try r.invoke(.unreported, null, .{ .values = e.values, .count = e.count }, false)).verdict != .fail) return error.UnstableFailure;
+                const original = Prefix{ .values = e.values, .count = e.count };
+                const reduce = p.kind != .counted or p.shrink_counted;
+                const checks: usize = if (reduce) 5 else 4;
+                for (0..checks) |_| if ((try r.invoke(.unreported, null, original, false)).verdict != .fail) return error.UnstableFailure;
                 if (p.kind == .counted) {
-                    const xs = try @import("counted.zig").minimize(allocator, r, &root, e);
+                    const xs = if (reduce) try @import("counted.zig").minimize(allocator, r, &root, e) else original;
                     const final = try r.invoke(.final, null, xs, false);
                     if (final.verdict != .fail) return error.DidNotReproduce;
                     return .{ .status = .fail, .final = final };
@@ -1133,4 +1138,13 @@ test "counted totals exclude the count and spare readings" {
     p.multiple_of = 3;
     try testing.expectEqual(Verdict.reject, (try replayEvent(p, opts, blob)).verdict);
     try testing.expectError(error.Unsupported, p.validate());
+}
+
+test "a counted total can retain its first failing packet" {
+    var p = Program{ .kind = .counted, .bounds = .{ .lo = 0, .hi = 10 }, .sum_readings = true, .shrink_counted = false, .fail_at = 13 };
+    const opts = Settings{ .seed = 275, .budget = 1 };
+    const e = (try check(testing.allocator, p, opts)).final.?;
+    try testing.expectEqualSlices(i128, &.{ 3, 7, 3, 3 }, e.values[0..e.count]);
+    p.sized = true;
+    try testing.expectEqual(.pass, (try check(testing.allocator, p, opts)).status);
 }

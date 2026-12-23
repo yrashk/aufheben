@@ -84,3 +84,14 @@ test("the quantity and spare price do not change the total", () => {
   expect(replayTotal(8n)).toMatchObject({ event: { verdict: "pass" } });
   expect(() => dispatch({ program, seed: 0n })).toThrow(/unsupported program/);
 });
+
+test("generation keeps the first failing total", () => {
+  const program = { kind: "counted-sum", lo: 0n, hi: 10n, fail_at: 13n, shrink: false } as const;
+  const packet = [3n, 7n, 3n, 3n];
+  expect(dispatch({ program, seed: 275n, budget: 1 })).toMatchObject({
+    result: { status: "fail", draws: packet, blob: encode(packet) },
+    trace: ["generate", ...Array(4).fill("unreported"), "final"].map(phase => ({ phase, draws: packet })),
+  });
+  expect(dispatch({ program: { ...program, sized: true }, seed: 275n, budget: 1 }))
+    .toMatchObject({ result: { status: "pass" } });
+});

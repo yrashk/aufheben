@@ -92,6 +92,7 @@ fn parseProgram(a: Allocator, v: J) anyerror!h.Program {
         p.scale = try int(get(v, "scale"));
         p.offset = try int(get(v, "offset"));
     }
+    if (sum_readings and get(v, "shrink") == .bool) p.shrink_counted = flag(get(v, "shrink"));
     p.sized = flag(get(v, "sized"));
     p.even_only = flag(get(v, "even_only"));
     p.suppress_filter = flag(get(v, "suppress_filter"));

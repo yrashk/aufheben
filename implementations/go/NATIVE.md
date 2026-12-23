@@ -123,4 +123,16 @@ readings in `draws[1:]` with `big.Int`. Run
 `go test -run TestReplayCountedSum` to check admission, rejection and
 a raised threshold on one recording.
 The [`counted-sum` example](README.md#which-readings-enter-the-total)
-uses replay only. Generation and shrinking remain open.
+shows how to change the predicate on a saved packet.
+
+### Generate packet totals
+
+[The runner](program.go) now confirms a counted total with the same
+four unreported calls as a child stream without shrinking. It verifies
+the replayed tape and verdict on every callback. Run
+`go test -run TestGenerateCountedSum` to check the saved packet.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

@@ -96,26 +96,3 @@ func (tc *testCase) recordStreamSpans(op string, start int) {
 		tc.childSpans = append(tc.childSpans, []any{label, start, len(tc.nodes), false})
 	}
 }
-
-func confirmStreams(p object, trace []object, tape []any) ([]object, object) {
-	encoded, err := blob(tape)
-	if err != nil {
-		panic(err)
-	}
-	for i := 0; i < 5; i++ {
-		phase := "unreported"
-		if i == 4 {
-			phase = "final"
-		}
-		tc := newCase(nil, tape)
-		e := tc.event(p, phase)
-		if !tc.matches(tape) || e["verdict"] != "fail" {
-			panic(errDidNotReproduce)
-		}
-		if phase == "unreported" {
-			e["choice_nodes"] = nil
-		}
-		trace = append(trace, e)
-	}
-	return trace, object{"status": "fail", "draws": trace[len(trace)-1]["draws"], "blob": encoded}
-}

@@ -56,3 +56,20 @@ fn test_counted_overrun_and_filter() ! {
 	assert bad.status == .health_check
 	assert bad.trace.len == 50
 }
+
+fn test_total_retains_original_readings() ! {
+	s := Settings{ seed: 275, budget: 1 }
+	for shared in [false, true] {
+		g := Counted{ low: 0, high: 10, sized: shared }
+		r := g.check_total(s, fn (total i64) Verdict {
+			return if total >= 13 { Verdict.fail } else { Verdict.pass }
+		})!
+		if shared {
+			assert r.status == .pass
+		} else {
+			assert r.trace.len == 6
+			assert r.trace.last().draws == [i64(3), 7, 3, 3]
+			for e in r.trace[1..5] { assert e.phase == .unreported }
+		}
+	}
+}

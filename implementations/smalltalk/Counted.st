@@ -23,18 +23,31 @@ verdictFor: count program: p
         ifTrue: [#fail] ifFalse: [#pass]
 !
 answer: request
-    | p trace result rng |
+    | p trace result rng byTotal failure |
     p := request at: 'program'.
+    byTotal := (p at: 'kind' ifAbsent: ['counted']) = 'counted-sum'.
+    (byTotal and: [((p at: 'shrink' ifAbsent: [true]) ~= false) or: [(p includesKey: 'fail_at') not]])
+        ifTrue: [self error: 'Totals require a threshold and shrink=false'].
     trace := OrderedCollection new.
     result := Aufheben seed: (request at: 'seed') cases: (request at: 'budget' ifAbsent: [32])
         draw: (self program: p)
-        judge: [:xs | self verdictFor: xs first program: p]
+        judge: [:xs | self verdictFor: (byTotal
+            ifTrue: [xs allButFirst inject: 0 into: [:sum :x | sum + x]]
+            ifFalse: [xs first]) program: p]
         suppressFilter: (p at: 'suppress_filter' ifAbsent: [false])
         observe: [:xs :verdict :nodes |
             trace add: (Dictionary newFrom: {'phase' -> 'generate'. 'draws' -> xs.
                 'choice_nodes' -> nodes. 'verdict' -> verdict asString})]
         onFailure: [:stream | rng := stream].
-    rng ifNotNil: [result := self new reduce: p history: trace stream: rng].
+    rng ifNotNil: [byTotal
+        ifTrue: [
+            failure := trace last.
+            4 timesRepeat: [trace add: (failure copy at: 'phase' put: 'unreported';
+                at: 'choice_nodes' put: nil; yourself)].
+            trace add: (failure copy at: 'phase' put: 'final'; yourself).
+            result := Dictionary newFrom: {'status' -> 'fail'. 'draws' -> (failure at: 'draws').
+                'blob' -> (AufhebenIntegerTape encodeAll: (failure at: 'draws'))}]
+        ifFalse: [result := self new reduce: p history: trace stream: rng]].
     ^ Dictionary newFrom: {'trace' -> trace asArray. 'result' -> result}
 ! !
 
