@@ -144,7 +144,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, general recursive shrinking, arbitrary map values and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, float shrinking, general recursive shrinking, arbitrary map values and database support remain open.
 
 ## Generate, shrink and replay wide integers
 
@@ -715,6 +715,48 @@ python address_replay.py /tmp/blood-addresses.json --worker blood "$w" --out /tm
 python report_matrix.py reports/address-law-*.json --worker blood "$w" --out /tmp/blood-address-laws.json
 ```
 
+## Generate and replay floating-point values
+
+`Floats.domain()` turns optional endpoints into an inclusive interval. Set
+`low_open` or `high_open` to step inward by one representable value at the
+selected width. Both endpoints must be exactly representable at that width.
+An invalid or empty interval returns `.None`.
+
+```blood
+let spec = Floats { width: 32, low: .Some(0.0), high: .Some(1.0), low_open: true }
+let .Some(domain) = spec.domain() else {
+    assert false
+    return
+}
+let .Some(trials) = domain.generate(Settings { seed: 42, budget: 16 }) else {
+    assert false
+    return
+}
+let .Some(saved) = domain.replay(trials[1].blob()) else {
+    assert false
+    return
+}
+assert saved.raw.to_bits() == trials[1].raw.to_bits()
+assert saved.value > 0.0 && saved.value <= 1.0
+```
+
+The tape stores `raw`, the complete binary64 choice. `value` is the
+public draw, including any binary32 rounding or overflow projection.
+The default width is 64. Without bounds the generator also samples
+infinities and NaNs. Compare bit patterns to distinguish the two zeros
+and preserve NaN payloads. The worker renders each draw as 16 hex digits.
+
+Run the following checks from `properties/` to exercise endpoint parsing,
+open bounds, replay with changed bounds and binary32 rounding ties.
+
+```sh
+w=../implementations/blood/worker
+python report_matrix.py reports/float-open-{closed,lower,upper,both}.json reports/float-endpoints.json \
+  --out /tmp/blood-float-endpoints.json --worker blood "$w"
+python float_bounds.py --worker blood "$w" --out /tmp/blood-float-bounds.json
+python float_rounding.py --worker blood "$w" --out /tmp/blood-float-rounding.json
+```
+
 ## Frozen corpus
 
-From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched 707 of 739 histories, comprising 24,237 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. The verifier skipped 32 histories for generation. The skipped histories do not count as generation matches.
+From this directory run `./worker --verify`. The native verifier compares complete events and results for supported programs. It matched all 739 histories, comprising 25,261 callbacks, and independently verified 198 failure tapes and final events. All 64 previously replay-only list histories matched through generation and shrinking. No histories were skipped.

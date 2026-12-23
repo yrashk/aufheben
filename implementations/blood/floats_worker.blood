@@ -1,0 +1,61 @@
+namespace hegel
+
+fn float_wire(x: f64) -> str {
+    let bits = x.to_bits()
+    if x.is_nan() || x.abs() > std.f64.MAX || bits == SIGN64 {
+        if bits >= SIGN64 { return "[\"float\",[\"integer\",\"$bits\"]]" }
+        return "[\"float\",$bits]"
+    }
+    std.json.encode(x)
+}
+
+fn float_arg(p: std.json.Cursor, name: str) -> Option<f64> fails { std.json.Bad } {
+    if p.get_field(name)? is .Some(value) { return .Some(value.as_f64()?) }
+    .None
+}
+
+fn float_flag(p: std.json.Cursor, name: str) -> Option<bool> fails { std.json.Bad } {
+    if p.get_field(name)? is .Some(value) { return .Some(value.as_bool()?) }
+    .None
+}
+
+fn float_event(t: FloatTrial, constraints: str, replay: bool) -> str {
+    let phase = if replay { "final" } else { "generate" }
+    let verdict = if replay { "fail" } else { "pass" }
+    let bytes = Vec.new<u8>()
+    bytes.push_u64_be(t.value.to_bits())
+    let draw = std.enc.hex_str(bytes)
+    let node = "{\"type\":\"float\",\"value\":${float_wire(t.raw)},\"constraints\":$constraints,\"was_forced\":false}"
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[[\"f64\",\"$draw\"]],\"choice_nodes\":[$node]}"
+}
+
+fn float_request(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let g = Floats {
+        width: p.field("width")?.as_u64()?,
+        low: float_arg(p,"lo")?, high: float_arg(p,"hi")?,
+        low_open: p.bool_or("lo_open",false)?, high_open: p.bool_or("hi_open",false)?,
+        minimum: float_arg(p,"snm")?,
+        allow_nan: float_flag(p,"allow_nan")?, allow_infinity: float_flag(p,"allow_infinity")?,
+    }
+    let .Some(d) = g.domain() else { return BAD.clone() }
+    let limits = "{\"min_value\":${float_wire(d.low)},\"max_value\":${float_wire(d.high)},\"allow_nan\":${d.nan_ok},\"allow_infinity\":${d.inf_ok},\"smallest_nonzero_magnitude\":${float_wire(d.minimum)}}"
+    if op == "replay" {
+        let .Some(t) = d.replay(req.field("blob")?.as_str()?) else { return BAD.clone() }
+        return "{\"event\":${float_event(t,limits,true)},\"blob\":\"${t.blob()}\"}"
+    }
+    if op != "run" || p.get_field("fail_at")?.is_some() { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let .Some(trace) = d.generate(Settings { seed, budget }) else { return BAD.clone() }
+    let out = "{\"trace\":["
+    let first = true
+    for t in trace {
+        if !first { out.push(",") }
+        first = false
+        out.push(float_event(t,limits,false))
+    }
+    out.push("],\"result\":{\"status\":\"pass\"}}")
+    out
+}

@@ -39,6 +39,7 @@ fn handle(line: str) -> str fails { std.json.Bad } {
     let p = req.field("program")?
     let kind = p.field("kind")?.as_str()?
     let op = req.str_or("op","run")?
+    if kind == "float" { return float_request(req,p,op)? }
     if kind == "ipv4" || kind == "ipv6" || kind == "uuid" { return address_request(req,p,kind,op)? }
     if kind == "streams" { return branch_request(req,p,op)? }
     if kind == "tree" { return tree_request(req,p,op)? }

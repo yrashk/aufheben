@@ -61,7 +61,7 @@ fn Counts.check(mut total: Counts, run: std.json.Cursor) fails { std.json.Bad, s
             total.skipped = total.skipped+1
             return
         }
-    } else if kind != "ipv4" && kind != "ipv6" && kind != "uuid"
+    } else if kind != "float" && kind != "ipv4" && kind != "ipv6" && kind != "uuid"
               && kind != "tuple" && kind != "branch" && kind != "unique" && kind != "set" && kind != "sequence"
               && kind != "tree" && kind != "integer" && kind != "permutation" && kind != "subsequence" && kind != "dict"
               && kind != "boolean" && kind != "weighted" && kind != "text" && kind != "binary" && kind != "characters" {

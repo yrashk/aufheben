@@ -1,0 +1,79 @@
+namespace hegel
+
+test "open bounds preserve both signs of zero and close at the requested precision" {
+    for width in [32u64,64] {
+        let tiny = float_real(width == 32,1)
+        let spec = Floats { width, low: .Some(-tiny), high: .Some(tiny), low_open: true, high_open: true }
+        let .Some(d) = spec.domain() else {
+            assert false
+            return
+        }
+        assert d.low.to_bits() == SIGN64 && d.high.to_bits() == 0
+        assert d.valid(-0.0) && d.valid(0.0)
+        assert !d.valid(tiny)
+        let empty = Floats { width, low: .Some(-0.0), high: .Some(tiny), low_open: true, high_open: true }
+        assert empty.domain().is_none()
+    }
+    let inexact = Floats { width: 32, low: .Some(0.1) }
+    assert inexact.domain().is_none()
+}
+
+test "binary32 rounds ties after recording the complete binary64 sample" {
+    let spec = Floats { width: 32 }
+    let .Some(d) = spec.domain() else {
+        assert false
+        return
+    }
+    let tie = std.f64.from_bits(0x3ff0000010000000)
+    let blob = FloatTrial { raw: tie, value: 1.0 }.blob()
+    let .Some(event) = d.replay(blob) else {
+        assert false
+        return
+    }
+    assert event.raw == tie && event.value == 1.0
+    assert d.project(std.f64.from_bits(tie.to_bits()+1)) > 1.0
+    assert d.replay(integer_blob(1)).is_none()
+    assert d.project(std.f64.MAX) == d.largest
+    let other = Floats { width: 32, high: .Some(1.0) }
+    let .Some(changed) = other.domain() else {
+        assert false
+        return
+    }
+    assert changed.replay(blob).is_none()
+}
+
+test "float replay preserves every binary64 bit including NaN payloads" (seed: u64, mut random: std.Tape) {
+    let spec = Floats {}
+    let .Some(d) = spec.domain() else {
+        assert false
+        return
+    }
+    let payload = random.pick(FRAC64)+1
+    for bits in [seed,(seed & SIGN64) | 0x7ff0000000000000 | payload] {
+        let raw = std.f64.from_bits(bits)
+        let trial = FloatTrial { raw, value: raw }
+        let .Some(event) = d.replay(trial.blob()) else {
+            assert false
+            return
+        }
+        assert event.raw.to_bits() == bits && event.value.to_bits() == bits
+    }
+}
+
+test "seeded floating choices stay within the closed interval" (seed: u64, mut random: std.Tape) {
+    let width: u64 = if random.pick(2) == 0 { 32 } else { 64 }
+    let spec = Floats { width, low: .Some(1.125), high: .Some(1.25) }
+    let .Some(d) = spec.domain() else {
+        assert false
+        return
+    }
+    let .Some(events) = d.generate(Settings { seed, budget: 4 }) else {
+        assert false
+        return
+    }
+    assert events[0].raw == 1.25
+    for e in events {
+        assert d.valid(e.raw)
+        assert e.value >= d.low && e.value <= d.high
+    }
+}

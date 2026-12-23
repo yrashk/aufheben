@@ -1,0 +1,310 @@
+namespace hegel
+
+const SIGN64: u64 = 0x8000000000000000
+const FRAC64: u64 = 0xfffffffffffff
+
+@derive(Copy)
+pub struct Floats {
+    width: u64 = 64
+    low: Option<f64> = .None
+    high: Option<f64> = .None
+    low_open: bool = false
+    high_open: bool = false
+    allow_nan: Option<bool> = .None
+    allow_infinity: Option<bool> = .None
+    minimum: Option<f64> = .None
+}
+
+@derive(Copy)
+pub struct FloatTrial {
+    raw: f64
+    value: f64
+}
+
+@derive(Copy)
+pub struct FloatDomain {
+    low: f64
+    high: f64
+    nan_ok: bool
+    inf_ok: bool
+    minimum: f64
+    narrow: bool
+    largest: f64
+    normal: f64
+    tiny: f64
+    exponent: u64
+    mantissa: u64
+}
+
+fn float_pattern(narrow: bool, x: f64) -> u64 {
+    if narrow { x.to_f32().to_bits().to_u64() } else { x.to_bits() }
+}
+
+fn float_real(narrow: bool, bits: u64) -> f64 {
+    if narrow { std.f32.from_bits(bits.to_u32()).to_f64() } else { std.f64.from_bits(bits) }
+}
+
+fn float_next(narrow: bool, x: f64) -> f64 {
+    if !narrow && x.to_bits() == SIGN64 { return 0.0 }
+    if x == 0.0 { return float_real(narrow,1) }
+    let n = float_pattern(narrow,x)
+    float_real(narrow,if x < 0.0 { n-1 } else { n+1 })
+}
+
+pub fn Floats.domain(g: Floats) -> Option<FloatDomain> {
+    let lo = g.low.unwrap_or(-std.f64.INFINITY)
+    let hi = g.high.unwrap_or(std.f64.INFINITY)
+    if (g.width != 32 && g.width != 64) || lo.is_nan() || hi.is_nan() { return .None }
+    let narrow = g.width == 32
+    if narrow && (lo.to_f32().to_f64() != lo || hi.to_f32().to_f64() != hi) { return .None }
+    if (g.low_open && lo.abs() > std.f64.MAX) || (g.high_open && hi.abs() > std.f64.MAX) { return .None }
+    // Exclusion steps across both zeros. Boundary sampling can still visit
+    // the other sign of zero within the resulting closed interval.
+    let low = if g.low_open { float_next(narrow,if lo == 0.0 { 0.0 } else { lo }) } else { lo }
+    let high = if g.high_open { -float_next(narrow,if hi == 0.0 { 0.0 } else { -hi }) } else { hi }
+    if low > high || (low.to_bits() == 0 && high.to_bits() == SIGN64) { return .None }
+    let normal = if narrow { std.f64.from_bits(897 << 52) } else { std.f64.from_bits(1 << 52) }
+    let tiny = float_real(narrow,1)
+    let minimum = g.minimum.unwrap_or(if low < normal && high > -normal { tiny } else { normal })
+    if !(minimum > 0.0) || minimum > std.f64.MAX { return .None }
+    let lower = low == -std.f64.INFINITY
+    let upper = high == std.f64.INFINITY
+    let nan_ok = g.allow_nan.unwrap_or(lower && upper)
+    let inf_ok = g.allow_infinity.unwrap_or(lower || upper)
+    if (nan_ok && !(lower && upper)) || (inf_ok && !(lower || upper)) { return .None }
+    if low == high && !inf_ok && low.abs() > std.f64.MAX { return .None }
+    if (low > 0.0 && high < minimum) || (high < 0.0 && -low < minimum) { return .None }
+    .Some(FloatDomain {
+        low, high, narrow, normal, tiny, minimum,
+        nan_ok, inf_ok,
+        largest: if narrow { std.f32.MAX.to_f64() } else { std.f64.MAX },
+        exponent: if narrow { 127 } else { 1023 },
+        mantissa: if narrow { 23 } else { 52 },
+    })
+}
+
+fn simple_positive(a: f64, b: f64) -> f64 {
+    if a.ceil() <= b { return a.ceil() }
+    let h = b.to_bits()
+    while (h & FRAC64) != 0 && (h & (h-1)) >= a.to_bits() { h = h & (h-1) }
+    std.f64.from_bits(h)
+}
+
+fn FloatDomain.simplest(d: FloatDomain) -> f64 {
+    if d.low > 0.0 { return simple_positive(d.low.max(d.minimum),d.high) }
+    if d.high < 0.0 { return -simple_positive((-d.high).max(d.minimum),-d.low) }
+    if d.high == 0.0 { return d.high }
+    0.0
+}
+
+pub fn FloatDomain.valid(d: FloatDomain, x: f64) -> bool {
+    if x.is_nan() { return d.nan_ok }
+    if x.abs() > std.f64.MAX && !d.inf_ok { return false }
+    if x < d.low || x > d.high { return false }
+    if x == 0.0 {
+        return if x.to_bits() == 0 { d.high.to_bits() != SIGN64 } else { d.low.to_bits() != 0 }
+    }
+    x.abs() >= d.minimum
+}
+
+fn Stream.flip(mut s: Stream) -> bool { (s.word() >> 63) != 0 }
+
+fn Stream.between(mut s: Stream, a: u64, b: u64) -> u64 {
+    let n = b-a+1
+    let product = s.word().mul_wide(n)
+    if product.lo > 0u64.wrapping_sub(n) {
+        let extra = s.word().mul_wide(n).hi
+        if product.lo.wrapping_add(extra) < product.lo { return a+product.hi+1 }
+    }
+    a+product.hi
+}
+
+fn FloatDomain.pick(d: FloatDomain, mut s: Stream, xs: Vec<f64>) -> Option<f64> {
+    let pool = Vec.new<u64>()
+    for x in xs {
+        if d.valid(x) && !pool.contains(x.to_bits()) { pool.push(x.to_bits()) }
+    }
+    if pool.is_empty() { return .None }
+    .Some(std.f64.from_bits(pool[s.index(pool.len())]))
+}
+
+// Choose an exponent first, then fill just the significand bits within bounds.
+fn Stream.band(mut s: Stream, a: f64, b: f64) -> Option<f64> {
+    if a > b { return .None }
+    let l = a.to_bits()
+    let h = b.to_bits()
+    let base = s.between(l >> 52,h >> 52) << 52
+    .Some(std.f64.from_bits(s.between(std.num.max(base,l),std.num.min(base+FRAC64,h))))
+}
+
+fn FloatDomain.magnitude(d: FloatDomain, mut s: Stream, i: u64, a: f64, b: f64) -> Option<f64> {
+    let m = d.mantissa
+    if i == 1 { return s.band(a.max(d.normal),b.min(std.f64.from_bits(0.1f64.to_bits()-1))) }
+    if i == 2 { return s.band(a.max(d.tiny),b.min(d.normal-d.tiny)) }
+    if i == 3 || i == 14 {
+        let l = float_pattern(d.narrow,a)
+        let h = float_pattern(d.narrow,b.min(d.largest))
+        if i == 3 {
+            let one = float_pattern(d.narrow,1.0)
+            let span = 1u64 << (m-1-s.index(m))
+            let first = s.flip()
+            for below in [first,!first] {
+                let x = if below { one-2*span+1 } else { one }
+                let y = if below { one-1 } else { one+span-1 }
+                let start = std.num.max(l,x)
+                let end = std.num.min(h,y)
+                if start <= end { return .Some(float_real(d.narrow,s.between(start,end))) }
+            }
+        } else {
+            let first = std.num.max(1u64,(l+(1u64 << m)-1) >> m)
+            let last = h >> m
+            if first <= last {
+                let v = s.between(first,last) << m
+                return .Some(float_real(d.narrow,if s.flip() && v > l { v-1 } else { v }))
+            }
+        }
+        return .None
+    }
+    if i == 4 || i == 5 {
+        let half = i == 5
+        let shift: f64 = if half { 0.5 } else { 0.0 }
+        let lower = (a-shift).ceil().max(if half { 0.0 } else { 1.0 })
+        let upper = (b-shift).floor().min(if half { ((1u64 << m)-1).to_f64() } else { (1u64 << (m+1)).to_f64() })
+        if lower > upper { return .None }
+        let l = lower.to_u64()
+        let h = upper.to_u64()
+        let k = 64-l.leading_zeros()+s.index(l.leading_zeros()-h.leading_zeros()+1)
+        let limit = 1u64 << k
+        return .Some(s.between(std.num.max(l,limit >> 1),std.num.min(h,limit-1)).to_f64()+shift)
+    }
+    if i == 6 {
+        let start = std.f64.from_bits((1023+d.exponent) << 52)
+        return s.band(a.max(start),b.min(d.largest))
+    }
+    if i == 7 || i == 8 {
+        let k = if i == 7 { 1023+(1+d.exponent)/2 } else { 1023-(d.exponent-1)/2 }
+        let start = std.f64.from_bits((k-(if i == 7 { 1 } else { 2 })) << 52)
+        let end = std.f64.from_bits(((k+1) << 52)-1)
+        return s.band(a.max(start),b.min(end))
+    }
+    s.band(a,b)
+}
+
+fn FloatDomain.signed_sample(d: FloatDomain, mut s: Stream, i: u64) -> Option<f64> {
+    let first = s.flip()
+    for negative in [first,!first] {
+        let a = d.minimum.max(if negative { -d.high } else { d.low })
+        let b = std.f64.MAX.min(if negative { -d.low } else { d.high })
+        if a <= b && d.magnitude(mut s,i,a,b) is .Some(x) {
+            return .Some(if negative { -x } else { x })
+        }
+    }
+    .None
+}
+
+fn FloatDomain.fraction(d: FloatDomain, mut s: Stream) -> Option<f64> {
+    let decimal = s.flip()
+    let q: u64 = 1
+    if decimal {
+        let places = 1+s.index(8)
+        for i in 0..places { q = q*10 }
+    } else { q = 2*s.between(1,500)+1 }
+    let n = s.between(1,if decimal { 100*q } else { 300 })
+    if n%(if decimal { 5 } else { q }) == 0 { n = n+1 }
+    let x = (if s.flip() { -n.to_f64() } else { n.to_f64() })/q.to_f64()
+    if d.valid(x) { return .Some(x) }
+    if d.valid(-x) { return .Some(-x) }
+    if d.high-d.low <= std.f64.MAX {
+        let denom = 2*s.between(1,500)+1
+        return .Some(d.low+(d.high-d.low)*(s.between(1,denom-1).to_f64()/denom.to_f64()))
+    }
+    .None
+}
+
+fn FloatDomain.category(d: FloatDomain, mut s: Stream, i: u64) -> Option<f64> {
+    if i == 0 {
+        return d.pick(mut s,[d.low,d.high,float_next(d.narrow,d.low),d.low+1.0,d.high-1.0,-float_next(d.narrow,-d.high)])
+    }
+    if i == 9 {
+        if !d.nan_ok { return .None }
+        let sign = s.word() & SIGN64
+        let payload = if s.flip() { 1u64 << 51 } else { s.between(1,FRAC64) }
+        return .Some(std.f64.from_bits(sign | 0x7ff0000000000000 | payload))
+    }
+    if i == 10 { return d.pick(mut s,[std.f64.INFINITY,-std.f64.INFINITY]) }
+    if i == 11 { return d.pick(mut s,[d.largest,-d.largest]) }
+    if i == 12 {
+        let limit = (1u64 << (d.mantissa+1)).to_f64()
+        return d.pick(mut s,[limit,-limit])
+    }
+    if i == 13 { return d.pick(mut s,[0.0,std.f64.from_bits(SIGN64)]) }
+    if i == 15 { return d.fraction(mut s) }
+    if i == 16 { return .None }
+    d.signed_sample(mut s,i)
+}
+
+fn FloatDomain.sample(d: FloatDomain, mut s: Stream) -> f64 {
+    if s.minimal { return d.simplest() }
+    let weights = Vec.new<f64>()
+    let total: f64 = 0.0
+    for i in 0..17 {
+        let w = s.float_weight(i)
+        weights.push(w)
+        total = total+w
+    }
+    let u = s.unit()
+    let acc: f64 = 0.0
+    for i in 0..17 {
+        acc = acc+weights[i]/total
+        if u < acc {
+            if d.category(mut s,i) is .Some(x) {
+                if d.valid(x) { return x }
+            }
+            break
+        }
+    }
+    if s.flip() && d.signed_sample(mut s,16) is .Some(x) { return x }
+    let t = s.unit()
+    let x = d.low.max(-std.f64.MAX)*(1.0-t)+d.high.min(std.f64.MAX)*t
+    if d.valid(x) { x } else { d.simplest() }
+}
+
+// The generator projects binary64 choices to binary32 after recording them.
+// On overflow the 52 fraction bits interpolate between finite endpoints.
+fn FloatDomain.project(d: FloatDomain, raw: f64) -> f64 {
+    if !d.narrow || raw.is_nan() || raw.abs() > std.f64.MAX { return raw }
+    let x = raw.to_f32().to_f64()
+    if x.abs() <= std.f64.MAX { return x }
+    let a = d.low.max(-d.largest)
+    let b = d.high.min(d.largest)
+    let t = (raw.to_bits() & FRAC64).to_f64()/FRAC64.to_f64()
+    (a+(b-a)*t).to_f32().to_f64()
+}
+
+pub fn FloatDomain.generate(d: FloatDomain, settings: Settings) -> Option<Vec<FloatTrial>> {
+    if settings.budget == 0 { return .None }
+    let root = Stream.new(settings.seed)
+    let trials = Vec.new<FloatTrial>()
+    for i in 0..settings.budget {
+        let s = root.case_stream(i == 0 && settings.budget > 1)
+        let raw = d.sample(mut s)
+        trials.push(FloatTrial { raw, value: d.project(raw) })
+    }
+    .Some(trials)
+}
+
+pub fn FloatDomain.replay(d: FloatDomain, blob: str) -> Option<FloatTrial> {
+    let t = list_tape(blob)?
+    if t.offsets.len() < 2 || t.raw[4] != 2 { return .None }
+    let raw = std.f64.from_bits(read_count(t.raw,5) | (read_count(t.raw,9) << 32))
+    if !d.valid(raw) { return .None }
+    .Some(FloatTrial { raw, value: d.project(raw) })
+}
+
+pub fn FloatTrial.blob(t: FloatTrial) -> str {
+    let bytes = Vec.new<u8>()
+    bytes.push_u32_le(1)
+    bytes.push(2)
+    bytes.push_u64_le(t.raw.to_bits())
+    scalar_envelope(bytes)
+}
