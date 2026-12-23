@@ -58,6 +58,17 @@ draw_population :: proc(tc: ^h.Test_Case,p: j.Object) -> string {
 draw_value :: proc(tc: ^h.Test_Case,p: j.Object) -> string {
     kind := p["kind"].(string)
     switch kind {
+    case "tree":
+        // Convert leaves inside their existing generator spans. A separate
+        // mapped generator would change the mutation groups.
+        leaf :: proc(tc: ^h.Test_Case,data: rawptr) -> string {
+            spec := (^j.Object)(data)
+            return wire(h.integer_choice(tc,num(spec^["lo"]),num(spec^["hi"])))
+        }
+        pair :: proc(a,b: string) -> string {return fmt.tprintf("[%s,%s]",a,b)}
+        spec := p
+        gen := h.Generator(string){leaf,&spec,h.label_of("hegel_odin.integers")}
+        return h.draw(tc,h.binary_tree(gen,pair,int(num(p["depth"])),int(num(p["leaves"]))))
     case "constant": return json_text(h.draw(tc,h.just(p["value"])))
     case "sample": return json_text(h.draw(tc,h.sampled_from(p["values"].(j.Array)[:])))
     case "tuple","branch","sequence":

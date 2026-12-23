@@ -392,3 +392,74 @@ list_pass_order_after_deletion :: proc(t:^testing.T) {
     testing.expect(t,audit.deleted)
     testing.expect_value(t,audit.probes,[6][3]i128{{3,0,3},{3,1,3},{3,3,0},{3,3,1},{3,3,2},{1,1,1}})
 }
+
+@(test)
+binary_tree_limits :: proc(t: ^testing.T) {
+    h.test(t,proc(tc: ^h.Test_Case) {
+        Stats :: struct {leaves,depth: int}
+        combine :: proc(a,b: Stats) -> Stats {
+            return {a.leaves+b.leaves,1+max(a.depth,b.depth)}
+        }
+        tree := h.binary_tree(h.just(Stats{1,0}),combine,5,7)
+        result := h.draw(tc,tree)
+        h.expect(tc,1<=result.leaves && result.leaves<=7 && result.depth<=5)
+    },{test_cases=256,seed=1451982})
+}
+
+@(test)
+binary_tree_span_mutation :: proc(t: ^testing.T) {
+    // F168. Omitting the target from the root span gives two leaves on call 12.
+    counts := make([dynamic]int,0,12)
+    defer delete(counts)
+    property :: proc(tc: ^h.Test_Case, rows: ^[dynamic]int) {
+        add :: proc(a,b: int) -> int {return a+b}
+        count := h.draw(tc,h.binary_tree(h.integers(int,1,1),add,1,127))
+        append(rows,count)
+    }
+    r := h.run_with_data(&counts,property,{seed=3812040369152456223,test_cases=12})
+    defer h.destroy_run_result(&r)
+    testing.expect_value(t,r.status,h.Run_Status.Passed)
+    testing.expect(t,len(counts)==12 && counts[11]==1)
+}
+
+@(test)
+binary_tree_retry_replay :: proc(t: ^testing.T) {
+    // F166. The first leaf is -2. Only the second attempt [3,0] survives.
+    property :: proc(tc: ^h.Test_Case, target: ^int) {
+        add :: proc(a,b: int) -> int {return a+b}
+        value := h.draw(tc,h.binary_tree(h.integers(int,-3,3),add,2,11))
+        if value==target^ {h.fail(tc,"tree")}
+    }
+    tape :: "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+    target := 3
+    r := h.run_with_data(&target,property,{reproduce=tape})
+    defer h.destroy_run_result(&r)
+    testing.expect(t,r.status==.Failed && r.failures[0].blob==tape)
+    target = -2
+    changed := h.run_with_data(&target,property,{reproduce=tape})
+    defer h.destroy_run_result(&changed)
+    testing.expect_value(t,changed.status,h.Run_Status.Passed)
+}
+
+@(test)
+binary_tree_forced_stop :: proc(t: ^testing.T) {
+    // F169. The third stop is forced. Only this terminal marker may be absent.
+    property :: proc(tc: ^h.Test_Case) {
+        add :: proc(a,b: int) -> int {return a+b}
+        value := h.draw(tc,h.binary_tree(h.integers(int,1,3),add,0,1))
+        if value==3 {h.fail(tc,"tree")}
+    }
+    expected :: "AXic42RgYGBkYOBiBNFAAGUyIZjMjAwABKwAOQ=="
+    for tape in ([]string{
+        "AAgAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAAD",
+        "AAkAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAADAAoBAAAAAg==",
+    }) {
+        r := h.run(property,{reproduce=tape})
+        defer h.destroy_run_result(&r)
+        testing.expect_value(t,r.status,h.Run_Status.Failed)
+        if r.status==.Failed {testing.expect_value(t,r.failures[0].blob,expected)}
+    }
+    short := h.run(property,{reproduce="AAIAAAABAAAKAQAAAAE="})
+    defer h.destroy_run_result(&short)
+    testing.expect_value(t,short.status,h.Run_Status.Error)
+}

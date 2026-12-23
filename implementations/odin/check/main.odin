@@ -185,6 +185,12 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if a<0 || b<a || b>1024 {return false}
     }
     switch p["kind"].(string) or_else "" {
+    case "tree":
+        depth := p["depth"].(i64) or_else -1
+        leaves := p["leaves"].(i64) or_else 0
+        lo,lh,a := number(p["lo"])
+        hi,hh,b := number(p["hi"])
+        return 0<=depth && depth<=1024 && leaves>0 && a && b && !lh && !hh && lo<=hi
     case "boolean","weighted": return true
     case "constant": return "value" in p
     case "sample","permutation","dict","subsequence":

@@ -44,9 +44,9 @@ odin build check -out:build/check
 build/check ../../fixtures/*.json ../../fixtures/oracle/*.json
 ```
 
-All 47 tests passed, including selected upstream tests and native
-regressions. The verifier compared 637 runs with 22,058 callbacks and
-replayed 198 blobs. It skipped 102 unsupported runs. Without path
+All 51 tests passed, including selected upstream tests and native
+regressions. The verifier compared 643 runs with 22,250 callbacks and
+replayed 198 blobs. It skipped 96 unsupported runs. Without path
 arguments the checker speaks the JSON-lines protocol.
 
 With the oracle environment active, use Bash
@@ -160,6 +160,35 @@ pair reports supplied 1,600 programs and four reductions, including
 Fourteen wide failures yielded 42 prefix checks and 42 negative controls.
 The mixed-tape tests covered 64 saved and 128 fresh programs, including
 47 raw and 81 compressed fresh tapes.
+
+## Binary trees
+
+`binary_tree` takes a leaf generator and a function that combines two
+children of the same type. To count leaves in a property, give each
+leaf weight one and sum the weights at every branch.
+
+```odin
+add :: proc(a,b: int) -> int {return a+b}
+tree := hegel.binary_tree(hegel.integers(int,1,1),add,5,7)
+count := hegel.draw(tc,tree)
+hegel.expect(tc,1<=count && count<=7)
+```
+
+Depth zero allows only a leaf. A tree may use fewer leaves than its
+limit. Replay consumes the choices of discarded attempts and returns
+only the final successful value. The worker accepts signed i128 leaves,
+depths 0 through 1,024 and positive leaf limits. General tree shrinking
+remains open.
+
+From `properties/`, 128 fresh programs across four families matched,
+as did 128 replay probes and all 11 forced-marker controls.
+
+```bash
+w=../implementations/odin/build/check
+python differential.py --family tree --family tree-limits --family tree-budgets --family tree-capacity --cases 32 --vary-budget --seed 1451982 --out /tmp/odin-trees.json --worker "$w"
+python tree_replay.py reports/haskell-trees.json --worker "$w"
+python tree_markers.py --worker odin "$w" --out /tmp/odin-markers.json
+```
 
 ## Scope
 

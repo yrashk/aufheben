@@ -44,3 +44,13 @@ From the repository root, compare tracked source files to the pinned
 archive with `python3 implementations/provenance.py odin --diff`.
 The [comparison guide](../PORTS.md#comparing-source-files) explains which
 paths are mapped and how to interpret the output.
+
+## Binary trees
+
+The [Odin sampler](hegel/tree.odin) adds a typed binary tree generator
+to the adapted API. It follows the probability schedule in the
+[OCaml engine](../ocaml/hegel.ml) using Odin's own stream, span recorder
+and replay tape. The [worker](check/collections.odin) converts integer
+leaves to wire values within the leaf span so that serialization
+doesn't add a new mutation group. The [native tests](tests/native_test.odin)
+exercise F166, F168 and F169 directly through the public API.
