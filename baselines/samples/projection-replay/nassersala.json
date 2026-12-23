@@ -1,0 +1,24 @@
+{
+  "families": {
+    "projection-replay": {
+      "counts": {
+        "replay": 10,
+        "replay_matches": 10,
+        "run": 10
+      },
+      "run_difference": {
+        "actual": -5,
+        "field": ".trace[1].draws[0]",
+        "index": 0,
+        "oracle": -25
+      }
+    }
+  },
+  "identity": {
+    "core": "0.43.1",
+    "platform": "Linux source build"
+  },
+  "inputs_sha256": "7ba999c8ba961c1268b1850995beaa5a4198ce720b1bbb6e5efbb894ee3b6fb2",
+  "project": "nassersala",
+  "revision": "4aa279f81b67a4905a75ab9f6ebad1b86577b302"
+}

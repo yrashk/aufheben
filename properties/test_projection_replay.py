@@ -49,3 +49,31 @@ class ProjectionReplay(unittest.TestCase):
                 self.assertEqual(result['matched'], 2)
             else:
                 self.assertEqual(result['matched'], 10)
+
+    def test_repeated_searches_and_replays(self):
+        rows, requests = set(), set()
+        before = report('projection-replay-before')
+        for seed, suffix in [(1473101, ''), (1473217, '-fresh')]:
+            data = report('projection-replay' + suffix)
+            histories = samples(seed)
+            self.assertEqual(data['seed'], seed)
+            self.assertEqual(data['examples'], histories)
+            self.assertEqual(data['inputs'], inputs(histories))
+            self.assertEqual(data['workers'].keys(), before['workers'].keys())
+            self.assertEqual({r['compressed'] for r in histories}, {False, True})
+            self.assertEqual({r['raw'] > 0 for r in histories}, {False, True})
+            self.assertTrue(any(r['accepted'] for r in histories))
+            for row in histories:
+                rows.add(row['digest'])
+                for name, req, expected, raw in probes(row):
+                    requests.add((tuple(sorted(req['program'].items())), req['blob']))
+                    if name in ('excluded', 'rejected'):
+                        self.assertIsNone(expected)
+                    else:
+                        self.assertEqual(expected['choice_nodes'][0]['value'], row['raw'])
+                        self.assertEqual(raw, tape(row['raw']))
+            groups = {name: dict(matched=10, differences=0, untested=0)
+                      for name, *_ in variants(histories[0])}
+            for key, score in data['workers'].items():
+                self.assertEqual(score, dict(matched=10, groups=groups), key)
+        self.assertEqual((len(rows), len(requests)), (19, 111))

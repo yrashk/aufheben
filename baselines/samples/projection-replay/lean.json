@@ -1,0 +1,24 @@
+{
+  "families": {
+    "projection-replay": {
+      "counts": {
+        "replay": 10,
+        "replay_matches": 10,
+        "run": 10
+      },
+      "run_difference": {
+        "actual": -5,
+        "field": ".trace[1].draws[0]",
+        "index": 0,
+        "oracle": -25
+      }
+    }
+  },
+  "identity": {
+    "compiler": "4.37.1",
+    "core": "0.43.1"
+  },
+  "inputs_sha256": "7ba999c8ba961c1268b1850995beaa5a4198ce720b1bbb6e5efbb894ee3b6fb2",
+  "project": "lean",
+  "revision": "541e32b510be1ac99050ac752e857ca4d4d4c59b"
+}

@@ -7610,3 +7610,35 @@ Use `--subset constant` for many choices mapping to a single value,
 `one-case` for the random start and `generated` for varying widths,
 coefficients, seeds, budgets and divisors. The tests deliberately swap
 raw and mapped values and filter on the raw value to check detection.
+
+### Replay after changing a formula
+
+[projection_replay.py](projection_replay.py) reuses the Hegel-generated
+schedules from [mapped pair replay](mapped_replay.py) and the tape
+comparison from [wide integer replay](wide_replay.py). From properties,
+run these commands with a built C worker.
+
+```sh
+python projection_replay.py --worker c ../implementations/c/build/worker --out /tmp/projections.json
+python projection_replay.py --seed 1473217 --subset rejected --worker c ../implementations/c/build/worker --out /tmp/filter-replay.json
+python -m unittest test_projection_replay
+```
+
+The reference shrinks ten failures per seed. It checks the final choice,
+callback value and signed integer payload and records a digest of the
+entire trace. Replay checks a single worker event and the decoded bytes it
+consumed. The reference separately checks all four retries on a miss.
+
+| Subset | Change | Required result |
+| --- | --- | --- |
+| original | Keep the formula and bounds | Fail at the threshold |
+| filtered | Reverse the slope and map the saved choice to four | Fail on the accepted multiple |
+| raised | Move the failure window to 5…6 | Pass |
+| lowered | Move it to 2…3 | Pass |
+| constant | Return four for every input | Fail and keep the raw choice |
+| rejected | Map to five and fail at five, still requiring multiples of four | Reject before the assertion |
+| singleton | Restrict the source to its recorded integer | Fail under the new constraints |
+| excluded | Restrict the source to four | Reject the incompatible recording |
+
+Use `--subset` with any name above. The filtered control accompanies
+every subset. A missed control leaves negative probes untested.

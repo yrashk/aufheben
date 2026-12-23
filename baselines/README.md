@@ -632,3 +632,20 @@ with `--matrix ../properties/reports/affine-filter.json`. Of 1,026 requests,
 108 were skipped. The hiasinho Ruby adapter skips affine maps. Erlang and
 nassersala Swift skip suppression. Each report retains the pinned identity
 and the first difference per affected subset.
+
+### Replaying the original formula
+
+Run from baselines with a prepared binding. Use its pinned project ID
+in place of python to repeat the comparison for another language.
+
+```sh
+python sample.py python --cache /tmp/battery --matrix ../properties/reports/projection-replay.json --out /tmp/original-formula.json
+```
+
+The [19 reports](samples/projection-replay/) compare the initial ten
+searches and replay the unchanged failures. Of 180 attempted comparisons
+in each mode, 90 searches and 150 replays matched. Elixir and Semantical
+Swift each made an extra final confirmation on ten replays. Clojure's ten
+replay traces equalled its searches. The hiasinho Ruby adapter skipped all
+ten inputs because it lacks affine maps. Only the native workers ran the
+eight changed-program and control probes.
