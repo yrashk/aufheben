@@ -17,7 +17,12 @@ impl Words {
     fn next(&mut self) -> u64 {
         let [a, b, c, d] = self.s;
         let output = a.wrapping_add((a.wrapping_add(d)).rotate_left(23));
-        self.s = [a ^ b ^ d, a ^ b ^ c, a ^ c ^ (b << 17), (b ^ d).rotate_left(45)];
+        self.s = [
+            a ^ b ^ d,
+            a ^ b ^ c,
+            a ^ c ^ (b << 17),
+            (b ^ d).rotate_left(45),
+        ];
         output
     }
 
@@ -25,13 +30,11 @@ impl Words {
         (self.next() >> 11) as f64 / 9007199254740992.0
     }
 
-    // The small-domain distribution does not use the gamma weights, but
-    // it must start at exactly the word after their last accepted sample.
-    fn skip_gamma(&mut self, shape: f64) {
+    fn gamma(&mut self, shape: f64) -> f64 {
         let raised = if shape < 1.0 { shape + 1.0 } else { shape };
         let d = raised - 1.0 / 3.0;
         let factor = 1.0 / (9.0 * d).sqrt();
-        loop {
+        let sample = loop {
             let radius = (-2.0 * (1.0 - self.fraction()).ln()).sqrt();
             let normal = radius * (6.283185307179586 * self.fraction()).cos();
             let base = 1.0 + factor * normal;
@@ -41,12 +44,14 @@ impl Words {
                 if u < 1.0 - 0.0331 * normal * normal * normal * normal
                     || u.ln() < 0.5 * normal * normal + d * (1.0 - cube + cube.ln())
                 {
-                    break;
+                    break d * cube;
                 }
             }
-        }
+        };
         if shape < 1.0 {
-            self.next();
+            sample * self.fraction().powf(1.0 / shape)
+        } else {
+            sample
         }
     }
 
@@ -68,6 +73,7 @@ pub struct Runner {
 
 pub struct Case {
     words: Words,
+    weights: [f64; 4],
     minimal: bool,
 }
 
@@ -79,7 +85,10 @@ impl Runner {
             state = state.wrapping_add(0x9e3779b97f4a7c15);
             *slot = mix(state);
         }
-        Runner { root: Words { s }, initial: budget > 1 }
+        Runner {
+            root: Words { s },
+            initial: budget > 1,
+        }
     }
 
     pub fn next_case(&mut self) -> Case {
@@ -87,36 +96,111 @@ impl Runner {
         // draws and does not advance the parent stream.
         if self.initial {
             self.initial = false;
-            return Case { words: Words { s: [0; 4] }, minimal: true };
+            return Case {
+                words: Words { s: [0; 4] },
+                weights: [0.0; 4],
+                minimal: true,
+            };
         }
         let mut s = [0u64; 4];
         for slot in &mut s {
             *slot = self.root.next();
         }
         let mut words = Words { s };
-        for shape in [0.08, 0.8, 0.12, 2.2] {
-            words.skip_gamma(shape);
+        let mut weights = [0.08, 0.8, 0.12, 2.2];
+        let mut total = 0.0;
+        for weight in &mut weights {
+            *weight = words.gamma(*weight);
+            total += *weight;
+        }
+        for weight in &mut weights {
+            *weight /= total;
         }
         for i in 0..16 {
-            words.skip_gamma(if i >= 9 && i <= 13 { 0.125 } else { 0.25 });
+            words.gamma(if i >= 9 && i <= 13 { 0.125 } else { 0.25 });
         }
-        words.skip_gamma(4.0);
-        Case { words, minimal: false }
+        words.gamma(4.0);
+        Case {
+            words,
+            weights,
+            minimal: false,
+        }
     }
 }
 
-fn landmark(x: i32) -> bool {
-    let magnitude = x.abs();
-    magnitude <= 8 || magnitude == 15 || magnitude == 16 || magnitude == 31
-        || magnitude == 32 || magnitude == 63 || magnitude == 64
-        || magnitude == 127 || magnitude == 128
+// Construct only the landmarks inside this interval. Use wider temporaries
+// for neighbours of 2^31, including the asymmetric signed endpoints.
+fn landmarks(lo: i32, hi: i32, large: bool) -> Vec<i32> {
+    let mut pool = Vec::new();
+    let mut add = |x: i64| {
+        if lo as i64 <= x && x <= hi as i64 {
+            pool.push(x as i32);
+        }
+    };
+    if large {
+        let mut neighbours = |x: i64| {
+            for y in [x - 1, x, x + 1] {
+                add(y);
+                add(-y);
+            }
+        };
+        for bit in 16..=31 {
+            neighbours(1i64 << bit);
+        }
+        // Powers of ten, factorials and primorials in the second pool.
+        for x in [
+            100000, 1000000, 10000000, 100000000, 1000000000, 362880, 3628800, 39916800, 479001600,
+            510510,
+        ] {
+            neighbours(x);
+        }
+    } else {
+        for x in -8..=8 {
+            add(x);
+        }
+        for bit in 4..=13 {
+            let x = 1i64 << bit;
+            for y in [-x, 1 - x, x - 1, x] {
+                add(y);
+            }
+        }
+        for x in [-32768, 32767, -2147483648, 2147483647] {
+            add(x);
+        }
+    }
+    pool.sort_unstable();
+    pool
 }
 
+const SCALE: f64 = 1.5128493557095921;
+const RIGHT: f64 = 0.6996197804195076;
 const EDGE: f64 = 0.4544300216602538;
 const MASS: f64 = 0.09113995667949251;
 
 fn cumulative(x: f64) -> f64 {
-    EDGE + MASS * ((x + 256.0) / 512.0)
+    if x.abs() <= 256.0 {
+        return EDGE + MASS * ((x + 256.0) / 512.0);
+    }
+    let z = (1.0 + x.abs()).log2() / 13.0;
+    let p = 0.5 + 0.5f64.copysign(x) * (z / (2.0 + z * z).sqrt());
+    if x < 0.0 {
+        SCALE * p
+    } else {
+        EDGE + MASS + SCALE * (p - RIGHT)
+    }
+}
+
+fn inverse(u: f64) -> f64 {
+    if EDGE < u && u < EDGE + MASS {
+        return -256.0 + 512.0 * ((u - EDGE) / MASS);
+    }
+    let p = if u <= EDGE {
+        u / SCALE
+    } else {
+        RIGHT + (u - EDGE - MASS) / SCALE
+    };
+    let y = 13.0 * ((2.0 * p - 1.0) / (2.0 * p * (1.0 - p)).sqrt());
+    (y.abs() * 0.6931471805599453).exp_m1().copysign(y)
 }
 
 impl Case {
@@ -130,9 +214,8 @@ impl Case {
         Some(self.words.next() < (p * 18446744073709551616.0) as u64)
     }
 
-    // Only the linear segment of the central CDF with the small-span pool.
     pub fn integer(&mut self, lo: i32, hi: i32) -> Option<i32> {
-        if lo > hi || lo < -255 || hi > 255 || hi - lo >= 256 {
+        if lo > hi {
             return None;
         }
         if lo == hi {
@@ -141,25 +224,39 @@ impl Case {
         if self.minimal {
             return Some(crate::simplest(lo, hi));
         }
-        let mut pool = [0i32; 256];
-        let mut size = 0;
-        for x in lo..=hi {
-            if x == lo || x == hi || landmark(x) {
-                pool[size] = x;
-                size += 1;
+        let u = self.words.fraction();
+        if hi as i64 - (lo as i64) < 256 {
+            let mut pool = landmarks(lo, hi, false);
+            pool.extend(landmarks(lo, hi, true));
+            pool.push(lo);
+            pool.push(hi);
+            pool.sort_unstable();
+            pool.dedup();
+            if u < (0.01 * pool.len() as f64).min(0.5) {
+                return Some(pool[self.words.index(pool.len() as u64)]);
+            }
+        } else {
+            let mut cutoff = self.weights[0];
+            if u < cutoff {
+                return Some([lo, hi, lo + 1, hi - 1][self.words.index(4)]);
+            }
+            for i in 1..=2 {
+                cutoff += self.weights[i];
+                if u < cutoff {
+                    let pool = landmarks(lo, hi, i == 2);
+                    if !pool.is_empty() {
+                        return Some(pool[self.words.index(pool.len() as u64)]);
+                    }
+                }
             }
         }
-        // At most 35 distinct landmarks and endpoints. The probability
-        // never reaches Hegel's 50 percent cap in this domain.
-        if self.words.fraction() < 0.01 * size as f64 {
-            return Some(pool[self.words.index(size as u64)]);
-        }
         let left = cumulative(lo as f64 - 0.5);
-        let right = cumulative(hi as f64 + 0.5);
-        let quantile = left + (right - left) * self.words.fraction();
-        let rounded = (-256.0 + 512.0 * ((quantile - EDGE) / MASS)).round() as i32;
-        let offset = if rounded < lo { 0 } else { (rounded - lo) as u32 };
-        crate::sample_interval((lo + 255) as u32, (hi + 255) as u32, offset).map(|x| x as i32 - 255)
+        let mass = cumulative(hi as f64 + 0.5) - left;
+        if mass < 1e-13 {
+            return None;
+        }
+        let rounded = inverse(left + mass * self.words.fraction()).round() as i32;
+        crate::project_integer(lo, hi, rounded)
     }
 }
 
@@ -200,7 +297,9 @@ impl Case {
 impl Runner {
     // Mutation uses the parent stream before spawning a callback.
     pub fn choose(&mut self, count: usize) -> Option<usize> {
-        if count == 0 || count > u32::MAX as usize { return None; }
+        if count == 0 || count > u32::MAX as usize {
+            return None;
+        }
         Some(self.root.index(count as u64))
     }
 

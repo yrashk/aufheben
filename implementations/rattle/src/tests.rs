@@ -17,7 +17,7 @@ fn ineligible_and_fixed_draws_do_not_advance() {
     for seed in [0, 1, 99, u64::MAX] {
         let mut a = Runner::new(seed, 1).next_case();
         let mut b = Runner::new(seed, 1).next_case();
-        assert_eq!(a.integer(-128, 128), None);
+        assert_eq!(a.integer(i32::MAX, i32::MIN), None);
         assert_eq!(a.integer(1, 0), None);
         assert_eq!(a.integer(-255, -255), Some(-255));
         assert_eq!(a.boolean(f64::NAN), None);
@@ -164,4 +164,41 @@ fn binary_minimum_agrees_with_enumeration() {
         crate::threshold_minimum(0, u32::MAX, u32::MAX),
         Some(u32::MAX)
     );
+}
+
+#[test]
+fn signed_mixture_boundaries() {
+    let mut runner = Runner::new(32902, 512);
+    for _ in 0..512 {
+        let mut case = runner.next_case();
+        for (lo, hi) in [
+            (i32::MIN, i32::MAX),
+            (i32::MIN, i32::MIN + 1),
+            (i32::MAX - 1, i32::MAX),
+            (-128, 128),
+            (65535, 65537),
+            (-510511, -510509),
+            (-32768, 32767),
+        ] {
+            let x = case.integer(lo, hi).unwrap();
+            assert!(lo <= x && x <= hi);
+            assert_eq!(crate::replay_integer(lo, hi, x), Some(x));
+        }
+    }
+}
+
+#[test]
+fn wide_order_matches_small_model_and_extremes() {
+    for m in 0..=255 {
+        for positive in [true, false] {
+            assert_eq!(
+                crate::wide_rank(m, positive),
+                crate::checked_rank(m, positive).unwrap() as u64
+            );
+        }
+    }
+    assert_eq!(crate::wide_rank(u32::MAX, false), 8589934590);
+    assert_eq!(crate::wide_rank(1 << 31, true), 4294967295);
+    assert!(crate::wide_improves(4294967295, 4294967296, true));
+    assert!(!crate::wide_improves(4294967295, 4294967296, false));
 }
