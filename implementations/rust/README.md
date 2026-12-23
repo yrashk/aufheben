@@ -1,14 +1,9 @@
 # Native Rust property testing
 
-**From scratch.** This frontend independently implements part of an existing API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Build an ordered pair
 
-The local `hegeltest` package exports `hegel`. It implements the random
-stream, generation, callback runner and failure tapes in Rust without
-hegeltest-c or libhegel. The [original frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
-is a separate baseline. Two tests in [distributions.rs](tests/distributions.rs)
-adapt its distribution checks, omitting database and health settings.
-See [upstream MIT notice](LICENSE.hegel).
+Use the first integer as the inclusive minimum for the next draw. This
+guarantees ordering without throwing away cases.
 
 ```rust
 use hegel::{TestCase, generators as gs};
@@ -20,6 +15,23 @@ fn ordered(tc: TestCase) {
     assert!(x <= y);
 }
 ```
+
+### What to expect
+
+Run the test with Cargo. Change `<=` to `<` and the simplest pair, two zeros,
+exposes the difference.
+
+---
+
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The local `hegeltest` package exports `hegel`. It implements the random
+stream, generation, callback runner and failure tapes in Rust without
+hegeltest-c or libhegel. The [original frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/rust)
+is a separate baseline. Two tests in [distributions.rs](tests/distributions.rs)
+adapt its distribution checks, omitting database and health settings.
+See [upstream MIT notice](LICENSE.hegel).
 
 Use `Hegel::new(body).settings(Settings::new().seed(Some(37)).test_cases(100)).run()`
 to pin a stream. Supports Booleans, weighted Booleans, signed and unsigned

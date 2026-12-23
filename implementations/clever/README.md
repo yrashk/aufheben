@@ -1,9 +1,9 @@
 # Hegel in Clever
 
-## Write a property
+## Let the first draw constrain the second
 
-The second draw uses the first as its lower bound. Clever’s law runner
-chooses the seeds. The local Hegel sampler generates both integers.
+Clever generates the seed for each trial. The first integer becomes the lower
+bound for the next one.
 
 ```clever
 fun bounded(seed: U64): Bool {
@@ -15,6 +15,15 @@ fun bounded(seed: U64): Bool {
 }
 law orderedDraws(seed: U64): bounded(seed)
 ```
+
+### What to expect
+
+Equal draws are legal. Tighten `x <= y` to `x < y` and a pair of equal values
+becomes a counterexample.
+
+---
+
+## Running the law
 
 This example is part of [worker.clvr](worker.clvr). In
 `implementations/clever`, run the following commands with

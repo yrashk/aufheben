@@ -1,15 +1,9 @@
 # Native Erlang property testing
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Reproduce a failing message
 
-This is an OTP implementation of the [ghuntley/hegel-erlang API](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9).
-The header and test/hegel_tests.erl are unchanged. The public facade and
-generator combinators adapt the original [MIT sources](LICENSE.hegel-erlang).
-The stream, search, and tape code follow the algorithms used by Aufheben's
-Elixir port. See [Hegel](LICENSE.hegel) and [SunPro](LICENSE.expm1) for
-attribution. The engine needs only OTP. The separate [original binding
-report](../../baselines/reports/erlang.json) uses the upstream NIF.
+Discard odd integers. For even integers from 17 upwards, raise an error
+carrying the value.
 
 ```erlang
 Property = fun(TC) ->
@@ -21,6 +15,24 @@ end,
     hegel:run(Property, #{test_cases => 128, seed => 17, print_blob => false}),
 hegel:reproduce(Property, Blob).  % raises {found,18}
 ```
+
+### What to expect
+
+The first run saves a failure blob. The final call deliberately raises
+`{found,18}` again.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+This is an OTP implementation of the [ghuntley/hegel-erlang API](https://github.com/ghuntley/hegel-erlang/tree/44b4c8e109313f14733b06f2025e64f3c65a0bc9).
+The header and test/hegel_tests.erl are unchanged. The public facade and
+generator combinators adapt the original [MIT sources](LICENSE.hegel-erlang).
+The stream, search, and tape code follow the algorithms used by Aufheben's
+Elixir port. See [Hegel](LICENSE.hegel) and [SunPro](LICENSE.expm1) for
+attribution. The engine needs only OTP. The separate [original binding
+report](../../baselines/reports/erlang.json) uses the upstream NIF.
 
 The API includes check, run, reproduce, named and silent draws, notes,
 assumptions, rejection, cleanup and the header macros. Property callbacks

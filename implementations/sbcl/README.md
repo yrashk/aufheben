@@ -1,8 +1,9 @@
 # Property testing in Common Lisp
 
-Tested with SBCL 2.5.2 on Debian 13 x86-64 and system libz.so.1.
-No Quicklisp packages or Hegel native libraries are required.
-Load the public API from this directory.
+## Inspect the smallest even failure
+
+Use a local function to draw an integer, reject odd values and fail at seven
+or above.
 
 ```lisp
 (load "hegel.lisp")
@@ -18,6 +19,17 @@ Load the public API from this directory.
         (print (failure-values result)) ; (8)
         (replay #'property (failure-blob result))))))
 ```
+
+### What to expect
+
+The first failing even value is 8. The example prints its value list and
+replays the saved choices.
+
+---
+
+Tested with SBCL 2.5.2 on Debian 13 x86-64 and system libz.so.1.
+No Quicklisp packages or Hegel native libraries are required.
+Load the public API from this directory.
 
 Generators are nullary functions. Use `booleans` with an optional
 probability or `map-generator` with a unary function and a generator.

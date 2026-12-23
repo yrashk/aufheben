@@ -1,5 +1,27 @@
 # Adapted Ruby generators
 
+## Reuse a generator for two rolls
+
+Create one generator for a die and draw from it twice. Each draw is recorded
+separately.
+
+```ruby
+require "hegel"
+
+die = Hegel::Generators.integers(min_value: 1, max_value: 6)
+Hegel.test(seed: 7, test_cases: 32) do |tc|
+  total = tc.draw(die) + tc.draw(die)
+  raise "impossible roll" unless (2..12).cover?(total)
+end
+```
+
+### What to expect
+
+Run `ruby -Ilib dice.rb` here. The sum can be as low as 2. Change the lower
+bound to 3 to see that counterexample.
+
+---
+
 Use this frontend alone on the load path with CRuby 3.4.6. From this directory run
 
 ```sh

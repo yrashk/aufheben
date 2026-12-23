@@ -1,8 +1,9 @@
 # Ada
 
-This from-scratch Ada 2022 implementation uses GNAT's 128-bit integers for
-intermediate arithmetic. A property receives a mutable test case. It can
-make multiple draws and use one result to bound the next.
+## Negate a number twice
+
+Draw a small signed integer and negate it twice. Restricting the range keeps
+both negations representable.
 
 ```ada
 with Hegel; use Hegel;
@@ -19,6 +20,13 @@ begin
    Put_Line (Result'Image);
 end Example;
 ```
+
+### What to expect
+
+The program prints the outcome of 100 checks. Replace `-(-X) = X` with `-X =
+X` to see why zero alone would miss a bug.
+
+---
 
 ## Build and check
 

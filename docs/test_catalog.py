@@ -1187,7 +1187,7 @@ class CatalogTest(unittest.TestCase):
 
         for filename, body in pages.items():
             if filename.startswith('implementation-'):
-                for language, code in re.findall(r'<pre><code class="language-([^"]+)">(.*?)</code>',
+                for language, code in re.findall(r'<pre(?: tabindex="0")?><code class="language-([^"]+)">(.*?)</code>',
                                                  body, re.S):
                     if language not in ('text', 'sh', 'bash'):
                         self.assertIn('<span class=', code, (filename, language))
@@ -1265,6 +1265,13 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(build.esc(p['upstream_bridge']), pages['baselines.html'])
             self.assertIn('/' + p['entry'] + '"', body)
             self.assertIn('id="native"', body)
+            self.assertLess(body.index('id="start"'), body.index('id="sample"'))
+            self.assertLess(body.index('id="sample"'), body.index('id="native"'))
+            lesson = body.split('id="start"', 1)[1].split('</section>', 1)[0]
+            self.assertIn('What to expect', lesson)
+            self.assertEqual(lesson.count('class="language-'), 1)
+            self.assertIn('<span class=', lesson)
+            self.assertNotIn('class="err"', lesson)
             if p["project"] == "adapted":
                 self.assertIn(f"provenance.py {p['directory']}-adapted --diff", body)
                 self.assertNotIn(f"provenance.py {p['directory']} --diff", body)

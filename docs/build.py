@@ -205,16 +205,33 @@ def profile(p, data, report, items):
         ancestry = f'{role} <a href="{esc(p["source_url"])}">{esc(p["source_repo"])} at {p["source_revision"][:8]}</a>.'
     else:
         ancestry = source_role(p) + "."
-    pages = [('native', 'Origin and changes', folder/'NATIVE.md')]
+    pages = []
     if p['project'] and (folder/p['project']/'README.md').is_file():
         pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
     if p['project'] != 'adapted':
         shared = len(siblings)>1 and all(s['project'] for s in siblings)
         pages.append(('guide', 'Shared guide' if shared else 'Implementation guide', folder/'README.md'))
-    menu = ['<a href="#sample">Property results</a>']
+    pages.append(('native', 'Origin and changes', folder/'NATIVE.md'))
+    menu = ['<a href="#start">First property</a>']
     content = []
-    for key,label,path in pages:
+    for index, (key,label,path) in enumerate(pages):
         html, headings = render_guide(path, p, siblings, key)
+        if not index:
+            title_html, rest = html.split('</h2>', 1)
+            lesson, separator, rest = rest.partition('<hr />')
+            require(separator and lesson.count('<pre>') == 1 and 'What to expect' in lesson,
+                    f'Missing first property in {path}')
+            explanation, example = lesson.split('<pre>', 1)
+            code, outcome_text = example.split('</pre>', 1)
+            opening = f'''<section id="start" class="lesson">
+            <div class="lesson-copy">{explanation}<div class="expect">{outcome_text}</div></div>
+            <div class="listing"><div class="codehead">{esc(p["language"])} · Example
+            <a href="{BLOB}/{path.relative_to(ROOT)}">README.md ↗</a></div>
+            <pre tabindex="0">{code}</pre></div></section>'''
+            html = title_html + '</h2>' + rest
+            headings = headings[:1] + headings[3:]
+        if key == 'native':
+            menu.append('<a href="#sample">Property results</a>')
         menu.append(f'<a href="#{key}">{label}</a>')
         if len(headings)>1:
             toc = ''.join(f'<a href="#{a}">{esc(t)}</a>' for a,t in headings[1:])
@@ -263,14 +280,15 @@ def profile(p, data, report, items):
     <span class="tag {"adapt" if p["origin"]=="Native adaptation" else "new"}">{esc(p["origin"])}</span>
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
-    <p class="intro">{ancestry} Its {esc(p["language"])} engine runs without Hegel’s Rust core.</p>
+    {opening}
     <div class="reading"><aside>{''.join(menu)}{related}</aside>
-    <div class="prose"><section id="sample"><div class="kicker">Property results</div>
+    <div class="prose">{"".join(content[:-1])}<section id="sample"><div class="kicker">Property results</div>
     <div class="workers">{''.join(samples)}</div>
     <p class="note">A match covers all {report["count"]} generated inputs for one property.
     Incomplete runs include unsupported inputs and worker errors.
     <a href="properties.html#results">Compare all workers →</a></p></section>
-    {''.join(content)}{baseline}</div></div></section>''', interactive=False)
+    <p class="note">{ancestry} Its {esc(p["language"])} engine runs without Hegel’s Rust core.</p>
+    {content[-1]}{baseline}</div></div></section>''', interactive=False)
 
 
 def score_worker(p):

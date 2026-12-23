@@ -1,13 +1,9 @@
 # Native OCaml property testing
 
-**From scratch.** This frontend independently implements part of an existing API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Discard zero before checking a bound
 
-This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
-runs in OCaml. The engine owns its stream, generation, rejection loop and
-failure tape codec. Zarith uses GMP for integers and Camlzip uses zlib.
-Yojson is used by the verifier. The original [OCaml baseline](../../baselines/README.md)
-runs separately with its original libhegel dependency.
+Draw a byte-sized integer and require a positive value. Zero is discarded
+before it can reach the assertion.
 
 ```ocaml
 open Hegel
@@ -19,6 +15,22 @@ let () =
     assume tc (n > 0);
     assert (n <= 255))
 ```
+
+### What to expect
+
+The upper endpoint is inclusive. Change `<= 255` to `< 255` and a draw of 255
+becomes a failure.
+
+---
+
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+This implementation of [Hegel's OCaml API](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/ocaml)
+runs in OCaml. The engine owns its stream, generation, rejection loop and
+failure tape codec. Zarith uses GMP for integers and Camlzip uses zlib.
+Yojson is used by the verifier. The original [OCaml baseline](../../baselines/README.md)
+runs separately with its original libhegel dependency.
 
 The [interface](hegel.mli) also exposes local extensions for choice nodes,
 failure blobs, unsigned seed bits and Zarith integers. Plain integer generation

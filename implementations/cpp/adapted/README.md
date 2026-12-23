@@ -1,16 +1,9 @@
 # C++ frontend adaptation
 
-**Native adaptation.** This frontend retains upstream headers and shares
-the from-scratch frontend’s C++ engine. Neither links to Hegel’s Rust core.
+## Check the lower endpoint
 
-Run `sh implementations/cpp/adapted/test.sh` from the repository root.
-It builds 18 selected upstream tests with a standalone harness, checks
-native combinators, shrinking and replay, then builds and probes
-`implementations/cpp/build/adapted-worker`.
-
-Use the [same compiler and libraries](../README.md) with
-`-Iimplementations/cpp/adapted/include`. Select one include root per
-program because both frontends define the same public names.
+Use the adapted header to draw integers from 0 through 100. Both endpoints are
+legal.
 
 ```cpp
 #include <hegel/hegel.h>
@@ -24,6 +17,25 @@ int main() {
     }, {.test_cases = 32, .seed = 42});
 }
 ```
+
+### What to expect
+
+Run with assertions enabled. Replace `>=` with `>` and the simplest draw,
+zero, fails immediately.
+
+---
+
+**Native adaptation.** This frontend retains upstream headers and shares
+the from-scratch frontend’s C++ engine. Neither links to Hegel’s Rust core.
+
+Run `sh implementations/cpp/adapted/test.sh` from the repository root.
+It builds 18 selected upstream tests with a standalone harness, checks
+native combinators, shrinking and replay, then builds and probes
+`implementations/cpp/build/adapted-worker`.
+
+Use the [same compiler and libraries](../README.md) with
+`-Iimplementations/cpp/adapted/include`. Select one include root per
+program because both frontends define the same public names.
 
 The worker exercises boolean, weighted, integer, dependent, affine and
 float programs, plus tuples of scalar generators, constants and samples. For integer bounds

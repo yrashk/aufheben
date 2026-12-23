@@ -1,8 +1,9 @@
 # Free Pascal
 
-This from-scratch implementation uses Object Pascal records for the runner
-and each independently seeded case. Pass a property to `Check` to run it
-until the first false result or until the case budget runs out.
+## Undo a sign change
+
+Pass a function pointer to the runner. Each call draws a bounded integer and
+checks that negating it twice returns the starting value.
 
 ```pascal
 program Example;
@@ -22,6 +23,17 @@ begin
   WriteLn('Passed');
 end.
 ```
+
+### What to expect
+
+The example prints `Passed`. Change the expression to `-X = X` and the first
+nonzero draw makes the program exit with code 1.
+
+---
+
+This from-scratch implementation uses Object Pascal records for the runner
+and each independently seeded case. Pass a property to `Check` to run it
+until the first false result or until the case budget runs out.
 
 ## Build and check
 

@@ -1,14 +1,9 @@
 # Native Java subset
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Make a second Boolean agree
 
-The engine runs on Java 21 using the JDK alone. It implements Boolean
-and weighted Boolean draws, binary32 and binary64 values, `integers()`, `longs()`, `bigIntegers()`,
-`lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
-basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean, float, byte and string tape replay.
-The [original Java baseline](../../baselines/reports/java.json) runs in
-a separate process with the original Rust-backed JNA binding.
+Use the first Boolean to select probability zero or one for the second draw.
+This makes agreement deterministic.
 
 ```java
 import dev.hegel.*;
@@ -23,6 +18,23 @@ class Example {
     }
 }
 ```
+
+### What to expect
+
+The program should finish silently. Swap the two probabilities and the
+assertion fails for either value of the first draw.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The engine runs on Java 21 using the JDK alone. It implements Boolean
+and weighted Boolean draws, binary32 and binary64 values, `integers()`, `longs()`, `bigIntegers()`,
+`lists()`, `oneOf()`, `sampledFrom()`, typed and variadic tuples, deterministic case streams, span mutation, filters, mapping,
+basic settings, rejection, integer and list shrinking, first-failure reports and mixed integer, Boolean, float, byte and string tape replay.
+The [original Java baseline](../../baselines/reports/java.json) runs in
+a separate process with the original Rust-backed JNA binding.
 
 ## Reproduce
 

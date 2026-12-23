@@ -1,5 +1,29 @@
 # OCaml frontend adaptation
 
+## Build a generator from two alternatives
+
+Open the adapted module and combine two constant generators. Each draw chooses
+a branch.
+
+```ocaml
+open Hegel_adapted
+open Hegel
+open Generators
+
+let () =
+  let gen = one_of [just 1; just 2] in
+  run_hegel_test ~settings:(Settings.create ~seed:7 ~test_cases:30 ()) (fun tc ->
+    let n = draw_silent tc gen in
+    assert (n = 1 || n = 2))
+```
+
+### What to expect
+
+The generator can only produce 1 or 2. Replace the assertion with `n = 1` to
+make every choice of the second branch fail.
+
+---
+
 **Native adaptation.** The [generator modules](lib/generators) preserve the
 upstream typed generator representation, printer witnesses and selected
 combinators. The [entry point](hegel_adapted.ml) connects them to the

@@ -1,14 +1,9 @@
 # Fortran
 
-Fortran 2018 with GNU Fortran 14.2.0 on Linux x86-64. Run `make test` here.
-The compiler must support 128-bit integers and wraparound arithmetic.
-The Makefile supplies `-fwrapv` and disables floating-point contraction.
+## Try addition in both orders
 
-## Write a property
-
-A test receives a mutable case. Each call to a generator advances only
-that case. The runner returns zero on success or the first failing callback
-number. This example checks a property of two bounded integers.
+Draw two bounded integers from one test case. Check that swapping the operands
+preserves their sum.
 
 ```fortran
 program example
@@ -27,6 +22,23 @@ contains
   end function
 end program
 ```
+
+### What to expect
+
+A zero result means every case passed. Change both additions to subtractions
+to see a failing callback number when the draws differ.
+
+---
+
+Fortran 2018 with GNU Fortran 14.2.0 on Linux x86-64. Run `make test` here.
+The compiler must support 128-bit integers and wraparound arithmetic.
+The Makefile supplies `-fwrapv` and disables floating-point contraction.
+
+## Running the example
+
+A test receives a mutable case. Each call to a generator advances only
+that case. The runner returns zero on success or the first failing callback
+number. This example checks a property of two bounded integers.
 
 See [the executable example](example.f90) and [the tests](tests.f90).
 For a negative control, the tests require the claim that every number

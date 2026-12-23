@@ -1,16 +1,12 @@
 # Native Haskell property testing
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Search only even bytes
 
-The Cabal package exposes a subset of [Mercury's Zizek API](https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e).
-The search, randomness, choice tape and property runner execute in Haskell.
-The worker uses Aeson, fallback compression uses zlib, and the sampler calls the system
-math library for binary64 log2. It needs no Hegel C library or external engine.
-See the separate [original baseline](../../baselines/reports/haskell.json)
-and [bounded builder comparison](../../baselines/reports/bounded.json).
+Generate an unsigned byte and discard odd draws with `assume`. Check whether
+every remaining value is below 17.
 
 ```haskell
+{-# LANGUAGE OverloadedStrings, ImportQualifiedPost #-}
 import Data.Function ((&))
 import Hegel qualified as H
 import Hegel.Gen qualified as G
@@ -21,6 +17,23 @@ example = H.check H.def { H.seed = Just (H.SeedFixed 19) } $ do
   H.assume (even x)
   H.assert (x < 17) "threshold"
 ```
+
+### What to expect
+
+Run `example` and inspect the report. The smallest even counterexample is 18.
+The odd value 17 can never reach the assertion.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The Cabal package exposes a subset of [Mercury's Zizek API](https://github.com/MercuryTechnologies/zizek/tree/603eec1c70f4f6e1e445cdf0847c6723fd63997e).
+The search, randomness, choice tape and property runner execute in Haskell.
+The worker uses Aeson, fallback compression uses zlib, and the sampler calls the system
+math library for binary64 log2. It needs no Hegel C library or external engine.
+See the separate [original baseline](../../baselines/reports/haskell.json)
+and [bounded builder comparison](../../baselines/reports/bounded.json).
 
 The example needs OverloadedStrings and ImportQualifiedPost. The report
 contains the failing draw 18 and a replay token. Pass that token and the

@@ -1,16 +1,9 @@
 # Native Python port
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Draw inside an interval
 
-This experimental package provides the `hegel` import using Python 3.11+
-and the standard library. Install it in its own environment because the
-upstream package also owns the `hegel` import.
-
-```sh
-python3 -m venv /tmp/aufheben-python
-/tmp/aufheben-python/bin/python -m pip install .
-```
+Draw a nonpositive lower bound and a nonnegative upper bound. Pass both values
+to the next generator in the same test case.
 
 ```python
 import hegel
@@ -23,6 +16,25 @@ def check(tc):
     assert a <= tc.draw(g.integers(a, b)) <= b
 
 check()
+```
+
+### What to expect
+
+The check returns silently. Replace the inclusive comparisons with strict ones
+and the first interval, [0, 0], exposes the mistake.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+This experimental package provides the `hegel` import using Python 3.11+
+and the standard library. Install it in its own environment because the
+upstream package also owns the `hegel` import.
+
+```sh
+python3 -m venv /tmp/aufheben-python
+/tmp/aufheben-python/bin/python -m pip install .
 ```
 
 ## Evidence

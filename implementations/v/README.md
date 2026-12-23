@@ -1,5 +1,34 @@
 # Hegel in V
 
+## Replay the smallest even failure
+
+Reject odd values, then fail on accepted values of 17 or more. The test checks
+the runner’s result and replays its blob.
+
+```v
+import hegel
+
+fn property(x i64) hegel.Verdict {
+    if x % 2 != 0 { return .reject }
+    if x >= 17 { return .fail }
+    return .pass
+}
+
+fn main() {
+    g := hegel.Integers{low: 0, high: 255}
+    r := g.check(hegel.Settings{seed: 7, budget: 128}, property)!
+    assert r.status == .fail
+    assert g.replay(r.blob, property)!.draws == [i64(18)]
+}
+```
+
+### What to expect
+
+An input of 17 is rejected before it can fail. The test expects the replay to
+return 18.
+
+---
+
 This native subset uses V 0.5.3 (`c5e0272`) on Linux x86-64. The
 [weekly.2026.50 compiler](https://github.com/vlang/v/releases/tag/weekly.2026.50)
 includes TCC. The tested `v_linux.zip` had SHA-256
@@ -20,27 +49,10 @@ Without an argument the worker reads one JSON request per line. With
 the directory argument it matched 739 frozen runs, 25,261 callbacks
 and 198 independent failure replays with no skipped histories.
 
-The native property below rejects odd draws, then looks for an even
+The opening property rejects odd draws, then looks for an even
 counterexample to the claim that every value is below 17. The
 minimum is 18. The test suite repeats this check across 16 seeds and
 changes the predicate to verify that the old failure no longer reproduces.
-
-```v
-import hegel
-
-fn property(x i64) hegel.Verdict {
-    if x % 2 != 0 { return .reject }
-    if x >= 17 { return .fail }
-    return .pass
-}
-
-fn main() {
-    g := hegel.Integers{low: 0, high: 255}
-    r := g.check(hegel.Settings{seed: 7, budget: 128}, property)!
-    assert r.status == .fail
-    assert g.replay(r.blob, property)!.draws == [i64(18)]
-}
-```
 
 `Integers.inspect` returns the callback verdict even when a modified
 predicate passes. `Integers.replay` requires a failure. The worker uses

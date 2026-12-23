@@ -1,18 +1,9 @@
 # Native Zig engine
 
-Build with Zig 0.14.1. From this directory run
+## Test the reducer with an even threshold
 
-```sh
-zig build
-zig build test
-zig-out/bin/worker ../../fixtures
-```
-
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 55 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
-
-## Native properties
-
-The build exposes a module named `hegel`. A property receives the values drawn in one case and can pass, reject or fail. This example shrinks to 18.
+A rejected case does not count as a failure. Reject odd values and
+deliberately fail on even values of 17 or more.
 
 ```zig
 const std = @import("std");
@@ -33,6 +24,27 @@ test "smallest even failure" {
     _ = try h.replayBlob(p, opts, blob);
 }
 ```
+
+### What to expect
+
+The test checks the reduced value, 18, then encodes and replays it. Changing
+the threshold changes the expected minimum.
+
+---
+
+Build with Zig 0.14.1. From this directory run
+
+```sh
+zig build
+zig build test
+zig-out/bin/worker ../../fixtures
+```
+
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 55 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+
+## Native properties
+
+The build exposes a module named `hegel`. A property receives the values drawn in one case and can pass, reject or fail. This example shrinks to 18.
 
 `Settings.observe` can inspect generated, confirmation, shrink and final calls. An event's `count` limits its arrays. `values` holds the underlying choices and `draws` includes any affine transformation. Booleans use zero and one in the Zig API. The adapter emits JSON booleans and tagged decimal integers from magnitude 2^63 onward.
 

@@ -1,10 +1,9 @@
 # Blood
 
-## Write a property
+## Square an even number
 
-This test checks that the square of every even integer in the sample
-is divisible by four. Put it in a `.blood` file in the `hegel` package.
-The [runnable example](example.blood) is already in this directory.
+Draw integers from −255 through 255. Reject odd values, then test whether the
+square is divisible by four.
 
 ```blood
 namespace hegel
@@ -23,6 +22,19 @@ test "the square of an even integer is divisible by four" {
     assert report.status == .Pass
 }
 ```
+
+### What to expect
+
+The test expects a passing report. Change the divisor to eight and try an even
+number such as 2. Its square is 4.
+
+---
+
+## Running the test
+
+This test checks that the square of every even integer in the sample
+is divisible by four. Put it in a `.blood` file in the `hegel` package.
+The [runnable example](example.blood) is already in this directory.
 
 Run both square examples with [Blood 0.0.19](https://github.com/anomalyco/blood/releases/tag/v0.0.19)
 from the repository root.

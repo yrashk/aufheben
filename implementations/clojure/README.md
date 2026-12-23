@@ -1,16 +1,9 @@
 # Native Clojure generators and property tests
 
-**From scratch.** This frontend independently implements part of an existing API.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Find the first failing even number
 
-The Clojure engine runs on the JVM with Clojure alone. It owns the case
-streams, integer sampling, rejection loop, scalar and vector reducers and blob codec.
-Only the verifier and JSON-lines worker use data.json. The
-[original binding](https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5)
-by Kyle Kingsbury is EPL-2.0 or GPL-2.0-or-later with Classpath exception.
-This independent implementation targets its public API. The [adapted frontend](adapted/README.md) retains upstream macro code. See the
-[Hegel notice](LICENSE.hegel) for the engine algorithms and the separate
-[original baseline](../../baselines/reports/clojure.json) for Java-backed results.
+Reject odd numbers and assert that every remaining number is less than 17. The
+assertion is deliberately false.
 
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
@@ -23,6 +16,25 @@ This independent implementation targets its public API. The [adapted frontend](a
 (:draws failure) ;; {"x" 18}
 (property {:reproduce-failure (:reproduce-blob failure)})
 ```
+
+### What to expect
+
+The smallest failing even value is 18. Run the last form to reproduce the
+failure from its recorded choices.
+
+---
+
+**From scratch.** This frontend independently implements part of an existing API.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The Clojure engine runs on the JVM with Clojure alone. It owns the case
+streams, integer sampling, rejection loop, scalar and vector reducers and blob codec.
+Only the verifier and JSON-lines worker use data.json. The
+[original binding](https://github.com/aphyr/hegel-clj/tree/6da98b8c715140eab3d84114f5d5fed25f62abc5)
+by Kyle Kingsbury is EPL-2.0 or GPL-2.0-or-later with Classpath exception.
+This independent implementation targets its public API. The [adapted frontend](adapted/README.md) retains upstream macro code. See the
+[Hegel notice](LICENSE.hegel) for the engine algorithms and the separate
+[original baseline](../../baselines/reports/clojure.json) for Java-backed results.
 
 Run with JDK 21, curl and sha256sum. The first command downloads four
 checksum-pinned jars to build/deps and works offline once cached.

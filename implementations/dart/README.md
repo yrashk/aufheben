@@ -1,7 +1,9 @@
 # Checking properties in Dart
 
-Draw a list length, then draw an index that must fit it. The second draw
-uses the length chosen in the same test case.
+## Pick an index that fits
+
+Choose a positive length, then draw an index using that length. The upper
+bound is one less than the length. Run `dart example.dart` in this directory.
 
 ```dart
 import 'lib/hegel.dart';
@@ -16,10 +18,12 @@ void main() {
 }
 ```
 
-Save this as `example.dart` here and run `dart example.dart` on the Dart VM.
-It prints `Passed`. Replace the final comparison with `index > 0` and rerun.
-The first case has length 1 and index 0. The printed choices include the
-bounds that made zero the only legal index.
+### What to expect
+
+The program prints `Passed`. Change the comparison to `index > 0` and the very
+first case exposes length 1 and index 0.
+
+---
 
 ## Using the runner
 

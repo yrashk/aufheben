@@ -1,14 +1,9 @@
 # Native TypeScript subset
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Draw beyond machine integers
 
-The private package preserves the import paths of
-[hegeldev/hegel TypeScript 0.6.8](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript).
-The public API, tests, build configuration and generation algorithms
-are adapted from that revision and libhegel 0.53.8 under [MIT](LICENSE.hegel).
-The runtime uses TypeScript compiled to JavaScript and Node built-ins.
-It has no runtime package dependencies.
+Build a generator with a minimum of 2²⁰⁰. Use JavaScript bigint literals for
+the bound and seed to keep both exact.
 
 ```ts
 import * as hegel from "@hegeldev/hegel";
@@ -19,6 +14,23 @@ hegel.test(tc => {
   if (x < 2n ** 200n) throw Error("below lower bound");
 }, { seed: 42n, testCases: 100 });
 ```
+
+### What to expect
+
+The minimum itself is valid. Change the comparison to `<=` and that endpoint
+becomes a counterexample.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The private package preserves the import paths of
+[hegeldev/hegel TypeScript 0.6.8](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/typescript).
+The public API, tests, build configuration and generation algorithms
+are adapted from that revision and libhegel 0.53.8 under [MIT](LICENSE.hegel).
+The runtime uses TypeScript compiled to JavaScript and Node built-ins.
+It has no runtime package dependencies.
 
 ## Reproduce
 

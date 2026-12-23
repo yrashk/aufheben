@@ -1,19 +1,9 @@
 # Native F# engine
 
-**Native adaptation.** This frontend retains upstream code and runs on a local engine.
-The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+## Replay the same exception
 
-The .NET 8 library in Hegel implements its own stream, choice sampling,
-property loop, scalar and list reducers, and failure replay. The separate Check project
-hosts tests, the fixture verifier and the JSON-lines worker. Neither project
-references C# Hegel or a native engine. Tested on Linux x64 with SDK 9.0.321
-and runtime 8.0.34.
-
-```sh
-./test.sh
-```
-
-Reference Hegel/Hegel.fsproj and open Hegel.FSharp.
+Reference `Hegel/Hegel.fsproj`. Run a threshold check with a single generated
+integer, then use its failure blob as the input for a second run.
 
 ```fsharp
 open System
@@ -28,6 +18,28 @@ let failure = Hegel.run(settings, threshold).Failures[0]
 let replay = Settings(ReproduceFailure = [|failure.ReproduceBlob|])
 let reproduced = Hegel.run(replay, threshold)
 ```
+
+### What to expect
+
+Inspect `reproduced.Failures` to see the repeated failure. Raising the
+threshold above 100 makes the original assertion impossible to break.
+
+---
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+The .NET 8 library in Hegel implements its own stream, choice sampling,
+property loop, scalar and list reducers, and failure replay. The separate Check project
+hosts tests, the fixture verifier and the JSON-lines worker. Neither project
+references C# Hegel or a native engine. Tested on Linux x64 with SDK 9.0.321
+and runtime 8.0.34.
+
+```sh
+./test.sh
+```
+
+Reference Hegel/Hegel.fsproj and open Hegel.FSharp.
 
 Hegel.test throws failures. Hegel.run returns the report. The API and
 selected property examples adapt [Gen.fs and GenTests.fs at d5c3c738](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/csharp)

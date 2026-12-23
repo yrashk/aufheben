@@ -1,8 +1,9 @@
 # Logtalk
 
-A property object answers `holds/1`. The runner sends that message once
-per generated value. Save a counterexample term to check it against
-another property.
+## Ask an object to check a value
+
+Define a property with a public `holds/1` message. The runner sends that
+message once per draw.
 
 ```logtalk
 :- object(nonnegative).
@@ -18,6 +19,17 @@ another property.
         hegel::replay(nonnegative, Failed, fail).
 :- end_object.
 ```
+
+### What to expect
+
+Zero passes. The second draw is −1, which contradicts the property. The last
+message checks that the counterexample still fails.
+
+---
+
+A property object answers `holds/1`. The runner sends that message once
+per generated value. Save a counterexample term to check it against
+another property.
 
 Load [loader.pl](loader.pl) with the SWI-Prolog integration. The examples
 in [properties.lgt](properties.lgt) include replay against a changed
