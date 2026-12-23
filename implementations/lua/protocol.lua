@@ -138,7 +138,17 @@ local function run(request)
         observe=function(tc) trace[#trace+1] = event(tc) end
     }, property)
     if result.status == "fail" then
-        assert(scalar and p.shrink ~= false, "shrink trace unsupported")
+        if p.kind == "counted-sum" and p.shrink == false then
+            -- Confirm the first failure on a decoded tape before the final callback.
+            for i = 1, 5 do
+                local tc = h.replay(result.blob, property)
+                assert(tc.verdict == "fail" and tc.blob == result.blob, "unstable total")
+                tc.phase = i == 5 and "final" or "unreported"
+                trace[#trace+1] = event(tc)
+            end
+        else
+            assert(scalar and p.shrink ~= false, "shrink trace unsupported")
+        end
         result = {status="fail", draws=trace[#trace].draws, blob=result.blob}
     end
     return {trace=trace, result=result}

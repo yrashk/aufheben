@@ -90,7 +90,7 @@ public final class Check {
                       number(p.get("hi")).intValueExact()<=10 &&
                       (!p.has("multiple_of") || number(p.get("multiple_of")).equals(BigInteger.ONE)) &&
                       (!p.has("even_only") || !p.get("even_only").getAsBoolean())
-                    : number(p.get("hi")).signum()>0 && number(p.get("hi")).intValueExact()<=10);
+                    : number(p.get("hi")).signum()>=0 && number(p.get("hi")).intValueExact()<=65);
             case "counted" -> number(p.get("lo")).signum()==0 && number(p.get("hi")).intValueExact()<=65;
             case "list" -> p.has("minimum") && p.has("maximum") && p.has("lo") && p.has("hi") &&
                 (Set.of("kind","minimum","maximum","lo","hi","multiple_of","even_only","suppress_filter")
@@ -439,7 +439,6 @@ public final class Check {
         if (!supported(p)) throw new IllegalArgumentException("Unsupported program");
         boolean byTotal = p.get("kind").getAsString().equals("counted-sum");
         boolean keepFirst = byTotal && !p.get("shrink").getAsBoolean();
-        if (keepFirst && budget > 24) throw new IllegalArgumentException("Total budget exceeds 24");
         boolean counted = byTotal || p.get("kind").getAsString().equals("counted");
         boolean branches = p.get("kind").getAsString().equals("streams");
         Generator<?> gen = branches || counted ? null : compile(p);

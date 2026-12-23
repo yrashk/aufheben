@@ -71,6 +71,19 @@ class NativeTest {
         assertThrows(DidNotReproduceException.class,() -> Hegel.run(tc -> tc.drawCounted(6,true),replay));
     }
 
+    @Test void firstTotalAcrossCountBoundary() {
+        var p = JsonParser.parseString("""
+            {"kind":"counted-sum","lo":0,"hi":11,"shrink":false,"fail_at":1}
+            """).getAsJsonObject();
+        var run = Check.run(p,0,32);
+        assertEquals(7,run.getAsJsonArray("trace").size());
+        var blob = run.getAsJsonObject("result").get("blob").getAsString();
+        assertEquals("AXicVcu5DQAwCARBY1nm679fkJaEC26ijdML6XO4IKDwwOAvpssCGfsAuA==",blob);
+        p.addProperty("fail_at",122);
+        assertEquals("pass",Check.replayProgram(p,blob).getAsJsonObject("event").get("verdict").getAsString());
+        assertEquals(32,Check.run(p,0,32).getAsJsonArray("trace").size());
+    }
+
     @Test void firstTotalSurvivesFourConfirmations() {
         var p = JsonParser.parseString("""
             {"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}

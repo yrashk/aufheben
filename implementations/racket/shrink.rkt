@@ -75,7 +75,7 @@
      (unless (and (equal? 0 (hash-ref p 'lo))
                   (exact-integer? hi)
                   (case (hash-ref p 'shrink)
-                    [(#f) (and (<= 1 hi 10) (<= budget 24))]
+                    [(#f) (<= 0 hi 65)]
                     [(#t) (and (<= budget 33)
                                (case (hash-ref p 'fail_at)
                                  [(0) (and (>= (hash-ref p 'fail_through 0) 0)

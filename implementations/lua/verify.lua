@@ -34,3 +34,14 @@ for _, name in ipairs{"fixtures", "extra"} do
     end
 end
 print(generated, "generation traces", replayed, "final replays", skipped, "generation traces skipped")
+
+local packet = {kind="counted-sum", lo=0, hi=11, fail_at=1, shrink=false}
+local first = run({program=packet, seed=0, budget=32})
+assert(#first.trace == 7 and first.result.blob == "AXicVcu5DQAwCARBY1nm679fkJaEC26ijdML6XO4IKDwwOAvpssCGfsAuA==")
+for i=3,6 do
+    assert(first.trace[i].phase == "unreported" and first.trace[i].choice_nodes == json.null)
+end
+assert(first.trace[7].phase == "final" and first.trace[7].verdict == "fail")
+packet.fail_at = 122
+assert(run({program=packet, op="replay", blob=first.result.blob}).event.verdict == "pass")
+assert(#run({program=packet, seed=0, budget=32}).trace == 32)

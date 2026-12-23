@@ -1,0 +1,340 @@
+{
+  "seed": 1482401,
+  "examples": [
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 10,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 101,
+        "shrink": false
+      },
+      "seed": 0,
+      "budget": 24,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 12,
+        "sized": false,
+        "multiple_of": 3,
+        "fail_at": 145,
+        "shrink": false
+      },
+      "seed": 2648,
+      "budget": 48,
+      "index": 15
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 11,
+        "sized": true,
+        "multiple_of": 1,
+        "fail_at": 122,
+        "shrink": false
+      },
+      "seed": 4294967294,
+      "budget": 25,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 64,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 4097,
+        "shrink": false
+      },
+      "seed": 78804056,
+      "budget": 48,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 10,
+        "sized": true,
+        "multiple_of": 2,
+        "fail_at": 101,
+        "shrink": false
+      },
+      "seed": 2047,
+      "budget": 48,
+      "index": 10
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 65,
+        "sized": true,
+        "multiple_of": 2,
+        "fail_at": 4226,
+        "shrink": false
+      },
+      "seed": 150441,
+      "budget": 24,
+      "index": 11
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 16,
+        "sized": false,
+        "multiple_of": 3,
+        "fail_at": 257,
+        "shrink": false
+      },
+      "seed": 12455,
+      "budget": 48,
+      "index": 13
+    },
+    {
+      "program": {
+        "kind": "counted-sum",
+        "lo": 0,
+        "hi": 32,
+        "sized": false,
+        "multiple_of": 1,
+        "fail_at": 1025,
+        "shrink": false
+      },
+      "seed": 542773304,
+      "budget": 32,
+      "index": 10
+    }
+  ],
+  "sha256": "1a9d6a8605103ada1efe47172f246cd80e3d02297461363a6744aa3404c4d50a",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "worker": 8
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "../implementations/lua/protocol.lua:141: shrink trace unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "python-frontend": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "kotlin": {
+      "scan": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "racket": {
+      "scan": {
+        "counts": {
+          "exact": 1,
+          "worker": 7
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "run: unsupported counted sum settings"
+          }
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 2,
+          "worker": 6
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "run: unsupported counted sum settings"
+          }
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 1,
+          "worker": 7
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "run: unsupported counted sum settings"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    },
+    "java": {
+      "scan": {
+        "counts": {
+          "exact": 1,
+          "worker": 7
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "stop": {
+        "counts": {
+          "exact": 2,
+          "worker": 6
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "fail": {
+        "counts": {
+          "exact": 1,
+          "worker": 7
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "worker",
+            "error": "java.lang.IllegalArgumentException: Unsupported program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 8
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 8
+        }
+      }
+    }
+  },
+  "revision": "9cb82c24666f45cf43dba2ff77c942b306aa03e9"
+}

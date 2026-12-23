@@ -117,3 +117,14 @@ signed carries and adds residues without wrapping. Individual elements,
 divisors and thresholds still require native integers. This does not
 extend the counted packet or affine arithmetic. See the
 [precision filter](../../properties/README.md#list-exhaustion).
+
+## Confirmed packet totals
+
+Lua 5.4.7 with dkjson 2.8. lua test.lua and lua verify.lua passed.
+The verifier matched 464 generation traces and 174 final replays with
+58 generation skips. Both edition 2 examples passed. The mutations
+failed at slot one and one row. Replaying AAEAAAAACgEAAAAB failed with
+truncation and passed after repair. The worker now confirms an unshrunk
+counted sum on four decoded tapes, followed by a final callback. The
+regression changes the threshold on the recorded packet. This does
+not provide general counted shrinking.

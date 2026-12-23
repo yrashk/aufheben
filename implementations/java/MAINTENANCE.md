@@ -362,3 +362,14 @@ threshold. OpenJDK 21 and ECJ 3.40.0 passed 85 tests, 739 frozen runs,
 25,261 callbacks and 198 replays. The previously compiled edition 2
 examples passed. BadBooking lost minutes at 1 and BadOverlap collided
 at 30. Dependent shrink searches remain outside this worker path.
+
+## Counted totals without shrinking
+
+OpenJDK 21.0.13 and ECJ 3.40.0. The worker now admits the same 0..65
+maximum as drawCounted for first failures and no longer caps that mode
+at 24 cases. The shrinking modes retain their narrower restrictions.
+The regression checks 32 trials and a changed predicate at maximum 11.
+Running sh test.sh passed 86 tests, 739 runs, 25,261 callbacks and 198
+replays with zero skips. Both edition 2 examples passed. Their mutations
+failed at one minute and a handover at 30. The [late totals](../../properties/count_total_history.py)
+compare all four confirmations with the final recording.

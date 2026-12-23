@@ -220,3 +220,14 @@ also checks the dependent value 2 between reversed endpoints 3 and 1,
 a changed threshold on the same blob and an invalidated third choice.
 The worker accepts passing dependent replays with an explicit threshold.
 These checks cover the interval predicate, not arbitrary callback dependencies.
+
+## Packet totals past the tenth valid case
+
+Racket CS 8.16. Reran both edition 2 examples at 64 trials. The mistakes
+failed at (12 -2 0) and (-1). AAEAAAAACgEAAAD/ failed with remainder and
+passed with modulo. The public counted-sum runner now accepts maxima
+0 through 65 with shrinking disabled and uses the requested positive
+budget. The regression checks a maximum of 11 with 32 trials, including
+replay after raising the threshold. Shrinking retains its existing
+budget and predicate restrictions. Run sh implementations/racket/test.sh
+from the repository root for the standalone corpus and native properties.
