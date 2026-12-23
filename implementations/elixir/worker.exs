@@ -278,12 +278,29 @@ defmodule Portable do
     end
   end
 
-  defp supported?(%{"kind" => "streams", "shrink" => true, "steps" => steps}) do
+  defp supported?(%{"kind" => "streams", "shrink" => true, "steps" => steps} = p) do
     {clones, draws} = Enum.split_while(steps, &(hd(&1) == "clone"))
     depth = length(clones)
 
-    depth > 0 and Enum.with_index(clones) |> Enum.all?(fn {step, i} -> step == ["clone", i] end) and
-      match?([["int", ^depth | _]], draws)
+    chain =
+      depth > 0 and Enum.with_index(clones) |> Enum.all?(fn {step, i} -> step == ["clone", i] end)
+
+    case draws do
+      [["int", ^depth | _]] ->
+        chain
+
+      [["int", ^depth | x], ["int", ^depth | y]] ->
+        bounds = [p["lo"], p["hi"]]
+        a = if x == [], do: bounds, else: x
+        b = if y == [], do: bounds, else: y
+        chain and (a == b or (hd(a) == 0 and hd(b) == 0))
+
+      [["int", a | _], ["int", b | _]] ->
+        clones == [["clone", 0], ["clone", 0]] and Enum.sort([a, b]) == [1, 2]
+
+      _ ->
+        false
+    end
   end
 
   defp supported?(%{"kind" => "streams"}), do: true

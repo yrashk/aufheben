@@ -10,8 +10,8 @@ mix test
 ```
 
 The verifier matched 739 runs, 25,261 callbacks and 198 blob replays
-with no skips. The 51 tests include 13 selected upstream tests and
-38 shared native tests. The selected finite-float test covers exclusive
+with no skips. The 57 tests include 13 selected upstream tests and
+44 shared native tests. The selected finite-float test covers exclusive
 endpoints, a one-sided interval and the default generator. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
@@ -88,4 +88,6 @@ incompatible choice tags and changed alphabets.
 
 The adapted frontend supports [cloned streams](../README.md#cloned-streams)
 through the shared `TestCase.clone/1` extension. It uses its own generators
-for the child draws and runs the same scalar shrink and replay checks.
+for the child draws and runs the same scalar, pair and sibling shrink
+and replay checks. See the [paired and sibling checks](../README.md#integer-pairs-and-siblings)
+for supported shapes and reproduction commands.

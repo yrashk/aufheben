@@ -48,10 +48,10 @@ mix test
 ./upstream.sh
 ```
 
-33 self-hosted tests include nested runs, wide integers, filter limits,
+44 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
-The verifier matched 679 complete runs, 23,402 callbacks and 198
-standalone failure replays. It skipped 60 other runs. The optional upstream
+The verifier matched 739 complete runs, 25,261 callbacks and 198
+standalone failure replays with no skips. The optional upstream
 script downloads three checksum-pinned test files to _build and runs 26
 selected test bodies unchanged. It covers basic and mapped generators,
 exceptions, notes, seeds and replay. The full upstream suite remains open.
@@ -75,7 +75,8 @@ detected nine affected cases and reduced the first to 0…5.
 
 The checked programs use booleans, weighted booleans, integers and affine
 maps. Mixed scalar tuples have [generation and replay coverage](../../properties/README.md#elixir-mixed-tuples). Exact reduction covers
-one integer choice, fixed pairs and selected variable lists. Other failures get confirmation and final replay
+one integer choice, fixed pairs, selected variable lists and the
+[cloned integer cases](#cloned-streams) below. Other failures get confirmation and final replay
 without general reduction. Composites and flat maps are
 available for basic draws. General shrinking of compound values remains open.
 Only seed, test_cases, print_blob and filter suppression are implemented
@@ -342,7 +343,7 @@ failure without shrinking, pass `shrink: false`.
 
 Both frontends support portable stream programs with integer and Boolean
 draws, including empty and nested children. Shrinking covers chains with
-a single integer at the leaf. Pair and sibling shrinking remain open.
+one or two integers at the leaf and two single-integer siblings.
 Both [native test suites](test/native_test.exs) check entropy isolation,
 the lifetime of child handles, incompatible inputs and early failure
 after a prefix of a longer child tape.
@@ -373,5 +374,45 @@ On Elixir 1.19.7 and OTP 28, each path matched 288 fresh histories and
 388 historical cases. Each replayed 191 failures with exact blobs and
 passed 191 changed predicates. Another 1,400 edits per worker exercised
 missing choices, wrong types, bounds and draw order. The separate
-`properties/fixtures` verifier matched 11 runs, 241 callbacks and nine
-failure replays. It skipped 13 pair and sibling shrink runs.
+`properties/fixtures` verifier now matches all 24 clone runs, 1,293
+callbacks and 22 failure replays, including the 13 pair and sibling
+runs previously skipped.
+
+### Integer pairs and siblings
+
+For a pair inside one child, both draws must have the same bounds or
+both lower bounds must be zero. For example, after three nested clones,
+draw an integer in 0…512 and another in 0…10. If the property fails on
+sums of at least 19, seed 17 with 64 examples shrinks to `[9, 10]`.
+Raising the threshold to 20 passes on the saved tape.
+
+For siblings, create both children before drawing an integer from each.
+Their intervals may differ. At seed 1 with a budget of one and bounds
+0…100, a failure on sums of at least four shrinks to `[0, 4]` in
+creation order. Reading the right child first gives `[4, 0]` in the
+callback and preserves the same blob. Both schedules take 111 callbacks,
+including 80 interrupted attempts. See the [native tests](test/native_test.exs)
+for these cases and positive and negative offsets around 2²⁵⁶.
+
+The following checks run from `properties/` in the pinned environment.
+
+```bash
+w=../implementations/elixir
+families=()
+for name in clone-siblings clone-sibling-window clone-sibling-bounds clone-sibling-offsets clone-sibling-seams clone-pair clone-pair-nested clone-pair-positive clone-pair-negative clone-pair-window clone-pair-above clone-pair-below clone-pair-wide clone-pair-primitive clone-pair-limits clone-pair-limit-window clone-pair-transfer; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 24 --vary-budget --seed 1452572 \
+  --out /tmp/el257.json --worker "$w/worker.sh"
+python recheck.py /tmp/el257.json reports/{clone-limits-before,clone-pair-before,clone-sibling-bounds-before}.json \
+  --worker "$w/worker.sh" --worker "$w/adapted/worker.sh" --replay --check-fixed --exact-blob
+python clone_replay.py /tmp/el257.json --worker "$w/worker.sh" --worker "$w/adapted/worker.sh"
+```
+
+Each path matched all 408 fresh programs from the 17 families and
+837 historical cases, including five reduced witnesses. Each also
+matched 914 exact failure replays, 914 passing callbacks after predicate
+changes and 2,016 edits to the fresh replay schedules. The edits include
+rescheduling sibling draws, changing bounds and exhausting a child.
+These checks cover integer sum predicates. Shrinking longer leaves,
+mixed-type branches and arbitrary interleavings remains open.

@@ -200,7 +200,7 @@ defmodule Hegel do
 
   defp reduce(config, initial, root) do
     case initial.nodes do
-      [%{type: "clone"}] ->
+      [%{type: "clone"} | _] ->
         Shrink.cloned(initial.nodes, fn tape, eligible ->
           r = invoke(config, "shrink", nil, tape, eligible)
           r.verdict == "fail" and r.values == tape

@@ -136,3 +136,12 @@ the integer and Boolean labels in the pinned Python oracle.
 empty children. [Scalar shrinking](lib/hegel/shrink.ex) wraps candidate
 integers in the original depth of children and reruns the property on
 each deletion, even for repeated interrupted prefixes.
+
+The shared [branch reducer](lib/hegel/branch_shrink.ex) follows the pass
+ordering of Aufheben's [Java](../java/src/main/java/dev/hegel/BranchPairShrink.java)
+and [Go](../go/clone_siblings.go) implementations. Pair candidates use
+signed distances from the simplest legal integer. The engine restores
+each offset before calling the property. Sibling candidates use the
+creation order of the two streams as their cache key. Deletions still
+run the original callback so an interrupted second draw preserves the
+first draw and both children’s spans.

@@ -15,9 +15,28 @@ defmodule Hegel.Shrink do
     nest(depth, [best])
   end
 
+  defp cloned(
+         [%{type: "integer", constraints: a}, %{type: "integer", constraints: b}] = nodes,
+         depth,
+         evaluate
+       )
+       when depth > 0 and (a == b or (a.min_value == 0 and b.min_value == 0)) do
+    Hegel.BranchShrink.pair(nodes, depth, evaluate)
+  end
+
+  defp cloned(
+         [
+           %{type: "clone", value: [%{type: "integer"} = a]},
+           %{type: "clone", value: [%{type: "integer"} = b]}
+         ],
+         0,
+         evaluate
+       ),
+       do: Hegel.BranchShrink.siblings(a, b, evaluate)
+
   defp cloned(nodes, depth, _), do: nest(depth, Enum.map(nodes, &Hegel.Tape.value/1))
-  defp nest(0, values), do: values
-  defp nest(n, values), do: nest(n - 1, [{:clone, values}])
+  def nest(0, values), do: values
+  def nest(n, values), do: nest(n - 1, [{:clone, values}])
 
   # Each singleton gets a direct deletion and eight chunk sizes. Failed
   # deletions are observable even when their prefixes are identical.
@@ -27,11 +46,9 @@ defmodule Hegel.Shrink do
     for _ <- 1..9, do: interrupt.(level)
   end
 
-  defp descend(level, {level, interrupt}, passes, current) do
-    schedule(List.insert_at(passes, 1, fn -> deletions(level, interrupt) end), current)
-  end
+  def descend(level, {level, _}, passes, current), do: schedule(passes, current)
 
-  defp descend(level, {_, interrupt} = branch, passes, current) do
+  def descend(level, {_, interrupt} = branch, passes, current) do
     schedule(
       [
         fn -> deletions(level, interrupt) end,
@@ -76,20 +93,8 @@ defmodule Hegel.Shrink do
       magnitude = fn y -> reduce.(y) or (y > 0 and reduce.(-y)) end
 
       neighbor = fn anchor, delta ->
-        paired = min(-low, high)
-        index = if abs(anchor) <= paired, do: rank(anchor), else: abs(anchor) + paired
-        j = index + delta
-
-        if j >= 0 and j <= high - low do
-          n =
-            cond do
-              j > 2 * paired -> if high > -low, do: j - paired, else: paired - j
-              rem(j, 2) == 1 -> div(j, 2) + 1
-              true -> -div(j, 2)
-            end
-
-          attempt.(n, true)
-        end
+        j = position(anchor, low, high) + delta
+        if j in 0..(high - low), do: attempt.(at(j, low, high), true)
       end
 
       binary = fn -> if sign > 0, do: bisect(0, current.(), fn m -> not reduce.(m) end) end
@@ -124,14 +129,42 @@ defmodule Hegel.Shrink do
          end}
       ]
 
-      if branch, do: descend(0, branch, passes, current), else: schedule(passes, current)
+      case branch do
+        nil ->
+          schedule(passes, current)
+
+        {depth, interrupt} ->
+          level = if depth == :sibling, do: 1, else: depth
+          passes = List.insert_at(passes, 1, fn -> deletions(level, interrupt) end)
+
+          if depth == :sibling,
+            do: schedule(passes, current),
+            else: descend(0, branch, passes, current)
+      end
+
       origin + sign * current.()
     after
       Process.delete(ref)
     end
   end
 
-  defp rank(x), do: 2 * abs(x) - if(x > 0, do: 1, else: 0)
+  def rank(x), do: 2 * abs(x) - if(x > 0, do: 1, else: 0)
+
+  # Alternate positive and negative distances until only one side remains.
+  def position(x, low, high) do
+    paired = min(-low, high)
+    if abs(x) <= paired, do: rank(x), else: abs(x) + paired
+  end
+
+  def at(j, low, high) do
+    paired = min(-low, high)
+
+    cond do
+      j > 2 * paired -> if low == 0 or high > -low, do: j - paired, else: paired - j
+      rem(j, 2) == 1 -> div(j, 2) + 1
+      true -> -div(j, 2)
+    end
+  end
 
   defp schedule(passes, current) do
     {wins, idle} =

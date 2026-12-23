@@ -1045,3 +1045,92 @@ defmodule Hegel.CloneTest do
     assert :ok == Hegel.replay_blob!(property.(2), failure.blob)
   end
 end
+
+defmodule Hegel.BranchShrinkTest do
+  use ExUnit.Case, async: true
+  alias Hegel.{TestCase, Generators, Tape, Failure}
+
+  defp shrink(body, seed, budget) do
+    failure =
+      assert_raise Failure, ~r/found/, fn ->
+        Hegel.test!(body,
+          seed: seed,
+          test_cases: budget,
+          print_blob: false,
+          observe: fn event -> send(self(), {:event, event}) end
+        )
+      end
+
+    assert_raise Failure, ~r/found/, fn ->
+      Hegel.replay_blob!(body, failure.blob, print_blob: false)
+    end
+
+    failure.blob
+  end
+
+  defp history(count, interruptions) do
+    events =
+      for _ <- 1..count do
+        assert_received {:event, event}
+        event
+      end
+
+    refute_received {:event, _}
+    assert Enum.count(events, &(&1.verdict == "interrupted")) == interruptions
+    List.last(events).draws
+  end
+
+  test "sibling tape order survives reversed draws and interrupted siblings" do
+    int = Generators.integer(min_value: 0, max_value: 100)
+
+    for reversed <- [false, true] do
+      body = fn root ->
+        a = TestCase.clone(root)
+        b = TestCase.clone(root)
+        [left, right] = if reversed, do: [b, a], else: [a, b]
+        if TestCase.draw!(left, int) + TestCase.draw!(right, int) >= 4, do: raise("found")
+      end
+
+      blob = shrink(body, 1, 1)
+      assert Tape.decode(blob) == [clone: [0], clone: [4]]
+      assert history(111, 80) == if(reversed, do: [4, 0], else: [0, 4])
+    end
+  end
+
+  test "a nested transfer respects the receiver's maximum and changed predicate" do
+    large = Generators.integer(min_value: 0, max_value: 512)
+    small = Generators.integer(min_value: 0, max_value: 10)
+
+    prop = fn threshold ->
+      fn root ->
+        leaf = root |> TestCase.clone() |> TestCase.clone() |> TestCase.clone()
+
+        if TestCase.draw!(leaf, large) + TestCase.draw!(leaf, small) >= threshold,
+          do: raise("found")
+      end
+    end
+
+    blob = shrink(prop.(19), 17, 64)
+    assert Tape.decode(blob) == [clone: [clone: [clone: [9, 10]]]]
+    assert :ok == Hegel.replay_blob!(prop.(20), blob)
+  end
+
+  test "opposite signs and arbitrary offsets preserve the exact coordinate values" do
+    pivot = Integer.pow(2, 256)
+
+    for {low, high, seed, window, expected} <- [
+          {-3, 3, 68, -6..-4, [-1, -3]},
+          {pivot - 1, pivot + 1, 5, (2 * pivot)..(2 * pivot + 2), [pivot - 1, pivot + 1]},
+          {-pivot - 1, -pivot + 1, 0, (-2 * pivot - 2)..(-2 * pivot), [-pivot + 1, -pivot - 1]}
+        ] do
+      int = Generators.integer(min_value: low, max_value: high)
+
+      prop = fn root ->
+        leaf = TestCase.clone(root)
+        if (TestCase.draw!(leaf, int) + TestCase.draw!(leaf, int)) in window, do: raise("found")
+      end
+
+      assert Tape.decode(shrink(prop, seed, 32)) == [clone: expected]
+    end
+  end
+end
