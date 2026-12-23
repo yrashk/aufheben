@@ -56,7 +56,7 @@
   (case (hash-ref p 'kind)
     [("boolean") (list (and r (< (unit r) 0.5)))]
     [("integer") (list (int p))]
-    [("counted")
+    [("counted" "counted-sum")
      (define n (int p))
      (define elem (element-bounds p n))
      (cons n (for/list ([i n]) (int elem)))]
@@ -99,7 +99,7 @@
                       (and (pair? log) (equal? "fail" (hash-ref (car log) 'verdict)))))
   (define (mutate xs)
     (define collection? (list? (car xs)))
-    (define counted? (equal? (hash-ref p 'kind) "counted"))
+    (define counted? (member (hash-ref p 'kind) '("counted" "counted-sum")))
     (define vs (if collection? (car xs) xs))
     (define n (length vs))
     (when (> n 1)

@@ -265,5 +265,15 @@ by `replay_counted`. It widens the readings in `values(1:)` to 128 bits
 before summing. Even 1,024 maximum signed 64-bit readings fit. An empty
 packet contributes zero. In `counted-sum` replay the worker applies
 `multiple_of` and the inclusive failure interval to that total, keeping
-the original choice nodes and canonical prefix. Generation and shrinking
-for this predicate remain open.
+the original choice nodes and canonical prefix.
+
+### Generate packet totals
+
+Pass `sum_readings=.true.` to [`series%start`](aufheben.f90).
+A rejected sum cannot seed a copy. Use `series%confirm_total` to
+obtain the four unreported checks and the unchanged final tape.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

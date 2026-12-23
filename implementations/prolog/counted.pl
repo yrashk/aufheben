@@ -1,10 +1,31 @@
-:- module(counted, [run_counted/6]).
+:- module(counted, [run_counted/6, run_counted_sum/6]).
 :- use_module(products).
 :- use_module(sampler).
 :- use_module(integer_tape).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 :- meta_predicate run_counted(+, +, +, 2, -, -).
+
+
+:- meta_predicate run_counted_sum(+, +, +, 2, -, -).
+
+% With shrinking disabled the first failing tape stays intact. Recheck
+% the total on every confirmation and read the final tape from its blob.
+run_counted_sum(counted(H,Mode),Seed,Budget,Judge,History,Result) :-
+    between(1,10,H), between(1,24,Budget), seed(Seed,R0),
+    product_run(counted(H,Mode),R0,Budget,by_sum(Judge),Trials,Outcome),
+    maplist(generated,Trials,Generation),
+    ( Outcome=counterexample(Xs) ->
+        length(Xs,N), Initial=[N|Xs],
+        confirmations(4,by_sum(Judge),Initial,Confirm),
+        integer_list_blob(Initial,Blob),
+        counted_choices(integer(0,H),Mode,Blob,Xs,Nodes),
+        once(by_sum(Judge,Xs,V)), V=fail,
+        Final=step(final,none,Initial,fail,Nodes),
+        append([Generation,Confirm,[Final]],History), Result=counterexample(Xs,Blob)
+    ; History=Generation, Result=Outcome ).
+
+by_sum(Judge,Xs,V) :- sum_list(Xs,Total), call(Judge,Total,V).
 
 % The judge sees the count alone. A completed callback must reproduce
 % its verdict during confirmation. Interrupted reads never call the judge.
@@ -14,7 +35,7 @@ run_counted(counted(H,Mode),Seed,Budget,Judge,History,Result) :-
     maplist(generated,Trials,Generation),
     ( Outcome=counterexample(Xs) ->
         H=<65, length(Xs,N), Initial=[N|Xs],
-        confirmations(5,Judge,Initial,Confirm),
+        confirmations(5,by_count(Judge),Initial,Confirm),
         shrink(Initial,H,Mode,Judge,R,Shrinks,[Count|Best]),
         integer_list_blob([Count|Best],Blob),
         counted_choices(integer(0,H),Mode,Blob,Best,Nodes),
@@ -29,7 +50,7 @@ generated(trial(Xs,V,Nodes),step(generate,none,[N|Xs],V,Nodes)) :- length(Xs,N).
 
 confirmations(0,_,_,[]) :- !.
 confirmations(K,Judge,Values,[step(unreported,none,Values,fail,null)|Rest]) :-
-    Values=[N|_], once(call(Judge,N,V)), V=fail,
+    Values=[_|Xs], once(call(Judge,Xs,V)), V=fail,
     J is K-1, confirmations(J,Judge,Values,Rest).
 
 % The small-count probe decides whether an empty batch is a solution.

@@ -269,9 +269,9 @@ struct plan {
     int64_t fail_through;
     U verdict, limit;
     unsigned char envelope[88];
-    U fail_at, encoded_length, reductions[256];
+    U fail_at, encoded_length, reductions[256], sum_readings;
 };
-_Static_assert(sizeof(struct plan)==4416 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==4424 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
@@ -407,11 +407,15 @@ static U emit_count(U *row, U length, U phase, struct plan *state) {
     return 1;
 }
 
-static int counted_request(struct devices *table, Json *p, Json *seed, U budget) {
+static int counted_request(struct devices *table, Json *p, Json *seed, U budget, int total) {
     int64_t hi=json_object_get_int64(get(p,"hi"));
     int64_t divisor=get(p,"multiple_of") ? json_object_get_int64(get(p,"multiple_of")) : 1;
     int64_t start=json_object_get_int64(get(p,"fail_at"));
-    if (start<0 || start>10 || (start>0 && hi>10)) return 0;
+    if (total) {
+        Json *shrink=get(p,"shrink");
+        if (!get(p,"fail_at") || start<0 || !get(p,"lo") || hi<1 || hi>10 || budget>24 ||
+            !shrink || json_object_get_type(shrink)!=1 || json_object_get_int64(shrink)) return 0;
+    } else if (start<0 || start>10 || (start>0 && hi>10)) return 0;
     if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
         json_object_get_int64(get(p,"lo")) || divisor<1 ||
         (get(p,"fail_through") && (!get(p,"fail_at") || json_object_get_int64(get(p,"fail_through"))<start)) ||
@@ -422,7 +426,8 @@ static int counted_request(struct devices *table, Json *p, Json *seed, U budget)
     if (!storage) return 0;
     struct plan state={.history=storage, .candidate=storage, .proposal=storage+rows*66,
         .fail_at=start, .fail_through=!get(p,"fail_at") ? -1 : get(p,"fail_through") ?
-            json_object_get_int64(get(p,"fail_through")) : hi,
+            json_object_get_int64(get(p,"fail_through")) : INT64_MAX,
+        .sum_readings=total,
         .divisor=divisor, .maximum=hi, .shared=json_object_get_int64(get(p,"sized"))};
     first=1;
     fputs("{\"trace\":[",stdout);
@@ -459,8 +464,9 @@ int main(void) {
         const char *op = json_object_get_string(get(r,"op"));
         if (op && !strcmp(op,"replay")) {
             if (!replay_request(r,p,kind)) puts("{\"error\":\"unsupported or invalid replay\"}");
-        } else if (kind && !op && !strcmp(kind,"counted")) {
-            if (!counted_request(&table,p,seed,budget)) puts("{\"error\":\"unsupported counted program\"}");
+        } else if (kind && (!op || !strcmp(op,"run")) &&
+                   (!strcmp(kind,"counted") || !strcmp(kind,"counted-sum"))) {
+            if (!counted_request(&table,p,seed,budget,!strcmp(kind,"counted-sum"))) puts("{\"error\":\"unsupported counted program\"}");
         } else if (!kind || get(r,"op") || !seed || !budget || budget>100000 ||
             !compile(p,0) || !(history = calloc((budget+1)*count,sizeof(U)))) {
             puts("{\"error\":\"unsupported program\"}");

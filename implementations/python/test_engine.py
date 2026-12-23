@@ -20,7 +20,7 @@ class Conformance(unittest.TestCase):
         self.assertEqual(replay(dict(p, multiple_of=2), receipt)["verdict"], "reject")
         self.assertEqual(replay(dict(p, fail_at=8, fail_through=8), receipt)["verdict"], "pass")
         self.assertEqual(replay(dict(p, fail_at=0), blob([0, 7]))["verdict"], "fail")
-        with self.assertRaisesRegex(ValueError, "replay only"):
+        with self.assertRaisesRegex(ValueError, "shrink=false"):
             run_program(p, 1)
 
     def test_code_length_limit(self):

@@ -264,17 +264,21 @@ contains
     end do
   end subroutine
 
-  subroutine counted_failure(series,hi,sized,minimum,through,trace,status)
+  subroutine counted_failure(series,hi,sized,total,minimum,through,trace,status)
     type(counted_series),intent(inout)::series
     integer(wide),intent(in)::hi
-    logical,intent(in)::sized
+    logical,intent(in)::sized,total
     integer,intent(in)::minimum,through
     character(:),allocatable,intent(inout)::trace
     character(:),allocatable,intent(out)::status
     type(counted_probe),allocatable::steps(:)
     character(:),allocatable::value,nodes,flag,blob
     integer::i
-    call series%reduce_window(minimum,through,steps)
+    if(total)then
+       call series%confirm_total(minimum,through,steps)
+    else
+       call series%reduce_window(minimum,through,steps)
+    end if
     do i=1,size(steps)
        call counted_fields(steps(i)%draws,hi,sized,value,nodes)
        nodes='['//nodes//']'
@@ -297,7 +301,7 @@ contains
     type(counted_series)::counts
     integer,allocatable::readings(:)
     integer::minimum,through
-    logical::sized,accepted,failing
+    logical::sized,accepted,failing,total,counted
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid
@@ -310,9 +314,20 @@ contains
     if(field(s,'op','"run"')/='"run"')return
     program=field(s,'program','')
     kind=field(program,'kind','')
+    total=kind=='"counted-sum"'
+    counted=kind=='"counted"'.or.total
     minimum=0
     through=-1
-    if(index(s,'"fail_at":')/=0)then
+    if(total)then
+       if(field(program,'shrink','')/='false')return
+       if(field(program,'even_only','false')/='false'.or.field(program,'suppress_filter','false')/='false')return
+       x=number(field(program,'fail_at',''),ok)
+       if(.not.ok.or.x<0.or.x>huge(minimum))return
+       minimum=int(x)
+       x=number(field(program,'fail_through','2147483647'),ok)
+       if(.not.ok.or.x<minimum)return
+       through=int(min(x,int(huge(through),wide)))
+    else if(index(s,'"fail_at":')/=0)then
        if(kind/='"counted"')return
        x=number(field(program,'fail_at',''),ok)
        if(.not.ok.or.x<0.or.x>10)return
@@ -328,7 +343,7 @@ contains
     if(flag)then
        call product%compile(program,ok,int(budget))
        if(.not.ok)return
-    else if(kind=='"integer"'.or.kind=='"dependent"'.or.kind=='"counted"')then
+    else if(kind=='"integer"'.or.kind=='"dependent"'.or.counted)then
        lo=number(field(program,'lo',''),ok)
        if(.not.ok)return
        hi=number(field(program,'hi',''),ok)
@@ -348,14 +363,15 @@ contains
        end if
     end if
     if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
-    if(kind=='"counted"')then
+    if(counted)then
        if(lo/=0.or.hi>max_generated_count)return
+       if(total.and.(hi<1.or.hi>10.or.budget>24))return
        ! No admissible count means generation can run without a reducer.
        if(minimum>0.and.multiple<=min(hi,int(through,wide)))then
           if(hi>10)return
        end if
        sized=field(program,'sized','false')=='true'
-       call counts%start(seed,int(budget),int(hi),sized,int(min(multiple,int(max_generated_count+1,wide))))
+       call counts%start(seed,int(budget),int(hi),sized,int(min(multiple,hi*hi+1)),total)
     end if
     suppress=field(program,'suppress_filter','false')=='true'
     call r%start(seed,int(budget))
@@ -365,9 +381,10 @@ contains
     trace=''
     status='{"status":"pass"}'
     do while(valid<budget)
-       if(kind=='"counted"')then
+       if(counted)then
           call counts%next(readings,accepted)
           x=size(readings)
+          if(total)x=sum(readings)
           call counted_fields([size(readings),readings],hi,sized,value,node)
        else if(kind=='"dependent"')then
           call series%next(row)
@@ -388,7 +405,7 @@ contains
           value=decimal(x)
           node=integer_node(x,lo,hi)
        end if
-       if(kind/='"counted"')accepted=mod(x,multiple)==0
+       if(.not.counted)accepted=mod(x,multiple)==0
        failing=accepted.and.x>=minimum.and.x<=through
        if(failing)then
           verdict='fail'
@@ -402,7 +419,7 @@ contains
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
-          call counted_failure(counts,hi,sized,minimum,through,trace,status)
+          call counted_failure(counts,hi,sized,total,minimum,through,trace,status)
           exit
        end if
        if(valid<10.and.invalid>=50.and..not.suppress)then

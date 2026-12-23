@@ -50,12 +50,16 @@ type
     Root: TRunner;
     Maximum, Budget, Calls, Valid, Remaining: Integer;
     Divisor: Int64;
-    Sized: Boolean;
+    Sized, SumReadings: Boolean;
+    Metric: Integer;
     Source: TCountedRow;
     Seen: array of TCountedRow;
     function Proposed(var Row: TCountedRow; out Used: Integer): Boolean;
   public
-    procedure Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64 = 1);
+    procedure Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64 = 1;
+                   UseTotal: Boolean = False);
+    property LastValue: Integer read Metric;
+    function ConfirmTotal(Minimum, Through: Integer): TCountedHistory;
     procedure Next(out Values: TReadings; out Accepted: Boolean);
     function ReduceToEmpty(Through: Integer): TCountedHistory;
     function ReduceWindow(Minimum, Through: Integer): TCountedHistory;
@@ -453,7 +457,7 @@ begin
   Result := DrawWide(UnsignedWide(Lo),UnsignedWide(Hi)).Lo;
 end;
 
-procedure TCountedSeries.Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64);
+procedure TCountedSeries.Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64; UseTotal: Boolean);
 begin
   if (MaxCount < 0) or (MaxCount > MaxGeneratedCount) or (CaseBudget < 1) or (MultipleOf < 1) then
     raise ERangeError.Create('unsupported counted settings');
@@ -462,6 +466,8 @@ begin
   Budget := CaseBudget;
   Divisor := MultipleOf;
   Sized := Share;
+  SumReadings := UseTotal;
+  Metric := 0;
   Calls := 0;
   Valid := 0;
   Remaining := 0;
@@ -524,13 +530,39 @@ begin
   if Calls = Length(Seen) then SetLength(Seen, 2 * Calls);
   Seen[Calls] := Row;
   Inc(Calls);
-  Accepted := N mod Divisor = 0;
+  Metric := N;
+  if SumReadings then begin
+    Metric := 0;
+    for I := 1 to N do Inc(Metric, Row[I]);
+  end;
+  { Rejections spend no valid case and cannot seed a copy. }
+  Accepted := Metric mod Divisor = 0;
   if not Accepted then Exit;
   Inc(Valid);
   if (not Copied) and (Valid >= 10) and (N > 0) then begin
     Source := Row;
     Remaining := 5;
   end;
+end;
+
+{ With shrinking disabled, confirm the original tape four times. }
+function TCountedSeries.ConfirmTotal(Minimum, Through: Integer): TCountedHistory;
+var
+  I, J: Integer;
+  Row: TCountedRow;
+begin
+  if not SumReadings or (Calls = 0) or (Metric < Minimum) or (Metric > Through)
+    or (Metric mod Divisor <> 0) then raise ERangeError.Create('last total did not fail');
+  Row := Seen[Calls-1];
+  Result := nil;
+  SetLength(Result,5);
+  for I := 0 to High(Result) do begin
+    Result[I].Phase := 'unreported';
+    Result[I].Verdict := 'fail';
+    SetLength(Result[I].Draws, Row[0]+1);
+    for J := 0 to Row[0] do Result[I].Draws[J] := Row[J];
+  end;
+  Result[High(Result)].Phase := 'final';
 end;
 
 { Minimize a failure whose count lies in the inclusive window 0..Through. }
@@ -844,6 +876,7 @@ var
   end;
 
 begin
+  if SumReadings then raise ERangeError.Create('total shrinking unsupported');
   if Calls = 0 then raise ERangeError.Create('no counted sample');
   if (Minimum < 0) or (Minimum > 10) or ((Minimum > 0) and (Maximum > 10)) then
     raise ERangeError.Create('unsupported counted minimum');

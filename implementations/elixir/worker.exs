@@ -170,6 +170,9 @@ defmodule Portable do
          is_nil(p["fail_at"]),
        do: raise(ArgumentError, "missing failure threshold")
 
+    if not replay and p["kind"] == "counted-sum" and req["budget"] not in 1..24,
+      do: raise(ArgumentError, "expected budget in 1..24")
+
     unless supported?(p) or
              (replay and
                 (p["kind"] in ["list", "streams"] or
@@ -229,7 +232,7 @@ defmodule Portable do
       opts = [
         test_cases: req["budget"] || 32,
         print_blob: false,
-        shrink: p["kind"] != "streams" or p["shrink"] == true,
+        shrink: p["kind"] not in ["streams", "counted-sum"] or p["shrink"] == true,
         suppress_health_checks: if(p["suppress_filter"], do: [:filter_too_much], else: []),
         observe: fn e -> Process.put(ref, [e | Process.get(ref)]) end
       ]
@@ -315,6 +318,9 @@ defmodule Portable do
   end
 
   defp supported?(%{"kind" => "streams"}), do: true
+
+  defp supported?(%{"kind" => "counted-sum", "lo" => 0, "hi" => hi, "fail_at" => start, "shrink" => false}),
+    do: hi in 1..10 and is_integer(start)
 
   defp supported?(%{"kind" => "counted", "lo" => 0, "hi" => hi} = p),
     do: hi >= 0 and (hi <= 10 or p["fail_at"] in [nil, 0])

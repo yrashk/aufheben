@@ -106,7 +106,15 @@ answer(Q,_{event:Event,blob:Blob}) :-
     replay(G,P,Q.blob,Value,Choice,Verdict,Blob),
     event(trial(Value,Verdict,[Choice]),Generated), Event=Generated.put(phase,final).
 answer(Q,_{trace:Trace,result:Result}) :-
-    (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
+    ( get_dict(op,Q,Op) -> Op="run" ; true ), P=Q.program, P.kind="counted-sum", !,
+    get_dict(shrink,P,false), get_dict(fail_at,P,Start), integer(Start),
+    ( get_dict(fail_through,P,End) -> integer(End) ; true ),
+    ( get_dict(multiple_of,P,D) -> integer(D), D>0 ; true ),
+    generator("counted",P,G),
+    run_counted_sum(G,Q.seed,Q.budget,judge(P),Steps,Outcome),
+    maplist(counted_event,Steps,Trace), result(Outcome,Result).
+answer(Q,_{trace:Trace,result:Result}) :-
+    ( get_dict(op,Q,Op) -> Op="run" ; true ), P=Q.program, generator(P.kind,P,G),
     (get_dict(budget,Q,Budget) -> true ; Budget=32),
     ( G=counted(_,_) ->
         run_counted(G,Q.seed,Budget,judge(P),Steps,Outcome),

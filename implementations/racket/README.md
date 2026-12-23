@@ -73,6 +73,24 @@ The output is `(2 3 4)` followed by `fail`. The first number asks for
 two readings. Only 3 and 4 enter the sum. The spare 8 stays unread.
 Change both thresholds to 8 to get `pass` on the same packet.
 
+## Keep the first failing total
+
+Try one basket with a limit of ten per item, then share the ten
+across the basket. Disable shrinking to keep the original prices.
+
+```racket
+#lang racket/base
+(require "hegel.rkt")
+(for ([shared? '(#f #t)])
+  (define rule (counted-sum 10 #:fail-at 13 #:sized? shared? #:shrink? #f))
+  (define-values (events result) (run rule 275 1))
+  (displayln result))
+```
+
+The first result contains `(3 7 3 3)`. The three prices sum to 13,
+so the rule fails. The shared basket passes because its total cannot
+exceed ten.
+
 ## Run independently
 
 Tested with Racket CS 8.16 on 64-bit Linux. From this directory run

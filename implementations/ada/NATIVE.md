@@ -98,7 +98,7 @@ cover bound changes and truncated recordings.
 ## Replay by total
 
 The [total example](README.md#does-the-count-belong-in-the-total) uses
-`counted-sum` for replay only. The count still sets the number of readings
+`counted-sum` to replay a saved packet. The count still sets the number of readings
 and any shared bound. Only the consumed readings contribute to the
 total. Switching predicates leaves the choices and saved prefix intact.
 
@@ -107,6 +107,17 @@ and `Counted_Fails`. The latter uses the count by default. Pass
 `By_Total => True` to apply filters and thresholds to the total.
 The [native checks](tests.adb) cover an empty sample, filter rejection
 and a total of 4,294,967,294.
+
+## Generate by total
+
+The [meter example](README.md#why-does-sharing-the-limit-change-the-result)
+uses `counted-sum` with explicit `shrink: false`, `lo: 0`, a maximum
+from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
+optionally `fail_through` for an inclusive window. A `multiple_of`
+filter applies to the sum before checking that window. Rejected samples
+consume randomness and leave the budget unchanged. The first failure
+gets four unreported confirmations and a final observation with the
+original choices. Shrinking a total remains unsupported.
 
 ## Counted generation
 
@@ -162,6 +173,5 @@ it can skip known results while still drawing fresh repairs when a
 shared bound changes. The [four-reading example](README.md#why-did-two-readings-change-together)
 shows how an exact length affects the order of improvements.
 
-A positive minimum with a maximum above ten and predicates on the
-readings themselves remain unsupported for generation. Counted replay
-has its own larger limit.
+A positive count minimum with a maximum above ten remains unsupported
+for shrinking. Counted replay has its own larger limit.

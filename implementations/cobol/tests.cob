@@ -187,6 +187,26 @@ procedure division.
     if probe-count not = 181 or interrupted-count not = 7 or accepted-count not = 7
         or ah-verdict not = 'fail' or ah-phase not = 'final' or ah-count not = 10
         or ah-counted-tape(2:10) not = low-values stop run returning 1 end-if
+    *> Confirm the exact total. The count of three fails the divisor test
+    *> on its own, while the sum of the readings is divisible by 13.
+    move 275 to ah-seed
+    move 1 to ah-budget ah-total-only
+    move 0 to ah-sized probe-count confirmation-count
+    move 13 to ah-divisor ah-fail-at ah-fail-through
+    perform ah-start-counted
+    perform ah-next-counted
+    move ah-count to ah-consumed
+    perform ah-judge-counted
+    if ah-verdict not = 'fail' or ah-subject not = 13 stop run returning 1 end-if
+    perform ah-reduce-counted
+    if confirmation-count not = 4 or probe-count not = 5
+        or ah-phase not = 'final' stop run returning 1 end-if
+    move 1 to ah-sized ah-divisor
+    perform ah-start-counted
+    perform ah-next-counted
+    move ah-count to ah-consumed
+    perform ah-judge-counted
+    if ah-count not = 3 or ah-subject > 9 or ah-verdict not = 'pass' stop run returning 1 end-if
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
@@ -194,6 +214,12 @@ copy "counted.cpy".
 copy "counted-reduce.cpy".
 ah-observe-counted.
     add 1 to probe-count
+    if ah-total-only = 1
+        if ah-phase = 'unreported' add 1 to confirmation-count end-if
+        if ah-counted-tape(1:4) not = x'03070303' or ah-verdict not = 'fail'
+            or ah-improved not = 0 stop run returning 1 end-if
+        exit paragraph
+    end-if
     if ah-fail-at = 10
         if ah-verdict = 'interrupted'
             add 1 to interrupted-count

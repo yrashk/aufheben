@@ -24,6 +24,10 @@
     02 ah-seen pic x(66) occurs 101500.
 
 *> Optional counted-reduce.cpy. A negative upper threshold disables failure.
+*> With ah-total-only = 1, judge the readings and confirm without shrinking.
+01 ah-total-only binary-char value 0.
+01 ah-subject binary-long.
+01 ah-subject-index binary-long.
 01 ah-fail-at binary-long value 0.
 01 ah-fail-through binary-long value -1.
 01 ah-divisor binary-long value 1.

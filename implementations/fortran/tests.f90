@@ -49,6 +49,17 @@ contains
     integer,allocatable :: xs(:)
     integer :: k,valid
     logical :: accepted
+    call series%start(275_wide,1,10,.false.,13,sum_readings=.true.)
+    call series%next(xs,accepted)
+    if(.not.accepted.or.any(xs/=[7,3,3]))error stop 'filter the total'
+    call series%confirm_total(13,13,history)
+    if(size(history)/=5.or.any(history(:4)%phase/='unreported').or.history(5)%phase/='final')error stop 'confirm'
+    do k=1,5
+       if(any(history(k)%draws/=[3,7,3,3]).or.history(k)%verdict/='fail')error stop 'changed packet'
+    end do
+    call series%start(275_wide,1,10,.true.,sum_readings=.true.)
+    call series%next(xs,accepted)
+    if(.not.accepted.or.sum(xs)>10)error stop 'shared packet'
     call series%start(0_wide,16,6,.false.)
     do k=1,16
        call series%next(xs,accepted)

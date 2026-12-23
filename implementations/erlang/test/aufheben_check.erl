@@ -130,6 +130,9 @@ run(#{<<"program">> := Input}=Req) ->
         true -> error(missing_list_threshold);
         false -> ok
     end,
+    Budget = maps:get(<<"budget">>,Req,32),
+    (Replay orelse Kind /= <<"counted-sum">> orelse
+     (is_integer(Budget) andalso Budget >= 1 andalso Budget =< 24)) orelse error(unsupported_budget),
     SumReplay = Replay andalso Kind == <<"counted-sum">> andalso maps:get(<<"lo">>,P) == 0,
     (supported(P) orelse ListReplay orelse SumReplay orelse (Replay andalso Kind == <<"streams">>))
         orelse error(unsupported),
@@ -162,8 +165,8 @@ run(#{<<"program">> := Input}=Req) ->
         Fail andalso error(counterexample)
     end,
     R = make_ref(), put(R,[]),
-    Opts = #{test_cases => maps:get(<<"budget">>,Req,32),print_blob => false,
-             shrink => Kind /= <<"streams">> orelse maps:get(<<"shrink">>,P,false),
+    Opts = #{test_cases => Budget,print_blob => false,
+             shrink => (Kind /= <<"streams">> andalso Kind /= <<"counted-sum">>) orelse maps:get(<<"shrink">>,P,false),
              suppress_filter => maps:get(<<"suppress_filter">>,P,false),
              observe => fun(E) -> put(R,[E|get(R)]) end},
     try
@@ -218,6 +221,9 @@ verify(Path) ->
 supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}=P) ->
     stream_shape(Steps,0,{maps:get(<<"lo">>,P),maps:get(<<"hi">>,P)});
 supported(#{<<"kind">> := <<"streams">>}) -> true;
+supported(#{<<"kind">> := <<"counted-sum">>, <<"lo">> := 0, <<"hi">> := H,
+            <<"fail_at">> := F, <<"shrink">> := false}) ->
+    is_integer(F) andalso is_integer(H) andalso H >= 1 andalso H =< 10;
 supported(#{<<"kind">> := <<"counted">>,<<"lo">> := 0,<<"hi">> := H}) -> is_integer(H) andalso H >= 0;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})

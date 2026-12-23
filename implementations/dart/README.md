@@ -646,3 +646,19 @@ final total = readings.fold<BigInt>(BigInt.zero, (sum, x) => sum + x);
 The readings add up to **7**. The replay uses three choices because it
 also reads the count. Change the last 8 to 1 and run again. The result
 stays the same. Change the first 2 to 1 and only the 3 contributes.
+
+## Can a shared limit silence the alarm?
+
+The meter sounds an alarm at a total of 13. Run [`dart alarm.dart`](alarm.dart)
+to generate one packet twice with seed 275. The example prints only
+the opening packet from each run.
+
+```text
+[7, 3, 3]  fail
+[2, 1, 1]  pass
+```
+
+In the first run each reading can reach ten. With `sized: true` the
+three readings share ten units, so each can reach only three.
+`checkReadingTotal` preserves the first failing packet. Remove the
+phase check to see four confirmations and the final failure.

@@ -5,12 +5,19 @@ ah-judge-counted.
     if ah-sized = 1 and ah-count > 0
         compute ah-limit = ah-maximum / ah-count
     end-if
+    move ah-count to ah-subject
+    if ah-total-only = 1
+        move 0 to ah-subject
+        perform varying ah-subject-index from 1 by 1 until ah-subject-index > ah-consumed
+            add ah-reading(ah-subject-index) to ah-subject
+        end-perform
+    end-if
     evaluate true
       when ah-consumed < ah-count move 'interrupted' to ah-verdict
-      when function mod(ah-count, ah-divisor) not = 0
-      when ah-even = 1 and function mod(ah-count, 2) not = 0
+      when function mod(ah-subject, ah-divisor) not = 0
+      when ah-even = 1 and function mod(ah-subject, 2) not = 0
         move 'reject' to ah-verdict
-      when ah-count >= ah-fail-at and ah-count <= ah-fail-through move 'fail' to ah-verdict
+      when ah-subject >= ah-fail-at and ah-subject <= ah-fail-through move 'fail' to ah-verdict
       when other move 'pass' to ah-verdict
     end-evaluate.
 
@@ -39,6 +46,7 @@ ah-extend-counted.
 *> A filter may exclude every count in the failure window.
 ah-find-minimum.
     move -1 to ah-minimum
+    if ah-total-only = 1 exit paragraph end-if
     perform varying ah-candidate from ah-fail-at by 1
         until ah-candidate > function min(ah-maximum, ah-fail-through)
         if function mod(ah-candidate, ah-divisor) = 0
@@ -48,7 +56,7 @@ ah-find-minimum.
         end-if
     end-perform.
 
-*> The original failure must have a count in ah-fail-at..ah-fail-through.
+*> The original failure must satisfy the selected predicate.
 *> A positive minimum requires a maximum up to ten.
 ah-reduce-counted.
     move ah-counted-tape to ah-donor
@@ -56,6 +64,12 @@ ah-reduce-counted.
     perform ah-find-minimum
     move 0 to ah-improved ah-known-count
     move 'unreported' to ah-phase
+    if ah-total-only = 1
+        perform 4 times perform ah-probe-counted end-perform
+        move 'final' to ah-phase
+        perform ah-probe-counted
+        exit paragraph
+    end-if
     perform 5 times perform ah-probe-counted end-perform
     move 'shrink' to ah-phase
     move 0 to ah-kept

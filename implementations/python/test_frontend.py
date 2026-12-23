@@ -21,6 +21,21 @@ class NativeProperties(unittest.TestCase):
             self.assertEqual(seen, [(-2, 0)] * min(4, fail_on))
 
 
+    def test_keep_first_failing_total(self):
+        seen = []
+
+        def alarm(tc):
+            n = tc.draw(g.integers(0, 10))
+            readings = [tc.draw(g.integers(0, 10)) for _ in range(n)]
+            seen.append(readings)
+            if sum(readings) >= 13:
+                raise ValueError(readings)
+
+        with self.assertRaises(ValueError) as failure:
+            hegel.run(alarm, seed=275, test_cases=1, database=None, phases=[hegel.Phase.generate])
+        self.assertEqual(failure.exception.args, ([7, 3, 3],))
+        self.assertEqual(seen, [[7, 3, 3]] * 6)
+
     def test_counted_shrink_uses_fresh_continuations(self):
         attempts = []
 

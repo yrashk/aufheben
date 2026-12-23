@@ -455,3 +455,23 @@ marked_blob(Second, Saved).
 Look for `First = [-3]` and `Second = [-3, 5]`. The saved recording
 now says to continue twice. Try reading `Saved` with a minimum of one.
 You still get both entries because the second stop has been replaced.
+
+## Keep the first failing total
+
+Save this judge in `prices.pl` alongside `aufheben.pl` and load it
+with `[prices].` in SWI-Prolog.
+
+```prolog
+:- use_module(aufheben).
+price_limit(Total,Verdict) :- ( Total >= 13 -> Verdict=fail ; Verdict=pass ).
+```
+
+```prolog
+?- run_counted_sum(counted(10,each),275,1,price_limit,Steps,First),
+   run_counted_sum(counted(10,shared),275,1,price_limit,_,Shared).
+```
+
+`First` is `counterexample([7,3,3], Blob)`. The three prices total
+13. The recorded draws start with the count, giving `[3,7,3,3]`.
+`Steps` contains the original draw, four confirmations and the final
+replay. With ten shared across all items, `Shared` is `passed(1)`.

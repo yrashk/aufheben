@@ -374,3 +374,30 @@ The first number tells replay to read two prices. The 8 goes unused.
 Both runs consume `[2, 3, 4]`. The total reaches seven, so the first
 check fails. Raising the limit to eight makes the second check pass.
 Set `multiple_of=2` on the rule to see the filter reject the odd total.
+
+## Keep the first failing total
+
+A meter trips at 13. To see what triggered it, keep the first packet
+that broke the rule. Run this from the package directory with `python -S`.
+
+```python
+import hegel
+from hegel import generators as g
+
+def alarm(tc):
+    n = tc.draw(g.integers(0, 10))
+    readings = [tc.draw(g.integers(0, 10)) for _ in range(n)]
+    if sum(readings) >= 13:
+        raise ValueError(readings)
+
+try:
+    hegel.run(alarm, seed=275, test_cases=1, database=None,
+              phases=[hegel.Phase.generate])
+except ValueError as failure:
+    print(failure.args[0])
+```
+
+You should see `[7, 3, 3]`. Change the upper bound inside the list
+comprehension to `10 // max(n, 1)`. The same seed now gives
+`[2, 1, 1]` and the alarm stays silent. The [native test](test_frontend.py)
+also checks how often the runner calls the property to confirm a failure.

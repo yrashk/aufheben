@@ -232,6 +232,31 @@ limit and after two completed retries, the engine instead records a
 forced false decision even when the tape slot is stale or absent.
 General tree shrinking remains open.
 
+## Keep the first failing total
+
+Can three prices add up to 13 if each price is at most ten? Run
+one case with shrinking disabled, then share the ten across the basket.
+
+```elixir
+basket = fn shared ->
+  body = fn tc ->
+    prices = Hegel.TestCase.draw_counted!(tc, 10, sized: shared)
+    if Enum.sum(prices) >= 13, do: raise("over budget")
+  end
+
+  try do
+    Hegel.test!(body, seed: 275, test_cases: 1, shrink: false, print_blob: false)
+  rescue
+    failure in Hegel.Failure -> Hegel.Tape.decode(failure.blob)
+  end
+end
+{basket.(false), basket.(true)}
+```
+
+You get `{[3, 7, 3, 3], :ok}`. The leading 3 counts the prices.
+Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
+price at three, so the second run passes.
+
 ## Sum the two prices
 
 Try this receipt in `iex -S mix` in either frontend.

@@ -9,7 +9,8 @@ void main() {
   checkEmptySample();
   checkCountedSchedule();
   checkCountedReplay();
-  checkReadingTotal();
+  checkReplayedTotal();
+  checkFirstTotal();
   checkListReplay();
   checkVariableReplay();
   // Reduced from seed 713414. Two header symbols need eight bits before
@@ -771,7 +772,7 @@ void checkRepeatedReadings() {
   }
 }
 
-void checkReadingTotal() {
+void checkReplayedTotal() {
   final packet = integerRecording([2, 3, 4, 8].map(BigInt.from).toList());
   final prefix = integerRecording([2, 3, 4].map(BigInt.from).toList());
   for (final threshold in [2, 7, 8]) {
@@ -790,6 +791,27 @@ void checkReadingTotal() {
     if (answer['blob'] != prefix ||
         answer['event']['verdict'] != (threshold == 7 ? 'fail' : 'pass')) {
       throw StateError('only the two consumed readings contribute');
+    }
+  }
+}
+
+void checkFirstTotal() {
+  for (final shared in [false, true]) {
+    final events = <CountedEvent>[];
+    final status = checkReadingTotal(
+      maximum: 10,
+      seed: 275,
+      cases: 1,
+      failAt: 13,
+      sized: shared,
+      observe: events.add,
+    );
+    if (status != (shared ? 'pass' : 'fail') ||
+        events.first.tape.join(',') != (shared ? '3,2,1,1' : '3,7,3,3') ||
+        events.length != (shared ? 1 : 6) ||
+        events.where((e) => e.phase == 'unreported').length !=
+            (shared ? 0 : 4)) {
+      throw StateError('first total and confirmations');
     }
   }
 }

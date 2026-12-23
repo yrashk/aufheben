@@ -85,8 +85,8 @@ def replay_failure(p, encoded):
 
 
 def generate(p, seed, budget):
-    if p["kind"] == "counted-sum":
-        raise ValueError("counted-sum supports replay only")
+    if p["kind"] == "counted-sum" and p.get("shrink") is not False:
+        raise ValueError("counted-sum generation requires shrink=false")
     if p["kind"] == "tuple" and any(part["kind"] in oracle.VALUE_KINDS for part in p["parts"]):
         from mixed_campaign import generator
         run = oracle.ref.record(p, seed, budget=budget, generator=generator(p))

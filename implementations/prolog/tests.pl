@@ -190,7 +190,20 @@ counted_generation_tests :-
     Second.choice_nodes=[_,X,Y], X.value=A, Y.value=B,
     X.constraints.max_value=5, Y.constraints.max_value=5.
 
+price_limit(Total,Verdict) :- ( Total >= 13 -> Verdict=fail ; Verdict=pass ).
+
 counted_sum_tests :-
+    run_counted_sum(counted(10,each),275,1,price_limit,History,counterexample([7,3,3],Blob)),
+    Blob="AXicY2EAAi5GIMEModhReMwABDgAQQ==",
+    Packet=[3,7,3,3], Repeat=step(unreported,none,Packet,fail,null),
+    History=[step(generate,none,Packet,fail,Nodes),Repeat,Repeat,Repeat,Repeat,
+             step(final,none,Packet,fail,Nodes)],
+    run_counted_sum(counted(10,shared),275,1,price_limit,_,passed(1)),
+    Rule=_{kind:"counted-sum",lo:0,hi:10,fail_at:13,shrink:false},
+    Run=_{seed:275,budget:1,program:Rule},
+    answer(Run,Failure), Failure.result.blob=Blob,
+    \+ answer(Run.put(program,Rule.put(shrink,true)),_),
+    answer(Run.put(program,Rule.put(fail_through,12)),Below), Below.result.status=pass,
     integer_list_blob([2,3,4,8],Saved),
     replay_counted_sum(integer(0,8),shared,Saved,Readings,Total),
     Readings=[3,4], Total=7,

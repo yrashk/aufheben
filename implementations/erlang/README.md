@@ -259,6 +259,27 @@ exposed this difference. The reduction kept the final draw of 0 on both
 sides while changing the first choice of the fourth callback. With the
 control disabled, all twelve programs and the reduction matched.
 
+## Keep the first failing total
+
+Can three prices add up to 13 if each price is at most ten? Run
+one case with shrinking disabled, then share the ten across the basket.
+
+```erlang
+Basket = fun(Shared) ->
+    Prop = fun(TC) ->
+        Total = lists:sum(hegel:draw_counted(TC,10,Shared)),
+        Total >= 13 andalso error({over_budget,Total})
+    end,
+    hegel:run(Prop,#{seed => 275,test_cases => 1,shrink => false,print_blob => false})
+end,
+#{failures := [#{blob := BasketBlob}]} = Basket(false),
+{hegel_tape:decode(BasketBlob),maps:get(status,Basket(true))}.
+```
+
+You get `{[3,7,3,3],passed}`. The leading 3 counts the prices.
+Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
+price at three, so the second run passes.
+
 ## Sum the two prices
 
 After compiling, start `erl -pa ebin` and try the same receipt at two limits.

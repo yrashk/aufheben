@@ -86,15 +86,16 @@
   (define plan (hash-set* ints 'kind "streams" 'steps commands))
   (if shrink? (hash-set plan 'shrink #t) plan))
 
-;; Replay a count followed by integer readings. The verdict concerns
+;; Draw or replay a count followed by integer readings. The verdict concerns
 ;; the sum of the readings, while the count stays visible in the tape.
 (define (counted-sum hi #:fail-at start #:fail-through [end #f]
-                     #:multiple-of [divisor 1] #:sized? [shared? #f])
+                     #:multiple-of [divisor 1] #:sized? [shared? #f]
+                     #:shrink? [shrink? #t])
   (unless (and (exact-nonnegative-integer? hi) (exact-integer? start)
                (or (not end) (exact-integer? end))
-               (exact-positive-integer? divisor) (boolean? shared?))
+               (exact-positive-integer? divisor) (boolean? shared?) (boolean? shrink?))
     (error 'counted-sum "expected integer bounds and a positive divisor"))
-  (define p (hash 'kind "counted-sum" 'lo 0 'hi hi 'sized shared?
+  (define p (hash 'kind "counted-sum" 'lo 0 'hi hi 'sized shared? 'shrink shrink?
                   'fail_at start 'multiple_of divisor))
   (if end (hash-set p 'fail_through end) p))
 

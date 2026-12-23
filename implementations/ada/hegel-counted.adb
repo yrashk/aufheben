@@ -10,7 +10,8 @@ package body Hegel.Counted is
         (Count : Size; Values : Readings; Stage : Phase; Outcome : Verdict; Improved : Boolean);
       Result : out Status; Multiple_Of : Positive := 1;
       Even_Only : Boolean := False; Suppress_Filter : Boolean := False;
-      Fail_Through : Integer := -1; Fail_At : Natural := 0)
+      Fail_Through : Integer := -1; Fail_At : Natural := 0;
+      Rule : Predicate := Count_Window)
    is
       R : Runner := Start (Seed, Budget);
       TC : Test_Case;
@@ -22,9 +23,13 @@ package body Hegel.Counted is
       Decision : Verdict;
       Minimum : Size := 0;
 
-      function Judge (Count : Size) return Verdict is
-        (if Count mod Multiple_Of /= 0 or (Even_Only and Count mod 2 /= 0) then Reject
-         elsif Count in Fail_At .. Fail_Through then Fail else Pass);
+      By_Total : constant Boolean := Rule = Total_Without_Shrinking;
+      Upper : constant Integer :=
+        (if By_Total and Fail_Through = -1 then Maximum * Maximum else Fail_Through);
+
+      function Judge (X : Natural) return Verdict is
+        (if X mod Multiple_Of /= 0 or (Even_Only and X mod 2 /= 0) then Reject
+         elsif X in Fail_At .. Upper then Fail else Pass);
 
       procedure Reduce (Initial : Readings) is
          Best, Probe : Readings := Initial;
@@ -314,15 +319,19 @@ package body Hegel.Counted is
          if not Seen.Contains (Trial (1 .. Width)) then Prefix := Width; end if;
       end Propose;
    begin
-      --  A failure window can be empty after filtering. In that case
-      --  only the ordinary generation and health checks apply.
-      for K in 0 .. Maximum loop
-         if Judge (K) = Fail then
-            Minimum := K;
-            if K > 0 and Maximum > 10 then raise Constraint_Error; end if;
-            exit;
-         end if;
-      end loop;
+      if By_Total then
+         if Maximum not in 1 .. 10 or Budget > 24 then raise Constraint_Error; end if;
+      else
+         --  A failure window can be empty after filtering. In that case
+         --  only the ordinary generation and health checks apply.
+         for K in 0 .. Maximum loop
+            if Judge (K) = Fail then
+               Minimum := K;
+               if K > 0 and Maximum > 10 then raise Constraint_Error; end if;
+               exit;
+            end if;
+         end loop;
+      end if;
       Result := Complete;
       while Valid < Budget loop
          Prefix := 0;
@@ -344,13 +353,24 @@ package body Hegel.Counted is
             end if;
          end loop;
          Seen.Include (Trial (1 .. N + 1));
-         Decision := Judge (N);
          declare
             Values : constant Readings (1 .. N) := Trial (2 .. N + 1);
+            Total : Natural := 0;
          begin
+            if By_Total then
+               for X of Values loop Total := Total + X; end loop;
+            end if;
+            Decision := Judge (if By_Total then Total else N);
             Observe (N, Values, Generating, Decision, False);
             if Decision = Fail then
-               Reduce (Values);
+               if By_Total then
+                  for Repeat in 1 .. 4 loop
+                     Observe (N, Values, Unreported, Fail, False);
+                  end loop;
+                  Observe (N, Values, Final, Fail, False);
+               else
+                  Reduce (Values);
+               end if;
                Result := Failed;
                return;
             end if;

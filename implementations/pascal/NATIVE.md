@@ -188,4 +188,15 @@ the sum of up to 1,024 readings and maintains the remainder separately.
 An empty packet contributes zero. A failed divisibility check raises
 `ERecording`. The worker compares the total to the inclusive failure
 interval and returns the same canonical packet and choices as `counted`.
-Generation and shrinking for `counted-sum` remain open.
+
+### Generate packet totals
+
+Pass `True` for the final `UseTotal` argument to
+[`TCountedSeries.Init`](hegel.pas). Check `LastValue` after `Next`.
+Calling `ConfirmTotal` on a failure yields the four unreported checks
+and a final copy of that packet.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

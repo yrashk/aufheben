@@ -296,7 +296,13 @@ Map run(Map r) {
   final signedSeed = seed is List
       ? BigInt.parse(seed[1]).toSigned(64).toInt()
       : seed as int;
-  if (p['kind'] == 'counted') {
+  final byTotal = p['kind'] == 'counted-sum';
+  if (byTotal || p['kind'] == 'counted') {
+    if (byTotal && (p['shrink'] != false || !p.containsKey('fail_at'))) {
+      throw UnsupportedError(
+        'Total generation needs a threshold and shrink=false',
+      );
+    }
     if (p['lo'] != 0 ||
         !p.keys.every(
           {
@@ -305,6 +311,7 @@ Map run(Map r) {
             'hi',
             'sized',
             'multiple_of',
+            if (byTotal) 'shrink',
             'fail_at',
             'fail_through',
           }.contains,
@@ -312,22 +319,34 @@ Map run(Map r) {
       throw UnsupportedError('unsupported counted program');
     }
     if (p.containsKey('fail_at')) {
-      final status = checkReadingCount(
-        maximum: p['hi'],
-        seed: signedSeed,
-        cases: r['budget'],
-        multipleOf: p['multiple_of'] ?? 1,
-        sized: p['sized'] ?? false,
-        ignoreBelow: p['fail_at'],
-        minimumExclusive: p['fail_through'] ?? p['hi'],
-        observe: (e) => trace.add({
-          'draws': e.tape,
-          'phase': e.phase,
-          'verdict': e.verdict,
-          'choice_nodes': e.phase == 'unreported' ? null : e.testCase.choices,
-          if (e.phase == 'shrink') 'accepted': e.accepted,
-        }),
-      );
+      void collect(CountedEvent e) => trace.add({
+        'draws': e.tape,
+        'phase': e.phase,
+        'verdict': e.verdict,
+        'choice_nodes': e.phase == 'unreported' ? null : e.testCase.choices,
+        if (e.phase == 'shrink') 'accepted': e.accepted,
+      });
+      final status = byTotal
+          ? checkReadingTotal(
+              maximum: p['hi'],
+              seed: signedSeed,
+              cases: r['budget'],
+              multipleOf: p['multiple_of'] ?? 1,
+              sized: p['sized'] ?? false,
+              failAt: p['fail_at'],
+              failThrough: p['fail_through'],
+              observe: collect,
+            )
+          : checkReadingCount(
+              maximum: p['hi'],
+              seed: signedSeed,
+              cases: r['budget'],
+              multipleOf: p['multiple_of'] ?? 1,
+              sized: p['sized'] ?? false,
+              ignoreBelow: p['fail_at'],
+              minimumExclusive: p['fail_through'] ?? p['hi'],
+              observe: collect,
+            );
       return {
         'trace': trace,
         'result': status == 'filter_too_much'

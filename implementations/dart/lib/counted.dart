@@ -278,3 +278,65 @@ String checkReadingCount({
   emit([0], 'final');
   return status;
 }
+
+/// Stop at the first qualifying total and confirm it without shrinking.
+/// The first entry in the observed tape is the count, excluded from the sum.
+String checkReadingTotal({
+  required int maximum,
+  required int seed,
+  required int cases,
+  required int failAt,
+  int? failThrough,
+  int multipleOf = 1,
+  bool sized = false,
+  required void Function(CountedEvent) observe,
+}) {
+  final upper = failThrough ?? maximum * maximum;
+  void report(TestCase tc, List<int> tape, bool allowed, String phase) {
+    final sum = tape.skip(1).fold<int>(0, (a, b) => a + b);
+    final fails = allowed && sum >= failAt && sum <= upper;
+    observe((
+      tape: tape,
+      testCase: tc,
+      phase: phase,
+      accepted: false,
+      verdict: !allowed
+          ? 'reject'
+          : fails
+          ? 'fail'
+          : 'pass',
+    ));
+  }
+
+  late List<int> last;
+  final status = _generateCounted(
+    _Stream.seeded(seed),
+    (_) {},
+    maximum: maximum,
+    cases: cases,
+    multipleOf: multipleOf,
+    sized: sized,
+    failFrom: failAt,
+    failThrough: upper,
+    byTotal: true,
+    observe: (tc, tape, allowed) {
+      last = tape;
+      report(tc, tape, allowed, 'generate');
+    },
+  );
+  if (status == 'fail') {
+    final limit = sized && last.first > 0 ? maximum ~/ last.first : maximum;
+    for (var i = 0; i < 5; i++) {
+      final tc = TestCase._(null);
+      for (var j = 0; j < last.length; j++) {
+        tc._wide(
+          BigInt.zero,
+          BigInt.from(j == 0 ? maximum : limit),
+          BigInt.from(last[j]),
+        );
+      }
+      report(tc, last, true, i == 4 ? 'final' : 'unreported');
+    }
+  }
+  return status;
+}

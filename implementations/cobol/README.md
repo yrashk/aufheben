@@ -297,6 +297,30 @@ and `rec-sized` to zero. The first two prices are 12,345 and 12,346.
 Check `rec-element(1023)` and `rec-element(1024)` to see the same prices
 again. The tests compare the entire compressed receipt after replay.
 
+## Why does sharing the limit change the result?
+
+A meter trips when its readings add up to at least 13. Use the same seed
+twice and give each run one sample. In the first run, each reading can
+reach 10. In the second, the readings share that limit.
+
+```sh
+build/worker <<'EOF'
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}}
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"sized":true,"fail_at":13}}
+EOF
+```
+
+Both runs draw a count of three. The first draws **7, 3, 3** and trips
+the meter. With shrinking disabled, four confirmations and the final
+event keep those same readings. The second run caps each reading at
+`floor(10 / 3) = 3`. It draws **2, 1, 1** and passes.
+
+In COBOL, set `ah-total-only` to 1, `ah-fail-at` to 13 and
+`ah-fail-through` to 100. After drawing, move `ah-count` to
+`ah-consumed` and perform `ah-judge-counted`. Read the total from
+`ah-subject`. The [native test](tests.cob) shows how to confirm
+the failure with `ah-reduce-counted`.
+
 ## Does the count belong in the total?
 
 The saved choices are `[2, 3, 4, 8]`. The first number says to read two

@@ -89,5 +89,7 @@ against the saved quantities. See the [five replay variations](../../properties/
 
 Both Python workers support `counted-sum` during replay. The local
 engine sums the consumed suffix. The public frontend uses sequential
-integer draws and the shared property callback. Generation and
-shrinking for this rule remain open.
+integer draws and the shared property callback. With `shrink: false` they also
+generate packets. The public runner confirms failing integer tapes
+four times before reporting the final case when shrinking is off.
+Shrinking by total remains open.

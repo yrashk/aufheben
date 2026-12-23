@@ -209,5 +209,8 @@ minima with maxima above ten remain open.
 exact integer sum. It uses the same reader and limits as `replay_counted/4`.
 The `counted-sum` worker applies divisibility and the inclusive failure
 interval to the sum of the readings. A zero count gives a sum of zero.
-The worker returns an error for filtered totals and keeps the count
-in the recording. Generation and shrinking of counted sums remain open.
+Replay returns an error for filtered totals and keeps the count
+in the recording. Generation requires explicit `shrink: false`,
+`lo = 0`, `hi` from 1 through 10 and budgets from 1 through 24.
+Filtered draws count toward the health check. A failure triggers four
+unreported confirmations and a final replay. Shrinking remains open.

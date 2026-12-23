@@ -184,7 +184,7 @@ var
   History: array of TTriple;
   Current: TTriple;
   Counts: TCountedSeries;
-  Share, Failed: Boolean;
+  Share, Failed, UseTotal, Counted: Boolean;
   MinimumCount, Through: Integer;
 
   function Key(const S: String): QWord;
@@ -258,7 +258,7 @@ var
     Row[0] := Length(Values);
     for I := 0 to High(Values) do Row[I+1] := Values[I];
     CountedFields(Row, Draws, Nodes);
-    Failed := Accepted and (Length(Values) >= MinimumCount) and (Length(Values) <= Through);
+    Failed := Accepted and (Counts.LastValue >= MinimumCount) and (Counts.LastValue <= Through);
     if not Failed then begin
       Emit(Draws, Nodes, not Accepted);
       Exit;
@@ -266,7 +266,8 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"fail"}';
-    Steps := Counts.ReduceWindow(MinimumCount, Through);
+    if UseTotal then Steps := Counts.ConfirmTotal(MinimumCount, Through)
+    else Steps := Counts.ReduceWindow(MinimumCount, Through);
     for I := 0 to High(Steps) do begin
       CountedFields(Steps[I].Draws, Draws, Nodes);
       if Steps[I].Phase = 'unreported' then Nodes := 'null'
@@ -448,16 +449,21 @@ begin
     Exit(Replay(P, Input.Strings['blob']));
   end;
   Failed := False;
+  UseTotal := Kind = 'counted-sum';
+  Counted := (Kind = 'counted') or UseTotal;
+  if UseTotal and ((P.Find('shrink') = nil) or (P.Elements['shrink'].JSONType <> jtBoolean)
+    or P.Booleans['shrink'] or (P.Find('fail_at') = nil)) then
+    raise EUnsupported.Create('counted sum requires explicit generation mode');
   MinimumCount := 0;
   Through := -1;
   if P.Find('fail_at') <> nil then begin
     MinimumCount := StrToInt(Digits(P.Elements['fail_at']));
-    if (Kind <> 'counted') or (MinimumCount < 0) or (MinimumCount > 10) then
+    if not Counted or (MinimumCount < 0) or ((MinimumCount > 10) and not UseTotal) then
       raise EUnsupported.Create('failure predicate');
-    Through := P.Get('fail_through', MaxGeneratedCount);
+    Through := P.Get('fail_through', High(Integer));
     if Through < MinimumCount then raise EUnsupported.Create('invalid upper threshold');
   end;
-  if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'counted'))
+  if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and not Counted)
     then raise EUnsupported.Create('program');
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
@@ -479,10 +485,12 @@ begin
   Trace := '';
   Status := '{"status":"pass"}';
   if Kind = 'dependent' then SetLength(History,Budget);
-  if Kind = 'counted' then begin
+  if Counted then begin
     if Digits(P.Elements['lo']) <> '0' then raise EUnsupported.Create('count lower bound');
     Hi := StrToQWord(Digits(P.Elements['hi']));
     if (Hi > MaxGeneratedCount) or (Budget > 1000) then raise EUnsupported.Create('count settings');
+    if UseTotal and ((Hi < 1) or (Hi > 10) or (Budget > 24) or EvenOnly or Suppressed) then
+      raise EUnsupported.Create('counted total settings');
     Signed := False;
     Mask := 0;
     Share := P.Get('sized', False);
@@ -491,14 +499,14 @@ begin
     if (MinimumCount > 0) and (Modulus <= Through) and (Modulus <= Int64(Hi))
        and (Hi > 10) then
       raise EUnsupported.Create('unsupported counted reduction');
-    Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus);
+    Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus,UseTotal);
   end;
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then
     ProductHistory
   else if (Kind = 'integer') and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar
   else while Valid < Budget do begin
-    if Kind <> 'counted' then TC := R.NextCase;
+    if not Counted then TC := R.NextCase;
     if Kind = 'dependent' then begin
       Current[0] := Draw(Lo,Hi);
       Current[1] := Draw(Lo,Hi);
@@ -509,7 +517,7 @@ begin
           if Valid >= Budget then Break;
           Mutate;
         end;
-    end else if Kind = 'counted' then EmitCounted
+    end else if Counted then EmitCounted
     else begin
       V := Draw(Lo,Hi);
       Rejected := EvenOnly and Odd(V xor Mask);

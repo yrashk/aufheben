@@ -432,7 +432,7 @@ class Run:
                 seen.add(key(tape))
             if outcome.exception is not None:
                 from .shrink import integer_pair
-                if cloned:
+                if cloned or (supported and not options["phases"] & PHASE_SHRINK):
                     from .shrink import chain, sibling_integers
                     depth, leaf = chain(case.nodes)
                     if options["phases"] & PHASE_SHRINK and (
@@ -450,7 +450,7 @@ class Run:
                             check.property = getattr(case, "property", "<unknown>")
                         confirmed = callback(check)
                         if confirmed.exception is None or confirmed.origin != outcome.origin:
-                            raise Flaky("The original cloned failure did not reproduce")
+                            raise Flaky("The original failure did not reproduce")
                     return confirmed.exception, blob(node_values(check.nodes))
                 if options["phases"] & PHASE_SHRINK and case.recursive:
                     simple = self.simplify_recursive(callback, case, outcome)

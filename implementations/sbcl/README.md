@@ -525,3 +525,22 @@ from the vector of prices. Try this callback with the saved tape.
 
 The two prices total seven. The spare 8 stays unread. An empty receipt
 has a total of zero thanks to `:initial-value`.
+
+## Keep the first failing total
+
+Can three prices add up to 13 if each price is at most ten? Run
+one case with shrinking disabled, then share the ten across the basket.
+
+```lisp
+(flet ((basket (shared)
+         (check (lambda ()
+                  (multiple-value-bind (n prices) (draw-counted 10 :sized shared)
+                    (declare (ignore n))
+                    (when (>= (reduce #'+ prices :initial-value 0) 13) (fail))))
+                :seed 275 :test-cases 1 :shrink nil)))
+  (values (failure-values (basket nil)) (basket t)))
+```
+
+You get `(3 7 3 3)` and `:pass`. The leading 3 counts the prices.
+Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
+price at three, so the second run passes.

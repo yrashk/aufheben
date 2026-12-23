@@ -125,4 +125,14 @@ before the inclusive failure interval. An empty packet contributes
 zero. With at most 1,024 nonnegative signed 32-bit readings, the sum
 fits in a signed 64-bit register. The direct [replay test](replay_test.c)
 changes the predicate on the same packet and checks an unused suffix.
-Generation and shrinking for this predicate remain open.
+
+### Generate packet totals
+
+[The reporter](reduce.fi) sums the readings before filtering, then
+confirms a failing packet four times and encodes its original choices.
+C passes the requested mode and prints the events.
+
+The worker requires `shrink: false`, a nonnegative `fail_at`, `lo = 0`,
+`hi` from 1 through 10 and a budget from 1 through 24. Optional
+`multiple_of` filters totals before testing the inclusive failure window.
+Shrinking totals remains open.

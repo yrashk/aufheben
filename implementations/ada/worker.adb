@@ -306,6 +306,7 @@ procedure Worker is
       function Finish (Result : String) return String is
         ("{""trace"":[" & To_String (Trace) & "],""result"":" & Result & "}");
       Sized : constant Boolean := Wire.Field (P, "sized") = "true";
+      By_Total : constant Boolean := Kind = "counted-sum";
       Status : Hegel.Counted.Status;
       Failure : Unbounded_String;
       procedure Counted
@@ -359,26 +360,33 @@ procedure Worker is
            & "],""phase"":""generate"",""verdict"":""pass""}");
       end Dependent;
    begin
-      if (Wire.Field (P, "fail_at") /= "" and Kind /= "counted") or
+      if (Wire.Field (P, "fail_at") /= "" and Kind /= "counted" and not By_Total) or
         (Kind /= "integer" and Kind /= "boolean" and Kind /= "weighted" and
-         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent" and Kind /= "counted")
+         Kind /= "tuple" and Kind /= "affine" and Kind /= "dependent" and Kind /= "counted" and not By_Total)
       then
          raise Unsupported;
       end if;
       if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" or Kind = "affine" then
          Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
-      elsif Kind = "counted" then
+      elsif Kind = "counted" or By_Total then
+         if By_Total and (Wire.Field (P, "shrink") /= "false" or Wire.Field (P, "fail_at") = "") then
+            raise Unsupported;
+         end if;
          if Lo /= 0 or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= "" then
             raise Unsupported;
          end if;
          declare
-            Through : constant Natural := Natural (Parse (Wire.Field (P, "fail_through", Wire.Field (P, "hi"))));
+            Through : constant Integer :=
+              (if By_Total and Wire.Field (P, "fail_through") = "" then -1
+               else Natural (Parse (Wire.Field (P, "fail_through", Wire.Field (P, "hi")))));
          begin
             Hegel.Counted.Run (Seed, Budget, Hegel.Counted.Size (Hi), Sized, Counted'Access,
                                Status, Positive (Modulus), Even, Suppress_Filter,
                                (if Wire.Field (P, "fail_at") = "" then -1 else Through),
-                               Natural (Parse (Wire.Field (P, "fail_at", "0"))));
+                               Natural (Parse (Wire.Field (P, "fail_at", "0"))),
+                               (if By_Total then Hegel.Counted.Total_Without_Shrinking
+                                else Hegel.Counted.Count_Window));
          end;
          case Status is
             when Hegel.Counted.Failed => return Finish (To_String (Failure));

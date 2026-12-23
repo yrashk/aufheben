@@ -351,6 +351,17 @@
                (get-in result [:failures 0 :reproduce-blob])))))
     (is (= :error (:status (replay [false 1]))))))
 
+(deftest counted-sum-generation
+  (let [events (atom [])
+        run (fn [shared?]
+              (h/test! {:seed 275 :test-cases 1 :shrink? false :observe #(swap! events conj %)}
+                (assert (< (reduce +' 0 (h/draw-counted! 10 shared?)) 13))))
+        failed (run false)]
+    (is (= [3 7 3 3] (tape/decode (get-in failed [:failures 0 :reproduce-blob]))))
+    (is (= ["generate" "unreported" "unreported" "unreported" "unreported" "final"]
+           (mapv :phase @events)))
+    (is (= :passed (:status (run true))))))
+
 (deftest counted-sum-replay
   (let [saved (tape/encode [2 3 4 8])
         seen (atom [])

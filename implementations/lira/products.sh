@@ -80,3 +80,15 @@ blob=AXicpcUxEQAADMJAuhb/foFDAhnyhPvLCkYEGegAjw==
 printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[10,0,0,0,0,0,0,0,0,0,0],"blob":"'"$blob"'"}'
 printf '{"op":"replay","program":{"kind":"counted","lo":0,"hi":10,"fail_at":11},"blob":"%s"}\n' "$blob" |
     build/worker | grep -Fq '"verdict":"pass"'
+
+# A total filter admits thirteen despite the leading three. Recheck the
+# original packet four times before writing the final tape.
+packet='{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":13%s}}'
+row=$(printf "$packet\n" ',"multiple_of":13,"shrink":false' | build/worker)
+test "$(printf '%s\n' "$row" | grep -o '"phase":"unreported"' | wc -l)" -eq 4
+test "$(printf '%s\n' "$row" | grep -o '"choice_nodes":null' | wc -l)" -eq 4
+printf '%s\n' "$row" | grep -Fq '"result":{"status":"fail","draws":[3,7,3,3],"blob":"AXicY2EAAi5GIMEModhReMwABDgAQQ=="}'
+printf "$packet\n" ',"sized":true,"shrink":false' | build/worker | grep -Fq '"result":{"status":"pass"}'
+for extra in '' ',"shrink":true'; do
+    printf "$packet\n" "$extra" | build/worker | grep -Fq '"error":'
+done

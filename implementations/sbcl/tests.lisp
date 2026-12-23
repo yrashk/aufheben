@@ -299,6 +299,15 @@
              (assert (<= 1 (leaves tree depth) maximum)))))
   (assert (eq :pass (check #'property :seed 844194 :test-cases 128))))
 
+(flet ((basket (shared)
+         (check (lambda ()
+                  (multiple-value-bind (count prices) (draw-counted 10 :sized shared)
+                    (declare (ignore count))
+                    (when (>= (reduce #'+ prices :initial-value 0) 13) (fail))))
+                :seed 275 :test-cases 1 :shrink nil)))
+  (assert (equal '(3 7 3 3) (failure-values (basket nil))))
+  (assert (eq :pass (basket t))))
+
 ;; The upper bound is recomputed after replaying the count.
 (flet ((property ()
          (multiple-value-bind (n xs) (draw-counted 32 :sized t)

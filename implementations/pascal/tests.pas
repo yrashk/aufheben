@@ -93,6 +93,21 @@ var
     for K := 0 to High(Expected) do Assert(Values[K] = Expected[K]);
   end;
 begin
+  Series.Init(275, 1, 10, False, 13, True);
+  Series.Next(Values, Accepted);
+  Expect([7,3,3]);
+  Assert(Accepted and (Series.LastValue = 13));
+  Steps := Series.ConfirmTotal(13,13);
+  Assert((Length(Steps) = 5) and (Steps[4].Phase = 'final'));
+  for I := 0 to 4 do begin
+    Assert(Steps[I].Verdict = 'fail');
+    if I < 4 then Assert(Steps[I].Phase = 'unreported');
+    Values := Steps[I].Draws;
+    Expect([3,7,3,3]);
+  end;
+  Series.Init(275, 1, 10, True, 1, True);
+  Series.Next(Values, Accepted);
+  Assert(Accepted and (Series.LastValue <= 10));
   Series.Init(0, 16, 6, False);
   for I := 1 to 16 do begin
     Series.Next(Values, Accepted);

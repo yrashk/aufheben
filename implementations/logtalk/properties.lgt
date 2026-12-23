@@ -43,6 +43,11 @@
 
 :- object(under_budget(_)).
     :- public(holds/1).
+    :- public(judge/2).
+    judge(Total, Verdict) :-
+        parameter(1, Limit),
+        ( Total < Limit -> Verdict = pass ; Verdict = fail ).
+
     holds(Prices) :-
         parameter(1, Limit),
         total(Prices, 0, Total),
@@ -152,6 +157,13 @@
         hegel::replay_counted(integer(0,1024), shared, Long, Readings),
         hegel::replay(under_budget(1024), counterexample(Readings), fail),
         hegel::replay(under_budget(1025), counterexample(Readings), pass),
+        hegel::run_counted_sum(counted(10,each), 275, 1, under_budget(13), SumSteps,
+                               counterexample([7,3,3], SavedBill)),
+        SavedBill = "AXicY2EAAi5GIMEModhReMwABDgAQQ==",
+        Packet = [3,7,3,3], Repeat = step(unreported,none,Packet,fail,null),
+        SumSteps = [step(generate,none,Packet,fail,Details), Repeat, Repeat, Repeat, Repeat,
+                 step(final,none,Packet,fail,Details)],
+        hegel::run_counted_sum(counted(10,shared), 275, 1, under_budget(13), _, passed(1)),
         hegel::integer_list_blob([2,3,4,8], Bill),
         hegel::replay_counted_sum(integer(0,8), shared, Bill, CostItems, Total),
         CostItems = [3,4], Total = 7,

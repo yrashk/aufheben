@@ -11,6 +11,21 @@ report_limit:
     st [s0 + 2256], r4
     set r4, 3
     jle r1, r3, report_ready
+    ld r5, [s0 + 4416]
+    jeq r5, 0, report_metric
+    ; Sum only the readings. The count still sets the shared limit above.
+    mov r5, r0
+    mov r6, r3
+    shl r6, 3
+    add r6, r0
+    set r3, 0
+report_sum:
+    jeq r5, r6, report_metric
+    add r5, 8
+    ld r4, [r5 + 0]
+    add r3, r4
+    jmp report_sum
+report_metric:
     mov r5, r3
     ld r6, [s0 + 2200]
     rem r5, r6
@@ -36,6 +51,9 @@ reduce_count:
     ld s2, [s1 + 0]
     ld s4, [s0 + 656]
     set s3, 5
+    ld r0, [s0 + 4416]
+    jeq r0, 0, repeat_count
+    set s3, 4
 repeat_count:
     mov r0, s1
     mov r1, s2
@@ -44,6 +62,21 @@ repeat_count:
     call report_count
     sub s3, 1
     jne s3, 0, repeat_count
+    ld r0, [s0 + 4416]
+    jeq r0, 0, shrink_count
+    ; No shrinking. Encode the original packet after confirmation.
+    mov r0, s1
+    mov r1, s4
+    mov r2, s2
+    add r2, 1
+    call copy_words
+    mov r0, s4
+    mov r1, s2
+    add r1, 1
+    set r2, 4
+    call report_count
+    jmp count_encode
+shrink_count:
     ld r0, [s0 + 2352]
     jne r0, 0, single_start
     jeq s2, 0, begin_sweeps

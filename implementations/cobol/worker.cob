@@ -132,10 +132,16 @@ request-case.
     else
         move '"tuple"' to field-token
     end-if
+    move 0 to ah-total-only
     evaluate field-token
-      when '"integer"' when '"counted"'
+      when '"integer"' when '"counted"' when '"counted-sum"'
         move 0 to boolean-case
-        if field-token = '"counted"' move 3 to boolean-case end-if
+        if field-token not = '"integer"' move 3 to boolean-case end-if
+        if field-token = '"counted-sum"'
+            move 1 to ah-total-only
+            move '"shrink":' to field-name perform extract-field
+            if field-token not = 'false' perform unsupported exit paragraph end-if
+        end-if
         move '"lo":' to field-name perform extract-field
         if function test-numval(field-token) not = 0 or function length(function trim(field-token)) > 6
             perform unsupported exit paragraph
@@ -151,6 +157,9 @@ request-case.
         end-if
         if boolean-case = 3
             if ah-min not = 0 or ah-max > 65 perform unsupported exit paragraph end-if
+            if ah-total-only = 1 and (ah-max < 1 or ah-max > 10)
+                perform unsupported exit paragraph
+            end-if
             move ah-max to ah-maximum
             move '"sized":' to field-name perform extract-field
             move 0 to ah-sized
@@ -173,13 +182,16 @@ request-case.
     move 0 to ah-fail-at
     move -1 to ah-fail-through
     move '"fail_at":' to field-name perform extract-field
+    if ah-total-only = 1 and field-token = space perform unsupported exit paragraph end-if
     if field-token not = space
         if boolean-case not = 3 or function trim(field-token) is not numeric
-            or function length(function trim(field-token)) > 2 or function numval(field-token) > 10
+            or function length(function trim(field-token)) > 9
+            or (ah-total-only = 0 and function numval(field-token) > 10)
             perform unsupported exit paragraph
         end-if
         compute ah-fail-at = function numval(field-token)
         move ah-maximum to ah-fail-through
+        if ah-total-only = 1 compute ah-fail-through = ah-maximum * ah-maximum end-if
         move '"fail_through":' to field-name perform extract-field
         if field-token not = spaces
             if function length(function trim(field-token)) > 9 or function trim(field-token) is not numeric
@@ -201,6 +213,7 @@ request-case.
         perform unsupported exit paragraph
     end-if
     compute ah-budget = function numval(field-token)
+    if ah-total-only = 1 and ah-budget > 24 perform unsupported exit paragraph end-if
     if boolean-case = 2
         perform run-tuple
         exit paragraph
@@ -504,7 +517,10 @@ run-property.
         evaluate boolean-case
           when 3
             perform ah-next-counted
-            move ah-count to ah-value
+            move 'generate' to ah-phase
+            move ah-count to ah-consumed
+            perform ah-judge-counted
+            move ah-subject to ah-value
           when 1
             perform ah-draw-boolean
             move ah-boolean to ah-value
@@ -523,9 +539,6 @@ run-property.
         end-if
         if boolean-case = 3
             if verdict-text = 'reject' move 0 to ah-accepted end-if
-            move 'generate' to ah-phase
-            move ah-count to ah-consumed
-            perform ah-judge-counted
             perform emit-counted
             if ah-verdict = 'fail'
                 perform ah-reduce-counted

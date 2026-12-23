@@ -416,3 +416,18 @@ hegel::marked_blob(Second, Saved).
 Look for `First = [-3]` and `Second = [-3, 5]`. The saved recording
 now says to continue twice. Try reading `Saved` with a minimum of one.
 You still get both entries because the second stop has been replaced.
+
+## Keep the first failing total
+
+Load [properties.lgt](properties.lgt) after the loader. The
+`under_budget(13)` object judges the sum of the prices.
+
+```logtalk
+?- hegel::run_counted_sum(counted(10,each), 275, 1, under_budget(13), Steps, First),
+   hegel::run_counted_sum(counted(10,shared), 275, 1, under_budget(13), _, Shared).
+```
+
+`First` is `counterexample([7,3,3], Blob)`. The three prices total
+13. The recorded draws start with the count, giving `[3,7,3,3]`.
+`Steps` contains the original draw, four confirmations and the final
+replay. With ten shared across all items, `Shared` is `passed(1)`.

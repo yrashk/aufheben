@@ -692,6 +692,7 @@ String _generateCounted(
   required bool sized,
   int? failThrough,
   int failFrom = 0,
+  bool byTotal = false,
   void Function(TestCase, List<int>, bool)? observe,
 }) {
   if (maximum < 0 || maximum > 65 || cases < 1 || multipleOf <= 0) {
@@ -736,10 +737,11 @@ String _generateCounted(
     final limit = sized && n > 0 ? maximum ~/ n : maximum;
     final values = List.generate(n, (_) => next(limit));
     seen.add(tape.join(','));
-    final passed = n % multipleOf == 0;
+    final value = byTotal ? values.fold<int>(0, (sum, x) => sum + x) : n;
+    final passed = value % multipleOf == 0;
     observe?.call(tc, List.unmodifiable(tape), passed);
     if (passed) {
-      if (failThrough != null && n >= failFrom && n <= failThrough)
+      if (failThrough != null && value >= failFrom && value <= failThrough)
         return 'fail';
       accept(values);
       valid++;

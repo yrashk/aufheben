@@ -53,8 +53,9 @@
     "branch" (g/one-of (mapv generator parts))
     "tuple" (apply g/tuple (map generator parts))))
 
-(defn- supported? [{:keys [kind parts minimum maximum fail_at lo hi element]}]
+(defn- supported? [{:keys [kind parts minimum maximum fail_at lo hi element shrink]}]
   (case kind
+    "counted-sum" (and (false? shrink) (integer? fail_at) (= 0 lo) (integer? hi) (<= 1 hi 10))
     "counted" (and (= 0 lo) (or (nil? fail_at) (= 0 fail_at) (<= hi 10)))
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
@@ -90,6 +91,8 @@
             (throw (ex-info "missing replay threshold" {})))
         _ (when (and (= "counted-sum" (:kind program)) (not= 0 (:lo program)))
             (throw (ex-info "expected count starting at zero" {})))
+        _ (when (and (not replay) (= "counted-sum" (:kind program)) (not (<= 1 budget 24)))
+            (throw (ex-info "expected budget in 1..24" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))
@@ -98,7 +101,7 @@
                                 (vswap! events conj
                                   (update event :draws
                                     #(mapv portable %))))}
-               (= "streams" (:kind program)) (assoc :shrink? (boolean (:shrink program)))
+               (#{"streams" "counted-sum"} (:kind program)) (assoc :shrink? (boolean (:shrink program)))
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts

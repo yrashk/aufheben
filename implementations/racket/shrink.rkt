@@ -70,7 +70,16 @@
                (exact-positive-integer? budget))
     (error 'run "expected a u64 seed and positive budget"))
   (case (hash-ref p 'kind)
-    [("counted-sum") (error 'run "counted sums support replay only")]
+    [("counted-sum")
+     (unless (and (eq? #f (hash-ref p 'shrink #t))
+                  (equal? 0 (hash-ref p 'lo))
+                  (exact-integer? (hash-ref p 'hi))
+                  (<= 1 (hash-ref p 'hi) 10) (<= budget 24)
+                  (exact-integer? (hash-ref p 'fail_at))
+                  (exact-integer? (hash-ref p 'fail_through 0))
+                  (exact-positive-integer? (hash-ref p 'multiple_of 1)))
+       (error 'run "counted sums require shrink=false, lo=0, hi=1..10 and budget=1..24"))
+     (run-base p seed budget)]
     [("streams") (run-streams p seed budget shrink)]
     [("affine") (run-affine p seed budget)]
     [else (run-base p seed budget)]))
@@ -290,6 +299,13 @@
   (define invalid
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(and (equal? (hash-ref end 'verdict) "fail")
+              (equal? (hash-ref p 'kind) "counted-sum"))
+         ;; Four confirmation calls precede the final recorded callback.
+         (values (append generated
+                         (for/list ([i 4]) (evaluate p xs "unreported"))
+                         (list (evaluate p xs "final")))
+                 (hash 'status "fail" 'draws xs 'blob (failure-blob xs)))]
+        [(and (equal? (hash-ref end 'verdict) "fail")
               (equal? (hash-ref p 'kind) "counted")
               (zero? (hash-ref p 'lo))
               (or (equal? (verdict p '(0)) "fail") (<= (hash-ref p 'hi) 10)))

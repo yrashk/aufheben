@@ -268,6 +268,24 @@ tape slots. At the depth limit and after two completed retries, a forced
 false decision replaces a stale slot or fills a missing one. General
 tree shrinking remains open.
 
+### Keep the first failing total
+
+Can three prices add up to 13 if each price is at most ten? Run
+one case with shrinking disabled, then share the ten across the basket.
+
+```clojure
+(require '[hegel-clj.core :as h] '[aufheben.tape :as tape])
+(defn basket [shared?]
+  (h/test! {:seed 275 :test-cases 1 :shrink? false}
+    (assert (< (reduce +' 0 (h/draw-counted! 10 shared?)) 13))))
+(tape/decode (get-in (basket false) [:failures 0 :reproduce-blob]))
+(:status (basket true))
+```
+
+You get `[3 7 3 3]` and `:passed`. The leading 3 counts the prices.
+Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
+price at three, so the second run passes.
+
 ### Sum the two prices
 
 Load the native namespaces and run the sum check on a saved receipt.

@@ -429,8 +429,8 @@ def replay(p, encoded, *, fail_always=False):
 
 
 def run_program(program, seed, budget=32):
-    if program["kind"] == "counted-sum":
-        raise ValueError("counted-sum supports replay only")
+    if program["kind"] == "counted-sum" and program.get("shrink") is not False:
+        raise ValueError("counted-sum generation requires shrink=false")
     if type(budget) is not int or budget < 1:
         raise ValueError("invalid test case budget")
     rng = Stream.seeded(seed)
@@ -448,7 +448,7 @@ def run_program(program, seed, budget=32):
         elif all(type(x) in (int, bool) for x in vs):
             seen.add(key(vs))
         if e["verdict"] == "fail":
-            if program["kind"] == "streams":
+            if program["kind"] in ("streams", "counted-sum"):
                 if program.get("shrink"):
                     from .shrink import shrink
                     return shrink(program, trace, rng)

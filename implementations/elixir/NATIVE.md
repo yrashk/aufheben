@@ -167,4 +167,9 @@ and adds the consumed readings with exact integer arithmetic. The
 `counted-sum` replay program applies the divisor and inclusive failure
 interval to this total. It preserves the count and drops the spare
 choices when writing the new recording. Filtered totals return an
-error. Counted-sum generation and shrinking remain open.
+error.
+
+[Generation](README.md#keep-the-first-failing-total) requires explicit
+`shrink: false`, `lo = 0`, `hi` from 1 through 10 and a budget from 1
+through 24. The first failing total triggers four confirmations and
+a final replay of the same choices. Shrinking by total remains open.

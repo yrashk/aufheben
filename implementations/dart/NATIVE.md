@@ -117,4 +117,6 @@ The predicate currently depends on length alone.
 
 The `counted-sum` replay callback adds the values returned by
 `replayCounted` using `BigInt`. Filters and both failure bounds apply
-to this total. The generation and shrink paths still check length only.
+to this total. Generation with `shrink: false`
+uses `checkReadingTotal` and the same copy schedule as length checks.
+Shrinking by total remains open.

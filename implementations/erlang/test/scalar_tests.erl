@@ -89,6 +89,18 @@ distant_readings_test() ->
     end, [{600,<<"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw=">>},
           {900,<<"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA==">>}]).
 
+counted_sum_generation_test() ->
+    Check = fun(Shared) ->
+        Prop = fun(TC) ->
+            Total = lists:sum(hegel:draw_counted(TC,10,Shared)),
+            Total >= 13 andalso error({over_budget,Total})
+        end,
+        hegel:run(Prop,#{seed => 275,test_cases => 1,shrink => false,print_blob => false})
+    end,
+    #{failures := [#{reason := {over_budget,13},blob := Blob}]} = Check(false),
+    ?assertEqual(hegel_tape:encode([3,7,3,3]),Blob),
+    ?assertMatch(#{status := passed},Check(true)).
+
 counted_sum_replay_test() ->
     Saved = hegel_tape:encode([2,3,4,8]),
     Check = fun(Limit) ->

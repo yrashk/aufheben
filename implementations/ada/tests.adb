@@ -320,6 +320,37 @@ procedure Tests is
       pragma Assert (Hegel.Recordings.Replay_Counted (Saved, 10, False).Size = 11);
    end Check_Exact_Ten;
 
+   procedure Check_Generated_Total is
+      use Hegel.Counted;
+      Result : Status;
+      Calls : Natural := 0;
+      Shared : Boolean := False;
+      procedure Observe
+        (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
+         Decision : Verdict; Improved : Boolean)
+      is
+      begin
+         Calls := Calls + 1;
+         pragma Assert (N = 3 and not Improved);
+         if Shared then
+            pragma Assert (Stage = Generating and Decision = Pass);
+         else
+            pragma Assert (Values = [7, 3, 3] and Decision = Fail);
+            pragma Assert (Stage = (case Calls is when 1 => Generating, when 2 .. 5 => Unreported,
+                                    when others => Final));
+         end if;
+      end Observe;
+   begin
+      Hegel.Counted.Run (275, 1, 10, Shared, Observe'Access, Result, Multiple_Of => 13,
+                         Fail_At => 13, Rule => Total_Without_Shrinking);
+      pragma Assert (Result = Failed and Calls = 6);
+      Calls := 0;
+      Shared := True;
+      Hegel.Counted.Run (275, 1, 10, Shared, Observe'Access, Result,
+                         Fail_At => 13, Rule => Total_Without_Shrinking);
+      pragma Assert (Result = Complete and Calls = 1);
+   end Check_Generated_Total;
+
    procedure Check_Counted is
       use Hegel.Counted;
       Result : Status;
@@ -360,6 +391,7 @@ begin
    Check_One_Minimum;
    Check_Filtered_Minimum;
    Check_Exact_Ten;
+   Check_Generated_Total;
    Check_Replay;
    Check_List;
    for V of Values loop

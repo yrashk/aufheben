@@ -51,13 +51,14 @@ module aufheben
      private
      type(runner) :: root
      integer :: maximum,budget,divisor,calls,valid,remaining
-     logical :: sized
+     logical :: sized,sum_readings
      integer :: source(0:max_generated_count)
      integer, allocatable :: seen(:,:)
    contains
      procedure :: start => start_counted
      procedure :: next => next_counted
      procedure :: reduce_to_empty
+     procedure :: confirm_total
      procedure :: reduce_window
   end type
   abstract interface
@@ -488,12 +489,15 @@ contains
     end if
   end subroutine
 
-  subroutine start_counted(self,seed,budget,maximum,sized,multiple_of)
+  subroutine start_counted(self,seed,budget,maximum,sized,multiple_of,sum_readings)
     class(counted_series),intent(inout) :: self
     integer(wide),intent(in) :: seed
     integer,intent(in) :: budget,maximum
     logical,intent(in) :: sized
     integer,optional,intent(in) :: multiple_of
+    logical,optional,intent(in) :: sum_readings
+    self%sum_readings=.false.
+    if(present(sum_readings))self%sum_readings=sum_readings
     if(maximum<0.or.maximum>max_generated_count)error stop 'unsupported count maximum'
     self%divisor=1
     if(present(multiple_of))self%divisor=multiple_of
@@ -564,13 +568,38 @@ contains
     self%calls=self%calls+1
     self%seen(:n,self%calls)=row(:n)
     values=row(1:n)
-    accepted=mod(n,self%divisor)==0
+    ! Filter before spending a valid case or choosing a copy source.
+    if(self%sum_readings)then
+       accepted=mod(sum(values),self%divisor)==0
+    else
+       accepted=mod(n,self%divisor)==0
+    end if
     if(.not.accepted)return
     self%valid=self%valid+1
     if(.not.copied.and.self%valid>=10.and.n>0)then
        self%source(:n)=row(:n)
        self%remaining=5
     end if
+  end subroutine
+
+  ! Without shrinking, replay the original sample four times before
+  ! reporting it. No extra random choices are consumed.
+  subroutine confirm_total(self,minimum,through,history)
+    class(counted_series),intent(in)::self
+    integer,intent(in)::minimum,through
+    type(counted_probe),allocatable,intent(out)::history(:)
+    integer::n,total,i
+    if(.not.self%sum_readings.or.self%calls==0)error stop 'no total sample'
+    n=self%seen(0,self%calls)
+    total=sum(self%seen(1:n,self%calls))
+    if(total<minimum.or.total>through.or.mod(total,self%divisor)/=0)error stop 'last total did not fail'
+    allocate(history(5))
+    do i=1,5
+       history(i)%phase='unreported'
+       history(i)%verdict='fail'
+       history(i)%draws=self%seen(0:n,self%calls)
+    end do
+    history(5)%phase='final'
   end subroutine
 
   ! Retain the empty-minimum entry point for callers of the original reducer.
@@ -588,6 +617,7 @@ contains
     type(counted_probe),allocatable::steps(:)
     integer,allocatable::original(:)
     integer::n,i,used,amount
+    if(self%sum_readings)error stop 'total shrinking unsupported'
     if(minimum<0.or.minimum>10)error stop 'unsupported counted minimum'
     if(minimum>0.and.self%maximum>10)error stop 'unsupported positive reduction'
     if(self%calls==0)error stop 'no counted sample'
