@@ -12,6 +12,7 @@ fn scalar_atom(x json2.Any) !hegel.Atom {
 fn shape(p Object) !hegel.Shape {
 	kind := match p['kind']!.str() {
 		'integer' { hegel.ShapeKind.integer }
+		'tree' { hegel.ShapeKind.tree }
 		'affine' { hegel.ShapeKind.affine }
 		'boolean' { hegel.ShapeKind.boolean }
 		'constant' { hegel.ShapeKind.constant }
@@ -41,6 +42,8 @@ fn shape(p Object) !hegel.Shape {
 	}
 	return hegel.Shape{
 		kind:    kind
+		depth:   if kind == .tree { p['depth']!.int() } else { 0 }
+		leaves:  if kind == .tree { p['leaves']!.int() } else { 0 }
 		low:     lo
 		high:    hi
 		parts:   parts
@@ -75,11 +78,14 @@ fn composition(s hegel.Settings, p Object) !string {
 	mut trace := []string{}
 	for e in r.trace {
 		vals := if e.interrupted { '[]' } else { '[' + render_value(e.draw) + ']' }
-		trace << event_with_draws(hegel.Event{ nodes: e.choices, verdict: if e.interrupted {
-			hegel.Verdict.interrupted
-		} else {
-			hegel.Verdict.pass
-		} }, vals)
+		trace << event_with_draws(hegel.Event{
+			nodes:   e.choices
+			verdict: if e.interrupted {
+				hegel.Verdict.interrupted
+			} else {
+				hegel.Verdict.pass
+			}
+		}, vals)
 	}
 	status := if r.status == .health_check {
 		'"health_check","check":"filter_too_much"'
@@ -87,4 +93,10 @@ fn composition(s hegel.Settings, p Object) !string {
 		'"' + r.status.str() + '"'
 	}
 	return '{"trace":[' + trace.join(',') + '],"result":{"status":' + status + '}}'
+}
+
+fn tree_replay(g hegel.Shape, blob string) !string {
+	t := g.replay_tree(blob)!
+	e := event_with_draws(hegel.Event{ phase: .final, verdict: .fail, nodes: t.choices }, '[' + render_value(t.draw) + ']')
+	return '{"event":' + e + ',"blob":"' + hegel.encode(t.choices)! + '"}'
 }

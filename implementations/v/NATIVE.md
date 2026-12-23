@@ -108,3 +108,11 @@ Binary32 overflow uses the raw significand to select a finite value.
 The [worker](floats.v) uses the platform C library's decimal conversion
 and V's shortest decimal formatting. [Native tests](hegel/floats_test.v)
 cover domains, changed bounds, NaN payloads and replay across seeds.
+
+**Binary trees.** The [V tree generator](hegel/tree.v) follows the
+[recursive profile](../python/hegel/recursion.py) with a constant arity of
+two. The composition scheduler can copy nested subtrees, pairs, leaves and
+branch decisions. An attempted leaf past the cap consumes a decision and
+no integer. On replay, forced decisions ignore their recorded values and
+a missing forced final stop is reconstructed. The [native tests](hegel/tree_test.v)
+check the consumed choices, retry probability and depth and leaf limits.

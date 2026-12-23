@@ -13,6 +13,7 @@ pub enum ShapeKind {
 	sequence
 	unique
 	set
+	tree
 }
 
 pub type Atom = bool | i64 | string
@@ -28,6 +29,8 @@ pub:
 	parts   []Shape
 	minimum int
 	maximum int
+	depth   int
+	leaves  int
 }
 
 pub struct Value {
@@ -77,6 +80,9 @@ fn (g Shape) label() string {
 fn (g Shape) validate_shape(depth int) ! {
 	if depth > 100 || g.low > g.high || g.minimum < 0 || g.maximum < g.minimum || g.maximum > 1024 {
 		return error('invalid shape')
+	}
+	if g.kind == .tree && (g.depth < 0 || g.depth > 100 || g.leaves < 1 || g.leaves > 4096) {
+		return error('invalid recursion limits')
 	}
 	if g.kind in [.sequence, .unique, .set] && g.parts.len != 1 { return error('missing element') }
 	if g.kind in [.unique, .set] && g.parts[0].kind != .integer {
@@ -141,6 +147,7 @@ fn (mut c CompositeCase) draw(g Shape) Value {
 	slot := c.open_span(label)
 	defer { c.groups[label][slot].end = c.nodes.len }
 	match g.kind {
+		.tree { return c.tree(g) }
 		.integer { return Value{ atom: c.integer(g.low, g.high) } }
 		.boolean {
 			b := c.open_span('bool')

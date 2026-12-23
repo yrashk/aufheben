@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 669 frozen runs, 22,458 callbacks
-and 198 independent failure replays. Of the 70 runs skipped for
+the directory argument it matched 675 frozen runs, 22,650 callbacks
+and 198 independent failure replays. Of the 64 runs skipped for
 generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
@@ -118,7 +118,7 @@ envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series and nested shapes support generation and copy attempts.
-Ordinary list shrinking, recursive trees, float shrinking, wider shrink
+Ordinary list shrinking, tree shrinking, float shrinking, wider shrink
 spans and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
@@ -391,3 +391,27 @@ fn main() {
 ```
 
 Comparing bits distinguishes the signed zeros and preserves NaN payloads.
+
+## Recursive binary trees
+
+`Shape{kind: .tree, depth: 8, leaves: 16, low: -5, high: 5}` generates
+an integer leaf or a pair of subtrees. Depth and leaf limits are independent.
+To repeat a generated trial, keep all its choices, including those from
+discarded attempts.
+
+```v
+import hegel
+
+fn main() {
+    g := hegel.Shape{kind: .tree, depth: 8, leaves: 16, low: -5, high: 5}
+    for trial in g.generate(hegel.Settings{seed: 4, budget: 32})!.trace {
+        if trial.interrupted { continue }
+        replay := g.replay_tree(hegel.encode(trial.choices)!)!
+        assert replay.draw == trial.draw
+        assert replay.choices == trial.choices
+    }
+}
+```
+
+The generator accepts depth 0 through 100, one through 4,096 leaves and
+signed 64-bit integer bounds. Replay uses the common 65,536-byte tape limit.

@@ -71,7 +71,7 @@ fn integer(x i64) string {
 
 fn node(n hegel.Choice) string {
 	if n.flag {
-		return '{"type":"boolean","value":' + (n.value != 0).str() + ',"was_forced":' + n.forced.str() + ',"constraints":{"p":' + n.p.str() + '}}'
+		return '{"type":"boolean","value":' + (n.value != 0).str() + ',"was_forced":' + n.forced.str() + ',"constraints":{"p":' + float_wire(n.p) + '}}'
 	}
 	return '{"type":"integer","value":' + integer(n.value) + ',"was_forced":false,"constraints":{"min_value":' + integer(n.low) + ',"max_value":' + integer(n.high) + ',"shrink_towards":0,"weights":null}}'
 }
@@ -116,8 +116,9 @@ fn execute(req Object) !string {
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
 	if op == 'run' && kind in ['ipv4', 'ipv6', 'uuid'] { return address_run(s, p, kind)! }
 	if op in ['run', 'replay'] && kind == 'float' { return float_run(s, p, req, op)! }
+	if op == 'replay' && kind == 'tree' { return tree_replay(shape(p)!, req['blob']!.str())! }
 	if kind == 'streams' { return branch_request(s,p,req,op)! }
-	if op == 'run' && 'fail_at' !in p && kind in ['branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
+	if op == 'run' && 'fail_at' !in p && kind in ['tree', 'branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }
 	if op == 'replay' && kind == 'integer' { return wide_request(s,p,req,op)! }
 	if op == 'replay' && kind in ['list', 'counted'] {
