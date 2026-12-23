@@ -116,3 +116,11 @@ its values, preserving the previous order among ties. Transferring a
 value between positions and lowering both receive separate priorities.
 The [native regression](test/native_test.rb) checks callback order
 following a deletion, the full length of the trace and failure replay.
+
+**Binary32 overflow.** With Ruby 3.4.6 on Linux x86-64, `pack("g")`
+returned infinity for a magnitude one binary64 step below the binary32
+overflow midpoint. The [shared distribution](lib/floats.rb) rounds the
+interval above the largest finite binary32 number and below that midpoint
+to the finite endpoint with the original sign. The midpoint itself still
+overflows. [Replay tests](test/native_test.rb) preserve the raw word.
+This change covers both native Ruby paths. Upstream bindings are unchanged.

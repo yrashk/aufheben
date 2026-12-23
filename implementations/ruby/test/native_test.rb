@@ -176,6 +176,26 @@ class NativeTest < Minitest::Test
     end
   end
 
+  def test_binary32_overflow_midpoint
+    spec = Hegel::FloatDistribution.new(width: 32)
+    tie = [0x47effffff0000000].pack("Q>").unpack1("G")
+    largest = [0x7f7fffff].pack("N").unpack1("g")
+    [-1, 1].each do |sign|
+      x = sign * tie.prev_float
+      assert_equal sign * largest, spec.project(x)
+      assert_equal sign * Float::INFINITY, spec.real(spec.bits(sign * tie, true), true)
+      # Overflow uses the raw fraction to remap inside the finite interval.
+      assert_equal spec.project(tie), spec.project(sign * tie)
+      engine = Hegel::Engine.new(seed: 1, test_cases: 1) do |tc|
+        tc.draw(Portable.floats(width: 32))
+        raise Portable::Failure
+      end
+      event = engine.replay(Hegel::Blob.encode([x]))
+      assert_equal [sign * largest], event[:draws]
+      assert_equal x, engine.final.tc.values.first
+    end
+  end
+
   def test_float_payloads_and_projection
     [0x8000000000000000, 0x7ff0000000000001, 0xfff8000000000042].each do |bits|
       x = [bits].pack("Q>").unpack1("G")

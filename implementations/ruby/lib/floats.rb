@@ -6,10 +6,18 @@ module Hegel
   class FloatDistribution
     MASK = (1 << 52) - 1
     INF = Float::INFINITY
+    MAX_SINGLE = (2.0**128 - 2.0**104)
+    OVERFLOW_TIE = (2.0**128 - 2.0**103)
     attr_reader :constraints
 
     def bits(x, narrow = false)
-      narrow ? [x].pack("g").unpack1("N") : [x].pack("G").unpack1("Q>")
+      return [x].pack("G").unpack1("Q>") unless narrow
+      # Ruby 3.4 pack("g") overflows as soon as the magnitude exceeds
+      # MAX_SINGLE. Nearest-even rounding overflows only at the midpoint.
+      if x.abs > MAX_SINGLE && x.abs < OVERFLOW_TIE
+        return x.negative? ? 0xff7fffff : 0x7f7fffff
+      end
+      [x].pack("g").unpack1("N")
     end
 
     def real(x, narrow = false)
