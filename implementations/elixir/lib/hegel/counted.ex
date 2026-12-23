@@ -114,7 +114,12 @@ defmodule Hegel.Counted do
 
   defp simplify(%{xs: [x | _]} = c, 1, _) do
     remember(c, [[1, x]])
-    if x != 0, do: probe(c, [1, 0])
+    if x != 0 and probe(c, [1, 0]).verdict == "pass" and x > 1 do
+      # Dropping the count leaves an incomplete tape. The original
+      # packet already predicts this overrun when its count equals x.
+      if x != c.n, do: for(_ <- 1..2, do: probe(c, [x]))
+      attempt(c, [1, 1], true)
+    end
   end
 
   defp simplify(%{xs: [a, b | _]} = c, 2, prior) do

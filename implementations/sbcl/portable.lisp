@@ -175,8 +175,8 @@
                  (not (some (lambda (e)
                               (and (equal "generate" (getf e :phase))
                                    (equal "fail" (getf e :verdict))
-                                   (= 1 (aref (getf e :draws) 1)))) events)))
-        (error "Expected unit prefix"))
+                                   (plusp (aref (getf e :draws) 1)))) events)))
+        (error "Expected a positive first reading"))
       (list :trace (coerce (nreverse events) 'vector)
             :result (case r
                       (:pass '(:status "pass"))

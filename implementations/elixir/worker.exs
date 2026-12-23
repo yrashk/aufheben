@@ -276,7 +276,8 @@ defmodule Portable do
       history = Process.get(ref)
       if not replay and p["kind"] == "counted-sum" and p["shrink"] and p["fail_at"] == 1 do
         first = Enum.find(history, &(&1.phase == "generate" and &1.verdict == "fail"))
-        unless match?(%{draws: [_, 1 | _]}, first), do: raise(ArgumentError, "expected unit prefix")
+        unless match?(%{draws: [_, x | _]} when x > 0, first),
+          do: raise(ArgumentError, "expected a positive first reading")
       end
 
       encode(

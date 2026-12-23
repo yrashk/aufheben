@@ -63,16 +63,23 @@ shrink(Initial,H,Mode,Judge,R,Steps,Best) :-
             Best=[0], neighbors(N,H,Plan), execute(Plan,H,Mode,Judge,R,Rest)
         ; Verdict=pass, H=<10,
           ( Judge=by_count(_) -> positive(Initial,H,Mode,Judge,R,Rest,Best)
-          ; Initial=[N,1|_], Best=[1,1],
-            ( N>1 -> Prefix=[probe(Best,true)] ; Prefix=[] ),
-            sweep_from(N,[1],H,Mode,[Best],1,Later),
-            append(Prefix,[probe([1,0],false)|Later],Plan),
+          ; Initial=[N,X|_], X>0, Best=[1,1],
+            ( N>1 -> Prefix=[probe([1,X],true)] ; Prefix=[] ),
+            lower_price(N,X,Lower),
+            sweep_from(N,[X],H,Mode,[[1,X],Best],1,Later),
+            append([Prefix,[probe([1,0],false)],Lower,Later],Plan),
             execute(Plan,H,Mode,Judge,R,Rest),
             memberchk(step(shrink,false,[1,0],pass,_),Rest) ) )
     ; Best=[0],
       ( N=0 -> Coarse=[] ; reductions(Initial,Coarse) ),
       neighbors(N,H,More), append(Coarse,More,Plan),
       execute(Plan,H,Mode,Judge,R,Steps) ).
+
+% Deleting the count leaves a one-word tape. If that word is the
+% original count, the cached packet predicts both interrupted attempts.
+lower_price(_,1,[]) :- !.
+lower_price(N,N,[probe([1,1],true)]) :- !.
+lower_price(_,X,[probe([X],false),probe([X],false),probe([1,1],true)]).
 
 % For a long sequence probe individual small elements in source order,
 % then simplify repeated values cumulatively until the count changes.

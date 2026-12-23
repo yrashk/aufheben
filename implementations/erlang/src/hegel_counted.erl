@@ -100,7 +100,13 @@ shorten(R,[N|Xs]=Initial,K) ->
             put(R,S#state{seen=(S#state.seen)#{Initial => true}}),
             case Prefix of
                 [1,A] ->
-                    if A /= 0 -> probe(R,[1,0],0,false); true -> ok end;
+                    case A /= 0 andalso not probe(R,[1,0],0,false) andalso A > 1 of
+                        true ->
+                            %% A cached count already predicts the overrun.
+                            [probe(R,[A],0,false) || A /= N, _ <- [1,2]],
+                            probe(R,[1,1],0,true);
+                        false -> ok
+                    end;
                 [2,A,B] -> pair(R,A,B);
                 _ -> many(R,K,Prefix)
             end,
@@ -110,6 +116,11 @@ shorten(R,[N|Xs]=Initial,K) ->
             Best = zeros(K),
             case maps:get(Best,(get(R))#state.seen,false) of
                 true -> Best;
+                false when K == 1 ->
+                    case maps:get([1,1],(get(R))#state.seen,false) of
+                        true -> [1,1];
+                        false -> Prefix
+                    end;
                 false -> Prefix
             end
     end.
@@ -176,7 +187,8 @@ sweep(R,K,[N|_],Prefix) ->
     #state{high=H,sized=Sized} = get(R),
     Max = bound(R,K),
     %% A passing zero probe keeps the unit reading on the tape.
-    Base = case Prefix == [1,1] andalso not maps:get([1,0],(get(R))#state.seen,false) of
+    Seen = (get(R))#state.seen,
+    Base = case K == 1 andalso maps:get([1,1],Seen,false) andalso not maps:get([1,0],Seen,false) of
         true -> 1;
         false -> 0
     end,

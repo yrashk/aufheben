@@ -138,8 +138,8 @@
                        (throw (ex-info "counterexample" {}))))))
         _ (when (and unit?
                      (not (some #(and (= "generate" (:phase %)) (= "fail" (:verdict %))
-                                      (= 1 (second (:draws %)))) @events)))
-            (throw (ex-info "expected unit prefix" {})))
+                                      (pos? (second (:draws %)))) @events)))
+            (throw (ex-info "expected a positive first reading" {})))
         failure (first (:failures report))
         result (case (:status report)
                  :passed {:status "pass"}

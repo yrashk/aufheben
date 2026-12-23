@@ -135,8 +135,14 @@ depends only on the count and that this is the entire sequence of draws."
              (base 0))
         (case size
           (1 (when (and changed (not (probe '(1 0))))
-               (unless (equal best '(1 1)) (error "Expected a unit reading"))
-               (setf base 1 changed nil))
+               (let ((price (second best)))
+                 (when (> price 1)
+                   ;; Both deletion attempts run out of choices unless
+                   ;; the old count already predicts their outcome.
+                   (unless (= price n)
+                     (loop repeat 2 do (probe (list price))))
+                   (unless (probe '(1 1) 0 t) (error "Expected one failing unit")))
+                 (setf base 1 changed (> price 1))))
              (clrhash seen)
              (setf (gethash best seen) t))
           (2 (let ((a (second xs)) (b (third xs)))
@@ -149,4 +155,4 @@ depends only on the count and that this is the entire sequence of draws."
           (otherwise
            (counted-many best bound seen #'attempt)))
         (counted-sweep size maximum sized bound changed n seen #'probe base)
-        (if (zerop base) (count-zeros size) best)))))
+        (if (zerop base) (count-zeros size) '(1 1))))))

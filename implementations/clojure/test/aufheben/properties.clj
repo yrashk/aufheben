@@ -352,9 +352,13 @@
     (is (= :error (:status (replay [false 1]))))))
 
 (deftest counted-sum-unit
-  (let [report (h/test! {:seed 38 :test-cases 1 :shrink? true}
-                 (assert (zero? (reduce +' 0 (h/draw-counted! 10 false)))))]
-    (is (= [1 1] (tape/decode (get-in report [:failures 0 :reproduce-blob]))))))
+  (doseq [seed [38 275]]
+    (let [events (atom [])
+          report (h/test! {:seed seed :test-cases 1 :shrink? true :observe #(swap! events conj %)}
+                   (assert (zero? (reduce +' 0 (h/draw-counted! 10 false)))))]
+      (is (= [1 1] (tape/decode (get-in report [:failures 0 :reproduce-blob]))))
+      (is (= (if (= seed 38) [[1 1]] [[1 7] [1 1]])
+             (mapv :draws (filter :accepted @events)))))))
 
 (deftest counted-sum-empty
   (let [report (h/test! {:seed 275 :test-cases 1 :shrink? true}

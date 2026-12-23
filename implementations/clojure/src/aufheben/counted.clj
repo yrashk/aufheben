@@ -89,7 +89,7 @@
         limit (bound spec k)
         ;; A passing zero probe leaves the unit reading in the retained prefix.
         zero-fails? (and (= k 1) (pos? a) (second (probe [1 0] 0 false)))
-        base (if (and (= start [1 1]) (not zero-fails?)) 1 0)
+        base (if (and (= k 1) (pos? a) (not zero-fails?)) 1 0)
         prefix (into [k] (repeat k base))
         changed (not= prefix start)
         known (volatile! (case (int k)
@@ -104,7 +104,12 @@
                    (doseq [i (range 1 (inc k)) x values]
                      (attempt (assoc (zeros k) i x) extra false)))]
     (case (int k)
-      1 nil
+      1 (when (and (= base 1) (> a 1))
+          ;; Deleting the count leaves a lone word, unless that prefix
+          ;; already has a known continuation in the original packet.
+          (when (not= a (first initial))
+            (dotimes [_ 2] (probe [a] 0 false)))
+          (attempt [1 1] 0 true))
       2 (pair! start limit prior probe)
       (many! start limit known attempt))
     (dotimes [_ (if changed 2 1)]

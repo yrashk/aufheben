@@ -190,7 +190,8 @@ run(#{<<"program">> := Input}=Req) ->
                 Run = hegel:run(Property,Opts#{seed => decode(maps:get(<<"seed">>,Req))}),
                 case P of
                     #{<<"kind">> := <<"counted-sum">>, <<"fail_at">> := 1, <<"shrink">> := true} ->
-                        [[_,1|_]] = [Xs || #{phase := generate,verdict := fail,draws := Xs} <- get(R)];
+                        [[_,Price|_]] = [Xs || #{phase := generate,verdict := fail,draws := Xs} <- get(R)],
+                        true = Price > 0;
                     _ -> ok
                 end,
                 Result = case Run of

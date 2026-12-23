@@ -98,6 +98,8 @@ one random draw, the upper limit is 10.
 
 [One retained price](README.md#keep-one-price) covers `shrink: true`,
 `fail_at = 1`, `lo = 0` and `hi` from 1 through 10. The first failing
-packet must start with a price of one, which must also fail on its own.
-The search keeps this price when trying longer packets. Other positive
-minima remain open.
+packet must start with a positive price, and one must fail on its own.
+[Lowering a larger price](README.md#lower-the-first-price) restarts
+the count probes with that price reduced to one. Deleting the original
+count gives two interrupted reads unless it equals the first price.
+A zero first price and higher failure thresholds remain unsupported.

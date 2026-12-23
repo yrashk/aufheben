@@ -297,6 +297,14 @@ hegel_tape:decode(FreeBlob).
 The result is `[1,1]`. One item costs one. Removing it
 or changing its price to zero makes the check pass.
 
+## Lower the first price
+
+Run the [free sample check](#keep-one-price) again, changing seed
+`38` to `275`. The prices are now 7, 3 and 3. The first reduction
+leaves a single item priced at seven, recorded as `[1, 7]`.
+Changing the price to zero would make the basket free. The smallest
+price that still breaks the rule is one.
+
 ## Shrink to an empty basket
 
 Suppose a refund should have a negative total. Seed 275 gives three
