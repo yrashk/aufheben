@@ -1,0 +1,42 @@
+*> Public interface for one running property.
+01 ah-seed usage binary-double unsigned.
+01 ah-budget usage binary-long.
+01 ah-min usage binary-long.
+01 ah-max usage binary-long.
+01 ah-value usage binary-long.
+01 ah-probability pic 9v9(33) packed-decimal value 0.5.
+01 ah-boolean usage binary-char unsigned.
+
+*> Internal state. Binary words use the machine representation so CBL_XOR
+*> can combine corresponding bits regardless of host byte order.
+78 ah-base value 18446744073709551616.
+78 ah-high value 9223372036854775808.
+01 ah-root.
+   02 ah-saved usage binary-double unsigned occurs 4.
+01 ah-stream.
+   02 ah-word usage binary-double unsigned occurs 4.
+01 ah-mixed usage binary-double unsigned.
+01 ah-x usage binary-double unsigned.
+01 ah-y usage binary-double unsigned.
+01 ah-z usage binary-double unsigned.
+01 ah-current usage binary-double unsigned.
+01 ah-simple usage binary-char unsigned.
+01 ah-first usage binary-char unsigned.
+01 ah-i usage binary-long.
+01 ah-j usage binary-long.
+01 ah-k usage binary-long.
+01 ah-uniform usage comp-2.
+01 ah-a usage comp-2.
+01 ah-c usage comp-2.
+01 ah-d usage comp-2.
+01 ah-g usage comp-2.
+01 ah-t usage comp-2.
+01 ah-u usage comp-2.
+01 ah-v usage comp-2.
+01 ah-done usage binary-char unsigned.
+01 ah-pool.
+   02 ah-element usage binary-long occurs 256.
+01 ah-size usage binary-long.
+01 ah-absolute usage binary-long.
+01 ah-threshold pic 9v99.
+01 ah-low usage binary-double unsigned.
