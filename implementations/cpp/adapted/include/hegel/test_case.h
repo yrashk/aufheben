@@ -18,6 +18,9 @@ public:
     explicit TestCase(aufheben_cpp::TestCase& state) : state_(state) {}
     TestCase(const TestCase&) = delete;
     TestCase& operator=(const TestCase&) = delete;
+    std::vector<size_t> draw_counted(size_t maximum, bool sized = false) const {
+        return state_.draw_counted(maximum,sized);
+    }
     void assume(bool valid) const { state_.assume(valid); }
     [[noreturn]] void reject() const { throw aufheben_cpp::detail::Rejected{}; }
     aufheben_cpp::TestCase& state() const { return state_; }

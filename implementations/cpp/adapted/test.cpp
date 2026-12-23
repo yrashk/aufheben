@@ -1,5 +1,6 @@
 #include <hegel/hegel.h>
 #include <cassert>
+#include "../test_counted.h"
 #include <iostream>
 namespace gs = hegel::generators;
 
@@ -186,6 +187,7 @@ TEST(Validation, VectorsUniqueAndUniqueByTogether) {
 
 struct Found { int value; };
 int main() {
+    test_counted([](auto& tc) { return aufheben_cpp::detail::blob(tc.state().consumed()); });
     auto tree_sum = [](auto child) {
         return gs::tuples(child,child).map([](auto pair) {
             return std::get<0>(pair)+std::get<1>(pair);

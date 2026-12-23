@@ -399,3 +399,40 @@ To check wide values as well, run from `properties/` with both workers built.
 python recheck.py reports/signed-wide.json --replay-only --check-fixed \
   --worker ../implementations/cpp/build/check --worker ../implementations/cpp/build/adapted-worker
 ```
+
+## Counted sequences
+
+The local `TestCase::draw_counted(maximum, sized)` extension returns a
+`std::vector<size_t>`. The first choice is the count, followed by one
+integer choice per element. Each element ranges from zero through
+`maximum`. With sizing enabled the upper bound is divided by the count,
+rounding down. A zero count consumes just one choice.
+
+```cpp
+hegel::test([](hegel::TestCase& tc) {
+    auto xs = tc.draw_counted(6, true);
+    tc.assume(xs.size() % 3 == 0);
+    if (!xs.empty()) throw std::runtime_error("nonempty multiple of three");
+}, {.test_cases=32, .seed=55});
+```
+
+This deliberately fails and reduces to three zeros. Use one counted
+sequence as the only draw and a verdict based on the count alone.
+The maximum is 65 for generation and failures at zero, or ten for
+shrinking positive minima. Both APIs run the [same native checks](test_counted.h),
+including a predicate change on a real reduced tape and the 74-callback
+repeated-element regression at seed 16. See the [shared replay checks](../../properties/README.md#counted-draws-and-replay).
+
+With Clang 21.0.0, both C++ workers matched 432 histories across all
+eighteen counted families from the SBCL and Rust campaigns. The replay
+checks covered 128 unshrunk and 64 shrunk tapes per worker. Run these
+from `properties/` after building both binaries.
+
+```bash
+cpp=../implementations/cpp/build
+python report_matrix.py reports/{sbcl-counted,rust-counted}.json \
+  --out /tmp/cpp-counted.json --worker cpp "$cpp/check" --worker cpp-adapted "$cpp/adapted-worker"
+workers=(--worker "$cpp/check" --worker "$cpp/adapted-worker")
+python counted_replay.py reports/counted-replay.json "${workers[@]}"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories "${workers[@]}"
+```

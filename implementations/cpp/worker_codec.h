@@ -96,3 +96,27 @@ json nodes_of(const engine::TestCase& tc) {
     }
     return nodes;
 }
+
+// Counts and elements are separate draws. An incomplete suffix retains its
+// actual prefix even though draw_counted has not returned a vector.
+json counted_values(const engine::TestCase& tc) {
+    auto draws = json::array();
+    for (auto& node : tc.choices()) draws.push_back(encode(std::get<engine::IntegerChoice>(node).value));
+    return draws;
+}
+
+bool counted_supported(const json& p) {
+    return p.at("lo")==0 && number(p.at("hi"))<=65 &&
+           (!p.contains("multiple_of") || number(p.at("multiple_of"))>0);
+}
+
+template<class Case> bool counted_failure(Case& tc, const json& p, json& draws) {
+    auto xs = tc.draw_counted(number(p.at("hi")),p.value("sized",false));
+    draws = json::array({xs.size()});
+    for (auto x : xs) draws.push_back(x);
+    Wide count = xs.size();
+    if (p.contains("multiple_of")) tc.assume(count%number(p.at("multiple_of"))==0);
+    if (p.value("even_only",false)) tc.assume(count%2==0);
+    return p.contains("fail_at") && count>=bound(p.at("fail_at")) &&
+           (!p.contains("fail_through") || count<=bound(p.at("fail_through")));
+}

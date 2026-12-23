@@ -29,6 +29,7 @@ bool composable(const json& p) {
 
 bool supported(const json& p) {
     auto& k = p.at("kind");
+    if (k == "counted") return counted_supported(p);
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 &&
                (number(p.at("minimum")) < number(p.at("maximum")) ||
@@ -250,12 +251,19 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     struct Failure {};
     hegel::detail::Tape failure_choices;
     json output;
+    const bool counted = p.at("kind")=="counted";
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
     if (p.at("kind")=="tree") composed = compile(p);
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
-        if (composed) {
+        if (counted) {
+            output = json::array();
+            if (counted_failure(tc,p,output)) {
+                failure_choices = tc.consumed();
+                throw Failure{};
+            }
+        } else if (composed) {
             output = tc.draw(*composed);
         } else if (k == "filter" || k == "flatmap") {
             auto ints = gs::integers<int64_t>({int64_t(bound(p.at("lo"))),int64_t(bound(p.at("hi")))});
@@ -300,9 +308,12 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
         }
     };
     auto observe = [&](const hegel::TestCase& tc, std::string phase, Status status, bool accepted) {
-        bool interrupted = status == Status::reject;
-        trace.push_back({{"draws",interrupted ? json::array() : json::array({output})},
-                         {"phase",phase}, {"verdict",interrupted ? "interrupted" : status == Status::fail ? "fail" : "pass"},
+        bool interrupted = status == Status::reject && (!counted || output.empty());
+        auto draws = counted ? (interrupted ? counted_values(tc) : output)
+                             : (interrupted ? json::array() : json::array({output}));
+        auto verdict = interrupted ? "interrupted" : status == Status::reject ? "reject" :
+                       status == Status::fail ? "fail" : "pass";
+        trace.push_back({{"draws",draws},{"phase",phase},{"verdict",verdict},
                          {"choice_nodes",nodes_of(tc)}});
         if (phase == "unreported") trace.back()["choice_nodes"] = nullptr;
         if (phase == "shrink") trace.back()["accepted"] = accepted;
@@ -314,7 +325,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
             settings.suppress_health_check.push_back(hegel::HealthCheck::FilterTooMuch);
         hegel::detail::run(body,settings,observe);
     } catch (const Failure&) {
-        result = {{"status","fail"}, {"draws",json::array({output})},
+        result = {{"status","fail"}, {"draws",counted ? output : json::array({output})},
                   {"blob",hegel::detail::blob(failure_choices)}};
     } catch (const hegel::FailedHealthCheck&) {
         result = {{"status","health_check"}, {"check","filter_too_much"}};
@@ -342,7 +353,7 @@ void replay_vector(const json& p, const json& result) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
-    if (kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
+    if (kind == "counted" || kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
         return vector_run(program,seed,budget);
@@ -440,6 +451,8 @@ void replay_integer(const json& p, const json& result) {
     throw std::runtime_error("wrong failure replay");
 }
 
+json replay_program(const json& p, const std::string& blob);
+
 void verify(const fs::path& root) {
     size_t runs = 0, calls = 0, replays = 0;
     for (auto& entry : fs::recursive_directory_iterator(root)) {
@@ -453,6 +466,13 @@ void verify(const fs::path& root) {
             }
             if (p.at("kind") == "list" && item.at("result").at("status") == "fail") {
                 replay_vector(p,item.at("result"));
+                ++replays;
+            }
+            if (p.at("kind") == "counted" && item.at("result").at("status") == "fail") {
+                const auto& blob = item.at("result").at("blob");
+                auto replay = replay_program(p,blob.get<std::string>());
+                if (replay.at("event")!=item.at("trace").back() || replay.at("blob")!=blob)
+                    throw std::runtime_error("wrong counted replay");
                 ++replays;
             }
             if (!supported(p))
@@ -473,14 +493,18 @@ void verify(const fs::path& root) {
 json replay_program(const json& p, const std::string& blob) {
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
-    if (!list && ((!scalar && p.at("kind")!="tuple" && p.at("kind")!="tree") || !supported(p))) throw std::invalid_argument("unsupported replay");
+    bool counted = p.at("kind")=="counted";
+    if (!list && ((!scalar && !counted && p.at("kind")!="tuple" && p.at("kind")!="tree") || !supported(p))) throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };
     try {
         hegel::test([&](hegel::TestCase& tc) {
             json draw;
             const char* verdict = "fail";
-            if (list) {
+            if (counted) {
+                if (!p.contains("fail_at")) return;
+                if (!counted_failure(tc,p,draw)) verdict = "pass";
+            } else if (list) {
                 auto values = tc.draw(integer_vector(p));
                 Wide total = 0;
                 for (auto v : values) total += v;
@@ -500,9 +524,11 @@ json replay_program(const json& p, const std::string& blob) {
                     verdict = "pass";
                 }
             } else draw = tc.draw(compile(p));
-            throw Replay{{{"draws",json::array({draw})},{"phase","final"},{"verdict",verdict},
+            throw Replay{{{"draws",counted ? draw : json::array({draw})},{"phase","final"},{"verdict",verdict},
                            {"choice_nodes",nodes_of(tc)}},hegel::detail::blob(tc.consumed())};
         }, {}, {blob});
+    } catch (const hegel::detail::Rejected&) {
+        throw std::runtime_error("replay rejected");
     } catch (const Replay& f) {
         return {{"event",f.event},{"blob",f.encoded}};
     }

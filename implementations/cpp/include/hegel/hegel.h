@@ -1,7 +1,7 @@
 #pragma once
 // Public API subset based on hegeldev/hegel's C++ frontend (LICENSE.hegel).
 #include "integers.h"
-#include "vector_shrink.h"
+#include "counted_shrink.h"
 #include <exception>
 #include <functional>
 #include <utility>
@@ -444,6 +444,7 @@ class TestCase {
     bool partial;
     size_t vector_low = 0, vector_limit = 0;
     size_t vector_choices = 0;
+    std::optional<detail::Counted> count_config;
     void check_remaining() const {
         if (nodes.size() < tape->size()) return;
         if (partial) throw detail::Rejected{};
@@ -486,6 +487,21 @@ public:
     template<class T> T draw(const Labeled<T>& g) {
         return span(g.label,[&]{ return g.generate(*this); });
     }
+    // One initial counted sequence. The reducer assumes the verdict depends
+    // only on the length. Every suffix element is a separate integer draw.
+    std::vector<size_t> draw_counted(size_t maximum, bool sized = false) {
+        if (!nodes.empty() || maximum>65) throw std::invalid_argument("expected initial count in 0..65");
+        count_config = detail::Counted{maximum,sized};
+        auto next = [&](size_t high) {
+            return span("integer",[&]{ return integer<size_t>(0,high,true); });
+        };
+        auto n = next(maximum);
+        std::vector<size_t> xs;
+        const auto high = count_config->bound(n);
+        for (size_t i=0; i<n; ++i) xs.push_back(next(high));
+        return xs;
+    }
+    auto counted() const { return count_config; }
     size_t vector_minimum() const { return vector_low; }
     size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
@@ -969,6 +985,27 @@ void run(Body& body, Settings settings, Observer observe) {
         TestCase tc(rng,prefix ? &*prefix : nullptr,prefix ? &proposals.original() : nullptr);
         auto status = evaluate(tc,"generate");
         if (status == Status::fail) {
+            if (auto config = tc.counted()) {
+                Counts xs;
+                for (const auto& node : tc.choices()) {
+                    if (auto x = std::get_if<IntegerChoice>(&node)) xs.push_back(x->value);
+                    else std::rethrow_exception(failure);
+                }
+                if (xs.empty() || xs.size()!=xs.front()+1) std::rethrow_exception(failure);
+                auto retry = [&](const Counts& values, const char* phase, bool eligible = false) {
+                    Tape tape;
+                    for (auto x : values) tape.emplace_back(Wide(x));
+                    TestCase candidate(std::nullopt,&tape,nullptr,values.size()<=values.front());
+                    return evaluate(candidate,phase,eligible)==Status::fail;
+                };
+                for (int i=0; i<5; ++i)
+                    if (!retry(xs,"unreported")) throw std::runtime_error("unstable failure");
+                CountedReducer<Stream> reducer(*config,root,[&](const Counts& values,bool eligible) {
+                    return retry(values,"shrink",eligible);
+                });
+                if (!retry(reducer.run(xs),"final")) throw std::runtime_error("failure did not reproduce");
+                std::rethrow_exception(failure);
+            }
             bool pair = tc.vector_minimum() == 2 && tc.vector_maximum() == 2;
             if (pair || (tc.vector_maximum() && tc.choices().size() >= 3)) {
                 Values initial;

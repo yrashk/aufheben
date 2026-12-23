@@ -126,3 +126,11 @@ and `uuids`. Strings are UTF-8 and binary values are byte vectors.
 The worker converts IPv6 and UUID strings to the portable hexadecimal
 format. A network prefix restricts an IPv4 draw to the corresponding
 integer interval. A nil UUID option adds a weighted Boolean decision.
+
+## Counted sequences
+
+The adapted `TestCase` forwards the [counted draw extension](../README.md#counted-sequences)
+to the same native C++ engine as the independent frontend. The callback
+uses the adapted case for generation, shrinking and replay. The method
+is an Aufheben addition. Its [tests](../test_counted.h) run through
+both public facades.

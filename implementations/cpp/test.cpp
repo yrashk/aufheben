@@ -1,5 +1,6 @@
 #include <hegel/hegel.h>
 #include <cassert>
+#include "test_counted.h"
 #include <limits>
 
 namespace gs = hegel::generators;
@@ -13,6 +14,7 @@ void expect(Body body) {
 }
 
 int main() {
+    test_counted([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
     for (int n=0; n<=128; ++n) {
         for (int period : {1,2,3,7,16,31,49,64,111}) {
             std::vector<uint8_t> body(n), decoded(129);

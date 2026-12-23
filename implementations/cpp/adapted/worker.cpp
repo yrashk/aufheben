@@ -140,6 +140,7 @@ void validate(const json& p, bool child = false) {
     if (!child && kind=="ipv6" && p.size()==2 && p.at("mixed").is_boolean()) return;
     if (!child && kind=="uuid" && p.size()==3 && number(p.at("version"))<=5 &&
         (!p.at("allow_nil").get<bool>() || !number(p.at("version")))) return;
+    if (!child && kind=="counted" && counted_supported(p)) return;
     if (!child && collection_program(kind)) return;
     if (!child && kind=="tree" && p.size()==5) {
         validate({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}},true);
@@ -255,7 +256,9 @@ Handle compile(const json& p) {
 
 void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     const auto& kind = p.at("kind");
-    if (kind=="uuid") {
+    if (kind=="counted") {
+        if (counted_failure(tc,p,draws)) throw Failure{};
+    } else if (kind=="uuid") {
         auto version=number(p.at("version"));
         bool nil=p.at("allow_nil").get<bool>() && tc.draw(gs::weighted_booleans(0.1));
         auto value=nil ? std::string(32,'0') : tc.draw(version ? gs::uuids({int(version)}) : gs::uuids());
@@ -331,7 +334,7 @@ json execute(const json& request) {
                 bool failed = p.at("kind")=="tree";
                 try { property(tc); }
                 catch (const Failure&) { failed = true; }
-                bool inspect = p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
+                bool inspect = p.at("kind") == "counted" || p.at("kind") == "list" || p.at("kind") == "integer" || p.at("kind") == "affine";
                 if (!failed && (!inspect || !p.contains("fail_at"))) return;
                 throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
                               {"choice_nodes",nodes_of(tc.state())}},
@@ -349,6 +352,7 @@ json execute(const json& request) {
     };
     auto observe = [&](const engine::TestCase& state,std::string phase,Status status,bool accepted) {
         auto verdict = status==Status::pass ? "pass" : status==Status::reject ? (draws.empty() ? "interrupted" : "reject") : "fail";
+        if (p.at("kind")=="counted" && draws.empty()) draws = counted_values(state);
         trace.push_back({{"phase",phase},{"verdict",verdict},{"draws",draws},
                          {"choice_nodes",phase=="unreported" ? json(nullptr) : nodes_of(state)}});
         if (phase=="shrink") trace.back()["accepted"] = accepted;

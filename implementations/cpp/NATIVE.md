@@ -127,3 +127,14 @@ pair explicitly. Automatic conversion of two tagged integer leaves
 can construct an object and discard a duplicate key. The regression
 uses the signed 64-bit minimum in both positions. It keeps the upstream
 tuple label and introduces no map span. See the [reduced witness](../../properties/reports/cpp-tree-integers-before.json).
+
+### Counted sequences
+
+The shared [counted reducer](include/hegel/counted_shrink.h) invokes the
+property on shorter prefixes to find the first failing count. Passing
+prefixes get independent continuation streams. Repeated values are
+tried in first-occurrence order, and incomplete probes retain the
+choices they consumed. Each frontend exposes the operation on its own
+`TestCase`. The [worker codec](worker_codec.h) evaluates count filters
+and thresholds only after drawing the complete suffix. See the
+[supported scope](README.md#counted-sequences).
