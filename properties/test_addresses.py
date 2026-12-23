@@ -49,3 +49,19 @@ class AddressTests(unittest.TestCase):
         self.assertEqual(event["draws"], ["255.255.255.255"])
         with self.assertRaises(ValueError):
             oracle.validate_address(dict(p, base=2**32 - 2, prefix=31), event)
+
+    def test_prefix_schedule(self):
+        from address_coverage import prefixes
+        path = Path(__file__).parent / "reports/ipv4-prefixes.json"
+        saved = json.loads(path.read_text())
+        self.assertEqual(prefixes(saved["seed"]), saved)
+        self.assertEqual([x["case"]["program"]["prefix"] for x in saved["examples"]],
+                         list(range(33)))
+
+    def test_versioned_uuid_regression(self):
+        path = Path(__file__).parent / "reports/clojure-addresses-before.json"
+        batch = next(b for b in json.loads(path.read_text())["batches"] if b["family"] == "uuid")
+        case = batch["findings"][0]["reduced"]
+        event, = oracle.record(case["program"], case["seed"], case["budget"])["trace"]
+        self.assertEqual([n["value"] for n in event["choice_nodes"]], [3, 16])
+        self.assertEqual(event["draws"], ["00000000000010038000000000000010"])
