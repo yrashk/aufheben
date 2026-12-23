@@ -405,8 +405,29 @@ also checks how often the runner calls the property to confirm a failure.
 ## Why try a larger packet after reaching zero?
 
 Suppose a meter must report a positive total. An empty packet already
-breaks that rule. The shrinker still checks nearby counts. Watch the
-first three probes by sending this line to the worker.
+breaks that rule. The shrinker still checks nearby counts.
+
+Run this from the package directory with `python -S`.
+
+```python
+import hegel
+from hegel import generators as g
+
+def check_meter(tc):
+    n = tc.draw(g.integers(0, 5))
+    readings = [tc.draw(g.integers(0, 5)) for _ in range(n)]
+    assert sum(readings) > 0, readings
+
+try:
+    hegel.run(check_meter, seed=0, test_cases=2, database=None)
+except AssertionError as failure:
+    print("No output", failure.args[0])
+```
+
+You should see `No output []`. The property receives an empty list of
+readings. The runner records that list as a single count of zero.
+
+To see the full trace, send this line to the worker.
 
 ```json
 {"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":5,"sized":false,"fail_at":0,"fail_through":0,"shrink":true}}

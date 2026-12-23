@@ -1571,7 +1571,7 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals', 'total-schedule'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals', 'total-schedule', 'total-empty'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
@@ -1598,6 +1598,8 @@ class CatalogTest(unittest.TestCase):
             (('dart',), 'what-happens-to-a-single-reading'),
             (('prolog',), 'what-if-readings-come-in-pairs'),
             (('lira',), 'why-can-a-failing-count-never-occur'),
+            (('go',), 'what-if-an-empty-packet-fails'),
+            (('dart', 'python'), 'why-try-a-larger-packet-after-reaching-zero'),
             (('logtalk',), 'sell-items-in-pairs'),
             (('dart',), 'which-threes-can-disappear'),
             (('dart',), 'what-does-the-packet-add-up-to'),

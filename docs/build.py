@@ -1431,6 +1431,30 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def total_empty_law(data):
+    summary, comparison = count_comparison(data, 'total-empty')
+    return f'''<details class="prose" id="total-empty">
+    <summary>Why keep searching after reaching zero? · {summary}</summary>
+    <p>Suppose a meter must report a positive total. An empty packet fails immediately.
+    The runner still tries nearby counts. If a probe asks for more readings than
+    the tape can provide, we should see how far it got.</p>
+    <table><thead><tr><th>Draws</th><th>Meaning</th><th>Require a positive total</th>
+    <th>Also filter out totals indivisible by three</th></tr></thead>
+    <tbody><tr><th>[1, 4]</th><td>One reading totaling four</td><td>Pass</td><td>Reject</td></tr>
+    <tr><th>[5, 2, 3, 0, 4, 5]</th><td>Five readings totaling fourteen</td><td>Pass</td><td>Reject</td></tr>
+    <tr><th>[2]</th><td>Count only, both readings missing</td><td>Interrupted</td><td>Interrupted</td></tr></tbody></table>
+    <p>Run <a href="implementation-dart.html#guide-why-try-a-larger-packet-after-reaching-zero">the meter example in Dart</a>
+    or <a href="implementation-python.html#guide-why-try-a-larger-packet-after-reaching-zero">Python</a>.
+    You can also start from <a href="implementation-go.html#guide-what-if-an-empty-packet-fails">a nonempty packet in Go</a>.
+    All three examples end at <code>[0]</code>. The zero encodes the count.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>The two batches cover 94 distinct requests. They include 2,358 interrupted probes.
+    The <a href="{BLOB}/properties/reports/total-empty-replay.json">replay check</a>
+    requires identical failure bytes and a passing callback after moving the failure window to one.
+    Positive minimum totals remain open. This comparison adds no ranking points.</p>
+    {comparison}</details></details>'''
+
+
 def total_schedule_law(data):
     summary, comparison = count_comparison(data, 'total-schedule')
     return f'''<details class="prose" id="total-schedule">
@@ -2745,6 +2769,7 @@ def guide(items, branches, source, data):
     {count_groups_law(data)}
     {count_totals_law(data)}
     {total_schedule_law(data)}
+    {total_empty_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}

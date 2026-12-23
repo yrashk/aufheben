@@ -7418,3 +7418,53 @@ and [a fresh seed](reports/total-schedule-fresh.json). The
 packet twice. The second replay moves the window above the recorded sum.
 The same bytes must now produce a passing callback. The 88 nonfailing
 runs have no saved failure to replay.
+
+### Why keep searching after reaching zero?
+
+An empty packet is the smallest possible failure for the rule “the
+total must be positive”. The runner still probes neighboring counts.
+What happens if it draws a count and then runs out of input?
+
+Try the [two reduced examples](reports/total-empty-witnesses.json)
+from this directory. They use seed zero, a maximum of three and budgets
+of one and two. The first starts from three readings. The second starts
+empty. Both reach a probe with the tape `[2]`. The count was available,
+but neither reading was. The callback must report `interrupted` and
+keep the count.
+
+```sh
+w="python -S ../implementations/python/worker.py"
+python recheck.py reports/total-empty-witnesses.json --worker "$w" \
+  --replay --exact-blob --check-fixed
+for seed in 8423311 8423312; do
+  python total_empty.py --seed "$seed" --worker python "$w" --out "/tmp/empty-$seed.json"
+done
+python recheck.py reports/total-empty.json reports/total-empty-fresh.json \
+  --replay-only --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_total_empty_controls \
+  test_list_prefix.ListPrefix.test_total_empty_witnesses \
+  test_list_prefix.ListPrefix.test_total_empty_reports
+```
+
+[The sum comparison](total_empty.py) reuses the parameters and probe
+checks from [the length comparison](count_empty.py). With an empty start
+the three predicates below must produce identical draws, choice nodes
+and acceptance flags. Only the verdict can change.
+
+| Subset | Failure rule | What it checks |
+| --- | --- | --- |
+| `empty` | Any total | Even a failing probe may leave the best tape unchanged |
+| `exact` | Zero only | A positive reading can turn a failure into a pass |
+| `filtered` | Zero only, after divisibility filtering | A rejected packet still consumed its readings |
+| `random` | Any total, one case | A random nonempty start can reach zero by changing the count |
+
+With `shrink: true` the first failing packet gets five confirmations.
+Only complete packets can pass, fail or be rejected. A probe whose
+count exceeds its continuation allowance keeps its partial readings.
+The comparison covers maxima through 65 with an empty start and ten
+with a random start. It leaves positive minimum totals open.
+
+Compare [before](reports/total-empty-before.json), [after](reports/total-empty.json),
+[a fresh seed](reports/total-empty-fresh.json) and [exact replay](reports/total-empty-replay.json).
+The 128 runs end with the same empty tape. Replaying each under the
+rule “fail at exactly one” must pass.

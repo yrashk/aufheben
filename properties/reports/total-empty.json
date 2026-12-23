@@ -1,0 +1,1827 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 0,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 0,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 0,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 0,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 5,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 16,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 16,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 16,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 17,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 17,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 17,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 65,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 65,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 65,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 11,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 32,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": [
+    "integer",
+    "18446744073709551615"
+   ]
+  },
+  {
+   "budget": 11,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 32,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": [
+    "integer",
+    "18446744073709551615"
+   ]
+  },
+  {
+   "budget": 11,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 32,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": [
+    "integer",
+    "18446744073709551615"
+   ]
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": [
+    "integer",
+    "18446744073709551615"
+   ]
+  },
+  {
+   "budget": 10,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 10,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 10,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 8,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423311
+  },
+  {
+   "budget": 2,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423311
+  },
+  {
+   "budget": 2,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 2,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423311
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 1,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423311
+  },
+  {
+   "budget": 32,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 36,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8180289885
+  },
+  {
+   "budget": 32,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 36,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8180289885
+  },
+  {
+   "budget": 32,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 36,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8180289885
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8180289885
+  },
+  {
+   "budget": 22,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 30,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8444312
+  },
+  {
+   "budget": 22,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 30,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8444312
+  },
+  {
+   "budget": 22,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 30,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 6,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8444312
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8444312
+  },
+  {
+   "budget": 32,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423305
+  },
+  {
+   "budget": 32,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423305
+  },
+  {
+   "budget": 32,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 3,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423305
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423305
+  },
+  {
+   "budget": 4,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 38,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 17592194467727
+  },
+  {
+   "budget": 4,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 38,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 17592194467727
+  },
+  {
+   "budget": 4,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 38,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 3,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 17592194467727
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 17592194467727
+  },
+  {
+   "budget": 23,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8406096
+  },
+  {
+   "budget": 23,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8406096
+  },
+  {
+   "budget": 23,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 5,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8406096
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 2,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8406096
+  },
+  {
+   "budget": 23,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 10076196788954
+  },
+  {
+   "budget": 23,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 10076196788954
+  },
+  {
+   "budget": 23,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 6,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 10076196788954
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 7,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 10076196788954
+  },
+  {
+   "budget": 26,
+   "family": "empty",
+   "program": {
+    "fail_at": 0,
+    "hi": 44,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423055
+  },
+  {
+   "budget": 26,
+   "family": "exact",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 44,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423055
+  },
+  {
+   "budget": 26,
+   "family": "filtered",
+   "program": {
+    "fail_at": 0,
+    "fail_through": 0,
+    "hi": 44,
+    "kind": "counted-sum",
+    "lo": 0,
+    "multiple_of": 4,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423055
+  },
+  {
+   "budget": 1,
+   "family": "random",
+   "program": {
+    "fail_at": 0,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": true
+   },
+   "seed": 8423055
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "a79f949b04e292642a19c282235cda3d2171c501",
+ "seed": 8423311,
+ "sha256": "2c3bd5d4bb8e008e02da4d1c9ff797cf382ec707b2004c50d7f649746ca86465",
+ "workers": {
+  "ada": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "blood": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clever": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clojure": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "clojure-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cobol": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cpp": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "cpp-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "csharp": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "dart": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "elixir": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "elixir-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "erlang": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "fortran": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "fsharp": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "go": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "haskell": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "java": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "julia": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "lean": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "lira": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "logtalk": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "nassersala": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "nim": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ocaml": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ocaml-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "odin": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "pascal": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "prolog": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "python": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "python-frontend": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "racket": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ruby": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "rust": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "rust-adapted": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "sbcl": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "semantical": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "smalltalk": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "typescript": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "v": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  },
+  "zig": {
+   "empty": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "exact": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "filtered": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   },
+   "random": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 16
+   }
+  }
+ }
+}

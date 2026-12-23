@@ -1414,18 +1414,18 @@ class ListPrefix(TestCase):
         with self.assertRaisesRegex(ValueError, 'stopped before budget'):
             validate(case['program'], 16, run)
 
-    def test_total_schedule_reports(self):
+    def check_total_reports(self, stem, examples, first_seed, labels, size, unique):
         from collections import Counter
-        from total_schedule import examples
-        before = json.loads((REPORTS/'total-schedule-before.json').read_text())
+        batches, failed = [], 0
+        before = json.loads((REPORTS/f'{stem}-before.json').read_text())
         paths = json.loads((REPORTS/'count-totals.json').read_text())['workers'].keys()
-        replay = json.loads((REPORTS/'total-schedule-replay.json').read_text())
+        replay = json.loads((REPORTS/f'{stem}-replay.json').read_text())
         self.assertIs(replay['exact_blob'], True)
         self.assertEqual(replay['workers'].keys(), paths)
         self.assertEqual(before['workers'].keys(), paths)
         distinct, sources = set(), {}
-        for suffix, seed in [('', 8423301), ('-fresh', 8423302)]:
-            path = REPORTS/f'total-schedule{suffix}.json'
+        for suffix, seed in [('', first_seed), ('-fresh', first_seed+1)]:
+            path = REPORTS/f'{stem}{suffix}.json'
             report = json.loads(path.read_text())
             sources[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
             cases = examples(seed)
@@ -1434,21 +1434,32 @@ class ListPrefix(TestCase):
             self.assertEqual(report['inputs'], [dict(family=name, **case) for name, case, _ in cases])
             self.assertEqual(report['sha256'], hashlib.sha256(
                 json.dumps(cases, sort_keys=True).encode()).hexdigest())
-            self.assertEqual(Counter(r['result']['status'] for _, _, r in cases),
-                             {'fail': 28, 'health_check': 4, 'pass': 40})
+            batches.append(cases)
+            self.assertEqual(Counter(name for name, _, _ in cases), dict.fromkeys(labels, size))
+            failed += sum(run['result']['status'] == 'fail' for _, _, run in cases)
             distinct.update(json.dumps(case, sort_keys=True) for _, case, _ in cases)
             if not suffix:
                 for field in ('inputs', 'seed', 'sha256', 'hegeltest', 'libhegel'):
                     self.assertEqual(report[field], before[field])
             for name, groups in report['workers'].items():
-                self.assertEqual(groups, {k: dict(matched=24, errors=0, differences=0)
-                                          for k in ('scan', 'exact', 'above')}, name)
+                self.assertEqual(groups, {k: dict(matched=size, errors=0, differences=0)
+                                          for k in labels}, name)
                 for k in groups:
-                    self.assertEqual(before['workers'][name][k]['errors'], 24, name)
-        self.assertEqual(len(distinct), 113)
+                    self.assertEqual(before['workers'][name][k]['errors'], size, name)
+        self.assertEqual(len(distinct), unique)
         self.assertEqual(replay['sources'], sources)
+        total = sum(map(len, batches))
         for name, result in replay['workers'].items():
-            self.assertEqual(result, dict(replays=56, changed=56, skipped=88), name)
+            self.assertEqual(result, dict(replays=failed, changed=failed, skipped=total-failed), name)
+        return batches
+
+    def test_total_schedule_reports(self):
+        from collections import Counter
+        from total_schedule import examples
+        for cases in self.check_total_reports('total-schedule', examples, 8423301,
+                                              ('scan', 'exact', 'above'), 24, 113):
+            self.assertEqual(Counter(r['result']['status'] for _, _, r in cases),
+                             {'fail': 28, 'health_check': 4, 'pass': 40})
 
     def test_first_property_in_readme(self):
         import subprocess
@@ -1470,3 +1481,72 @@ class ListPrefix(TestCase):
                     [sys.executable, '-S', '-'], cwd=root / 'implementations/python',
                     input=example.replace('<= 10', predicate), text=True, timeout=15)
                 self.assertEqual(output.strip(), expected)
+
+    def test_total_empty_controls(self):
+        from copy import deepcopy
+        from count_empty import validate
+        from total_empty import cycle
+
+        empty, exact, filtered, random = cycle(0, 5, False, 3, 2)
+        for _, case, run in (empty, exact, filtered, random):
+            self.assertEqual(run['result']['draws'], [0])
+            self.assertEqual(sum(e['phase'] == 'unreported' for e in run['trace']), 5)
+        self.assertTrue(any(e['verdict'] == 'reject' for e in filtered[2]['trace']))
+        _, case, run = exact
+        for field, value in [('accepted', True), ('verdict', 'pass'), ('draws', []),
+                             ('choice_nodes', [])]:
+            damaged = deepcopy(run)
+            event = next(e for e in damaged['trace'] if e['verdict'] == 'interrupted')
+            event[field] = value
+            with self.assertRaises(ValueError):
+                validate(case['program'], 2, damaged)
+        bad = deepcopy(run)
+        bad['trace'].pop(2)
+        with self.assertRaises(ValueError):
+            validate(case['program'], 2, bad)
+
+    def test_total_empty_reports(self):
+        from collections import Counter
+        from total_empty import examples
+        batches = self.check_total_reports('total-empty', examples, 8423311,
+                                           ('empty', 'exact', 'filtered', 'random'), 16, 94)
+        probes = [Counter(e['verdict'] for _, _, r in cases for e in r['trace']
+                          if e['phase'] == 'shrink') for cases in batches]
+        self.assertEqual(probes, [
+            {'interrupted': 1125, 'fail': 64, 'reject': 15, 'pass': 25},
+            {'interrupted': 1233, 'fail': 62, 'reject': 14, 'pass': 22},
+        ])
+
+    def test_total_empty_witnesses(self):
+        from copy import deepcopy
+        from total_empty import oracle
+        from conformance import compare
+
+        report = json.loads((REPORTS/'total-empty-witnesses.json').read_text())
+        self.assertEqual([w['case']['budget'] for w in report['examples']], [1, 2])
+        for witness in report['examples']:
+            case = witness['case']
+            p, seed, budget = case['program'], case['seed'], case['budget']
+            for hi in range(3):
+                run = oracle.record(dict(p, hi=hi), seed, budget)
+                self.assertFalse(any(e['verdict'] == 'interrupted' for e in run['trace']))
+            run = oracle.record(p, seed, budget)
+            expected = dict(trace=run['trace'], result=run['result'])
+            observed = deepcopy(expected)
+            event = observed['trace'][witness['trace_index']]
+            self.assertEqual(event['verdict'], 'interrupted')
+            self.assertEqual(event['draws'], witness['expected_draws'])
+            event['draws'] = witness['observed_draws']
+            self.assertEqual(compare(expected, observed)['category'], witness['category'])
+
+    def test_recheck_restores_unsigned_seed(self):
+        from recheck import restore_seed
+        from reference import encode
+
+        for n in (0, 2**63-1, 2**63, 2**64-1):
+            case = dict(seed=n, budget=2, program=dict(kind='counted-sum'))
+            wire = encode(case)
+            self.assertEqual(restore_seed(wire), case)
+            self.assertEqual(encode(restore_seed(wire)), wire)
+        with self.assertRaises(ValueError):
+            restore_seed(dict(seed=['integer', '18446744073709551615.0']))

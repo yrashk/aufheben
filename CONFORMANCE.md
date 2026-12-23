@@ -4838,3 +4838,29 @@ with exact bytes. Moving the failure window above the recorded total
 made every replay pass. This comparison adds no ranking points.
 Generation requires `shrink: false` here. Shrinking a packet while
 preserving a failing total remains open.
+
+### Shrink a packet when zero still fails
+
+[The empty-total comparison](properties/total_empty.py) shares the
+[empty-count schedule](properties/count_empty.py) and changes what the
+predicate measures. The first three subsets start empty and vary the
+failure window and filter. The fourth starts with a random packet.
+The common validator checks each choice against its current bounds,
+including partial draws when the packet cannot be completed.
+
+At b68021c all 42 local paths returned errors on the initial 64 requests.
+At a79f949 all matched both batches of 64, covering 94 distinct requests.
+Each path reported 2,358 interrupted probes, 126 failing probes, 47
+passing probes and 29 rejected probes across both batches. All final
+tapes were `[0]`. Rattle runs separately. This adds no ranking points.
+
+Odin and the adapted C++ observer initially dropped the count from
+interrupted probes. [The reduced examples](properties/reports/total-empty-witnesses.json)
+use seed zero and a maximum of three. With a budget of one the runner
+starts at `[3, 0, 0, 2]`. With two it starts at `[0]`. Both eventually
+request two readings with none left. Reporting `[]` loses the count.
+The expected partial tape is `[2]`. Lower maxima miss this interruption.
+
+[Run the comparison and replay checks](properties/README.md#why-keep-searching-after-reaching-zero).
+The tested maxima extend to ten for random starts and 65 for empty starts.
+Positive minimum totals, including the exact-ten example, remain open.

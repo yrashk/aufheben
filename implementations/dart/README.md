@@ -666,8 +666,13 @@ phase check to see four confirmations and the final failure.
 ## Why try a larger packet after reaching zero?
 
 Suppose a meter must report a positive total. An empty packet already
-breaks that rule. The shrinker still checks nearby counts. Watch the
-first three probes by sending this line to the worker.
+breaks that rule. The shrinker still checks nearby counts.
+
+Run [the example](probes.dart) with `dart probes.dart`. It prints the
+first three probes and the final packet twice. The second run filters
+out totals that are not divisible by three.
+
+To see the full trace, send this line to the worker.
 
 ```json
 {"seed":0,"budget":2,"program":{"kind":"counted-sum","lo":0,"hi":5,"sized":false,"fail_at":0,"fail_through":0,"shrink":true}}
