@@ -150,11 +150,10 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 607 histories and 20,474
-callbacks, skipping 132 unsupported histories. It also independently
+limit for the largest frozen input. It matched 671 histories and 23,085
+callbacks, skipping 68 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
-choices. These include 64 list failures. General variable-length
-list shrinking remains open. The native self-test checks ordering, signed tape round trips
+choices. These include 64 list failures. The native self-test checks ordering, signed tape round trips
 and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
 ## Limits
@@ -172,12 +171,11 @@ corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
 integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
-The scalar, fixed-pair, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
+The scalar, list, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
-integer bounds. The worker accepts string populations. Shrinking collections other than fixed pairs and counted sequences,
-shrinking text and bytes,
-and state machines remain open.
+integer bounds. The worker accepts string populations. Work on structured
+shrinking, text and bytes shrinking and state machines remains open.
 
 Gamma sampling
 bounds the rejection loop at 1,024 attempts and returns zero if all
@@ -320,6 +318,32 @@ python differential.py --family fixed-pair-window --vary-budget --cases 24 \
   --seed 1452706 --out /tmp/clever-window270.json --worker "$worker"
 python recheck.py "${cases[@]}" /tmp/clever-window270.json --replay-only --check-fixed \
   --exact-blob --worker "$worker" --record /tmp/clever-fixed-strict.json --ids clever
+```
+
+## Shrink a variable-length list
+
+Use `Series(Shape.Numbers,0,hi,minimum,maximum,1).checkListSum(seed,budget,low,high)`.
+A callback fails when its sum lies in the inclusive interval. For a
+one-sided threshold, set the upper endpoint to the largest possible
+sum. The worker uses 128-bit sums, accepts lengths through 1,024 and
+requires `minimum < maximum` and `0 ≤ hi ≤ 2⁶² − 1`. The shrinker
+handles unfiltered sum predicates. The worker heap also limits trace size.
+
+The `variableListShrink` law in `./worker --self-test` uses bounds
+0 through 5, lengths 2 through 6, seed 42 and a failure threshold of
+12. No two elements can reach the threshold. The smallest three-element
+failure is [2, 5, 5]. Clever checks the 132 callbacks, including 59
+interrupted attempts, then replays the saved choices against a threshold
+of 13. A second example narrows the failing sums to 5 through 7 and
+reaches the one-element failure [5].
+
+From `properties/`, compare both list campaigns including the minimized
+regression with the following commands. All 673 histories matched.
+
+```bash
+worker=../implementations/clever/worker
+cases=(reports/{v-lists,v-lists-before}.json)
+python report_matrix.py "${cases[@]}" --worker clever "$worker" --out /tmp/clever-lists.json
 ```
 
 ## Replay an integer list
