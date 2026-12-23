@@ -38,3 +38,8 @@ Aufheben extensions in F#. The engine runs the callback on shorter
 prefixes and fresh suffixes to find the smallest failing count. It
 lowers repeated values together in first-occurrence order and records
 incomplete probes. See [the example and limits](README.md#counted-sequences).
+
+The [address replay check](../../properties/address_replay.py) replays
+an unconditional IP address or UUID failure through the same generator
+as the original draw. It checks the consumed tape in both formats and
+rejects a missing field. General address shrinking remains unverified.
