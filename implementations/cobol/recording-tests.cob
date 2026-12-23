@@ -138,6 +138,39 @@ procedure division.
     move '2147483648' to rec-high
     perform rec-replay-list
     if rec-ok not = 0 stop run returning 26 end-if
+    *> Require successively more of the same two readings.
+    move '-9' to rec-low
+    move '9' to rec-high
+    move 'AAUAAAABAAAKAQAAAPsBAAAKAQAAAAQBAA==' to rec-blob
+    move 0 to rec-list-min
+    move 3 to rec-list-max
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-list-size not = 0 or rec-canonical not = 'AAEAAAABAA=='
+        stop run returning 27
+    end-if
+    move 1 to rec-list-min
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-list-size not = 1 or rec-list-sum not = -5
+        or rec-canonical not = 'AAMAAAABAQAKAQAAAPsBAA=='
+        stop run returning 28
+    end-if
+    move 2 to rec-list-min
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-list-size not = 2 or rec-list-sum not = -1
+        or rec-canonical not = 'AAUAAAABAQAKAQAAAPsBAQAKAQAAAAQBAA=='
+        stop run returning 29
+    end-if
+    *> An integer in the first forced slot and no final stop.
+    move 'AAQAAAAACgEAAAD/AAoBAAAA+wEBAAoBAAAABA==' to rec-blob
+    move 1 to rec-list-min
+    move 2 to rec-list-max
+    perform rec-replay-bounded-list
+    if rec-ok not = 1 or rec-canonical not = 'AAUAAAABAQAKAQAAAPsBAQAKAQAAAAQBAA=='
+        stop run returning 30
+    end-if
+    move 3 to rec-list-max
+    perform rec-replay-bounded-list
+    if rec-ok not = 0 stop run returning 31 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

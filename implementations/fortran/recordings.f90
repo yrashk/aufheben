@@ -142,24 +142,45 @@ contains
   end subroutine
 
   ! The shape of values sets the number of top-level integer choices to consume.
-  subroutine replay_list(blob,lo,hi,values,canonical,ok)
+  ! The output array sets the maximum length. Pass minimum and used
+  ! together for variable lengths. Only values(:used) are consumed.
+  subroutine replay_list(blob,lo,hi,values,canonical,ok,minimum,used)
     character(*),intent(in)::blob,lo,hi
     type(recorded_integer),intent(out)::values(:)
     character(:),allocatable,intent(out)::canonical
     logical,intent(out)::ok
+    integer,optional,intent(in)::minimum
+    integer,optional,intent(out)::used
     character(:),allocatable::data,tape
-    integer::pos
-    logical::valid
+    integer::pos,required,n,records
+    logical::valid,variable,decision,stopped
     ok=.false.
-    if(size(values)>255)return
+    if(present(used))used=0
+    required=size(values)
+    if(present(minimum))required=minimum
+    if(size(values)>255.or.required<0.or.required>size(values))return
+    variable=required/=size(values)
+    if(variable.and..not.present(used))return
+    decision=variable
+    stopped=.false.
+    n=0
     if(.not.valid_decimal(lo).or..not.valid_decimal(hi))return
     if(less(hi,lo))return
-    tape=achar(size(values))//repeat(achar(0),3)
+    tape=repeat(achar(0),4)
     call unpack_blob(blob,data)
     if(.not.allocated(data))return
     pos=1; valid=.true.
     call choices(0)
     if(.not.valid)return
+    if(.not.stopped.and.n/=size(values))return
+    records=n
+    if(variable)then
+       ! Even without a saved slot at maximum, the final stop is forced.
+       tape=tape//achar(1)//achar(0)
+       records=2*n+1
+    end if
+    tape(:2)=achar(mod(records,256))//achar(records/256)
+    if(present(used))used=n
     canonical=encode(envelope(tape))
     ok=.true.
   contains
@@ -213,11 +234,10 @@ contains
       integer,intent(in)::depth
       integer::total,i,tag,width,k,start
       total=count32()
-      if(depth>100.or.(depth==0.and.total<size(values)))valid=.false.
+      if(depth>100)valid=.false.
       if(.not.valid)return
       do i=1,total
          tag=byte()
-         if(depth==0.and.i<=size(values).and.tag/=0)valid=.false.
          if(.not.valid)return
          select case(tag)
          case(0)
@@ -246,16 +266,30 @@ contains
          end select
          start=take(k)
          if(.not.valid)return
-         if(depth==0.and.i<=size(values))then
-            if(k>4096)then
+         if(depth/=0.or.stopped.or.n==size(values))cycle
+         if(decision)then
+            ! A required continuation consumes any well-formed slot.
+            if(n>=required)then
+               if(tag/=1)then
+                  valid=.false.; return
+               end if
+               stopped=iachar(data(start:start))==0
+               if(stopped)cycle
+            end if
+            tape=tape//achar(1)//achar(1)
+            decision=.false.
+         else
+            if(tag/=0.or.k>4096)then
                valid=.false.; return
             end if
+            n=n+1
             if(k==0.or.(width>=5.and.width<=9))then
-               call keep(i,data(start:start+k-1)//achar(0))
+               call keep(n,data(start:start+k-1)//achar(0))
             else
-               call keep(i,data(start:start+k-1))
+               call keep(n,data(start:start+k-1))
             end if
             if(.not.valid)return
+            decision=variable
          end if
       end do
     end subroutine

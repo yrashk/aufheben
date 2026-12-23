@@ -39,6 +39,9 @@ const
     'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd' +
     'VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT' +
     'W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=';
+  Stops = 'AAUAAAABAAAKAQAAAPsBAAAKAQAAAAQBAA==';
+  MissingFinal = 'AAQAAAAACgEAAAD/AAoBAAAA+wEBAAoBAAAABA==';
+  Both = 'AAUAAAABAQAKAQAAAPsBAQAKAQAAAAQBAA==';
   Triple = 'AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt';
   Pair = 'AAIAAAAACgEAAAAHAAoCAAAAgAA=';
   WithBoolean = 'AAMAAAAACgEAAAAHAAoCAAAAgAABAQ==';
@@ -54,6 +57,22 @@ var
     end;
   end;
 begin
+  { Raising the minimum replaces an ordinary stop with a continuation. }
+  Prefix := ReplayIntegerList(Stops, '-9', '9', 0, 3);
+  Assert((Length(Prefix.Values) = 0) and (Prefix.Blob = 'AAEAAAABAA=='));
+  Prefix := ReplayIntegerList(Stops, '-9', '9', 1, 3);
+  Assert((Length(Prefix.Values) = 1) and (Prefix.Values[0] = '-5')
+    and (Prefix.Blob = 'AAMAAAABAQAKAQAAAPsBAA=='));
+  Prefix := ReplayIntegerList(Stops, '-9', '9', 2, 3);
+  Assert((Length(Prefix.Values) = 2) and (Prefix.Values[1] = '4') and (Prefix.Blob = Both));
+  { The first slot contains an integer. The last forced stop has no slot. }
+  Assert(ReplayIntegerList(MissingFinal, '-9', '9', 1, 2).Blob = Both);
+  try
+    ReplayIntegerList(MissingFinal, '-9', '9', 1, 3);
+    Assert(False);
+  except
+    on ERecording do ;
+  end;
   Assert(ReplayIntegers(Bounded, '-32768', '32767', 31).Blob = Bounded);
   Prefix := ReplayIntegers(Triple, '0', '128', 2);
   Assert((Length(Prefix.Values) = 2) and (Prefix.Values[0] = '7')

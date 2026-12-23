@@ -1,6 +1,6 @@
 ! JSON-lines adapter for the supported portable program shapes.
 program worker
-  use iso_fortran_env, only: input_unit,output_unit
+  use iso_fortran_env, only: input_unit,output_unit,real64
   use aufheben
   use products
   use recordings
@@ -87,27 +87,42 @@ contains
     if(.not.less('-9223372036854775808',s).or.less('9223372036854775807',s))out='["integer","'//s//'"]'
   end function
 
+  function marker(p,value,forced)result(node)
+    character(*),intent(in)::p
+    logical,intent(in)::value,forced
+    character(:),allocatable::node
+    node='{"type":"boolean","constraints":{"p":'//trim(adjustl(p))//'},"was_forced":'// &
+         trim(merge('true ','false',forced))//',"value":'//trim(merge('true ','false',value))//'}'
+  end function
+
   function list_event(p,blob,lo,hi)result(json)
     character(*),intent(in)::p,blob,lo,hi
     character(:),allocatable::json,canonical,draws,nodes,threshold,ceiling,verdict,total
     type(recorded_integer),allocatable::items(:)
-    integer(wide)::a,b,n,x,acc
-    integer::i
+    integer(wide)::a,b,n,m,x,acc
+    integer::i,used
     logical::ok
+    real(real64)::extra
+    character(28)::probability
     json='{"error":"invalid or unsupported list replay"}'
     if(field(p,'unique','false')/='false')return
-    if(field(p,'minimum','')/=field(p,'maximum',''))return
-    n=number(field(p,'minimum',''),ok)
-    if(.not.ok.or.n<0.or.n>255)return
+    m=number(field(p,'minimum',''),ok)
+    if(.not.ok.or.m<0.or.m>255)return
+    n=number(field(p,'maximum',''),ok)
+    if(.not.ok.or.n<m.or.n>255)return
+    if(m/=n)then
+       extra=min(real(max(m,5_wide),real64),real(n-m,real64)/2)
+       write(probability,'(es25.16e3)')1.0_real64-1.0_real64/(2.0_real64+extra)
+    end if
     a=number(lo,ok)
     if(.not.ok.or.a< -2_wide**63)return
     b=number(hi,ok)
     if(.not.ok.or.b>=2_wide**63.or.a>b)return
     allocate(items(int(n)))
-    call replay_list(blob,lo,hi,items,canonical,ok)
+    call replay_list(blob,lo,hi,items,canonical,ok,int(m),used)
     if(.not.ok)return
     acc=0; draws=''; nodes=''
-    do i=1,size(items)
+    do i=1,used
        x=number(items(i)%value,ok)
        if(.not.ok)return
        acc=acc+x
@@ -116,8 +131,13 @@ contains
           nodes=nodes//','
        end if
        draws=draws//decimal(x)
+       if(m/=n)nodes=nodes//marker(probability,.true.,i<=m)//','
        nodes=nodes//integer_node(x,a,b)
     end do
+    if(m/=n)then
+       if(used>0)nodes=nodes//','
+       nodes=nodes//marker(probability,.false.,used==n)
+    end if
     total=digits(decimal(acc))
     threshold=digits(field(p,'fail_at',''))
     ceiling=digits(field(p,'fail_through',total))

@@ -124,6 +124,32 @@ To try this in COBOL, use the copybooks from the negative balance example.
 Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
 The list can contain zero to 96 integers in the signed 32-bit range.
 
+## Read past a stop marker
+
+A recording contains two readings, −5 and 4, each preceded by a stop
+marker. A property that requires one reading must ignore the first stop.
+If it requires two readings, it must ignore both. Keep the maximum at
+three so the final stop is still a choice.
+
+Use the same copybooks as the price example above.
+
+```cobolfree
+    move 'AAUAAAABAAAKAQAAAPsBAAAKAQAAAAQBAA==' to rec-blob
+    move '-9' to rec-low
+    move '9' to rec-high
+    move 3 to rec-list-max
+    perform varying rec-list-min from 0 by 1 until rec-list-min > 2
+        perform rec-replay-bounded-list
+        if rec-ok not = 1 stop run returning 1 end-if
+        display rec-list-size ' readings, sum ' rec-list-sum
+    end-perform
+```
+
+The totals are 0, −5 and −1. The first pass consumes just a stop.
+The second reads −5 and stops at the next marker. The third reads
+both values. In each case `rec-canonical` holds the new recording.
+[The native tests](recording-tests.cob) check these results.
+
 ## Which recording should I keep?
 
 Try the two values in [recording-tests.cob](recording-tests.cob). Both

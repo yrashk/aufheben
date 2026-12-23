@@ -56,7 +56,7 @@ word it would have seen without that call. A tiny positive probability
 still consumes a word even when its 64-bit threshold rounds down to zero.
 
 The runner records failing choices. You can replay a single float, an
-integer, a tuple of integer fields or a fixed list of integers. General
+integer, a tuple of integer fields or a list of integers. General
 replay and shrinking remain open. Use the native Dart VM
 for its 64-bit integer operations.
 
@@ -435,3 +435,41 @@ Change `length` to 3. The same receipt now raises an `ArgumentError`
 because 255 exceeds the nine-cent limit. Raise the limit to 255 and the
 sum becomes 271. Try asking for all three prices from the shorter
 recording. It has only two choices, so replay raises a `FormatException`.
+
+## When does a stop become a required item?
+
+A receipt can contain a charge of seven cents and a refund of two.
+The saved recording says to stop before either item. Change the minimum
+number of items and replay the same recording with a maximum of three.
+
+Run [`dart required_items.dart`](required_items.dart).
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  const receipt = 'AAUAAAABAAAKAQAAAAcBAAAKAQAAAP4BAA==';
+  for (var minimum = 0; minimum <= 2; minimum++) {
+    final (prices, tc) = replayBoundedIntegerList(
+      receipt,
+      BigInt.from(-9),
+      BigInt.from(9),
+      minimum: minimum,
+      maximum: 3,
+    );
+    print('$prices from ${tc.choices.length} choices');
+  }
+}
+```
+
+```text
+[] from 1 choices
+[7] from 3 choices
+[7, -2] from 5 choices
+```
+
+A stop before the minimum becomes a required continuation. After the
+minimum, the first optional stop ends the list. Every item costs two
+choices, one for the decision and one for the price. The final stop
+adds one more choice. To save what the property actually read, use
+`boundedIntegerRecording(prices, minimum: minimum, maximum: 3)`.

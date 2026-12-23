@@ -124,15 +124,24 @@ reference after `make test`, run from `properties` in the oracle environment.
 python recording_widths.py --compression-edges --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-edges.json
 ```
 
-## Fixed integer list replay
+## Integer list replay
 
-`replay_list` reads one choice for each slot in the output array. Each
-`recorded_integer` holds decimal text. The worker uses signed 64-bit
-bounds and a 128-bit sum.
-The worker accepts `kind=list` on replay when `minimum` and `maximum`
-agree and fall between 0 and 255. The entire declared suffix must parse,
-but only the consumed prefix is checked against the bounds and saved.
-The result has one list draw, one node per element and a failure when
-the sum falls inside `fail_at` through `fail_through` inclusive. Omit
-`fail_through` for a lower threshold alone. Variable lengths, filters
-on lists, list generation and shrinking remain open.
+The output array size sets the maximum for `replay_list`. Leave
+`minimum` and `used` out for a fixed list. To read a variable list,
+pass both and use only the first `used` entries after a successful call.
+The [reader](recordings.f90) returns decimal strings.
+
+The worker accepts sizes from 0 to 255, signed 64-bit bounds and a
+128-bit sum. Equal length bounds consume only integers. Different
+bounds introduce a Boolean before each integer and a final stop.
+Below the minimum, a forced continuation consumes any valid choice.
+At the maximum the reader writes a forced stop even if no slot
+remains. Between those limits, an ordinary decision requires a Boolean.
+The entire declared suffix must parse. Only consumed elements are
+range-checked and saved.
+
+The sum fails inside the inclusive window from `fail_at` through
+`fail_through`. Omit `fail_through` for a lower threshold alone.
+The [marker comparison](../../properties/variable_markers.py) matched
+432 requests per seed at 8423141 and 8423149. List generation, shrinking
+and filtered replay remain open.

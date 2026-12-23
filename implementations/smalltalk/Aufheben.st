@@ -219,7 +219,7 @@ magnitudeFrom: low to: high
 
 !AufhebenStream methodsFor: 'drawing'!
 integerFrom: low to: high
-    | value constraints |
+    | value |
     low <= high ifFalse: [self error: 'Inverted integer interval'].
     value := productPrefix
         ifNil: [self sampleFrom: low to: high]
@@ -233,6 +233,10 @@ integerFrom: low to: high
                     center < high
                         ifTrue: [center + 1]
                         ifFalse: [low max: center - 1]]].
+    ^ self recordInteger: value from: low to: high
+!
+recordInteger: value from: low to: high
+    | constraints |
     constraints := Dictionary newFrom: {'min_value' -> low. 'max_value' -> high.
         'shrink_towards' -> 0. 'weights' -> nil}.
     nodes add: (Dictionary newFrom: {'type' -> 'integer'. 'value' -> value.
@@ -255,6 +259,9 @@ boolean: probability
         ifFalse: [productPrefix
             ifNil: [simple not and: [self word < (probability * (1 << 64)) truncated]]
             ifNotNil: [productPrefix at: nodes size + 1]].
+    ^ self recordBoolean: value probability: probability forced: forced
+!
+recordBoolean: value probability: probability forced: forced
     nodes add: (Dictionary newFrom: {'type' -> 'boolean'. 'value' -> value.
         'constraints' -> (Dictionary newFrom: {'p' -> probability}).
         'was_forced' -> forced}).
@@ -690,9 +697,25 @@ decode: blob
 !
 decode: blob taking: count
     "Read a prefix of integer choices but validate every declared record."
-    | envelope raw limit |
     (count isInteger and: [count between: 0 and: 1024])
         ifFalse: [self error: 'Expected a length from zero to 1024'].
+    ^ self new read: (self payload: blob) taking: count
+!
+replayList: blob minimum: minimum maximum: maximum from: low to: high
+    "The length constraints decide whether the tape contains markers."
+    | stream values |
+    (minimum isInteger and: [maximum isInteger and: [minimum between: 0 and: maximum]])
+        ifFalse: [self error: 'Invalid list length'].
+    maximum > 1024 ifTrue: [self error: 'List length exceeds 1024'].
+    (low isInteger and: [high isInteger and: [low <= high]])
+        ifFalse: [self error: 'Expected integer limits'].
+    stream := AufhebenStream new.
+    values := self new readList: (self payload: blob)
+        minimum: minimum maximum: maximum from: low to: high recording: stream.
+    ^ {values. stream nodes}
+!
+payload: blob
+    | envelope raw limit |
     limit := 16 << 20.
     (blob isString and: [blob size between: 4 and: 2 * limit])
         ifFalse: [self error: 'Invalid replay blob'].
@@ -710,24 +733,31 @@ decode: blob taking: count
             raw := output contents]
         ifFalse: [envelope first = 0 ifFalse: [self error: 'Unknown tape envelope']].
     raw size > limit ifTrue: [self error: 'Oversized tape'].
-    ^ self new read: raw taking: count
+    ^ raw
 !
 encode: value
     ^ self encodeAll: {value}
 !
 encodeAll: values
-    | widths size buffer packed pos |
+    ^ self encodeAll: values withMarkers: false
+!
+encodeAll: values withMarkers: variable
+    | widths size buffer packed pos count |
     values size > 1024 ifTrue: [self error: 'Too many integers'].
-    size := 5.
+    count := variable ifTrue: [2 * values size + 1] ifFalse: [values size].
+    size := 5 + ((count - values size) * 2).
     widths := values collect: [:value | | width |
         value isInteger ifFalse: [self error: 'Expected an integer'].
         width := (value negative ifTrue: [-1 - value] ifFalse: [value]) highBit // 8 + 1.
         size := size + 6 + width.
         width].
     buffer := ByteArray new: size.
-    buffer unsignedLongAt: 2 put: values size bigEndian: false.
+    buffer unsignedLongAt: 2 put: count bigEndian: false.
     pos := 6.
     values with: widths do: [:value :width | | magnitude |
+        variable ifTrue: [
+            buffer at: pos put: 1; at: pos + 1 put: 1.
+            pos := pos + 2].
         magnitude := value negative ifTrue: [-1 - value] ifFalse: [value].
         buffer at: pos + 1 put: 10.
         buffer unsignedLongAt: pos + 2 put: width bigEndian: false.
@@ -736,6 +766,7 @@ encodeAll: values
             byte := magnitude byteAt: i.
             buffer at: pos put: (value negative ifTrue: [255 - byte] ifFalse: [byte]).
             pos := pos + 1]].
+    variable ifTrue: [buffer at: pos put: 1]. "False marker ends even a full list."
     buffer size <= 1025 ifTrue: [
         packed := AufhebenShortDeflate new compress: buffer allButFirst.
         (packed notNil and: [packed size < (buffer size - 1)]) ifTrue: [
@@ -744,6 +775,38 @@ encodeAll: values
 ! !
 
 !AufhebenIntegerTape methodsFor: 'reading'!
+readList: payload minimum: minimum maximum: maximum from: low to: high recording: stream
+    | remaining probability values more variable |
+    bytes := payload.
+    cursor := 1.
+    remaining := self length.
+    remaining > (1 << 20) ifTrue: [self error: 'Too many choices'].
+    values := OrderedCollection new.
+    variable := minimum ~= maximum.
+    probability := 1.0 - (1.0 / (2 + ((minimum max: 5) min: (maximum - minimum) / 2.0))).
+    [more := values size < maximum.
+     variable ifTrue: [| forced |
+        forced := values size < minimum or: [more not].
+        forced
+            ifTrue: ["A required decision consumes any complete choice.
+                A full list can synthesize its final stop on an exhausted tape."
+                remaining > 0 ifTrue: [
+                    self skip: self byte depth: 0.
+                    remaining := remaining - 1]]
+            ifFalse: [
+                (remaining > 0 and: [self byte = 1]) ifFalse: [self error: 'Missing list marker'].
+                remaining := remaining - 1.
+                more := self byte ~= 0].
+        stream recordBoolean: more probability: probability forced: forced].
+     more] whileTrue: [| x |
+        (remaining > 0 and: [self byte = 0]) ifFalse: [self error: 'Missing list element'].
+        remaining := remaining - 1.
+        x := self integerRecord: true.
+        (x between: low and: high) ifFalse: [self error: 'List choice outside interval'].
+        values add: (stream recordInteger: x from: low to: high)].
+    remaining timesRepeat: [self skip: self byte depth: 0].
+    ^ values asArray
+!
 read: payload taking: count
     bytes := payload.
     cursor := 1.

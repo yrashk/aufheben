@@ -113,7 +113,7 @@ line limit. It can apply an affine map when the input and both operands
 each fit 18 decimal characters including the sign. Generation still
 uses signed 16-bit bounds.
 
-## Fixed-length list replay
+## Integer list replay
 
 `rec-replay-list` uses the scalar decoder and encoder. Set `rec-list-size`
 to a count from zero through 96 and supply signed 32-bit decimal bounds.
@@ -123,11 +123,19 @@ It checks each consumed integer, accumulates `rec-list-sum` in a signed
 of all declared records, including the unused suffix. A request for more
 integers than the tape contains fails.
 
-The JSON worker accepts a `list` with equal `minimum` and `maximum`.
+For variable lengths, set `rec-list-min` and `rec-list-max` in the same
+range and perform `rec-replay-bounded-list`. The number of readings consumed
+is returned in `rec-list-size`. Before the minimum, any well-formed record
+can occupy a forced continuation slot. Ordinary slots must be Boolean.
+At the maximum, the stop is forced even when its slot is absent.
+`rec-probability` rounds the quotient and subtraction separately to match
+the two binary64 operations used by the reference.
+
+The JSON worker accepts a `list` with either equal or distinct length bounds.
 The sum must reach `fail_at` and, when present, stay at or below
 `fail_through` to report a failure. The callback returns one list draw
-and a flat sequence of integer choice nodes. Variable-length lists,
-list generation and list shrinking remain open.
+and a flat sequence of choices. Only variable lengths include Boolean
+markers. List generation and list shrinking remain open.
 
 ## Mapped integer choices
 

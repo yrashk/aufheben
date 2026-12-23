@@ -156,4 +156,38 @@ program at: 'minimum' put: 0; at: 'maximum' put: 0.
 ((AufhebenProtocol answer: request) at: 'blob') = 'AAAAAAA='
     ifFalse: [self error: 'Expected empty tape'].
 rejects value: [AufhebenIntegerTape decode: 'AAMAAAAACgEAAAAHAAoCAAAAgAAACgIAAAD/' taking: 2].
+program at: 'lo' put: -9; at: 'hi' put: 9; at: 'maximum' put: 3;
+    at: 'fail_at' put: 0; at: 'fail_through' put: 5.
+request at: 'blob' put: 'AAUAAAABAAAKAQAAAAcBAAAKAQAAAP4BAA=='.
+#(() (7) (7 -2)) withIndexDo: [:prices :i | | event nodes |
+    program at: 'minimum' put: i - 1.
+    response := AufhebenProtocol answer: request.
+    event := response at: 'event'.
+    nodes := event at: 'choice_nodes'.
+    ((event at: 'draws') first = prices and: [nodes size = (prices size * 2 + 1)])
+        ifFalse: [self error: 'Wrong variable prefix'].
+    ((nodes last at: 'was_forced') or: [nodes last at: 'value'])
+        ifTrue: [self error: 'Expected optional stop'].
+    1 to: prices size do: [:n | | marker |
+        marker := nodes at: n * 2 - 1.
+        ((marker at: 'value') and: [marker at: 'was_forced'])
+            ifFalse: [self error: 'Expected forced continuation']].
+    (response at: 'blob') = (#('AAEAAAABAA==' 'AAMAAAABAQAKAQAAAAcBAA=='
+        'AAUAAAABAQAKAQAAAAcBAQAKAQAAAP4BAA==') at: i)
+        ifFalse: [self error: 'Wrong variable recording']].
+((response at: 'event') at: 'verdict') = 'fail' ifFalse: [self error: 'Expected sum of five'].
+program at: 'fail_through' put: 4.
+(((AufhebenProtocol answer: request) at: 'event') at: 'verdict') = 'pass'
+    ifFalse: [self error: 'Window should exclude five'].
+program at: 'minimum' put: 1; at: 'maximum' put: 2.
+request at: 'blob' put: 'AAQAAAAACgEAAAACAAoBAAAAAQEBAAoBAAAAAQ=='.
+response := AufhebenProtocol answer: request.
+(response at: 'blob') = 'AXicY2VgYGBkZOBiBNNwBgMAAe4AIw=='
+    ifFalse: [self error: 'Must restore the forced stop'].
+((response at: 'event') at: 'choice_nodes') in: [:nodes |
+    ((nodes last at: 'was_forced') and: [((nodes last at: 'constraints') at: 'p') = 0.6])
+        ifFalse: [self error: 'Wrong maximum stop']].
+#('AAIAAAABAAAKAQAAAAc=' 'AAMAAAABAAAKAQAAAAcACgEAAAAB') do: [:bad |
+    request at: 'blob' put: bad.
+    rejects value: [AufhebenProtocol answer: request]].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

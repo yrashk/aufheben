@@ -10,7 +10,11 @@ program recording_tests
        'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd'// &
        'VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT'// &
        'W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw='
+  character(*),parameter :: stops='AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA=='
+  character(*),parameter :: full='AAQAAAAACgEAAAD/AAoBAAAA/wEBAAoBAAAABA=='
+  character(*),parameter :: two='AAUAAAABAQAKAQAAAP8BAQAKAQAAAAQBAA=='
   type(recorded_integer) :: values(3),signed_list(31)
+  integer :: used
 
   call replay_list(bounded,'-32768','32767',signed_list,blob,ok)
   if(.not.ok)error stop 'signed list replay'
@@ -35,6 +39,29 @@ program recording_tests
   call replay_list(saved,'0','9',values(:0),blob,ok)
   if(.not.ok)error stop 'empty list'
   if(blob/='AAAAAAA=')error stop 'empty list bytes'
+
+  ! The same saved false marker is ordinary at one, forced at two.
+  call replay_list(stops,'-9','9',values,blob,ok,0,used)
+  if(.not.ok.or.used/=0)error stop 'empty variable list'
+  if(blob/='AAEAAAABAA==')error stop 'missing ordinary stop'
+  call replay_list(stops,'-9','9',values,blob,ok,1,used)
+  if(.not.ok.or.used/=1)error stop 'stop at one'
+  if(blob/='AAMAAAABAQAKAQAAAP8BAA==')error stop 'first forced flag'
+  call replay_list(stops,'-9','9',values,blob,ok,2,used)
+  if(.not.ok.or.used/=2)error stop 'override stop'
+  if(blob/=two)error stop 'second forced flag'
+  ! The first marker is an integer. The last (forced) stop is missing.
+  call replay_list(full,'-9','9',values(:2),blob,ok,1,used)
+  if(.not.ok.or.used/=2)error stop 'forced stop at maximum'
+  if(blob/=two)error stop 'canonical marker tape'
+  call replay_list('AAIAAAAACgEAAAD/AAoBAAAA/w==','-9','9',values,blob,ok,1,used)
+  if(ok)error stop 'missing decision'
+  call replay_list('AAMAAAAACgEAAAD/AAoBAAAA/wAKAQAAAAQ=','-9','9',values,blob,ok,1,used)
+  if(ok)error stop 'integer in ordinary decision slot'
+  call replay_list('AAMAAAABAAAKAQAAAP8BAQ==','-9','9',values,blob,ok,1,used)
+  if(ok)error stop 'missing element'
+  call replay_list(full,'-9','3',values(:2),blob,ok,1,used)
+  if(ok)error stop 'out of bounds in variable list'
 
   call replay_integer('AAEAAAAAAP8=','-1','-1',x,blob,ok)
   if(.not.ok)error stop 'signed byte'

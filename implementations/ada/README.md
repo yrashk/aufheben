@@ -92,6 +92,42 @@ the bound to `"128"` and all three readings return.
 The [native tests](tests.adb) also check the empty prefix and a recording
 whose third choice is a Boolean.
 
+## Read past an old stop
+
+A sensor stored −1 and 4. A stop marker before each reading says the
+reader may finish there. What happens when the property requires two
+readings instead of one?
+
+Try this in [replay.adb](replay.adb) and run `./build.sh && build/replay`.
+
+```ada
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO; use Ada.Text_IO;
+with Hegel.Recordings; use Hegel.Recordings;
+
+procedure Replay is
+   Saved : constant String := "AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA==";
+begin
+   for Minimum in 1 .. 2 loop
+      declare
+         Readings : constant List_Recording :=
+           Replay_List (Saved, "-9", "9", Minimum, 3);
+      begin
+         for V of Readings.Values loop
+            Put (To_String (V) & " ");
+         end loop;
+         New_Line;
+      end;
+   end loop;
+end Replay;
+```
+
+The first line shows `-1`. The reader needs one value, so it ignores
+the first stop and honors the second. The next line shows `-1 4`.
+Both readings are now required, so the reader continues through both
+stops. In each run the maximum is three. Setting the minimum equal to
+the maximum would select a fixed list, which has no stop markers.
+
 ## When does compression win?
 
 Replay two positive numbers. The second has the same set bit shifted

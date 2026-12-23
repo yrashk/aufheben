@@ -142,6 +142,30 @@ recording stays `AAIAAAAACgEAAAAHAAoCAAAAgAA=`. The worker reports
 one list draw and two integer choices. Set `taking:` to 3 to include
 the third price and bring the total to 390.
 
+## When does a stop become a required item?
+
+A receipt has space for three items. It records a seven-cent charge and
+a two-cent refund, each preceded by a stop. Inspect the result of this
+expression in a Playground to see how changing the minimum changes the
+prices you read.
+
+```smalltalk
+| receipt |
+receipt := 'AAUAAAABAAAKAQAAAAcBAAAKAQAAAP4BAA=='.
+#(0 1 2) collect: [:minimum | | replay |
+    replay := AufhebenIntegerTape replayList: receipt
+        minimum: minimum maximum: 3 from: -9 to: 9.
+    {replay first. replay second size}]
+```
+
+The first result pairs an empty list with one choice, the stop. The next
+pairs `#(7)` with three choices. Requiring two items gives `#(7 -2)`
+and five choices. Each required item turns a saved stop into a
+continuation. The first optional stop ends the list.
+
+Use `AufhebenIntegerTape encodeAll: replay first withMarkers: true`
+inside the block to save the decisions made during replay.
+
 ## When does compression pay off?
 
 Try both powers of two in a Pharo Playground. Inspect the first byte of
@@ -178,6 +202,7 @@ The [verifier](Verify.st) matched 327 frozen histories and 10,575 callbacks
 with 412 histories skipped. The [worker](Protocol.st) covers dependent triples,
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
-examples. Replay covers scalar integers, their affine maps and fixed integer lists. General shrinking,
+examples. Replay covers scalar integers, their affine maps and integer lists.
+General shrinking,
 failure recording, arbitrary block mutation and other compound generation
 traces remain open.

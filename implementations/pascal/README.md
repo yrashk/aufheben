@@ -112,6 +112,36 @@ The third field must be well formed, but its price is outside the part
 we read. Change the final argument to `3` and the new limit applies
 to 255 as well. That raises `ERecording`.
 
+## Read past a stop marker
+
+A recording contains two readings, −5 and 4, each preceded by a stop
+marker. A property that requires one reading must ignore the first stop.
+If it requires two readings, it must ignore both. Keep the maximum at
+three so the final stop is still a choice.
+
+Save this program as `readstops.pas` in this directory.
+
+```pascal
+program ReadStops;
+{$mode objfpc}{$H+}
+uses IntegerTapes;
+const Saved = 'AAUAAAABAAAKAQAAAPsBAAAKAQAAAAQBAA==';
+var
+  Readings: TRecordedList;
+  Minimum: Integer;
+begin
+  for Minimum := 0 to 2 do begin
+    Readings := ReplayIntegerList(Saved, '-9', '9', Minimum, 3);
+    WriteLn(Length(Readings.Values), ' readings, saved as ', Readings.Blob);
+  end;
+end.
+```
+
+After `./build.sh`, run `fpc -FEbuild -FUbuild readstops.pas` and
+`build/readstops`. The three lines report 0, 1 and 2 readings. Compare
+their recordings. Each contains just the readings consumed and the
+decisions that led to them. A fixed-length recording uses no markers.
+
 ## Reproduce the sampling checks
 
 The first varied-budget run found two errors in large negative draws.

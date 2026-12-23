@@ -58,27 +58,19 @@ verdictFor: x program: p
         ifTrue: ['fail'] ifFalse: ['pass']
 !
 replayList: p blob: blob
-    | low high count choices stream sum verdict event |
+    | minimum maximum result values verdict event |
     (p keys allSatisfy: [:key | #('kind' 'lo' 'hi' 'minimum' 'maximum' 'fail_at' 'fail_through')
         includes: key]) ifFalse: [self error: 'Unsupported list modifier'].
-    count := p at: 'minimum'.
-    (count = (p at: 'maximum') and: [(p at: 'maximum') isInteger])
-        ifFalse: [self error: 'Expected a fixed length'].
-    low := p at: 'lo'. high := p at: 'hi'.
-    (low isInteger and: [high isInteger and: [low <= high]])
-        ifFalse: [self error: 'Expected integer limits'].
-    choices := AufhebenIntegerTape decode: blob taking: count.
-    "Replay must reject an incompatible prefix before integerFrom:to:
-     can repair it as a mutation."
-    (choices allSatisfy: [:x | x between: low and: high])
-        ifFalse: [self error: 'List choice outside interval'].
-    stream := AufhebenStream new productPrefix: choices.
-    sum := 0.
-    count timesRepeat: [sum := sum + (stream integerFrom: low to: high)].
-    verdict := self verdictFor: sum program: p.
-    event := Dictionary newFrom: {'phase' -> 'final'. 'draws' -> {choices}.
-        'choice_nodes' -> stream nodes. 'verdict' -> verdict}.
-    ^ Dictionary newFrom: {'event' -> event. 'blob' -> (AufhebenIntegerTape encodeAll: choices)}
+    minimum := p at: 'minimum'.
+    maximum := p at: 'maximum'.
+    result := AufhebenIntegerTape replayList: blob minimum: minimum maximum: maximum
+        from: (p at: 'lo') to: (p at: 'hi').
+    values := result first.
+    verdict := self verdictFor: (values inject: 0 into: [:sum :x | sum + x]) program: p.
+    event := Dictionary newFrom: {'phase' -> 'final'. 'draws' -> {values}.
+        'choice_nodes' -> result second. 'verdict' -> verdict}.
+    ^ Dictionary newFrom: {'event' -> event.
+        'blob' -> (AufhebenIntegerTape encodeAll: values withMarkers: minimum ~= maximum)}
 !
 replay: request
     | p choice x lo hi sample verdict event |

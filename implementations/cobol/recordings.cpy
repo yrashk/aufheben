@@ -4,9 +4,15 @@ rec-replay.
     perform rec-prefix.
 
 rec-replay-list.
+    move rec-list-size to rec-list-min rec-list-max
+    perform rec-replay-bounded-list.
+
+rec-replay-bounded-list.
     move 0 to rec-ok rec-list-sum
     move spaces to rec-list-values rec-canonical
-    if rec-list-size < 0 or rec-list-size > 96 exit paragraph end-if
+    if rec-list-min < 0 or rec-list-max > 96 or rec-list-min > rec-list-max
+        exit paragraph
+    end-if
     *> 96 signed 32-bit elements need at most 39 signed bits for their sum.
     move 1 to rec-ok rec-list-mode
     move '-2147483648' to rec-a move rec-low to rec-b perform rec-compare
@@ -15,8 +21,29 @@ rec-replay-list.
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     move rec-low to rec-a move rec-high to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
-    move rec-list-size to rec-needed
-    perform rec-prefix.
+    move rec-list-max to rec-needed
+    if rec-list-min < rec-list-max
+        move 2 to rec-list-mode
+        perform rec-probability
+    end-if
+    perform rec-prefix
+    move rec-taken to rec-list-size.
+
+*> Rust computes 1 - 2 / (4 + twice the desired extra length).
+*> Round the quotient on its binary64 grid first. The subtraction
+*> rounds again on the grid of 2**-53 between one half and one.
+rec-probability.
+    compute rec-denominator = 4 + function min(rec-list-max - rec-list-min,
+        function max(10, 2 * rec-list-min))
+    move 1 to rec-factor
+    perform until 4 * rec-factor >= rec-denominator
+        multiply 2 by rec-factor
+    end-perform
+    compute rec-units rounded mode is nearest-even =
+        18014398509481984 * rec-factor / rec-denominator
+    compute rec-units rounded mode is nearest-even = rec-units / rec-factor
+    compute rec-list-probability rounded =
+        (9007199254740992 - rec-units) / 9007199254740992.
 
 rec-prefix.
     move 1 to rec-ok
@@ -27,8 +54,19 @@ rec-prefix.
     move 5 to rec-written
     move low-values to rec-envelope(1:5)
     move function char(rec-needed + 1) to rec-envelope(2:1)
+    evaluate true
+      when rec-list-mode = 2 set rec-marker to true
+      when rec-needed = 0 set rec-done to true
+      when other set rec-integer to true
+    end-evaluate
     perform rec-choices
-    if rec-ok = 1 perform rec-encode end-if.
+    if not rec-done move 0 to rec-ok end-if
+    if rec-ok = 1
+        if rec-list-mode = 2
+            move function char(2 * rec-taken + 2) to rec-envelope(2:1)
+        end-if
+        perform rec-encode
+    end-if.
 
 rec-unpack.
     compute rec-limit = function length(function trim(rec-blob trailing))
@@ -86,7 +124,6 @@ rec-read-count.
 rec-choices.
     move 1 to rec-pos rec-depth
     perform rec-read-count
-    if rec-count < rec-needed move 0 to rec-ok exit paragraph end-if
     move rec-count to rec-left(1)
     perform until rec-depth = 0 or rec-ok = 0
         if rec-left(rec-depth) = 0
@@ -97,7 +134,28 @@ rec-choices.
         if rec-pos > rec-size move 0 to rec-ok exit paragraph end-if
         compute rec-tag = function ord(rec-data(rec-pos:1)) - 1
         add 1 to rec-pos
-        if rec-taken < rec-needed and rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
+        move 0 to rec-capture
+        if rec-depth = 1
+            evaluate true
+              when rec-integer
+                if rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
+                move 1 to rec-capture
+              when rec-marker
+                *> Required continuations replace the entire slot, even a clone.
+                if rec-taken < rec-list-min
+                    perform rec-continue
+                else
+                    if rec-tag not = 1 or rec-pos > rec-size
+                        move 0 to rec-ok exit paragraph
+                    end-if
+                    if rec-data(rec-pos:1) = x'00'
+                        perform rec-stop
+                    else
+                        perform rec-continue
+                    end-if
+                end-if
+            end-evaluate
+        end-if
         evaluate rec-tag
           when 0
             if rec-pos > rec-size move 0 to rec-ok exit paragraph end-if
@@ -123,7 +181,7 @@ rec-choices.
         if rec-ok = 0 or rec-pos + rec-len > rec-size + 1
             move 0 to rec-ok exit paragraph
         end-if
-        if rec-taken < rec-needed
+        if rec-capture = 1
             if rec-len > length of rec-bytes move 0 to rec-ok exit paragraph end-if
             move rec-len to rec-used
             if rec-used > 0 move rec-data(rec-pos:rec-used) to rec-bytes(1:rec-used) end-if
@@ -136,6 +194,16 @@ rec-choices.
         add rec-len to rec-pos
     end-perform.
 
+rec-continue.
+    move x'0101' to rec-envelope(rec-written + 1:2)
+    add 2 to rec-written
+    set rec-integer to true.
+
+rec-stop.
+    move x'0100' to rec-envelope(rec-written + 1:2)
+    add 2 to rec-written
+    set rec-done to true.
+
 rec-consume.
     move spaces to rec-value
     perform rec-decimal
@@ -144,7 +212,7 @@ rec-consume.
     move rec-value to rec-a move rec-high to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     add 1 to rec-taken
-    if rec-list-mode = 1
+    if rec-list-mode not = 0
         move rec-value to rec-element(rec-taken)
         compute rec-list-sum = rec-list-sum + function numval(rec-element(rec-taken))
     end-if
@@ -155,7 +223,14 @@ rec-consume.
     move function char(rec-i + 1) to rec-envelope(rec-written + 4:1)
     add 6 to rec-written
     move rec-bytes(1:rec-used) to rec-envelope(rec-written + 1:rec-used)
-    add rec-used to rec-written.
+    add rec-used to rec-written
+    evaluate true
+      when rec-list-mode = 2
+        *> The final forced stop needs no input record.
+        if rec-taken = rec-list-max perform rec-stop
+        else set rec-marker to true end-if
+      when rec-taken = rec-needed set rec-done to true
+    end-evaluate.
 
 rec-decimal.
     perform until rec-used <= 1

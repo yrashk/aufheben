@@ -82,10 +82,15 @@ procedure Tests is
       Flag : constant String := "AAMAAAAACgEAAAAHAAoBAAAACQEB";
       Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
       Empty : constant List_Recording := Replay_List (Saved, "0", "9", 0);
-      procedure Invalid (Tape, Hi : String; N : List_Size) is
+      Stops : constant String := "AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA==";
+      Full : constant String := "AAQAAAAACgEAAAD/AAoBAAAA/wEBAAoBAAAABA==";
+      Two : constant String := "AAUAAAABAQAKAQAAAP8BAQAKAQAAAAQBAA==";
+      procedure Invalid (Tape, Hi : String; N : List_Size; Limit : List_Size := 0) is
       begin
          declare
-            Unexpected : constant List_Recording := Replay_List (Tape, "0", Hi, N);
+            Unexpected : constant List_Recording :=
+              (if Limit = 0 then Replay_List (Tape, "0", Hi, N)
+               else Replay_List (Tape, "-9", Hi, N, Limit));
          begin
             raise Program_Error with "accepted invalid list: " & To_String (Unexpected.Blob);
          end;
@@ -102,6 +107,18 @@ procedure Tests is
       Invalid (Flag, "128", 3);
       Invalid (Saved, "127", 3);
       Invalid (To_String (Pair.Blob), "128", 3);
+
+      --  The same saved false marker is ordinary at one, forced at two.
+      pragma Assert (Replay_List (Stops, "-9", "9", 0, 3).Blob = "AAEAAAABAA==");
+      pragma Assert (Replay_List (Stops, "-9", "9", 1, 3).Blob = "AAMAAAABAQAKAQAAAP8BAA==");
+      pragma Assert (Replay_List (Stops, "-9", "9", 2, 3).Blob = Two);
+      --  The required first marker has integer kind. No forced final
+      --  stop was recorded. The normalized result restores both flags.
+      pragma Assert (Replay_List (Full, "-9", "9", 1, 2).Blob = Two);
+      Invalid ("AAIAAAAACgEAAAD/AAoBAAAA/w==", "9", 1, 2);    -- missing decision
+      Invalid ("AAMAAAAACgEAAAD/AAoBAAAA/wAKAQAAAAQ=", "9", 1, 2); -- wrong kind
+      Invalid ("AAMAAAABAAAKAQAAAP8BAQ==", "9", 1, 2);        -- missing element
+      Invalid (Full, "3", 1, 2);
    end Check_List;
 begin
    Check_Replay;

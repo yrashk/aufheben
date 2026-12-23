@@ -130,14 +130,25 @@ procedure Worker is
 
    function Replay_List_Event (P, Blob : String) return String is
       use Hegel.Recordings;
-      N : constant List_Size := List_Size'Value (Wire.Field (P, "minimum"));
+      Minimum : constant List_Size := List_Size'Value (Wire.Field (P, "minimum"));
+      Maximum : constant List_Size := List_Size'Value (Wire.Field (P, "maximum"));
+      Variable : constant Boolean := Minimum /= Maximum;
+      package Real_IO is new Ada.Text_IO.Float_IO (Long_Long_Float);
+      Probability : String (1 .. 32);
       Lo : constant Number := Parse (Wire.Field (P, "lo"));
       Hi : constant Number := Parse (Wire.Field (P, "hi"));
       Values, Nodes : Unbounded_String;
       Sum : Number := 0;
       Failed : Boolean;
+
+      procedure Marker (Value, Forced : Boolean) is
+      begin
+         Append (Nodes, "{""type"":""boolean"",""constraints"":{""p"":" &
+                 Ada.Strings.Fixed.Trim (Probability, Ada.Strings.Both) &
+                 "},""was_forced"":" & Image (Forced) & ",""value"":" & Image (Value) & "}");
+      end Marker;
    begin
-      if N /= List_Size'Value (Wire.Field (P, "maximum"))
+      if Minimum > Maximum
         or Lo < -2**63 or Hi >= 2**63 or Lo > Hi
         or Wire.Field (P, "even_only") /= "" or Wire.Field (P, "multiple_of") /= ""
         or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= ""
@@ -145,10 +156,19 @@ procedure Worker is
       then
          raise Unsupported;
       end if;
+      if Variable then
+         declare
+            Extra : constant Long_Float := Long_Float'Min
+              (Long_Float (Natural'Max (Minimum, 5)), Long_Float (Maximum - Minimum) / 2.0);
+            P_Continue : constant Long_Float := 1.0 - 1.0 / (2.0 + Extra);
+         begin
+            Real_IO.Put (Probability, Long_Long_Float (P_Continue), Aft => 16, Exp => 3);
+         end;
+      end if;
       declare
          List : constant List_Recording := Replay_List
            (Blob, Ada.Strings.Fixed.Trim (Lo'Image, Ada.Strings.Both),
-            Ada.Strings.Fixed.Trim (Hi'Image, Ada.Strings.Both), N);
+            Ada.Strings.Fixed.Trim (Hi'Image, Ada.Strings.Both), Minimum, Maximum);
       begin
          for I in List.Values'Range loop
             declare
@@ -158,11 +178,19 @@ procedure Worker is
                   Append (Values, ",");
                   Append (Nodes, ",");
                end if;
+               if Variable then
+                  Marker (True, I <= Minimum);
+                  Append (Nodes, ",");
+               end if;
                Sum := Sum + X;
                Append (Values, Image (X));
                Append (Nodes, Node (Lo, Hi, X));
             end;
          end loop;
+         if Variable then
+            if List.Size > 0 then Append (Nodes, ","); end if;
+            Marker (False, List.Size = Maximum);
+         end if;
          Failed := Wire.Field (P, "fail_at") /= "" and then Sum >= Parse (Wire.Field (P, "fail_at"))
            and then (Wire.Field (P, "fail_through") = "" or else Sum <= Parse (Wire.Field (P, "fail_through")));
          return "{""blob"":""" & To_String (List.Blob) & """,""event"":{""phase"":""final"","

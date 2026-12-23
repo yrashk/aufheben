@@ -139,10 +139,19 @@ package body Hegel.Recordings is
    end Decimal;
 
    function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording is
+     (Replay_List (Blob, Lower, Upper, Size, Size));
+
+   function Replay_List (Blob, Lower, Upper : String; Minimum, Maximum : List_Size)
+     return List_Recording is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
-      Result : List_Recording (Size);
-      Tape : Unbounded_String := To_Unbounded_String (Character'Val (Size) & (1 .. 3 => ASCII.NUL));
+      Values : Decimal_Values (1 .. Maximum);
+      Used : List_Size := 0;
+      Variable : constant Boolean := Minimum /= Maximum;
+      Decision : Boolean := Variable;
+      Stopped : Boolean := False;
+      Tape : Unbounded_String := To_Unbounded_String ((1 .. 4 => ASCII.NUL));
+      Records : Natural;
 
       function Take (Count : Natural) return Positive is
          First : constant Positive := Pos;
@@ -179,7 +188,7 @@ package body Hegel.Recordings is
             X   : constant String := Decimal (Raw);
          begin
             Require (not Less (X, Lower) and not Less (Upper, X));
-            Result.Values (I) := To_Unbounded_String (X);
+            Values (I) := To_Unbounded_String (X);
             Append (Tape, ASCII.NUL & ASCII.LF & Character'Val (N mod 256)
                     & Character'Val (N / 256) & ASCII.NUL & ASCII.NUL & Raw);
          end;
@@ -189,10 +198,9 @@ package body Hegel.Recordings is
          Total : constant Natural := Count;
          Tag, Width, First, Len : Natural;
       begin
-         Require (Depth <= 100 and (Depth > 0 or Total >= Size));
+         Require (Depth <= 100);
          for I in 1 .. Total loop
             Tag := Octet;
-            if Depth = 0 and I <= Size then Require (Tag = 0); end if;
             case Tag is
                when 0 =>
                   Width := Octet;
@@ -206,21 +214,44 @@ package body Hegel.Recordings is
                when others => raise Constraint_Error;
             end case;
             First := Take (Len);
-            if Depth = 0 and I <= Size then
-               Require (Len <= 4096);
-               if Len = 0 or Width in 5 .. 9 then
-                  Keep (I, Data (First .. First + Len - 1) & ASCII.NUL);
+            if Depth = 0 and not Stopped and Used < Maximum then
+               if Decision then
+                  --  A required continuation consumes any well-formed slot.
+                  if Used >= Minimum then
+                     Require (Tag = 1);
+                     Stopped := Data (First) = ASCII.NUL;
+                  end if;
+                  if not Stopped then
+                     Append (Tape, ASCII.SOH & ASCII.SOH);
+                     Decision := False;
+                  end if;
                else
-                  Keep (I, Data (First .. First + Len - 1));
+                  Require (Tag = 0 and Len <= 4096);
+                  Used := Used + 1;
+                  if Len = 0 or Width in 5 .. 9 then
+                     Keep (Used, Data (First .. First + Len - 1) & ASCII.NUL);
+                  else
+                     Keep (Used, Data (First .. First + Len - 1));
+                  end if;
+                  Decision := Variable;
                end if;
             end if;
          end loop;
       end Choices;
    begin
-      Require (not Less (Upper, Lower));
+      Require (Minimum <= Maximum and not Less (Upper, Lower));
       Choices (0);
-      Result.Blob := Encode (Short_Envelope (To_String (Tape)));
-      return Result;
+      Require (Stopped or Used = Maximum);
+      Records := Used;
+      if Variable then
+         --  A forced stop at Maximum need not exist in the input.
+         Append (Tape, ASCII.SOH & ASCII.NUL);
+         Records := 2 * Used + 1;
+      end if;
+      Replace_Element (Tape, 1, Character'Val (Records mod 256));
+      Replace_Element (Tape, 2, Character'Val (Records / 256));
+      return (Size => Used, Values => Values (1 .. Used),
+              Blob => Encode (Short_Envelope (To_String (Tape))));
    end Replay_List;
 
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording is

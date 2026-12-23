@@ -4,6 +4,7 @@ import 'lib/hegel.dart';
 
 void main() {
   checkListReplay();
+  checkVariableReplay();
   // Reduced from seed 713414. Two header symbols need eight bits before
   // miniz_oxide redistributes code lengths to fit the seven-bit limit.
   const boundedHeader =
@@ -495,5 +496,63 @@ void checkListReplay() {
   });
   if (wide['blob'] != blob || wide['event']['verdict'] != 'fail') {
     throw StateError('Lost precision in a list sum');
+  }
+}
+
+void checkVariableReplay() {
+  const saved = 'AAUAAAABAAAKAQAAAAcBAAAKAQAAAP4BAA==';
+  Map replay(String input, int minimum, int maximum, {int limit = 5}) => run({
+    'op': 'replay',
+    'program': {
+      'kind': 'list',
+      'minimum': minimum,
+      'maximum': maximum,
+      'lo': -9,
+      'hi': 9,
+      'fail_at': 0,
+      'fail_through': limit,
+    },
+    'blob': input,
+  });
+  for (final (min, items, blob) in [
+    (0, '[]', 'AAEAAAABAA=='),
+    (1, '[7]', 'AAMAAAABAQAKAQAAAAcBAA=='),
+    (2, '[7, -2]', 'AAUAAAABAQAKAQAAAAcBAQAKAQAAAP4BAA=='),
+  ]) {
+    final r = replay(saved, min, 3);
+    final nodes = r['event']['choice_nodes'] as List;
+    if (r['blob'] != blob ||
+        r['event']['draws'].single.toString() != items ||
+        nodes.length != 2 * min + 1 ||
+        nodes.last['value'] ||
+        nodes.last['was_forced'])
+      throw StateError('Wrong continuation or consumed prefix');
+    for (var i = 0; i < min; i++) {
+      if (!nodes[2 * i]['value'] || !nodes[2 * i]['was_forced']) {
+        throw StateError('Missing required item');
+      }
+    }
+  }
+  if (replay(saved, 2, 3)['event']['verdict'] != 'fail' ||
+      replay(saved, 2, 3, limit: 4)['event']['verdict'] != 'pass') {
+    throw StateError('Incorrect inclusive failure window');
+  }
+  final full = replay('AAQAAAAACgEAAAACAAoBAAAAAQEBAAoBAAAAAQ==', 1, 2);
+  final nodes = full['event']['choice_nodes'] as List;
+  if (full['blob'] != 'AXicY2VgYGBkZOBiBNNwBgMAAe4AIw==' ||
+      !nodes.last['was_forced'] ||
+      nodes.last['constraints']['p'] != 0.6 ||
+      nodes[2]['was_forced'])
+    throw StateError('Expected a synthesized stop');
+  for (final invalid in [
+    'AAIAAAABAAAKAQAAAAc=',
+    'AAMAAAABAAAKAQAAAAcACgEAAAAB',
+  ]) {
+    try {
+      replay(invalid, 1, 3);
+      throw StateError('Accepted a missing or non-Boolean optional marker');
+    } on FormatException {
+      // Only forced markers may ignore the recorded type.
+    }
   }
 }

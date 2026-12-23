@@ -12,16 +12,18 @@ type
 
   TRecordedList = record
     Values: array of String;
+    ContinueProbability: Double;
     Blob: String;
   end;
 
+function ReplayIntegerList(const Blob, Lower, Upper: String; Minimum, Maximum: Integer): TRecordedList;
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
 function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
 function CompareInteger(const A, B: String): Integer;
 
 implementation
 
-uses Classes, Base64, ZStream, ShortDeflate;
+uses Classes, Base64, ZStream, ShortDeflate, Math;
 
 const
   MaxTape = 1024 * 1024;
@@ -115,9 +117,24 @@ begin
 end;
 
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
+begin
+  Result := ReplayIntegerList(Blob, Lower, Upper, Needed, Needed);
+end;
+
+function ReplayIntegerList(const Blob, Lower, Upper: String; Minimum, Maximum: Integer): TRecordedList;
 var
   Data, Body: String;
-  Posn: Integer;
+  Posn, Taken, CountOut: Integer;
+  VariableSize, WantElement, Done: Boolean;
+  Extra: Double;
+
+  procedure Marker(More: Boolean);
+  begin
+    Body := Body + #1 + Chr(Ord(More));
+    Inc(CountOut);
+    WantElement := More;
+    Done := not More;
+  end;
 
   procedure Capture(Index, Start, Size: Integer; Width: Byte);
   var
@@ -163,20 +180,38 @@ var
     Count, I, Size: Int64;
     Tag, Width: Byte;
     Start: Integer;
+    Element: Boolean;
   begin
     Require(Depth <= 100);
     Count := ReadCount;
-    if Depth = 0 then Require(Count >= Needed);
     for I := 1 to Count do begin
       Tag := ReadByte;
-      if (Depth = 0) and (I <= Needed) then Require(Tag = 0);
+      Element := (Depth = 0) and not Done and WantElement;
+      if Element then Require(Tag = 0)
+      else if (Depth = 0) and not Done then begin
+        { A required continuation consumes any single top-level record.
+          For an ordinary marker the record must contain a Boolean. }
+        if Taken < Minimum then Marker(True)
+        else begin
+          Require((Tag = 1) and (Posn <= Length(Data)));
+          Marker(Data[Posn] <> #0);
+        end;
+      end;
       case Tag of
         0: begin
           Width := ReadByte;
           Require(Width <= 10);
           if Width = 10 then Size := ReadCount else Size := 1 shl (Width mod 5);
           Start := Take(Size);
-          if (Depth = 0) and (I <= Needed) then Capture(I-1, Start, Size, Width);
+          if Element then begin
+            Capture(Taken, Start, Size, Width);
+            Inc(Taken);
+            Inc(CountOut);
+            WantElement := not VariableSize;
+            Done := Taken = Maximum;
+            { At the limit, synthesize a stop even if no record remains. }
+            if Done and VariableSize then Marker(False);
+          end;
         end;
         1: Take(1);
         2: Take(8);
@@ -189,13 +224,28 @@ var
   end;
 
 begin
-  Require((Needed >= 0) and (Needed <= 1024));
+  Require((Minimum >= 0) and (Minimum <= Maximum) and (Maximum <= 1024));
   Require(CompareInteger(Lower, Upper) <= 0);
   Data := Unpack(Blob);
-  SetLength(Result.Values, Needed);
-  Body := Chr(Needed and 255) + Chr(Needed shr 8) + #0#0;
+  SetLength(Result.Values, Maximum);
+  VariableSize := Minimum <> Maximum;
+  Result.ContinueProbability := 0;
+  if VariableSize then begin
+    Extra := Min(Double(Max(Minimum, 5)), (Maximum - Minimum) / 2);
+    Extra := 1.0 / (2.0 + Extra);
+    Result.ContinueProbability := 1.0 - Extra;
+  end;
+  Done := Maximum = 0;
+  WantElement := not VariableSize;
+  Taken := 0;
+  CountOut := 0;
+  Body := #0#0#0#0;
   Posn := 1;
   Choices(0);
+  Require(Done);
+  SetLength(Result.Values, Taken);
+  Body[1] := Chr(CountOut and 255);
+  Body[2] := Chr(CountOut shr 8);
   Result.Blob := EncodeStringBase64(Envelope(Body));
 end;
 

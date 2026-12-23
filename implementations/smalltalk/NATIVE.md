@@ -74,12 +74,19 @@ tags preserve signedness. The arbitrary-width tag uses little-endian
 two’s complement. The encoder writes the consumed prefix with each
 integer in its shortest signed representation.
 
-The [worker](Protocol.st) replays lists of 0–1,024 integers with a fixed
-length. It checks each consumed choice against the current bounds before
-drawing from the saved prefix. One list draw contains the values and each
+The [worker](Protocol.st) replays lists of 0–1,024 integers. It checks
+each consumed integer against the current bounds before recording it. One list draw contains the values and each
 integer has its own choice node. The inclusive failure window applies to
-the sum, which is zero for an empty list. Variable-length replay and list
-generation remain open.
+the sum, which is zero for an empty list.
+
+When the length bounds differ, `replayList:minimum:maximum:from:to:`
+consumes a marker before each integer and a final stop. Required
+continuations and the maximum-length stop consume any available slot.
+The forced final stop may be absent. Optional decisions require a
+Boolean. `encodeAll:withMarkers:` saves these decisions, while fixed
+lists still use the integer-only encoding. The native tests check the
+sum window, optional marker errors and the exact compressed recording
+after restoring an omitted stop. List generation remains open.
 
 `AufhebenShortDeflate` implements a single DEFLATE block in Pharo,
 following the [Python encoder](../python/hegel/short_deflate.py) and

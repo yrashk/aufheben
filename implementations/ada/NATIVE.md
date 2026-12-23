@@ -37,7 +37,7 @@ integer takes the first alternative to the shrink target, moving up
 when possible and down otherwise. Singleton ranges stay fixed. Five proposals
 may follow each fresh callback starting with the tenth.
 
-[Hegel.Recordings](hegel-recordings.adb) reads one integer or a fixed list of integers from a V1
+[Hegel.Recordings](hegel-recordings.adb) reads one integer or a list of integers from a V1
 recording and validates the remaining declared records through 100 nested
 clones. The worker can apply an affine map while retaining the raw choice.
 `Replay_Decimal` converts signed bytes directly to decimal and compares
@@ -60,15 +60,23 @@ Ada now redistributes the lengths to fit seven bits. The two
 [signed-list batches](../../properties/README.md#replay-signed-lists-across-a-compression-boundary)
 each matched 171 requests, including changed thresholds and unread suffixes.
 
-## Fixed integer list replay
+## Integer list replay
 
-`Replay_List` uses the requested length to read a prefix. Values are
-returned as decimal strings. The worker supports signed 64-bit bounds
-and adds the readings in 128 bits.
-The worker accepts `kind=list` on replay when `minimum` and `maximum`
-agree and fall between 0 and 255. The entire declared suffix must parse,
-but only the consumed prefix is checked against the bounds and saved.
-The result has one list draw, one node per element and a failure when
-the sum falls inside `fail_at` through `fail_through` inclusive. Omit
-`fail_through` for a lower threshold alone. Variable lengths, filters
-on lists, list generation and shrinking remain open.
+Call `Replay_List` with a single size for a fixed prefix, or supply
+`Minimum` and `Maximum`. The result's `Size` counts consumed readings.
+The [reader](hegel-recordings.adb) returns decimal strings.
+
+The worker accepts sizes from 0 to 255, signed 64-bit bounds and a
+128-bit sum. Equal length bounds consume only integers. Different
+bounds introduce a Boolean before each integer and a final stop.
+Below the minimum, a forced continuation consumes any valid choice.
+At the maximum the reader writes a forced stop even if no slot
+remains. Between those limits, an ordinary decision requires a Boolean.
+The entire declared suffix must parse. Only consumed elements are
+range-checked and saved.
+
+The sum fails inside the inclusive window from `fail_at` through
+`fail_through`. Omit `fail_through` for a lower threshold alone.
+The [marker comparison](../../properties/variable_markers.py) matched
+432 requests per seed at 8423141 and 8423149. List generation, shrinking
+and filtered replay remain open.

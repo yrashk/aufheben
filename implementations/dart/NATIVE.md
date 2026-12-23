@@ -56,8 +56,19 @@ as it consumes a value, so a short recording fails without allocating
 space for the requested length. The worker reports a single list draw,
 one choice node per element and a recording of the consumed prefix. It
 compares the exact sum with an inclusive failure window starting at
-`fail_at` and optionally ending at `fail_through`. Variable-length list
-replay, list generation and automatic shrinking remain open.
+`fail_at` and optionally ending at `fail_through`.
+
+`replayBoundedIntegerList` also accepts different minimum and maximum
+lengths. It records forced decisions before the minimum and at the
+maximum. A forced decision consumes any complete slot, even one of
+another type. The final forced stop can be missing. Optional decisions
+must consume Booleans. `boundedIntegerRecording` writes the decisions
+actually taken, including the stop. Both methods use the original
+integer-only format for equal length bounds.
+
+Run `dart test.dart` to check changed length and sum bounds, rejected
+optional markers and exact replay of a missing forced stop. List
+generation and automatic shrinking remain open.
 
 ## Mapped fields
 

@@ -38,21 +38,33 @@ function ReplayList(P: TJSONObject; const Blob: String): String;
 var
   Tape: TRecordedList;
   A, B, Values, Nodes, Constraints, Verdict, Value: String;
-  N, I: Integer;
+  N, I, Minimum, Maximum: Integer;
   Sum: Int64;
+  Probability: String;
+
+  function Marker(Index: Integer): String;
+  const Bool: array[Boolean] of String = ('false', 'true');
+  begin
+    Result := '{"type":"boolean","value":' + Bool[Index < N]
+      + ',"was_forced":' + Bool[(Index < Minimum) or (Index = Maximum)]
+      + ',"constraints":{"p":' + Probability + '}}';
+  end;
 begin
   for I := 0 to P.Count-1 do
     case P.Names[I] of
       'kind','lo','hi','minimum','maximum','fail_at','fail_through': ;
       else raise EUnsupported.Create('list replay modifier');
     end;
-  N := StrToInt(Digits(P.Elements['minimum']));
-  if (N < 0) or (N > 1024) or (IntToStr(N) <> Digits(P.Elements['minimum']))
-     or (IntToStr(N) <> Digits(P.Elements['maximum'])) then
-    raise EUnsupported.Create('fixed list length');
+  Minimum := StrToInt(Digits(P.Elements['minimum']));
+  Maximum := StrToInt(Digits(P.Elements['maximum']));
+  if (IntToStr(Minimum) <> Digits(P.Elements['minimum']))
+     or (IntToStr(Maximum) <> Digits(P.Elements['maximum'])) then
+    raise EUnsupported.Create('list length');
   A := Digits(P.Elements['lo']);
   B := Digits(P.Elements['hi']);
-  Tape := ReplayIntegers(Blob, A, B, N);
+  Tape := ReplayIntegerList(Blob, A, B, Minimum, Maximum);
+  N := Length(Tape.Values);
+  Probability := FloatToStrF(Tape.ContinueProbability, ffFixed, 18, 18);
   Constraints := ',"was_forced":false,"constraints":{"min_value":' + Tagged(A)
     + ',"max_value":' + Tagged(B) + ',"weights":null,"shrink_towards":0}}';
   Values := '';
@@ -63,6 +75,7 @@ begin
       Values := Values + ',';
       Nodes := Nodes + ',';
     end;
+    if Minimum <> Maximum then Nodes := Nodes + Marker(I) + ',';
     if (CompareInteger(Tape.Values[I], '-9223372036854775808') < 0)
        or (CompareInteger(Tape.Values[I], '9223372036854775807') > 0) then
       raise EUnsupported.Create('list element outside Int64');
@@ -70,6 +83,10 @@ begin
     Value := Tagged(Tape.Values[I]);
     Values := Values + Value;
     Nodes := Nodes + '{"type":"integer","value":' + Value + Constraints;
+  end;
+  if Minimum <> Maximum then begin
+    if N > 0 then Nodes := Nodes + ',';
+    Nodes := Nodes + Marker(N);
   end;
   Verdict := ReplayVerdict(P, IntToStr(Sum));
   Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict

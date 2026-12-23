@@ -26,6 +26,7 @@ copy "recordings-data.cpy".
 01 replay-affine usage binary-char.
 01 replay-list usage binary-char.
 01 replay-index usage binary-long.
+01 replay-p pic 9.9(18).
 01 replay-result pic s9(37) packed-decimal.
 01 replay-scale pic s9(18) packed-decimal.
 01 replay-offset pic s9(18) packed-decimal.
@@ -539,7 +540,7 @@ replay-case.
     move '"fail_through":' to field-name perform replay-field move field-token to replay-ceiling
     if rec-ok = 0 perform unsupported exit paragraph end-if
     if replay-list = 1
-        perform fixed-list-replay
+        perform bounded-list-replay
     else
         perform rec-replay
         move rec-value to replay-draw
@@ -580,9 +581,26 @@ replay-case.
         display ']],"choice_nodes":[' with no advancing
         perform varying replay-index from 1 by 1 until replay-index > rec-list-size
             if replay-index > 1 display ',' with no advancing end-if
+            if rec-list-mode = 2
+                move 'false' to forced-text
+                if replay-index <= rec-list-min move 'true' to forced-text end-if
+                move rec-list-probability to replay-p
+                display '{"type":"boolean","value":true,"was_forced":'
+                    function trim(forced-text) ',"constraints":{"p":' replay-p '}},'
+                    with no advancing
+            end-if
             move rec-element(replay-index) to replay-number
             perform display-node
         end-perform
+        if rec-list-mode = 2
+            if rec-list-size > 0 display ',' with no advancing end-if
+            move 'false' to forced-text
+            if rec-list-size = rec-list-max move 'true' to forced-text end-if
+            move rec-list-probability to replay-p
+            display '{"type":"boolean","value":false,"was_forced":'
+                function trim(forced-text) ',"constraints":{"p":' replay-p '}}'
+                with no advancing
+        end-if
     else
         move replay-draw to replay-number perform display-integer
         display '],"choice_nodes":[' with no advancing
@@ -591,22 +609,20 @@ replay-case.
     end-if
     display ']}}'.
 
-fixed-list-replay.
+bounded-list-replay.
     move '"minimum":' to field-name perform extract-field
     if function length(function trim(field-token)) > 2
        or function trim(field-token) is not numeric
         move 0 to rec-ok exit paragraph
     end-if
-    compute rec-list-size = function numval(field-token)
+    compute rec-list-min = function numval(field-token)
     move '"maximum":' to field-name perform extract-field
     if function length(function trim(field-token)) > 2
        or function trim(field-token) is not numeric
         move 0 to rec-ok exit paragraph
     end-if
-    if function numval(field-token) not = rec-list-size
-        move 0 to rec-ok exit paragraph
-    end-if
-    perform rec-replay-list
+    compute rec-list-max = function numval(field-token)
+    perform rec-replay-bounded-list
     move rec-list-sum to replay-text
     move function trim(replay-text) to replay-draw.
 

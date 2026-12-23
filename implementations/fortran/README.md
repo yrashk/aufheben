@@ -102,6 +102,38 @@ and all three values fit.
 See [the native tests](recording_tests.f90) for the empty slice and
 a recording whose third choice is a Boolean.
 
+## Read past an old stop
+
+A sensor stored −1 and 4. A stop marker before each reading says the
+reader may finish there. What happens when the property requires two
+readings instead of one?
+
+Try this in [replay.f90](replay.f90) and run `make build/replay && build/replay`.
+
+```fortran
+program replay
+  use recordings
+  implicit none
+  character(*),parameter :: saved='AAUAAAABAAAKAQAAAP8BAAAKAQAAAAQBAA=='
+  type(recorded_integer) :: readings(3)
+  character(:),allocatable :: canonical
+  integer :: minimum,used,i
+  logical :: ok
+
+  do minimum=1,2
+     call replay_list(saved,'-9','9',readings,canonical,ok,minimum,used)
+     if(.not.ok)error stop 'invalid recording'
+     print '(*(a,1x))',(readings(i)%value,i=1,used)
+  end do
+end program
+```
+
+The first line shows `-1`. The reader needs one value, so it ignores
+the first stop and honors the second. The next line shows `-1 4`.
+Both readings are now required, so the reader continues through both
+stops. In each run the maximum is three. Setting the minimum equal to
+the maximum would select a fixed list, which has no stop markers.
+
 ## When does one byte matter?
 
 Take two positive integers whose recordings each occupy 47 bytes before

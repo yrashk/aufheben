@@ -23,13 +23,19 @@ The decoded tape limit is 1 MiB and each consumed integer may use up to
 4,096 bytes. The worker also supports checked signed 64-bit affine
 projections. Generation still uses the existing bounded sampler.
 
-The [worker](worker.pas) replays fixed lists of 0–1,024 integers. It
+The [worker](worker.pas) replays integer lists with length bounds from zero through 1,024. It
 checks the interval on the consumed prefix only, returns one list draw,
 and evaluates the sum against an inclusive failure window. List elements
-and running sums must fit signed 64-bit integers. It rejects shorter
-recordings and variable lengths. An empty list sums to zero.
+and running sums must fit signed 64-bit integers. An empty list sums to zero.
 
-General shrinking, variable-length list replay, standalone corpus verification,
+`ReplayIntegerList` reads a continuation slot before each variable-length
+element. Before the minimum, the slot can contain any well-formed record.
+At the maximum the stop is forced even if the recording ends there.
+An ordinary decision must be a Boolean. Fixed lists use the same parser
+without continuation slots. The worker reports the current continuation
+probability, the forced flags and the canonical consumed choices.
+
+General shrinking, standalone corpus verification,
 wider integer generation and collection generation remain open. Structural copy
 proposals cover dependent triples and fixed mixed products. Public
 properties can still draw multiple values with dynamic bounds.

@@ -4,11 +4,28 @@ part of 'hegel.dart';
 String integerBlob(BigInt value) => integerRecording([value]);
 
 /// Serialize the consumed integer prefix in draw order.
-String integerRecording(List<BigInt> values) {
+String integerRecording(List<BigInt> values) => _recordIntegers(values, false);
+
+/// Encode a bounded list using an explicit continuation for each element
+/// and a stop after the last. Equal bounds use the fixed-length format.
+String boundedIntegerRecording(
+  List<BigInt> values, {
+  required int minimum,
+  required int maximum,
+}) {
+  if (minimum < 0 || values.length < minimum || values.length > maximum) {
+    throw ArgumentError('List length outside bounds');
+  }
+  return _recordIntegers(values, minimum != maximum);
+}
+
+String _recordIntegers(List<BigInt> values, bool variable) {
   final out = BytesBuilder();
-  final header = ByteData(5)..setUint32(1, values.length, Endian.little);
+  final count = variable ? 2 * values.length + 1 : values.length;
+  final header = ByteData(5)..setUint32(1, count, Endian.little);
   out.add(header.buffer.asUint8List());
   for (final value in values) {
+    if (variable) out.add(const [1, 1]);
     // BigInt.bitLength excludes the sign bit, including for negative values.
     final width = value.bitLength ~/ 8 + 1;
     final raw = Uint8List(6 + width);
@@ -25,6 +42,7 @@ String integerRecording(List<BigInt> values) {
     }
     out.add(raw);
   }
+  if (variable) out.add(const [1, 0]);
   final raw = out.takeBytes();
   if (raw.length - 1 <= 1024) {
     final packed = _packShort(Uint8List.sublistView(raw, 1));
@@ -38,7 +56,50 @@ String integerRecording(List<BigInt> values) {
 class _Tape {
   final ByteData data;
   int offset = 0;
-  _Tape(this.data);
+  late int remaining;
+  _Tape(this.data) {
+    remaining = count();
+  }
+
+  factory _Tape.open(String blob) {
+    final bytes = base64Decode(blob);
+    if (bytes.isEmpty) throw const FormatException('Missing tape envelope');
+    final raw = switch (bytes.first) {
+      0 => Uint8List.sublistView(bytes, 1),
+      1 => inflateRecording(bytes.sublist(1)),
+      _ => throw const FormatException('Unknown tape envelope'),
+    };
+    return _Tape(ByteData.sublistView(raw));
+  }
+
+  bool boolean() {
+    if (remaining == 0 || byte() != 1)
+      throw const FormatException('Expected a list marker');
+    remaining--;
+    return byte() != 0;
+  }
+
+  BigInt integer(TestCase tc, BigInt low, BigInt high) {
+    if (remaining == 0) throw const FormatException('Not enough choices');
+    remaining--;
+    if (byte() != 0) throw const FormatException('Expected an integer choice');
+    final tag = byte();
+    final width = integerWidth(tag);
+    final start = take(width);
+
+    var x = BigInt.zero;
+    if (width != 0) {
+      final hex = StringBuffer();
+      for (var i = start + width - 1; i >= start; i--) {
+        hex.write(data.getUint8(i).toRadixString(16).padLeft(2, '0'));
+      }
+      x = BigInt.parse(hex.toString(), radix: 16);
+      if (tag < 5 || tag == 10) x = x.toSigned(8 * width);
+    }
+    if (x < low || x > high)
+      throw ArgumentError('Integer outside replay domain');
+    return tc._wide(low, high, x);
+  }
 
   int take(int count) {
     if (count > data.lengthInBytes - offset)
@@ -106,41 +167,47 @@ class _Tape {
   String blob,
   Iterable<(BigInt, BigInt)> bounds,
 ) {
-  final bytes = base64Decode(blob);
-  if (bytes.isEmpty) throw const FormatException('Missing tape envelope');
-  final raw = switch (bytes.first) {
-    0 => Uint8List.sublistView(bytes, 1),
-    1 => inflateRecording(bytes.sublist(1)),
-    _ => throw const FormatException('Unknown tape envelope'),
-  };
-  final tape = _Tape(ByteData.sublistView(raw));
-  final count = tape.count();
-
+  final tape = _Tape.open(blob);
   final values = <BigInt>[];
   final tc = TestCase._(null);
   for (final (low, high) in bounds) {
-    if (values.length == count)
-      throw const FormatException('Not enough choices');
-    if (tape.byte() != 0)
-      throw const FormatException('Expected an integer choice');
-    final tag = tape.byte();
-    final width = tape.integerWidth(tag);
-    final start = tape.take(width);
-
-    var x = BigInt.zero;
-    if (width != 0) {
-      final hex = StringBuffer();
-      for (var i = start + width - 1; i >= start; i--) {
-        hex.write(raw[i].toRadixString(16).padLeft(2, '0'));
-      }
-      x = BigInt.parse(hex.toString(), radix: 16);
-      if (tag < 5 || tag == 10) x = x.toSigned(8 * width);
-    }
-    if (x < low || x > high)
-      throw ArgumentError('Integer outside replay domain');
-    values.add(tc._wide(low, high, x));
+    values.add(tape.integer(tc, low, high));
   }
-  tape.skip(count - values.length, 0);
+  tape.skip(tape.remaining, 0);
+  return (values, tc);
+}
+
+/// Replay a list where the bounds determine which markers are forced.
+/// An obligatory marker consumes a slot regardless of its stored type.
+/// The forced final stop can also be reconstructed on an exhausted tape.
+(List<BigInt>, TestCase) replayBoundedIntegerList(
+  String blob,
+  BigInt low,
+  BigInt high, {
+  required int minimum,
+  required int maximum,
+}) {
+  if (minimum == maximum)
+    return replayIntegerList(blob, low, high, length: minimum);
+  if (low > high || minimum < 0 || minimum > maximum) {
+    throw ArgumentError('Invalid list bounds');
+  }
+  final p = 1 - 1 / (2 + min(max(minimum, 5), (maximum - minimum) / 2));
+  final tape = _Tape.open(blob);
+  final values = <BigInt>[];
+  final tc = TestCase._(null);
+  while (true) {
+    final forced = values.length < minimum || values.length == maximum;
+    final more = forced ? values.length < minimum : tape.boolean();
+    if (forced && tape.remaining != 0) {
+      tape.skip(1, 0);
+      tape.remaining--;
+    }
+    tc._record('boolean', more, {'p': p}, forced: forced);
+    if (!more) break;
+    values.add(tape.integer(tc, low, high));
+  }
+  tape.skip(tape.remaining, 0);
   return (values, tc);
 }
 

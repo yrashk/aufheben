@@ -8,6 +8,18 @@
 *> Fixed lists have no length marker on tape. Supply rec-list-size separately.
 01 rec-list-size usage binary-long.
 01 rec-list-sum usage binary-long-long.
+*> rec-replay-bounded-list takes these bounds and returns rec-list-size.
+01 rec-list-min usage binary-long.
+01 rec-list-max usage binary-long.
+01 rec-list-probability pic 9v9(18) packed-decimal.
+01 rec-denominator usage binary-long.
+01 rec-factor usage binary-long.
+01 rec-units pic 9(19) packed-decimal.
+01 rec-next usage binary-char.
+    88 rec-done value 0.
+    88 rec-marker value 1.
+    88 rec-integer value 2.
+01 rec-capture usage binary-char.
 01 rec-list-values.
     02 rec-element pic x(11) occurs 96.
 01 rec-list-mode usage binary-char.

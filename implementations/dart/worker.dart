@@ -165,17 +165,15 @@ Map replayList(Map p, String blob) {
     'fail_through',
   };
   final n = p['minimum'];
-  if (n is! int ||
-      p['maximum'] is! int ||
-      p['maximum'] != n ||
-      !p.keys.every(fields.contains)) {
-    throw UnsupportedError('Expected a fixed integer list');
+  if (n is! int || p['maximum'] is! int || !p.keys.every(fields.contains)) {
+    throw UnsupportedError('Expected an integer list');
   }
-  final (values, tc) = replayIntegerList(
+  final (values, tc) = replayBoundedIntegerList(
     blob,
     big(p['lo']),
     big(p['hi']),
-    length: n,
+    minimum: n,
+    maximum: p['maximum'],
   );
   final sum = values.fold(BigInt.zero, (a, b) => a + b);
   final fails =
@@ -189,7 +187,7 @@ Map replayList(Map p, String blob) {
       'choice_nodes': tc.choices,
       'verdict': fails ? 'fail' : 'pass',
     },
-    'blob': integerRecording(values),
+    'blob': boundedIntegerRecording(values, minimum: n, maximum: p['maximum']),
   };
 }
 

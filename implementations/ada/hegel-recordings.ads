@@ -25,5 +25,9 @@ package Hegel.Recordings is
    --  Consume exactly Size top-level integers. Validate the suffix but
    --  do not include it in the saved recording.
    function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording;
+   --  With different bounds, read a decision before each value and
+   --  record the stop. The result's Size is the actual number of values.
+   function Replay_List (Blob, Lower, Upper : String; Minimum, Maximum : List_Size)
+     return List_Recording;
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording;
 end Hegel.Recordings;
