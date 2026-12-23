@@ -628,6 +628,14 @@ class CatalogTest(unittest.TestCase):
             build.baselines(data)
             build.findings()
 
+        for filename, body in pages.items():
+            if filename.startswith('implementation-'):
+                for language, code in re.findall(r'<pre><code class="language-([^"]+)">(.*?)</code>',
+                                                 body, re.S):
+                    if language not in ('text', 'sh', 'bash'):
+                        self.assertIn('<span class=', code, (filename, language))
+                        self.assertNotIn('class="err"', code, (filename, language))
+
         for key in ('language', 'group', 'matches'):
             self.assertEqual(pages['index.html'].count(f'data-sort="{key}"'), 1)
         # Verify the visible ranking as well as the score calculation.

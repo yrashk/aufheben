@@ -1,6 +1,7 @@
 """Highlight guide examples whose fence names are absent or ambiguous in Pygments."""
-from pygments.lexer import RegexLexer, words
+from pygments.lexer import RegexLexer, inherit, words
 from pygments.lexers import get_lexer_by_name
+from pygments.lexers.ml import OcamlLexer
 from pygments.token import Comment, Keyword, Name, Number, Operator, Punctuation, String, Text
 
 
@@ -72,7 +73,12 @@ class OdinLexer(RegexLexer):
     )
 
 
-LOCAL = {'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
+class GuideOcamlLexer(OcamlLexer):
+    # Pygments 2.19 only recognizes byte escapes in OCaml strings.
+    tokens = {'escape-sequence': [(r'\\u\{[0-9a-fA-F]{1,6}\}', String.Escape), inherit]}
+
+
+LOCAL = {'ocaml': GuideOcamlLexer, 'blood': BloodLexer, 'clever': CleverLexer, 'cleverlang': CleverLexer,
          'clvr': CleverLexer, 'v': VLexer, 'vlang': VLexer, 'odin': OdinLexer}
 
 
