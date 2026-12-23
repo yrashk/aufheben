@@ -22,7 +22,7 @@ obj.func "replay"
     ld r1, [ctx + 24]
     jeq r1, 0, ready
     ld r6, [r1 + 0]
-    jgt r6, 10, invalid
+    jgt r6, 96, invalid
     st4 [s4 + 0], r6
     set r2, 4
     st [r1 + 32], r2
@@ -139,29 +139,39 @@ header:
     st4 [s4 + 6], r1
     jmp next_record
 
-; Read an unsigned byte from a signed or legacy integer. Extra bytes
-; must be zero. A one-byte negative is never a legal list element.
+; Decode from most significant byte down, checking that each partial
+; result fits signed 32 bits. Redundant sign extension is harmless.
 element:
     mov r3, s1
     sub r3, s0
     jgt r1, r3, invalid
+    add s0, r1
     set r3, 0
     jeq r1, 0, in_range
-    ld1 r3, [s0 + 0]
-    add s0, 1
+    jeq r0, 10, signed_element
+    jge r0, 5, element_byte
+signed_element:
+    ld1 r3, [s0 + -1]
+    shl r3, 56
+    sar r3, 63
+element_byte:
+    ; Start at the high byte, leaving s0 at the next record.
+    mov r4, s0
+    sub r4, 1
+element_loop:
+    ld1 r5, [r4 + 0]
+    shl r3, 8
+    add r3, r5
+    mov r5, r3
+    shl r5, 32
+    sar r5, 32
+    jne r5, r3, invalid
+    sub r4, 1
     sub r1, 1
-    jne r1, 0, padding
-    jlt r3, 128, in_range
-    jlt r0, 5, invalid
-    jeq r0, 10, invalid
-    jmp in_range
-padding:
-    ld1 r4, [s0 + 0]
-    jne r4, 0, invalid
-    add s0, 1
-    sub r1, 1
-    jne r1, 0, padding
+    jne r1, 0, element_loop
 in_range:
+    ld r4, [r2 + 48]
+    jlt r3, r4, invalid
     ld r4, [r2 + 8]
     jgt r3, r4, invalid
     ld r4, [r2 + 40]
@@ -169,16 +179,25 @@ in_range:
     st [r2 + 40], r4
     ld r4, [r2 + 0]
     sub r4, r6
+    shl r4, 2
     add r4, r2
-    st1 [r4 + 47], r3
-    ; Rebuild the consumed prefix with minimal signed little-endian fields.
+    st4 [r4 + 52], r3
+    ; Count the bytes needed to round-trip the sign bit.
+    set r1, 1
+    set r0, 56
+element_width:
+    mov r4, r3
+    shlv r4, r0
+    sarv r4, r0
+    jeq r4, r3, width_ready
+    add r1, 1
+    sub r0, 8
+    jmp element_width
+width_ready:
     ld r4, [r2 + 32]
     mov r5, s4
     add r5, r4
     set r0, 2560
-    set r1, 1
-    jlt r3, 128, write_element
-    set r1, 2
 write_element:
     st4 [r5 + 0], r0
     st4 [r5 + 2], r1

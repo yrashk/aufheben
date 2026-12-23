@@ -144,12 +144,13 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     }
     if (!strcmp(kind,"list")) {
         if (!endpoints || !read_number(get(p,"minimum"),0) || !read_number(get(p,"maximum"),3) ||
-            mpz_cmp(slots[0],slots[3]) || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[0],10)>0 ||
-            mpz_sgn(slots[1]) || mpz_cmp_ui(slots[2],1)<0 || mpz_cmp_ui(slots[2],255)>0 ||
+            mpz_cmp(slots[0],slots[3]) || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[0],96)>0 ||
+            !mpz_fits_sint_p(slots[1]) || !mpz_fits_sint_p(slots[2]) || mpz_cmp(slots[1],slots[2])>0 ||
             !mpz_fits_slong_p(slots[4]) || !mpz_fits_slong_p(slots[5]) ||
             get(p,"unique") || get(p,"element")) goto done;
         list.count=mpz_get_ui(slots[0]);
-        list.high=mpz_get_ui(slots[2]);
+        list.high=mpz_get_si(slots[2]);
+        list.low=mpz_get_si(slots[1]);
         list.floor=mpz_get_si(slots[4]);
         list.ceiling=endpoints==2 ? mpz_get_si(slots[5]) : INT64_MAX;
         devices.list=&list;
@@ -191,12 +192,12 @@ static int replay_request(Json *r, Json *p, const char *kind) {
                encoded,result==1?"pass":"fail");
         if (devices.list) {
             putchar('[');
-            for (U i=0;i<list.count;i++) printf("%s%u",i?",":"",list.values[i]);
+            for (U i=0;i<list.count;i++) printf("%s%d",i?",":"",list.values[i]);
             fputs("]],\"choice_nodes\":[",stdout);
             for (U i=0;i<list.count;i++)
-                printf("%s{\"type\":\"integer\",\"value\":%u,\"was_forced\":false,\"constraints\":"
-                       "{\"min_value\":0,\"max_value\":%u,\"weights\":null,\"shrink_towards\":0}}",
-                       i?",":"",list.values[i],(unsigned)list.high);
+                printf("%s{\"type\":\"integer\",\"value\":%d,\"was_forced\":false,\"constraints\":"
+                       "{\"min_value\":%ld,\"max_value\":%ld,\"weights\":null,\"shrink_towards\":0}}",
+                       i?",":"",list.values[i],list.low,list.high);
             puts("]}}");
             goto done;
         }

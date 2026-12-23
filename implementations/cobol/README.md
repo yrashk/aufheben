@@ -122,7 +122,7 @@ To try this in COBOL, use the copybooks from the negative balance example.
 ```
 
 Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
-The list can contain zero to 64 integers in the signed 16-bit range.
+The list can contain zero to 96 integers in the signed 32-bit range.
 
 ## Which recording should I keep?
 

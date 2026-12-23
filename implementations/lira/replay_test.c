@@ -64,5 +64,18 @@ int main(void) {
     assert(list.values[0]==255 && list.length==12 && work.tape[11]==0);
     const unsigned char negative[]={1,0,0,0,0,0,255};
     assert(!replay(&devices,negative,sizeof negative,&work));
+    list.low=INT32_MIN;
+    list.high=INT32_MAX;
+    list.floor=-1;
+    list.ceiling=-1;
+    const unsigned char extremes[]={2,0,0,0,0,2,0,0,0,128,0,2,255,255,255,127};
+    list.count=2;
+    assert(replay(&devices,extremes,sizeof extremes,&work)==2);
+    assert(list.values[0]==INT32_MIN && list.values[1]==INT32_MAX && list.sum==-1);
+    list.count=1;
+    const unsigned char too_big[]={1,0,0,0,0,7,0,0,0,128};
+    assert(!replay(&devices,too_big,sizeof too_big,&work));
+    list.count=97;
+    assert(!replay(&devices,empty,sizeof empty,&work));
     assert(loads==3);
 }

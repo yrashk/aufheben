@@ -116,9 +116,9 @@ uses signed 16-bit bounds.
 ## Fixed-length list replay
 
 `rec-replay-list` uses the scalar decoder and encoder. Set `rec-list-size`
-to a count from zero through 64 and supply signed 16-bit decimal bounds.
+to a count from zero through 96 and supply signed 32-bit decimal bounds.
 It checks each consumed integer, accumulates `rec-list-sum` in a signed
-32-bit field and returns the consumed choices in `rec-canonical`. Check
+64-bit field and returns the consumed choices in `rec-canonical`. Check
 `rec-ok` before reading these results. The parser checks the structure
 of all declared records, including the unused suffix. A request for more
 integers than the tape contains fails.

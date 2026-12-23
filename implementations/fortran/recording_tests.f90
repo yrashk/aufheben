@@ -5,7 +5,16 @@ program recording_tests
   logical :: ok
   character(*),parameter :: saved='AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY='
   character(*),parameter :: flag='AAMAAAAACgEAAAAHAAoBAAAACQEB'
-  type(recorded_integer) :: values(3)
+  ! Seed 713414 reduced to 31 elements. Two header symbols would need eight bits.
+  character(*),parameter :: bounded= &
+       'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd'// &
+       'VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT'// &
+       'W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw='
+  type(recorded_integer) :: values(3),signed_list(31)
+
+  call replay_list(bounded,'-32768','32767',signed_list,blob,ok)
+  if(.not.ok)error stop 'signed list replay'
+  if(blob/=bounded)error stop 'length-limited Huffman header'
 
   call replay_list(saved,'0','9',values(:2),blob,ok)
   if(.not.ok)error stop 'shorter list'

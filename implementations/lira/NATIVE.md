@@ -58,13 +58,14 @@ algorithm in [miniz_oxide 0.8.9](LICENSE.miniz) via Aufheben's
 [Python port](../python/hegel/short_deflate.py). The C transport provides
 50,000 zeroed scratch bytes and the output buffer. It uses the raw envelope
 when Lira returns zero. This includes ties, bodies outside 9–1,024 bytes
-and Huffman trees exceeding the supported code lengths. The independent
+and literal or distance codes longer than 15 bits. Lira redistributes
+header codes longer than seven bits. The independent
 [test driver](pack_test.c) uses system zlib to read Lira's output.
 
 ## Fixed list replay
 
-[replay.fi](replay.fi) also consumes a fixed prefix of zero to ten
-integer records. The lower bound is zero and the upper bound is 1–255.
+[replay.fi](replay.fi) also consumes a fixed prefix of zero to 96
+signed 32-bit integer records. The sum uses signed 64-bit arithmetic.
 Lira checks the signed value of each consumed field, accumulates the
 sum, tests an inclusive failure window and writes the consumed prefix.
 The [transport](worker.c) accepts signed 64-bit thresholds and supplies

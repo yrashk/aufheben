@@ -45,11 +45,50 @@ begin
   end;
 end;
 
-function Build(var Book: TBook; Minimum, Limit: Integer): Boolean;
+{ Count occupied slots at maximum depth after capping overlong codes.
+  Each split preserves capacity and lets us remove one deepest leaf. }
+procedure LimitWidths(var Book: TBook; Limit: Integer);
+var
+  Counts: array[1..15] of Integer;
+  Remaining: array[0..287] of Integer;
+  Occupied, I, W, Best: Integer;
+begin
+  FillChar(Counts,SizeOf(Counts),0);
+  for I := 0 to Book.Count-1 do begin
+    Remaining[I] := Book.Frequency[I];
+    W := Book.Width[I];
+    if W > Limit then W := Limit;
+    if W > 0 then Inc(Counts[W]);
+  end;
+  Occupied := 0;
+  for W := 1 to Limit do Occupied := 2*Occupied + Counts[W];
+  while Occupied > (1 shl Limit) do begin
+    Dec(Counts[Limit]);
+    W := Limit-1;
+    while Counts[W] = 0 do Dec(W);
+    Dec(Counts[W]);
+    Inc(Counts[W+1],2);
+    Dec(Occupied);
+  end;
+  { Assign shorter codes to heavier symbols, larger index first on ties. }
+  for W := 1 to Limit do
+    while Counts[W] > 0 do begin
+      Best := 0;
+      for I := 1 to Book.Count-1 do
+        if Remaining[I] >= Remaining[Best] then Best := I;
+      Book.Width[Best] := W;
+      Remaining[Best] := 0;
+      Dec(Counts[W]);
+    end;
+end;
+
+procedure Build(var Book: TBook; Minimum, Limit: Integer);
 var
   Weight, Parent: array[0..575] of Integer;
   I, J, A, B, Next: Integer;
+  Overlong: Boolean;
 begin
+  Overlong := False;
   FillChar(Weight, SizeOf(Weight), 0);
   FillChar(Parent, SizeOf(Parent), 0);
   Book.Count := Minimum;
@@ -84,10 +123,10 @@ begin
         Inc(Book.Width[I]);
         J := Parent[J];
       until Parent[J] = 0;
-      if Book.Width[I] > Limit then Exit(False);
+      if Book.Width[I] > Limit then Overlong := True;
     end;
+  if Overlong then LimitWidths(Book,Limit);
   AssignCodes(Book);
-  Result := True;
 end;
 
 function Envelope(const Body: RawByteString): RawByteString;
@@ -160,7 +199,7 @@ var
     Inc(Count);
   end;
 
-  function DynamicHeader: Boolean;
+  procedure DynamicHeader;
   var
     Tree: TBook;
     Widths: array[0..305] of Integer;
@@ -175,7 +214,8 @@ var
       Inc(RunCount);
     end;
   begin
-    if not Build(Lit,257,15) or not Build(Dist,1,15) then Exit(False);
+    Build(Lit,257,15);
+    Build(Dist,1,15);
     FillChar(Tree,SizeOf(Tree),0);
     Total := Lit.Count+Dist.Count;
     for K := 0 to Lit.Count-1 do Widths[K] := Lit.Width[K];
@@ -206,7 +246,7 @@ var
       for K := 1 to Left do Push(W,0,0);
       At := Stop;
     end;
-    if not Build(Tree,19,7) then Exit(False);
+    Build(Tree,19,7);
     Last := 18;
     while (Last > 3) and (Tree.Width[Order[Last]] = 0) do Dec(Last);
     Emit(5,3);
@@ -218,7 +258,6 @@ var
       Symbol(Tree,Runs[K].Symbol);
       Emit(Runs[K].Size,Runs[K].Slot);
     end;
-    Result := True;
   end;
 
 begin
@@ -270,7 +309,7 @@ begin
     for I := 0 to 31 do Dist.Width[I] := 5;
     AssignCodes(Lit);
     AssignCodes(Dist);
-  end else if not DynamicHeader then Exit;
+  end else DynamicHeader;
   for I := 0 to Count-1 do begin
     Symbol(Lit,Items[I].Symbol);
     if Items[I].Distance = 0 then Continue;

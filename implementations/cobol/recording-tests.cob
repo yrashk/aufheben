@@ -102,7 +102,7 @@ procedure division.
     if rec-ok not = 1 or rec-element(64) not = '0' or rec-list-sum not = 0 or rec-canonical not = rec-blob
         stop run returning 21
     end-if
-    move 65 to rec-list-size
+    move 97 to rec-list-size
     perform rec-replay-list
     if rec-ok not = 0 stop run returning 22 end-if
     *> Reduced from seed 713414. Two eight-bit header codes require
@@ -119,6 +119,25 @@ procedure division.
     if rec-ok not = 1 or rec-canonical not = rec-blob
         stop run returning 23
     end-if
+    *> Ninety-six copies of each signed 32-bit endpoint force a wide sum.
+    move '-2147483648' to rec-low
+    move '2147483647' to rec-high
+    move 96 to rec-list-size
+    move 'AXic7cYxDQAACAPBDkyoRArSIXXR5G+60euSLWMsbQeeoDWh' to rec-blob
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-element(96) not = '-2147483648'
+        or rec-list-sum not = -206158430208 or rec-canonical not = rec-blob
+        stop run returning 24
+    end-if
+    move 'AXic7caxDQAACMMwBiau5BNOL32jUjJE3nLTnqRDCKXpAbG5VDA=' to rec-blob
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-element(96) not = '2147483647'
+        or rec-list-sum not = 206158430112 or rec-canonical not = rec-blob
+        stop run returning 25
+    end-if
+    move '2147483648' to rec-high
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 26 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

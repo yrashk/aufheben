@@ -56,9 +56,45 @@ contains
     end do
   end subroutine
 
-  subroutine build(book,freq,minimum)
+  ! Cap the code lengths, then recover one slot per split at the
+  ! deepest allowed level. Equal frequencies favor the larger symbol.
+  subroutine limit_widths(book,freq,limit)
+    type(alphabet),intent(inout) :: book
+    integer,intent(in) :: freq(0:),limit
+    integer :: counts(limit),remaining(size(freq)),occupied,i,w
+    counts=0
+    do i=0,book%size-1
+       w=min(book%width(i),limit)
+       if(w>0)counts(w)=counts(w)+1
+    end do
+    occupied=0
+    do w=1,limit
+       occupied=2*occupied+counts(w)
+    end do
+    do while(occupied>2**limit)
+       counts(limit)=counts(limit)-1
+       w=limit-1
+       do while(counts(w)==0)
+          w=w-1
+       end do
+       counts(w)=counts(w)-1
+       counts(w+1)=counts(w+1)+2
+       occupied=occupied-1
+    end do
+    remaining=freq
+    do w=1,limit
+       do while(counts(w)>0)
+          i=maxloc(remaining,dim=1,back=.true.)
+          book%width(i-1)=w
+          remaining(i)=0
+          counts(w)=counts(w)-1
+       end do
+    end do
+  end subroutine
+
+  subroutine build(book,freq,minimum,limit)
     type(alphabet),intent(out) :: book
-    integer,intent(in) :: freq(0:),minimum
+    integer,intent(in) :: freq(0:),minimum,limit
     integer :: weight(0:575),parent(0:575),first,second,i,j,next
     book%size=minimum
     book%width=0
@@ -100,6 +136,7 @@ contains
        end do
        book%width(i)=max(1,book%width(i))
     end do
+    if(maxval(book%width)>limit)call limit_widths(book,freq,limit)
     call assign_codes(book)
   end subroutine
 
@@ -110,15 +147,12 @@ contains
     call put(out,book%code(symbol),book%width(symbol))
   end subroutine
 
-  subroutine dynamic_header(out,lit,dist,valid)
+  subroutine dynamic_header(out,lit,dist)
     type(writer),intent(inout) :: out
     type(alphabet),intent(in) :: lit,dist
-    logical,intent(out) :: valid
     type(alphabet) :: codes
     integer :: widths(308),hist(0:18),i,n,k,w,total,j,count
     type(token) :: runs(308)
-    valid=.false.
-    if(maxval(lit%width)>15.or.maxval(dist%width)>15)return
     total=lit%size+dist%size
     widths(:total)=[lit%width(:lit%size-1),dist%width(:dist%size-1)]
     i=1
@@ -156,8 +190,7 @@ contains
        k=runs(i)%symbol
        hist(k)=hist(k)+1
     end do
-    call build(codes,hist,19)
-    if(maxval(codes%width)>7)return
+    call build(codes,hist,19,7)
     count=19
     do while(count>4)
        if(codes%width(order(count))/=0)exit
@@ -174,7 +207,6 @@ contains
        call emit(out,codes,runs(i)%symbol)
        call put(out,runs(i)%span,runs(i)%distance)
     end do
-    valid=.true.
   end subroutine
 
   subroutine match(data,prior,i,initial,n,d)
@@ -260,7 +292,6 @@ contains
     type(alphabet) :: lit,dist
     type(token) :: items(max_body+1)
     integer :: data(max_body),lh(0:285),dh(0:19),n,i,count,s,k,a,b
-    logical :: valid
     saved=achar(0)//raw
     n=len(raw)
     if(n<9.or.n>max_body)return
@@ -295,10 +326,9 @@ contains
              dh(k)=dh(k)+1
           end if
        end do
-       call build(lit,lh,257)
-       call build(dist,dh,1)
-       call dynamic_header(out,lit,dist,valid)
-       if(.not.valid)return
+       call build(lit,lh,257,15)
+       call build(dist,dh,1,15)
+       call dynamic_header(out,lit,dist)
     end if
     do i=1,count
        s=items(i)%symbol

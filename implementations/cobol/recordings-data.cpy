@@ -7,9 +7,9 @@
 01 rec-ok usage binary-char.
 *> Fixed lists have no length marker on tape. Supply rec-list-size separately.
 01 rec-list-size usage binary-long.
-01 rec-list-sum usage binary-long.
+01 rec-list-sum usage binary-long-long.
 01 rec-list-values.
-    02 rec-element pic x(6) occurs 64.
+    02 rec-element pic x(11) occurs 96.
 01 rec-list-mode usage binary-char.
 01 rec-needed usage binary-long.
 01 rec-taken usage binary-long.

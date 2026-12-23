@@ -11,7 +11,7 @@ import (
 // Single-block V1 tapes follow miniz_oxide 0.8.9 (LICENSE.miniz) and RFC 1951.
 type blockItem struct{ symbol, value, extra int }
 
-func blockWidths(symbols []int, minimum int) []int {
+func blockWidths(symbols []int, minimum, limit int) []int {
 	for _, v := range symbols {
 		minimum = max(minimum, v+1)
 	}
@@ -47,6 +47,39 @@ func blockWidths(symbols []int, minimum int) []int {
 		}
 		q[1] = node{q[0].weight + q[1].weight, serial, leaves}
 		q = q[1:]
+	}
+	if slices.Max(sizes) > limit {
+		// Each split plus removal frees one slot at the deepest level.
+		bins := make([]int, limit+1)
+		occupied := 0
+		var ranked []int
+		for i, w := range sizes {
+			if w == 0 {
+				continue
+			}
+			k := min(w, limit)
+			bins[k]++
+			occupied += 1 << (limit - k)
+			ranked = append(ranked, i)
+		}
+		for ; occupied > 1<<limit; occupied-- {
+			bins[limit]--
+			k := limit - 1
+			for bins[k] == 0 {
+				k--
+			}
+			bins[k]--
+			bins[k+1] += 2
+		}
+		sort.SliceStable(ranked, func(i, j int) bool { return counts[ranked[i]] < counts[ranked[j]] })
+		w := limit
+		for _, i := range ranked {
+			for bins[w] == 0 {
+				w--
+			}
+			sizes[i] = w
+			bins[w]--
+		}
 	}
 	return sizes
 }
@@ -196,17 +229,14 @@ func shortDeflate(data []byte) []byte {
 				offsets = append(offsets, slot(distances, t.extra))
 			}
 		}
-		lit = blockWidths(symbols, 257)
-		dist = blockWidths(offsets, 1)
+		lit = blockWidths(symbols, 257, 15)
+		dist = blockWidths(offsets, 1, 15)
 		packed := blockRuns(slices.Concat(lit, dist))
 		symbols = nil
 		for _, t := range packed {
 			symbols = append(symbols, t.symbol)
 		}
-		sizes := blockWidths(symbols, 19)
-		if slices.Max(sizes) > 7 {
-			return nil
-		}
+		sizes := blockWidths(symbols, 19, 7)
 		table := blockCodes(sizes)
 		order := []int{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
 		n := 4

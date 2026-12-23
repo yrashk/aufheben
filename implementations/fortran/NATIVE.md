@@ -108,9 +108,14 @@ Generation and shrinking retain their existing limits.
 under [its MIT license](LICENSE.miniz). It builds a single DEFLATE
 block, using fixed Huffman codes for bodies of 9–47 bytes and dynamic
 codes for 48–1,024 bytes. It emits the compressed form only if the
-entire zlib stream is shorter. Ties, bodies outside this range and
-code lengths beyond the format limits fall back to raw bytes. These
-fallbacks can differ from the Rust encoder on longer or unusual inputs.
+entire zlib stream is shorter. Ties stay raw.
+
+The writer limits codes to 15 bits for data and seven bits for the
+header. When a code exceeds the limit, it redistributes lengths by
+frequency and symbol order as miniz_oxide does. The regression test
+uses 31 signed integers reduced from seed 713414. Two header symbols
+would otherwise need eight bits. Bodies over 1,024 bytes stay raw and
+can differ from the reference.
 
 The reader still uses system zlib. To compare the writer to the pinned
 reference after `make test`, run from `properties` in the oracle environment.

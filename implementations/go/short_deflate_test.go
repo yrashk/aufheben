@@ -74,3 +74,14 @@ func TestWideOffsetShrink(t *testing.T) {
 		}
 	}
 }
+
+func TestHeaderLengthLimit(t *testing.T) {
+	const saved = "AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQBydVBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhTW4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw="
+	tape, err := choices(saved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := blob(tape); err != nil || got != saved {
+		t.Fatal(got, err)
+	}
+}

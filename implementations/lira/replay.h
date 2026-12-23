@@ -1,9 +1,11 @@
 // Shared layout for the Lira replay routine, JSON transport and direct tests.
 struct list_request {
-    U count, high;
+    U count;
+    int64_t high;
     int64_t floor, ceiling;
-    U length, sum;
-    unsigned char values[10];
+    U length;
+    int64_t sum, low;
+    int32_t values[96];
 };
 struct workspace { U remaining[101]; unsigned char tape[4106]; };
 struct replay_devices {

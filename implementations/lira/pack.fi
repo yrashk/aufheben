@@ -331,8 +331,89 @@ depth_ready:
 depth_next:
     add r0, 1
     jlt r0, s1, depth
+    jne s1, 19, encode_tree
+    jle s4, 7, encode_tree
+    mov r0, s0
+    sub r0, ctx
+    jne r0, 10368, encode_tree
+    call limit_header
+encode_tree:
     call codes
     mov r0, s4
+    return
+
+; The 19-symbol header alphabet has a seven-bit limit. Count occupied
+; slots at depth seven after clamping, using scratch bytes 104..111.
+limit_header:
+    mov r0, s0
+    set r1, 19
+    set r2, 0
+count_width:
+    ld4 r3, [r0 + 4]
+    jeq r3, 0, counted_width
+    jle r3, 7, short_width
+    set r3, 7
+short_width:
+    set r4, 128
+    shrv r4, r3
+    add r2, r4
+    add r3, ctx
+    ld1 r4, [r3 + 104]
+    add r4, 1
+    st1 [r3 + 104], r4
+counted_width:
+    add r0, 16
+    sub r1, 1
+    jne r1, 0, count_width
+; Drop one deep leaf and split the deepest remaining shorter leaf.
+rebalance:
+    jle r2, 128, assign_widths
+    ld1 r0, [ctx + 111]
+    sub r0, 1
+    st1 [ctx + 111], r0
+    mov r0, ctx
+    add r0, 111
+shorter:
+    sub r0, 1
+    ld1 r1, [r0 + 0]
+    jeq r1, 0, shorter
+    sub r1, 1
+    st1 [r0 + 0], r1
+    ld1 r1, [r0 + 1]
+    add r1, 2
+    st1 [r0 + 1], r1
+    sub r2, 1
+    jmp rebalance
+; Longest codes first, smallest nonzero weight first, then symbol.
+assign_widths:
+    set s4, 7
+    mov r0, s4
+assign_depth:
+    mov r1, ctx
+    add r1, r0
+    ld1 r1, [r1 + 104]
+assign_leaf:
+    jeq r1, 0, assigned
+    mov r2, s0
+    set r3, 19
+    set r4, 65535
+lightest:
+    ld4 r5, [r2 + 8]
+    jeq r5, 0, next_weight
+    jge r5, r4, next_weight
+    mov r4, r5
+    mov s2, r2
+next_weight:
+    add r2, 16
+    sub r3, 1
+    jne r3, 0, lightest
+    st4 [s2 + 4], r0
+    st4 [s2 + 8], r3
+    sub r1, 1
+    jmp assign_leaf
+assigned:
+    sub r0, 1
+    jne r0, 0, assign_depth
     return
 
 codes:
@@ -440,6 +521,15 @@ next_run:
     add s0, 10368
     set s1, 19
     set s2, 19
+    ; tree consumes the weights. Save them in the unused code field.
+    mov r0, s0
+    set r1, 19
+save_weight:
+    ld4 r2, [r0 + 0]
+    st4 [r0 + 8], r2
+    add r0, 16
+    sub r1, 1
+    jne r1, 0, save_weight
     call tree
     jgt r0, 7, raw
     ; RFC 1951 code length permutation, little endian.

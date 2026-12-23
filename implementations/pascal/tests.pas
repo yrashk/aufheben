@@ -34,6 +34,11 @@ end;
 
 procedure CheckListReplay;
 const
+  { Reduced from seed 713414. Two header symbols would need eight bits. }
+  Bounded =
+    'AXicNc4/CoJwFMBxbQnsANEQDY0tXSGi2a2lucGpI9QFwhsoTjo4eAVRjyAeQByd' +
+    'VBTUH/7g+/MN78OD9++kyTB0mWLN2EjqAYs9hjoOH9p+lHmHzx7FFz3Vblfo7xhT' +
+    'W4MrOhamLf4FPg5YbtESjJeU7whfLprq2mXC9bvExGzG8Y7HM96aBcLiIkw=';
   Triple = 'AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt';
   Pair = 'AAIAAAAACgEAAAAHAAoCAAAAgAA=';
   WithBoolean = 'AAMAAAAACgEAAAAHAAoCAAAAgAABAQ==';
@@ -49,6 +54,7 @@ var
     end;
   end;
 begin
+  Assert(ReplayIntegers(Bounded, '-32768', '32767', 31).Blob = Bounded);
   Prefix := ReplayIntegers(Triple, '0', '128', 2);
   Assert((Length(Prefix.Values) = 2) and (Prefix.Values[0] = '7')
     and (Prefix.Values[1] = '128') and (Prefix.Blob = Pair));

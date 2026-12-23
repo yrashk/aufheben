@@ -6,12 +6,12 @@ rec-replay.
 rec-replay-list.
     move 0 to rec-ok rec-list-sum
     move spaces to rec-list-values rec-canonical
-    if rec-list-size < 0 or rec-list-size > 64 exit paragraph end-if
-    *> The sum of at most 64 signed 16-bit elements fits in binary-long.
+    if rec-list-size < 0 or rec-list-size > 96 exit paragraph end-if
+    *> 96 signed 32-bit elements need at most 39 signed bits for their sum.
     move 1 to rec-ok rec-list-mode
-    move '-32768' to rec-a move rec-low to rec-b perform rec-compare
+    move '-2147483648' to rec-a move rec-low to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
-    move rec-high to rec-a move '32767' to rec-b perform rec-compare
+    move rec-high to rec-a move '2147483647' to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
     move rec-low to rec-a move rec-high to rec-b perform rec-compare
     if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
