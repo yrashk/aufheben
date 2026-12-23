@@ -4765,6 +4765,7 @@ python recheck.py reports/clone-{siblings,sibling-bounds-before,sibling-ranges,s
   --worker "$java" --replay --check-fixed --exact-blob
 python recheck.py reports/clone-{limits-before,limits,pair-before,pair-offsets,pair-primitive,pair-signed,pair-wide,pair-window,pairs}.json \
   --worker "$java" --replay --check-fixed --exact-blob
+```
 
 ## Rattle evidence
 

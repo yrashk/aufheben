@@ -3630,8 +3630,8 @@ The [extended contracts](implementations/rattle/README.md#additional-checked-ker
 add multiply-high sampling equivalence, minimum signed byte widths,
 one-byte and Boolean round trips, and an independent total binary search
 for the least failing nonnegative threshold choice. Both native targets
-passed again (18 tests). The earlier matrix row retains its measured
-revision. The [negative control](properties/reports/rattle-control.json)
+passed again (18 tests). A rerun at 178859c matched the earlier matrix
+results on the same 1,008 inputs. The [negative control](properties/reports/rattle-control.json)
 detected every deliberately altered forced flag.
 
 The [signed replay campaign](implementations/rattle/README.md#signed-64-bit-replay-probes)
