@@ -1,0 +1,759 @@
+{
+  "revision": "c0717d2f0ff4c6e30235b7b7df188769f22ce203",
+  "source": "pharo-survey-before.json",
+  "sha256": "f8fcf99edff30f5ace556c9867c147dab3bea8d0772dade4f6142b5c0f06cfb3",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "results": {
+    "boolean": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "wide": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dependent": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "list": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "threshold": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "even": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "flags": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "palette": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "product": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "branch": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "records": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "nested": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "mapped": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "mapped-even": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "weighted": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "binary": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "text": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "permutation": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "subsequence": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dict": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unique": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "set": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "flatmap": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "filter": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float32": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float64": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sparse": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "exhausted": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "discard": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "divisible": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "alphabet": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "probability-edges": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-bounds": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unicode": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "tree": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-edges": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dependent-edges": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unsigned64": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "ipv4": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "ipv6": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "uuid": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unsigned-threshold": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "list-boundaries": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "alias-branches": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "string-boundaries": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-adjacent": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-tails": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-triplets": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "tree-budgets": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sparse-threshold": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unicode-seams": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "probability-neighbors": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dependent-unsigned": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "ipv4-boundaries": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-subnormal": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-fraction": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "probability-mantissa": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-landmarks": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "divisible-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "offset-threshold": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "negative-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "crossing-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "descending-map": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dependent-span": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "unique-pressure": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-pairs": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-wide-pairs": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-required-triples": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "byte-lengths": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "character-filters": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-extremes": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-zero": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "repeated-populations": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "mixed-records": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "tree-limits": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "probability-half": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-upper-seam": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "list-precision": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "mapped-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-byte-boundaries": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "filter-boundaries": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "nested-limits": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "dict-capacity": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "tree-capacity": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "byte-plateau": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "alphabet-order": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "float-normal-seam": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "shifted-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "fixed-pair-sum": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "fixed-pair-bytes": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-int63": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "shifted-divisible": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "fixed-pair-wide": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-span": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "list-saturation": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-required-four": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-nonempty": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-min-two": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "sum-continuation": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "int32-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "fixed-vector-copies": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-tag-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-byte-window": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "bounded-integral": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "signed-wide-tail": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "affine-copies": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "integer-i128-seam": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "i128-failure": {
+      "counts": {
+        "exact": 12
+      },
+      "first": {}
+    },
+    "counted-draws": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported generator"
+          }
+        }
+      }
+    },
+    "sized-draws": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported generator"
+          }
+        }
+      }
+    },
+    "clone-streams": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported generator"
+          }
+        }
+      }
+    },
+    "clone-failures": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      }
+    },
+    "clone-shrink": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      }
+    },
+    "clone-window": {
+      "counts": {
+        "worker": 12
+      },
+      "first": {
+        "worker": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      }
+    }
+  }
+}

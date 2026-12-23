@@ -562,3 +562,81 @@ class ListPrefix(TestCase):
                 self.assertEqual(new['failures'], 0)
                 if seed == 8423183:
                     self.assertEqual(new['inputs'], old['inputs'])
+
+    def test_pair_windows(self):
+        from copy import deepcopy
+        from conformance import compare
+        from pair_windows import campaign
+
+        def read(suffix):
+            return json.loads((REPORTS / ('pair-windows' + suffix + '.json')).read_text())
+
+        before = read('-before')
+        self.assertEqual(before['sha256'], read('')['sha256'])
+        self.assertEqual(before['workers']['smalltalk']['narrow']['counts'], {'worker': 13})
+        keys = json.loads((REPORTS / 'affine-history.json').read_text())['workers'].keys()
+        for suffix, seed in [('', 8423191), ('-fresh', 8423192)]:
+            report = read(suffix)
+            rows, cases, digest = campaign(seed)
+            self.assertEqual(report['seed'], seed)
+            self.assertEqual(report['sha256'], digest)
+            self.assertEqual(report['examples'], [list(row) for row in rows])
+            self.assertEqual(report['workers'].keys(), keys)
+            self.assertTrue(any(start > hi for _, hi, start, _, _ in rows))
+            self.assertTrue(any(start < hi for _, hi, start, _, _ in rows))
+            stages = ('wide', 'short', 'narrow', 'reopen', 'raise')
+            for key, row in report['workers'].items():
+                self.assertEqual(tuple(row), stages)
+                for group in row.values():
+                    self.assertEqual(sum(group['counts'].values()), 13)
+                    self.assertEqual('first' in group, group['counts'].get('exact') != 13)
+                    if key == 'smalltalk':
+                        self.assertEqual(group['counts'], {'exact': 13})
+            wide, short, narrow, reopen, raised = [run for _, _, run in cases[0]]
+            self.assertEqual(short['trace'][4]['draws'], [[6, 7]])
+            self.assertEqual(narrow['trace'][5]['draws'], [[8, 3]])
+            self.assertEqual(wide['result'], narrow['result'])
+            self.assertEqual(wide['result']['draws'], [[1, 9]])
+            self.assertEqual(compare(narrow, wide)['call'], 4)
+            for run, path in [(wide, [[3, 7], [1, 9]]), (narrow, [[3, 8], [2, 8], [1, 9]])]:
+                self.assertEqual([e['draws'][0] for e in run['trace'] if e.get('accepted')], path)
+                wrong = deepcopy(run)
+                next(e for e in wrong['trace'] if e.get('accepted'))['accepted'] = False
+                self.assertEqual(compare(run, wrong)['category'], 'shrink:.accepted')
+            stale = dict(event=reopen['trace'][0], blob=reopen['result']['blob'])
+            self.assertIsNone(replay_difference(reopen, stale, exact_blob=True))
+            self.assertIsNotNone(replay_difference(raised, stale, exact_blob=True))
+
+    def test_pharo_pair_evidence(self):
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        survey = read('pharo-survey-pairs')
+        source = (REPORTS / survey['source']).read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), survey['sha256'])
+        prior = read('pharo-survey-recheck')['results']
+        self.assertEqual(survey['results'].keys(), prior.keys())
+        for batch in json.loads(source)['batches']:
+            family = batch['family']
+            row = survey['results'][family]
+            self.assertEqual(sum(row['counts'].values()), len(batch['inputs']))
+            self.assertEqual(row['first'].keys(), row['counts'].keys() - {'exact'})
+            self.assertGreaterEqual(row['counts'].get('exact', 0), prior[family].get('exact', 0))
+            if family.startswith('fixed-pair-') or family == 'character-filters':
+                self.assertEqual(row['counts'], {'exact': 12})
+        history = read('pharo-pairs-matrix')
+        replay = read('pharo-pairs-strict')
+        old = read('new-pair-order-matrix')['sources']
+        self.assertEqual(history['sources'].keys(), old.keys())
+        offset = 0
+        for name, spec in history['sources'].items():
+            self.assertEqual(spec, dict(old[name], start=offset))
+            offset += spec['count']
+        self.assertEqual(offset, 605)
+        self.assertEqual(history['revision'], replay['revision'])
+        self.assertTrue(replay['exact_blob'])
+        for name, spec in history['sources'].items():
+            self.assertEqual(spec['sha256'], hashlib.sha256((REPORTS / name).read_bytes()).hexdigest())
+            self.assertEqual(spec['sha256'], replay['sources'][name])
+            self.assertEqual(history['workers']['smalltalk'][name]['matched'], spec['count'])
+        self.assertEqual(replay['workers']['smalltalk'], dict(replays=337, changed=337, skipped=268))

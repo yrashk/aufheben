@@ -1,0 +1,1404 @@
+{
+  "seed": 8423192,
+  "examples": [
+    [
+      0,
+      9,
+      10,
+      11,
+      6
+    ],
+    [
+      0,
+      5,
+      1,
+      4,
+      4
+    ],
+    [
+      77573530,
+      256,
+      388,
+      410,
+      11
+    ],
+    [
+      4625,
+      127,
+      162,
+      210,
+      8
+    ],
+    [
+      1,
+      31,
+      25,
+      26,
+      11
+    ],
+    [
+      1673,
+      255,
+      276,
+      288,
+      13
+    ],
+    [
+      46870892,
+      32768,
+      598,
+      1403,
+      5
+    ],
+    [
+      6,
+      255,
+      16,
+      72,
+      12
+    ],
+    [
+      16777217,
+      31,
+      49,
+      55,
+      13
+    ],
+    [
+      1161,
+      128,
+      113,
+      114,
+      10
+    ],
+    [
+      1537,
+      32768,
+      30293,
+      33242,
+      12
+    ],
+    [
+      2545,
+      128,
+      122,
+      134,
+      8
+    ],
+    [
+      4095,
+      128,
+      147,
+      158,
+      13
+    ]
+  ],
+  "sha256": "f271f517a7c175b8730f9cef5bf7139c73136ccfbe7c87d3d3d134a7e16fd6b6",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "python": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "python-frontend": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "ruby": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "julia": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "clojure": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "clojure-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "typescript": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "sbcl": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "csharp": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "fsharp": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "haskell": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "lean": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "nassersala": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "semantical": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "blood": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "odin": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "go": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "zig": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "nim": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "erlang": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "elixir": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "elixir-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "ocaml": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "ocaml-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "v": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "cpp": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "cpp-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "rust": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "rust-adapted": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "java": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "clever": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "dart": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "prolog": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "logtalk": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "smalltalk": {
+      "wide": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "narrow": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "pascal": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "ada": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "fortran": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "cobol": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    },
+    "lira": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    }
+  },
+  "revision": "c0717d2f0ff4c6e30235b7b7df188769f22ce203"
+}

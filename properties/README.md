@@ -6774,3 +6774,59 @@ for one path, use the command below. Add more workers to compare paths.
 python report_matrix.py reports/stream-witnesses-28.json \
   --worker smalltalk ../implementations/smalltalk/worker.sh --out /tmp/stream-28.json
 ```
+
+## When do two different failures shrink to the same pair?
+
+[Run the example in Pharo](../implementations/smalltalk/README.md#can-two-different-failures-shrink-to-the-same-pair).
+The fifth roll is six and seven. It fails a ten-or-more check but
+passes a ten-or-eleven check. The sixth roll is eight and three.
+Both searches reduce to one and nine.
+
+[pair_windows.py](pair_windows.py) first generates a stream of pairs
+and chooses a budget. It requires a final total that has never occurred
+before and a previous total above it. It then picks a failure interval
+around that final total that excludes **every** earlier total. Widening
+just the upper limit must turn a previous overshoot into a failure.
+The narrow rule must pass on the shorter budget with the exact same
+prefix. Compare the complete shrink histories separately.
+
+For digits between zero and `hi` and lower sum limit `start`, the smallest
+possible first digit is `max(0, start − hi)`. The second is
+`min(hi, start)`. Check the raw tape against these values, reopen it
+under the wider rule, then raise the lower limit by one. The tape must
+now pass. Tests also swap histories, flip an acceptance decision and
+return a stale replay verdict to verify that each fault is detected.
+
+From this directory with Pharo configured, run the following commands.
+Repeat `--worker NAME COMMAND` to include more implementations.
+
+```bash
+w=../implementations/smalltalk/worker.sh
+for seed in 8423191 8423192; do
+  python pair_windows.py --seed "$seed" --worker smalltalk "$w" --out "/tmp/pairs-$seed.json"
+done
+python survey_recheck.py reports/pharo-survey-before.json --worker "$w" --out /tmp/survey.json
+python differential.py --family character-filters --seed 319527 --cases 128 --vary-budget \
+  --out /tmp/characters.json --worker "$w"
+python differential.py --family fixed-pair-sum --family fixed-pair-bytes --family fixed-pair-wide \
+  --family fixed-pair-window --seed 1493191 --cases 32 --vary-budget --out /tmp/fixed.json --worker "$w"
+readarray -t history < <(python -c 'import json
+for name in json.load(open("reports/new-pair-order-matrix.json"))["sources"]:
+    print("reports/" + name)')
+python report_matrix.py "${history[@]}" --worker smalltalk "$w" --out /tmp/pharo-pairs.json
+python recheck.py "${history[@]}" --replay-only --check-fixed --exact-blob \
+  --worker "$w" --record /tmp/pharo-strict.json --ids smalltalk
+```
+
+[Earlier Pharo result](reports/pair-windows-before.json) ·
+[First batch](reports/pair-windows.json) · [Second batch](reports/pair-windows-fresh.json).
+Two of the 13 examples recur across batches. These are supplemental
+checks with no ranking points.
+
+The [historical pair inputs](reports/pharo-pairs-matrix.json) and
+[replay results](reports/pharo-pairs-strict.json) cover the same 605
+cases used for Blood and Clever. The [fresh pairs](reports/pharo-fixed-pairs.json)
+and [character filters](reports/pharo-characters.json) use 128 inputs each.
+The [latest Pharo survey](reports/pharo-survey-pairs.json) repeats the
+same 1,404 inputs as the earlier recheck. Each family lists counts and
+the first example of each discrepancy category.

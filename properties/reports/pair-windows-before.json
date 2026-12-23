@@ -1,0 +1,150 @@
+{
+  "seed": 8423191,
+  "examples": [
+    [
+      0,
+      9,
+      10,
+      11,
+      6
+    ],
+    [
+      0,
+      5,
+      1,
+      4,
+      4
+    ],
+    [
+      268435456,
+      128,
+      148,
+      215,
+      10
+    ],
+    [
+      3655073,
+      9,
+      7,
+      8,
+      5
+    ],
+    [
+      1023,
+      256,
+      1,
+      55,
+      5
+    ],
+    [
+      325604168,
+      127,
+      114,
+      123,
+      8
+    ],
+    [
+      2048,
+      127,
+      15,
+      28,
+      6
+    ],
+    [
+      79753,
+      31,
+      15,
+      23,
+      10
+    ],
+    [
+      774,
+      127,
+      30,
+      34,
+      9
+    ],
+    [
+      1,
+      256,
+      132,
+      177,
+      12
+    ],
+    [
+      20592285,
+      256,
+      130,
+      169,
+      13
+    ],
+    [
+      1730,
+      127,
+      44,
+      54,
+      13
+    ],
+    [
+      814123,
+      128,
+      124,
+      133,
+      7
+    ]
+  ],
+  "sha256": "087fe87c4d75098063a07b965eac16c43de674a2203f25327c240979b2c9eeb1",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "smalltalk": {
+      "wide": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Expected nonnegative variable-length integer list"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Expected nonnegative variable-length integer list"
+          }
+        }
+      },
+      "narrow": {
+        "counts": {
+          "worker": 13
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Expected nonnegative variable-length integer list"
+          }
+        }
+      },
+      "reopen": {
+        "counts": {
+          "exact": 13
+        }
+      },
+      "raise": {
+        "counts": {
+          "exact": 13
+        }
+      }
+    }
+  },
+  "revision": "9c36a74e29854dac5c6e0f213665104b58b5aec4"
+}

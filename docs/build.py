@@ -1145,30 +1145,65 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
-def affine_history_law(data):
+def history_results(data, slug, count, steps):
     def report(suffix):
-        return json.loads((ROOT / f'properties/reports/affine-history{suffix}.json').read_text())
+        return json.loads((ROOT / f'properties/reports/{slug}{suffix}.json').read_text())
 
     original, current, fresh = map(report, ('-before', '', '-fresh'))
     labels, profiles = worker_labels(data), profile_links(data)
-    keys = original['workers'].keys()
-    require(keys == current['workers'].keys() == fresh['workers'].keys() <= labels.keys(),
-            'Missing affine comparison')
-    steps = ('raw', 'short', 'mapped', 'replay', 'repair')
+    keys = current['workers'].keys()
+    require(original['sha256'] == current['sha256'] and original['workers'].keys() <= keys,
+            f'Stale comparison for {slug}')
+    require(keys == fresh['workers'].keys() <= labels.keys(),
+            f'Missing comparison for {slug}')
     rows, matched = [], 0
     for key in sorted(keys, key=labels.get):
         runs = [r['workers'][key] for r in (current, fresh)]
-        require(all(set(run) == set(steps) and all(sum(g['counts'].values()) == 17
-                    for g in run.values()) for run in runs), f'Incomplete affine history for {key}')
+        require(all(set(run) == set(steps) and all(sum(g['counts'].values()) == count
+                    for g in run.values()) for run in runs), f'Incomplete {slug} history for {key}')
         scores = [sum(run[s]['counts'].get('exact', 0) for run in runs) for s in steps]
-        matched += min(scores) == 34
+        matched += min(scores) == 2*count
         cells = ''.join(f'<td>{score}</td>' for score in scores)
         name = worker_link(labels[key], key, profiles)
         rows.append(f'<tr><th>{name}</th>{cells}</tr>')
-    source = (ROOT / 'properties/affine_history.py').read_text()
+    filename = slug.replace('-', '_') + '.py'
+    source = (ROOT / 'properties' / filename).read_text()
     lines = source.splitlines(keepends=True)
-    code = ''.join(excerpt(lines, node, node.name, 'affine_history.py')
+    code = ''.join(excerpt(lines, node, node.name, filename)
                    for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return matched, rows, code
+
+
+def pair_windows_law(data):
+    matched, rows, code = history_results(data, 'pair-windows', 13,
+                                          ('wide', 'short', 'narrow', 'reopen', 'raise'))
+    return f'''<details class="prose" id="pair-windows">
+    <summary>Can two different failures shrink to the same pair? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Draw two digits at a time. Flag a total between 10 and 18. Then lower the
+    upper limit to 11 and start again with seed 0. The first four totals pass both checks.</p>
+    <table><thead><tr><th>Failing totals</th><th>First failure</th><th>Accepted pairs in order</th></tr></thead>
+    <tbody><tr><th>10 to 18</th><td>Draw 5 · (6, 7)</td><td>(3, 7) → (1, 9)</td></tr>
+    <tr><th>10 to 11</th><td>Draw 6 · (8, 3)</td><td>(3, 8) → (2, 8) → (1, 9)</td></tr></tbody></table>
+    <p>Both searches stop at <strong>(1, 9)</strong>. The first digit cannot be zero
+    because the other digit can contribute at most nine. Comparing only that pair
+    would miss the different paths. <a href="implementation-smalltalk.html#guide-can-two-different-failures-shrink-to-the-same-pair">Run both in Pharo</a>.</p>
+    <details><summary>Compare paths · 26 runs per column</summary>
+    <p>Run the wide rule. Stop the narrow rule one draw early, then give it
+    the full budget. Reopen the recording under the wide rule. Finally raise
+    the lower limit by one so the same choices pass.</p>
+    <table><thead><tr><th>Path</th><th>Wide</th><th>Short</th><th>Narrow</th><th>Reopen</th><th>Raise</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Cells count exact matches, including every attempted reduction.
+    The two batches share some examples. These checks carry no ranking points.</p>
+    <p><a href="{BLOB}/properties/reports/pair-windows-before.json">Earlier Pharo result</a> ·
+    <a href="{BLOB}/properties/reports/pair-windows.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/pair-windows-fresh.json">Second batch</a></p></details>
+    <details><summary>Read the executable property</summary>{code}</details></details>'''
+
+
+def affine_history_law(data):
+    matched, rows, code = history_results(data, 'affine-history', 17,
+                                          ('raw', 'short', 'mapped', 'replay', 'repair'))
     return f'''<details class="prose" id="affine-history">
     <summary>Does changing units change the smallest failure? · {matched} of {len(rows)} paths matched every step</summary>
     <p>A sensor reports <code>7 − 2x</code>. A reading of 10 or higher breaks the limit.
@@ -2151,6 +2186,7 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {pair_windows_law(data)}
     {affine_history_law(data)}
     <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
     <p>Copy a generator, then interleave draws from the original and its copy.

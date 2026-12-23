@@ -4609,3 +4609,20 @@ original 24 examples and adds four reduced clone requests. Of 42 paths,
 33 matched all 28. The eight paths missing affine generation above and
 Pharo returned worker errors. The historical matrix keeps its original
 input file and digest.
+
+## Delaying the first failing pair
+
+The [two-window comparison](properties/README.md#when-do-two-different-failures-shrink-to-the-same-pair)
+uses 24 distinct programs across two batches. All 42 paths reopened
+the minimum and passed the changed predicate. Of those, 34 also
+matched the generation and shrink histories. Ada, COBOL, Dart, Fortran,
+Lira, Logtalk, Free Pascal and SWI-Prolog returned worker errors on
+all three generation stages.
+
+At c0717d2 Pharo matched 605 historical pair histories and all 337
+recordings under both predicates. The other 268 cases had no failure
+to replay. It also matched 128 new fixed-pair and 128 character-filter
+histories. The same 117-family survey improved from 1,284 to 1,332
+matches out of 1,404. Counted draws, sized draws and four clone families
+still return 72 worker errors. The [guide](implementations/smalltalk/README.md)
+shows the two different searches and a custom alphabet.
