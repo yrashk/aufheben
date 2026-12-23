@@ -76,3 +76,11 @@ two reducers share the scalar search. They use arbitrary-precision
 origins and bounded signed distances. [Native tests](hegel/branches_test.v)
 check final values, interrupted deletions, accepted attempts and replay
 after changing the failure predicate.
+
+**Counted generation.** The [count reducer](hegel/counted.v) adapts the
+[Go passes](../go/counted.go) to V. Traces include diagnostic probes,
+partial draws and continuation attempts. Mutating a count can make an
+element too large. Generation replaces it with the first nonzero legal
+choice when available. Explicit replay rejects the incompatible tape.
+[Native tests](hegel/counted_test.v) check that distinction and exercise
+all minimum counts from zero to ten with fixed and varying element bounds.

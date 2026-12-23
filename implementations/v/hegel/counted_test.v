@@ -1,0 +1,58 @@
+module hegel
+
+fn test_mutated_count_repairs_generation_only() ! {
+	g := Counted{ high: 2, sized: true }
+	r := g.check(Settings{ seed: 4, budget: 11 }, fn (_ i64) Verdict { return .pass })!
+	assert r.trace[9].draws == [i64(1), 2]
+	assert r.trace[10].draws == [i64(2), 1, 0]
+	// The same out-of-range element must be rejected in an explicit tape.
+	bad := encode([Choice{ value: 2 }, Choice{ value: 2 }, Choice{ value: 0 }])!
+	if _ := g.inspect(bad, fn (_ []i64) Verdict { return .fail }) {
+		assert false
+	}
+}
+
+fn test_counted_minima_and_bounds() ! {
+	for sized in [false, true] {
+		g := Counted{ high: 10, sized: sized }
+		for k in 0 .. 11 {
+			r := g.check(Settings{ seed: 42, budget: 80 }, fn [k] (n i64) Verdict {
+				if n >= k { return .fail }
+				return .pass
+			})!
+			assert r.status == .fail
+			assert r.trace.last().draws == count_zeros(k)
+			for e in r.trace {
+				n := e.draws[0]
+				assert (e.verdict == .interrupted) == (e.draws.len != n + 1)
+				for node in e.nodes[1..] {
+					assert node.high == if sized { 10 / n } else { 10 }
+					assert node.value >= 0 && node.value <= node.high
+				}
+			}
+			replay := g.replay(r.blob, fn [k] (xs []i64) Verdict {
+				if xs[0] >= k { return .fail }
+				return .pass
+			})!
+			assert replay.draws == r.trace.last().draws
+			fixed := g.inspect(r.blob, fn [k] (xs []i64) Verdict {
+				if xs[0] > k { return .fail }
+				return .pass
+			})!
+			assert fixed.verdict == .pass
+			if sized && k == 3 {
+				assert r.trace.len == 204
+				assert r.trace.filter(it.verdict == .interrupted).len == 168
+			}
+		}
+	}
+}
+
+fn test_counted_overrun_and_filter() ! {
+	g := Counted{ high: 32, sized: true }
+	r := g.check(Settings{ seed: 0, budget: 32 }, fn (_ i64) Verdict { return .fail })!
+	assert r.trace.any(it.verdict == .interrupted && it.draws.len == 17)
+	bad := g.check(Settings{ seed: 0, budget: 32 }, fn (_ i64) Verdict { return .reject })!
+	assert bad.status == .health_check
+	assert bad.trace.len == 50
+}

@@ -156,7 +156,25 @@ the first value. Both inspection methods expose a passing verdict after
 a repair. `Series.replay_list` and `Counted.replay` require a failure.
 Re-encoding the event keeps only the consumed choices. These checks
 compare the decoded payload, so different compression is permitted.
-Counted generation and collection shrinking remain open.
+Ordinary list shrinking remains open.
+
+`Counted.check` generates the leading count and the elements it requests.
+Its property takes just the count. Generation supports a zero lower
+bound and a maximum up to 1,024. When zero passes, reduction of a
+positive failure requires a maximum of ten or less.
+
+```v
+import hegel
+
+fn main() {
+    g := hegel.Counted{ high: 10, sized: true }
+    r := g.check(hegel.Settings{ seed: 42, budget: 80 }, fn (n i64) hegel.Verdict {
+        if n >= 3 { return .fail }
+        return .pass
+    })!
+    assert r.trace.last().draws == [i64(3), 0, 0, 0]
+}
+```
 
 From `properties/` with the pinned oracle, run
 
