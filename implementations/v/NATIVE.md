@@ -91,3 +91,11 @@ The mutation cache distinguishes Booleans from integers. A child draw
 can reuse a compatible span even when its transformed output differs.
 [Tests](hegel/composition_test.v) cover distinct paths with identical
 outputs, repeated mappings and duplicate rejection above 2⁵³.
+
+**IP addresses and UUIDs.** The [V generator](hegel/address.v) uses
+the special network order from Hegel's `special.rs` ([license](LICENSE.hegel)),
+transcribed via the [IPv4](../python/hegel/ipv4.py) and
+[IPv6](../python/hegel/ipv6.py) tables. V draws exact wide offsets and
+retains the two original UUID words before setting version and variant
+bits. [Native tests](hegel/address_test.v) compare masked and unmasked
+traces and check the optional nil branch, mixed addresses and a /32.

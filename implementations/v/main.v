@@ -108,6 +108,7 @@ fn execute(req Object) !string {
 	budget := if 'budget' in req { req['budget']!.int() } else { 32 }
 	if budget < 1 || budget > 100000 { return error('invalid budget') }
 	s := hegel.Settings{ seed: seed.u64(), budget: budget, suppress_filter: (p['suppress_filter'] or { json2.Any(false) }).bool() }
+	if op == 'run' && kind in ['ipv4', 'ipv6', 'uuid'] { return address_run(s, p, kind)! }
 	if kind == 'streams' { return branch_request(s,p,req,op)! }
 	if op == 'run' && 'fail_at' !in p && kind in ['branch', 'tuple', 'sequence', 'unique', 'set'] { return composition(s, p)! }
 	if kind == 'counted' && op == 'run' { return counted_run(s, p)! }

@@ -17,8 +17,8 @@ build/worker ../../fixtures
 ```
 
 Without an argument the worker reads one JSON request per line. With
-the directory argument it matched 601 frozen runs, 20,282 callbacks
-and 198 independent failure replays. Of the 138 runs skipped for
+the directory argument it matched 637 frozen runs, 21,434 callbacks
+and 198 independent failure replays. Of the 102 runs skipped for
 generation, 64 failing lists were checked for replay alone.
 
 The native property below rejects odd draws, then looks for an even
@@ -352,3 +352,21 @@ fn main() {
 This API exposes individual choices and interruptions. It supports
 generation only, with signed 64-bit integers, up to 100 nested levels
 and a maximum of 1,024 elements per sequence.
+
+For generation with raw choices, use `AddressGenerator`. This property
+checks a UUID invariant across 128 trials, including the minimal draw.
+
+```v
+import hegel
+
+fn main() {
+    g := hegel.AddressGenerator{kind: .uuid, version: 4}
+    for trial in g.generate(hegel.Settings{seed: 72, budget: 128})! {
+        assert trial.value[12] == `4`
+    }
+}
+```
+
+Use `kind: .ipv6, mixed: true` for both IP versions. IPv4 results are
+dotted decimal strings. IPv6 and UUID results are 32 hexadecimal digits.
+These generators currently support generation only.
