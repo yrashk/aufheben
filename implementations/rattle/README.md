@@ -478,3 +478,20 @@ minimum magnitude and NaN permission. The caller supplies those keys
 and derives policy from the domain. That wiring, the interpretation of
 IEEE encodings, category probabilities, arithmetic, width conversion and
 JSON number conversion remain trusted or experimentally tested.
+
+## Wider intervals and network values
+
+The signed 128-bit sampler extends the two landmark pools through
+2^65, 10^19, 20! and the larger primorial. The signed 64-bit path
+still uses the checked cardinality and translation. AnTT checks exact
+replay and projection for the full signed 128-bit interval. The larger
+sampler's interval construction, quantiles and tag encoding have test
+evidence. The public result for IPv6 and UUID draws has 32 hexadecimal
+digits. IPv4 uses dotted decimal.
+
+The first native network run exposed ten differences in 18 matrix
+requests across IPv4, IPv6 and UUIDs. Internal fields had independent
+copy spans. With seed 6260705757531687057 and budget 11 the last IPv4
+address was 100.64.15.255 instead of 192.0.0.9. The regression test in
+[addresses.rs](worker/src/addresses.rs) keeps the outer span and excludes
+the internal fields from copy proposals.

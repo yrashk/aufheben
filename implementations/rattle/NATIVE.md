@@ -61,3 +61,8 @@ The Rattle stream retains all 17 category weights, and uses the verified
 integer sampler for exponent and mantissa intervals. Native regression
 tests check distinct zero signs, subnormal rejection and exact replay of
 NaN payloads. They do not establish distributional equivalence.
+
+The IPv4 and IPv6 special-purpose network tables follow Hegel's
+`special.rs` via the [Rust port](../rust/src/addresses.rs). The native
+worker implements the field draws, masks, UUID rules and presentation
+locally. These tables and algorithms are outside the proof boundary.

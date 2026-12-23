@@ -664,3 +664,28 @@ pub fn replay_float(bits: u64, key: u64, lo: u64, hi: u64, minimum: u64, nan: bo
     if key < lo || hi < key || (magnitude > 0 && magnitude < minimum) { None }
     else { Some(bits) }
 }
+
+#[total]
+pub fn replay_i128(lo: i128, hi: i128, value: i128) -> Option<i128>
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+    ensures { value <ℤ lo → result ≡ None }
+    ensures { hi <ℤ value → result ≡ None }
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { (x : ℤ) → result ≡ Some x → (lo ≤ℤ x) × (x ≤ℤ hi) × (x ≡ value) }
+{
+    if lo <= value && value <= hi { Some(value) } else { None }
+}
+
+#[total]
+pub fn project_i128(lo: i128, hi: i128, value: i128) -> Option<i128>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { lo ≤ℤ hi → (n : ℤ) × (result ≡ Some n) × (lo ≤ℤ n) × (n ≤ℤ hi) }
+    ensures { lo ≤ℤ hi → value <ℤ lo → result ≡ Some lo }
+    ensures { lo ≤ℤ hi → hi <ℤ value → result ≡ Some hi }
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+{
+    if hi < lo { None }
+    else if value < lo { Some(lo) }
+    else if value > hi { Some(hi) }
+    else { Some(value) }
+}

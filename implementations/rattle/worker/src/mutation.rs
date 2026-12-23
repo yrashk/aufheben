@@ -9,6 +9,7 @@ pub enum Value {
     Text(Vec<u32>),
     Child(Vec<Value>),
     Int(i64),
+    Wide(i128),
     Flag(bool),
 }
 
@@ -18,7 +19,7 @@ pub enum Bounds {
     Bytes(usize, usize),
     Text(usize, usize),
     Child,
-    Int(i64, i64),
+    Int(i128, i128),
     Flag(f64),
 }
 
@@ -46,11 +47,15 @@ pub struct Tape {
     pub values: Vec<Value>,
     pub bounds: Vec<Bounds>,
     groups: Vec<(String, Vec<Range>)>,
+    pub internal_fields: bool,
 }
 
 impl Tape {
     pub fn start(&mut self, key: &str) -> Range {
         let pos = self.values.len();
+        if self.internal_fields {
+            return (usize::MAX, pos);
+        }
         for (i, (label, _)) in self.groups.iter().enumerate() {
             if label == key {
                 return (i, pos);
@@ -61,6 +66,9 @@ impl Tape {
     }
 
     pub fn end(&mut self, (group, pos): Range) {
+        if group == usize::MAX {
+            return;
+        }
         self.groups[group].1.push((pos, self.values.len()));
     }
 }

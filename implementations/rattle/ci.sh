@@ -29,5 +29,5 @@ flags=(--define=checked=off --override_module="rattle=$rattle" --jobs=3)
 bazel test "${flags[@]}" --test_output=errors //:aufheben_test //worker:worker_test
 bazel build "${flags[@]}" //:aufheben //worker:worker
 ./verify.sh ./bazel-bin/worker/worker | tee "$scratch/check"
-awk '{split($2,m,"="); split($4,r,"="); matched+=m[2]; replayed+=r[2]}
-     END {exit !(matched >= 698 && replayed >= 198)}' "$scratch/check"
+awk '{split($2,m,"="); split($4,r,"="); split($3,s,"="); skipped+=s[2]; matched+=m[2]; replayed+=r[2]}
+     END {exit !(matched >= 739 && replayed >= 198 && skipped == 0)}' "$scratch/check"
