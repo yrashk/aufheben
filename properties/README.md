@@ -3382,3 +3382,50 @@ python differential.py "${families[@]}" --cases 12 --vary-budget --seed 1451951 
 python report_matrix.py reports/{cpp-adapted-values,cpp-text,cpp-uuid,ipv4,ipv6,java-binary,java-text,unicode-seams,unicode,uuid}.json --out /tmp/valm195.json --worker cpp-adapted "$w" --worker cpp ../implementations/cpp/build/check
 python matrix.py --out /tmp/m195.json --worker cpp-adapted "$w"
 ```
+
+### OCaml tree spans
+
+Build both workers with `dune build` and run `dune runtest --force` from
+`implementations/ocaml`. The [span control](reports/ocaml-root-before.json)
+moves the root span from around the entire generator to around each
+attempt. Child spans stay in place. This reproduces 16 mismatches with
+`--family tree --family tree-limits --cases 16 --vary-budget --seed 1451961`.
+The first reduction changed a decision without changing the returned
+leaf. In the second, callback 12 returned a pair instead of a leaf.
+Both corrected OCaml frontends run the latter [regression](../implementations/ocaml/native.ml).
+
+The [fresh campaign](reports/ocaml-trees.json) varies the generation
+budget independently for each program. The [comparison](reports/ocaml-tree-matrix.json)
+includes both reductions and all original control inputs. A second run
+forces failure at budget one and exercises replay. The oracle checks
+the retry decision for the first ten callbacks, before mutation can
+supply a recorded marker. A binary tree retries if it has fewer than
+half the target leaves and the target is within twice the reachable
+expectation. After two such retries the marker is forced false.
+The [negative test](test_tree_replay.py) stops after a complete leaf
+with a valid marker but an incorrect decision for a fresh draw.
+
+From `properties/`, load the [worker arrays](#checking-the-saved-list-regressions)
+and use the rebuilt Go binary from [recursive failure replay](#recursive-failure-replay).
+
+```bash
+o=../implementations/ocaml/_build/default
+cmds[9]=/tmp/go194
+treecmds=()
+treeargs=()
+for i in "${!ids[@]}"; do
+  case ${ids[i]} in
+    odin|zig|haskell|lean|nassersala|semantical) continue ;;
+  esac
+  treecmds+=(--worker "${cmds[2*i+1]}")
+  treeargs+=(--worker "${ids[i]}" "${cmds[2*i+1]}")
+done
+python differential.py --family tree --family tree-budgets --family tree-limits --family tree-capacity --cases 48 --vary-budget --seed 1451960 --out /tmp/tr196.json --worker "$o/check.exe"
+python report_matrix.py reports/{ocaml-trees,ocaml-root-before}.json --out /tmp/f168.json "${treeargs[@]}"
+python tree_replay.py reports/ocaml-trees.json "${treecmds[@]}"
+ocargs=(--worker ocaml "$o/check.exe" --worker ocaml-adapted "$o/adapted/check.exe")
+python report_matrix.py reports/{tree-varied,tree-discard-control,cpp-tree-map-before,trees,tree-budgets,java-trees,java-tree-capacity,ocaml-trees,ocaml-root-before}.json --out /tmp/all196.json "${ocargs[@]}"
+python matrix.py --out /tmp/m196.json "${ocargs[@]}"
+python list_replay.py --worker "$o/check.exe" --worker "$o/adapted/check.exe" --ids ocaml ocaml-adapted --record /tmp/list196.json
+python -m unittest test_tree_replay
+```

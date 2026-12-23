@@ -240,7 +240,21 @@ def tree_probabilities(limit, target, attempt):
     return probabilities + [0.0]
 
 
-def validate_tree(p, event):
+def tree_needs_retry(depth, goal, leaves):
+    """Binary branching has fixed arity, so only a missed size target triggers retry."""
+    if 2 * leaves >= goal or depth == 0:
+        return False
+    # Propagate the expected leaf count at maximum branch probability.
+    # Include the transition level after the high-growth levels.
+    reachable = 1.0
+    for _ in range(min(depth, 4096) + 1):
+        reachable = (1.0 - 0.95) + 1.9 * reachable
+        if goal <= 2 * reachable:
+            return True
+    return False
+
+
+def validate_tree(p, event, *, fresh=False):
     """Read every depth-first attempt, including prefixes abandoned at the leaf cap."""
     nodes = iter(event["choice_nodes"])
 
@@ -278,14 +292,18 @@ def validate_tree(p, event):
 
     retries = 0
     for attempt in range(9):
-        probabilities = tree_probabilities(p["depth"], max(1, target >> attempt), attempt)
+        goal = max(1, target >> attempt)
+        probabilities = tree_probabilities(p["depth"], goal, attempt)
         leaves = 0
         try:
             tree = subtree(0)
         except LeafLimit:
             # The failed leaf has a branch decision but no integer or retry marker.
             continue
-        if flag(0.5, retries == 2):
+        retry = flag(0.5, retries == 2)
+        if fresh and retries < 2 and retry != tree_needs_retry(p["depth"], goal, leaves):
+            raise ValueError("incorrect fresh tree retry")
+        if retry:
             retries += 1
             continue
         expected, verdict = [tree], "pass"
@@ -551,12 +569,13 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
     run = ref.record(p, seed, budget=budget, generator=generator(p))
     if p["kind"] == "filter":
         validate_filter(p, run, budget)
-    for event in run["trace"]:
+    for index, event in enumerate(run["trace"]):
         event["draws"] = portable(event["draws"])
         if p["kind"] in ("unique", "set"):
             validate_unique(p, event)
         if p["kind"] == "tree":
-            validate_tree(p, event)
+            # After ten valid cases a mutation can supply the retry choice.
+            validate_tree(p, event, fresh=index < 10)
         normalize_floats(event)
     if p["kind"] in ("permutation", "subsequence", "dict"):
         validate_selection_history(p, run, budget)

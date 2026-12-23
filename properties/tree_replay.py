@@ -23,7 +23,7 @@ def probes(report):
         # Generate one random draw, irrespective of the original campaign budget.
         item = dict(program=p, seed=case["seed"])
         event, blob = reference(item)
-        validate_tree(p, dict(event, verdict="pass"))
+        validate_tree(p, dict(event, verdict="pass"), fresh=True)
         replayed, _ = reference(item, blob)
         if difference(event["draws"], replayed["draws"]):
             raise ValueError(("reference replay", case))

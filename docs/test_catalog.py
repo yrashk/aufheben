@@ -112,6 +112,19 @@ class CatalogTest(unittest.TestCase):
                 with self.subTest(worker=worker):
                     self.assertEqual(row['matched'], count)
 
+    def test_ocaml_tree_regressions(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        for name, count, paths in [('matrix', 226, 24), ('history', 989, 2)]:
+            report = json.loads((directory / f'ocaml-tree-{name}.json').read_text())
+            inputs, workers = supplemental_data(report, directory)
+            self.assertEqual(len(inputs), count)
+            self.assertEqual(len(workers), paths)
+            self.assertTrue({'ocaml', 'ocaml-adapted'} <= workers.keys())
+            for worker, row in workers.items():
+                with self.subTest(worker=worker):
+                    self.assertEqual(row['matched'], count)
+
     def test_saved_list_order_regression(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -263,7 +276,9 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('109 saved examples', pages['findings.html'])
         self.assertIn('id="result-cpp-adapted--F167"', pages['findings.html'])
         self.assertIn('50 saved examples', pages['findings.html'])
-        for filename in ('cpp-tree-map-matrix.json', 'tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
+        self.assertIn('id="result-ocaml-adapted--F168"', pages['findings.html'])
+        self.assertIn('226 saved examples', pages['findings.html'])
+        for filename in ('ocaml-tree-matrix.json', 'cpp-tree-map-matrix.json', 'tree-generation-matrix.json', 'list-minima-matrix.json', 'list-multiple-high-matrix.json'):
             report = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{report["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])

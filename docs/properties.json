@@ -632,7 +632,7 @@
   {
     "id": "tree",
     "group": "Composition and recursion",
-    "description": "Build a recursive tree within a depth and leaf budget. Compare branch choices, leaf values and retry behavior.",
+    "description": "Build a recursive tree within a depth and leaf budget. Compare branch choices and leaf values. For the first ten callbacks, check whether a completed attempt should retry. Later mutations can supply a recorded retry decision.",
     "reviewed": "c4649e3df3aa7a57d740e8fc6084fa4154ed9ce49bfa3cc2cdff068e3fc378b7"
   },
   {

@@ -3024,3 +3024,26 @@ matched on 22 paths across 50 inputs each. Both C++ frontends matched
 [2,757 value histories each](properties/reports/cpp-values-matrix.json).
 They share a native engine. The frozen corpus covers a smaller surface
 than the ranked sample. See [commands and limits](properties/README.md#adapted-c-tree-and-value-checks).
+
+## OCaml tree generation and replay
+
+At cfcf3fd with OCaml 5.3.0, Dune 3.25.0, hegeltest 0.6.1 and
+libhegel 0.53.8, both frontends passed their native suites. Each verified
+643 frozen runs, 22,250 callbacks and 198 failure replays, skipping
+96 runs. Each matched [989 tree histories](properties/reports/ocaml-tree-history.json)
+and passed 117 list replay checks including changed thresholds.
+Both now match 100 of 167 [ranked families](properties/reports/matrix.json).
+The 30 paths together matched 22,304 cases, with 7,756 unsupported
+or errored cases and zero completed differences.
+
+The [fresh and regression campaign](properties/reports/ocaml-tree-matrix.json)
+matched 226 histories on each of 24 paths, or 5,424 comparisons.
+The same paths passed 4,608 separate budget-one replay checks across
+192 programs. The oracle now checks fresh retry decisions independently
+of the recorded marker for the first ten callbacks. See the
+[commands and negative controls](properties/README.md#ocaml-tree-spans).
+
+The two OCaml frontends share an engine. These checks cover binary
+trees and replay of unconditional failures. General recursive shrinking
+remains open. Haskell, Lean, Odin, both Swift frontends and Zig still
+lack the four tree families.

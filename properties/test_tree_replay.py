@@ -36,6 +36,18 @@ class RecursiveCampaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             oracle.validate_tree(item["program"], response["trace"][diff["call"]])
 
+    def test_complete_leaf_can_still_require_a_retry(self):
+        p = dict(kind="tree", depth=2, leaves=11, lo=-3, hi=3)
+        event = oracle.record(p, 15998078693349660331, 1)["trace"][0]
+        nodes = event["choice_nodes"][:5]
+        self.assertEqual([n["value"] for n in nodes], [True, 7, False, -2, True])
+        nodes[-1] = dict(nodes[-1], value=False)
+        stopped = dict(event, choice_nodes=nodes, draws=[-2])
+        # A mutation can supply this structurally valid tape. A fresh draw cannot.
+        oracle.validate_tree(p, stopped)
+        with self.assertRaisesRegex(ValueError, "incorrect fresh tree retry"):
+            oracle.validate_tree(p, stopped, fresh=True)
+
     def test_probability_changes_after_overflow(self):
         p = dict(kind="tree", depth=10, leaves=1, lo=0, hi=3)
         event = oracle.record(p, 3, 16)["trace"][5]

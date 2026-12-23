@@ -1191,6 +1191,18 @@
       "campaigns": {
         "cpp-tree-map-before.json": "Tree generation with both reduced witnesses"
       }
+    },
+    {
+      "id": "F168",
+      "category": "Generation",
+      "title": "A tree needs one root span across all attempts",
+      "case": "Use seed 3812040369152456223, depth 1 and at most 127 leaves. Give every leaf the value 1. Compare the twelfth callback.",
+      "body": "**The property can receive a different tree even when the first eleven callbacks agree.** The generator groups choices into spans so it can reuse earlier draws. The initial OCaml code opened a new root span on every attempt. That left the target and the retry decisions outside the root.\n\n| Twelfth callback | First Boolean | Returned tree |\n| --- | --- | --- |\n| Rust reference | False | `1` |\n| OCaml with a root per attempt | True | `[1, 1]` |\n| Both corrected OCaml paths | False | `1` |\n\nA [controlled rerun](properties/reports/ocaml-root-before.json) reinstated the earlier span boundaries and found 16 mismatches in 32 generated programs. Hegel took 120 attempts to reduce the example above. A second reduction always returned `0` and exposed the discrepancy only in the recorded choices.\n\nThe [OCaml sampler](implementations/ocaml/hegel.ml) now opens one root span before drawing the target and closes it after the last attempt. Each child still has its own nested span. The [native tests](implementations/ocaml/native.ml) run through both public interfaces. The [comparison](properties/README.md#ocaml-tree-spans) rechecks the original inputs and both reductions with the correction in place.",
+      "matrix": "ocaml-tree-matrix.json",
+      "campaigns": {
+        "ocaml-trees.json": "Four tree families with fresh seeds and varied budgets",
+        "ocaml-root-before.json": "Original span-control inputs and two reduced witnesses"
+      }
     }
   ]
 }

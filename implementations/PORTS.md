@@ -22,7 +22,7 @@ and [engine notice](racket/LICENSE.hegel) for adapted code.
 | [C++ adapted](cpp/adapted/README.md) | upstream Generator, compose and filter | linked C ABI | [Native adaptation](cpp/NATIVE.md#cpp-adapted) |
 | [TypeScript][typescript] | hegel.test, tc.draw | native library or Wasm | [Native subset](typescript/README.md), npm, TypeScript, Vitest tests/ |
 | [Java][java] | @HegelTest, dev.hegel.lowlevel.Libhegel | native backend providers including JNA | [Native subset](java/README.md), Java 21, Maven, JUnit, hegel/src/test/ and shared/ |
-| [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | [Native scalar and bounded-list subset](ocaml/README.md) and [adapted frontend](ocaml/adapted/README.md), OCaml 5.3.0, dune runtest. Upstream test/ and ppx/ |
+| [OCaml][ocaml] | draw, integers, PPX | libhegel shared library | [Native scalars, collections and binary trees](ocaml/README.md) and [adapted frontend](ocaml/adapted/README.md), OCaml 5.3.0, dune runtest. Upstream test/ and ppx/ |
 | [C#][csharp] | HegelTest, TestCase.Draw, Generators | NativeMethods and LibraryLoader | [Native subset](csharp/README.md), .NET 8+, xUnit tests/Hegel.Tests/ |
 | [F#][csharp] | Hegel.test, Hegel.run, Gen, gen builder | Hegel.FSharp via C# TestCase | [Native subset](fsharp/README.md), .NET 8, tests/Hegel.FSharp.Tests/ |
 

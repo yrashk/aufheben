@@ -1,0 +1,148 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cfcf3fd80b4cc74c2edc6a11a9fb2217bfdee254",
+  "sources": {
+    "cpp-tree-map-before.json": {
+      "count": 50,
+      "sha256": "17542b6294135d07fca101bcccc7b29bb950c0c43b472e4214f31b3b8372e5cb",
+      "start": 109
+    },
+    "java-tree-capacity.json": {
+      "count": 96,
+      "sha256": "18eafcbf3a91f8680af0d977b8b83eedd5db515a1a9dae59d382a81dd591bcf1",
+      "start": 667
+    },
+    "java-trees.json": {
+      "count": 144,
+      "sha256": "d6866c50b76af470cae8f6defa8fb9c3775f8edddc3da8916ce246dc27a43307",
+      "start": 523
+    },
+    "ocaml-root-before.json": {
+      "count": 34,
+      "sha256": "ea1a2b18aa4b1e09033a0b127736347d484d4f5519151debb846258b943d8f84",
+      "start": 955
+    },
+    "ocaml-trees.json": {
+      "count": 192,
+      "sha256": "81a79bf3db735f72d1002ab9d85fa9aa38020af9a95be6015f5d67055a416178",
+      "start": 763
+    },
+    "tree-budgets.json": {
+      "count": 64,
+      "sha256": "ec381f410ce7ff667f885be8d5d05d896a9df663dcef1e9f7d5ff6c9fb6805db",
+      "start": 459
+    },
+    "tree-discard-control.json": {
+      "count": 13,
+      "sha256": "29ff94729ae05709b02f03be005f2767a18207a318e6103e39b8808285288b98",
+      "start": 96
+    },
+    "tree-varied.json": {
+      "count": 96,
+      "sha256": "917014c840d9a4447d6c979294fc6e6e83ae0a7cafd6c6019051363552ce2fb4",
+      "start": 0
+    },
+    "trees.json": {
+      "count": 300,
+      "sha256": "49e0f9276288914f118460002a9e36f3cf7753cc92616a19a564689f193eded7",
+      "start": 159
+    }
+  },
+  "workers": {
+    "ocaml": {
+      "cpp-tree-map-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 50
+      },
+      "java-tree-capacity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "java-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "ocaml-root-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 34
+      },
+      "ocaml-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "tree-budgets.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 300
+      }
+    },
+    "ocaml-adapted": {
+      "cpp-tree-map-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 50
+      },
+      "java-tree-capacity.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "java-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 144
+      },
+      "ocaml-root-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 34
+      },
+      "ocaml-trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "tree-budgets.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "tree-discard-control.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 13
+      },
+      "tree-varied.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "trees.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 300
+      }
+    }
+  }
+}
