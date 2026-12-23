@@ -1,0 +1,1169 @@
+{
+  "seed": 1462930,
+  "cases": 160,
+  "control": false,
+  "batches": [
+    {
+      "family": "boolean",
+      "cases": 160,
+      "failures": 141,
+      "findings": [
+        {
+          "first": {
+            "program": {
+              "kind": "boolean"
+            },
+            "seed": 41371245,
+            "budget": 1
+          },
+          "reduced": {
+            "program": {
+              "kind": "boolean"
+            },
+            "seed": 1462930,
+            "budget": 3
+          },
+          "attempts": 24,
+          "difference": {
+            "category": "generate:.choice_nodes",
+            "call": 2,
+            "field": ".choice_nodes[0].value",
+            "rust": true,
+            "candidate": false,
+            "rust_draws": [
+              true
+            ],
+            "candidate_draws": [
+              false
+            ]
+          },
+          "occurrences": 141
+        }
+      ],
+      "inputs": [
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462930,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 41371245,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 15669890,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1730628,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 210535543057566,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462914,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462930,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462931,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463269,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462972,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 87797140,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1505929,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 65645933,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2228824,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462925,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1468788,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 9537518091,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1447661,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1523235,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463185,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 10838777,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1464465,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1496533,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462419,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465000,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1466286,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1521161,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462969,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1838476,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462445,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 5087886,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 88294369342,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465709,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465709,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462928,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2146020717,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463221,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462856,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1800784738937839,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462514,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 10295639,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 46754034147396154,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1471122,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1473494,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462637,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463227,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462615,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 67232004132,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462934,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463025,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1535427,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463022,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 16816707372,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463661,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1442323,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1466320,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462931,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 13994084824,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463954,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463051,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 90734081,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 245947584270,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1459857,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1450494,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 446789452,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1153212,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1442445,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462930,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1568513,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462835,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2400588200388,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1382647139,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462893,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 4914471,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1332294,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463021,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463359,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462994,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1457252,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 36951656275,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463149,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1563540,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462701,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 999069843,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462424,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 3473991,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2815207677,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463186,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1450710,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462962,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462929,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463186,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465709,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 43872825,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462962,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463262,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462960,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1449446,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462941,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 3028822117140620,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463070,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462941,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 274879369875,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1491082,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1471410,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463154,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462914,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2146020717,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463212,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 47096368,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462777,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462870,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 762825720,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 511656127,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462935,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465604,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462929,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1472234,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 6444456,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462502,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1443806,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463753,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462928,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462663,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462828,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1565323,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 11736612,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 2947624510692,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 53906264399,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462868,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1464006,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1458834,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465709,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462957,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 5913096735713,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1453421,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463265,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463186,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 9223372036853312877,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1496576,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462927,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462928,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1686100,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 5546837385,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1507176,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462931,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462395,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462928,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 45725092,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 480491158593481,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 7235628,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462922,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1529023,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462992,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1465375,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1463843,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1469420,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1099513090706,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462802,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "boolean"
+          },
+          "seed": 1462806,
+          "budget": 3
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

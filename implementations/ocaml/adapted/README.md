@@ -11,9 +11,10 @@ open Hegel
 open Generators
 
 let () =
-  let gen = one_of [just 1; just 2] in
+  let branch n = with_printer Sexplib0.Sexp_conv.sexp_of_int (just n) in
+  let gen = one_of [branch 1; branch 2] in
   run_hegel_test ~settings:(Settings.create ~seed:7 ~test_cases:30 ()) (fun tc ->
-    let n = draw_silent tc gen in
+    let n = draw tc gen in
     assert (n = 1 || n = 2))
 ```
 

@@ -1,0 +1,75 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c356fca146ec6d261125da686ada68c7c906fcdb",
+  "sources": {
+    "logtalk-logic.json": {
+      "count": 253,
+      "sha256": "5c354bf8f7394db044f52d906bf8ec7658aa6e305f0c78cff9a348b16aab92e7",
+      "start": 253
+    },
+    "prolog-logic.json": {
+      "count": 253,
+      "sha256": "0d7f21fbb5eaf8a878a2b87c22c3fafafbe6f2330f2bd37391dbb08dc0f0c576",
+      "start": 0
+    },
+    "smalltalk-logic.json": {
+      "count": 252,
+      "sha256": "8ac18a2a25fe1793945fcc8297efa7a10e0a541cc4ccff8627a068dcaf99abcb",
+      "start": 506
+    }
+  },
+  "workers": {
+    "logtalk": {
+      "logtalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "prolog-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "smalltalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 252
+      }
+    },
+    "prolog": {
+      "logtalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "prolog-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "smalltalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 252
+      }
+    },
+    "smalltalk": {
+      "logtalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "prolog-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 253
+      },
+      "smalltalk-logic.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 252
+      }
+    }
+  }
+}

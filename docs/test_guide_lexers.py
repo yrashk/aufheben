@@ -38,6 +38,20 @@ class GuideLexers(unittest.TestCase):
                     self.assertNotIn('class="err"', rendered)
                     self.assertEqual(unescape(re.sub('<[^>]*>', '', rendered)), source)
 
+    def test_opening_examples_match_source(self):
+        root = Path(__file__).resolve().parents[1] / 'implementations'
+        for name in ('ada/example.adb', 'dart/example.dart', 'cobol/example.cob',
+                     'pascal/example.pas', 'fortran/example.f90', 'lira/test.fi',
+                     'ruby/hiasinho/dice.rb', 'ruby/meganemura/dice.rb',
+                     'ruby/meganemura-adapted/dice.rb', 'blood/example.blood',
+                     'clever/worker.clvr'):
+            with self.subTest(example=name):
+                source = root / name
+                guide = source.with_name('README.md').read_text()
+                snippet = re.search(r'^```\w+\n(.*?)\n```', guide, re.S | re.M)
+                self.assertIsNotNone(snippet)
+                self.assertIn(snippet[1], source.read_text())
+
     def test_rattle_contract(self):
         port = Path(__file__).resolve().parents[1] / 'implementations/rattle'
         source = (port / 'README.md').read_text().split('```rattle\n')[1].split('```')[0]

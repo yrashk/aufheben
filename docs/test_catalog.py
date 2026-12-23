@@ -619,6 +619,33 @@ class CatalogTest(unittest.TestCase):
                 k: dict(replays=count, changed=count, above_window=upper, skipped=size-count)
                 for k in keys})
 
+    def test_initial_language_comparisons(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        logic = {'prolog', 'logtalk', 'smalltalk'}
+        pair = {'ada', 'pascal'}
+        new = logic | pair | {'lira', 'dart', 'fortran', 'cobol'}
+        for name, size, workers in [
+                ('logic-initial', 758, logic), ('ada-pascal', 818, pair),
+                ('boolean-initial', 193, new | {'racket'})]:
+            inputs, rows = supplemental_data(read(name + '-matrix'), directory)
+            self.assertEqual(len(inputs), size)
+            self.assertEqual(rows.keys(), workers)
+            for row in rows.values():
+                self.assertEqual(row['matched'], size)
+        before = read('lira-boolean-before')['batches'][0]
+        self.assertEqual(before['failures'], 141)
+        self.assertEqual(before['inputs'], read('lira-boolean')['batches'][0]['inputs'])
+        for name, count in [('lira-boolean', 160), ('dart-initial', 320),
+                            ('cobol-initial', 60), ('fortran-initial', 192)]:
+            batches = read(name)['batches']
+            self.assertEqual(sum(len(b['inputs']) for b in batches), count)
+            self.assertFalse(any(b['failures'] or b['findings'] for b in batches))
+
     def test_stream_port_evidence(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

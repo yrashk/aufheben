@@ -3998,3 +3998,24 @@ families from partial coverage.
 No returned traces differed. The Logtalk object and Prolog predicate
 share a sampler. The Lira program calls native math devices. The sample
 leaves general shrinking and failure replay open for these ports.
+
+### Nine new language paths
+
+The [ranked sample](properties/reports/matrix.json) at fa715ab covers 43
+paths, 170 families and 43,860 comparisons. It records 34,784 exact
+matches. In addition to the six paths above, Free Pascal matched 108
+inputs across 17 complete families, Pharo Smalltalk matched 126 across
+21 and GnuCOBOL matched 54 across nine. All other inputs on these three
+paths returned errors. Each worker still has substantial unsupported
+behavior, including general shrinking and blob replay.
+
+All nine and Racket matched [193 Boolean histories each](properties/reports/boolean-initial-matrix.json).
+The [Ada and Pascal comparison](properties/reports/ada-pascal-matrix.json)
+includes two reductions among 818 inputs. [SWI-Prolog, Logtalk and Pharo](properties/reports/logic-initial-matrix.json)
+matched 758 inputs each, including two reductions. The standalone
+verifiers for the logic ports and Pharo matched 264 of 739 histories,
+8,679 callbacks and skipped 475 histories. The [Dart](properties/reports/dart-initial.json),
+[COBOL](properties/reports/cobol-initial.json), [Fortran](properties/reports/fortran-initial.json)
+and [Lira](properties/reports/lira-boolean.json) campaigns matched 320,
+60, 192 and 160 inputs respectively. See F224 through F228 for the
+regressions and [reproduction steps](properties/README.md#nine-language-rechecks).

@@ -1913,6 +1913,59 @@
       "title": "A Haskell pair lost an improvement between shrink passes",
       "case": "Draw two integers from −30 through 30 in a child stream. Fail when their sum is 1 or 2.",
       "body": "With seed `4692518261526596897` and budget 33, callback 42 tried different candidates.\n\n| Worker | Pair | Sum | Still fails? |\n| --- | --- | --- | --- |\n| Rust core | `[-1, 2]` | 1 | Yes |\n| Initial Haskell | `[0, 3]` | 3 | No |\n\nThe two values can improve on separate passes. Haskell cleared its record of the first change before the second arrived. It now keeps that record until both nonzero values can move together. The [six saved differences](properties/reports/haskell-offset-before.json) show the first changed callback for each input. All four workers then matched the [256 interval histories](properties/reports/clone-pair-window.json) included in F222."
+    },
+    {
+      "id": "F224",
+      "category": "Generation",
+      "title": "A fair Boolean depends on which bit you read",
+      "case": "Run three ordinary Boolean draws at seed 1462930. The third should be true.",
+      "body": "The initial Lira sampler borrowed the low-byte test used for collection decisions. Both rules give roughly half true values over many draws, but they disagree on individual seeds. The Rust core compares the **whole unsigned word** with 2⁶³ for an ordinary fair Boolean. In Lira the equivalent operation checks whether the signed word is nonnegative.\n\nThe original worker differed on 141 of 160 histories. The [same campaign after repair](properties/reports/lira-boolean.json) matched all 160. Each path below also ran the reduced witness and 32 new histories. Logtalk and SWI-Prolog use one sampler.",
+      "matrix": "boolean-initial-matrix.json",
+      "campaigns": {
+        "boolean-initial.json": "Fresh Boolean programs",
+        "lira-boolean-before.json": "Original Lira programs and one reduction"
+      }
+    },
+    {
+      "id": "F225",
+      "category": "Generation",
+      "title": "Rounding a large integer can move it by one",
+      "case": "Draw between −2⁵⁷ and −2⁵¹ with seed 16633418754874828672 and budget three.",
+      "body": "On the third callback the reference returned `−4742195031299787`. Free Pascal returned `−4742195031299788`. Adding one half before truncation moved an already integral floating-point number to its even neighbor.\n\nA [second reduction](properties/reports/pascal-tail-before.json) at seed 16633418754874828798 found a separate one-unit error on callback 38 in the exponential calculation. Ada and Pascal now use the same argument reduction in their own languages. The comparison includes repeated inputs from reruns.",
+      "matrix": "ada-pascal-matrix.json",
+      "campaigns": {
+        "ada-fresh.json": "Ada generation",
+        "pascal-before.json": "Initial Pascal campaign and reduction",
+        "pascal-fresh.json": "Pascal after repair",
+        "pascal-tail-before.json": "Exponential tail and reduction"
+      }
+    },
+    {
+      "id": "F226",
+      "category": "Generation",
+      "title": "A finite integer interval can overflow a floating-point conversion",
+      "case": "Draw one integer from 0 through 2¹⁰²⁴ at seed 3569362060064302749.",
+      "body": "The upper endpoint fits in an arbitrary-precision integer. Converting the span to binary64 before selecting an integer can still overflow. The initial SWI-Prolog worker rejected the request. The Rust core drew `52233097932781`. A separate Logtalk run reduced the same problem at seed 3569362060064302750, where the reference drew `659`.\n\nThe repaired samplers keep wide magnitudes in integer form. The two reductions and 756 generated programs ran through the SWI-Prolog predicate, the Logtalk object backed by that predicate and the independent Pharo implementation.",
+      "matrix": "logic-initial-matrix.json",
+      "campaigns": {
+        "logtalk-logic.json": "Logtalk programs and reduction",
+        "prolog-logic.json": "SWI-Prolog programs and reduction",
+        "smalltalk-logic.json": "Pharo programs"
+      }
+    },
+    {
+      "id": "F227",
+      "category": "Generation",
+      "title": "A tiny probability can look exactly like zero",
+      "case": "At seed 18296760638379153919, draw a Boolean with probability 5 × 10⁻³²⁴ and budget ten.",
+      "body": "Both the initial COBOL worker and the oracle returned false on the first callback. Only COBOL marked the draw as forced. Rounding that probability to zero changes the choice record and can change which random word is consumed next.\n\nThe [COBOL checks](implementations/cobol/tests.cob) and [worker regression](implementations/cobol/Makefile) distinguish the smallest positive binary64 probability from zero. All [60 fresh histories](properties/reports/cobol-initial.json) matched after the fix."
+    },
+    {
+      "id": "F228",
+      "category": "Generation",
+      "title": "The integer tail can jump by 32 at a rounding boundary",
+      "case": "Draw from 72057594037927934 through 1152921504606846979 at seed 16633418762892719438 and budget 32.",
+      "body": "The thirteenth value was `208145950648348576` in the original Fortran run and `208145950648348608` in the Rust core. Adjacent binary64 values at this magnitude are 32 apart. A change in the exponential calculation can move the integer by a full step.\n\nThe [native regression](implementations/fortran/tests.f90) now checks that exact value. The corrected implementation also matched [192 fresh histories](properties/reports/fortran-initial.json)."
     }
   ]
 }

@@ -5555,3 +5555,35 @@ python differential.py --seed 740983239 --cases 12 --vary-budget \
   --family counted-continuation --family counted-exact-length \
   --family counted-filter-window --out /tmp/count-shrink.json --worker "$worker"
 ```
+
+### Nine language rechecks
+
+Build each worker from its implementation guide. This Bash example
+assumes the Dart VM, SWI-Prolog, Logtalk, Pharo and Racket are configured.
+Set `PHARO` and `PHARO_IMAGE` as described in the Smalltalk guide.
+The last comparison includes the minimized low-byte Boolean discrepancy.
+
+```bash
+b=../implementations
+new=()
+for w in ada cobol fortran lira pascal; do
+  new+=(--worker "$w" "$b/$w/build/worker")
+done
+logic=()
+for w in prolog logtalk smalltalk; do
+  logic+=(--worker "$w" "$b/$w/worker.sh")
+done
+new+=("${logic[@]}" --worker dart "dart $b/dart/worker.dart" --worker racket "racket $b/racket/worker.rkt")
+python matrix.py "${new[@]}" --out /tmp/new-ranked.json
+python report_matrix.py reports/{ada-fresh,pascal-before,pascal-tail-before,pascal-fresh}.json \
+  --worker ada "$b/ada/build/worker" --worker pascal "$b/pascal/build/worker" --out /tmp/ada-pascal.json
+python report_matrix.py reports/{prolog,logtalk,smalltalk}-logic.json "${logic[@]}" --out /tmp/logic.json
+python differential.py --family boolean --vary-budget --cases 32 --seed 1463302 \
+  --out /tmp/boolean-initial.json --worker "$b/lira/build/worker"
+python report_matrix.py reports/{lira-boolean-before,boolean-initial}.json "${new[@]}" --out /tmp/boolean-ports.json
+```
+
+Use the saved batch order when regenerating the 21-family campaigns.
+The seeds for SWI-Prolog, Logtalk and Pharo are 1463041, 1463042 and
+1463043 respectively, with 12 varied-budget cases per family. A repaired
+worker should have fewer findings. Preserve the original reductions.
