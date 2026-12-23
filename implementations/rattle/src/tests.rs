@@ -242,3 +242,26 @@ fn full_span_translation_rejects_the_first_excess_offset() {
         }
     }
 }
+
+#[test]
+fn signed_sampler_endpoint_and_carry_cases() {
+    for lo in [i128::MIN, -1, 0, 1, i128::MAX] {
+        assert_eq!(crate::signed_round_trip(lo), lo);
+        for hi in [i128::MIN, -1, 0, 1, i128::MAX] {
+            if lo > hi {
+                assert_eq!(crate::sample128(lo, hi, 0, 0), None);
+                continue;
+            }
+            let span = hi.abs_diff(lo);
+            assert_eq!(crate::span128(lo, hi), Some(span));
+            assert_eq!(crate::sample128(lo, hi, 0, 0), Some(lo));
+            assert_eq!(crate::sample128(lo, hi, u128::MAX, u128::MAX), Some(hi));
+            if span < u128::MAX {
+                assert_eq!(crate::translate128(lo, hi, span + 1), None);
+            }
+        }
+    }
+    let third = u128::MAX / 3;
+    assert_eq!(crate::sample128(-1, 1, third, 0), Some(-1));
+    assert_eq!(crate::sample128(-1, 1, third, u128::MAX), Some(0));
+}

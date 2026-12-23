@@ -19,15 +19,19 @@ impl Words {
         low | ((self.next() as u128) << 64)
     }
 
-    fn uniform(&mut self, count: u128) -> u128 {
+    fn uniform_words(&mut self, span: u128) -> (u128, u128) {
         let word = self.pair();
+        if span == u128::MAX {
+            return (word, 0);
+        }
+        let count = span + 1;
         let low = crate::scale_word(word, count).0;
         let extra = if crate::need_correction(low, count) {
             self.pair()
         } else {
             0
         };
-        crate::uniform_index(word, extra, count)
+        (word, extra)
     }
 
     fn next(&mut self) -> u64 {
@@ -356,7 +360,7 @@ impl Case {
         let span = if narrow {
             crate::cardinality64(lo as i64, hi as i64) - 1
         } else {
-            hi.abs_diff(lo)
+            crate::span128(lo, hi)?
         };
         if span < 256 {
             let mut pool = landmarks(lo, hi, false);
@@ -386,11 +390,8 @@ impl Case {
         let left = cumulative(lo as f64 - 0.5);
         let mass = cumulative(hi as f64 + 0.5) - left;
         if mass < 1e-13 {
-            let offset = self.words.uniform(span.checked_add(1)?);
-            if narrow {
-                return crate::translate64(lo as i64, hi as i64, offset).map(i128::from);
-            }
-            return crate::replay_i128(lo, hi, lo.wrapping_add(offset as i128));
+            let (word, extra) = self.words.uniform_words(span);
+            return crate::sample128(lo, hi, word, extra);
         }
         let rounded = inverse(left + mass * self.words.fraction()).round() as i128;
         crate::project_i128(lo, hi, rounded)
@@ -461,7 +462,8 @@ fn uniform_product_carries() {
     let mut words = Words { s: [1, 2, 3, 4] };
     for count in [1, 2, 255, 256, 65537, 1 << 63, u64::MAX as u128, u128::MAX] {
         for _ in 0..512 {
-            assert!(words.uniform(count) < count);
+            let (word, extra) = words.uniform_words(count - 1);
+            assert!(crate::uniform_index(word, extra, count) < count);
         }
     }
 }

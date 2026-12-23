@@ -709,3 +709,69 @@ pub fn decimal_digit(a: u8, carry: u8) -> (u8, u8)
     let n = (a as u16) * 10 + carry as u16;
     ((n % 256) as u8, (n / 256) as u8)
 }
+
+// Bias signed words into their unsigned order interval. Computing the
+// upper half through the unsigned type avoids a signed addition overflow.
+#[total]
+pub fn signed_key(x: i128) -> u128
+    ensures { pos result ≡ x +ℤ pos 170141183460469231731687303715884105728 }
+{
+    if x < 0 { (x - i128::MIN) as u128 }
+    else { (x as u128) + 170141183460469231731687303715884105728 }
+}
+
+#[total]
+pub fn signed_value(key: u128) -> i128
+    ensures { result +ℤ pos 170141183460469231731687303715884105728 ≡ pos key }
+{
+    if key < 170141183460469231731687303715884105728 { i128::MIN + key as i128 }
+    else { (key - 170141183460469231731687303715884105728) as i128 }
+}
+
+// The full signed interval has 2^128 members. Its last index still fits.
+#[total]
+pub fn span128(lo: i128, hi: i128) -> Option<u128>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { lo ≤ℤ hi → (n : ℕ) × (result ≡ Some n) × (lo +ℤ pos n ≡ hi) }
+{
+    if hi < lo { return None; }
+    Some(signed_key(hi) - signed_key(lo))
+}
+
+#[total]
+pub fn translate128(lo: i128, hi: i128, offset: u128) -> Option<i128>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { hi <ℤ (lo +ℤ pos offset) → result ≡ None }
+    ensures { (lo +ℤ pos offset) ≤ℤ hi → result ≡ Some (lo +ℤ pos offset) }
+    ensures { (n : ℤ) → result ≡ Some n → (lo ≤ℤ n) × (n ≤ℤ hi) }
+{
+    let start = signed_key(lo);
+    let end = signed_key(hi);
+    if start > end || offset > end - start { return None; }
+    Some(signed_value(start + offset))
+}
+
+#[total]
+pub fn signed_round_trip(x: i128) -> i128
+    ensures { result ≡ x }
+{
+    signed_value(signed_key(x))
+}
+
+// Compare the complete signed draw with a single ideal multiplication
+// and division over mathematical integers. The endpoint difference n
+// can be 2^128-1, so n+1 exists only in the specification in that case.
+#[total]
+pub fn sample128(lo: i128, hi: i128, word: u128, extra: u128) -> Option<i128>
+    ensures { hi <ℤ lo → result ≡ None }
+    ensures { lo ≤ℤ hi → (x : ℤ) × (result ≡ Some x) × (lo ≤ℤ x) × (x ≤ℤ hi) }
+    ensures { (n : ℕ) → lo +ℤ pos n ≡ hi → result ≡ Some (lo +ℤ pos (((word * 340282366920938463463374607431768211456 + extra) * (n + 1)) / (2 ^ 256))) }
+{
+    match span128(lo, hi) {
+        None => None,
+        Some(n) => {
+            let offset = if n == u128::MAX { word } else { uniform_index(word, extra, n + 1) };
+            translate128(lo, hi, offset)
+        }
+    }
+}

@@ -53,7 +53,8 @@ including final events and exact failure blobs.
 give the seeds and family counts. These finite comparisons leave other
 seeds, program shapes and larger inputs open.
 
-AnTT accepted the contracts on 57 total declarations in [lib.rt](src/lib.rt).
+The [signed sampler extension](#checked-signed-sampling) brings the total
+to 63 checked declarations. At cb9d0cd AnTT accepted 57 total declarations in [lib.rt](src/lib.rt).
 These include interval membership and projection, multiply-high sampling,
 local shrink ordering, scalar ranks, ordered floating keys, replay policy
 and per-byte arithmetic. The native build checked the linked worker verdict.
@@ -260,7 +261,7 @@ the [unofficial compiler prerelease](https://github.com/yrashk/aufheben/releases
 The script pins SHA-256 for Bazelisk, the archive and the extracted
 executable. Only the compiler is reused. No prechecked library proofs
 are packaged. The workflow checks tests and the linked program, compares
-all supported fixture runs, and enforces lower bounds on matched histories
+all fixture runs, rejects skips and enforces lower bounds on histories
 and exact replays. The script passed on a clean source checkout in the
 build pod. A checksum establishes artifact identity, with the release
 builder and compiler remaining trusted. To reproduce the source build,
@@ -508,7 +509,7 @@ JSON number conversion remain trusted or experimentally tested.
 
 The signed 128-bit sampler extends the two landmark pools through
 2^65, 10^19, 20! and the larger primorial. The signed 64-bit path
-still uses the checked cardinality and translation. AnTT checks exact
+uses the checked cardinality and shares the signed 128-bit fallback. AnTT checks exact
 replay and projection for the full signed 128-bit interval. The larger
 sampler's interval construction, quantiles and tag encoding have test
 evidence. The public result for IPv6 and UUID draws has 32 hexadecimal
@@ -538,3 +539,27 @@ binary64 conversion, rejection sampling and wire conversions remain
 outside these proofs. Native tests exercise signed boundaries through
 2^1024, including short encodings and cancellation. Exact compressed
 output is still limited by the encoder's supported block sizes.
+
+## Checked signed sampling
+
+The native stream now calls `sample128` in [lib.rt](src/lib.rt) on the
+uniform fallback. For every ordered pair of signed 128-bit endpoints
+and two unsigned 128-bit words, AnTT checks exact equality to
+
+```text
+lo + floor(((word * 2^128 + extra) * (hi - lo + 1)) / 2^256)
+```
+
+The specification uses unbounded arithmetic. The executable computes
+the span by biasing signed endpoints into unsigned order and handles
+the full 2^128 cardinality separately. The contract also requires an
+in-range result and rejection of reversed bounds. Separate contracts
+check signed key inversion and exact rejection of out-of-range offsets.
+Choosing the random words and deciding when the CDF needs the uniform
+fallback remain outside this proof.
+
+A separate build changed only the full-cardinality branch to use zero
+in place of the first word. The range property alone would allow it.
+AnTT rejected the third return clause of `sample128` for this mutation.
+The unmodified build checked 63 total declarations and passed 17 library
+and 24 worker tests, the shared matrix and the 16-case catalog recheck.
