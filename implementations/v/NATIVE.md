@@ -37,3 +37,11 @@ The [unsigned API](hegel/unsigned.v) flips the high bit before passing
 bounds to the signed mutation scheduler. That transformation preserves
 order and equality. Sampling uses the original unsigned coordinates.
 The worker tags values and constraints at and above 2⁶³ as decimal strings.
+
+**Wide scalars.** The [V sampler](hegel/wide.v) follows
+[Blood's wide generator](../blood/wide.blood) with V's standard
+`math.big` arithmetic. Within signed 128-bit bounds the fallback multiplies
+a pair of random words by the interval size. Beyond those bounds the
+sampler chooses a magnitude width, fills its low bytes and rejects
+values above the available range. Only distribution calculations use
+floating point. Recorded draws and constraints stay integral.

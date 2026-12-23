@@ -117,9 +117,15 @@ fn execute(req Object) !string {
 		return response(hegel.booleans(s, prob)!)
 	}
 	if op == 'run' && kind in ['integer', 'dependent'] && 'fail_at' !in p
-		&& 'multiple_of' !in p && 'even_only' !in p && number(p['hi']!)!.u64() > u64(max_i64)
-		&& !number(p['hi']!)!.starts_with('-') {
-		return unsigned_run(s, p, kind == 'dependent')!
+		&& 'multiple_of' !in p && 'even_only' !in p {
+		lo := number(p['lo']!)!
+		hi := number(p['hi']!)!
+		if lo.i64().str() != lo || hi.i64().str() != hi {
+			if lo.u64().str() == lo && hi.u64().str() == hi {
+				return unsigned_run(s, p, kind == 'dependent')!
+			}
+			if kind == 'integer' { return wide_run(s, lo, hi)! }
+		}
 	}
 	if op == 'run' && 'fail_at' !in p && kind in ['list', 'dependent', 'filter', 'flatmap', 'sequence',
 		'subsequence', 'permutation', 'dict'] {

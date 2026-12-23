@@ -8,8 +8,7 @@ fn test_unsigned_tag_boundary() ! {
 }
 
 fn test_unsupported_unsigned_inputs() ! {
-	for fields in ['"lo":-1,"hi":["integer","9223372036854775808"]',
-		'"lo":0,"hi":["integer","18446744073709551616"]',
+	for fields in ['"lo":0,"hi":["integer","18446744073709551616"],"even_only":true',
 		'"lo":0,"hi":["integer","18446744073709551615"],"fail_at":0'] {
 		req := decode_json('{"program":{"kind":"integer",' + fields + '},"seed":42}')!
 		if _ := execute(req) {

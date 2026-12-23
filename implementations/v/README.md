@@ -118,7 +118,7 @@ envelopes. Exact compression for all short payloads is unverified.
 Sized generation and single-value replay support up to 1,024 bytes or
 Unicode scalars. Sized shrinking remains unsupported.
 Series support covers generation and copy attempts. Collection
-shrinking, general nested composition, floating draws, arbitrary-width
+shrinking, general nested composition, floating draws, shrinking wide
 integers, clone schedules and database behavior remain open.
 
 Scalar and sized replay read the first choice and validate the structure
@@ -198,3 +198,26 @@ The native tests exercise 32 seeds across four intervals and compare
 the signed and unsigned APIs on their common domain. Unsigned programs
 above the signed limit support generation only. They do not yet support
 rejection, failure shrinking or replay.
+
+## Larger scalar domains
+
+`hegel.WideIntegers` takes two V `math.big.Integer` bounds. The generator
+accepts magnitudes through 1,088 bits. It handles intervals crossing
+the signed 128-bit limits as well as small spans far from zero.
+
+```v
+import hegel
+import math.big
+
+fn main() {
+    pivot := big.one_int.left_shift(1024)
+    g := hegel.WideIntegers{ low: pivot - big.one_int, high: pivot }
+    for x in g.generate(hegel.Settings{ seed: 42, budget: 32 })! {
+        assert x == pivot || x == pivot - big.one_int
+    }
+}
+```
+
+The worker uses this generator for unfiltered integer programs outside
+the signed and unsigned 64-bit domains. Multi-draw programs remain
+limited to the machine-word domains described above.
