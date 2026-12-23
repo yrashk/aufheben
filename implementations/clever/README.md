@@ -364,6 +364,24 @@ fun listPredicates(): Bool {
 law listReplay(): listPredicates()
 ```
 
+The `forcedListMarkers` law checks replay at both length bounds
+(F220). Before the minimum, the list must continue. At the maximum it
+must stop even when the tape ends immediately after the last element.
+A supplied forced slot consumes one record, including a nested stream,
+and the output contains the canonical Boolean. Between those bounds a
+missing or non-Boolean marker invalidates the tape.
+
+From `properties/`, the two forced-marker variants returned identical
+events and blobs. The replay suite passed seven focused checks and
+55 saved failures with both the original and raised thresholds, for
+117 checks in total.
+
+```bash
+worker=../implementations/clever/worker
+python list_forced.py --worker clever "$worker" --out /tmp/clever-forced.json
+python list_replay.py --worker "$worker" --ids clever --record /tmp/clever-tapes.json
+```
+
 For a counted sequence, the first draw is the count. It selects the
 number of elements that follow. Here a count of two gives each
 element an upper bound of 8 / 2. Lowering the original bound to

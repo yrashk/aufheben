@@ -570,7 +570,7 @@ fun main(io: Io): U8 {
                 return 1
             }
         }
-        if (!listPredicates() || !countedBounds() || !atLeastThree() || !countMinima() || !countControls() || !sizeControls()) {
+        if (!listMarkerControls() || !listPredicates() || !countedBounds() || !atLeastThree() || !countMinima() || !countControls() || !sizeControls()) {
             io.out.println("List, counted or sized replay control failed")
             return 1
         }
@@ -2012,12 +2012,21 @@ fun Series.inspectList(&this, blob: &String): Row? {
         if (this.shape != Shape.Numbers || this.minimum > this.maximum || this.maximum > 1024) { return null }
         for (i in 0u64 until this.maximum+1) {
             if (this.variable()) {
-                if (left == 0 || tape.at+2 > src.len || src[tape.at] != 1u8) { return null }
-                val more = src[tape.at+1] != 0u8
-                tape = Tape(tape.at+2)
-                left = left-1
-                if ((i < this.minimum && !more) || (i == this.maximum && more)) { return null }
-                if (!more) { break }
+                if (i < this.minimum || i == this.maximum) {
+                    // Forced choices consume a slot if present. Neither its
+                    // type nor value determines the reconstructed marker.
+                    if (left > 0) {
+                        if (!tape.skip(src,1,100)) { return null }
+                        left = left-1
+                    }
+                    if (i == this.maximum) { break }
+                } else {
+                    if (left == 0 || tape.at+2 > src.len || src[tape.at] != 1u8) { return null }
+                    val more = src[tape.at+1] != 0u8
+                    tape = Tape(tape.at+2)
+                    left = left-1
+                    if (!more) { break }
+                }
             } else if (i == this.maximum) { break }
             if (left == 0) { return null }
             val x = tape.integer(src) ?: return null
@@ -6050,3 +6059,51 @@ fun variableListControls(): Bool {
         window.replayList(tape) { xs -> xs.len == 1 && xs[0] == 5 }
 }
 law variableListShrink(): variableListControls()
+
+// A raw two-element tape has a required start, an optional middle
+// marker and a forced stop. The first and last slots may be stale.
+fun markerBlob(start: &Bytes, middle: &Bytes, stop: &Bytes): String {
+    var tape = Bytes.zeros(5)
+    tape[1] = if (stop.len == 0) { 4u8 } else { 5u8 }
+    tape.append(start)
+    tape.append(b"\x00\x00\x02")
+    tape.append(middle)
+    tape.append(b"\x00\x00\x03")
+    tape.append(stop)
+    tapeEncode(tape)
+}
+
+fun listMarkerControls(): Bool {
+    val g = Series(Shape.Numbers,0,9,1,2,1)
+    val yes = b"\x01\x01"
+    val no = b"\x01\x00"
+    val number = b"\x00\x00\x7f"
+    val child = b"\x05\x01\x00\x00\x00\x01\x00"
+    val canonical = g.inspectList(markerBlob(yes,yes,no)) ?: return false
+    val expected = g.listBlob(canonical)
+    var slots = Buf<Bytes>()
+    slots.push(no.share())
+    slots.push(yes.share())
+    slots.push(number.share())
+    slots.push(b"\x02\x00\x00\x00\x00\x00\x00\x00\x00")
+    slots.push(b"\x03\x01\x00\x00\x00A")
+    slots.push(b"\x04\x01\x00\x00\x00A\x00\x00\x00")
+    slots.push(child.share())
+    for (i in 0u64 until slots.len) {
+        val blob = markerBlob(slots[i],yes,slots[i])
+        val row = g.inspectList(blob) ?: return false
+        if (row.words.len != 2 || row.words[0] != 2 || row.words[1] != 3 || g.listBlob(row) != expected) {
+            return false
+        }
+    }
+    val absent = g.inspectList(markerBlob(no,yes,b"")) ?: return false
+    if (g.listBlob(absent) != expected) { return false }
+    // Optional markers must be present and Boolean. Forced slots must
+    // still be well formed, and ordinary integers remain range checked.
+    val narrowed = g.copy(hi = 2)
+    val missing = tapeEncode(b"\x00\x02\x00\x00\x00\x01\x01\x00\x00\x02")
+    g.inspectList(markerBlob(child,number,no)) == null &&
+        g.inspectList(markerBlob(yes,yes,b"\x05")) == null &&
+        g.inspectList(missing) == null && narrowed.inspectList(expected) == null
+}
+law forcedListMarkers(): listMarkerControls()

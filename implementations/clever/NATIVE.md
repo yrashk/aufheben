@@ -98,7 +98,11 @@ stop when the population is exhausted without adding a stop marker.
 
 **List and counted replay.** The typed reader follows the
 [V replay rules](../v/hegel/list_replay.v). Variable integer lists
-validate the forced and optional continuation markers. A counted
+reconstruct forced continuations and the forced stop from the bounds
+(F220). A supplied forced slot consumes any structurally valid record,
+including a nested child. The stop at maximum length may be absent.
+Optional continuation slots still require Booleans and elements must
+be integers in range. The writer emits the reconstructed markers. A counted
 suffix uses a count choice instead of markers. The sum of up to
 1,024 signed 64-bit elements fits in an `I128`. Decimal thresholds
 outside the reachable range retain their sign and order relative
