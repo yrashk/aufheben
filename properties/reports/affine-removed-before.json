@@ -1,0 +1,140 @@
+{
+  "revision": "47bf7033b280710b957da6b93a2bed4abc5e6cf4",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "cases": [
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "affine",
+          "lo": 0,
+          "hi": 0,
+          "scale": 2,
+          "offset": 1
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "oracle": "DidNotReproduce",
+      "responses": {
+        "rust": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              1
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        },
+        "rust-adapted": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              1
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        },
+        "ocaml": {
+          "event": {
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "ocaml-adapted": {
+          "event": {
+            "draws": [
+              1
+            ],
+            "choice_nodes": [
+              {
+                "type": "integer",
+                "value": 0,
+                "was_forced": false,
+                "constraints": {
+                  "min_value": 0,
+                  "max_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                }
+              }
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        "haskell": {
+          "blob": "AAEAAAAACgEAAAAA",
+          "event": {
+            "choice_nodes": [
+              {
+                "constraints": {
+                  "max_value": 0,
+                  "min_value": 0,
+                  "shrink_towards": 0,
+                  "weights": null
+                },
+                "type": "integer",
+                "value": 0,
+                "was_forced": false
+              }
+            ],
+            "draws": [
+              1
+            ],
+            "phase": "final",
+            "verdict": "fail"
+          }
+        }
+      }
+    }
+  ],
+  "revision_scope": "Lean, Odin and Swift before the predicate fix. Racket and Python include counted replay support added in this change.",
+  "stage": "Rust workers after counted draws were added, before the affine replay fix. OCaml and Haskell workers before their predicate guards changed."
+}

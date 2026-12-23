@@ -117,7 +117,7 @@ let run req =
     | `Null | `String "run" -> false
     | _ -> invalid_arg "unsupported operation"
   in
-  let inspect = replay && List.mem (field "kind") [`String "list"; `String "integer"] in
+  let inspect = replay && List.mem (field "kind") [`String "list"; `String "integer"; `String "affine"] in
   if inspect && field "fail_at" = `Null then invalid_arg "missing replay predicate";
   let history = ref [] and passing = ref None in
   let body tc =
