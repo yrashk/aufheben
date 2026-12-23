@@ -36,3 +36,10 @@ done
 integer_replay '"fail_at":11,"multiple_of":3' AAEAAAAACgEAAAAK | grep -Fq '"error":'
 integer_replay '"fail_at":11' AAEAAAAACgEAAAAV | grep -Fq '"error":'
 integer_replay '"fail_at":11' AAEAAAAACgEAAAA= | grep -Fq '"error":'
+
+# A fixed sum can pass above a closed interval, including on direct replay.
+window='{"kind":"list","lo":0,"hi":2,"minimum":2,"maximum":2,"fail_at":1,"fail_through":1}'
+printf '{"program":%s,"seed":["integer","15305450054214981733"],"budget":1}\n' "$window" |
+    "$worker" | grep -Fq '"draws":[[1,1]],"phase":"generate","verdict":"pass"'
+printf '{"program":%s,"op":"replay","blob":"AXicY2IAAi5GBjjFBAABBwAb"}\n' "$window" |
+    "$worker" | grep -Fq '"draws":[[0,2]],"phase":"final","verdict":"pass"'

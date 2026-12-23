@@ -32,7 +32,7 @@ bool supported(const json& p) {
     if (k == "streams") return streams_supported(p);
     if (k == "counted") return counted_supported(p);
     if (k == "list" && p.contains("fail_at"))
-        return p.size() == 6 && p.at("lo") == 0 &&
+        return p.size() == 6u + p.contains("fail_through") && p.at("lo") == 0 &&
                (number(p.at("minimum")) < number(p.at("maximum")) ||
                 (p.at("minimum") == 2 && p.at("maximum") == 2)) && bound(p.at("fail_at")) > 0;
     if (k == "list" || k == "unique" || k == "set") return p.size() == 5 && !p.contains("fail_at");
@@ -254,6 +254,11 @@ hegel::Labeled<json> compile(const json& p) {
     throw std::invalid_argument("unsupported child generator");
 }
 
+bool list_failure(const json& p, Wide sum) {
+    return p.contains("fail_at") && sum >= bound(p.at("fail_at")) &&
+           (!p.contains("fail_through") || sum <= bound(p.at("fail_through")));
+}
+
 json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     using hegel::detail::Status;
     auto trace = json::array();
@@ -311,7 +316,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
                     output.push_back(encode(x));
                     sum += x;
                 }
-                if (p.contains("fail_at") && sum >= bound(p.at("fail_at"))) {
+                if (list_failure(p,sum)) {
                     failure_choices = tc.consumed();
                     throw Failure{};
                 }
@@ -353,7 +358,7 @@ void replay_vector(const json& p, const json& result) {
             auto values = tc.draw(integer_vector(p));
             Wide sum = 0;
             for (auto x : values) sum += x;
-            if (sum >= bound(p.at("fail_at"))) throw Failure{values};
+            if (list_failure(p,sum)) throw Failure{values};
         }, {}, {result.at("blob").get<std::string>()});
     } catch (const Failure& failure) {
         if (json::array({failure.values}) == result.at("draws")) return;
@@ -469,7 +474,7 @@ json replay_program(const json& p, const std::string& blob) {
                 auto values = tc.draw(integer_vector(p));
                 Wide total = 0;
                 for (auto v : values) total += v;
-                if (total < bound(p.at("fail_at"))) verdict = "pass";
+                if (!list_failure(p,total)) verdict = "pass";
                 draw = values;
             } else if (scalar) {
                 draw = tc.draw(compile(p));
