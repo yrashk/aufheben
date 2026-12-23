@@ -3,6 +3,7 @@ import argparse
 import base64
 import json
 import ipaddress
+import math
 import uuid
 from pathlib import Path
 import struct
@@ -654,6 +655,65 @@ def scalar_ranges(p):
     return spans
 
 
+def validate_float(p, event, tape=None):
+    """Validate binary64 choices independently of their public projection."""
+    if event["verdict"] != "pass" or event["phase"] != "generate" or len(event["choice_nodes"]) != 1:
+        raise ValueError("incomplete floating-point draw")
+    node, = event["choice_nodes"]
+    lo, hi = float(p.get("lo", -math.inf)), float(p.get("hi", math.inf))
+    normal, tiny = {32: (2.**-126, 2.**-149), 64: (2.**-1022, 2.**-1074)}[p["width"]]
+    minimum = tiny if lo < normal and hi > -normal else normal
+
+    def bits(x):
+        return int.from_bytes(struct.pack(">d", x), "big")
+
+    def wire(x):
+        return ["float", bits(x)] if not math.isfinite(x) or bits(x) == 1 << 63 else x
+
+    def ordered(x):
+        return x, math.copysign(1., x)
+
+    value = node["value"]
+    if isinstance(value, list):
+        tag, number = value
+        if isinstance(number, list) and number[0] == "integer":
+            number = int(number[1])
+        if tag != "float" or type(number) is not int or not 0 <= number < 2**64:
+            raise ValueError("invalid float tag")
+        raw, = struct.unpack(">d", number.to_bytes(8, "big"))
+    else:
+        raw = float(value)
+    unbounded = lo == -math.inf and hi == math.inf
+    constraints = dict(min_value=wire(lo), max_value=wire(hi), allow_nan=unbounded,
+                       allow_infinity=lo == -math.inf or hi == math.inf,
+                       smallest_nonzero_magnitude=minimum)
+    expected = dict(type="float", constraints=constraints, value=wire(raw), was_forced=False)
+    mismatch = difference(ref.encode(expected), ref.encode(node))
+    if mismatch:
+        raise ValueError(("invalid float choice", mismatch))
+    if math.isnan(raw):
+        if not unbounded:
+            raise ValueError("NaN outside domain")
+    elif not ordered(lo) <= ordered(raw) <= ordered(hi) or 0 < abs(raw) < minimum:
+        raise ValueError("float outside domain")
+    if tape is not None and tape != struct.pack("<IBd", 1, 2, raw):
+        raise ValueError("float tape disagrees with choice bits")
+    public = raw
+    if p["width"] == 32 and math.isfinite(raw):
+        try:
+            public, = struct.unpack(">f", struct.pack(">f", raw))
+        except OverflowError:
+            # A finite choice may exceed binary32. Its mantissa selects a
+            # position between the clipped endpoints before rounding.
+            largest = float.fromhex("0x1.fffffep127")
+            a, b = max(lo, -largest), min(hi, largest)
+            mask = (1 << 52) - 1
+            mapped = a + (b - a) * ((bits(raw) & mask) / mask)
+            public, = struct.unpack(">f", struct.pack(">f", mapped))
+    if event["draws"] != [portable(public)]:
+        raise ValueError(("wrong float projection", event["draws"], portable(public)))
+
+
 def validate_sized(p, event):
     """Require a single typed choice and its exact public projection."""
     if event["verdict"] != "pass" or event["phase"] != "generate" or len(event["draws"]) != 1:
@@ -721,6 +781,10 @@ def record(p, seed, budget=ref.OPTIONS["test_cases"]):
         if p["kind"] in ("text", "binary", "characters"):
             validate_sized(p, event)
         normalize_floats(event)
+        if p["kind"] == "float":
+            validate_float(p, event)
+    if p["kind"] == "float" and (len(run["trace"]) != budget or run["result"] != {"status": "pass"}):
+        raise ValueError("unexpected float generation count")
     if p["kind"] in ("text", "binary", "characters"):
         count = budget if run["trace"][0]["choice_nodes"] else 1
         if len(run["trace"]) != count or run["result"] != {"status": "pass"}:

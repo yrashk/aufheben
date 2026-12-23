@@ -3,6 +3,7 @@ mod addresses;
 mod blob;
 mod collections;
 mod counted;
+mod floats;
 use collections::{Copies, Groups, Interrupted};
 pub mod generators;
 mod shrink;
@@ -22,6 +23,12 @@ use stream::Stream;
 
 #[derive(Debug, Clone)]
 pub enum Choice {
+    Float {
+        lo: f64,
+        hi: f64,
+        snm: f64,
+        value: f64,
+    },
     Bytes {
         lo: usize,
         hi: usize,
@@ -52,6 +59,7 @@ pub enum Choice {
 impl Choice {
     fn value(&self) -> Value {
         match *self {
+            Self::Float { value, .. } => Value::Float(value.to_bits()),
             Self::Bytes { ref value, .. } => Value::Bytes(value.clone()),
             Self::Text { ref value, .. } => Value::Text(value.clone()),
             Self::Boolean { value, .. } => Value::Flag(value),
