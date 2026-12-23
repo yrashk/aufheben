@@ -78,3 +78,35 @@ pub fn read_flag(byte: u8) -> Option<bool>
 {
     if byte == 0 { Some(false) } else if byte == 1 { Some(true) } else { None }
 }
+
+// For a failing candidate, acceptance requires a strict descent. Zero has
+// rank 0, then positive and negative magnitudes alternate.
+#[total]
+pub fn shrink_rank(magnitude: u32, positive: bool) -> u32
+    requires { magnitude ≤ 255 }
+    ensures { result ≤ 510 }
+    ensures { magnitude ≡ 0 → result ≡ 0 }
+    ensures { positive ≡ false → result ≡ magnitude + magnitude }
+    ensures { positive ≡ true → 0 < magnitude → result + 1 ≡ magnitude + magnitude }
+{
+    let twice = magnitude + magnitude;
+    if positive && magnitude > 0 { twice - 1 } else { twice }
+}
+
+#[total]
+pub fn improves(candidate: u32, current: u32, failing: bool) -> bool
+    ensures { failing ≡ true → candidate < current → result ≡ true }
+    ensures { current ≤ candidate → result ≡ false }
+    ensures { failing ≡ false → result ≡ false }
+    ensures { result ≡ true → (candidate < current) × (failing ≡ true) }
+{
+    failing && candidate < current
+}
+
+#[total]
+pub fn checked_rank(magnitude: u32, positive: bool) -> Option<u32>
+    ensures { 255 < magnitude → result ≡ None }
+    ensures { magnitude ≤ 255 → (rank : ℕ) × (result ≡ Some rank) × (rank ≤ 510) }
+{
+    if magnitude > 255 { None } else { Some(shrink_rank(magnitude, positive)) }
+}

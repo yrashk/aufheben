@@ -3,7 +3,7 @@
 use super::{blob, generate, json, replay, Json};
 use std::io::{self, Read};
 
-fn same(x: &Json, y: &Json) -> bool {
+pub(crate) fn same(x: &Json, y: &Json) -> bool {
     match (x, y) {
         (Json::Object(a), Json::Object(b)) => {
             a.len() == b.len()

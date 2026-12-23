@@ -18,3 +18,10 @@ the wire format described by [the Rust port](../rust/src/blob.rs). It uses
 no external codecs. [Verifier mode](worker/src/verify.rs) reads corpora
 only when explicitly invoked. Test controls exercise incorrect flags,
 types, numeric values, ordering, missing records and invalid intervals.
+
+**Shrinking.** The small-domain [search](worker/src/shrink.rs) follows the
+pass order, cache, sign reflection and interleaved index algorithm described
+by [the Rust port](../rust/src/shrink.rs). It uses the Rattle rank and
+descent helpers and reevaluates proposals through the same strict draw
+path as explicit replay. Neither the oracle nor a second implementation
+participates at runtime.

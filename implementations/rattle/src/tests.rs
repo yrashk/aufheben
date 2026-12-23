@@ -74,3 +74,17 @@ fn every_flag_byte_and_constraint() {
         }
     }
 }
+
+#[test]
+fn shrink_order_matches_interleaving() {
+    let mut previous = 0;
+    for index in 0..=510 {
+        let rank = crate::checked_rank((index + 1) / 2, index % 2 == 1).unwrap();
+        assert_eq!(rank, index);
+        assert!(!crate::improves(rank, previous, true));
+        assert!(!crate::improves(previous, rank, false));
+        assert_eq!(crate::improves(previous, rank, true), index > 0);
+        previous = rank;
+    }
+    assert_eq!(crate::checked_rank(256, true), None);
+}

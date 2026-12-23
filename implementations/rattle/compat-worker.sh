@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp src/stream.rs "$tmp/"
-sed -e '/^#\[total\]$/d' -e '/^    ensures {/d' src/lib.rt > "$tmp/lib.rs"
+sed -e '/^#\[total\]$/d' -e '/^    requires {/d' -e '/^    ensures {/d' src/lib.rt > "$tmp/lib.rs"
 rustc --edition 2021 --crate-name aufheben --crate-type lib "$tmp/lib.rs" -o "$tmp/libaufheben.rlib"
 rustc --edition 2021 --extern aufheben="$tmp/libaufheben.rlib" --test worker/src/main.rs -o "$tmp/tests"
 "$tmp/tests" >&2

@@ -43,11 +43,11 @@ These targets request the normal proof checks. The upstream research preview is 
 ./test.sh --fresh
 ```
 
-The script strips only the `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Six tests cover Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+The script strips only the `#[total]` annotations and the `requires` and `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Seven library tests cover shrink rank, Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Remaining work includes compiling with Rattle and checking all proof obligations, compressed failure tapes, shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
+Remaining work includes compiling with Rattle and checking all proof obligations, compressed failure tapes, collection shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
 
 ## JSON-lines worker
 
@@ -89,7 +89,7 @@ by type, object keys, array order, exact integer text and binary64 bits.
 It separately replays **every** failure even when generation is skipped.
 A replay error, altered event or nonidentical blob fails the check.
 Generation skips are printed per file. At this increment rustc matched
-342 runs, skipped 397 and matched all 198 failure replays in 13 files.
+477 runs, skipped 262 and matched all 198 failure replays in 13 files.
 
 Send a request such as
 `{"op":"replay","program":{"kind":"integer","lo":-2,"hi":3,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}`.
@@ -102,3 +102,28 @@ discard a valid unused suffix of those kinds. Compressed envelopes,
 other record types and larger values remain unsupported. The signed
 integer and Boolean contracts apply to the decoded choices only.
 Validation of framing, parsing and end-to-end replay still relies on tests.
+
+## Scalar failures
+
+The worker also handles threshold and window failures, rejection by parity
+and divisibility, filter health checks and suppression on small integers
+and affine maps. It records five unreported confirmations and the ordered
+shrink probes, including rejections and acceptance flags. The rank and
+strict descent contracts in `src/lib.rt` cover local decisions. They do
+not establish termination, minimality or oracle equality for the search.
+The self-hosted worker test draws 128 thresholds and bounds, checks
+each accepted descent and compares the final event to blob replay.
+
+Supplementary rustc comparison with hegeltest 0.6.1 and libhegel 0.53.8
+matched all 512 cases from the first command. The second intentionally
+changes a forced flag. The harness detected 22 of 32 runs (the control
+only fires for upper bounds of at least five) and reduced a witness to
+the interval 0 through 5 and seed 15561508128416908382.
+
+```sh
+python ../../properties/differential.py --seed 4160793309093709897 --cases 64 --vary-budget \
+  --family threshold --family even --family mapped --family mapped-even --family sparse \
+  --family window --family divisible --family exhausted --out /tmp/rattle-compat-shrink.json --worker ./compat-worker.sh
+python ../../properties/differential.py --control --seed 4160793309093709897 --cases 32 \
+  --family integer --out /tmp/rattle-compat-control.json --worker ./compat-worker.sh
+```

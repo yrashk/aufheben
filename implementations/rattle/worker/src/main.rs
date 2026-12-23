@@ -1,6 +1,7 @@
 mod blob;
 mod json;
 mod mutation;
+mod shrink;
 mod verify;
 use aufheben::stream::{Case, Runner};
 use json::Json;
@@ -92,10 +93,36 @@ impl Draw {
                 self.tape.end(group);
                 Some(b.to_string())
             }
-            "integer" if self.case.is_none() || p.only(&["kind", "lo", "hi"]) => {
+            "integer"
+                if self.case.is_none()
+                    || p.only(&[
+                        "kind",
+                        "lo",
+                        "hi",
+                        "fail_at",
+                        "fail_through",
+                        "multiple_of",
+                        "even_only",
+                        "suppress_filter",
+                    ]) =>
+            {
                 Some(self.integer(p.int("lo")?, p.int("hi")?)?.to_string())
             }
-            "affine" if self.case.is_none() || p.only(&["kind", "lo", "hi", "scale", "offset"]) => {
+            "affine"
+                if self.case.is_none()
+                    || p.only(&[
+                        "kind",
+                        "lo",
+                        "hi",
+                        "scale",
+                        "offset",
+                        "fail_at",
+                        "fail_through",
+                        "multiple_of",
+                        "even_only",
+                        "suppress_filter",
+                    ]) =>
+            {
                 let group = self.tape.start("integer");
                 let x = self.integer(p.int("lo")?, p.int("hi")?)?;
                 self.tape.end(group);
@@ -193,9 +220,12 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
     let mut runner = Runner::new(seed, budget);
     let mut trace = Vec::new();
     let mut mutations = Mutator::default();
-    for index in 0..budget {
+    let mut valid = 0;
+    let mut rejected = 0;
+    let mut result = String::from(r#"{"status":"pass"}"#);
+    while valid < budget {
         let prefix = mutations.prefix(&mut runner);
-        let source = prefix.is_none() && index >= 9;
+        let source = prefix.is_none() && valid >= 9;
         let mut draw = Draw {
             case: Some(runner.next_case()),
             tape: Tape::default(),
@@ -205,17 +235,44 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
         };
         let values = draw.draws(p)?;
         let empty = draw.nodes.is_empty();
-        mutations.remember(draw.tape, source);
+        let outcome = verdict(p, &values, false)?;
         let nodes = draw.nodes.join(",");
-        trace.push(format!(
-            r#"{{"phase":"generate","verdict":"pass","draws":{values},"choice_nodes":[{nodes}]}}"#
-        ));
-        if empty {
-            break;
+        trace.push(format!(r#"{{"phase":"generate","verdict":"{outcome}","draws":{values},"choice_nodes":[{nodes}]}}"#));
+        match outcome {
+            "reject" => {
+                rejected += 1;
+                if valid < 10
+                    && rejected >= 50
+                    && p.get("suppress_filter") != Some(&Json::Bool(true))
+                {
+                    result = String::from(r#"{"status":"health_check","check":"filter_too_much"}"#);
+                    break;
+                }
+                if rejected > 458 + 100 * valid {
+                    if valid == 0 {
+                        result = String::from(r#"{"status":"unsatisfiable"}"#);
+                    }
+                    break;
+                }
+            }
+            "fail" => {
+                let [Value::Int(initial)] = draw.tape.values.as_slice() else {
+                    return None;
+                };
+                result = shrink::failure(p, &mut trace, *initial)?;
+                break;
+            }
+            _ => {
+                if empty {
+                    break;
+                }
+                valid += 1;
+            }
         }
+        mutations.remember(draw.tape, source && outcome == "pass");
     }
     Some(format!(
-        r#"{{"trace":[{}],"result":{{"status":"pass"}}}}"#,
+        r#"{{"trace":[{}],"result":{result}}}"#,
         trace.join(",")
     ))
 }
