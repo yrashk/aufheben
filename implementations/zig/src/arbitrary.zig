@@ -162,3 +162,51 @@ test "distance distribution saturates at binary64 maximum" {
     const x = (try scalar.next()).?[0];
     try std.testing.expectEqual(@as(i64, 102), try x.toInt(i64));
 }
+
+const tape = @import("tape.zig");
+pub const Record = struct {
+    value: Big,
+    blob: []const u8,
+    pub fn fails(self: Record, start: Big, end: ?Big) bool {
+        return self.value.order(start) != .lt and (end == null or self.value.order(end.?) != .gt);
+    }
+};
+
+pub fn replay(arena: Allocator, bounds: Range, blob: []const u8) !Record {
+    if (bounds.lo.order(bounds.hi) == .gt) return error.InvalidProgram;
+    const x = try tape.decodeBig(arena, blob);
+    if (x.order(bounds.lo) == .lt or x.order(bounds.hi) == .gt) return error.InvalidReplay;
+    return .{ .value = x, .blob = try tape.encodeBig(arena, x) };
+}
+
+test "arbitrary replay normalizes redundant signs and checks bounds independently of failure" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const x = try Big.initSet(a, -129);
+    const y = try Big.initSet(a, -128);
+    const r = Range.between(x, y);
+    const recorded = try replay(a, r, "AXicY2QAAi5mIFH//z8ABPkCjA==");
+    try std.testing.expectEqualStrings("AAEAAAAACgIAAAB//w==", recorded.blob);
+    try std.testing.expect(recorded.fails(x, x));
+    try std.testing.expect(!recorded.fails(y, null));
+    try std.testing.expectError(error.InvalidReplay, replay(a, Range.between(y, y), recorded.blob));
+    try std.testing.expectError(error.BadTape, replay(a, r, "AAEAAAAACgIAAAB/"));
+}
+
+test "arbitrary replay spans signed byte boundaries beyond fixed integers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_]usize{ 7, 63, 127, 1095, 4095 }) |bit| {
+        var high = try Big.initSet(a, 1);
+        try high.shiftLeft(&high, bit);
+        const low = try diff(a, try Big.initSet(a, 0), high);
+        for ([_]Big{ try offset(a, low, -1), low, try offset(a, high, -1), high }) |x| {
+            const blob = try tape.encodeBig(a, x);
+            const record = try replay(a, Range.between(x, x), blob);
+            try std.testing.expect(record.value.eql(x));
+            try std.testing.expectEqualStrings(blob, record.blob);
+        }
+    }
+}

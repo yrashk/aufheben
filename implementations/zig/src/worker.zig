@@ -516,6 +516,19 @@ const BigWire = struct {
         } });
     }
 };
+
+fn bigReplay(a: Allocator, req: J) ![]const u8 {
+    const p = get(req, "program");
+    const bounds = h.arbitrary.Range{ .lo = try bigInt(a, get(p, "lo")), .hi = try bigInt(a, get(p, "hi")) };
+    const start = try bigInt(a, get(p, "fail_at"));
+    const end = if (get(p, "fail_through") == .null) null else try bigInt(a, get(p, "fail_through"));
+    const record = try h.arbitrary.replay(a, bounds, try str(get(req, "blob")));
+    const verdict: []const u8 = if (record.fails(start, end)) "fail" else "pass";
+    const x = BigWire{ .value = record.value };
+    const node = .{ .type = "integer", .value = x, .was_forced = false, .constraints = .{ .min_value = BigWire{ .value = bounds.lo }, .max_value = BigWire{ .value = bounds.hi }, .weights = null, .shrink_towards = 0 } };
+    const event = .{ .phase = "final", .verdict = verdict, .draws = .{x}, .choice_nodes = .{node} };
+    return std.json.stringifyAlloc(a, .{ .blob = record.blob, .event = event }, .{});
+}
 fn bigRun(a: Allocator, req: J, default_budget: usize, dependent: bool) ![]const u8 {
     const raw = get(req, "program");
     const seed = std.math.cast(u64, try int(get(req, "seed"))) orelse return error.InvalidSeed;
@@ -550,6 +563,7 @@ fn execute(a: Allocator, req: J, default_budget: usize) ![]const u8 {
     if (eq(kind, "streams")) return branchRun(a, req, default_budget);
     if (eq(kind, "float")) return floatRun(a, req, default_budget);
     if (eq(kind, "binary") or eq(kind, "text") or eq(kind, "characters")) return sizedRun(a, req, default_budget);
+    if (eq(kind, "integer") and get(req, "op") != .null and eq(try str(get(req, "op")), "replay") and get(raw, "multiple_of") == .null and !flag(get(raw, "even_only"))) return bigReplay(a, req);
     const dependent = eq(kind, "dependent");
     if ((dependent or eq(kind, "integer")) and (get(req, "op") == .null or eq(try str(get(req, "op")), "run")) and
         get(raw, "fail_at") == .null and get(raw, "fail_through") == .null and get(raw, "multiple_of") == .null and !flag(get(raw, "even_only")))

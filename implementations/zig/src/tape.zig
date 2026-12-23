@@ -91,6 +91,41 @@ pub fn decode(input: []const u8) !i128 {
     return records.items[0].integer;
 }
 
+const Big = std.math.big.int.Managed;
+
+// A single request owns the decode buffers and the returned limbs.
+// Bound inflated input by the worker's 1 MiB request limit.
+pub fn decodeBig(arena: std.mem.Allocator, blob: []const u8) !Big {
+    const limit = 1024 * 1024;
+    const n = try codec.Decoder.calcSizeForSlice(blob);
+    if (n < 2 or n > limit + 1) return error.BadTape;
+    const buf = try arena.alloc(u8, n);
+    try codec.Decoder.decode(buf, blob);
+    const raw = if (buf[0] == 1) try arena.alloc(u8, limit) else buf[0..0];
+    var data = try unpackEnvelope(buf, raw);
+    const count = try length(&data);
+    if (count == 0 or (try take(&data, 1))[0] != 0) return error.BadTape;
+    const sub = (try take(&data, 1))[0];
+    const bytes = try take(&data, try integerSize(&data, sub));
+    try validateSuffix(&data, count - 1, 0);
+    const bits = 8 * bytes.len;
+    var result = try Big.initCapacity(arena, std.math.big.int.calcTwosCompLimbCount(bits));
+    var x = result.toMutable();
+    x.readTwosComplement(bytes, bits, .little, if (sub >= 5 and sub <= 9) .unsigned else .signed);
+    result.setMetadata(x.positive, x.len);
+    return result;
+}
+
+pub fn encodeBig(arena: std.mem.Allocator, x: Big) ![]const u8 {
+    const bits = x.toConst().bitCountTwosCompForSignedness(.signed);
+    const n = @max(1, (bits + 7) / 8);
+    const data = try arena.alloc(u8, 11 + n);
+    @memcpy(data[0..7], &[_]u8{ 0, 1, 0, 0, 0, 0, 10 });
+    std.mem.writeInt(u32, data[7..11], std.math.cast(u32, n) orelse return error.BadTape, .little);
+    x.toConst().writeTwosComplement(data[11..], .little);
+    const output = try arena.alloc(u8, codec.Encoder.calcSize(data.len));
+    return finish(data, data.len, output);
+}
 pub fn decodeWide(input: []const u8) !i1096 {
     var value: i1096 = undefined;
     _ = try readImpl(input, &value);
@@ -144,7 +179,11 @@ pub fn envelope(input: []const u8, buf: []u8, raw: []u8) ![]const u8 {
     const len = try codec.Decoder.calcSizeForSlice(input);
     if (len < 2 or len > buf.len) return error.BadTape;
     try codec.Decoder.decode(buf[0..len], input);
-    var data: []const u8 = buf[1..len];
+    return unpackEnvelope(buf[0..len], raw);
+}
+
+fn unpackEnvelope(buf: []const u8, raw: []u8) ![]const u8 {
+    var data: []const u8 = buf[1..];
     if (buf[0] == 1) {
         var stream = std.io.fixedBufferStream(data);
         var out = std.io.fixedBufferStream(raw);

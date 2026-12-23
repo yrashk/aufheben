@@ -40,7 +40,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 59 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 61 native tests passed. The verifier matched 739 runs, 25,261 callbacks and 198 independent replays with no skips.
 
 ## Native properties
 
@@ -312,7 +312,7 @@ predicates.
 
 ## Limits
 
-Supported programs cover ordinary and weighted booleans, arbitrary-width scalar and dependent integer generation and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary-precision shrinking and replay beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
+Supported programs cover ordinary and weighted booleans, arbitrary-width scalar and dependent integer generation and i128 composite integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary-precision shrinking beyond i1096, shrinking nested lists, float shrinking, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
 
@@ -386,8 +386,29 @@ copied endpoint changes the third interval, so the generator recomputes
 that interval and repairs an out-of-range third draw. Only the probability
 calculation uses a saturated floating-point distance. The endpoints and
 the returned values retain every limb. The worker uses this generator for
-unfiltered passing runs beyond the fixed-width paths. Threshold failure,
-shrinking and replay still require the fixed-width APIs below.
+unfiltered passing runs beyond the fixed-width paths. Failure generation and
+shrinking still require the fixed-width APIs below.
+
+## Replay an arbitrary-width integer
+
+Use the same arena for the bounds, decoded integer and returned blob.
+For example, this compressed V1 tape stores −129 with an extra sign byte.
+
+```zig
+const big = hegel.arbitrary;
+const x = try big.Big.initSet(a, -129);
+const y = try big.Big.initSet(a, -128);
+const saved = try big.replay(a, big.Range.between(x, y), "AXicY2QAAi5mIFH//z8ABPkCjA==");
+std.debug.assert(saved.fails(x, x));
+std.debug.assert(!saved.fails(y, null));
+```
+
+The first check fails the property exactly at −129. Raising the threshold
+to −128 makes the same draw pass. Excluding −129 from the generator bounds
+instead returns `error.InvalidReplay`. The worker applies this rule to
+unfiltered scalar integers. It validates all declared choices, then returns
+only the consumed integer with redundant sign bytes removed. Raw and
+zlib-compressed inputs are supported up to 1 MiB of inflated data.
 
 ## Scalar integers beyond i128
 
