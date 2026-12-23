@@ -208,21 +208,51 @@ internal object Recording {
         }
         require(payload.size <= limit)
         val buf = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
-        val n = buf.int
-        require(n in 0..min(1_000_000, buf.remaining() / 2))
-        val values = List(n) {
-            when (buf.get().toInt()) {
-                0 -> {
-                    require(buf.get().toInt() == 10)
-                    val len = buf.int
-                    require(len in 1..8)
-                    BigInteger(ByteArray(len).also { buf.get(it) }.reversedArray()).longValueExact()
+        // Validate every declared record, even when the callback stops early.
+        // Unit preserves the slot of an unsupported draw so it cannot shift later values.
+        val values = mutableListOf<Any>()
+        fun readList(depth: Int) {
+            require(depth <= 100)
+            val count = buf.int
+            require(count in 0..buf.remaining() / 2)
+            if (depth == 0) require(count <= 1_000_000)
+            repeat(count) {
+                val value: Any = when (val tag = buf.get().toInt()) {
+                    0 -> {
+                        val code = buf.get().toInt()
+                        require(code in 0..10)
+                        val size = if (code == 10) buf.int else 1 shl (code % 5)
+                        require(size in 0..buf.remaining())
+                        if (depth > 0) {
+                            buf.position(buf.position() + size)
+                            Unit
+                        } else {
+                            val bytesLE = ByteArray(size).also { buf.get(it) }
+                            bytesLE.reverse()
+                            val x = when {
+                                size == 0 -> BigInteger.ZERO
+                                code in 5..9 -> BigInteger(1, bytesLE)
+                                else -> BigInteger(bytesLE)
+                            }
+                            if (x.bitLength() <= 63) x.toLong() else Unit
+                        }
+                    }
+                    1 -> buf.get().toInt() != 0
+                    2 -> { buf.long; Unit }
+                    3, 4 -> {
+                        val length = buf.int
+                        val stride = if (tag == 4) 4 else 1
+                        require(length in 0..buf.remaining() / stride)
+                        buf.position(buf.position() + length * stride)
+                        Unit
+                    }
+                    5 -> readList(depth + 1)
+                    else -> error("unknown type")
                 }
-                1 -> buf.get().toInt().also { require(it in 0..1) } == 1
-                else -> error("unknown type")
+                if (depth == 0) values.add(value)
             }
         }
-        require(!buf.hasRemaining())
+        readList(0)
         return values
     }
 }

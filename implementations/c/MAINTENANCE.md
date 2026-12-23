@@ -76,3 +76,17 @@ From properties, run projection_replay.py with this worker and
 `--subset rejected` to compare an accepted multiple with the same
 choice mapped one unit higher. Both manual exercises and their
 documented mutations were checked alongside the worker.
+
+## Declared and unread records
+
+From properties, run projection_replay.py with --tails --seed 1473413
+and this worker. All ten histories passed, including the changed predicate
+and truncated clone control. The two manual examples passed and both
+documented mistakes failed. The verifier retained 232 generation traces,
+116 final replays and 174 skips.
+
+The decoder validates declared records through clone depth 100. It skips
+bytes beyond the root count and canonicalizes consumed signed integers.
+Unsupported choices retain their positions and cannot satisfy a draw.
+Reading an unused clone does not provide a public clone generator.
+C still limits the root to 64 choices and inflated data to 900 bytes.
