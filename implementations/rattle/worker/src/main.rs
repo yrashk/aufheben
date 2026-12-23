@@ -364,15 +364,16 @@ fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
         }
     }
     if let Some(min) = p.get("fail_at") {
-        if n < min.number()?.parse::<i64>().ok()? {
-            return Some("pass");
-        }
-        if let Some(max) = p.get("fail_through") {
-            if n > max.number()?.parse::<i64>().ok()? {
-                return Some("pass");
-            }
-        }
-        Some("fail")
+        let lower = min.number()?.parse().ok()?;
+        let upper = match p.get("fail_through") {
+            Some(x) => x.number()?.parse().ok()?,
+            None => i64::MAX,
+        };
+        Some(if aufheben::fails_window(lower, upper, n) {
+            "fail"
+        } else {
+            "pass"
+        })
     } else if replay {
         None
     } else {

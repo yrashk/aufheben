@@ -202,3 +202,26 @@ fn wide_order_matches_small_model_and_extremes() {
     assert!(crate::wide_improves(4294967295, 4294967296, true));
     assert!(!crate::wide_improves(4294967295, 4294967296, false));
 }
+
+#[test]
+fn signed_record_boundaries_and_closed_windows() {
+    for width in 1..8 {
+        let edge = 1i64 << (8 * width - 1);
+        for x in [-edge - 1, -edge, -edge + 1, edge - 1, edge, edge + 1] {
+            let mut shifted = x;
+            let mut count = 1;
+            while shifted < -128 || shifted > 127 {
+                shifted >>= 8;
+                count += 1;
+            }
+            assert_eq!(crate::signed_width64(x), count);
+            assert_eq!(crate::fails_window(-edge, edge, x), x >= -edge && x <= edge);
+            assert!(!crate::fails_window(edge, -edge, x));
+            assert!(crate::fails_window(x, x, x));
+        }
+    }
+    for x in [i64::MIN, i64::MAX] {
+        assert_eq!(crate::signed_width64(x), 8);
+        assert!(crate::fails_window(i64::MIN, i64::MAX, x));
+    }
+}
