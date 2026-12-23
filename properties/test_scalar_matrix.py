@@ -12,7 +12,8 @@ class ScalarMatrix(unittest.TestCase):
         directory = Path(__file__).parent / 'reports'
         cohort = json.loads((directory / 'clever-original-matrix.json').read_text())['workers']
         ref.corpus(seeds=())
-        for path in directory.glob('scalar-tapes*.json'):
+        for stage in ('before', 'after', 'fresh'):
+            path = directory / f'scalar-tapes-{stage}.json'
             with self.subTest(path=path):
                 data = json.loads(path.read_text())
                 self.assertEqual(data['hegeltest'], ref.h.__version__)
@@ -24,6 +25,9 @@ class ScalarMatrix(unittest.TestCase):
                 self.assertEqual(data['workers'].keys(), cohort.keys())
                 witnesses = {}
                 for row in data['workers'].values():
+                    if stage != 'before':
+                        self.assertEqual(row['differences'], {})
+                    self.assertTrue(all(type(n) is int and n >= 0 for n in row['matched'].values()))
                     totals = Counter(row['matched'])
                     for key, diff in row['differences'].items():
                         index = diff['index']

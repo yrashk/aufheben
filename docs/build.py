@@ -774,6 +774,45 @@ def expanded_float_summary(directory, filename='float-expanded-matrix.json'):
             f'{len(bounds["examples"])} changed-bound checks</a>.</p>')
 
 
+def scalar_tape_table(directory, data):
+    labels, links = worker_labels(data), profile_links(data)
+    headers, columns = [], []
+    cohort = json.loads((directory / 'clever-original-matrix.json').read_text())['workers'].keys()
+    require(cohort <= labels.keys(), 'Missing scalar replay path')
+    for suffix, title in [('before', 'Before'), ('after', 'After'), ('fresh', 'Fresh seed')]:
+        filename = f'scalar-tapes-{suffix}.json'
+        report = json.loads((directory / filename).read_text())
+        require(report['workers'].keys() == cohort, 'Incomplete scalar replay comparison')
+        if suffix == 'before':
+            baseline = report
+        else:
+            require(all(report[k] == baseline[k] for k in ('hegeltest', 'libhegel', 'cases')),
+                    'Different scalar replay oracle or sample size')
+            repeat = suffix == 'after'
+            require(all((report[k] == baseline[k]) == repeat for k in ('seed', 'sha256')),
+                    'Wrong scalar replay sample')
+        totals = Counter(report['counts'])
+        require(set(totals) == {'failure', 'invalid', 'repaired'} and
+                totals['failure'] == totals['repaired'] and min(totals.values()) > 0,
+                'Missing scalar predicate controls')
+        column = {}
+        for key, row in report['workers'].items():
+            counts = Counter(row['matched'])
+            for variant, diff in row['differences'].items():
+                counts[variant.split('/')[0]] += diff['count']
+            require(counts == totals, f'Incomplete scalar replay counts for {key}')
+            column[key] = sum(row['matched'].values())
+        columns.append((column, sum(totals.values())))
+        headers.append(f'<th scope="col"><a href="{BLOB}/properties/reports/{filename}">{title}</a></th>')
+    rows = []
+    for key in sorted(cohort, key=lambda k: (columns[0][0][k], labels[k], k)):
+        cells = ''.join(f'<td>{column[key]} / {total}</td>' for column, total in columns)
+        rows.append(f'<tr><th scope="row">{worker_link(labels[key], key, links)}</th>{cells}</tr>')
+    return (f'<details><summary>Compare {len(rows)} paths across three replay runs</summary>'
+            '<div class="prose"><table><thead><tr><th scope="col">Native path</th>'
+            f'{"".join(headers)}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></details>')
+
+
 def address_replay_table(directory, data):
     return replay_table(directory, data, 'addresses', ('lean-addresses.json', 'ipv4-prefixes.json'))
 
@@ -986,6 +1025,8 @@ def findings():
                                           e.get('replay_family')) + extra
         if e.get('expanded_float_replay'):
             extra = expanded_float_summary(ROOT / 'properties/reports', e['matrix']) + extra
+        if e.get('scalar_tapes'):
+            extra += scalar_tape_table(ROOT / 'properties/reports', implementations)
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
         if e.get('float_replay'):

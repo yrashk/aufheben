@@ -1,4 +1,5 @@
 from html import unescape
+from pathlib import Path
 import re
 import unittest
 
@@ -22,6 +23,20 @@ class GuideLexers(unittest.TestCase):
                 self.assertIn('<span class="c1">// &lt;tag&gt; &amp; text</span>', rendered)
                 self.assertNotIn('class="err"', rendered)
                 self.assertEqual(unescape(re.sub('<[^>]*>', '', rendered)), source)
+
+    def test_published_language_examples_preserve_source(self):
+        implementations = Path(__file__).resolve().parents[1] / 'implementations'
+        for port in ('blood', 'clever', 'odin', 'sbcl', 'v', 'zig'):
+            language = 'lisp' if port == 'sbcl' else port
+            guide = (implementations / port / 'README.md').read_text()
+            examples = re.findall(r'^```' + language + r'\n(.*?)^```', guide, re.M | re.S)
+            self.assertTrue(examples, port)
+            for index, source in enumerate(examples):
+                with self.subTest(port=port, example=index):
+                    rendered = colored(source, language, '')
+                    self.assertIn('<span class=', rendered)
+                    self.assertNotIn('class="err"', rendered)
+                    self.assertEqual(unescape(re.sub('<[^>]*>', '', rendered)), source)
 
     def test_aliases(self):
         for alias, language in [('clvr', 'clever'), ('cleverlang', 'clever'),

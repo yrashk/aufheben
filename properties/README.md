@@ -4297,7 +4297,10 @@ the raw and zlib envelopes are tested. Each worker gets 484 reproducing
 failures, the same 484 choices under a repaired predicate and 328 invalid
 requests. These are replay probes, separate from the generation ranking.
 
-For a valid tape we compare the entire callback and **consumed** tape payload.
+The oracle replay API exposes failing draws but no new blob or choice nodes.
+For a valid variant, we first verify that replay reproduces the generated
+draws. The worker must return the original final callback and **consumed**
+tape payload from generation.
 The reference signals a repaired predicate with DidNotReproduce. For the
 worker protocol we require a passing callback with the original choices and
 payload. Invalid cases require an error, without comparing diagnostic text.
@@ -4332,3 +4335,17 @@ inputs and [880 replay checks](reports/blood-sized-replay.json).
 Blood, V, Clever and Racket each matched [498 actual scalar failures and
 498 repaired predicates](reports/new-ports-scalar-replay.json), skipping
 174 histories without failures.
+
+To repeat the full comparison, start with the same 30-path Bash `args`
+array used for the list-minimum comparison, then add the three newer paths.
+The fresh seed produces fewer probes because some variants target a zero
+choice or require the choice to fit in a particular legacy field width.
+
+```bash
+b=../implementations
+all=("${args[@]}" --worker blood "$b/blood/worker" --worker v "$b/v/build/worker"
+     --worker clever "$b/clever/worker")
+python scalar_matrix.py --seed 1452225 --cases 16 "${all[@]}" --out /tmp/scalar-tapes-after.json
+python scalar_matrix.py --seed 1452311 --cases 16 "${all[@]}" --out /tmp/scalar-tapes-fresh.json
+python -m unittest test_scalar_replay test_scalar_matrix
+```

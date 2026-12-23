@@ -440,6 +440,17 @@ class CatalogTest(unittest.TestCase):
             name: dict(replays=498, changed=498, skipped=174)
             for name in ('blood', 'v', 'clever', 'racket')})
 
+    def test_scalar_replay_table(self):
+        from build import scalar_tape_table
+        directory = DOCS.parent / 'properties/reports'
+        data = ports(json.loads((DOCS / 'ports.json').read_text()))
+        table = scalar_tape_table(directory, data)
+        self.assertEqual(table.count('<td>1232 / 1296</td>'), 1)
+        self.assertEqual(table.count('<td>1264 / 1296</td>'), 29)
+        self.assertEqual(table.count('<td>1296 / 1296</td>'), 3 + 33)
+        self.assertEqual(table.count('<td>1232 / 1232</td>'), 33)
+        self.assertIn('implementation-clever.html', table)
+
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
         directory = DOCS.parent / 'properties/reports'

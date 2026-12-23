@@ -3470,3 +3470,11 @@ integer widths and unused text. At c4744bd, 30 of 33 paths rejected
 complete unused non-scalar text that the pinned reference accepts.
 Structural acceptance of a suffix never implies that the worker can
 generate or consume it as a Unicode string.
+
+At b8646ce all 33 paths matched the [same 1,296 probes](properties/reports/scalar-tapes-after.json)
+and [1,232 more at seed 1452311](properties/reports/scalar-tapes-fresh.json).
+The second run checked 466 reproductions, 466 repaired predicates and 300
+invalid requests per path. The worker event and consumed payload are compared
+against the generated failure because direct reference replay omits the
+choice nodes and blob. These probes cover scalar integer and affine replay.
+They do not establish compatibility for other choice types or shrink traces.
