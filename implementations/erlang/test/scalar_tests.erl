@@ -441,3 +441,20 @@ address_replay_test() ->
     ?assertError({found,Expected},hegel:reproduce(fun(TC) -> error({found,Body(TC)}) end,Blob)),
     ?assertError({hegel_stale_reproduction,Blob},
                  hegel:reproduce(fun(TC) -> ?assertEqual(Expected,Body(TC)) end,Blob)).
+
+sized_draws_test() ->
+    Bytes = hegel_gen:binary(255,257),
+    Text = hegel_gen:text(5,13,<<$a,16#1f642/utf8,0,16#1f642/utf8>>),
+    Char = hegel_gen:characters(#{min_codepoint => 16#d7ff,max_codepoint => 16#e000,
+        include_characters => <<"!">>,exclude_characters => <<16#e000/utf8>>}),
+    hegel:check(fun(TC) ->
+        N = byte_size(hegel:draw(TC,Bytes)),
+        ?assert(N >= 255 andalso N =< 257),
+        Xs = unicode:characters_to_list(hegel:draw(TC,Text)),
+        ?assert(length(Xs) >= 5 andalso length(Xs) =< 13),
+        ?assert(lists:all(fun(X) -> lists:member(X,[0,$a,16#1f642]) end,Xs)),
+        ?assert(lists:member(hegel:draw(TC,Char),[<<"!">>,<<16#d7ff/utf8>>])),
+        ?assertEqual(<<>>,hegel:draw(TC,hegel_gen:text(0,5,<<>>)))
+    end,(opts())#{test_cases => 128}),
+    ?assertError(badarg,hegel_gen:text(1,3,<<>>)),
+    ?assertError(badarg,hegel_gen:characters(#{codec => ascii,include_characters => <<16#1f642/utf8>>})).

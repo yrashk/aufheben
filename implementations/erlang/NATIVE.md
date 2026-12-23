@@ -11,7 +11,7 @@ The facade and generator combinators were adapted to call OTP code for sampling,
 
 **Upstream comparison.** We tested the unmodified binding separately. [Upstream test results](../../baselines/reports/erlang.json).
 
-**Scope.** Float, binary, text and event APIs remain incomplete.
+**Scope.** Float and event APIs remain incomplete.
 
 ## Inspect the implementation
 
@@ -100,3 +100,8 @@ choice nodes visible without copying individual fields during mutation.
 The ordered network constants follow Hegel's MIT-licensed special.rs via
 the [Aufheben Rust port](../rust/src/addresses.rs). Address tuples and
 byte binaries stay native until the comparison worker formats them.
+
+[hegel_sized](src/hegel_sized.erl) implements byte and scalar choices
+in Erlang. The ordered constant strings follow the MIT-licensed Hegel
+pool (see [license](LICENSE.hegel)). Generator outputs are binaries.
+The worker Base64-encodes arbitrary byte choices and preserves UTF-8 text.

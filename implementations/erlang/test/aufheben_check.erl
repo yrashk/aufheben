@@ -6,6 +6,7 @@ decode(X) when is_list(X) -> lists:map(fun decode/1,X);
 decode(X) when is_map(X) -> maps:map(fun(_,V) -> decode(V) end,X);
 decode(X) -> X.
 encode(X) when is_integer(X), abs(X) >= 1 bsl 63 -> [<<"integer">>,integer_to_binary(X)];
+encode(#{type := bytes,value := X}=Node) -> Node#{value := [<<"bytes">>,base64:encode(X)]};
 encode(X) when is_tuple(X) -> encode(tuple_to_list(X));
 encode(X) when is_list(X) -> lists:map(fun encode/1,X);
 encode(X) when is_map(X) -> maps:map(fun(_,V) -> encode(V) end,X);
@@ -15,6 +16,20 @@ ip_text(Tuple) when tuple_size(Tuple) == 4 -> list_to_binary(inet:ntoa(Tuple));
 ip_text(Tuple) ->
     binary:encode_hex(<< <<N:16>> || N <- tuple_to_list(Tuple) >>,lowercase).
 
+generator(#{<<"kind">> := <<"binary">>,<<"minimum">> := A,<<"maximum">> := B}) ->
+    hegel_gen:map(fun(X) -> [<<"bytes">>,base64:encode(X)] end,hegel_gen:binary(A,B));
+generator(#{<<"kind">> := <<"text">>,<<"minimum">> := A,<<"maximum">> := B}=P) ->
+    hegel_gen:text(A,B,maps:get(<<"alphabet">>,P,undefined));
+generator(#{<<"kind">> := <<"characters">>}=P) ->
+    Codec = case maps:get(<<"codec">>,P) of
+        <<"utf-8">> -> utf8;
+        <<"latin-1">> -> latin1;
+        <<"ascii">> -> ascii
+    end,
+    hegel_gen:characters(#{codec => Codec,min_codepoint => maps:get(<<"min_codepoint">>,P),
+        max_codepoint => maps:get(<<"max_codepoint">>,P),
+        include_characters => maps:get(<<"include_characters">>,P),
+        exclude_characters => maps:get(<<"exclude_characters">>,P)});
 generator(#{<<"kind">> := <<"ipv4">>,<<"base">> := Base,<<"prefix">> := P}) ->
     <<A,B,C,D>> = <<Base:32>>,
     hegel_gen:map(fun ip_text/1,hegel_gen:ipv4({A,B,C,D},P));
@@ -165,7 +180,7 @@ supported(#{<<"kind">> := <<"sequence">>,<<"element">> := G}=P) ->
 supported(#{<<"kind">> := K,<<"parts">> := Parts}) when K == <<"tuple">>; K == <<"branch">> ->
     lists:all(fun supported/1, Parts);
 supported(#{<<"kind">> := Kind}) ->
-    lists:member(Kind,[<<"ipv4">>,<<"ipv6">>,<<"uuid">>,<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
+    lists:member(Kind,[<<"binary">>,<<"text">>,<<"characters">>,<<"ipv4">>,<<"ipv6">>,<<"uuid">>,<<"boolean">>,<<"weighted">>,<<"integer">>,<<"dependent">>,
                        <<"affine">>,<<"sample">>,<<"constant">>,<<"set">>,<<"unique">>,
                        <<"filter">>,<<"flatmap">>,<<"permutation">>,<<"subsequence">>,<<"dict">>]).
 

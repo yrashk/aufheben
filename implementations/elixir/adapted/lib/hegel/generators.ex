@@ -67,6 +67,13 @@ defmodule Hegel.Generator do
 end
 
 defmodule Hegel.Generators do
+  @doc "Arbitrary bytes with inclusive :min_size and :max_size."
+  def binary(opts \\ []), do: Hegel.Sized.binary(opts)
+  @doc "UTF-8 text with optional :alphabet and size bounds in codepoints."
+  def text(opts \\ []), do: Hegel.Sized.text(opts)
+  @doc "One scalar with codec, codepoint limits, inclusions and exclusions."
+  def characters(opts \\ []), do: Hegel.Sized.characters(opts)
+
   @doc """
   Draw a leaf or a pair of trees. The depth counts nested pairs.
   Options are `:max_depth` (default 32) and `:max_leaves` (default 100).

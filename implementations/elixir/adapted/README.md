@@ -25,7 +25,7 @@ end, seed: 7)
 
 The engine records nested spans and can copy compatible groups of choices.
 General multi-choice shrinking, arbitrary recursive generators, state machines,
-pools, float and string generators, database settings and multiple
+pools, float generators, database settings and multiple
 failures remain open. Weighted Boolean draws are a local extension.
 
 ## Bounded sequence coverage
@@ -78,3 +78,7 @@ elements. See the linked guide for supported predicates and test commands.
 The adapted frontend also exposes the [local IP and UUID generators](../README.md#ip-addresses-and-uuids)
 through Hegel.Generators. It loads the shared native code with its
 own generator struct and runs the same three address tests.
+
+The adapted module exposes the shared local [binary, text and character
+generators](../README.md#byte-strings-and-unicode-scalars). Their limits count
+bytes for binaries and Unicode scalar values for text.

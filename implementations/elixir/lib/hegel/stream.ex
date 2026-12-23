@@ -46,13 +46,15 @@ defmodule Hegel.Stream do
 
   def close(ref), do: Process.delete({__MODULE__, ref})
 
-  defp word(ref) do
+  @doc false
+  def word(ref) do
     {w, s} = next(Process.get({__MODULE__, ref}))
     Process.put({__MODULE__, ref}, s)
     w
   end
 
-  defp unit(ref), do: (word(ref) >>> 11) / 9_007_199_254_740_992
+  @doc false
+  def unit(ref), do: (word(ref) >>> 11) / 9_007_199_254_740_992
   defp gamma(r, shape) when shape < 1, do: gamma(r, shape + 1) * :math.pow(unit(r), 1 / shape)
 
   defp gamma(r, shape) do
@@ -130,11 +132,14 @@ defmodule Hegel.Stream do
     end
   end
 
-  defp pick(r, pool) do
-    n = length(pool)
+  @doc false
+  def pick(r, pool), do: Enum.at(pool, index(r, length(pool)))
+
+  @doc false
+  def index(r, n) do
     x = n * (word(r) >>> 32)
     y = if (x &&& 0xFFFFFFFF) > 0x100000000 - n, do: x + ((n * (word(r) >>> 32)) >>> 32), else: x
-    Enum.at(pool, y >>> 32)
+    y >>> 32
   end
 
   @special (Enum.to_list(-8..8) ++

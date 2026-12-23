@@ -80,7 +80,7 @@ without general reduction. Composites and flat maps are
 available for basic draws. General shrinking of compound values remains open.
 Only seed, test_cases, print_blob and filter suppression are implemented
 among upstream settings. Other options are ignored. No database, native
-pool, targets, state machines, floats, text, multiple failure grouping
+pool, targets, state machines, floats, multiple failure grouping
 or complete report formatting yet.
 
 ### Dependent integer draws
@@ -273,3 +273,15 @@ a nil UUID and a zero input mapped to UUID one. The changed property
 passes on the same tape. General address shrinking remains unverified.
 See the [Erlang guide](../erlang/README.md#ip-addresses-and-uuids)
 for the combined generation comparison.
+
+### Byte strings and Unicode scalars
+
+`Hegel.Generators.binary(min_size: 255, max_size: 257)` counts bytes.
+`Hegel.Generators.text(alphabet: "a🙂a", min_size: 2, max_size: 4)`
+counts Unicode scalar values. The alphabet is deduplicated. Without it,
+text uses all Unicode scalar values. `Hegel.Generators.characters/1`
+draws one scalar with optional `:codec`, `:min_codepoint`, `:max_codepoint`,
+`:include_characters` and `:exclude_characters` filters. Both frontends
+share this engine. [Reproduction commands](../erlang/README.md#byte-strings-and-unicode-scalars)
+cover both workers. This comparison covers generation. Failure replay
+and shrinking for these types remain open.

@@ -1,4 +1,5 @@
 -module(hegel_stream).
+-export([word/1,unit/1,pick/2,index/2]).
 -export([root/1,copy_pair/3,child/2,close/1,coin/2,tree_target/2,continue_list/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
@@ -94,11 +95,12 @@ copy_pair(Root, Nodes, Groups) ->
         {Result,get({?MODULE,R})}
     after close(R) end.
 
-pick(R,Pool) ->
-    N = length(Pool), X = N*(word(R) bsr 32),
+pick(R,Pool) -> lists:nth(1+index(R,length(Pool)),Pool).
+index(R,N) ->
+    X = N*(word(R) bsr 32),
     Y = if X band 16#ffffffff > 16#100000000-N -> X+((N*(word(R) bsr 32)) bsr 32);
            true -> X end,
-    lists:nth(1+(Y bsr 32),Pool).
+    Y bsr 32.
 
 %% Cache only immutable distribution constants in the owning process.
 pools() ->

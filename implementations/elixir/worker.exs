@@ -8,6 +8,7 @@ defmodule Portable do
   defp encode(x) when is_integer(x) and abs(x) >= 9_223_372_036_854_775_808,
     do: ["integer", Integer.to_string(x)]
 
+  defp encode(%{type: "bytes", value: x} = node), do: %{node | value: ["bytes", Base.encode64(x)]}
   defp encode(t) when is_tuple(t), do: encode(Tuple.to_list(t))
   defp encode(xs) when is_list(xs), do: Enum.map(xs, &encode/1)
   defp encode(m) when is_map(m), do: Map.new(m, fn {k, x} -> {k, encode(x)} end)
@@ -19,6 +20,23 @@ defmodule Portable do
     bytes = for part <- Tuple.to_list(ip), into: <<>>, do: <<part::16>>
     Base.encode16(bytes, case: :lower)
   end
+
+  defp generator(%{"kind" => "binary", "minimum" => lo, "maximum" => hi}) do
+    Generator.map(Generators.binary(min_size: lo, max_size: hi), &["bytes", Base.encode64(&1)])
+  end
+
+  defp generator(%{"kind" => "text"} = p),
+    do: Generators.text(min_size: p["minimum"], max_size: p["maximum"], alphabet: p["alphabet"])
+
+  defp generator(%{"kind" => "characters"} = p),
+    do:
+      Generators.characters(
+        codec: p["codec"],
+        min_codepoint: p["min_codepoint"],
+        max_codepoint: p["max_codepoint"],
+        include_characters: p["include_characters"],
+        exclude_characters: p["exclude_characters"]
+      )
 
   defp generator(%{"kind" => "ipv4", "base" => base, "prefix" => prefix}) do
     <<a, b, c, d>> = <<base::32>>
@@ -248,6 +266,9 @@ defmodule Portable do
         "boolean",
         "weighted",
         "ipv4",
+        "binary",
+        "text",
+        "characters",
         "ipv6",
         "uuid",
         "constant",

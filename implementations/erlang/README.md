@@ -68,7 +68,7 @@ covers a single integer, fixed pairs, selected variable lists and counted draws.
 final replay. General reduction for mapped, filtered and dependent generators remains open.
 This engine follows the pinned oracle search, including the behavior in
 [F80](https://yrashk.com/aufheben/findings.html#F80).
-Upstream float, binary, text, event, target, database, multiple failures,
+Upstream float, event, target, database, multiple failures,
 Antithesis reporting and full settings and printer compatibility remain
 open. Location is accepted for macro compatibility and has no effect.
 
@@ -307,3 +307,36 @@ python report_matrix.py reports/{sbcl-addresses-before,ocaml-addresses-before,ru
 
 All three paths matched the 192 fresh programs and 774 saved histories
 each, including six reduced mutation witnesses.
+
+### Byte strings and Unicode scalars
+
+`hegel_gen:binary(255,257)` generates a binary with inclusive byte
+bounds. `hegel_gen:text(2,8)` draws UTF-8 text with inclusive scalar
+bounds. Supply a third argument for a specific alphabet.
+`hegel_gen:characters(#{codec => ascii, exclude_characters => <<"0">>})`
+draws one scalar. Codecs are `ascii`, `latin1` and `utf8`. Other filter
+keys are `min_codepoint`, `max_codepoint` and `include_characters`.
+The generator skips surrogates without enumerating the Unicode domain.
+Failure replay and shrinking of binary and text choices remain open.
+
+From `properties/` after building the Erlang and both Elixir workers,
+regenerate the two varied-budget samples and compare all three paths.
+
+```bash
+families=()
+for name in binary byte-lengths byte-plateau string-boundaries alphabet alphabet-order text unicode unicode-seams character-filters; do
+  families+=(--family "$name")
+done
+python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452052 \
+  --out /tmp/beamel205.json --worker ../implementations/elixir/worker.sh
+python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452053 \
+  --out /tmp/beamer205.json --worker ../implementations/erlang/worker.sh
+python report_matrix.py /tmp/{beamel205,beamer205}.json --out /tmp/beamjoint205.json \
+  --worker erlang ../implementations/erlang/worker.sh \
+  --worker elixir ../implementations/elixir/worker.sh \
+  --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
+```
+
+All three paths matched 960 of 960 histories each on OTP 28 and Elixir
+1.19.7. Each verifier matched 707 runs, 24,237 callbacks and 198
+additional replays, skipping 32 runs.

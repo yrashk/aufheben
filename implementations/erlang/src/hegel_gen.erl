@@ -1,4 +1,5 @@
 -module(hegel_gen).
+-export([binary/2, text/2, text/3, characters/1]).
 -export([ip/0, ipv4/0, ipv4/2, ipv6/0, uuid/0, uuid/2]).
 -export([boolean/0, boolean/1, integer/0, integer/2,
          dependent_integer/2, unique/3, permutation/1, subsequence/3, dict/4, shape/1,
@@ -9,6 +10,11 @@
 
 -record(gen, {run, format, shape = custom}).
 -opaque t(A) :: #gen{run :: fun((term()) -> A), format :: fun((string(), list()) -> iodata())}.
+
+binary(Min,Max) -> labeled(binary,hegel_sized:binary(Min,Max)).
+text(Min,Max) -> text(Min,Max,undefined).
+text(Min,Max,Alphabet) -> labeled(text,hegel_sized:text(Min,Max,Alphabet)).
+characters(Opts) -> labeled(characters,hegel_sized:characters(Opts)).
 
 ip() -> labeled(ip,fun hegel_addresses:ip/1).
 ipv4() -> labeled(ipv4,fun hegel_addresses:ipv4/1).

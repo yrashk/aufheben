@@ -236,6 +236,12 @@ defmodule Hegel.TestCase do
     end
   end
 
+  @doc false
+  def sized(tc, kind, constraints, generate, valid) do
+    mark(tc, [kind])
+    choice(tc, kind, constraints, false, generate, valid, true)
+  end
+
   defp choice(tc, kind, constraints, forced, generate, valid, dependent \\ false) do
     s = state(tc)
 

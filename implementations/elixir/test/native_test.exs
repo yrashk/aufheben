@@ -785,3 +785,44 @@ defmodule Hegel.CountedTest do
     end
   end
 end
+
+defmodule Hegel.SizedTest do
+  use ExUnit.Case, async: true
+  alias Hegel.{Generators, TestCase}
+
+  test "byte and scalar counts, surrogate gap, and empty alphabets" do
+    g = Generators.text(min_size: 5, max_size: 13, alphabet: "a🙂\0🙂")
+
+    char =
+      Generators.characters(
+        min_codepoint: 0xD7FF,
+        max_codepoint: 0xE000,
+        include_characters: "!",
+        exclude_characters: <<0xE000::utf8>>
+      )
+
+    bytes = Generators.binary(min_size: 255, max_size: 257)
+
+    assert :ok =
+             Hegel.test!(
+               fn tc ->
+                 assert byte_size(TestCase.draw!(tc, bytes)) in 255..257
+                 s = String.to_charlist(TestCase.draw!(tc, g))
+                 assert length(s) in 5..13
+                 assert Enum.all?(s, &(&1 in [?a, 0, 0x1F642]))
+                 assert TestCase.draw!(tc, char) in ["!", <<0xD7FF::utf8>>]
+                 assert TestCase.draw!(tc, Generators.text(alphabet: "")) == ""
+               end,
+               seed: 1_452_052,
+               test_cases: 128
+             )
+
+    assert_raise ArgumentError, fn -> Generators.text(alphabet: "", min_size: 1) end
+
+    assert_raise ArgumentError, fn ->
+      Generators.characters(codec: "ascii", include_characters: "🙂")
+    end
+
+    assert_raise ArgumentError, fn -> Generators.binary(min_size: 3, max_size: 2) end
+  end
+end

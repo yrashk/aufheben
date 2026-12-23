@@ -109,3 +109,8 @@ network constants follow Hegel's MIT-licensed special.rs via the
 [Aufheben Rust port](../rust/src/addresses.rs). The new raw Boolean
 option omits the nil flag's copy span. Internal integer fields likewise
 record choices without opening their own spans.
+
+Both Elixir paths use [sized choices](lib/hegel/sized.ex) for bytes and
+Unicode. The ordered constant strings follow Hegel's MIT-licensed pool
+(see [license](LICENSE.hegel)). The generator records one raw binary
+or UTF-8 value. Only the worker Base64-encodes binary choices.
