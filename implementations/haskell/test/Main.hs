@@ -56,6 +56,9 @@ floatWire x
   | otherwise = J.toJSON x
 
 node :: R.Node -> J.Value
+node (R.CloneNode xs spans) = J.object
+  ["type" .= J.String "clone","value" .= map node xs,"was_forced" .= False,
+   "constraints" .= J.object ["spans" .= [(label,a,b,False) | (label,a,b) <- spans]]]
 node (R.FloatNode lo hi tiny nan inf bits) = J.object
   ["type" .= J.String "float","value" .= floatWire (castWord64ToDouble bits),
    "was_forced" .= False,"constraints" .= J.object
@@ -113,6 +116,7 @@ countedProgram p = kind p == "counted" && num p "lo" == 0 &&
 
 supported :: J.Object -> Bool
 supported p = case kind p of
+  "streams" -> True
   "tree" -> get p "depth" (-1::Int) >= 0 && get p "leaves" (0::Int) > 0
   "tuple" -> all supported (parts p)
   "branch" -> all supported (parts p)
@@ -210,12 +214,43 @@ generator p = case kind p of
     gen = ints (n "lo") (n "hi")
     flag q = (\x -> (J.Bool x,0)) <$> (G.bool & G.weighted q & G.build)
 
+-- Keep completed public draws even when a later replay choice overruns.
+streamProgram :: IORef [J.Value] -> J.Object -> H.Property ([J.Value],Integer)
+streamProgram draws p = go [Nothing] 0 (get p "steps" ([]::[[J.Value]]))
+  where
+    go _ total [] = do
+      xs <- liftIO (readIORef draws)
+      pure (xs,total)
+    go owners total ((J.String op:J.Number index:args):rest) = do
+      let owner = owners !! truncate index
+          atOwner action = maybe action (\c -> H.inChild c action) owner
+          record v x = do
+            liftIO (modifyIORef' draws (++ [v]))
+            go owners (total+x) rest
+          bound x = num (KM.singleton "value" x) "value"
+      case op of
+        "clone" -> do
+          child <- atOwner H.clone
+          go (owners ++ [Just child]) total rest
+        "boolean" -> do
+          b <- atOwner (H.forAll (G.build G.bool))
+          record (J.Bool b) (if b then 1 else 0)
+        "int" -> do
+          let (lo,hi) = case args of
+                [l,h] -> (bound l,bound h)
+                _ -> (num p "lo",num p "hi")
+          x <- atOwner (H.forAll (G.integer lo hi))
+          record (wire x) x
+        _ -> fail "unknown stream step"
+    go _ _ _ = fail "invalid stream step"
+
 run :: J.Object -> IO J.Value
 run req = do
   let p = get req "program" KM.empty
       n = num p
       replay = get req "op" ("run"::T.Text) == "replay"
       s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
+                H.phases=if kind p == "streams" && not (get p "shrink" False) then Just [H.Generate] else Nothing,
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
   when (replay && kind p `elem` ["list","integer","affine","counted"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
   let counted = countedProgram p
@@ -229,6 +264,7 @@ run req = do
           xs <- H.forAll (G.counted (fromInteger (n "hi")) (get p "sized" False))
           let count = toInteger (length xs)
           pure (map wire (count:xs),count)
+        else if kind p == "streams" then streamProgram draws p
         else if kind p == "dependent" then do
           let endpoints = ints (n "lo") (n "hi")
           a <- H.forAll endpoints
@@ -242,7 +278,7 @@ run req = do
         H.assume (not (get p "even_only" False) || even x)
         H.assume (not (KM.member "multiple_of" p) || rem x (n "multiple_of") == 0)
         let fails | KM.member "fail_at" p = x >= n "fail_at" && (not (KM.member "fail_through" p) || x <= n "fail_through")
-                  | otherwise = replay
+                  | otherwise = replay && kind p /= "streams"
         H.assert (not fails) "counterexample"
       observe phase nodes status accepted = do
         when replay $ writeIORef consumed (R.consumedBlob nodes)

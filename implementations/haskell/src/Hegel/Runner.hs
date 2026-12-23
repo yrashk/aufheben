@@ -13,6 +13,7 @@ import Data.Text.Encoding qualified as TE
 import Data.Typeable
 import Hegel.Internal
 import GHC.Float (castDoubleToWord64)
+import Hegel.CloneShrink qualified as CloneShrink
 import Hegel.Counted qualified as Counted
 import Hegel.Internal.Replay
 import Hegel.ListShrink qualified as ListShrink
@@ -40,7 +41,8 @@ sync e = case fromException e :: Maybe SomeAsyncException of
 
 invoke :: IORef Stats -> Observer -> Property () -> Text -> Source -> Bool -> IO Row
 invoke counts observe (Property body) phase src eligible = do
-  tc <- newIORef (Context src (phase == "final") [] [] 0 Nothing [])
+  logRef <- newIORef []
+  tc <- newContext logRef 0 src (phase == "final")
   outcome <- tryJust sync (runReaderT body tc)
   ctx <- readIORef tc
   (status,key,msg) <- case outcome of
@@ -50,7 +52,8 @@ invoke counts observe (Property body) phase src eligible = do
       Just Overrun -> pure (Interrupted,"","")
       Just (Invalid _) -> throwIO ex
       Nothing -> pure (Fail,T.pack (show (typeOf e)),T.pack (displayException e))
-  let xs = reverse ctx.nodes
+  xs <- snapshot ctx
+  notes <- readIORef logRef
   modifyIORef' counts $ \s -> case status of
     Pass -> s{valid=s.valid+1}
     Fail -> s{failing=s.failing+1}
@@ -58,7 +61,7 @@ invoke counts observe (Property body) phase src eligible = do
     Interrupted | phase == "generate" -> s{invalid=s.invalid+1}
                 | otherwise -> s
   observe phase xs status (eligible && status == Fail)
-  pure (Row status xs (groups ctx) ctx.collectionShape key (FailureEvidence msg (reverse ctx.journal)))
+  pure (Row status xs (groups ctx) ctx.collectionShape key (FailureEvidence msg (reverse notes)))
 
 report :: (IORef Stats -> IO Result) -> IO Report
 report body = do
@@ -94,8 +97,12 @@ checkWith observe opts body = report $ \counts -> do
               unless (row.verdict == Fail && row.origin == r.origin && map value row.choices == vs)
                 (throwIO (Invalid "unstable failure"))
               pure row
-        replicateM_ 5 (confirm "unreported" xs)
+        replicateM_ (if Shrink `elem` active then 5 else 4) (confirm "unreported" xs)
         best <- case r.choices of
+          CloneNode{} : _ | Shrink `elem` active ->
+            CloneShrink.reduce r.choices $ \vs eligible -> do
+              row <- call "shrink" (Replay vs) eligible
+              pure (row.verdict == Fail && row.origin == r.origin)
           IntNode 0 _ n : suffix
             | Just (Counted hi sized) <- r.bounds, Shrink `elem` active
             , let items = [x | IntNode 0 _ x <- suffix]
@@ -127,12 +134,13 @@ checkWith observe opts body = report $ \counts -> do
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
       -- Compare float bounds bitwise so that opposite zero signs cannot alias.
-      constraints (FloatNode l h tiny nan inf _) = Left (castDoubleToWord64 l,castDoubleToWord64 h,tiny,nan,inf)
-      constraints (IntNode l h _) = Right (Left (l,h,Nothing))
-      constraints (BytesNode l h _) = Right (Left (toInteger l,toInteger h,Just []))
-      constraints (StringNode l h rs _) = Right (Left (toInteger l,toInteger h,Just rs))
-      constraints (BoolNode p _) = Right (Right p)
-      constraints (ContinuationNode p _ _) = Right (Right p)
+      constraints CloneNode{} = Nothing
+      constraints (FloatNode l h tiny nan inf _) = Just (Left (castDoubleToWord64 l,castDoubleToWord64 h,tiny,nan,inf))
+      constraints (IntNode l h _) = Just (Right (Left (l,h,Nothing)))
+      constraints (BytesNode l h _) = Just (Right (Left (toInteger l,toInteger h,Just [])))
+      constraints (StringNode l h rs _) = Just (Right (Left (toInteger l,toInteger h,Just rs)))
+      constraints (BoolNode p _) = Just (Right (Right p))
+      constraints (ContinuationNode p _ _) = Just (Right (Right p))
       propose root _ Nothing = (Nothing,root,Nothing)
       propose root seen (Just (xs,gs,n))
         | n <= (0 :: Int) = (Nothing,root,Nothing)

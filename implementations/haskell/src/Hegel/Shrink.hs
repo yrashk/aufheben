@@ -1,4 +1,4 @@
-module Hegel.Shrink (integer, pair, stable, bisect, search, minimize) where
+module Hegel.Shrink (integer, integerWith, schedule, pair, stable, bisect, search, minimize) where
 
 import Control.Monad
 import Data.Bits
@@ -10,7 +10,7 @@ import Hegel.Stream (width)
 type Try = Integer -> IO Bool
 
 -- Passes that succeeded move to the front of the next cycle.
-schedule :: IO Integer -> [IO ()] -> IO ()
+schedule :: Eq a => IO a -> [IO ()] -> IO ()
 schedule current passes = do
   results <- forM passes $ \f -> do
     before <- current
@@ -42,7 +42,10 @@ search f = go 1
             else when (k > 5) (bisect (k `div` 2) k f)
 
 integer :: Integer -> Integer -> Integer -> (Integer -> Bool -> IO Bool) -> IO Integer
-integer lo hi x evaluate = do
+integer = integerWith (pure ())
+
+integerWith :: IO () -> Integer -> Integer -> Integer -> (Integer -> Bool -> IO Bool) -> IO Integer
+integerWith deletion lo hi x evaluate = do
   let origin = max lo (min hi 0)
       (sign,low,high) = if hi < 0 then (-1,0,hi-lo) else (1,lo-origin,hi-origin)
       start = sign*(x-origin)
@@ -89,7 +92,7 @@ integer lo hi x evaluate = do
           fails <- evaluate (origin + sign*y) False
           modifyIORef' cache (M.insert y fails)
   schedule current $ map (stable current)
-    [ void (reduce 0)
+    [ void (reduce 0), deletion
     , current >>= \v -> when (v < 0) (void (reduce (-v)))
     , minimize current magnitude reduce
     , binary, individual

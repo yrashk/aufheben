@@ -65,13 +65,15 @@ cabal build exe:check
 cabal test --test-show-details=direct
 w=$(cabal list-bin exe:check)
 "$w" ../../fixtures
+"$w" ../../properties/fixtures
 ```
 
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 739 runs,
-25,261 callbacks and 198 replays without skips. The 63 Hspec
+25,261 callbacks and 198 replays without skips, plus 24 clone runs,
+1,293 callbacks and 22 replays in the second directory. The 66 Hspec
 examples include all three unchanged BasicProperties tests, 12
-[Zizek floating-point examples](test/FloatProperties.hs) and 48 local tests. These cover nested threshold checks, typed bounds,
+[Zizek floating-point examples](test/FloatProperties.hs) and 51 local tests. These cover child streams, nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -463,3 +465,50 @@ every declared word even when an earlier draw fails. A non-scalar
 record stays opaque until consumed, at which point a text draw reports
 replay overrun. The [tests](test/Spec.hs) exercise surrogate endpoints,
 0x110000, 0xffffffff and a missing byte.
+
+## Cloned streams
+
+`H.clone` creates a child of the current stream. Use `H.inChild` to
+draw or create another child within the same property invocation.
+
+```haskell
+nested :: H.Property ()
+nested = do
+  first <- H.clone
+  second <- H.clone
+  y <- H.inChild second (H.forAll (G.integer 0 10))
+  x <- H.inChild first (H.forAll (G.integer 0 10))
+  H.assert (x + y < 4) "sum"
+```
+
+The tape stores the first child before the second. The failure notes
+record `y` before `x`, in the order they were drawn. Passing a child
+to a later case aborts the check. Nested replay allows unused choices
+inside each child and rejects missing or incompatible consumed choices.
+
+The portable worker supports integer and boolean steps and nesting
+through 100 child levels. Shrinking covers single integer leaves,
+two integer fields with a shared lower bound in the tested ranges, and
+two sibling integer leaves. Other tree shapes can generate and replay,
+but have no general reducer. Exact behavior outside the exercised
+schedules, ranges and compression sizes remains open.
+
+From `properties/` with the built worker in `w`, run
+
+```bash
+families=()
+for f in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --seed 1452554 --cases 24 \
+  --out /tmp/haskell-clones.json --worker "$w"
+python recheck.py /tmp/haskell-clones.json --replay-only --check-fixed --exact-blob --worker "$w"
+python clone_prefix.py --worker haskell "$w" --out /tmp/haskell-prefix.json
+python clone_replay.py /tmp/haskell-clones.json --worker "$w"
+```
+
+The 26 families matched all 624 varied-budget programs. All 414 failures
+replayed with exact blobs and rejected the changed predicates. The
+shortened-stream checks matched 42 of 42 cases. All 2,863 replay edits
+matched, including 140 rescheduled draws, 220 widened ranges, 220
+excluded values and 2,283 missing or mistyped choices.

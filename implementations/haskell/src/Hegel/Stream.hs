@@ -1,4 +1,4 @@
-module Hegel.Stream (Root, Stream, Random, word, unit, runDraw, index, pick, root, copyPair, child, uniform64, between, floatWeights, coin, continuation, integer, width) where
+module Hegel.Stream (Root, Stream, Random, word, unit, runDraw, index, pick, root, copyPair, child, branch, uniform64, between, floatWeights, coin, continuation, integer, width) where
 
 import Control.Monad.State.Strict (State, runState, state)
 import Data.Bits
@@ -57,6 +57,11 @@ child parent = (Stream s (a/total) (b/total) (c/total) fs, next)
       w <- gamma 2.2
       xs <- mapM gamma (replicate 9 0.25 ++ replicate 5 0.125 ++ [0.25,0.25,4])
       pure (x,y,z,x+y+z+w,map (/sum xs) xs)
+
+-- Nested cases inherit their parent's mixtures, but have independent entropy.
+branch :: Stream -> (Stream, Stream)
+branch (Stream s a b c fs) = (Stream start a b c fs, Stream next a b c fs)
+  where (start,next) = runState (Root <$> word <*> word <*> word <*> word) s
 
 floatWeights :: Stream -> [Double]
 floatWeights (Stream _ _ _ _ fs) = fs
