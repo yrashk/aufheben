@@ -8,7 +8,7 @@ zig build test
 zig-out/bin/worker ../../fixtures
 ```
 
-Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 32 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
+Without a path, the worker reads a JSON request per line. It uses a fresh arena for every program. The verifier compares every supported trace and result, then invokes each failure independently using the fixture's blob. On x86_64 Linux, 33 native tests passed. The verifier matched 637 runs, 22,058 callbacks and 198 independent replays, skipping 102 unsupported runs.
 
 ## Native properties
 
@@ -289,3 +289,14 @@ predicates.
 Supported programs cover ordinary and weighted booleans, signed i128 integer ranges, affine transforms with i128 outputs, rejection, filter suppression, exhaustion, and dependent integer triples. The worker limits budgets to 100,000. General multi-choice shrinking, arbitrary precision beyond i128, shrinking nested lists, floating-point generators, text, state machines, database and search are open. Matching finite traces does not establish full conformance.
 
 See the [implementation notes](NATIVE.md) for source provenance.
+
+### Shrinking after a deletion
+
+The 33 native tests include an observer for the first six probes after a
+successful deletion in F163. With Zig 0.14.1 the worker also matched 417
+histories including 268 failure replays and 268 changed predicates. Run
+from `properties/` using Bash and the [fresh 40 cases](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+
+```bash
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,list-minima-extra,list-extra-boundary,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/after190.json --replay --check-fixed --worker ../implementations/zig/zig-out/bin/worker
+```

@@ -54,3 +54,12 @@ The [counted reducer](src/counted.zig) ports the search order of
 tapes distinct, deduplicates probes by length and contents, and uses a
 child stream for each continuation. Generated suffix repair follows
 [Aufheben Racket](../racket/engine.rkt). Neither port is invoked at runtime.
+
+Variable lists use stable pass ordering from libhegel 0.53.8
+(`libhegel/src/native/shrinker/scheduling.rs`). The reducer compares
+the list length and number of accepted changes before and after each
+pass. It runs deletion successes first on the next sweep, followed by
+value improvements and then idle passes. Ties keep their previous
+order. Moving value between elements has its own priority, independent
+of attempts to lower both. The [native test](src/hegel.zig) checks six
+successive probes after an accepted deletion.

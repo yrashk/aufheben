@@ -300,7 +300,7 @@ fn extendCut(s: *State, xs: List) !void {
     t.a[t.n - 1] = 1;
     for (0..3) |_| try s.raw(t);
 }
-fn redistribute(s: *State) !void {
+fn transfer(s: *State) !void {
     const n = s.best.count;
     var total: i256 = 0;
     for (s.best.values[0..n]) |v| total += v;
@@ -325,7 +325,13 @@ fn redistribute(s: *State) !void {
         }
         if (old == s.wins) break;
     }
-    if (!coordinated) {
+}
+fn lowerTogether(s: *State) !void {
+    const n = s.best.count;
+    if (n == 0) return;
+    var total: i256 = 0;
+    for (s.best.values[0..n]) |v| total += v;
+    if (total <= s.hi) {
         if (n > 1 and n < s.max and try s.attempt(shorter(s.best, n - 1), .reduce)) return;
         for (1..n) |i| if (try s.attempt(shorter(s.best, i), .reduce)) return;
         const a = s.best.values[n - 1];
@@ -400,60 +406,69 @@ fn probe(s: *State) !void {
         _ = try s.put(i, x - d, .inspect);
     };
 }
+fn simplifyList(s: *State) !void {
+    if (s.min != 0) _ = try s.attempt(.{ .count = s.min, .values = @splat(0) }, .reduce);
+    while (true) {
+        const old = s.wins;
+        for (0..s.best.count) |i| _ = try s.put(i, 0, .reduce);
+        if (s.wins == old) break;
+    }
+}
+fn reorder(s: *State) !void {
+    if (s.best.count > 1) {
+        var xs = s.best;
+        std.mem.sort(i128, xs.values[0..xs.count], {}, std.sort.asc(i128));
+        _ = try s.attempt(xs, .reduce);
+    }
+}
+fn deleteBlocks(s: *State) !void {
+    if (s.best.count > 1) try s.chunks();
+}
+fn bisect(s: *State) !void {
+    while (true) {
+        const old = s.wins;
+        for (0..s.best.count) |i| {
+            var lo: i128 = 0;
+            var hi = s.best.values[i];
+            while (hi - lo > 1) {
+                const m = lo + @divTrunc(hi - lo, 2);
+                if (try s.put(i, m, .reduce)) hi = m else lo = m;
+            }
+        }
+        if (old == s.wins) break;
+    }
+}
+
+const Pass = struct {
+    step: *const fn (*State) anyerror!void,
+    priority: enum { deletion, improvement, idle } = .idle,
+
+    fn earlier(_: void, a: Pass, b: Pass) bool {
+        return @intFromEnum(a.priority) < @intFromEnum(b.priority);
+    }
+};
+
 fn run(s: *State) !void {
     for (0..s.best.count) |i| if (s.best.values[i] <= 10) {
         _ = try s.put(i, 0, .inspect);
     };
-    var early = false;
-    var after_delete = false;
-    var groups_first = false;
+    var passes = [_]Pass{
+        .{ .step = delete },        .{ .step = duplicates },   .{ .step = simplifyList },
+        .{ .step = reorder },       .{ .step = deleteBlocks }, .{ .step = binary },
+        .{ .step = bisect },        .{ .step = offset },       .{ .step = transfer },
+        .{ .step = lowerTogether }, .{ .step = probe },
+    };
     while (true) {
         const original = s.wins;
-        const size = s.best.count;
-        if (early) try s.binary();
-        if (groups_first) {
-            try s.duplicates();
-            try s.delete();
-            if (s.best.count < size) groups_first = false;
-        } else {
-            try s.delete();
+        for (&passes) |*pass| {
+            const size = s.best.count;
             const before = s.wins;
-            try s.duplicates();
-            groups_first = size == s.best.count and before != s.wins;
+            try pass.step(s);
+            pass.priority = if (s.best.count < size) .deletion else if (s.wins > before) .improvement else .idle;
         }
-        if (after_delete) try s.binary();
-        if (s.min != 0) _ = try s.attempt(.{ .count = s.min, .values = @splat(0) }, .reduce);
-        while (true) {
-            const old = s.wins;
-            for (0..s.best.count) |i| _ = try s.put(i, 0, .reduce);
-            if (s.wins == old) break;
-        }
-        if (s.best.count > 1) {
-            var xs = s.best;
-            std.mem.sort(i128, xs.values[0..xs.count], {}, std.sort.asc(i128));
-            _ = try s.attempt(xs, .reduce);
-            try s.chunks();
-        }
-        const before = s.wins;
-        if (!early and !after_delete) try s.binary();
-        after_delete = size > s.best.count and s.best.count == s.min and s.min > 1 and before != s.wins;
-        early = size == s.best.count and s.best.count > 1 and before != s.wins;
-        while (true) {
-            const old = s.wins;
-            for (0..s.best.count) |i| {
-                var lo: i128 = 0;
-                var hi = s.best.values[i];
-                while (hi - lo > 1) {
-                    const m = lo + @divTrunc(hi - lo, 2);
-                    if (try s.put(i, m, .reduce)) hi = m else lo = m;
-                }
-            }
-            if (old == s.wins) break;
-        }
-        try s.offset();
-        if (s.best.count > 0) try s.redistribute();
-        try s.probe();
         if (original == s.wins) break;
+        // Stable sort keeps the last sweep's order within each priority.
+        std.mem.sort(Pass, &passes, {}, Pass.earlier);
     }
 }
 pub fn minimize(a: std.mem.Allocator, r: h.Runner, rng: *Stream, xs: List) !List {

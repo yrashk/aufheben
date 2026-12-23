@@ -981,3 +981,24 @@ test "increasing a generated count repairs stale elements only during generation
     try testing.expectEqualSlices(i128, &.{ 2, 1, 0 }, e.values[0..e.count]);
     try testing.expectError(error.InvalidReplay, r.invoke(.final, null, prefix, false));
 }
+
+test "deletion preserves priority of productive integer passes" {
+    const Log = struct {
+        calls: usize = 0,
+        fn record(ctx: ?*anyopaque, e: Event) !void {
+            const self: *@This() = @ptrCast(@alignCast(ctx.?));
+            defer self.calls += 1;
+            if (self.calls == 130) try testing.expect(e.accepted);
+            const probes = [_][3]i128{ .{ 3, 0, 3 }, .{ 3, 1, 3 }, .{ 3, 3, 0 }, .{ 3, 3, 1 }, .{ 3, 3, 2 }, .{ 1, 1, 1 } };
+            if (self.calls >= 131 and self.calls < 131 + probes.len) {
+                try testing.expectEqualSlices(i128, &probes[self.calls - 131], e.draws[0..e.count]);
+            }
+        }
+    };
+    var log = Log{};
+    const p = Program{ .kind = .list, .minimum = 3, .maximum = 5, .bounds = .{ .lo = 0, .hi = 3 }, .fail_at = 9 };
+    const opts = Settings{ .seed = 1451900, .budget = 3, .context = &log, .observe = Log.record };
+    const e = (try check(testing.allocator, p, opts)).final.?;
+    try testing.expectEqual(198, log.calls);
+    try testing.expectEqualSlices(i128, &.{ 3, 3, 3 }, e.draws[0..e.count]);
+}
