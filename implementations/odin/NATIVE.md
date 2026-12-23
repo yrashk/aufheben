@@ -87,3 +87,12 @@ the tape tag, length, UTF-32LE scalars and domain before returning
 the draw. An empty alphabet consumes no record. General shrinking
 of byte strings and text remains open.
 The standalone decoder requires the exact record count.
+
+## Floating-point generation
+
+[The sampler](hegel/floats.odin) extends the native generator API with
+`floats(f32)` and `floats(f64)`. It uses the case stream and preserves
+raw choice bits in the engine, including signed zeros and NaN payloads.
+The JSON worker uses the widened projection directly. Converting to a
+typed `f32` can discard NaN payload bits. The [native tests](tests/float_test.odin)
+exercise typed draws and replay separately. General float shrinking remains open.

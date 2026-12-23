@@ -5,6 +5,7 @@ import "core:bufio"
 import j "core:encoding/json"
 import "core:fmt"
 import "core:io"
+import "core:math"
 import "core:mem/virtual"
 import "core:os"
 import "core:strconv"
@@ -72,6 +73,11 @@ Data :: struct {
 
 draw_scalar :: proc(tc: ^h.Test_Case,p: j.Object) -> (string,i128) {
     kind := p["kind"].(string)
+    if kind=="float" {
+        d,_:=domain(p)
+        x:=h.floating(tc,d)
+        return fmt.tprintf(`["f64","%016x"]`,transmute(u64)x),0
+    }
     if kind=="boolean" || kind=="weighted" {
         q := f64(0.5)
         if kind=="weighted" {q = p["p"].(f64) or_else f64(num(p["p"]))}
@@ -200,7 +206,12 @@ observe :: proc(data: rawptr, phase: string, nodes: []h.Node, verdict: h.Outcome
         for node,i in nodes {
             if i>0 {strings.write_byte(b,',')}
             v := node.value
-            if v.flag {
+            if v.floating {
+                d:=node.domain
+                fmt.sbprintf(b,`{{"type":"float","value":%s,"was_forced":false,"constraints":{{"min_value":%s,"max_value":%s,"allow_nan":%v,"allow_infinity":%v,"smallest_nonzero_magnitude":%s}}}}`,
+                    wire_float(transmute(f64)u64(v.x)),wire_float(d.lo),wire_float(d.hi),h.allow_nan(d),
+                    math.is_inf(d.lo) || math.is_inf(d.hi),wire_float(d.minimum))
+            } else if v.flag {
                 buf: [64]byte
                 text := strconv.write_float(buf[:],node.p,'e',17,64)
                 fmt.sbprintf(b,`{{"type":"boolean","value":%v,"was_forced":%v,"constraints":{{"p":%s}}}}`,
@@ -241,6 +252,7 @@ supported :: proc(p: j.Object,replay:=false) -> bool {
         if a<0 || b<a || b>1024 {return false}
     }
     switch p["kind"].(string) or_else "" {
+    case "float": _,ok:=domain(p); return ok
     case "binary","text","characters": return true
     case "ipv4":
         if "base" not_in p {return true}
