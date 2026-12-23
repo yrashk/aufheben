@@ -67,10 +67,15 @@ json integer_node(const engine::IntegerChoice& node) {
             {"was_forced",false}, {"constraints",bounds}};
 }
 
-json nodes_of(const engine::TestCase& tc) {
+using ChildSpans = std::map<const engine::TestCase*,json>;
+json nodes_of(const engine::TestCase& tc, const ChildSpans& spans = {}) {
     auto nodes = json::array();
     for (const auto& n : tc.choices()) {
-        if (auto x = std::get_if<engine::IntegerChoice>(&n)) nodes.push_back(integer_node(*x));
+        if (auto branch = std::get_if<engine::CloneChoice>(&n)) {
+            auto child = branch->child.get();
+            nodes.push_back({{"type","clone"},{"was_forced",false},{"value",nodes_of(*child,spans)},
+                             {"constraints",{{"spans",spans.at(child)}}}});
+        } else if (auto x = std::get_if<engine::IntegerChoice>(&n)) nodes.push_back(integer_node(*x));
         else if (auto x = std::get_if<engine::BigChoice>(&n)) {
             json bounds = {{"min_value",encode_big(x->lo)}, {"max_value",encode_big(x->hi)},
                            {"weights",nullptr}, {"shrink_towards",0}};
@@ -155,4 +160,105 @@ template<class Case> std::string draw_address(Case& tc, const json& p) {
         value += "0123456789abcdef"[b & 15];
     }
     return value;
+}
+
+bool streams_supported(const json& p) {
+    if (!p.value("shrink",false)) return true;
+    const auto& steps = p.at("steps");
+    if (steps.size()<2 || steps.back().at(0)!="int") return false;
+    for (size_t i=0;i<steps.size();++i)
+        if (number(steps[i].at(1))!=i || (i+1<steps.size() && steps[i].at(0)!="clone")) return false;
+    return true;
+}
+
+template<class Case>
+engine::TestCase& native_state(Case& tc) {
+    if constexpr (std::is_same_v<Case,engine::TestCase>) return tc;
+    else return tc.state();
+}
+
+template<class Case, class F>
+void with_frontend(Case& native, F& f) {
+    if constexpr (std::is_same_v<Case,hegel::TestCase>) f(native);
+    else { hegel::TestCase wrapper(native); f(wrapper); }
+}
+
+json stream_program(const json& p,uint64_t seed,uint64_t budget,
+                    std::optional<std::string> replay = std::nullopt) {
+    if (!replay && !streams_supported(p)) throw std::invalid_argument("unsupported stream shrink");
+    using engine::detail::Status;
+    struct Failure {};
+    ChildSpans spans;
+    json draws, trace = json::array(), result = {{"status","pass"}};
+    auto property = [&](hegel::TestCase& root) {
+        draws = json::array();
+        spans.clear();
+        if (!p.value("shrink",false)) root.disable_branch_shrinking();
+        std::vector<engine::TestCase*> streams{&native_state(root)};
+        Big sum = 0;
+        for (const auto& step : p.at("steps")) {
+            auto& state = *streams.at(number(step.at(1)));
+            // The adaptation wraps the same native state in its public facade.
+            auto apply = [&](hegel::TestCase& tc) {
+                const auto& op = step.at(0);
+                if (op=="clone") {
+                    auto&& child = tc.branch();
+                    streams.push_back(&native_state(child));
+                    spans.emplace(streams.back(),json::array());
+                    return;
+                }
+                bool integer = op=="int";
+                if (!integer && op!="boolean") throw std::invalid_argument("unknown stream operation");
+                if (&state!=streams.front()) {
+                    // Direct draw and primitive labels from the pinned frontend.
+                    // An interrupted draw still opens both zero-length spans.
+                    auto start = state.choices().size();
+                    auto end = start + !state.incomplete();
+                    auto& labels = spans.at(&state);
+                    labels.push_back({integer ? "12151622342271564127" : "11831254163728645249",start,end,false});
+                    labels.push_back({integer ? "4292566895643532246" : "14264759746430117512",start,end,false});
+                }
+                if (integer) {
+                    auto lo = big_bound(step.size()==4 ? step.at(2) : p.at("lo"));
+                    auto hi = big_bound(step.size()==4 ? step.at(3) : p.at("hi"));
+                    Big x = tc.draw(gs::big_integers(lo,hi));
+                    draws.push_back(encode_big(x));
+                    sum += x;
+                } else {
+                    bool b = tc.draw(gs::booleans());
+                    draws.push_back(b);
+                    sum += int(b);
+                }
+            };
+            with_frontend(state,apply);
+        }
+        if (p.contains("fail_at") && sum>=big_bound(p.at("fail_at")) &&
+            (!p.contains("fail_through") || sum<=big_bound(p.at("fail_through")))) throw Failure{};
+    };
+    if (replay) {
+        struct Replay { json event; std::string blob; };
+        try {
+            hegel::test([&](hegel::TestCase& tc) {
+                bool failed = false;
+                try { property(tc); } catch (const Failure&) { failed = true; }
+                auto& state = native_state(tc);
+                throw Replay{{{"phase","final"},{"verdict",failed ? "fail" : "pass"},{"draws",draws},
+                              {"choice_nodes",nodes_of(state,spans)}},engine::detail::blob(state.consumed())};
+            },{},{*replay});
+        } catch (const Replay& r) { return {{"event",r.event},{"blob",r.blob}}; }
+        catch (const engine::detail::Rejected&) { throw std::runtime_error("invalid clone replay"); }
+        throw std::runtime_error("missing replay");
+    }
+    auto body = [&](engine::TestCase& state) { with_frontend(state,property); };
+    auto observe = [&](const engine::TestCase& tc,std::string phase,Status status,bool accepted) {
+        auto verdict = tc.incomplete() ? "interrupted" :
+            status==Status::pass ? "pass" : status==Status::fail ? "fail" : "reject";
+        trace.push_back({{"phase",phase},{"verdict",verdict},{"draws",draws},
+                         {"choice_nodes",phase=="unreported" ? json(nullptr) : nodes_of(tc,spans)}});
+        if (phase=="shrink") trace.back()["accepted"] = accepted;
+        if (phase=="final") result = {{"status","fail"},{"draws",draws},{"blob",engine::detail::blob(tc.consumed())}};
+    };
+    try { engine::detail::run(body,{.test_cases=budget,.seed=seed},observe); }
+    catch (const Failure&) { if (result.at("status")!="fail") throw std::runtime_error("missing final case"); }
+    return {{"trace",trace},{"result",result}};
 }

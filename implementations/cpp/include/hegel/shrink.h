@@ -77,7 +77,8 @@ void minimize(Current current, Attempt attempt) {
 
 enum class Mode { reduce, probe, inspect, continuation };
 template<class Evaluate>
-Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
+Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate,
+            unsigned depth = 0, std::function<void(unsigned)> interrupt = {}) {
     const Wide origin = std::clamp(Wide(0),lo,hi);
     const bool reflected = hi < 0;
     auto restore = [&](Wide distance) { return origin + (reflected ? -distance : distance); };
@@ -134,19 +135,37 @@ Wide shrink(Wide lo, Wide hi, Wide best, Evaluate evaluate) {
             for (int d = 1; d <= 5; ++d) { index(d,anchor); index(-d,anchor); }
         }, true}
     };
-    for (;;) {
-        std::vector<Pass> improved, idle;
-        for (auto& pass : passes) {
-            Wide before = best, previous;
-            do {
-                previous = best;
-                pass.run();
-            } while (!pass.mutation && previous != best);
-            (before == best ? idle : improved).push_back(pass);
+    auto schedule = [&](std::vector<Pass> passes) {
+        for (;;) {
+            std::vector<Pass> improved, idle;
+            for (auto& pass : passes) {
+                Wide before = best, previous;
+                do {
+                    previous = best;
+                    pass.run();
+                } while (!pass.mutation && previous != best);
+                (before == best ? idle : improved).push_back(pass);
+            }
+            if (improved.empty()) break;
+            improved.insert(improved.end(),idle.begin(),idle.end());
+            passes.swap(improved);
         }
-        if (improved.empty()) break;
-        improved.insert(improved.end(),idle.begin(),idle.end());
-        passes.swap(improved);
+    };
+    if (!depth) schedule(passes);
+    else {
+        // Each singleton has one direct deletion and eight chunk sizes.
+        // Interrupted attempts are observable even for a repeated prefix.
+        auto erase = [&](unsigned level) {
+            if (level) for (int i=0;i<9;++i) interrupt(level);
+        };
+        passes.insert(passes.begin()+1,Pass{[&] { erase(depth); }});
+        auto descend = [&](auto&& self,unsigned level) -> void {
+            if (level==depth) return schedule(passes);
+            schedule({{[&] { erase(level); }},
+                      {[&] { interrupt(level+1); }},
+                      {[&] { self(self,level+1); }}});
+        };
+        descend(descend,0);
     }
     return restore(best);
 }
@@ -178,8 +197,7 @@ inline std::string base64(const Bytes& bytes) {
     return encoded;
 }
 
-inline std::string blob(const Tape& tape) {
-    std::vector<unsigned char> bytes{0};
+inline void append_records(Bytes& bytes, const Tape& tape) {
     for (int i = 0; i < 4; ++i) bytes.push_back(static_cast<unsigned char>(tape.size() >> (8*i)));
     for (auto& value : tape) {
         if (auto clone = std::get_if<CloneRecord>(&value)) {
@@ -228,6 +246,19 @@ inline std::string blob(const Tape& tape) {
         mpz_export(bytes.data()+start,nullptr,-1,1,0,0,magnitude.get_mpz_t());
         if (x < 0) for (size_t i=start;i<bytes.size();++i) bytes[i] ^= 255;
     }
+}
+inline CloneRecord clone_record(const Tape& tape) {
+    CloneRecord record;
+    append_records(record.encoded,tape);
+    return record;
+}
+inline Tape nested_tape(Tape tape,unsigned depth) {
+    for (unsigned i=0;i<depth;++i) tape = {clone_record(tape)};
+    return tape;
+}
+inline std::string blob(const Tape& tape) {
+    Bytes bytes{0};
+    append_records(bytes,tape);
     if (bytes.size()-1 <= 147) {
         auto packed = short_block::pack(std::span(bytes).subspan(1));
         if (!packed.empty()) {

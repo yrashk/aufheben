@@ -136,3 +136,11 @@ to the same native C++ engine as the independent frontend. The callback
 uses the adapted case for generation, shrinking and replay. The method
 is an Aufheben addition. Its [tests](../test_counted.h) run through
 both public facades.
+
+### Child streams
+
+`TestCase::branch()` returns a callback-scoped facade over an independent
+native child. It shares the [C++ engine and tests](../NATIVE.md#child-streams).
+Use `auto&& child = tc.branch();` with either frontend. See the
+[guide](../README.md#child-streams) for the supported shrink shapes and
+how to repeat the comparisons.

@@ -156,6 +156,12 @@ public:
         return (word() & 255) >= std::clamp(uint64_t(256*(1-p)),uint64_t(1),uint64_t(255));
     }
 
+    Stream branch() {
+        Stream child({word(), word(), word(), word()});
+        child.weights = weights;
+        child.float_weights = float_weights;
+        return child;
+    }
     Stream spawn() {
         Stream child({word(), word(), word(), word()});
         // Every fresh case consumes both distributions, even for a Boolean.
@@ -177,45 +183,8 @@ public:
 };
 
 
-inline Tape decode(const std::string& blob) {
-    const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    std::vector<unsigned char> raw;
-    unsigned acc = 0, bits = 0;
-    size_t end = blob.find('=');
-    if (end == std::string::npos) end = blob.size();
-    if (blob.size() % 4 || blob.size() - end > 2 ||
-        blob.find_first_not_of('=', end) != std::string::npos)
-        throw std::invalid_argument("invalid padding");
-    for (size_t i = 0; i < end; ++i) {
-        auto n = alphabet.find(blob[i]);
-        if (n == std::string::npos) throw std::invalid_argument("invalid base64");
-        acc = (acc << 6) | unsigned(n);
-        bits += 6;
-        if (bits >= 8) {
-            bits -= 8;
-            raw.push_back(static_cast<unsigned char>(acc >> bits));
-        }
-    }
-    if ((acc & ((1u << bits)-1)) || raw.empty() || raw[0] > 1)
-        throw std::invalid_argument("invalid choice tape");
-    constexpr size_t limit = 16 << 20;
-    if (raw.size() > limit+1) throw std::invalid_argument("oversize tape");
-    if (raw[0] == 1) {
-        uLong source = raw.size()-1;
-        for (uLongf capacity = 256; ; capacity *= 2) {
-            if (capacity > limit) throw std::invalid_argument("oversize decoded tape");
-            std::vector<unsigned char> bytes(capacity+1);
-            uLongf length = capacity;
-            source = raw.size()-1;
-            int rc = uncompress2(bytes.data()+1, &length, raw.data()+1, &source);
-            if (rc == Z_BUF_ERROR) continue;
-            if (rc != Z_OK) throw std::invalid_argument("invalid zlib tape");
-            bytes.resize(length+1);
-            raw.swap(bytes);
-            break;
-        }
-    }
-    size_t pos = 1;
+inline Tape decode_records(std::span<const uint8_t> raw) {
+    size_t pos = 0;
     auto length = [&]() {
         if (raw.size()-pos < 4) throw std::invalid_argument("short length");
         uint64_t n = 0;
@@ -281,6 +250,47 @@ inline Tape decode(const std::string& blob) {
         return values;
     };
     return records(records, 0);
+}
+
+inline Tape decode(const std::string& blob) {
+    const std::string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::vector<unsigned char> raw;
+    unsigned acc = 0, bits = 0;
+    size_t end = blob.find('=');
+    if (end == std::string::npos) end = blob.size();
+    if (blob.size() % 4 || blob.size() - end > 2 ||
+        blob.find_first_not_of('=', end) != std::string::npos)
+        throw std::invalid_argument("invalid padding");
+    for (size_t i = 0; i < end; ++i) {
+        auto n = alphabet.find(blob[i]);
+        if (n == std::string::npos) throw std::invalid_argument("invalid base64");
+        acc = (acc << 6) | unsigned(n);
+        bits += 6;
+        if (bits >= 8) {
+            bits -= 8;
+            raw.push_back(static_cast<unsigned char>(acc >> bits));
+        }
+    }
+    if ((acc & ((1u << bits)-1)) || raw.empty() || raw[0] > 1)
+        throw std::invalid_argument("invalid choice tape");
+    constexpr size_t limit = 16 << 20;
+    if (raw.size() > limit+1) throw std::invalid_argument("oversize tape");
+    if (raw[0] == 1) {
+        uLong source = raw.size()-1;
+        for (uLongf capacity = 256; ; capacity *= 2) {
+            if (capacity > limit) throw std::invalid_argument("oversize decoded tape");
+            std::vector<unsigned char> bytes(capacity+1);
+            uLongf length = capacity;
+            source = raw.size()-1;
+            int rc = uncompress2(bytes.data()+1, &length, raw.data()+1, &source);
+            if (rc == Z_BUF_ERROR) continue;
+            if (rc != Z_OK) throw std::invalid_argument("invalid zlib tape");
+            bytes.resize(length+1);
+            raw.swap(bytes);
+            break;
+        }
+    }
+    return decode_records(std::span(raw).subspan(1));
 }
 } // namespace detail
 
@@ -423,7 +433,8 @@ struct StringChoice {
     detail::Intervals intervals;
     std::u32string value;
 };
-using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice,BigChoice>;
+struct CloneChoice { std::shared_ptr<TestCase> child; };
+using Choice = std::variant<BooleanChoice,IntegerChoice,BinaryChoice,StringChoice,FloatChoice,BigChoice,CloneChoice>;
 namespace detail {
 class TreeBudget;
 using Span = std::pair<size_t,size_t>;
@@ -441,6 +452,9 @@ class TestCase {
     std::optional<detail::Stream> stream;
     const detail::Tape* tape;
     bool partial;
+    unsigned depth = 0;
+    bool reduce_branches = true;
+    std::shared_ptr<const detail::Tape> child_tape;
     size_t vector_low = 0, vector_limit = 0;
     size_t vector_choices = 0;
     std::optional<detail::Counted> count_config;
@@ -505,6 +519,28 @@ public:
     size_t vector_maximum() const { return vector_choices == nodes.size() ? vector_limit : 0; }
     void assume(bool condition) const { if (!condition) throw detail::Rejected{}; }
     const auto& choices() const { return nodes; }
+    bool incomplete() const { return partial; }
+    void disable_branch_shrinking() { reduce_branches = false; }
+    bool branch_shrinking() const { return reduce_branches; }
+    // The parent retains the child so that siblings can be revisited in any
+    // order. The reference is valid only for this property invocation.
+    TestCase& branch() {
+        if (depth >= 100) throw detail::Rejected{};
+        std::shared_ptr<const detail::Tape> replay;
+        if (tape && (!source || nodes.size()<tape->size())) {
+            check_remaining();
+            auto record = std::get_if<detail::CloneRecord>(&tape->at(nodes.size()));
+            if (!record) throw std::invalid_argument("expected clone");
+            replay = std::make_shared<detail::Tape>(detail::decode_records(record->encoded));
+        }
+        std::optional<detail::Stream> rng;
+        if (stream) rng = stream->branch();
+        auto child = std::make_shared<TestCase>(rng,replay.get(),nullptr,partial);
+        child->child_tape = std::move(replay);
+        child->depth = depth+1;
+        nodes.emplace_back(CloneChoice{child});
+        return *child;
+    }
     detail::Tape consumed() const {
         detail::Tape values;
         values.reserve(nodes.size());
@@ -512,6 +548,8 @@ public:
             std::visit([&](const auto& x) {
                 if constexpr (std::is_same_v<std::decay_t<decltype(x)>,FloatChoice>)
                     values.emplace_back(detail::FloatBits{std::bit_cast<uint64_t>(x.value)});
+                else if constexpr (std::is_same_v<std::decay_t<decltype(x)>,CloneChoice>)
+                    values.emplace_back(detail::clone_record(x.child->consumed()));
                 else values.emplace_back(x.value);
             },node);
         }
@@ -934,6 +972,9 @@ public:
             if (auto left = std::get_if<IntegerChoice>(&source[a])) {
                 auto right = std::get<IntegerChoice>(source[c]);
                 if (left->lo!=right.lo || left->hi!=right.hi) continue;
+            } else if (auto left = std::get_if<BigChoice>(&source[a])) {
+                auto& right = std::get<BigChoice>(source[c]);
+                if (left->lo!=right.lo || left->hi!=right.hi) continue;
             } else if (auto left = std::get_if<BooleanChoice>(&source[a])) {
                 if (left->p != std::get<BooleanChoice>(source[c]).p) continue;
             } else continue;
@@ -959,8 +1000,8 @@ public:
     }
 };
 enum class Status { pass, reject, fail };
-template<class Body, class Observer>
-void run(Body& body, Settings settings, Observer observe) {
+inline void run(const std::function<void(TestCase&)>& body, Settings settings,
+                const std::function<void(const TestCase&,const char*,Status,bool)>& observe) {
     if (!settings.test_cases) throw std::invalid_argument("zero budget");
     Stream root(settings.seed ? *settings.seed : std::random_device{}());
     std::exception_ptr failure;
@@ -1032,8 +1073,29 @@ void run(Body& body, Settings settings, Observer observe) {
                 if (!retry(reduced,"final",false,false)) throw std::runtime_error("failure did not reproduce");
                 std::rethrow_exception(failure);
             }
-            if (tc.choices().size() != 1) std::rethrow_exception(failure);
-            const auto& node = tc.choices()[0];
+            const TestCase* leaf = &tc;
+            unsigned depth = 0;
+            while (tc.branch_shrinking() && leaf->choices().size()==1) {
+                auto branch = std::get_if<CloneChoice>(&leaf->choices().front());
+                if (!branch) break;
+                leaf = branch->child.get();
+                ++depth;
+            }
+            if (std::any_of(tc.choices().begin(),tc.choices().end(),
+                    [](const Choice& c){return std::holds_alternative<CloneChoice>(c);}) &&
+                (!depth || leaf->choices().size()!=1 ||
+                 !(std::holds_alternative<IntegerChoice>(leaf->choices().front()) ||
+                   std::holds_alternative<BigChoice>(leaf->choices().front())))) {
+                auto tape = tc.consumed();
+                for (int i=0;i<5;++i) {
+                    TestCase candidate(std::nullopt,&tape);
+                    if (evaluate(candidate,i<4 ? "unreported" : "final")!=Status::fail)
+                        throw std::runtime_error("unstable branch failure");
+                }
+                std::rethrow_exception(failure);
+            }
+            if (leaf->choices().size() != 1) std::rethrow_exception(failure);
+            const auto& node = leaf->choices()[0];
             IntegerChoice choice;
             Big offset = 0;
             if (auto scalar = std::get_if<IntegerChoice>(&node)) {
@@ -1051,14 +1113,19 @@ void run(Body& body, Settings settings, Observer observe) {
                 Tape tape;
                 if (std::holds_alternative<BigChoice>(node)) tape.emplace_back(Big(offset+big(x)));
                 else tape.emplace_back(x);
+                tape = nested_tape(std::move(tape),depth);
                 TestCase candidate(std::nullopt, &tape);
                 return evaluate(candidate,phase,eligible) == Status::fail;
             };
             for (int i = 0; i < 5; ++i)
                 if (!retry(choice.value,"unreported")) throw std::runtime_error("unstable failure");
             Wide best = shrink(choice.lo,choice.hi,choice.value,[&](Wide x, bool eligible) {
-                const bool coarse = choice.lo == 0 && choice.value <= 10 && x == 0;
+                const bool coarse = !depth && choice.lo == 0 && choice.value <= 10 && x == 0;
                 return retry(x,"shrink",eligible && !coarse);
+            },depth,[&](unsigned level) {
+                auto tape = nested_tape({},level);
+                TestCase candidate(std::nullopt,&tape,nullptr,true);
+                evaluate(candidate,"shrink");
             });
             if (!retry(best,"final")) throw std::runtime_error("failure did not reproduce");
             std::rethrow_exception(failure);
@@ -1091,6 +1158,6 @@ void test(Body body, Settings settings = {}, const std::vector<std::string>& blo
         body(tc);
         throw std::runtime_error("failure did not reproduce");
     }
-    detail::run(body,settings,[](const TestCase&,const char*,detail::Status,bool) {});
+    detail::run(std::ref(body),settings,[](const TestCase&,const char*,detail::Status,bool) {});
 }
 } // namespace hegel
