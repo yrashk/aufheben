@@ -75,3 +75,14 @@ The generator keeps choices and span boundaries from abandoned attempts,
 halves the target on each retry and interrupts after nine unsuccessful
 attempts. Replay reads the target from the tape and checks its bounds
 before converting it to a JVM long for the shift.
+
+## Counted integer draws
+
+Both local entry points add `draw-counted!` and pass their own `draw!`
+into the [shared implementation](src/aufheben/counted.clj). The entry
+records the maximum and sizing rule on the active test case. Reduction
+re-enters the property to find the first failing count. Short probes
+can exhaust the supplied prefix or draw a bounded suffix from a fresh
+stream. The algorithm follows the counted passes in
+[the Go port](../go/counted.go) and [the Python port](../python/hegel/counted.py).
+The adapted upstream macros are unchanged.

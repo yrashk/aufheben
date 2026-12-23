@@ -300,3 +300,40 @@
         (is (= (tape/encode (conj prefix false))
                (get-in result [:failures 0 :reproduce-blob])))))
     (is (= :error (:status (replay [false 1]))))))
+
+(deftest counted-reduction-and-replay
+  (let [events (atom [])
+        run (fn [opts threshold]
+              (h/test! opts
+                (let [xs (h/draw-counted! 10 true)]
+                  (assert (< (count xs) threshold)))))
+        report (run {:seed 55 :test-cases 12 :observe #(swap! events conj %)} 3)
+        blob (get-in report [:failures 0 :reproduce-blob])]
+    (is (= [3 0 0 0] (tape/decode blob)))
+    (is (= 387 (count @events)))
+    (is (= [[3 1 0 1] [3 0 0 0]] (mapv :draws (filter :accepted @events))))
+    (is (= [2 0] (:draws (@events 20))))
+    (is (= "interrupted" (:verdict (@events 20))))
+    (is (= [10 5] (mapv #(get-in % [:constraints :max_value]) (:choice_nodes (@events 20)))))
+    (is (= :failed (:status (run {:reproduce-failure blob} 3))))
+    (is (= :error (:status (run {:reproduce-failure blob} 4))))
+    (doseq [bad [[3 0 0] [3 4 0 0] [3 0 true 0] [11]]]
+      (is (= :error (:status (run {:reproduce-failure (tape/encode bad)} 3)))))))
+
+(deftest counted-continuation-limit
+  (let [events (atom [])
+        result (h/test! {:seed 7 :test-cases 12 :observe #(swap! events conj %)}
+                 (h/draw-counted! 33 true)
+                 (assert false))]
+    (is (= [0] (tape/decode (get-in result [:failures 0 :reproduce-blob]))))
+    (is (= 33 (count @events)))
+    (is (= "interrupted" (:verdict (@events 7))))
+    (is (= [33 0 1 1 1 0 1 0 0 0 1 1 1 1 0 1 0] (:draws (@events 7))))
+    (is (= 17 (count (:choice_nodes (@events 7)))))))
+
+(deftest counted-size-invariant
+  (let [report (h/test! {:seed 945 :test-cases 80}
+                 (let [xs (h/draw-counted! 17 true)]
+                   (assert (<= (count xs) 17))
+                   (assert (<= (reduce + xs) 17))))]
+    (is (:passed? report))))

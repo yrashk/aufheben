@@ -32,7 +32,7 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 436 assertions,
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 454 assertions,
 643 complete fixture runs (22,250 callbacks) and 198 separate failure replays.
 96 unsupported runs were skipped. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
@@ -47,7 +47,7 @@ suppression. The local :observe hook exposes callback events.
 The worker uses g/wide-integer for bounds outside signed long. It supports
 booleans, weighted booleans, integer and affine draws, filtering, tuples,
 alternatives, recursive trees, bounded vectors, unique vectors, sets, positional collections
-and dependent draws. Shrinking checks cover scalar choices, fixed pairs
+and dependent draws. Shrinking checks cover counted sequences, scalar choices, fixed pairs
 and variable integer vectors with a sum threshold. Other failures
 receive confirmation and final replay without general shrinking. Unbounded collections, floating-point and text generators, state machines, statistics,
 database, targeting, multiple failures, unsupported settings and complete
@@ -235,3 +235,48 @@ original and a changed property. Ordinary replay choices require valid
 tape slots. At the depth limit and after two completed retries, a forced
 false decision replaces a stale slot or fills a missing one. General
 tree shrinking remains open.
+
+### Counted integer draws
+
+Both frontends provide `h/draw-counted!`. The first draw is the number
+of elements from zero through the maximum. The function returns a vector
+of the following integers. With the optional second argument set to true,
+each element is bounded by the maximum divided by the count, rounded
+down. The observer sees each draw separately, including the count.
+
+```clojure
+(defn check-length [opts]
+  (h/test! opts
+    (let [xs (h/draw-counted! 10 true)]
+      (assert (< (count xs) 3)))))
+(def result (check-length {:seed 55 :test-cases 12}))
+(check-length {:reproduce-failure (get-in result [:failures 0 :reproduce-blob])})
+```
+
+At seed 55 the first failing draw has eight elements. The runner makes
+387 callbacks through the final replay of count three and three zeroes.
+A changed predicate that accepts the example produces `:error` from the
+public reproduction call. The JSON worker exposes the passing event and
+the consumed tape for the corresponding changed-predicate probe.
+
+The counted reducer handles a standalone draw starting at zero. Tests
+exercise predicates on the count, including filtered failure windows with
+a maximum through ten, and zero minima with a maximum through 65.
+General reductions of arbitrary predicates on the elements remain open.
+
+The independent frontend matched 228 fresh varied-budget programs and
+the adaptation matched 380 at a separate seed. Each passed 1,457 replay
+checks including 128 changed predicates and 128 removed predicates.
+From `properties/` with the oracle environment active, run
+
+```bash
+w=../implementations/clojure/worker.sh
+a=../implementations/clojure/adapted/worker.sh
+families=()
+for f in counted-{draws,filter,zero,one,two,filter-window,three,three-wide,four,five,six,seven,eight,nine,ten,continuation,exact-length} sized-draws; do
+  families+=(--family "$f")
+done
+python differential.py --seed 1452008 --cases 12 --vary-budget "${families[@]}" --out /tmp/clj.json --worker "$w"
+python differential.py --seed 1452009 --cases 20 --vary-budget "${families[@]}" --out /tmp/clj-adapted.json --worker "$a"
+python counted_replay.py reports/counted-replay.json --worker "$w" --worker "$a"
+```

@@ -4,6 +4,7 @@
   (:refer-clojure :exclude [let])
   (:require [clojure.core :as c]
             [hegel-clj.generator :as g]
+            [aufheben.counted :as counted]
             [aufheben.runner :as runner]))
 
 (def ^:dynamic *test-case*
@@ -95,3 +96,9 @@
    (final? *test-case*))
   ([test-case]
    (= :final (:phase test-case))))
+
+(defn draw-counted!
+  "Draw a count from zero through maximum and return that many integers.
+  With sized? true each element is bounded by maximum divided by the count."
+  ([maximum] (draw-counted! maximum false))
+  ([maximum sized?] (counted/draw! *test-case* draw! maximum sized?)))

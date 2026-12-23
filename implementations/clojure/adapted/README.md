@@ -31,3 +31,7 @@ scalar and integer vector shrinking and replay. See the [shared examples](../REA
 and [cross-language checks](../../../properties/README.md#clojure-vectors-and-finite-maps). Stateful tests, target search, databases and the
 complete upstream generator catalog remain open. See the [local guide](../README.md)
 for shared engine limits.
+
+The additional [counted integer API](../README.md#counted-integer-draws)
+invokes this frontend’s native `draw!` for each choice. It shares the
+counted reducer and JSON worker with the independent Clojure frontend.

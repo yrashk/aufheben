@@ -16,6 +16,7 @@
 
 (defn- generator [{:keys [kind p lo hi scale offset parts minimum maximum element value values divisor depth leaves]}]
   (case kind
+    "counted" nil
     "tree" (g/recursive {:max-depth depth :max-leaves leaves} (g/wide-integer lo hi)
                         (fn [child] (g/tuple child child)))
     "permutation" (g/permutation values)
@@ -38,8 +39,9 @@
     "branch" (g/one-of (mapv generator parts))
     "tuple" (apply g/tuple (map generator parts))))
 
-(defn- supported? [{:keys [kind parts minimum maximum fail_at lo element]}]
+(defn- supported? [{:keys [kind parts minimum maximum fail_at lo hi element]}]
   (case kind
+    "counted" (and (= 0 lo) (or (nil? fail_at) (= 0 fail_at) (<= hi 10)))
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
     "list" (or (nil? fail_at) (and (or (< minimum maximum) (= 2 minimum maximum)) (= 0 lo)))
@@ -50,8 +52,8 @@
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
         replay (= "replay" op)
         {:keys [even_only multiple_of fail_at fail_through suppress_filter]} program
-        _ (when (and replay (= "list" (:kind program)) (nil? fail_at))
-            (throw (ex-info "missing list threshold" {})))
+        _ (when (and replay (#{"list" "counted" "integer" "affine"} (:kind program)) (nil? fail_at))
+            (throw (ex-info "missing replay threshold" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))
@@ -63,7 +65,16 @@
                replay (assoc :reproduce-failure blob)
                suppress_filter (assoc :suppress-health-checks [:filter-too-much]))
         report (h/test! opts
-                 (if (= "dependent" (:kind program))
+                 ;; The adapted test! macro gives its callback the local name case.
+                 (clojure.core/case (:kind program)
+                   "counted"
+                   (let [xs (h/draw-counted! (:hi program) (:sized program))
+                         n (count xs)]
+                     (when even_only (h/assume! (even? n)))
+                     (when multiple_of (h/assume! (zero? (rem n multiple_of))))
+                     (when (and fail_at (<= fail_at n (or fail_through n)))
+                       (throw (ex-info "counterexample" {}))))
+                   "dependent"
                    (h/let [a gen b gen c (g/dependent-integer (min a b) (max a b))]
                      (assert (<= (min a b) c (max a b))))
                    (h/let [v gen x (if (= "list" (:kind program)) (reduce +' 0 v) v)]

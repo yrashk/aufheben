@@ -2,6 +2,7 @@
   (:require [clojure.core :as c]
             [aufheben.stream :as stream]
             [aufheben.tape :as tape]
+            [aufheben.counted :as counted]
             [aufheben.shrink :as shrink]))
 
 (defn- groups [spans]
@@ -13,7 +14,7 @@
       ranges)))
 
 (defn- invoke [body observe phase rng tape eligible]
-  (c/let [tc {:spans (volatile! []) :vector-size (volatile! nil) :rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
+  (c/let [tc {:counted (volatile! nil) :spans (volatile! []) :vector-size (volatile! nil) :rng rng :phase phase :labels (volatile! {}) :nodes (volatile! []) :draws (volatile! [])
               :tape tape :open (volatile! true)}
           error (try (body tc) nil
                      (catch Exception e e)
@@ -27,7 +28,7 @@
       (observe (cond-> {:phase (name phase) :draws draws :verdict (name verdict)
                         :choice_nodes (when-not (= phase :unreported) nodes)}
                  (= phase :shrink) (assoc :accepted (and eligible (= :fail verdict))))))
-    {:spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
+    {:counted @(:counted tc) :spans @(:spans tc) :vector-size @(:vector-size tc) :verdict verdict :nodes nodes :draws @(:labels tc) :exception error}))
 
 (defn- finish [run root initial]
   (c/let [values (mapv :value (:nodes initial))
@@ -43,6 +44,9 @@
     (dotimes [_ 5] (confirm :unreported values))
     (confirm :final
       (cond
+        (and (:counted initial) (= (count values) (inc value)))
+        (counted/minimize root (:counted initial) values
+                          (fn [xs eligible] (= :fail (:verdict (run :shrink nil xs eligible)))))
         (and low (< low high) (seq elements) (false? (peek values))
              (zero? (:min_value limits 1))
              (every? true? (take-nth 2 (pop values)))
