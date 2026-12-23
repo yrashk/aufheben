@@ -1,0 +1,57 @@
+#pragma once
+#include <cassert>
+
+// Same property and replay assertions through both C++ frontends.
+template<class Encode>
+void test_streams(Encode encode) {
+    namespace gs = hegel::generators;
+    struct Found {};
+    int calls = 0, threshold = 4, last = -1;
+    std::string tape;
+    auto nested = [&](hegel::TestCase& tc) {
+        ++calls;
+        auto&& leaf = tc.branch().branch();
+        last = leaf.draw(gs::integers<int>({0,100}));
+        tape = encode(tc);
+        if (last >= threshold) throw Found{};
+    };
+    try { hegel::test(nested,{.test_cases=20,.seed=1}); assert(false); }
+    catch (const Found&) {}
+    assert(calls==118 && last==4 && tape=="AXicY2RgYGBlhBEMXCCSBQABGwAd");
+    try { hegel::test(nested,{},{tape}); assert(false); }
+    catch (const Found&) {}
+    threshold = 5;
+    try { hegel::test(nested,{},{tape}); assert(false); }
+    catch (const std::runtime_error&) {}
+    assert(calls==120 && last==4);
+
+    auto siblings = [&](hegel::TestCase& tc) {
+        tc.disable_branch_shrinking();
+        auto&& left = tc.branch();
+        auto&& right = tc.branch();
+        auto x = right.draw(gs::integers<int>({0,100}));
+        auto b = tc.draw(gs::booleans());
+        auto y = left.draw(gs::integers<int>({0,100}));
+        if (x+b+y>=4) {
+            assert(x==14 && !b && y==97);
+            tape = encode(tc);
+            throw Found{};
+        }
+    };
+    try { hegel::test(siblings,{.test_cases=20,.seed=1}); assert(false); }
+    catch (const Found&) {}
+    assert(tape=="AXicY2ZgYGBlBBIMXCAyEYnNx8gAAAhzAJY=");
+    try { hegel::test(siblings,{},{tape}); assert(false); }
+    catch (const Found&) {}
+
+    // The first mutation copies parent choices while preserving its child.
+    calls = 0;
+    hegel::test([&](hegel::TestCase& tc) {
+        auto gen = gs::big_integers(0,100);
+        auto x = tc.branch().draw(gen);
+        auto a = tc.draw(gen);
+        auto b = tc.draw(gen);
+        if (++calls==11) assert(x==15 && a==80 && b==80);
+    },{.test_cases=20,.seed=1});
+    assert(calls==20);
+}

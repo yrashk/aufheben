@@ -21,6 +21,8 @@ public:
     std::vector<size_t> draw_counted(size_t maximum, bool sized = false) const {
         return state_.draw_counted(maximum,sized);
     }
+    TestCase branch() const { return TestCase(state_.branch()); }
+    void disable_branch_shrinking() const { state_.disable_branch_shrinking(); }
     void assume(bool valid) const { state_.assume(valid); }
     [[noreturn]] void reject() const { throw aufheben_cpp::detail::Rejected{}; }
     aufheben_cpp::TestCase& state() const { return state_; }

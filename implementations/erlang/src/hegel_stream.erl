@@ -1,7 +1,7 @@
 -module(hegel_stream).
 -export([between/3,float_weights/1]).
 -export([word/1,unit/1,pick/2,index/2]).
--export([root/1,copy_pair/3,child/2,close/1,coin/2,tree_target/2,continue_list/2,integer/3,width/1]).
+-export([root/1,clone/2,copy_pair/3,child/2,close/1,coin/2,tree_target/2,continue_list/2,integer/3,width/1]).
 -define(M,16#ffffffffffffffff).
 -define(EDGE,0.4544300216602538).
 -define(BETA,0.09113995667949251).
@@ -31,6 +31,12 @@ child(S,R) ->
      || I <- lists:seq(0,16)],
     Sum = lists:sum(FW), put({?MODULE,R,float},[X/Sum || X <- FW]),
     {{R,[X/Total || X <- W]},Parent}.
+%% Fork four words, inheriting the sampled mixtures without resampling.
+clone({Parent,Weights},Child) ->
+    put({?MODULE,Child},list_to_tuple([word(Parent) || _ <- lists:seq(1,4)])),
+    put({?MODULE,Child,float},float_weights(Parent)),
+    {Child,Weights}.
+
 float_weights(R) -> get({?MODULE,R,float}).
 close(R) -> erase({?MODULE,R,float}),erase({?MODULE,R}).
 word(R) ->

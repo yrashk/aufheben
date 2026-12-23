@@ -240,16 +240,29 @@ func (tc *testCase) matchesReplay(prefix []any) bool {
 			}
 		}
 	}
-	return len(tc.nodes) <= len(prefix) && tc.matches(prefix[:len(tc.nodes)])
+	return len(tc.nodes) <= len(prefix) && tc.matchSlots(prefix[:len(tc.nodes)], true)
 }
 func (tc *testCase) matches(prefix []any) bool {
+	return tc.matchSlots(prefix, false)
+}
+
+// Replay consumes a prefix at every level. Shrink trials still require
+// exact tapes, including nested children.
+func (tc *testCase) matchSlots(prefix []any, replay bool) bool {
 	if len(tc.nodes) != len(prefix) {
 		return false
 	}
 	for i, n := range tc.nodes {
 		if child := tc.children[i]; child != nil {
 			record, ok := prefix[i].(cloneRecord)
-			if !ok || !child.matches(record.children) {
+			if !ok {
+				return false
+			}
+			if replay {
+				if !child.matchesReplay(record.children) {
+					return false
+				}
+			} else if !child.matches(record.children) {
 				return false
 			}
 			continue

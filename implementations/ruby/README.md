@@ -203,6 +203,24 @@ Count-dependent integer generation supports fixed and scaled
 element bounds. The counted helper also reduces failures on the length.
 See the [interleaving campaign](../../properties/README.md#interleaved-clone-schedules).
 
+### Replaying a child prefix
+
+Each branch consumes its own prefix. For example, if one child recorded
+`[9, true]` and a sibling recorded `[1, 2]`, a replay can draw just `9`
+from the first and both integers from the second. A third draw from
+the sibling still fails. Both workers report the consumed tree even
+when the edited threshold passes. Public `Engine#replay` still requires
+a failure.
+
+On Ruby 3.4.6, each worker matched 30 shortened or complete replays
+and rejected all 12 overruns. To repeat from `properties/`, run
+
+```bash
+python clone_prefix.py --out /tmp/ruby-prefix.json \
+  --worker ruby 'ruby --disable-gems ../implementations/ruby/worker.rb' \
+  --worker ruby-meganemura-adapted 'ruby --disable-gems ../implementations/ruby/meganemura-adapted/worker.rb'
+```
+
 ## Sibling reduction
 
 Create both children before drawing one integer from each. The reducer

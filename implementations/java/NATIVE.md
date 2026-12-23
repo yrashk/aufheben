@@ -55,3 +55,11 @@ and reserves an independent cursor for its child. The JSON worker maps
 integer and Boolean generator spans to the portable labels, including
 zero-width spans from interrupted probes. The nested integer reducer
 uses the same callback evaluator as lists and counted draws.
+
+[Sibling reduction](src/main/java/dev/hegel/SiblingShrink.java) uses the
+scalar passes with a cache keyed by both coordinates in creation order.
+[Paired reduction](src/main/java/dev/hegel/BranchPairShrink.java) follows
+the search order of Aufheben's [Go engine](../go/clone_pair.go), including
+interrupted deletions, coordinated offsets and sum-preserving transfers.
+Java keeps the absolute values as `BigInteger` and searches signed
+distances through 2⁶⁰. The property runs on every uncached trial.

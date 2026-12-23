@@ -116,3 +116,19 @@ The upstream `float/0` and `float/2` constructors now draw through
 [hegel_floats](src/hegel_floats.erl). The native `float/3` extension
 exposes the portable widths and unbounded replay. Non-finite choices
 retain their binary64 bits in tagged tuples.
+
+### Cloned streams
+
+`hegel:clone/1` is a local extension. The [child streams](src/hegel_clones.erl)
+follow the [Go implementation](../go/clones.go) and
+[scalar descent](../go/clone_scalar.go). The parent consumes four words
+per child and the child inherits both distribution mixtures. A child
+holds a separate cursor until the callback returns. The root records
+public draws in execution order and stores clone choices in creation
+order with child-local span indices. Cleanup drops each process-local
+cursor, including descendants created during an interrupted callback.
+
+The [codec](src/hegel_tape.erl) now writes nested tag 5 records and
+retains empty child tapes. The limited scalar shrinker caches completed
+probes and executes interrupted deletions on every pass. Labels in the
+worker match the pinned Python integer and Boolean generators.

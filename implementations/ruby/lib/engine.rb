@@ -43,9 +43,9 @@ module Hegel
       ensure
         tc.close
       end
-      expected = phase == "final" && tape ? tc.normalize_tree_slots(tape.first(tc.values.size)) : tape
-      # An empty child can stop a partial replay before the other child
-      # consumes its record. Complete replays still validate every child.
+      expected = phase == "final" && tape ? tc.replay_prefix : tape
+      # Shrink candidates still require the complete input shape unless
+      # a deletion interrupted the callback before it could finish.
       incomplete = partial && verdict == "interrupted"
       if !incomplete && !stream && tape && Blob.encode(tc.values, compress: false) != Blob.encode(expected, compress: false)
         raise ReproductionMismatch, "unused or invalid replay choices"

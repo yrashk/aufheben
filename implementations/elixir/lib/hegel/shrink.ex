@@ -3,8 +3,47 @@ defmodule Hegel.Shrink do
   import Bitwise
   import Hegel.Stream, only: [width: 1]
 
+  def cloned(nodes, evaluate), do: cloned(nodes, 0, evaluate)
+
+  defp cloned([%{type: "clone", value: nodes}], depth, evaluate),
+    do: cloned(nodes, depth + 1, evaluate)
+
+  defp cloned([%{type: "integer", constraints: c, value: x}], depth, evaluate) do
+    leaf = fn y, eligible -> evaluate.(nest(depth, [y]), eligible) end
+    interrupt = fn level -> evaluate.(nest(level, []), false) end
+    best = integer(c.min_value, c.max_value, x, leaf, {depth, interrupt})
+    nest(depth, [best])
+  end
+
+  defp cloned(nodes, depth, _), do: nest(depth, Enum.map(nodes, &Hegel.Tape.value/1))
+  defp nest(0, values), do: values
+  defp nest(n, values), do: nest(n - 1, [{:clone, values}])
+
+  # Each singleton gets a direct deletion and eight chunk sizes. Failed
+  # deletions are observable even when their prefixes are identical.
+  defp deletions(0, _), do: :ok
+
+  defp deletions(level, interrupt) do
+    for _ <- 1..9, do: interrupt.(level)
+  end
+
+  defp descend(level, {level, interrupt}, passes, current) do
+    schedule(List.insert_at(passes, 1, fn -> deletions(level, interrupt) end), current)
+  end
+
+  defp descend(level, {_, interrupt} = branch, passes, current) do
+    schedule(
+      [
+        fn -> deletions(level, interrupt) end,
+        fn -> interrupt.(level + 1) end,
+        fn -> descend(level + 1, branch, passes, current) end
+      ],
+      current
+    )
+  end
+
   # Work in signed distances from the simplest permitted integer.
-  def integer(lo, hi, x, evaluate) do
+  def integer(lo, hi, x, evaluate, branch \\ nil) do
     origin = max(lo, min(hi, 0))
     sign = if hi < 0, do: -1, else: 1
     {low, high} = if sign < 0, do: {0, hi - lo}, else: {lo - origin, hi - origin}
@@ -85,7 +124,7 @@ defmodule Hegel.Shrink do
          end}
       ]
 
-      schedule(passes, current)
+      if branch, do: descend(0, branch, passes, current), else: schedule(passes, current)
       origin + sign * current.()
     after
       Process.delete(ref)

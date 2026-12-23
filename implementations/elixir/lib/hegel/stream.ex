@@ -47,6 +47,17 @@ defmodule Hegel.Stream do
     {{ref, Enum.map(weights, &(&1 / total))}, parent}
   end
 
+  # Cloning spends four words on the owner but inherits its sampled
+  # distribution. Only the root of a new example samples fresh weights.
+  def clone(nil, _), do: nil
+
+  def clone({parent, weights}, ref) do
+    words = for _ <- 1..4, do: word(parent)
+    Process.put({__MODULE__, ref}, List.to_tuple(words))
+    Process.put({__MODULE__, ref, :floats}, float_weights(parent))
+    {ref, weights}
+  end
+
   def float_weights(ref), do: Process.get({__MODULE__, ref, :floats})
 
   def close(ref) do

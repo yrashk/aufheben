@@ -36,11 +36,11 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and thirty-four local tests passed. The local suite
+All six upstream hegel_tests and forty-one local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
-The verifier matched 679 runs with 23,402 callbacks and 198 independent
-replays. It skipped 60 unsupported runs.
+The verifier matched 739 runs with 25,261 callbacks and 198 independent
+replays with zero skips.
 
 From properties/ with Bash and the pinned oracle environment
 
@@ -383,3 +383,48 @@ A text draw cannot consume that field. Truncated words invalidate the
 tape even when unused. The worker passed 812 scalar replay checks with
 `python scalar_replay.py --cases 16 --seed 1452225` and its `--worker`
 path from `properties/`.
+
+### Cloned streams
+
+`hegel:clone(TC)` creates a child handle scoped to the current callback.
+Further draws on the child leave the parent's next choice unchanged.
+
+```erlang
+P = fun(TC) ->
+    Child = hegel:clone(hegel:clone(TC)),
+    X = hegel:draw(Child,hegel_gen:integer(0,20)),
+    X >= 5 andalso error({found,X})
+end,
+#{failures := [#{reason := {found,5},blob := Blob}]} =
+    hegel:run(P,#{seed => 7,test_cases => 32,print_blob => false}).
+```
+
+Use `hegel:reproduce(P,Blob)` to raise `{found,5}` again. A passing change
+to the predicate raises a stale reproduction error. The worker records
+the completed passing callback for comparison. Set `shrink => false` to
+retain the initial failure. The portable checks exercise nested integer
+and Boolean draws, empty children, siblings and interleaving. Shrinking
+covers one integer at the end of a chain. Pair and sibling shrink
+schedules remain open.
+
+From `properties/` after building the worker, run
+
+```bash
+w=../implementations/erlang/worker.sh
+families=()
+for family in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$family")
+done
+python differential.py "${families[@]}" --seed 1452146 --cases 16 --vary-budget \
+  --out /tmp/erl-clones214.json --worker "$w"
+python recheck.py /tmp/erl-clones214.json reports/java-streams{,-before}.json \
+  --replay --check-fixed --worker "$w"
+python clone_replay.py reports/swift-clones.json --worker "$w"
+```
+
+All 144 fresh programs matched. With the two Java reports the worker
+matched 576 generated inputs, four reductions, 383 independent failure
+replays and 383 changed predicates. The Swift report supplied 1,569
+replay edits, including 76 reordered schedules.
+A second generation campaign using `--seed 1452147 --cases 64`
+matched all 576 varied-budget programs.

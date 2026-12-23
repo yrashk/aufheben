@@ -462,3 +462,42 @@ A complete record can remain unused even when its contents would
 fail a text draw. The [native regression](test.cpp) checks both
 surrogate endpoints, 0x110000 and 0xffffffff. Removing one byte
 invalidates the entire tape.
+
+## Child streams
+
+Create each child once and draw from it in any order during the callback.
+Use a reference for the independent API. The adapted API returns a facade
+by value. The same example works with either include path.
+
+```cpp
+hegel::test([](hegel::TestCase& tc) {
+    namespace gs = hegel::generators;
+    auto&& child = tc.branch();
+    auto&& leaf = child.branch();
+    if (leaf.draw(gs::integers<int>({0,100})) >= 4)
+        throw std::runtime_error("threshold");
+}, {.test_cases=20,.seed=1});
+```
+
+For seed 1 the final draw is 4. Its tape is
+`AXicY2RgYGBlhBEMXCCSBQABGwAd`. Use `tc.disable_branch_shrinking()`
+for generation and confirmation alone. Child streams are limited to
+100 levels. The portable workers generate and replay arbitrary child
+schedules of integer and Boolean draws. Shrinking covers one integer
+at the end of a child chain, with the same range limits as the scalar
+reducer. Sibling and pair reductions remain open.
+
+Run from `properties/` after building both workers.
+
+```bash
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+cpp=../implementations/cpp/build/check
+adapted=../implementations/cpp/build/adapted-worker
+python differential.py "${families[@]}" --seed 145253811 --cases 24 --vary-budget --out /tmp/cpp254-streams.json --worker "$cpp"
+python differential.py "${families[@]}" --seed 145253812 --cases 24 --vary-budget --out /tmp/adapted254-streams.json --worker "$adapted"
+python recheck.py /tmp/{cpp254,adapted254}-streams.json --replay --check-fixed --worker "$cpp" --worker "$adapted"
+python clone_prefix.py --worker cpp "$cpp" --worker cpp-adapted "$adapted" --out /tmp/cpp-prefix.json
+```

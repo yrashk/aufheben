@@ -133,6 +133,12 @@ also runs nine [generation cases](../../properties/fixtures/clone-streams.json)
 and fifteen [shrink cases](../../properties/fixtures/clone-shrink.json).
 Run `python -S -m unittest -q test_engine test_frontend` in this directory.
 
+A replay can stop after creating children without drawing any values.
+The sum is then zero and each consumed child record is empty.
+Both Python workers matched all 42 [prefix checks](../../properties/clone_prefix.py).
+For an explicit changed threshold the workers return the completed passing
+callback and consumed tape. Removing the threshold still rejects replay.
+
 Shrinking supports a chain ending in one bounded integer and two root
 siblings created before drawing one bounded integer each, in either order.
 A chain can also end in two draws with identical integer bounds,

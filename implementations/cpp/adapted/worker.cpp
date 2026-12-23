@@ -292,6 +292,11 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
 json execute(const json& request) {
     using engine::detail::Status;
     const auto& p = request.at("program");
+    if (p.at("kind")=="streams") {
+        if (request.value("op","run")=="replay")
+            return stream_program(p,0,0,request.at("blob").get<std::string>());
+        return stream_program(p,number(request.at("seed")),number(request.at("budget")));
+    }
     validate(p);
     std::optional<Handle> composite;
     if (p.at("kind")=="tuple" || p.at("kind")=="branch" || p.at("kind")=="sequence" || p.at("kind")=="tree" ||

@@ -9,8 +9,10 @@ encode(Values) ->
                      true -> <<0,Raw/binary>> end).
 %% UTF-8 strings and arbitrary octets are both binaries on the BEAM.
 value(#{type := K,value := V}) when K == bytes; K == string -> {K,V};
+value(#{type := clone,value := Nodes}) -> {clone,lists:map(fun value/1,Nodes)};
 value(#{value := V}) -> V.
 
+item({clone,Xs}) -> [<<5,(length(Xs)):32/little>>,[item(X) || X <- Xs]];
 item(X) when is_float(X); element(1,X) == ieee -> <<2,(hegel_floats:bits(X)):64/little>>;
 item({bytes,B}) -> <<3,(byte_size(B)):32/little,B/binary>>;
 item({raw_string,Data}) -> <<4,(byte_size(Data) div 4):32/little,Data/binary>>;

@@ -4,6 +4,82 @@ defmodule Hegel.TestCase do
   defstruct [:ref, :run_ref, is_last_run: false]
 
   defp state(tc), do: Process.get(tc.ref) || raise(ArgumentError, "inactive test case")
+
+  @doc """
+  Open a child stream scoped to the current callback. A child may be
+  revisited after its parent or siblings draw or open additional streams.
+  """
+  @spec clone(t()) :: t()
+  def clone(tc) do
+    s = state(tc)
+    if s.depth >= 100, do: throw({:hegel, :stop_test})
+
+    {prefix, rest} =
+      case s.tape do
+        nil -> {nil, nil}
+        [{:clone, xs} | tail] -> {xs, tail}
+        [] when s.rng != nil -> {nil, nil}
+        _ -> throw({:hegel, :stop_test})
+      end
+
+    ref = make_ref()
+    rng = Stream.clone(s.rng, ref)
+
+    Process.put(ref, %{
+      s
+      | nodes: [],
+        spans: [],
+        child_spans: [],
+        position: 0,
+        depth: s.depth + 1,
+        draws: [],
+        notes: [],
+        limit: nil,
+        collection: nil,
+        tape: prefix,
+        rng: rng
+    })
+
+    Process.put(tc.ref, %{
+      s
+      | nodes: [{:child, ref} | s.nodes],
+        position: s.position + 1,
+        tape: rest
+    })
+
+    %{tc | ref: ref}
+  end
+
+  # Keep each stream mutable until the callback ends. A child opened
+  # early can still receive its last draw after all the other streams.
+  @doc false
+  def materialize(nodes) do
+    Enum.reverse(nodes)
+    |> Enum.map(fn
+      {:child, ref} ->
+        s = Process.get(ref)
+
+        %{
+          type: "clone",
+          value: materialize(s.nodes),
+          was_forced: false,
+          constraints: %{spans: Enum.reverse(s.child_spans)}
+        }
+
+      node ->
+        node
+    end)
+  end
+
+  @doc false
+  def close(ref) do
+    if s = Process.delete(ref) do
+      for {:child, child} <- s.nodes, do: close(child)
+    end
+
+    Stream.close(ref)
+  end
+
   def draw!(tc, g), do: draw_named!(tc, nil, g)
 
   @doc """
@@ -26,11 +102,33 @@ defmodule Hegel.TestCase do
   end
 
   def draw_named!(tc, name, g) do
-    state(tc)
-    value = Hegel.Generator.draw!(g, tc)
+    start = state(tc)
+
+    try do
+      value = Hegel.Generator.draw!(g, tc)
+      s = Process.get(start.root)
+      Process.put(start.root, %{s | draws: [{name, value} | s.draws]})
+      value
+    after
+      if start.depth > 0, do: mark_child(tc, start.position, shape(g))
+    end
+  end
+
+  # The pinned frontend records primitive and direct draw labels in this
+  # order, including zero-width spans when a deletion interrupts the draw.
+  @labels %{
+    integer: ["12151622342271564127", "4292566895643532246"],
+    boolean: ["11831254163728645249", "14264759746430117512"]
+  }
+  defp mark_child(tc, first, kind) do
     s = state(tc)
-    Process.put(tc.ref, %{s | draws: [{name, value} | s.draws]})
-    value
+
+    spans =
+      Enum.reduce(Map.get(@labels, kind, []), s.child_spans, fn label, acc ->
+        [[label, first, s.position, false] | acc]
+      end)
+
+    Process.put(tc.ref, %{s | child_spans: spans})
   end
 
   def assume(tc, true) do
@@ -46,8 +144,9 @@ defmodule Hegel.TestCase do
   def assume(_, _), do: raise(ArgumentError, "assume expects a boolean")
 
   def note(tc, text) do
-    s = state(tc)
-    Process.put(tc.ref, %{s | notes: [to_string(text) | s.notes]})
+    root = state(tc).root
+    s = Process.get(root)
+    Process.put(root, %{s | notes: [to_string(text) | s.notes]})
     :ok
   end
 

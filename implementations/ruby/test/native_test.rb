@@ -37,6 +37,26 @@ class NativeTest < Minitest::Test
     assert_raises(Hegel::ReproductionMismatch) { engine.replay(Hegel::Blob.encode([13])) }
   end
 
+  def test_stream_replay_projects_each_consumed_prefix
+    record = Hegel::Blob::CloneRecord
+    original = [record.new([9, true, record.new([-1, 0])]), record.new([1, 2])]
+    program = {kind: "streams", lo: -10, hi: 10, shrink: true, fail_at: 10,
+               steps: [["clone", 0], ["clone", 0], ["int", 2], ["int", 1],
+                       ["boolean", 1], ["clone", 1], ["int", 3]]}
+    req = {op: "replay", program:, blob: Hegel::Blob.encode(original)}
+    replay = Portable.run(req)
+    assert_equal [1, 9, true, -1], replay[:event][:draws]
+    assert_equal "fail", replay[:event][:verdict]
+    expected = [record.new([9, true, record.new([-1])]), record.new([1])]
+    assert_equal expected, Hegel::Blob.decode(replay[:blob])
+
+    changed = Portable.run(req.merge(program: program.merge(fail_at: 11)))
+    assert_equal replay[:event].merge(verdict: "pass"), changed[:event]
+    assert_equal replay[:blob], changed[:blob]
+    overrun = program.merge(steps: program[:steps] + [["int", 3], ["int", 3]])
+    assert_raises(Hegel::ReproductionMismatch) { Portable.run(req.merge(program: overrun)) }
+  end
+
   def test_short_blocks
     assert_equal "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw==", Hegel::Blob.encode([2**511+2])
     (0..128).each do |n|

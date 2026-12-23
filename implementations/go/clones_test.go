@@ -27,8 +27,27 @@ func TestCloneCallback(t *testing.T) {
 	if err := Run(body, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) || calls != 7 {
 		t.Fatalf("replay: %v, %d calls", err, calls)
 	}
+	for _, shorter := range []testBody{
+		func(tc TestCase) { Clone(tc); tc.Fail() },
+		func(tc TestCase) {
+			if Draw(Clone(tc), Integers(-10, 10)) != 9 {
+				t.Fatal("wrong prefix")
+			}
+			tc.Fail()
+		},
+		func(tc TestCase) {
+			child := Clone(tc)
+			Draw(child, Integers(-10, 10))
+			Draw(child, Booleans())
+			Clone(child)
+			tc.Fail()
+		},
+	} {
+		if err := Run(shorter, WithReplay(encoded)); !errors.Is(err, errPropTestFailed) {
+			t.Fatalf("valid child prefix: %v", err)
+		}
+	}
 	for _, other := range []testBody{
-		func(tc TestCase) { Draw(Clone(tc), Integers(-10, 10)); tc.Fail() },
 		func(tc TestCase) { Draw(tc, Integers(-10, 10)); tc.Fail() },
 		func(tc TestCase) { Draw(Clone(tc), Booleans()); tc.Fail() },
 	} {

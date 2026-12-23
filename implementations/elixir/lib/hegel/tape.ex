@@ -14,9 +14,13 @@ defmodule Hegel.Tape do
 
   # Both strings and arbitrary bytes are binaries. Preserve the tag on
   # the tape so a valid UTF-8 byte vector cannot replay as text.
+  def value(%{type: "clone", value: children}), do: {:clone, Enum.map(children, &value/1)}
   def value(%{type: "string", value: v}), do: {:string, v}
   def value(%{type: "bytes", value: v}), do: {:bytes, v}
   def value(%{value: v}), do: v
+
+  defp item({:clone, children}),
+    do: [<<5, length(children)::little-32>>, Enum.map(children, &item/1)]
 
   defp item(x) when is_float(x) or elem(x, 0) == :ieee, do: <<2, Hegel.Floats.bits(x)::little-64>>
   defp item({:bytes, b}), do: <<3, byte_size(b)::little-32, b::binary>>

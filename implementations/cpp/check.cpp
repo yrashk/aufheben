@@ -29,6 +29,7 @@ bool composable(const json& p) {
 
 bool supported(const json& p) {
     auto& k = p.at("kind");
+    if (k == "streams") return streams_supported(p);
     if (k == "counted") return counted_supported(p);
     if (k == "list" && p.contains("fail_at"))
         return p.size() == 6 && p.at("lo") == 0 &&
@@ -363,6 +364,7 @@ void replay_vector(const json& p, const json& result) {
 json run(const json& program, uint64_t seed, uint64_t budget) {
     const auto& kind = program.at("kind");
     if (!supported(program)) throw std::invalid_argument("unsupported program");
+    if (kind == "streams") return stream_program(program,seed,budget);
     if (kind == "counted" || kind == "tree" || kind == "tuple" || kind == "branch" || kind == "sample" || kind == "constant" ||
         kind == "permutation" || kind == "subsequence" || kind == "dict" || kind == "filter" || kind == "flatmap" ||
         kind == "list" || kind == "sequence" || kind == "unique" || kind == "set")
@@ -422,11 +424,11 @@ void verify(const fs::path& root) {
                 replay_vector(p,item.at("result"));
                 ++replays;
             }
-            if (p.at("kind") == "counted" && item.at("result").at("status") == "fail") {
+            if ((p.at("kind") == "counted" || p.at("kind") == "streams") && item.at("result").at("status") == "fail") {
                 const auto& blob = item.at("result").at("blob");
                 auto replay = replay_program(p,blob.get<std::string>());
                 if (replay.at("event")!=item.at("trace").back() || replay.at("blob")!=blob)
-                    throw std::runtime_error("wrong counted replay");
+                    throw std::runtime_error("wrong counted or stream replay");
                 ++replays;
             }
             if (!supported(p))
@@ -445,6 +447,7 @@ void verify(const fs::path& root) {
 }
 
 json replay_program(const json& p, const std::string& blob) {
+    if (p.at("kind")=="streams") return stream_program(p,0,0,blob);
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
     bool counted = p.at("kind")=="counted";

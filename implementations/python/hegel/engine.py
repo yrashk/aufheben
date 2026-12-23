@@ -29,9 +29,8 @@ def label(p):
 
 
 def verdict(p, draws):
-    value = draws[0]
-    if p["kind"] == "streams":
-        value = sum(draws)
+    # A replay prefix may create children without drawing from any of them.
+    value = sum(draws) if p["kind"] == "streams" else draws[0]
     if p["kind"] == "list":
         value = sum(value)
     if p.get("even_only") and value % 2:

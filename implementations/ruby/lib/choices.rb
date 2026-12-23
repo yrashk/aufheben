@@ -249,6 +249,14 @@ module Hegel
       end
     end
 
+    # Each stream owns its cursor. A final callback may stop before any
+    # branch has consumed all its records, even when siblings kept drawing.
+    def replay_prefix
+      xs = normalize_tree_slots(@tape.first(@nodes.size))
+      @children.each { |i, child| xs[i] = Blob::CloneRecord.new(child.replay_prefix) }
+      xs
+    end
+
     def assume(condition) = (reject unless condition)
     def reject = raise Rejected
 

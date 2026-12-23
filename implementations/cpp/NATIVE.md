@@ -138,3 +138,20 @@ choices they consumed. Each frontend exposes the operation on its own
 `TestCase`. The [worker codec](worker_codec.h) evaluates count filters
 and thresholds only after drawing the complete suffix. See the
 [supported scope](README.md#counted-sequences).
+
+## Child streams
+
+`TestCase::branch()` is an Aufheben extension shared with the adapted
+frontend. The parent takes four words for each new child and copies its
+sampling weights. [The runner](include/hegel/hegel.h) retains children in
+creation order. Each replay cursor advances independently. The
+[tape writer](include/hegel/shrink.h) serializes a child only after the
+callback, so later draws on an earlier sibling are included.
+
+A chain ending in a single integer reuses the scalar reducer. At each
+depth it retries deletion of the child and its contents, tracking the
+interrupted prefixes separately from cached scalar candidates. The
+[shared tests](test_streams.h) check 118 callbacks for a two-level
+failure, explicit reproduction, a changed predicate and a parent mutation.
+The worker projects the pinned Python span IDs for primitive and public
+draws. Those IDs apply only to portable observations.

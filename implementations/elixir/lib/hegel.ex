@@ -106,6 +106,9 @@ defmodule Hegel do
     tc = %TestCase{ref: ref, run_ref: config.run, is_last_run: phase == "final"}
 
     Process.put(ref, %{
+      root: ref,
+      depth: 0,
+      child_spans: [],
       nodes: [],
       spans: [],
       position: 0,
@@ -137,7 +140,7 @@ defmodule Hegel do
       end
 
     s = Process.get(ref)
-    nodes = Enum.reverse(s.nodes)
+    nodes = TestCase.materialize(s.nodes)
     draws = Enum.reverse(s.draws)
 
     if observe = config.opts[:observe] do
@@ -167,8 +170,7 @@ defmodule Hegel do
       stack: stack
     }
   after
-    Process.delete(ref)
-    Stream.close(ref)
+    TestCase.close(ref)
   end
 
   defp confirm(config, phase, xs) do
@@ -181,9 +183,11 @@ defmodule Hegel do
   end
 
   defp finish(config, initial, root) do
-    for _ <- 1..5, do: confirm(config, "unreported", initial.values)
+    shrink = Keyword.get(config.opts, :shrink, true)
+    confirmations = if shrink, do: 5, else: 4
+    for _ <- 1..confirmations, do: confirm(config, "unreported", initial.values)
 
-    best = reduce(config, initial, root)
+    best = if shrink, do: reduce(config, initial, root), else: initial.values
     report(config, confirm(config, "final", best))
   end
 
@@ -196,6 +200,12 @@ defmodule Hegel do
 
   defp reduce(config, initial, root) do
     case initial.nodes do
+      [%{type: "clone"}] ->
+        Shrink.cloned(initial.nodes, fn tape, eligible ->
+          r = invoke(config, "shrink", nil, tape, eligible)
+          r.verdict == "fail" and r.values == tape
+        end)
+
       [%{type: "integer", constraints: c, value: x}] ->
         [
           Shrink.integer(c.min_value, c.max_value, x, fn n, eligible ->
