@@ -1,0 +1,58 @@
+:- module(protocol, [serve/1, answer/2]).
+:- use_module(aufheben).
+:- use_module(library(http/json)).
+:- use_module(library(readutil)).
+:- use_module(library(apply)).
+:- use_module(library(lists)).
+:- meta_predicate serve(2).
+
+serve(Answer) :-
+    read_line_to_string(user_input,Line),
+    ( Line == end_of_file -> true
+    ; ( catch((atom_json_dict(Line,D,[]), decode(D,Q), once(call(Answer,Q,R)), encode(R,Json),
+               atom_json_dict(Out,Json,[width(0)])), _, fail) ->
+            writeln(Out)
+      ; writeln('{"error":"unsupported or invalid request"}') ),
+      flush_output, serve(Answer)
+    ).
+
+encode(V,X) :- integer(V), abs(V) >= 1<<63, !, number_string(V,S), X=["integer",S].
+encode(V,X) :- is_list(V), !, maplist(encode,V,X).
+encode(V,X) :- is_dict(V), !, dict_pairs(V,_,Pairs), maplist(enc,Pairs,Out), dict_pairs(X,obj,Out).
+encode(V,V).
+enc(K-V,K-X) :- encode(V,X).
+decode(["integer",S],V) :- string(S), number_string(V,S), integer(V), abs(V) >= 1<<63, !.
+decode(V,X) :- is_list(V), !, maplist(decode,V,X).
+decode(V,X) :- is_dict(V), !, dict_pairs(V,_,Pairs), maplist(dec,Pairs,Out), dict_pairs(X,obj,Out).
+decode(V,V).
+dec(K-V,K-X) :- decode(V,X).
+
+generator("integer",P,integer(L,H)) :- L=P.lo, H=P.hi.
+generator("boolean",_,boolean(0.5)).
+generator("weighted",P,boolean(Q)) :- Q=P.p.
+generator("affine",P,affine(integer(L,H),A,B)) :- L=P.lo, H=P.hi, A=P.scale, B=P.offset.
+generator("sample",P,sample(Xs)) :- Xs=P.values.
+
+judge(P,X,V) :-
+    ( (get_dict(even_only,P,true), X mod 2 =\= 0 ; get_dict(multiple_of,P,D), X mod D =\= 0) ->
+        (get_dict(suppress_filter,P,true) -> V=reject(true) ; V=reject(false))
+    ; get_dict(fail_at,P,L), X >= L, (\+get_dict(fail_through,P,_) ; X =< P.fail_through) -> V=fail
+    ; V=pass ).
+
+node(integer(L,H,X), _{type:integer, value:X, was_forced:false,
+    constraints:_{min_value:L, max_value:H, shrink_towards:0, weights:null}}).
+node(boolean(P,X), _{type:boolean, value:X, was_forced:F, constraints:_{p:P}}) :-
+    ( (P =:= 0 ; P =:= 1) -> F=true ; F=false ).
+
+event(trial(X,V,Ns), _{phase:generate, verdict:T, draws:[X], choice_nodes:Nodes}) :-
+    ( V=reject(_) -> T=reject ; T=V ), maplist(node,Ns,Nodes).
+
+result(passed(_), _{status:pass}).
+result(unsatisfiable, _{status:unsatisfiable}).
+result(filtered, _{status:health_check,check:filter_too_much}).
+
+answer(Q,_{trace:Trace,result:Result}) :-
+    (\+ get_dict(op,Q,_) ; Q.op="run"), P=Q.program, generator(P.kind,P,G),
+    (get_dict(budget,Q,Budget) -> true ; Budget=32),
+    run(G,Q.seed,Budget,judge(P),Trials,Outcome),
+    result(Outcome,Result), maplist(event,Trials,Trace).
