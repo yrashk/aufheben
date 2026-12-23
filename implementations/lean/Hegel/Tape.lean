@@ -4,6 +4,7 @@ import Hegel.Stream
 namespace Hegel.Internal
 
 inductive Value where
+  | floating (bits : UInt64)
   | bytes (x : Array UInt8)
   | text (x : String)
   | integer (x : Int)
@@ -12,6 +13,7 @@ inductive Value where
   deriving BEq, Hashable, Repr, Inhabited
 
 inductive Node where
+  | floating (bits : UInt64) (lo hi minimum : Float)
   | bytes (x : Array UInt8) (lo hi : Nat)
   | text (x : String) (lo hi : Nat) (intervals : Array (Nat × Nat))
   | integer (x lo hi : Int)
@@ -20,6 +22,7 @@ inductive Node where
   deriving Repr, Inhabited
 
 def Node.value : Node → Value
+  | .floating x .. => .floating x
   | .bytes x .. => .bytes x
   | .text x .. => .text x
   | .integer x .. => .integer x
@@ -76,6 +79,7 @@ def encode (values : Tape) : String := Id.run do
   let mut raw := put32 .empty values.size
   for v in values do
     match v with
+    | .floating x => raw := put32 (put32 (raw.push 2) x.toNat) (x.toNat >>> 32)
     | .bytes x => raw := put32 (raw.push 3) x.size ++ ByteArray.mk x
     | .text x =>
       raw := put32 (raw.push 4) x.length
@@ -124,6 +128,11 @@ private def records (raw : ByteArray) (start : Nat) : Nat → Option (Tape × Na
       let kind := raw[i]!
       let tag := raw[i+1]!.toNat
       i := i+2
+      if kind == 2 then
+        guard (i+7 <= raw.size)
+        values := values.push (.floating (number raw (i-1) 8).toUInt64)
+        i := i+7
+        continue
       if kind == 3 || kind == 4 then
         guard (i+3 <= raw.size)
         let n := number raw (i-1) 4

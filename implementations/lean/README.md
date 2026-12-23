@@ -107,7 +107,7 @@ assumptions, scalar reduction, counted integer reduction and list sum
 reduction. Replay limits include 16 MiB of
 raw data, 2^20 choices and 65,536 bytes per integer.
 
-General multi-choice shrinking, arbitrary recursive branching, float and text choices, databases,
+General multi-choice shrinking, arbitrary recursive branching, float and text shrinking, databases,
 multiple failures and target search remain open. Variable-size collections
 and the settings and reporting surfaces are partial. Some settings are
 rejected and some fields are metadata only. Derandomization without a
@@ -252,3 +252,37 @@ Lean 4.37.1 passed 128 native examples in the byte and text property,
 320 fresh varied-budget programs across ten families at seed 1452056
 and 707 frozen runs with 24,237 callbacks and 198 replays. The verifier
 skipped 32 runs. General string shrinking remains unverified.
+
+## Floating-point generation and replay
+
+`Gen.float` accepts the pinned `Gen.FloatConfig`. For example,
+`Gen.float {min := 0, max := 1, allowNaN := false, excludeMax := true}`
+samples a half-open interval. `Gen.floatWidth 0.5 1.5 32` returns a binary32
+draw widened to Lean's `Float`. The raw choice on the tape remains binary64.
+Use `Gen.floatBits (width := 32)` to inspect the projected value as a
+`UInt64` without canonicalizing NaNs. The worker uses this exact-bit API.
+
+The first worker lost NaN signs and payloads when converting a Lean
+`Float` back to bits. Four of 288 fresh programs diverged. At seed
+1270680123051786851, budget 31 and width 32, callback 17 should produce
+`fff8000000000000` but produced `7ff8000000000000`. The sampler now keeps
+NaNs as raw words throughout sampling, projection, recording and replay.
+Both reduced examples and all 288 programs matched after that change.
+
+From `properties/` with hegeltest 0.6.1 and libhegel 0.53.8, run
+
+```bash
+w=../implementations/lean/.lake/build/bin/checker
+python differential.py --seed 1452097 --cases 32 --vary-budget \
+  --family float32 --family float64 --family float-adjacent --family float-bounds \
+  --family float-extremes --family float-fraction --family float-normal-seam \
+  --family float-subnormal --family float-zero --out /tmp/lean209.json --worker "$w"
+python float_bounds.py --worker lean "$w" --out /tmp/lean-bounds.json
+python address_replay.py reports/rust-floats.json --worker lean "$w" --out /tmp/lean-replay.json
+```
+
+On Lean 4.37.1, `lake test` passed, including 128 generated width checks,
+a changed predicate, a changed bound and explicit signed-zero and NaN tapes.
+The verifier matched 739 runs, 25,261 callbacks and 198 replays without
+skips. All 864 standalone replay probes, 36 paired boundary checks and
+384 singleton decimal endpoints matched. General float shrinking remains open.

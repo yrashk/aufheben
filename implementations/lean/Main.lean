@@ -16,34 +16,62 @@ private def wire (i : Int) : Json :=
   if i.natAbs >= 2^63 then .arr #[.str "integer",.str (toString i)] else toJson i
 
 -- Round the input decimal once, including halfway values and subnormals.
+private def readFloat (j : Json) : Option Float := do
+  if let .arr #[.str "float",bits] := j then
+    let n ← number bits
+    guard (0 <= n && n < 2^64)
+    return Float.ofBits n.toNat.toUInt64
+  let .num ⟨m,e⟩ := j | none
+  guard (e <= 2048)
+  let n := m.natAbs
+  let d := 10^e
+  if n == 0 then return 0
+  let offset := Int.ofNat d.log2 - Int.ofNat n.log2
+  let less := (n <<< offset.toNat) < (d <<< (-offset).toNat)
+  let k := min 1074 (52 + offset + if less then 1 else 0)
+  let numerator := n <<< k.toNat
+  let denominator := d <<< (-k).toNat
+  let q := numerator / denominator
+  let r := numerator % denominator
+  let rounded := q + if 2*r > denominator || (2*r == denominator && q%2 == 1) then 1 else 0
+  let x := rounded.toUInt64.toFloat.scaleB (-k)
+  return if m < 0 then -x else x
+
 private def probability (j : Json) : Option Float := do
   let .num ⟨m,e⟩ := j | none
-  guard (m >= 0 && e <= 2048)
-  let n := m.toNat
-  let d := 10^e
-  guard (n <= d)
-  if n == 0 then return 0
-  let offset := d.log2-n.log2
-  let k := min 1074 (52 + offset + if (n <<< offset) < d then 1 else 0)
-  let q := (n <<< k) / d
-  let r := (n <<< k) % d
-  let rounded := q + if 2*r > d || (2*r == d && q%2 == 1) then 1 else 0
-  return (rounded.toUInt64.toFloat).scaleB (-Int.ofNat k)
+  guard (m >= 0 && e <= 2048 && m.toNat <= 10^e)
+  readFloat j
 
 private def decimal (p : Float) : Json := Id.run do
   if p == 0 then return .num 0
-  let bits := p.toBits.toNat
+  let bits := p.abs.toBits.toNat
   let exp := bits >>> 52
   let m := bits % 2^52 + if exp == 0 then 0 else 2^52
   let e := 1075 - max 1 exp
-  let digits := m * 5^e
+  let digits := (m * 5^e) <<< (exp - 1075)
   let cut := min e ((toString digits).length - 18)
   let ten := 10^cut
-  return .num ⟨Int.ofNat ((digits+ten/2)/ten),e-cut⟩
+  let n := Int.ofNat ((digits+ten/2)/ten)
+  return .num ⟨if p < 0 then -n else n,e-cut⟩
+
+private def floatJson (x : Float) : Json :=
+  if x.isFinite && x.toBits != 0x8000000000000000 then decimal x
+  else .arr #[.str "float",wire x.toBits.toNat]
+
+private def floatDraw (x : UInt64) : Json :=
+  let digits := (List.range 16).reverse.map fun i =>
+    let d := x.toNat / 16^i % 16
+    Char.ofNat (if d < 10 then 48+d else 87+d)
+  .arr #[.str "f64",.str (String.ofList digits)]
 
 private def binaryJson (xs : ByteArray) : Json := .arr #[.str "bytes", .str (base64 xs)]
 
 private def nodeJson : Node → Json
+  | .floating x lo hi minimum => Json.mkObj [
+      ("type",.str "float"),("value",if (Float.ofBits x).isNaN then .arr #[.str "float",wire x.toNat] else floatJson (Float.ofBits x)),("was_forced",.bool false),
+      ("constraints",Json.mkObj [("min_value",floatJson lo),("max_value",floatJson hi),
+        ("smallest_nonzero_magnitude",floatJson minimum),("allow_nan",.bool (lo.isInf && hi.isInf)),
+        ("allow_infinity",.bool (lo.isInf || hi.isInf))])]
   | .bytes x lo hi => Json.mkObj [
       ("type",.str "bytes"),("value",binaryJson (ByteArray.mk x)),("was_forced",.bool false),
       ("constraints",Json.mkObj [("min_size",toJson lo),("max_size",toJson hi)])]
@@ -70,6 +98,12 @@ private def eventJson (draws : Json) (e : Event) : Json :=
 
 private def scalar (p : Json) : Option (Gen Json) := do
   match text p "kind" with
+  | "float" =>
+    let width ← (getVal p "width").getNat?.toOption
+    let lo ← if getVal p "lo" == .null then some (-Floats.inf) else readFloat (getVal p "lo")
+    let hi ← if getVal p "hi" == .null then some Floats.inf else readFloat (getVal p "hi")
+    let _ ← Floats.domain width lo hi
+    return floatDraw <$> Gen.floatBits lo hi width
   | "boolean" => return toJson <$> Gen.bool
   | "weighted" =>
     let prob ← probability (getVal p "p")
@@ -283,14 +317,56 @@ private def run (req : Json) (defaultBudget := 32) : IO Json := do
   else if !report.isSuccess then return err report.message
   return Json.mkObj [("trace",.arr (← events.get)),("result",result)]
 
-private def render (j : Json) : String :=
-  ((j.compress.replace "\"p\":0}" "\"p\":0.0}").replace "\"p\":1}" "\"p\":1.0}")
+-- JsonNumber erases the sign of zero. Preserve negative-zero tokens before parsing.
+private def parseWire (s : String) : Except String Json := do
+  if !s.contains "-0" then return ← Json.parse s
+  let mut quoted := false
+  let mut escaped := false
+  let mut out := ""
+  let mut token := ""
+  for c in (s.push ' ').toList do
+    if !quoted && (c.isDigit || "-+.eE".toList.contains c) then
+      token := token.push c
+      continue
+    if !token.isEmpty then
+      if token.startsWith "-0" && (token.takeWhile fun a => a != 'e' && a != 'E').toString.toList.all
+          (fun a => a == '-' || a == '.' || a == '0') then
+        let .num _ ← Json.parse token | throw "invalid negative zero"
+        out := out ++ (floatJson (Float.ofBits 0x8000000000000000)).compress
+      else out := out ++ token
+      token := ""
+    if !escaped && c == '"' then quoted := !quoted
+    escaped := quoted && !escaped && c == '\\'
+    out := out.push c
+  Json.parse out
+
+-- JSON's ordinary renderer drops the decimal point on integral float values.
+private partial def emit (j : Json) (floating := false) : String :=
+  match j with
+  | .obj obj =>
+    let f := floating || text j "type" == "float"
+    "{" ++ String.intercalate "," (obj.toList.map fun (k,v) =>
+      (Json.str k).compress ++ ":" ++ emit v (f || k == "p")) ++ "}"
+  | .arr xs => "[" ++ String.intercalate "," (xs.toList.map (fun v => emit v false)) ++ "]"
+  | .num n =>
+    let v := toString n
+    if floating && !(v.contains '.') then v ++ ".0" else v
+  | _ => j.compress
+
+private def render (j : Json) : String := emit j
 
 -- Compare decimal representations by the exact binary64 values they round to.
 private def normalize (e : Json) : Json := Id.run do
   let .arr nodes := getVal e "choice_nodes" | return e
   let out := nodes.map fun node => Id.run do
     let c := getVal node "constraints"
+    if text node "type" == "float" then
+      let bits := fun (v : Json) => match v with
+        | .num _ => (readFloat v).map (fun x => toJson x.toBits.toNat) |>.getD v
+        | _ => v
+      let c := ["min_value","max_value","smallest_nonzero_magnitude"].foldl
+        (fun obj k => obj.setObjVal! k (bits (getVal obj k))) c
+      return (node.setObjVal! "constraints" c).setObjVal! "value" (bits (getVal node "value"))
     let some p := probability (getVal c "p") | return node
     return node.setObjVal! "constraints" (c.setObjVal! "p" (toJson p.toBits.toNat))
   return e.setObjVal! "choice_nodes" (.arr out)
@@ -301,7 +377,7 @@ private def verify (paths : List String) : IO Unit := do
   let mut replays := 0
   let mut skipped := 0
   for path in paths do
-    let doc ← IO.ofExcept (Json.parse (← IO.FS.readFile path))
+    let doc ← IO.ofExcept (parseWire (← IO.FS.readFile path))
     let rows ← IO.ofExcept (doc.getObjValAs? (Array Json) "runs")
     let budget := ((getVal (getVal doc "settings") "test_cases").getNat?).toOption.getD 32
     for row in rows, i in [:rows.size] do
@@ -336,7 +412,7 @@ def main (args : List String) : IO Unit := do
     let line ← stdin.getLine
     if line.isEmpty then break
     try
-      let req ← IO.ofExcept (Json.parse line)
+      let req ← IO.ofExcept (parseWire line)
       stdout.putStrLn (render (← run req))
     catch ex => stdout.putStrLn (err (toString ex)).compress
     stdout.flush

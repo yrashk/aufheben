@@ -69,3 +69,9 @@ The checker formats the results for comparison.
 intervals and the weighted subset sampler. The special strings follow
 Hegel under [MIT](LICENSE.hegel). The local tape codec stores bytes
 and little-endian Unicode scalar values as distinct choice types.
+
+[Hegel/Floats.lean](Hegel/Floats.lean) retains the pinned
+`Gen.FloatConfig`, adjacent-value helper and empty-domain checks from
+`Hegel/Gen.lean`. The generator now draws from a native Lean stream.
+`Gen.floatBits` and `Gen.floatWidth` expose additional width and payload
+controls. Raw binary64 choices are stored directly on the version-1 tape.

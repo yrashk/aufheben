@@ -193,7 +193,7 @@ private def duplicates : M Unit := do
 private def numeric : Value → Nat
   | .integer n => n.toNat
   | .boolean b => if b then 1 else 0
-  | .clone _ | .bytes _ | .text _ => 0
+  | .floating _ | .clone _ | .bytes _ | .text _ => 0
 
 -- Decode shifted slots up to the first stop or the end of the proposal.
 -- An interrupted path predicts strict prefixes but can itself recur.
