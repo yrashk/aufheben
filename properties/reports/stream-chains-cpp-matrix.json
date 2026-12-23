@@ -1,0 +1,73 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "85171057786c4f1a3f318719d503c9ad620954d2",
+  "sources": {
+    "cpp-adapted-streams-before.json": {
+      "count": 217,
+      "sha256": "106b27f36b2e57c8c9011202bc60bdfa599aaa03621ee8c2431f30b3d1e7eb1d",
+      "start": 1082
+    },
+    "cpp-streams-before.json": {
+      "count": 218,
+      "sha256": "4a7de97ea311b0808be5e1e96c5c722e7a85f6e9352cf650d3ada761b4cee2a6",
+      "start": 864
+    },
+    "elixir-clones.json": {
+      "count": 288,
+      "sha256": "857a58aa2f07c1024b5f565791c7f839c1e4aed2400ebb3585cc37e1abe0debd",
+      "start": 576
+    },
+    "erlang-clones.json": {
+      "count": 576,
+      "sha256": "7dfe183fd33969e4be8e6e296eb3c36cb740eddc92555fb984c704e95e16cf6e",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "cpp-adapted": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    }
+  }
+}

@@ -344,6 +344,11 @@ class CatalogTest(unittest.TestCase):
                 ('clone-rust-recheck', 1561, {'rust', 'rust-adapted'}),
                 ('rust-interleaved', 141, {'rust', 'rust-adapted'}),
                 ('java-streams', 436, {'java', 'typescript', 'racket'}),
+                ('java-clones', 624, {'go', 'java', 'racket'}),
+                ('cpp-mixed', 433, {'cpp', 'cpp-adapted'}),
+                ('stream-chains-cpp', 1299, {'cpp', 'cpp-adapted'}),
+                ('stream-chains', 1299, {'cpp', 'cpp-adapted', 'elixir', 'elixir-adapted',
+                                         'erlang', 'java', 'racket'}),
                 ('typescript-clones', 312, {'typescript', 'racket'}),
                 ('blood-sized', 1842, {'blood', 'v', 'racket'}),
                 ('blood-scalar', 672, {'blood', 'racket'}),
@@ -354,6 +359,10 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(len(inputs), size)
             self.assertEqual(workers.keys(), paths)
             for key, row in workers.items():
+                if name == 'stream-chains' and key == 'cpp':
+                    self.assertEqual(row['matched'], 1292)
+                    self.assertEqual(row['differences'], 7)
+                    continue
                 mismatch = name == 'clone-expanded' and key in ('rust', 'rust-adapted')
                 self.assertEqual(row['matched'], size - int(mismatch))
                 if mismatch:
@@ -361,6 +370,41 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(inputs[1214]['seed'], 1363374988791112094)
                     self.assertEqual(row['difference']['candidate'], -10)
                     self.assertEqual(row['difference']['rust'], -20)
+
+    def test_mixed_branch_mutations_and_replay(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return json.loads((directory / (name + '.json')).read_text())
+
+        cohort = set(read('clone-prefix')['workers'])
+        self.assertEqual(len(cohort), 23)
+        self.assertEqual(set(read('clone-prefix-before')['workers']),
+                         {'go', 'python', 'python-frontend', 'racket', 'ruby',
+                          'ruby-meganemura-adapted', 'rust', 'rust-adapted'})
+        for suffix in ('-before', ''):
+            inputs, workers = supplemental_data(read('stream-mutations' + suffix + '-matrix'), directory)
+            self.assertEqual(len(inputs), 36)
+            self.assertEqual(workers.keys(), cohort)
+            for key, row in workers.items():
+                if key == 'cpp' and suffix:
+                    self.assertEqual(row['differences'], 13)
+                    first = row['difference']
+                    self.assertEqual(first['call'], 10)
+                    self.assertEqual(inputs[first['index']]['budget'], 11)
+                    self.assertEqual(first['candidate_draws'], [True, 40, True, 11])
+                    self.assertEqual(first['rust_draws'], [True, 51, True, 15])
+                else:
+                    self.assertEqual(row['matched'], 36, key)
+        strict = read('java-clones-strict')
+        evidence = read('java-clones-matrix')
+        self.assertIs(strict['exact_blob'], True)
+        self.assertEqual(strict['sources'], {k: v['sha256'] for k, v in evidence['sources'].items()})
+        for field in ('libhegel', 'hegeltest'):
+            self.assertEqual(strict[field], evidence[field])
+        self.assertEqual(strict['workers'], {
+            name: dict(replays=436, changed=436, skipped=188) for name in ('java', 'racket', 'go')})
 
     def test_clever_campaigns(self):
         from build import supplemental_data

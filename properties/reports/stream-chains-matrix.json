@@ -1,0 +1,227 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b48d80ad9e3ce61815d61122d2db78dad8104250",
+  "sources": {
+    "cpp-adapted-streams-before.json": {
+      "count": 217,
+      "sha256": "106b27f36b2e57c8c9011202bc60bdfa599aaa03621ee8c2431f30b3d1e7eb1d",
+      "start": 1082
+    },
+    "cpp-streams-before.json": {
+      "count": 218,
+      "sha256": "4a7de97ea311b0808be5e1e96c5c722e7a85f6e9352cf650d3ada761b4cee2a6",
+      "start": 864
+    },
+    "elixir-clones.json": {
+      "count": 288,
+      "sha256": "857a58aa2f07c1024b5f565791c7f839c1e4aed2400ebb3585cc37e1abe0debd",
+      "start": 576
+    },
+    "erlang-clones.json": {
+      "count": 576,
+      "sha256": "7dfe183fd33969e4be8e6e296eb3c36cb740eddc92555fb984c704e95e16cf6e",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "cpp-adapted-streams-before.json": {
+        "difference": {
+          "call": 10,
+          "candidate": 153,
+          "candidate_draws": [
+            false,
+            -1,
+            true,
+            153,
+            -22
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[0].value[0].value",
+          "index": 1097,
+          "rust": -2,
+          "rust_draws": [
+            true,
+            -36,
+            true,
+            -2,
+            -47
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 215
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "difference": {
+          "call": 11,
+          "candidate": 36,
+          "candidate_draws": [
+            true,
+            -2,
+            -2,
+            true,
+            36
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[1].value",
+          "index": 5,
+          "rust": 175,
+          "rust_draws": [
+            true,
+            142,
+            126,
+            false,
+            175
+          ]
+        },
+        "differences": 5,
+        "errors": 0,
+        "matched": 571
+      }
+    },
+    "cpp-adapted": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "elixir": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "elixir-adapted": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "erlang": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "java": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "racket": {
+      "cpp-adapted-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 217
+      },
+      "cpp-streams-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 218
+      },
+      "elixir-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 288
+      },
+      "erlang-clones.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    }
+  }
+}

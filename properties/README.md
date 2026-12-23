@@ -4684,3 +4684,85 @@ Default replay checks the event and decoded choices. `--exact-blob`
 also compares the complete encoded string, including compression, on
 both original and changed predicates. A repaired predicate must pass
 on the same draw. A decoder error fails the check.
+
+### Cloned stream reductions and partial replay
+
+Use Python 3.12, hegeltest 0.6.1 and libhegel 0.53.8 from this directory.
+The [Java comparison](reports/java-clones-matrix.json) covers all 26
+stream families at varied budgets. The [nine-family comparison](reports/stream-chains-matrix.json)
+includes Erlang, Elixir and two early C++ runs with three reductions.
+The early runs used the initial branch implementations before the parent
+GMP integer mutation fix. Regenerating with current code tests the original
+inputs. Recheck the saved files to include the reductions.
+
+```bash
+java=../implementations/java/worker.sh
+racket='racket ../implementations/racket/worker.rkt'
+go=../implementations/go/worker  # go build -o worker ./cmd/worker from implementations/go
+cpp=../implementations/cpp/build/check
+adapted=../implementations/cpp/build/adapted-worker
+erlang=../implementations/erlang/worker.sh
+elixir=../implementations/elixir/worker.sh
+adapted_elixir=../implementations/elixir/adapted/worker.sh
+all=()
+for f in $(python -c 'import json; print(*sorted({x["family"] for x in json.load(open("reports/matrix.json"))["inputs"] if x["family"].startswith("clone-")}))'); do
+  all+=(--family "$f")
+done
+python differential.py "${all[@]}" --vary-budget --seed 1452532 --cases 24 --worker "$java" --out /tmp/java-clones.json
+python report_matrix.py reports/java-clones.json --worker java "$java" --worker racket "$racket" \
+  --worker go "$go" --out /tmp/java-clones-matrix.json
+python recheck.py reports/java-clones.json --replay-only --check-fixed --exact-blob \
+  --worker "$java" --worker "$racket" --worker "$go" \
+  --record /tmp/java-clones-strict.json --ids java racket go
+
+nine=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  nine+=(--family "$f")
+done
+python differential.py "${nine[@]}" --vary-budget --seed 1452147 --cases 64 --worker "$erlang" --out /tmp/erlang-clones.json
+python differential.py "${nine[@]}" --vary-budget --seed 1452531 --cases 24 --worker "$cpp" --out /tmp/cpp-streams.json
+python differential.py "${nine[@]}" --vary-budget --seed 1452532 --cases 24 --worker "$adapted" --out /tmp/cpp-adapted-streams.json
+python differential.py "${nine[@]}" --vary-budget --seed 145253811 --cases 24 --worker "$cpp" --out /tmp/cpp-mixed.json
+python differential.py "${nine[@]}" --vary-budget --seed 145253812 --cases 24 --worker "$adapted" --out /tmp/cpp-adapted-mixed.json
+python differential.py --family clone-streams --family clone-failures --family clone-interleaved \
+  --family clone-idle-chain --family clone-cancellation "${nine[@]:10}" --vary-budget --seed 1452094 \
+  --cases 32 --worker "$elixir" --out /tmp/elixir-clones.json
+paths=(--worker cpp "$cpp" --worker cpp-adapted "$adapted")
+python report_matrix.py reports/{cpp-mixed-before,cpp-adapted-mixed}.json "${paths[@]}" --out /tmp/cpp-mixed-matrix.json
+paths+=(--worker java "$java" --worker erlang "$erlang" --worker elixir "$elixir" \
+  --worker elixir-adapted "$adapted_elixir" --worker racket "$racket")
+python report_matrix.py reports/{erlang-clones,elixir-clones,cpp-streams-before,cpp-adapted-streams-before}.json \
+  "${paths[@]}" --out /tmp/stream-chains-matrix.json
+python stream_mutations.py
+python report_matrix.py reports/stream-mutations.json "${paths[@]}" --out /tmp/stream-mutations-matrix.json
+python clone_prefix.py "${paths[@]}" --out /tmp/clone-prefix.json
+python -m unittest test_clone_prefix
+```
+
+For the final two comparisons append the remaining ID and command pairs
+from the generation matrix to `paths` to cover the 23 paths in
+[the prefix report](reports/clone-prefix.json). Each of six schedules
+(two shapes at three seeds) checks five callback prefixes, exhaustion of
+an existing child and a read from a missing sibling. Explicit reproduction
+supplies the public draws. Generating each shorter schedule independently
+supplies its expected observation tree and serialized choices. The probe
+compares the decoded tape. It does not equate all valid compression streams
+with an exact replay of the original envelope. See also the [initial results](reports/clone-prefix-before.json).
+
+The [mutation probe](reports/stream-mutations-matrix.json) uses budgets
+10, 11 and 20 with the same seed and schedule. The first ten successful
+callbacks establish the control before copying begins. These supplemental
+programs overlap the ranked families and do not add to the ranking.
+
+To repeat the C++ rerun, use the same four nine-family input files
+and just the two C++ workers. For Java's separate historical check
+use these commands.
+
+```bash
+python report_matrix.py reports/{erlang-clones,elixir-clones,cpp-streams-before,cpp-adapted-streams-before}.json \
+  --worker cpp "$cpp" --worker cpp-adapted "$adapted" --out /tmp/stream-chains-cpp-matrix.json
+python recheck.py reports/clone-{siblings,sibling-bounds-before,sibling-ranges,sibling-window}.json \
+  --worker "$java" --replay --check-fixed --exact-blob
+python recheck.py reports/clone-{limits-before,limits,pair-before,pair-offsets,pair-primitive,pair-signed,pair-wide,pair-window,pairs}.json \
+  --worker "$java" --replay --check-fixed --exact-blob
+```
