@@ -611,3 +611,20 @@ position leaves room for two complete blocks. The first moved flag
 is outside the forced prefix and the new length is legal and strictly
 smaller. Comparing candidate contents and scheduling the passes remain
 empirical. The native build checked 17 library and 27 worker tests.
+
+## Exact branch failure blobs
+
+At aac7124, 111 of 192 histories in
+[branch-blocks](../../properties/reports/branch-blocks.json) differed
+only in the encoded failure blob. All 111 pairs inflated to identical
+bytes. The [shortest failing tape](witnesses/branch-block-before.json)
+has 135 bytes before compression and two 57-byte integers.
+
+When a longer match starts one byte later, the encoder now retains
+that match and its distance. Restarting the search at a threshold of
+two could change its search budget and select a different distance.
+The native regression checks the entire framed output, including the
+compression marker. The native suite passed 17 library and 28 worker
+tests. This is empirical evidence. The short encoder handles inputs
+of 9 through 300 bytes and falls back to plain records outside that
+range. Exact compression for arbitrary tapes remains open.

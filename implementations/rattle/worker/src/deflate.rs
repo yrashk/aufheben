@@ -233,8 +233,19 @@ pub fn pack(data: &[u8]) -> Option<Vec<u8>> {
     let mut tokens: Vec<(Symbol, Option<Symbol>)> = Vec::new();
     let mut pos = 0;
     while pos < data.len() {
-        let (len, distance) = longest(data, pos, 2);
-        if distance == 0 || (len < 128 && longest(data, pos + 1, len).1 != 0) {
+        let (mut len, mut distance) = longest(data, pos, 2);
+        // A lookahead uses the current length as its search threshold.
+        // Repeating it with threshold two can select a different distance.
+        while distance != 0 && len < 128 {
+            let next = longest(data, pos + 1, len);
+            if next.1 == 0 {
+                break;
+            }
+            tokens.push(((data[pos] as usize, 0, 0), None));
+            pos += 1;
+            (len, distance) = next;
+        }
+        if distance == 0 {
             tokens.push(((data[pos] as usize, 0, 0), None));
             pos += 1;
         } else {
@@ -302,4 +313,24 @@ pub fn pack(data: &[u8]) -> Option<Vec<u8>> {
     } else {
         None
     }
+}
+
+#[test]
+fn branch_block_lazy_match() {
+    // Two 57-byte child choices from witnesses/branch-block-before.json.
+    let mut raw = vec![1, 0, 0, 0, 5, 2, 0, 0, 0, 0];
+    for low in [8, 255] {
+        raw.extend_from_slice(&[10, 57, 0, 0, 0, low]);
+        raw.extend_from_slice(&[0; 55]);
+        raw.push(1);
+        if low == 8 {
+            raw.push(0);
+        }
+    }
+    let expected = vec![
+        1, 120, 156, 157, 203, 177, 9, 0, 0, 8, 196, 192, 188, 32,
+        136, 27, 185, 255, 96, 42, 184, 129, 41, 174, 139, 0, 183,
+        133, 172, 37, 248, 165, 219, 155, 95, 26, 113, 232, 1, 152,
+    ];
+    assert_eq!(pack(&raw), Some(expected));
 }
