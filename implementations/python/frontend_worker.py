@@ -10,7 +10,8 @@ import sys
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT.parents[1] / "properties"))
 import oracle
-from hegel.wire import blob, decode, encode, node_values
+from hegel.engine import matches
+from hegel.wire import blob, choices, decode, encode, node_values
 
 if Path(oracle.h.__file__).resolve().parent != ROOT / "hegel":
     raise RuntimeError("expected the local frontend")
@@ -29,7 +30,10 @@ def replay_failure(p, encoded):
     elif not multi:
         raise ValueError("unsupported replay program")
 
+    passing = None
+
     def prop(tc):
+        nonlocal passing
         if multi:
             draws = []
             total = oracle.ref.draw(tc, p, draws)
@@ -44,11 +48,23 @@ def replay_failure(p, encoded):
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
                 return
             if "fail_at" not in p or not p["fail_at"] <= total <= p.get("fail_through", total):
+                if p["kind"] == "list" and "fail_at" in p:
+                    passing = dict(phase="final", verdict="pass", draws=[oracle.portable(value)],
+                                   choice_nodes=tc._handle.nodes.copy())
                 return
         raise oracle.ref.Counterexample(value, tc._handle.nodes)
 
     try:
         oracle.h.run(prop, database=None, reproduce_blob=encoded)
+    except oracle.h.DidNotReproduce:
+        # The public runner also raises this on a malformed tape. Only
+        # expose a completed callback with a matching consumed prefix.
+        if passing is None:
+            raise
+        consumed = node_values(passing["choice_nodes"])
+        if not matches(choices(encoded), consumed):
+            raise
+        return dict(event=passing, blob=blob(consumed))
     except oracle.ref.Counterexample as failure:
         value, nodes = failure.args
         draws = value if multi else [oracle.portable(value)]

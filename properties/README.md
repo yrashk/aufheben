@@ -3132,3 +3132,40 @@ three mandatory and three optional elements. The tests regenerate the
 inputs and check both forced and unforced stops, the ordered minimum,
 and a negative control that marks the first optional continuation as
 forced without changing the final draws or failure blob.
+
+### Strict list replay after a threshold change
+
+A worker can reject a failure tape because the predicate passed or
+because replay never finished. Only a complete passing callback proves
+that the same choices reached the property. In the [initial check](reports/list-replay-before.json)
+at 58920ff, all 30 paths matched 55 failing replays, and 12 also
+returned the passing event and consumed tape for every changed threshold.
+The other 18 returned errors for all 55 changes. The report stores each
+worker's first error and count. This measures what the adapter exposes.
+A public reproduction API can correctly signal that the failure is gone.
+
+The direct Python, frontend Python, Racket and Go workers now report
+passing list events with a supplied threshold. The public APIs keep
+their existing behavior. The Python frontend captures the completed
+callback before the runner raises DidNotReproduce and checks the
+consumed prefix against the tape. A decoder error cannot stand in for
+a passing event.
+
+From `properties/`, using the pinned oracle and the worker arrays
+from [the saved list checks](#checking-the-saved-list-regressions):
+
+```bash
+(cd ../implementations/go && CGO_ENABLED=0 go build -o /tmp/go191 ./cmd/worker)
+paths=(--worker /tmp/go191 --worker "racket ../implementations/racket/worker.rkt" --worker "python -S ../implementations/python/worker.py" --worker "python -S ../implementations/python/frontend_worker.py")
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary}.json --replay-only --check-fixed "${paths[@]}"
+python list_replay.py "${paths[@]}"
+python pair_replay.py reports/fixed-pair-wide.json "${paths[@]}"
+```
+
+To check all 30 paths, substitute the current Go worker in `cmds` and
+use `"${cmds[@]}"` in the first command. The 59 passing programs have
+no failure tape. The [seven checks](list_replay.py) use the F163
+reduction to test the original failure, a raised threshold, a valid
+unused suffix, a missing stop, an illegal early stop, a narrowed
+integer range and a removed predicate. The fixed-pair run also
+matched 42 reproductions and 42 negative controls per worker.

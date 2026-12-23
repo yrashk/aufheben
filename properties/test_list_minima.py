@@ -22,6 +22,29 @@ class ListMinima(unittest.TestCase):
         self.assertEqual(sum(f["occurrences"] for f in batch["findings"]), batch["failures"])
         return batch, cases
 
+    def test_passing_replay_requires_evidence(self):
+        from list_replay import check, variants
+        report = json.loads((Path(__file__).parent / "reports/list-replay-before.json").read_text())
+        cases = list(variants())
+        _, case, expected = cases[1]
+        self.assertEqual(report["request"], case)
+        self.assertEqual(len(report["passing_callbacks"]) + len(report["errors"]), 30)
+        for entry in report["errors"].values():
+            with self.assertRaises(ValueError):
+                check(expected, {"error": entry["example"]})
+        response = dict(event=expected["trace"][-1], blob=case["blob"])
+        check(expected, response)
+        # Returning the unconsumed suffix or losing the choices must fail,
+        # even when the reported verdict is correct.
+        _, trailing, _ = cases[2]
+        with self.assertRaises(ValueError):
+            check(expected, dict(response, blob=trailing["blob"]))
+        with self.assertRaises(ValueError):
+            check(expected, dict(response, event=dict(response["event"], choice_nodes=[])))
+        for _, _, invalid in cases[3:]:
+            with self.assertRaises(ValueError):
+                check(invalid, response)
+
     def test_pass_order_after_deletion(self):
         batch, _ = self.regenerate("list-multiple-high-before.json")
         finding, = batch["findings"]

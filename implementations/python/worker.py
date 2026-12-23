@@ -15,7 +15,8 @@ for line in sys.stdin:
             elif p["kind"] not in ("integer", "affine", "list", "streams", "counted"):
                 raise ValueError("unsupported replay program")
             event = replay(p, case["blob"])
-            if event["verdict"] != "fail":
+            passing_list = p["kind"] == "list" and "fail_at" in p and event["verdict"] == "pass"
+            if event["verdict"] != "fail" and not passing_list:
                 raise ValueError("failure did not reproduce")
             response = encode(dict(event=event, blob=blob(node_values(event["choice_nodes"]))))
         elif op == "run":

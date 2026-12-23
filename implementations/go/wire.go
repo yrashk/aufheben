@@ -155,20 +155,25 @@ func ExecuteProgram(line []byte) (out []byte) {
 		}
 		tc := newCase(nil, tape)
 		var draw any
+		status := "fail"
 		err := tc.invoke(func(TestCase) {
 			draw = tc.draw(p)
-			if p["kind"] == "tuple" || verdict(p, []any{draw}) == "fail" {
+			if p["kind"] != "tuple" {
+				status = verdict(p, []any{draw})
+			}
+			if status == "fail" {
 				tc.Fail()
 			}
 		})
-		if !failed(err) || !tc.matchesReplay(tape) {
+		passingList := err == nil && p["kind"] == "list" && p["fail_at"] != nil && status == "pass"
+		if (!failed(err) && !passingList) || !tc.matchesReplay(tape) {
 			panic(errDidNotReproduce)
 		}
 		encoded, e := blob(tc.tape())
 		if e != nil {
 			panic(e)
 		}
-		result = object{"event": object{"draws": []any{draw}, "phase": "final", "verdict": "fail", "choice_nodes": tc.nodes}, "blob": encoded}
+		result = object{"event": object{"draws": []any{draw}, "phase": "final", "verdict": status, "choice_nodes": tc.nodes}, "blob": encoded}
 	default:
 		panic("unsupported operation")
 	}
