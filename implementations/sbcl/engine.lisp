@@ -259,7 +259,7 @@
                            (evaluate (list n) (and lower (not (and (= lo 0) (<= x 10) (zerop n)))))))))
                  ;; Preserve standalone byte or scalar choices without minimizing.
                  ((and (= (length tape) 1)
-                       (or (stringp x) (typep x '(vector (unsigned-byte 8))))) tape)
+                       (or (stringp x) (typep x 'double-float) (typep x '(vector (unsigned-byte 8))))) tape)
                  (t (error "Unsupported shrink shape"))))
              (final (confirm property best :final observe)))
         (make-failure :blob (encode-tape best) :values (trial-draws final))))))

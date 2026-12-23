@@ -100,3 +100,20 @@ The [tape codec](tape.lisp) uses tag 3 for specialized octet vectors
 and tag 4 for strings. It checks payload lengths before allocation and
 rejects surrogate or out-of-range UTF-32 values. A single failing byte
 or string choice can be confirmed and replayed without minimization.
+
+## Floating-point choices
+
+The [generator](floats.lisp) follows Aufheben's
+[Python algorithm](../python/hegel/floats.py). It uses the 17 weights
+drawn for each child stream, including categories for endpoint neighbors,
+fractional and integral values, and exponent transitions. SBCL primitives
+preserve signed zeros and both quiet and signaling NaN payloads. Only
+the draw masks overflow, underflow and invalid-operation traps. The
+choice codec saves the raw binary64 payload in tag 2, little endian.
+
+Two implementation details affected conformance. The domain must reject
+both zero signs before distinguishing their order when the interval
+excludes zero entirely. Also, SBCL 2.5.2 can read decimal `4.4e-323` as
+eight units of the smallest subnormal. The nearest value is nine units.
+The [protocol parser](json.lisp) rounds decimal subnormals directly to
+units of 2⁻¹⁰⁷⁴ using integer arithmetic.

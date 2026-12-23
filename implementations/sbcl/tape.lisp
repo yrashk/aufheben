@@ -49,6 +49,11 @@
 
 (load (merge-pathnames "deflate.lisp" *load-truename*))
 
+(defun double-bits (x) (u64 (sb-kernel:double-float-bits x)))
+(defun bits-double (n)
+  (sb-kernel:make-double-float (ash (if (logbitp 63 n) (- n (pow2 64)) n) -32)
+                               (ldb (byte 32 0) n)))
+
 (defun encode-tape (values)
   (let ((data (make-array 32 :element-type '(unsigned-byte 8) :adjustable t :fill-pointer 0)))
     (flet ((emit (x &optional (n 1))
@@ -59,6 +64,7 @@
           (integer
            (let ((size (1+ (floor (integer-length x) 8))))
              (emit 0) (emit 10) (emit size 4) (emit x size)))
+          (double-float (emit 2) (emit (double-bits x) 8))
           (boolean (emit 1) (emit (if x 1 0)))
           ((vector (unsigned-byte 8))
            (emit 3) (emit (length x) 4)
@@ -97,6 +103,7 @@
                             (when (or (> x #x10ffff) (<= #xd800 x #xdfff))
                               (error "Invalid scalar"))
                             (setf (char out j) (code-char x)))))))
+                 (2 (bits-double (take 8)))
                  (1 (not (zerop (take))))
                  (0 (let* ((tag (take)) (n (cond ((< tag 10) (pow2 (mod tag 5)))
                                                  ((= tag 10) (take 4)) (t (error "Invalid tag"))))

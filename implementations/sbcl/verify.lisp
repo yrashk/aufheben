@@ -8,7 +8,7 @@
           ((equal kind "list") (supported-list-p p))
           ((equal kind "sequence") (and (not (field p "fail_at")) (supported (field p "element"))))
           (t (member kind '("integer" "affine" "boolean" "weighted" "dependent" "constant" "sample"
-                            "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "unique" "set" "filter" "flatmap" "dict" "permutation" "subsequence")
+                            "float" "binary" "text" "characters" "ipv4" "ipv6" "uuid" "tree" "unique" "set" "filter" "flatmap" "dict" "permutation" "subsequence")
                      :test #'equal)))))
 
 (defun read-file (path)
@@ -54,5 +54,10 @@
               else do (incf skips))))
     (assert (> runs 0))
     (format t "~d runs, ~d callbacks, ~d replays, ~d skipped~%" runs calls replays skips)))
+
+;; Exercise JSON input independently of the binary tape codec.
+(assert (= 9 (double-bits (parse-json "4.4e-323"))))
+(assert (= (+ (pow2 63) 31) (double-bits (parse-json "-1.53E-322"))))
+(assert (eql -0d0 (parse-json "-0.0")))
 
 (verify (merge-pathnames "../../fixtures/" *load-truename*))
