@@ -5,3 +5,10 @@
 **Source evidence.** The local stream follows the Hegel sampling algorithms documented by the [Zig](../zig/src/stream.zig) and [Rust](../rust/src/stream.rs) implementations. The package includes the [Hegel MIT notice](LICENSE.hegel). It calls neither implementation. It initializes four SplitMix64 words, advances xoshiro256++ and consumes the gamma proposals needed to align each small-domain draw with the reference stream. No fixture, Python code, Rust engine or foreign library is linked into the sampler.
 
 **Verification status.** The [guide](README.md) pins Anthropic's Apache-2.0 research preview, describes the AnTT obligations and records executable-subset checks under rustc. The native Rattle compiler and proof checker have yet to run. Rust and Python are tools for the separate compatibility checks. Only the optional fresh oracle campaign loads Hegel.
+
+**Worker.** The Rattle Rust-dialect worker contains its own JSON codec,
+generator interpreter and mutation history. The span and copy rules follow
+the algorithms in [collections.rs](../rust/src/collections.rs) and
+[check.rs](../rust/src/bin/check.rs). Only the local Rattle library and
+Rattle standard library are dependencies. The independent Python comparator
+owns the oracle and all expected traces.

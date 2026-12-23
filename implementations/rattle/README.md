@@ -47,4 +47,35 @@ The script strips only the `#[total]` annotations and the `ensures` lines into a
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Remaining work includes compiling with Rattle and checking all proof obligations, recording choice nodes, implementing complete failure tapes, shrinking and exposing the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
+Remaining work includes compiling with Rattle and checking all proof obligations, implementing complete failure tapes, shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
+
+## JSON-lines worker
+
+The [worker](worker/src/main.rs) reads a program, seed and budget from each line.
+It generates complete observations for fair and weighted flags, small integers,
+dependent draws, affine maps, samples, constants, tuples, branches and bounded
+lists and sequences within the supported scalar domain. It tracks generator
+spans and proposes copies after ten valid callbacks. A tentative mutation can
+be repaired during generation. That policy does not apply to failure replay.
+Unsupported requests can return an error. Budgets are limited to 10,000,
+collection lengths to 1,024 and each callback to 4,096 generator visits.
+The JSON parser preserves numeric text and limits nesting to 96.
+
+The intended Bazel targets are `//worker:worker` and `//worker:worker_test`.
+For a **supplementary rustc comparison only**, activate the pinned oracle
+environment and run from this directory with a new report path.
+
+```sh
+python ../../properties/differential.py --replay-all witnesses/dependent-before.json --worker ./compat-worker.sh
+python ../../properties/differential.py --seed 1318699605949374867 --cases 48 --vary-budget \
+  --family boolean --family integer --family list --family dependent --family product \
+  --family branch --family records --family flags --family palette --family nested \
+  --family weighted --out /tmp/rattle-compat-generation.json --worker ./compat-worker.sh
+```
+
+Before copy proposals, two of twelve dependent runs differed. The
+[reduced case](witnesses/dependent-before.json) required only bounds 0 and 1
+and budget 11. The eleventh callback returned three ones in place of three
+zeros. All twelve inputs matched after the change, as did 528 fresh runs in
+the command above. These compare complete JSON responses under rustc 1.99.1.
+They establish neither a native score nor proof of correctness.

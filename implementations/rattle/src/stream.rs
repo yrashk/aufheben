@@ -186,3 +186,22 @@ fn replay_rejects_instead_of_clipping() {
     assert_eq!(replay_offset(-100, -1, 100), None);
     assert_eq!(cap_offset(100, 99), 99);
 }
+
+impl Case {
+    // Variable-size collections use a low-byte coin, unlike weighted flags.
+    pub fn continuation(&mut self, p: f64) -> bool {
+        !self.minimal && (self.words.next() & 255) >= ((256.0 * (1.0 - p)) as u64).clamp(1, 255)
+    }
+}
+
+impl Runner {
+    // Mutation uses the parent stream before spawning a callback.
+    pub fn choose(&mut self, count: usize) -> Option<usize> {
+        if count == 0 || count > u32::MAX as usize { return None; }
+        Some(self.root.index(count as u64))
+    }
+
+    pub fn copy_left(&mut self) -> bool {
+        self.root.next() >> 63 != 0
+    }
+}
