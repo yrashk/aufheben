@@ -10,4 +10,8 @@ rustc --edition 2021 --crate-name aufheben --crate-type lib "$tmp/lib.rs" -o "$t
 rustc --edition 2021 --extern aufheben="$tmp/libaufheben.rlib" --test worker/src/main.rs -o "$tmp/tests"
 "$tmp/tests" >&2
 rustc --edition 2021 --extern aufheben="$tmp/libaufheben.rlib" worker/src/main.rs -o "$tmp/worker"
-"$tmp/worker" "$@"
+if [ "${1:-}" = --fixtures ]; then
+    ./verify.sh "$tmp/worker"
+else
+    "$tmp/worker" "$@"
+fi

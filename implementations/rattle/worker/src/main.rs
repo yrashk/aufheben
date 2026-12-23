@@ -1,12 +1,14 @@
+mod blob;
 mod json;
 mod mutation;
+mod verify;
 use aufheben::stream::{Case, Runner};
 use json::Json;
 use mutation::{shape, Bounds, Mutator, Tape, Value};
 use std::io::{self, BufRead, Write};
 
 struct Draw {
-    case: Case,
+    case: Option<Case>,
     tape: Tape,
     prefix: Vec<Value>,
     nodes: Vec<String>,
@@ -20,10 +22,12 @@ impl Draw {
 
     fn bounded(&mut self, lo: i32, hi: i32, dependent: bool) -> Option<i32> {
         let span = self.tape.start("raw.int");
-        if lo < -255 || hi > 255 || lo > hi || hi - lo >= 256 {
+        if self.case.is_some() && (lo < -255 || hi > 255 || lo > hi || hi - lo >= 256) {
             return None;
         }
         let x = match self.prefix.get(self.tape.values.len()) {
+            Some(Value::Int(x)) if self.case.is_none() => aufheben::replay_integer(lo, hi, *x)?,
+            _ if self.case.is_none() => return None,
             Some(Value::Int(x)) if lo <= *x && *x <= hi => *x,
             Some(_) => {
                 let center = aufheben::simplest(lo, hi);
@@ -35,7 +39,7 @@ impl Draw {
                     (center - 1).max(lo)
                 }
             }
-            None => self.case.integer(lo, hi)?,
+            None => self.case.as_mut()?.integer(lo, hi)?,
         };
         self.tape.values.push(Value::Int(x));
         self.tape.bounds.push(Bounds::Int(lo, hi));
@@ -71,20 +75,27 @@ impl Draw {
                 };
                 let group = self.tape.start("boolean");
                 let raw = self.tape.start("raw.bool");
+                if !(0.0 <= prob && prob <= 1.0) {
+                    return None;
+                }
                 let b = match self.prefix.get(self.tape.values.len()) {
+                    Some(Value::Flag(b)) if self.case.is_none() => {
+                        aufheben::replay_flag(prob == 0.0 || prob == 1.0, prob == 1.0, *b)?
+                    }
+                    _ if self.case.is_none() => return None,
                     Some(Value::Flag(b)) if prob > 0.0 && prob < 1.0 => *b,
                     Some(_) => prob != 0.0,
-                    None => self.case.boolean(prob)?,
+                    None => self.case.as_mut()?.boolean(prob)?,
                 };
                 self.flag(prob, b, prob == 0.0 || prob == 1.0);
                 self.tape.end(raw);
                 self.tape.end(group);
                 Some(b.to_string())
             }
-            "integer" if p.only(&["kind", "lo", "hi"]) => {
+            "integer" if self.case.is_none() || p.only(&["kind", "lo", "hi"]) => {
                 Some(self.integer(p.int("lo")?, p.int("hi")?)?.to_string())
             }
-            "affine" if p.only(&["kind", "lo", "hi", "scale", "offset"]) => {
+            "affine" if self.case.is_none() || p.only(&["kind", "lo", "hi", "scale", "offset"]) => {
                 let group = self.tape.start("integer");
                 let x = self.integer(p.int("lo")?, p.int("hi")?)?;
                 self.tape.end(group);
@@ -115,7 +126,8 @@ impl Draw {
                 Some(format!("[{}]", values.join(",")))
             }
             "sequence" | "list"
-                if p.only(&["kind", "lo", "hi", "minimum", "maximum", "element"]) =>
+                if self.case.is_none()
+                    || p.only(&["kind", "lo", "hi", "minimum", "maximum", "element"]) =>
             {
                 let min = p.int("minimum")?;
                 let max = p.int("maximum")?;
@@ -127,13 +139,18 @@ impl Draw {
                 for i in 0..=max {
                     if min != max {
                         let forced = i < min || i == max;
-                        let more = if forced {
+                        let more = if self.case.is_none() {
+                            let Value::Flag(bit) = *self.prefix.get(self.tape.values.len())? else {
+                                return None;
+                            };
+                            aufheben::replay_flag(forced, i < min, bit)?
+                        } else if forced {
                             i < min
                         } else {
                             match self.prefix.get(self.tape.values.len()) {
                                 Some(Value::Flag(b)) => *b,
                                 Some(_) => true,
-                                None => self.case.continuation(prob),
+                                None => self.case.as_mut()?.continuation(prob),
                             }
                         };
                         if !self.flag(prob, more, forced) {
@@ -180,7 +197,7 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
         let prefix = mutations.prefix(&mut runner);
         let source = prefix.is_none() && index >= 9;
         let mut draw = Draw {
-            case: runner.next_case(),
+            case: Some(runner.next_case()),
             tape: Tape::default(),
             prefix: prefix.unwrap_or_default(),
             nodes: Vec::new(),
@@ -205,6 +222,9 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
 
 fn request(line: &str) -> Option<String> {
     let req = json::parse(line)?;
+    if req.get("op").and_then(Json::text) == Some("replay") {
+        return replay(req.get("program")?, blob::decode(req.get("blob")?.text()?)?);
+    }
     if !req.only(&["program", "seed", "budget"]) {
         return None;
     }
@@ -216,6 +236,9 @@ fn request(line: &str) -> Option<String> {
 }
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--verify") {
+        return verify::stdin();
+    }
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines() {
         let Ok(line) = line else { break };
@@ -244,4 +267,99 @@ fn tenth_case_supplies_copy_candidates() {
     let obj = json::parse(&result).unwrap();
     let last = &obj.get("trace").unwrap().array().unwrap()[10];
     assert_eq!(last.get("draws").unwrap().encode(), "[0,0,0]");
+}
+
+fn verdict(p: &Json, draws: &str, replay: bool) -> Option<&'static str> {
+    let kind = p.get("kind")?.text()?;
+    if !matches!(kind, "integer" | "list" | "affine") {
+        return Some(if replay { "fail" } else { "pass" });
+    }
+    let fields = json::parse(draws)?;
+    let first = fields.array()?.first()?;
+    let n = if kind == "list" {
+        let mut sum = 0i64;
+        for item in first.array()? {
+            sum = sum.checked_add(item.number()?.parse().ok()?)?;
+        }
+        sum
+    } else {
+        first.number()?.parse().ok()?
+    };
+    if p.get("even_only") == Some(&Json::Bool(true)) && n % 2 != 0 {
+        return Some("reject");
+    }
+    if let Some(m) = p.get("multiple_of") {
+        if n.checked_rem(m.number()?.parse().ok()?)? != 0 {
+            return Some("reject");
+        }
+    }
+    if let Some(min) = p.get("fail_at") {
+        if n < min.number()?.parse::<i64>().ok()? {
+            return Some("pass");
+        }
+        if let Some(max) = p.get("fail_through") {
+            if n > max.number()?.parse::<i64>().ok()? {
+                return Some("pass");
+            }
+        }
+        Some("fail")
+    } else if replay {
+        None
+    } else {
+        Some("pass")
+    }
+}
+
+fn replay(p: &Json, prefix: Vec<Value>) -> Option<String> {
+    let mut draw = Draw {
+        case: None,
+        tape: Tape::default(),
+        prefix,
+        nodes: Vec::new(),
+        remaining: 4096,
+    };
+    let draws = draw.draws(p)?;
+    let outcome = verdict(p, &draws, true)?;
+    if outcome == "reject" {
+        return None;
+    }
+    let blob = blob::encode(&draw.tape.values);
+    let nodes = draw.nodes.join(",");
+    Some(format!(
+        r#"{{"event":{{"phase":"final","verdict":"{outcome}","draws":{draws},"choice_nodes":[{nodes}]}},"blob":"{blob}"}}"#
+    ))
+}
+
+#[test]
+fn strict_replay() {
+    let p = json::parse(r#"{"kind":"integer","lo":-2,"hi":3,"fail_at":3}"#).unwrap();
+    for bad in [
+        vec![],
+        vec![Value::Flag(false)],
+        vec![Value::Int(4)],
+        vec![Value::Int(-3)],
+    ] {
+        assert!(replay(&p, bad).is_none());
+    }
+    let response = replay(&p, vec![Value::Int(3), Value::Int(5)]).unwrap();
+    assert!(response.contains("AAEAAAAACgEAAAAD"));
+    assert!(replay(&p, vec![Value::Int(-2)])
+        .unwrap()
+        .contains("\"pass\""));
+    let flags = json::parse(
+        r#"{"kind":"sequence","element":{"kind":"weighted","p":1.0},"minimum":1,"maximum":2}"#,
+    )
+    .unwrap();
+    for bits in [
+        [false, true, false],
+        [true, false, false],
+        [true, true, true],
+    ] {
+        assert!(replay(&flags, bits.into_iter().map(Value::Flag).collect()).is_none());
+    }
+    assert!(replay(
+        &flags,
+        vec![Value::Flag(true), Value::Flag(true), Value::Flag(false)]
+    )
+    .is_some());
 }

@@ -43,11 +43,11 @@ These targets request the normal proof checks. The upstream research preview is 
 ./test.sh --fresh
 ```
 
-The script strips only the `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Five tests cover signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+The script strips only the `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Six tests cover Boolean encoding, forced bits, signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
-Remaining work includes compiling with Rattle and checking all proof obligations, implementing complete failure tapes, shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
+Remaining work includes compiling with Rattle and checking all proof obligations, compressed failure tapes, shrinking and verifying the JSON-lines worker. The offset helper alone does not replay Hegel blobs. This port has no native matrix score.
 
 ## JSON-lines worker
 
@@ -79,3 +79,26 @@ and budget 11. The eleventh callback returned three ones in place of three
 zeros. All twelve inputs matched after the change, as did 528 fresh runs in
 the command above. These compare complete JSON responses under rustc 1.99.1.
 They establish neither a native score nor proof of correctness.
+
+## Standalone verification and strict replay
+
+Run `./verify.sh ./bazel-bin/worker/worker` after a native build, or
+`./compat-worker.sh --fixtures` for a supplementary check. The verifier
+reads a corpus from stdin in `--verify` mode. It compares generated JSON
+by type, object keys, array order, exact integer text and binary64 bits.
+It separately replays **every** failure even when generation is skipped.
+A replay error, altered event or nonidentical blob fails the check.
+Generation skips are printed per file. At this increment rustc matched
+342 runs, skipped 397 and matched all 198 failure replays in 13 files.
+
+Send a request such as
+`{"op":"replay","program":{"kind":"integer","lo":-2,"hi":3,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}`.
+The worker returns the final event and the consumed prefix re-encoded as
+a blob. Its replay path has no random stream. Missing, mistyped and
+out-of-range choices and contradictory forced flags produce errors.
+It accepts canonical base64 raw envelopes up to 1 MiB of text, with
+Boolean bytes 0 or 1 and integer values fitting signed 32 bits. It can
+discard a valid unused suffix of those kinds. Compressed envelopes,
+other record types and larger values remain unsupported. The signed
+integer and Boolean contracts apply to the decoded choices only.
+Validation of framing, parsing and end-to-end replay still relies on tests.

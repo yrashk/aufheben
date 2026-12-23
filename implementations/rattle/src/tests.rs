@@ -1,6 +1,5 @@
-use crate::{cap_offset, stream};
 use crate::stream::Runner;
-
+use crate::{cap_offset, stream};
 
 #[test]
 fn projection_and_rejection() {
@@ -37,11 +36,40 @@ fn absolute_replay_and_minimum() {
     for lo in edges {
         for hi in edges {
             for value in edges {
-                let expected = if lo <= value && value <= hi { Some(value) } else { None };
+                let expected = if lo <= value && value <= hi {
+                    Some(value)
+                } else {
+                    None
+                };
                 assert_eq!(crate::replay_integer(lo, hi, value), expected);
             }
             if lo <= hi {
                 assert_eq!(crate::simplest(lo, hi), 0.max(lo).min(hi));
+            }
+        }
+    }
+}
+
+#[test]
+fn every_flag_byte_and_constraint() {
+    for i in 0..=255u8 {
+        let decoded = crate::read_flag(i);
+        assert_eq!(
+            decoded.map(crate::flag_byte),
+            if i < 2 { Some(i) } else { None }
+        );
+    }
+    for forced in [false, true] {
+        for required in [false, true] {
+            for x in [false, true] {
+                assert_eq!(
+                    crate::replay_flag(forced, required, x),
+                    if !forced || required == x {
+                        Some(x)
+                    } else {
+                        None
+                    }
+                );
             }
         }
     }

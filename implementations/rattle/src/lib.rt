@@ -50,3 +50,31 @@ pub fn simplest(lo: i32, hi: i32) -> i32
 
 #[cfg(test)]
 mod tests;
+
+// A forced continuation or endpoint probability admits only its required bit.
+#[total]
+pub fn replay_flag(forced: bool, required: bool, value: bool) -> Option<bool>
+    ensures { forced ≡ false → result ≡ Some value }
+    ensures { value ≡ required → result ≡ Some value }
+    ensures { forced ≡ true → value ≡ true → required ≡ false → result ≡ None }
+    ensures { forced ≡ true → value ≡ false → required ≡ true → result ≡ None }
+{
+    if forced && value != required { None } else { Some(value) }
+}
+
+#[total]
+pub fn flag_byte(value: bool) -> u8
+    ensures { value ≡ true → result ≡ 1 }
+    ensures { value ≡ false → result ≡ 0 }
+{
+    if value { 1 } else { 0 }
+}
+
+#[total]
+pub fn read_flag(byte: u8) -> Option<bool>
+    ensures { byte ≡ 0 → result ≡ Some false }
+    ensures { byte ≡ 1 → result ≡ Some true }
+    ensures { 1 < byte → result ≡ None }
+{
+    if byte == 0 { Some(false) } else if byte == 1 { Some(true) } else { None }
+}

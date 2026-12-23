@@ -12,3 +12,9 @@ the algorithms in [collections.rs](../rust/src/collections.rs) and
 [check.rs](../rust/src/bin/check.rs). Only the local Rattle library and
 Rattle standard library are dependencies. The independent Python comparator
 owns the oracle and all expected traces.
+
+**Failure tapes.** The [codec](worker/src/blob.rs) implements a subset of
+the wire format described by [the Rust port](../rust/src/blob.rs). It uses
+no external codecs. [Verifier mode](worker/src/verify.rs) reads corpora
+only when explicitly invoked. Test controls exercise incorrect flags,
+types, numeric values, ordering, missing records and invalid intervals.
