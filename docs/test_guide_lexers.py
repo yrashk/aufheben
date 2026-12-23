@@ -40,7 +40,7 @@ class GuideLexers(unittest.TestCase):
 
     def test_aliases(self):
         for alias, language in [('clvr', 'clever'), ('cleverlang', 'clever'),
-                                ('vlang', 'v'), ('lean', 'lean4')]:
+                                ('vlang', 'v'), ('lean', 'lean4'), ('sbcl', 'lisp')]:
             self.assertIs(type(guide_lexer(alias)), type(guide_lexer(language)))
 
     def test_unknown_language_cannot_silently_publish(self):

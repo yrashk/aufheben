@@ -86,4 +86,5 @@ def guide_lexer(language):
     name = language.lower()
     if name in LOCAL:
         return LOCAL[name]()
-    return get_lexer_by_name('lean4' if name == 'lean' else name)
+    aliases = {'lean': 'lean4', 'sbcl': 'common-lisp'}
+    return get_lexer_by_name(aliases.get(name, name))
