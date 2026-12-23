@@ -20,6 +20,10 @@ function reset() {
 }
 function reveal() {
   const row = document.getElementById(location.hash.slice(1));
+  if (row?.closest('.supplement')) {
+    row.closest('.supplement').open = true;
+    row.scrollIntoView();
+  }
   if (row?.matches('[data-worker]')) {
     row.closest('details').open = true;
     const button = row.querySelector('[data-outcome="0"]') ||
@@ -108,7 +112,7 @@ const snippetNames = {
   sh: 'Shell', bash: 'Bash', cpp: 'C++', csharp: 'C#', fsharp: 'F#', ts: 'TypeScript',
   cobolfree: 'COBOL', json: 'JSON', ocaml: 'OCaml', lisp: 'Common Lisp'
 };
-for (const pre of document.querySelectorAll('.lesson .listing pre, .reading .prose pre')) {
+for (const pre of document.querySelectorAll('.reading .prose pre')) {
   let header = pre.closest('.listing')?.querySelector('.codehead');
   if (!header) {
     const lang = pre.querySelector('code')?.className.match(/\blanguage-([\w-]+)/)?.[1];
@@ -160,7 +164,7 @@ if (finder && chapters.length) {
   for (const link of finder.parentElement.querySelectorAll('a[href^="#"]')) {
     const target = document.getElementById(link.hash.slice(1));
     if (target?.id === 'start') {
-      index(link, [...target.querySelectorAll('.lesson-copy, pre')]);
+      index(link, [target.firstElementChild]);
     } else if (target && link.closest('.chapters')) {
       const nodes = [];
       for (let node = target.nextElementSibling; node && !/^H[1-6]$/.test(node.tagName);

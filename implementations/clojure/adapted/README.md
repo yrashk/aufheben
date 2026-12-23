@@ -1,64 +1,79 @@
-# Clojure frontend adaptation
+# Clojure with adapted macros
 
-## Catch an inclusive endpoint
+<!-- manual:1 -->
 
-Does the generator include its upper endpoint? Start in
-`implementations/clojure`. Run `sh adapted/test.sh` once, then start
-`java -cp 'adapted/src:src:build/deps/*' clojure.main`. Putting
-`adapted/src` first selects the adapted macros.
+A color channel fits in a byte. Split it into two hexadecimal digits and check that combining them preserves every bit.
 
-[Test the adapted macros](#test-the-adapted-macros)
+## Set up
+
+Use JDK 21, curl and `sha256sum` on Linux. The setup script fetches Clojure 1.12.6 and its supporting jars on the first run. Put this directory’s `src` first on the classpath to select the adapted macros. Start at the repository root.
+
+```sh
+cd implementations/clojure/adapted
+sh ../test.sh
+```
+
+## Write a property
+
+Create `color.clj`.
 
 ```clojure
 (require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
+
 (def result
-  (h/test! {:seed 42 :test-cases 32}
-    (h/let [x (g/long 126 127)]
-      (assert (< x 127)))))
-(:passed? result)
-(-> result :failures first :draws)
+  (h/test! {:seed 7 :test-cases 64}
+    (h/let [channel (g/long 0 255)
+            high (bit-shift-right channel 4)
+            low (bit-and channel 15)]
+      (assert (= channel (+ (* 16 high) low))))))
+(prn (:status result) (-> result :failures first :draws))
 ```
 
-### What to expect
+`h/let` draws `channel` from 0 through 255. The other bindings compute the high and low digits. The assertion converts them back to a single number.
 
-The last two forms return `false` and `{"x" 127}`. The generator includes
-both endpoints. The runner captures the assertion error in the result map.
-
-Change `<` to `<=` and evaluate the forms again. Both inputs now pass,
-so you get `true` and `nil` respectively.
-
----
-
-## Test the adapted macros
-
-The adapted entry point runs upstream property macros on a Clojure engine.
-Only the separate upstream test environment loads dev.hegel or libhegel.
-Use one frontend per process. From the repository root run
+## Run it
 
 ```sh
-sh implementations/clojure/adapted/test.sh
-implementations/clojure/adapted/worker.sh ../../fixtures
+java -cp 'src:../src:../build/deps/*' clojure.main color.clj
 ```
 
-The first command checks both frontends, five selected upstream tests,
-the adapted classpath, passing and failing report capture, and exhaustion.
-The second runs the adapted verifier alone after dependency setup.
-Omit the fixture argument for JSON lines.
+Expect `:passed nil`. The second value is `nil` because no case failed.
 
-The native subset covers scalar draws, bounded and unique vectors, sets,
-filtering, tuples, alternatives, positional collections, selected settings,
-scalar and integer vector shrinking and replay. See the [shared examples](../README.md#sampling-positions)
-and [cross-language checks](../../../properties/README.md#clojure-vectors-and-finite-maps). Stateful tests, target search, databases and the
-complete upstream generator catalog remain open. See the [local guide](../README.md)
-for shared engine limits.
+## See it fail
 
-Try the [receipt example](../README.md#sum-the-two-prices) to replay a sum check.
+Replace `15` with `7` in the mask and rerun. The result is `:failed {"channel" 8}`. The mask now keeps only three bits, so 8 comes back as zero. Restore `15`.
 
-The additional [counted integer API](../README.md#counted-integer-draws)
-invokes this frontend’s native `draw!` for each choice. It shares the
-counted reducer and JSON worker with the independent Clojure frontend.
+## Try it yourself
 
-The retained macros also accept the [shared address and UUID generators](../README.md#addresses-and-uuids).
-The extension uses the same Clojure choice stream as the other native generators.
+Add `(assert (<= 0 high 15))` beside the first assertion, then check `low` the same way.
 
-Both frontends use the same [byte and Unicode generators](../README.md#byte-arrays-and-unicode).
+## Test a function
+
+Create `channel.clj`. A color adjustment can overshoot the channel range. Test a function that clips the value before display.
+
+```clojure
+(require '[hegel-clj.core :as h] '[hegel-clj.generator :as g])
+
+(defn clamp [x]
+  (max 0 (min 255 x)))
+
+(def result
+  (h/test! {:seed 7 :test-cases 64}
+    (h/let [x (g/long -300 500)]
+      (assert (<= 0 (clamp x) 255)))))
+(prn (:status result) (-> result :failures first :draws))
+```
+
+```sh
+java -cp 'src:../src:../build/deps/*' clojure.main channel.clj
+```
+
+Expect `:passed nil`. Change the upper limit in `clamp` to `256` and rerun. Input 256 now produces an invalid channel. Restore `255`.
+
+## What could still pass?
+
+Returning 128 for every channel would satisfy the range check. Require the result to equal the input for values from 0 through 255, then check both saturated ends at −1 and 256.
+
+## Repeat a failure
+
+Keep the failing edit, seed `7` and `:test-cases 64`, then rerun the same command. To repeat only the failing draw, save `(-> result :failures first :reproduce-blob)` and use `{:reproduce-failure saved}` as the options to `h/test!`, binding `saved` to that string. The runner has no persistent example database. Keep the string yourself if you want it after the process exits.

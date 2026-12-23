@@ -71,25 +71,15 @@ The exact-input fraction uses only recorded runs, including partial matches.
 ### Implementation pages
 
 Each row of `ports.json` generates `implementation-LANGUAGE[-PROJECT].html`.
-The build reads the implementation's README and NATIVE notes directly.
-For projects sharing a folder, use a level-two heading with the language
-and project name in NATIVE.md. Each page includes that project's notes
-and shared sections. A project subdirectory's README, if present, appears
-before the shared guide.
+Follow the [binding manual template](../implementations/MANUAL.md).
+Run `python docs/manuals.py` to check every API, including the variants
+with separate subdirectories. The first part of each page is the
+corresponding README. The optional examples and technical results open
+separately. Keep provenance in NATIVE.md, with a level-two heading for
+each variant, and agent instructions in MAINTENANCE.md.
 
-Start the first README with the package title, a level-two heading naming
-a property and one paragraph explaining the experiment. Include one fenced
-example in the language of the implementation. Before the example, link
-to a setup or usage heading below the horizontal rule so a new reader
-can get the example running. Follow the example with a level-three
-heading `What to expect`, the expected result and a horizontal rule (`---`).
-Where possible, show a small change that breaks the property. Put setup,
-API details, limitations and longer experiments below the rule.
-
-The page renders the example next to its explanation and links directly
-to the source lines. Keep the example runnable. When the code is also
-checked into a source file, add the path to `test_guide_lexers.py` so
-the build will catch changes to either copy.
+When a runnable example also lives in the tree, add its path to
+`test_guide_lexers.py` to prevent drift between source and prose.
 
 Write headings around a question the reader can answer by running the
 example. Mention the public function in the text or code. The guide

@@ -1,53 +1,86 @@
-# Swift · semantical
+# Swift · property
 
-## Test a threshold in Swift Testing
+<!-- manual:1 -->
 
-Use the Hegel test attribute to fix the seed and budget. Discard odd values
-before evaluating the expectation.
+A parcel locker labels its slots from 0 to 23. Check that walking a full circuit brings you back to the same slot.
 
-[Add the Swift package](#add-the-swift-package)
+## Set up
+
+Use Swift 6.4, Swift Testing and zlib development headers. Keep the parent Swift package in place. Start at the repository root.
+
+```sh
+cd implementations/swift/semantical
+swift package resolve
+```
+
+## Write a property
+
+Create `Tests/HegelTests/Slots.swift`.
 
 ```swift
 import Hegel
 import Testing
 
-@Test(.hegel.seed(7).testCases(100))
-func example() throws {
+@Test(.hegel.seed(7).testCases(60))
+func fullCircuit() throws {
     try property { tc in
-        let x = try tc.draw(.integers(in: 0...100))
-        try tc.assume(x.isMultiple(of: 2))
-        #expect(x < 17)
+        let slot = try tc.draw(.integers(in: 0...23))
+        #expect((slot + 24) % 24 == slot)
     }
 }
 ```
 
-### What to expect
+The test trait fixes the seed and budget. `tc.draw` chooses any valid slot, including both endpoints. The remainder wraps the index back into range.
 
-Run this test with Swift Testing. An even value of 18 or more breaks the
-expectation. The assumption excludes 17.
+## Run it
 
----
+```sh
+swift test --filter fullCircuit
+```
 
-## Add the Swift package
+Swift Testing marks `fullCircuit()` as passed.
 
-Use `.package(path: "implementations/swift/semantical")` and
-`.product(name: "Hegel", package: "semantical")`.
+## See it fail
 
-See the [shared guide](../README.md) for package tests and replay limits.
+Change the divisor from `24` to `23`. From slot 0, a full circuit now lands at 1. Restore `% 24` and rerun.
 
-## Why does sharing the limit change the result?
+## Try it yourself
 
-Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
-with `.build/debug/Check` from here. With shrinking disabled,
-the first failing packet keeps all three readings, 7, 3 and 3.
-Enable shrinking with a zero lower threshold to see the
-[empty packet](../README.md#when-does-an-empty-packet-fail).
-Try the [positive threshold](../README.md#why-keep-one-reading) to see why
-the same reducer sometimes keeps one reading.
+Draw a second integer from `1...10` and add that many full circuits. The destination should stay the same.
 
-## Does the count belong in the total?
+## Test a function
 
-Use `.build/debug/Check` from this directory for the
-[replay example](../README.md#does-the-count-belong-in-the-total).
-The `counted-sum` check adds the two readings 3 and 4. Both the length
-and the unused final choice stay outside the total.
+Create `Tests/HegelTests/Previous.swift`. Moving backwards needs care because Swift can return a negative remainder.
+
+```swift
+import Hegel
+import Testing
+
+private func previous(_ slot: Int) -> Int {
+    (slot + 23) % 24
+}
+
+@Test(.hegel.seed(7).testCases(60))
+func backOneSlot() throws {
+    try property { tc in
+        let slot = try tc.draw(.integers(in: 0...23))
+        let before = previous(slot)
+        #expect((0...23).contains(before))
+        #expect((before + 1) % 24 == slot)
+    }
+}
+```
+
+```sh
+swift test --filter backOneSlot
+```
+
+`backOneSlot()` passes. Replace `slot + 23` with `slot - 1` and slot 0 yields −1. The range check catches this even though stepping forward still returns 0.
+
+## What could still pass?
+
+There are only 24 legal inputs. A random sample can visit a slot twice and miss another. Enumerate all 24 in a companion unit test, then use generated inputs for sequences of moves.
+
+## Repeat a failure
+
+Rerun the selected test with seed `7` and 60 cases. To replay a single thrown `PropertyFailure`, call `property(settings: settings, reproducing: [failure.blob])` with the original test body. This API accepts only one recording per call.

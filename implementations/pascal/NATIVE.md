@@ -71,7 +71,7 @@ can differ from the reference.
 
 ## Counted replay
 
-[Try the meter example](README.md#how-many-readings-fit). `ReplayCounted`
+[Try the meter example](EXAMPLES.md#how-many-readings-fit). `ReplayCounted`
 reads the count first, then reopens the recording for exactly that many
 readings plus the count. `Values[0]` is the count. `ElementLimit` returns
 the upper bound used for the readings. Bounds are nonnegative signed
@@ -88,7 +88,7 @@ Counted failures can now shrink to zero as described below.
 
 ## Counted generation
 
-The [sample program](README.md#what-happens-when-the-count-changes)
+The [sample program](EXAMPLES.md#what-happens-when-the-count-changes)
 generates a count in `0..maximum` and returns an array of that length.
 The generation maximum ranges from zero through 65. The worker accepts
 budgets of 1 through 1,000 and supports shared and independent bounds,
@@ -109,7 +109,7 @@ programs matched.
 
 ### Counted failures at zero
 
-[`ReduceToEmpty`](README.md#can-the-failure-survive-an-empty-sample)
+[`ReduceToEmpty`](EXAMPLES.md#can-the-failure-survive-an-empty-sample)
 takes an inclusive upper threshold. The worker supports `fail_at = 0`
 and optional `fail_through` with the same generation limits and count
 filters. A one-case budget starts with a random sample. Larger budgets
@@ -126,7 +126,7 @@ for `counted-zero` and `counted-continuation`.
 
 ### Counted failures at one
 
-[`ReduceWindow`](README.md#what-if-an-empty-sample-passes)
+[`ReduceWindow`](EXAMPLES.md#what-if-an-empty-sample-passes)
 takes the inclusive lower and upper bounds of the failure window.
 For a lower bound of one, generation supports maxima from 1 to 10,
 both sizing modes and an optional divisor of one. An even-count
@@ -145,7 +145,7 @@ and a raised threshold.
 
 ### Counted failures at two
 
-The [pair example](README.md#what-if-the-meter-reads-in-pairs) covers
+The [pair example](EXAMPLES.md#what-if-the-meter-reads-in-pairs) covers
 the first admissible failing count of two. The worker supports
 `fail_at = 2` with divisor one or two, and `fail_at = 1` with divisor
 two. Maxima through ten support this reduction. Windows that contain
@@ -163,7 +163,7 @@ replayed with the original predicate and a raised threshold.
 
 ### Counted failures from three to ten
 
-The [batch example](README.md#what-if-exactly-three-readings-cause-a-failure)
+The [batch example](EXAMPLES.md#what-if-exactly-three-readings-cause-a-failure)
 shows how an exact length can survive a reduction. For a positive
 lower threshold, the reducer rounds up to the first count accepted
 by the divisor. It tries shorter prefixes and fresh readings before

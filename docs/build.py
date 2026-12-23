@@ -18,6 +18,7 @@ from pygments.lexers import PythonLexer
 from pygments.util import ClassNotFound
 from markdown_it import MarkdownIt
 
+import manuals
 from guide_lexers import guide_lexer
 from catalog import DOCS, ROOT, SOURCE, catalog, differential, ports, require
 
@@ -148,6 +149,10 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
     md = MarkdownIt('commonmark', {'html': False, 'highlight': colored}).enable('table')
     text = path.read_text()
     text = re.sub(r'(?m)^<a id="[a-z0-9-]+"></a>$', "", text)
+    if first_property:
+        issues = manuals.inspect(str(path.parent.relative_to(manuals.PORTS)), text)
+        require(not issues, f'{path}: {issues}')
+        text = re.sub(r'^<!-- manual:\d+ -->$', '', text, flags=re.M)
     if prefix == 'native' and len(siblings) > 1:
         # Show only the selected frontend's notes and shared sections.
         sections = {f"## {s['language']} {s['project']}".lower(): s['project']
@@ -181,7 +186,6 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
             file, sep, fragment = url.partition('#')
             if not file and fragment:
                 child.attrSet('href', f'#{prefix}-{fragment}')
-                child.attrSet('class', 'lesson-link')
                 continue
             target = (path.parent/file).resolve()
             require(target.is_relative_to(ROOT) and target.exists(), f'Broken link in {path}: {url}')
@@ -201,34 +205,9 @@ def render_guide(path, p, siblings, prefix, *, first_property=False):
         return md.renderer.render(part, md.options, {})
 
     if not first_property:
-        return render(tokens), headings, ''
-    # Split Markdown tokens before rendering so the two views share link
-    # resolution, source line numbers and syntax highlighting.
-    end = next((i for i, t in enumerate(tokens) if t.type == 'hr'), None)
-    intro = tokens[:end]
-    fences = [i for i, t in enumerate(intro) if t.type == 'fence']
-    titles = [i for i, t in enumerate(intro) if t.type == 'heading_open']
-    require(end and len(fences) == 1 and len(titles) == 3 and
-            [intro[i].tag for i in titles] == ['h2', 'h3', 'h4'] and
-            titles[1] < fences[0] < titles[2] and headings[2][1] == 'What to expect',
-            f'Expected a first property, one example and What to expect in {path}')
-    idx = fences[0]
-    fence = intro[idx]
-    require(fence.info.strip() not in ('', 'bash', 'sh', 'text') and fence.content.strip(),
-            f'Expected a language example in {path}')
-    links = [child.attrGet('href') for token in intro[:idx] for child in token.children or []
-             if child.type == 'link_open' and child.attrGet('class') == 'lesson-link']
-    require(len(links) == 1 and links[0][1:] in dict(headings[3:]),
-            f'Expected one link to setup or usage in {path}, found {links}')
-    start, stop = fence.map
-    url = f'{BLOB}/{path.relative_to(ROOT)}#L{start+2}-L{stop-1}'
-    lesson = f'''<section id="start" class="lesson">
-    <div class="lesson-copy">{render(intro[titles[1]:idx])}
-    <div class="expect">{render(intro[idx+1:])}</div></div>
-    <div class="listing"><div class="codehead">{esc(p["language"])} · Example
-    <a href="{url}">README.md · L{start+2}–{stop-1} ↗</a></div>
-    {render([fence]).replace('<pre>', '<pre tabindex="0">', 1)}</div></section>'''
-    return render(intro[:titles[1]] + tokens[end+1:]), headings[:1] + headings[3:], lesson
+        return render(tokens), headings
+    # The page title already names the binding.
+    return render(tokens[3:]), headings
 
 
 def receipt():
@@ -269,27 +248,31 @@ def profile(p, data, report, items):
         ancestry = f'{role} <a href="{esc(p["source_url"])}">{esc(p["source_repo"])} at {p["source_revision"][:8]}</a>.'
     else:
         ancestry = source_role(p) + "."
-    pages = []
-    if p['project'] and (folder/p['project']/'README.md').is_file():
-        pages.append(('frontend', 'Frontend guide', folder/p['project']/'README.md'))
-    if p['project'] != 'adapted':
-        shared = len(siblings)>1 and all(s['project'] for s in siblings)
-        pages.append(('guide', 'Shared guide' if shared else 'Implementation guide', folder/'README.md'))
+    source = folder/(p['project'] or '')
+    pages = [('start', 'Manual', source/'README.md')]
+    if (source/'EXAMPLES.md').is_file():
+        pages.append(('frontend' if p['project'] else 'guide', 'More examples', source/'EXAMPLES.md'))
+    if p['directory'] in ('ruby', 'swift') and (folder/'EXAMPLES.md').is_file():
+        pages.append(('guide', 'Shared examples', folder/'EXAMPLES.md'))
     pages.append(('native', 'Origin and changes', folder/'NATIVE.md'))
-    menu = ['<a href="#start">First property</a>']
-    content = []
-    for index, (key,label,path) in enumerate(pages):
-        html, headings, lesson = render_guide(path, p, siblings, key, first_property=index == 0)
-        if lesson:
-            opening = lesson
+    menu, content = [], []
+    for key, label, path in pages:
+        html, headings = render_guide(path, p, siblings, key, first_property=key == 'start')
         if key == 'native':
             menu.append('<a href="#sample">Property results</a>')
         menu.append(f'<a href="#{key}">{label}</a>')
         if len(headings)>1:
             toc = ''.join(f'<a href="#{a}">{esc(t.replace("`", ""))}</a>' for a,t in headings[1:])
-            menu.append(f'<details class="chapters"><summary>{label} sections ({len(headings)-1})</summary>{toc}</details>')
-        content.append(f'''<section id="{key}"><div class="docbar"><span class="kicker">{label}</span>
-        <a href="{BLOB}/{path.relative_to(ROOT)}">{path.name} ↗</a></div>{html}</section>''')
+            expanded = ' open' if key == 'start' else ''
+            menu.append(f'<details class="chapters"{expanded}><summary>{label} sections ({len(headings)-1})</summary>{toc}</details>')
+        bar = '' if key == 'start' else f'''<div class="docbar"><span class="kicker">{label}</span>
+        <a href="{BLOB}/{path.relative_to(ROOT)}">{path.name} ↗</a></div>'''
+        content.append(f'<section id="{key}">{bar}{html}</section>')
+    opening = content.pop(0)
+    if p['project'] and not any(key == 'frontend' for key, _, _ in pages):
+        opening = '<div id="frontend">' + opening + '</div>'
+    if p['project'] != 'adapted' and not any(key == 'guide' for key, _, _ in pages):
+        opening = '<div id="guide">' + opening + '</div>'
     baseline = ''
     if 'report' in p:
         r = p['report']
@@ -332,19 +315,19 @@ def profile(p, data, report, items):
     <span class="tag {"adapt" if p["origin"]=="Native adaptation" else "new"}">{esc(p["origin"])}</span>
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
-    {opening}
-    {receipt()}
     <div class="reading"><aside aria-label="Guide contents">
     <div class="chapter-search" hidden><label for="chapter-filter">Find a section</label>
     <input type="search" id="chapter-filter" placeholder="Search text and code">
     <span role="status"></span></div>{''.join(menu)}{related}</aside>
-    <div class="prose">{"".join(content[:-1])}<section id="sample"><div class="kicker">Property results</div>
+    <div class="prose">{opening}{receipt()}
+    <details class="supplement"><summary>More examples</summary>{"".join(content[:-1])}</details>
+    <details class="supplement"><summary>Results and source history</summary><section id="sample"><div class="kicker">Property results</div>
     <div class="workers">{''.join(samples)}</div>
     <p class="note">A match covers all {report["count"]} generated inputs for one property.
     Incomplete runs include unsupported inputs and worker errors.
     <a href="properties.html#results">Compare all workers →</a></p></section>
     <p class="note">{ancestry} Its {esc(p["language"])} engine runs without Hegel’s Rust core.</p>
-    {content[-1]}{baseline}</div></div></section>''')
+    {content[-1]}{baseline}</details></div></div></section>''')
 
 
 def score_worker(p):
@@ -3246,7 +3229,7 @@ def findings():
                 else:
                     path = ROOT / url.partition('#')[0]
                     require(path.is_file() and path.resolve().is_relative_to(ROOT), f'Bad evidence link {url}')
-                    guide = re.fullmatch(r'implementations/([a-z]+)/README.md(?:#([a-z0-9-]+))?', url)
+                    guide = re.fullmatch(r'implementations/([a-z]+)/(?:README|EXAMPLES).md(?:#([a-z0-9-]+))?', url)
                     if guide:
                         anchor = 'guide' + (f'-{guide[2]}' if guide[2] else '')
                         child.attrSet('href', f'implementation-{guide[1]}.html#{anchor}')

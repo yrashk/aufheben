@@ -30,7 +30,7 @@
 
 **Attribution.** The stream arithmetic and span-copy schedule follow the Hegel behavior implemented by the [Zig port](../zig/src/stream.zig). The scalar reducer follows the pass ordering and signed distance search of the [V port](../v/hegel/shrink.v). See [LICENSE.hegel](LICENSE.hegel) and the [SunPro notice](LICENSE.expm1) for the positive-tail numerical reduction. No other port runs alongside this one.
 
-**Scope.** See the [local guide](README.md) for build instructions, coverage and limits.
+**Scope.** See the [local guide](MAINTENANCE.md) for build instructions, coverage and limits.
 
 **Child streams.** [BranchPlan](branches.blood) follows the [V engine](../v/hegel/branches.v) in Blood. A fork inherits the parent’s distribution weights and consumes four words from its stream. Callback positions follow execution order. Tape positions follow the per-stream record order. The [worker](branches_worker.blood) reconstructs choice nodes and spans from that mapping. The scalar reducer in [shrink.blood](shrink.blood) tracks interruptions at each level of a single nested integer. [Native tests](branches_tests.blood) cover interleaving, replay prefixes, type mismatches, changed predicates, parent mutations and compression. [Sibling reduction](branch_two.blood) visits children by creation order and caches verdicts against both coordinates. The [shared-child reducer](branch_pair.blood) follows the [V passes](../v/hegel/branch_pair.v) for duplicate draws, transfer, offset changes and partial deletions. Both use Blood’s generic coordinate simplifier with the scalar reducer. Each interval can span up to 2⁶⁰. Arbitrary mixtures of child draws and parent operations still lack general shrinking.
 

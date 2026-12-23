@@ -73,6 +73,7 @@ or implement published algorithms. Both kinds run without Hegel’s Rust core.
 Rust dependencies in a separate test environment. Their results belong to
 those bindings. The native property tables measure Aufheben's workers.
 
+Each manual takes you from a first property to testing a function and repeating a failure.
 [Compare all implementations](https://yrashk.com/aufheben/#implementations)
 or [browse their source](implementations/). The [catalog](docs/ports.json)
 distinguishes both Ruby and both Swift APIs. Each directory contains a
@@ -94,10 +95,10 @@ sh test.sh racket implementations/racket/worker.rkt
 ```
 
 For a language-only check, use the standalone verifier in the implementation's
-directory. The [Blood](implementations/blood/README.md),
-[Clever](implementations/clever/README.md),
-[Common Lisp (SBCL)](implementations/sbcl/README.md),
-[V](implementations/v/README.md) and [Zig](implementations/zig/README.md) guides include commands for their
+directory. The [Blood](implementations/blood/MAINTENANCE.md),
+[Clever](implementations/clever/MAINTENANCE.md),
+[Common Lisp (SBCL)](implementations/sbcl/MAINTENANCE.md),
+[V](implementations/v/MAINTENANCE.md) and [Zig](implementations/zig/MAINTENANCE.md) maintenance notes include commands for their
 supported subsets and report skipped cases. The [coverage matrix](CONFORMANCE.md) records which behaviors have
 been tested on each path. Matching a finite corpus leaves room for differences
 on unseen programs.

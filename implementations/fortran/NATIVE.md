@@ -11,7 +11,7 @@ Sampling follows Hegel 0.53.8 as described by
 [the project's Python sampler](../python/hegel/randomness.py). See
 [Hegel attribution](LICENSE.hegel). The mantissa and tail calculations
 depend on binary64 rounding and the system math library. The
-[guide](README.md) gives build commands and the current scope.
+[maintenance guide](MAINTENANCE.md) gives build commands and the current scope.
 
 ## Rounding far from zero
 
@@ -21,7 +21,7 @@ on callback 13 in [the native test](tests.f90). In the interval
 a quotient of natural logarithms and subtracted one after exponentiation.
 It drew 208145950648348576. Using `log2` and
 `expm1` recovered the reference value 208145950648348608.
-The native test guards that specific draw. The [differential command](README.md)
+The native test guards that specific draw. The [differential command](MAINTENANCE.md)
 also matched 192 fresh histories over eight scalar families with
 hegeltest 0.6.1 and libhegel 0.53.8.
 
@@ -150,7 +150,7 @@ and filtered replay remain open.
 
 ## Counted replay
 
-[Try the meter example](README.md#how-many-readings-fit). `replay_counted`
+[Try the meter example](EXAMPLES.md#how-many-readings-fit). `replay_counted`
 reads the count first, then reopens the recording for exactly that many
 readings plus the count. `values(0)` is the count and `values(1:)` holds
 the readings. Only use the outputs when `ok` is true. Bounds are
@@ -166,7 +166,7 @@ Counted failures can now shrink to zero as described below.
 
 ## Counted generation
 
-The [sample program](README.md#what-happens-when-the-count-changes)
+The [sample program](EXAMPLES.md#what-happens-when-the-count-changes)
 generates a count in `0..maximum` and returns an array of that length.
 The generation maximum ranges from zero through 65. The worker accepts
 budgets of 1 through 1,000 and supports shared and independent bounds,
@@ -187,7 +187,7 @@ programs matched.
 
 ### Counted failures at zero
 
-[`reduce_to_empty`](README.md#can-the-failure-survive-an-empty-sample)
+[`reduce_to_empty`](EXAMPLES.md#can-the-failure-survive-an-empty-sample)
 takes an inclusive upper threshold. The worker supports `fail_at = 0`
 and optional `fail_through` with the same generation limits and count
 filters. A one-case budget starts with a random sample. Larger budgets
@@ -204,7 +204,7 @@ for `counted-zero` and `counted-continuation`.
 
 ### Counted failures at one
 
-[`reduce_window`](README.md#what-if-an-empty-sample-passes)
+[`reduce_window`](EXAMPLES.md#what-if-an-empty-sample-passes)
 takes the inclusive lower and upper bounds of the failure window.
 For a lower bound of one, generation supports maxima from 1 to 10,
 both sizing modes and an optional divisor of one. An even-count
@@ -223,7 +223,7 @@ and a raised threshold.
 
 ### Counted failures at two
 
-The [pair example](README.md#what-if-the-meter-reads-in-pairs) covers
+The [pair example](EXAMPLES.md#what-if-the-meter-reads-in-pairs) covers
 the first admissible failing count of two. The worker supports
 `fail_at = 2` with divisor one or two, and `fail_at = 1` with divisor
 two. Maxima through ten support this reduction. Windows that contain
@@ -241,7 +241,7 @@ replayed with the original predicate and a raised threshold.
 
 ### Counted failures from three to ten
 
-The [batch example](README.md#what-if-exactly-three-readings-cause-a-failure)
+The [batch example](EXAMPLES.md#what-if-exactly-three-readings-cause-a-failure)
 shows how an exact length can survive a reduction. For a positive
 lower threshold, the reducer rounds up to the first count accepted
 by the divisor. It tries shorter prefixes and fresh readings before

@@ -1,111 +1,91 @@
-# Adapted Elixir generators
+# Elixir with adapted generators
 
-## Draw a tagged value
+<!-- manual:1 -->
 
-Combine a key from a short list with an integer in a single generator. Match
-the pair inside the test.
+A delivery may go to a home or a locker. Generate the destination and parcel weight together so the property sees a complete shipment.
 
-[Choose the Mix project](#choose-the-mix-project)
+## Set up
+
+Use Elixir 1.19 with Mix and Erlang/OTP 28. No Hex packages are needed. Run the commands from the adapted Mix project so it loads the intended `Hegel.Generators` module. Start at the repository root.
+
+```sh
+cd implementations/elixir/adapted
+mix compile
+```
+
+## Write a property
+
+Create `delivery.exs`.
 
 ```elixir
 alias Hegel.{Generators, TestCase}
-pair = Generators.tuple([Generators.sampled_from([:a, :b]), Generators.integer()])
-Hegel.test!(fn tc ->
-  {key, n} = TestCase.draw!(tc, pair)
-  true = key in [:a, :b] and is_integer(n)
-end, seed: 7)
+
+shipment = Generators.tuple([
+  Generators.sampled_from([:home, :locker]),
+  Generators.integer(min_value: 1, max_value: 20)
+])
+
+property = fn tc ->
+  {destination, kg} = TestCase.draw!(tc, shipment)
+  unless destination in [:home, :locker] and kg in 1..20 do
+    raise "invalid delivery #{inspect({destination, kg})}"
+  end
+end
+
+:ok = Hegel.test!(property, seed: 7, test_cases: 64, print_blob: false)
+IO.puts("64 deliveries passed")
 ```
 
-### What to expect
+`sampled_from/1` supplies a destination. `integer/1` supplies a weight in kilograms, including both endpoints. The tuple pattern unpacks both values and the check raises if either falls outside the delivery rules.
 
-Both tags are valid. Remove one from the membership check to turn that tag
-into a counterexample.
-
----
-
-## Choose the Mix project
-
-Use Elixir 1.19.7 on OTP 28.5.0.9. Run the two projects in separate BEAM
-processes since both expose Hegel.Generators. From this directory run
+## Run it
 
 ```sh
-mix compile --warnings-as-errors
-mix test
-./worker.sh ../../../fixtures
+mix run delivery.exs
 ```
 
-The verifier matched 739 runs, 25,261 callbacks and 198 blob replays
-with no skips. The 63 tests include 13 selected upstream tests and
-50 shared native tests. The selected finite-float test covers exclusive
-endpoints, a one-sided interval and the default generator. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
-covers both frontends and Racket.
+Expect `64 deliveries passed`.
 
-The engine records nested spans and can copy compatible groups of choices.
-General multi-choice shrinking, arbitrary recursive generators, state machines,
-pools, float generators, database settings and multiple
-failures remain open. Weighted Boolean draws are a local extension.
+## See it fail
 
-## Bounded sequence coverage
+Change only the condition to `destination in [:home] and kg in 1..20`. Rerun the command. The message is `invalid delivery {:locker, 1}`. The parcel weighs one kilogram, so only its destination fails the rule. Restore `:locker` to the list of allowed destinations.
 
-The [bounded list checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam) cover integer elements, booleans
-and samples. Fixed sizes consume no length choice. Variable sizes record
-continuation choices, including forced decisions at both limits.
-The worker can independently replay a list sum failure and report a
-passing callback when the threshold increases.
+## Try it yourself
 
-## Fixed integer pairs
+Add `:shop` to the generator. Run once before updating the assertion to find out whether the check catches a new destination.
 
-For a list of exactly two integers in the same range from zero to an
-inclusive upper bound, the reducer tries both individual and coordinated
-changes. The [fixed pair campaign](../../../properties/README.md#fixed-pair-reduction-on-the-beam)
-compares every probe, including truncated candidates and moves that
-preserve the failure but are ineligible for acceptance. Tests cover
-sum thresholds. Other predicates and arbitrary multi-choice failures
-still need separate checks.
+## Test a function
 
-## Variable-length integer lists
+Create `postage.exs`. The first five kilograms ship for 500 cents. Every extra kilogram costs 100 cents. Check the price change at each step.
 
-For a single list with integer bounds 0 to H, the reducer can remove
-entries, lower repeated values together and redistribute a sum between
-elements. The [variable-length campaign](../../../properties/README.md#variable-list-reduction-on-the-beam)
-covers list minima of zero, one and two, including thresholds that need
-four nonzero elements. It compares interrupted callbacks as well as
-accepted candidates, final choices, failure blobs and independent replays.
-The [saved list checks](../README.md#shrink-order-after-a-deletion) also exercise
-larger required minima. Nested reductions and general predicates remain open.
+```elixir
+alias Hegel.{Generators, TestCase}
 
-See the [shared collection examples](../README.md#nested-choices) and
-[branch selector checks](../../../properties/README.md#nested-choices-and-branch-selectors).
+defmodule Postage do
+  def cents(kg), do: 500 + 100 * max(kg - 5, 0)
+end
 
-## Binary trees
+property = fn tc ->
+  kg = TestCase.draw!(tc, Generators.integer(min_value: 1, max_value: 19))
+  extra = Postage.cents(kg + 1) - Postage.cents(kg)
+  expected = if kg < 5, do: 0, else: 100
+  unless extra == expected, do: raise("wrong step after #{kg} kg")
+end
 
-The local `Generators.tree/2` extension delegates to the same BEAM
-engine as the independent Elixir frontend. See the [generator example
-and comparisons](../README.md#binary-trees). The shared tests
-include failure replay and rejection of malformed tree tapes.
+:ok = Hegel.test!(property, seed: 7, test_cases: 64, print_blob: false)
+IO.puts("64 prices passed")
+```
 
-### Counted integer draws
+```sh
+mix run postage.exs
+```
 
-Try the [receipt example](../README.md#sum-the-two-prices) to replay a sum check.
+Expect `64 prices passed`. Change `kg - 5` to `kg - 4` and rerun. The price rises between four and five kilograms, one step too early. Restore `kg - 5`.
 
-The adaptation runs the shared [counted draw helper](../README.md#counted-integer-draws)
-through this project's own `Hegel.Generators.integer/1`. The count and
-each element are separate calls. The shared reducer reruns the property
-for shorter sequences, generated continuations and changes to duplicate
-elements. See the linked guide for supported predicates and test commands.
+## What could still pass?
 
-The adapted frontend also exposes the [local IP and UUID generators](../README.md#ip-addresses-and-uuids)
-through Hegel.Generators. It loads the shared native code with its
-own generator struct and runs the same three address tests.
+Adding 100 cents to every price leaves every difference unchanged. Anchor the calculation with a separate check that one kilogram costs 500 cents.
 
-The adapted module exposes the shared local [binary, text and character
-generators](../README.md#byte-strings-and-unicode-scalars). Their limits count
-bytes for binaries and Unicode scalar values for text.
-The adapted frontend runs the same typed replay checks, including
-incompatible choice tags and changed alphabets.
+## Repeat a failure
 
-The adapted frontend supports [cloned streams](../README.md#cloned-streams)
-through the shared `TestCase.clone/1` extension. It uses its own generators
-for the child draws and runs the same scalar, pair and sibling shrink
-and replay checks. See the [paired and sibling checks](../README.md#integer-pairs-and-siblings)
-for supported shapes and reproduction commands.
+Leave the failing edit in place and rerun `mix run postage.exs` with seed `7` and 64 cases. To save the reduced example, change `print_blob: false` to `print_blob: true`. Replace the `Hegel.test!` line with `Hegel.replay_blob!(property, saved)` after binding `saved` to the printed string. Replay takes no seed. It raises `Hegel.Failure` again if the bug remains and returns `:ok` after the fix. There is no automatic example database.

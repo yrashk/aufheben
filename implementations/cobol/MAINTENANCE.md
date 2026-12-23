@@ -1,0 +1,172 @@
+# Maintenance
+
+## Read just the first two prices
+
+A receipt stores three prices in cents, 7, 9 and 255. You want to check
+whether the first two reach 16 cents. Set both length bounds to two and
+limit each price to nine cents. After `make test`, run these two checks
+against the same recording.
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":16},"blob":"AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU="}
+{"op":"replay","program":{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":17},"blob":"AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU="}
+JSON
+```
+
+The first check fails at exactly 16 cents. Raising the threshold to 17
+makes the second pass. Both show one list draw, `[[7,9]]`, two integer
+choices, and a shorter recording, `AAIAAAAACgEAAAAHAAoBAAAACQ==`.
+Change both length bounds to three. Now the worker must read 255,
+which is outside the permitted range, so it rejects the recording.
+
+To try this in COBOL, use the copybooks from the negative balance example.
+[The native checks](recording-tests.cob) include this case.
+
+```cobolfree
+    move 'AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU=' to rec-blob
+    move '0' to rec-low
+    move '9' to rec-high
+    move 2 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 1 stop run returning 1 end-if
+    if rec-list-sum >= 16 display 'Reached 16 cents' end-if
+```
+
+Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
+The list can contain zero to 128 integers in the signed 32-bit range.
+
+## Why does sharing the limit change the result?
+
+A meter trips when its readings add up to at least 13. Use the same seed
+twice and give each run one sample. In the first run, each reading can
+reach 10. In the second, the readings share that limit.
+
+```sh
+build/worker <<'EOF'
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"fail_at":13}}
+{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":false,"sized":true,"fail_at":13}}
+EOF
+```
+
+Both runs draw a count of three. The first draws **7, 3, 3** and trips
+the meter. With shrinking disabled, four confirmations and the final
+event keep those same readings. The second run caps each reading at
+`floor(10 / 3) = 3`. It draws **2, 1, 1** and passes.
+
+In COBOL, set `ah-total-only` to 1, `ah-fail-at` to 13 and
+`ah-fail-through` to 100. After drawing, move `ah-count` to
+`ah-consumed` and perform `ah-judge-counted`. Read the total from
+`ah-subject`. The [native test](tests.cob) shows how to confirm
+the failure with `ah-reduce-counted`.
+
+## Why keep one reading?
+
+Suppose the meter should always read zero. Send this check to the worker.
+
+```sh
+build/worker <<'EOF'
+{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}
+EOF
+```
+
+The first packet `[3,1,10,4]` contains three readings totaling **15**.
+An empty packet passes. Keeping just the first reading still trips the
+meter, and changing that reading to zero makes the check pass. The final
+`[1,1]` means one reading of **1**.
+
+Change the seed to `275`. This time the readings are **7, 3, 3**.
+Look for the two accepted steps. First the meter still trips on **7**
+alone, then it still trips when the reducer lowers **7** to **1**.
+The two interrupted `[7]` attempts between them treat 7 as a count
+without any readings to follow it.
+
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. The first number says to read two
+values. Their total is **7**. The trailing 8 belongs to an older check
+and drops out of the new recording.
+
+```sh
+build/worker <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return the draws `[2, 3, 4]` and the same shorter
+recording. Change `multiple_of` to 2 in the second request. A total
+of 7 fails that filter, so the worker returns an error before checking
+the failure window.
+
+After `rec-replay-counted`, read `rec-list-sum` or check the total directly.
+
+```cobolfree
+    move 1 to rec-by-total
+    move 7 to rec-multiple
+    move '7' to rec-fail-at rec-fail-through
+    perform rec-check-counted
+    if rec-ok = 1 and rec-failed = 1 display 'Exactly seven' end-if
+```
+
+A rejected filter sets `rec-ok` to zero. Set `rec-by-total` to zero to
+check the count again.
+
+## Compare traces
+
+Run `make` here, then from `properties/` run
+
+```sh
+python matrix.py --worker cobol ../implementations/cobol/build/worker --out /tmp/cobol-matrix.json
+python differential.py --family boolean --family integer --family weighted --family probability-edges --family probability-neighbors --seed 1465052 --vary-budget --cases 12 --out /tmp/cobol.json --worker ../implementations/cobol/build/worker
+```
+
+The native worker matched 60 fresh varied-budget histories with
+hegeltest 0.6.1 and libhegel 0.53.8. Integer intervals can span the
+full signed 16-bit range from −32,768 through 32,767. The protocol adapter targets
+scalar requests below 8,192 characters with budgets through 1,000.
+It includes rejection filters, health checks and exhaustion. Wider
+intervals, arbitrary compound generators, general shrinking and independent
+corpus verification remain open.
+
+## Keep a Boolean stream across tuple levels
+
+This example draws a fair flag, two forced endpoints and a second fair
+flag. Both fair flags use the same test case. The result is
+`[false, [true, false, true]]`. All four choices appear on the tape.
+
+```sh
+build/worker <<'JSON'
+{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}
+JSON
+```
+
+The worker accepts nonempty tuples up to 32 levels including
+leaves, 64 Boolean or bounded integer draws and budgets from one
+through 1,000. The worker matched
+the 192 plain, forced, fair and weighted insertion histories with seed
+1465061.
+
+## Copy a flag and a bounded integer together
+
+With seed 1467011 and budget 11, draw two pairs. Each starts with a
+fair flag. The first integer ranges from 33 to 36, the second from
+65 to 68. Callback 10 gives `[[false,35],[true,67]]`. The scheduler
+copies the first pair into the second because both start with the
+same probability. The copied 35 falls outside the second interval.
+The worker restores it to 66, one step from the simplest value 65.
+Callback 11 gives `[[false,35],[false,66]]`.
+
+Reversing the fields puts the two different integer bounds first,
+preventing that whole-pair copy. The [tests](tuple-check.sh) also
+exercise a nested negative interval where the replacement is −66.
+
+## Send two recordings in a row
+
+A 1,024-byte integer recording can require more than 8,192 characters
+when the request repeats the value as two decimal bounds and a failure
+threshold. The worker reads line-sequential records and consumes all
+pieces of an oversized request before returning one error. The next
+line starts a new case. Run `make test` to check this with a 9,500-character
+request, a 71,000-character request and a final short request.

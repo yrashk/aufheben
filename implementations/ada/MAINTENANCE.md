@@ -1,0 +1,162 @@
+# Maintenance
+
+## Why keep one reading?
+
+Suppose the meter should always read zero. Send this check to the worker.
+
+```sh
+build/worker <<'EOF'
+{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"shrink":true,"fail_at":1}}
+EOF
+```
+
+The first packet `[3,1,10,4]` contains three readings totaling **15**.
+An empty packet passes. Keeping just the first reading still trips the
+meter, and changing that reading to zero makes the check pass. The final
+`[1,1]` means one reading of **1**.
+
+Change the seed to `275`. This time the readings are **7, 3, 3**.
+Look for the two accepted steps. First the meter still trips on **7**
+alone, then it still trips when the reducer lowers **7** to **1**.
+The two interrupted `[7]` attempts between them treat 7 as a count
+without any readings to follow it.
+
+Use `Rule => Total_To_Unit` with `Fail_At => 1` in `Hegel.Counted.Run`.
+
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. The first number says to read two
+values. Their total is **7**. The trailing 8 belongs to an older check
+and drops out of the new recording.
+
+```sh
+build/worker <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return the draws `[2, 3, 4]` and the same shorter
+recording. Change `multiple_of` to 2 in the second request. A total
+of 7 fails that filter, so the worker returns an error before checking
+the failure window.
+
+After `Replay_Counted`, call `Counted_Total (Data)` to add the readings.
+Use `Counted_Fails (Data, 7, 7, Multiple_Of => 7, By_Total => True)`
+to check the inclusive window. A rejected filter raises `Constraint_Error`.
+
+## Crossing the signed 64-bit boundary
+
+The following interval extends 100 integers on either side of −2⁶³.
+With seed 42 the first draw is the endpoint closest to zero. The
+second is −2⁶³ − 15, which the worker returns as
+`["integer","-9223372036854775823"]` to preserve every digit.
+
+```sh
+echo '{"seed":42,"budget":4,"program":{"kind":"integer","lo":["integer","-9223372036854775908"],"hi":-9223372036854775708}}' | build/worker
+```
+
+Use `Draw_Integer (TC, -2**63-100, -2**63+100)` in a property.
+The native tests also check an 80-bit interval and a narrow interval
+at the minimum signed 128-bit value.
+
+## Weighted Booleans
+
+Call `Draw_Boolean (TC, 0.25)` to choose true with probability one
+quarter. Omitting the probability requests a fair draw. Both endpoints
+are forced and leave the random stream untouched. Interior probabilities,
+even the smallest positive binary64 value, consume one word.
+
+The worker matched all 30 ranked weighted histories and all 128
+supplemental probes. The latter cover adjacent probabilities across the
+decision boundary, forced endpoints and agreement with a fair Boolean.
+
+## Nested Boolean tuples
+
+With seed 3 and budget one, the first two fair draws are false and true.
+The forced endpoints between them add choices without advancing the stream.
+Run this example from the implementation directory.
+
+```sh
+build/worker <<'JSON'
+{"seed":3,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"weighted","p":0.0},{"kind":"boolean"}]}]}}
+JSON
+```
+
+The callback receives `[false, [true, false, true]]`. Its four choice nodes
+appear in draw order. The worker matched 192 supplemental histories
+across plain, forced, fair and weighted insertions. Tuple generation
+supports Boolean and bounded integer leaves and nesting depth up to 32.
+
+### Copying repeated tuples
+
+After ten callbacks the runner can copy choices between matching spans.
+The [native regression](tests.adb) uses the layout `[[?,?],[?,?]]`
+and probabilities 0.5, 0, 0.5 and 1. The first flags have equal
+probabilities, so the two pairs can be copied. The second flags are
+forced at their destinations. With seed 0 and budget 16 the last
+callback receives `[[true, false], [true, true]]`.
+
+The worker matched 192 copy histories and 96 repeated-block histories,
+plus 72 fresh block histories at seed 1466002. These include budgets
+through 32. The copy scheduler supports fixed tuples.
+
+### Mixed integer and Boolean tuples
+
+Use `?` for a Boolean and `#` for a bounded integer. The native test
+uses `[[?,[#,?]],[?,[#,?]]]` with fair flags and intervals 33…36 and
+−68…−65. At seed 1467011 the tenth callback yields
+`[[false,[35,true]],[true,[-67,false]]]`. Copying the left block into
+the right produces `[[false,[35,true]],[false,[-66,true]]]`. The
+copied 35 falls outside the destination interval, so it becomes −66,
+one step from the closest endpoint to zero.
+
+## Replay beyond the compiler’s integer range
+
+The example above uses Ada’s `Big_Integer` type. In GNAT 14 even that
+type has a limit. For a sensor whose readings can exceed 6,432 bits,
+use `Replay_Decimal` with signed decimal bounds. Its `Value` is an
+unbounded string. Use `Less` to compare two readings in numeric order.
+
+After building the worker, run the [regression](../../properties/test_ada_recordings.py)
+from `properties/` with `python -m unittest test_ada_recordings`. It replays
+both signs across the limit and finishes with zero in the same worker.
+
+## Keep the worker open between requests
+
+Run `python3 test_pipe.py` after building. The test pads a replay request
+to several widths and reads each reply before sending the next line.
+At 2,000 characters the old reader waited for another request. A test
+that closed the input after every example missed the problem.
+
+## Build and check
+
+Tested with GNAT 14.2.0 on x86-64 Linux. Install the system zlib development
+package for replay (on Debian, `zlib1g-dev`). From this directory run
+
+```sh
+./build.sh
+build/example
+build/tests
+```
+
+The tests check deterministic draws, a budget of one, singleton entropy,
+the eleventh dependent callback from F221, a 512-case range property and
+an intentionally false Boolean property.
+
+The JSON-lines worker at `build/worker` accepts Boolean, integer, divisibility
+filter and dependent triple generation programs. It emits the callback
+history including choice constraints and supports lossless tagged numbers.
+A fresh comparison from the repository's properties directory
+matched 204 histories with hegeltest 0.6.1 and libhegel 0.53.8.
+
+```bash
+args=()
+for family in boolean integer wide dependent sparse exhausted integer-edges dependent-edges unsigned64 integer-tails dependent-unsigned integer-landmarks dependent-span integer-upper-seam integer-int63 dependent-compact dependent-pool; do
+    args+=(--family "$family")
+done
+python differential.py "${args[@]}" --cases 12 --seed 1452901 --vary-budget --out /tmp/ada-fresh.json --worker ../implementations/ada/build/worker
+```
+
+See [implementation notes](NATIVE.md) for coverage limits.

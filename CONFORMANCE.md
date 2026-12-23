@@ -419,7 +419,7 @@ List shrinking specializes in nonnegative element sums. See the
 F# matched 673 frozen runs, 23,210 callbacks and 198 replays. It skips
 66 programs for recursive trees, floating point, text and binary data.
 All ten workers matched the [256-input address campaign](properties/reports/fsharp-addresses.json)
-including the new IPv4 boundary family. The [F# address checks](implementations/fsharp/README.md#addresses)
+including the new IPv4 boundary family. The [F# address checks](implementations/fsharp/MAINTENANCE.md#addresses)
 also cover 606 historical inputs and four reduced examples.
 
 ## F# recursive generation
@@ -530,7 +530,7 @@ matched [256 fresh programs](properties/reports/cpp-dependent.json),
 including the new dependent-span family. The default suite now has
 67 families. The C++ native suite passed with undefined behavior
 sanitization, including strict rejection of mismatched replay choices.
-See [scope and reproduction](implementations/cpp/README.md#dependent-integers).
+See [scope and reproduction](implementations/cpp/EXAMPLES.md#dependent-integers).
 
 ### C++ collection generation and failure replay
 
@@ -591,7 +591,7 @@ with varied budgets. From properties run
 C++ matched 633 frozen traces, 21,498 callbacks and 198 failure
 replays. It skips 106 traces. All eleven worker paths matched the
 [288 IP programs](properties/reports/cpp-ip.json) and [160 UUID programs](properties/reports/cpp-uuid.json).
-The C++ [IP rerun](implementations/cpp/README.md#ip-addresses) matched
+The C++ [IP rerun](implementations/cpp/MAINTENANCE.md#ip-addresses) matched
 1,428 generated inputs and one reduced regression including those 288.
 The native tests passed under GCC 14.2.0 with undefined behavior
 sanitization. Both C++ and the pinned Python oracle replayed explicit
@@ -762,7 +762,7 @@ Java passed 522 frozen traces (17,381 calls), skipped 217 and passed
 all 198 failure replays plus 13 JUnit tests. Twenty-four prior reports
 provided 2,055 generated cases and three reduced witnesses, all matching.
 All twelve workers matched [256 new dependent programs](properties/reports/java-dependent.json)
-across four families. See [the Java commands](implementations/java/README.md#dependent-draws).
+across four families. See [the Java commands](implementations/java/MAINTENANCE.md#dependent-draws).
 
 ### Java list shrinking
 
@@ -1173,7 +1173,7 @@ public seed and integer limits still apply.
 
 ### Shifted divisibility and OCaml shrinking
 
-[Native OCaml](implementations/ocaml/README.md#scalar-shrinking) now matches
+[Native OCaml](implementations/ocaml/MAINTENANCE.md#scalar-shrinking) now matches
 398 complete fixture runs (13,587 callbacks), 134 explicit replays and
 skips 341 histories. All 134 replays also passed as complete histories.
 The scalar reducer matched 3,992 generated entries and eight reductions,
@@ -1222,7 +1222,7 @@ baseline counts still report the original 29 differences.
 
 ### Native OCaml variable lists
 
-[Native OCaml](implementations/ocaml/README.md#variable-length-lists)
+[Native OCaml](implementations/ocaml/MAINTENANCE.md#variable-length-lists)
 matched 523 complete runs with 18,096 callbacks and 198 failure replays.
 216 runs remain outside its verifier. The [480 new cases](properties/reports/ocaml-lists.json)
 matched OCaml, Racket, both Python paths, Go, Nim, Julia, Ruby, C++, Java,
@@ -1317,7 +1317,7 @@ were checked separately against callback projections, including the F76 case.
 ### Clojure fixed vectors and cross-port gaps
 
 Clojure now verifies 400 fixture runs, 13,620 callbacks and 134 replays.
-339 runs are skipped. The [pair tests](implementations/clojure/README.md#fixed-vectors-and-pair-shrinking)
+339 runs are skipped. The [pair tests](implementations/clojure/MAINTENANCE.md#fixed-vectors-and-pair-shrinking)
 matched 1,216 historical programs and three reductions, then 384 fresh
 cases. Standalone replay covered 42 positive and 42 negative variants.
 The 96 fixed-vector generation cases matched all 15 native worker paths.
@@ -2259,7 +2259,7 @@ existing families on both C++ workers, Go, Racket, Ruby, Nim, Julia and
 both Python paths. Each path matched 136 independent failure replays and
 136 changed predicates. The adapted worker matched 546 of 978 matrix
 cases. Its public API includes more collection generators than this worker
-currently exercises. See the [tested scope](implementations/cpp/adapted/README.md#collections-and-failure-replay).
+currently exercises. See the [tested scope](implementations/cpp/adapted/EXAMPLES.md#collections-and-failure-replay).
 
 ### Adapted C++ nested generators
 
@@ -2474,7 +2474,7 @@ SBCL 2.5.2 now matches 69 of 167 complete families and 414 of 1,002
 inputs. The 14 additional families cover bounded lists, tuples, branches,
 aliasing and nested records. The standalone verifier matched 550 runs,
 18,247 callbacks and 134 failure replays with 189 skips. The
-[collection campaigns](implementations/sbcl/README.md#collection-campaigns)
+[collection campaigns](implementations/sbcl/MAINTENANCE.md#collection-campaigns)
 compared 3,016 generated programs and 13 reductions on both SBCL and
 Racket with zero differences. This includes the reduced regressions
 for [whole pairs](properties/reports/sbcl-records-before.json) and
@@ -2488,7 +2488,7 @@ shrinking remains open in SBCL.
 
 GHC 9.12.2 passed 16 native examples, including the three unchanged
 Zizek examples. The verifier matched 550 frozen runs, 18,247 callbacks
-and 134 replays, with 189 skipped. The [collection campaigns](implementations/haskell/README.md#collection-campaigns)
+and 134 replays, with 189 skipped. The [collection campaigns](implementations/haskell/MAINTENANCE.md#collection-campaigns)
 matched 3,048 generated inputs and nine reductions on Haskell, SBCL and
 Racket. Separately, Haskell matched 1,478 historical scalar and list
 failure replays and the passing events and consumed tapes for all
@@ -2511,7 +2511,7 @@ completed differences.
 On Clojure 1.12.6 and OpenJDK 21.0.13, each frontend passed 317 assertions
 in 11 tests and five selected unmodified upstream test forms. Each
 verifier matched 564 runs, 19,159 callbacks and 134 failure replays with
-175 skips. The [cross-check](implementations/clojure/README.md#nested-collections-and-replay)
+175 skips. The [cross-check](implementations/clojure/EXAMPLES.md#nested-collections-and-replay)
 covered both paths and Racket with 3,540 generated inputs, ten reductions,
 119 replays and 119 changed predicates per path. It includes the
 [BigInt size regression](properties/reports/clojure-flatmap-before.json).
@@ -2523,7 +2523,7 @@ shrinking beyond fixed integer pairs remains open.
 The 30-path matrix now has 19,276 matching programs, 10,784 unavailable
 or errored runs and zero differences among completed comparisons.
 Zig 0.14.1 gained three complete families (18 cases), reaching 58/167
-families and 355/1,002 matches. Its [pair and tape checks](implementations/zig/README.md#replay-and-pair-checks)
+families and 355/1,002 matches. Its [pair and tape checks](implementations/zig/MAINTENANCE.md#replay-and-pair-checks)
 include 384 new varied-budget programs, 906 strict replay controls and
 128 fresh integer tapes. General variable-length shrinking remains open.
 
@@ -2543,7 +2543,7 @@ populations, dictionaries and their capacity boundary, dependent Boolean
 lists, integer filters, filter boundaries and discarded draws. Across 30
 paths the matrix records 19,330 matches, 10,730 unavailable or errored runs
 and zero completed differences. The standalone Zig corpus still skips
-185 runs. See [limits and commands](implementations/zig/README.md#positions-dependent-lists-and-filters).
+185 runs. See [limits and commands](implementations/zig/EXAMPLES.md#positions-dependent-lists-and-filters).
 
 Zig, Racket and native Python matched 1,028 collection programs and
 three reductions each. Against hegeltest 0.6.1 and libhegel 0.53.8, all
@@ -2563,7 +2563,7 @@ independent replays with 166 unsupported runs. Across all 30 paths the
 matrix records 19,664 matches and 10,396 unavailable or errored runs,
 with zero differences in completed comparisons.
 
-The [Swift campaigns](implementations/swift/README.md#collections-and-filter-retries)
+The [Swift campaigns](implementations/swift/EXAMPLES.md#collections-and-filter-retries)
 covered 2,052 generated programs (1,504 fresh and 548 saved) and six
 reductions per checker. Each also matched 906 independent list replays,
 906 changed predicates, 64 saved mixed tapes and 128 fresh ones. These
@@ -2585,7 +2585,7 @@ callbacks and 134 replays, skipping 166 unsupported runs. The 30-path
 matrix has 19,849 matches, 10,211 unavailable or errored runs and zero
 differences among completed comparisons.
 
-The [Odin guide](implementations/odin/README.md#collections-and-fixed-pairs)
+The [Odin guide](implementations/odin/MAINTENANCE.md#collections-and-sum-reduction)
 records the commands, replay checks and bounds. Odin, Racket and both
 Swift paths matched 1,504 fresh collection programs each. To repeat
 after generating the two reports, run from `properties/` in Bash.
@@ -2613,7 +2613,7 @@ sequences, branch aliases, sets and distinct lists. Across the 30 paths,
 19,915 cases matched, 10,145 were unavailable or errored and none differed
 among returned traces.
 
-[Commands and limits](implementations/zig/README.md#nested-choices-and-uniqueness)
+[Commands and limits](implementations/zig/EXAMPLES.md#nested-choices-and-uniqueness)
 cover 1,424 generated programs and one minimized regression on Zig, Odin,
 both Swift paths and Racket against hegeltest 0.6.1 and libhegel 0.53.8.
 The [distinct integer check](properties/README.md#distinct-integer-traces)
@@ -2629,7 +2629,7 @@ nine filter, position sampling and dependent collection families.
 Across 30 paths the matrix records 20,017 matches, 10,043 unavailable
 or errored runs and zero differences among returned traces.
 
-[Reproduction commands](implementations/sbcl/README.md#retry-and-position-checks)
+[Reproduction commands](implementations/sbcl/MAINTENANCE.md#retry-and-position-checks)
 cover 1,376 fresh programs against hegeltest 0.6.1 and libhegel 0.53.8,
 including the 512 checked on both ports. The
 [filter validator](properties/README.md#filter-trace-validation) checks
@@ -2647,7 +2647,7 @@ differences among returned traces.
 The [initial Lean worker](properties/reports/lean-spans-before.json)
 registered extra sample and branch spans. The corrected implementation
 matched all 864 programs and seven reductions, including F158. See
-[Lean reproduction commands](implementations/lean/README.md#structural-choices-and-replay)
+[Lean reproduction commands](implementations/lean/EXAMPLES.md#structural-choices-and-replay)
 and the [Haskell guide](implementations/haskell/README.md) for campaigns
 against hegeltest 0.6.1 and libhegel 0.53.8. General collection shrinking,
 recursive trees and broader public API coverage remain open.
@@ -2664,7 +2664,7 @@ up from 73. They share a native engine. The matrix now has 20,560 matches,
 9,500 unavailable or errored cases and no differences among returned
 traces across 30 paths.
 
-Both passed the [collection campaigns](implementations/rust/README.md#structural-collections-and-binary-trees)
+Both passed the [collection campaigns](implementations/rust/EXAMPLES.md#structural-collections-and-binary-trees)
 and [15-path binary tree checks](properties/README.md#binary-tree-attempts)
 against hegeltest 0.6.1 and libhegel 0.53.8. General recursive shrinking,
 nonbinary recursion and full public API coverage remain open.
@@ -3333,7 +3333,7 @@ and the corresponding 576 changed-domain controls were rejected. These
 checks cover unconditional failure replay. General float shrinking and
 broader frontend API compatibility remain open.
 
-The [Rust adaptation](implementations/rust/adapted/README.md#public-float-generators)
+The [Rust adaptation](implementations/rust/adapted/EXAMPLES.md#public-float-generators)
 also passed the pinned float test macro for both widths, 24 tests in
 total. After adding builder flags, each Rust path again matched 739
 frozen runs, 25,261 callbacks, 198 failure replays, 2,169 float histories,
@@ -3365,7 +3365,7 @@ The [expanded float comparison](properties/reports/float-expanded-matrix.json)
 matched 3,465 histories on each of 23 frontend paths, or 79,695 comparisons.
 The 69 mixed programs at seed 1452085 passed on both Clojure, OCaml and
 Swift paths. Zig rejected a two-field float and Boolean tuple. At a9ec221
-it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/README.md#mixed-primitive-tuples).
+it passed the same 69 programs and 262 more in the [Zig campaigns](implementations/zig/EXAMPLES.md#mixed-primitive-tuples).
 The [decimal endpoint check](properties/README.md#binary64-endpoint-sweep)
 also includes SBCL and the two reductions from its decimal parser bug.
 
@@ -3550,7 +3550,7 @@ All 33 paths matched [2,070 unsigned and dependent histories](properties/README.
 V and Racket also [replayed 323 historical failures](properties/reports/v-wide-replay.json)
 and checked 323 changed predicates each. They skipped 60 nonfailures.
 That earlier replay comparison allowed different compression bytes.
-See the [V replay instructions](implementations/v/README.md#wide-failure-tapes).
+See the [V replay instructions](implementations/v/EXAMPLES.md#wide-failure-tapes).
 
 The [wide integer comparison](properties/README.md#wide-integer-generation)
 matched 1,653 histories and 126 targeted interval placements per path
@@ -3930,7 +3930,7 @@ and zero differences. The standalone verifier matched 739 generation
 histories and 198 failure replays, with no skips. Three additional
 [catalog comparisons](properties/README.md#rattle-catalog-recheck)
 matched 12,240 histories and 4,268 independent replays. These are finite
-tests. The [proof boundary](implementations/rattle/README.md#current-native-evidence)
+tests. The [proof boundary](implementations/rattle/MAINTENANCE.md#current-native-evidence)
 covers specified functions and methods, leaving whole-worker equivalence open.
 
 ### Initial measurements
@@ -3949,7 +3949,7 @@ for 785 and differed on none of the returned traces. It matched all six
 inputs for 29 of 168 families. Collection shrinking, compressed output,
 wide generation and floating-point choices were open at that revision.
 
-The [extended contracts](implementations/rattle/README.md#additional-checked-kernels)
+The [extended contracts](implementations/rattle/MAINTENANCE.md#additional-checked-kernels)
 add multiply-high sampling equivalence, minimum signed byte widths,
 one-byte and Boolean round trips, and an independent total binary search
 for the least failing nonnegative threshold choice. Both native targets
@@ -3957,7 +3957,7 @@ passed again (18 tests). A rerun at 178859c matched the earlier matrix
 results on the same 1,008 inputs. The [negative control](properties/reports/rattle-control.json)
 detected every deliberately altered forced flag.
 
-The [signed replay campaign](implementations/rattle/README.md#signed-64-bit-replay-probes)
+The [signed replay campaign](implementations/rattle/MAINTENANCE.md#signed-64-bit-replay-probes)
 checks compressed input as well as raw envelopes. All 1,042 valid responses
 matched and all 640 invalid probes were rejected after widening scalar
 replay to signed 64-bit values. This adds a checked identity and rejection

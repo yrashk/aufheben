@@ -1,11 +1,21 @@
-# Adapted Ruby generators
+# Ruby · Hegel::Generators
 
-## Reuse a generator for two rolls
+<!-- manual:1 -->
 
-Create one generator for a die and draw from it twice. Each draw is recorded
-separately.
+Roll two dice and check the total. Can a legal roll ever score less than two or more
+than twelve?
 
-[Set the Ruby load path](#set-the-ruby-load-path)
+## Set up
+
+Use Ruby 3 with the local library on the load path. Start at the repository root.
+
+```sh
+cd implementations/ruby/meganemura-adapted
+```
+
+## Write a property
+
+Open [dice.rb](dice.rb).
 
 ```ruby
 require "hegel"
@@ -17,54 +27,58 @@ Hegel.test(seed: 7, test_cases: 32) do |tc|
 end
 ```
 
-### What to expect
+Both draws include one and six. Reuse the generator to give both dice the same
+bounds. Raising an exception marks a failing roll.
 
-Run `ruby -Ilib dice.rb` here. The sum can be as low as 2. Change the lower
-bound to 3 to see that counterexample.
-
----
-
-## Set the Ruby load path
-
-Use this frontend alone on the load path with CRuby 3.4.6. From this directory run
+## Run it
 
 ```sh
-ruby --disable-gems -Ilib -rhegel -e 'Hegel.test(seed: 7) { |tc| tc.draw(Hegel::Generators.integers(min_value: 1, max_value: 9)) }'
-ruby --disable-gems verify.rb
-ruby -Ilib test/hegel/test_generators.rb
-ruby -Ilib test/native_test.rb
+ruby -Ilib dice.rb
 ```
 
-The worker uses upstream constructors for integers, booleans, constants,
-sampling, arrays, alternatives and tuples. Other generators use the
-shared Ruby builders. The public runner, reducer and replay codec are
-local. The worker exercises the generators through the shared portable
-interpreter. The API tests separately exercise Hegel.test and reject
-a replay after changing the failure predicate. The upstream settings
-profiles, state machines, grammar support and framework integrations
-remain outside this subset.
+All 32 rolls pass silently.
 
-The [recursive replay checks](../README.md#recursive-generation) use the
-shared recursive builder with adapted tuple and integer constructors.
-The worker returns the consumed tape, including abandoned attempts.
-General recursive shrinking remains open.
+## See it fail
 
-The verifier matched 763 frozen runs, 26,554 callbacks and 220 replays.
-For the fresh campaign, run from properties in the oracle environment
-with Ruby on PATH. Generate the two dependent reports as described in
-[the sampling checks](../../../properties/README.md#dependent-sampling-cutoff).
+Change `2..12` to `3..12` and run again. Two ones now raise `impossible roll`.
+Restore the lower limit.
 
-```bash
-adapter=../implementations/ruby/meganemura-adapted/worker.rb
-python differential.py --family integer --family boolean --family dependent-pool \
-  --family list --family branch --family tuple-copies --family mixed-records \
-  --family threshold --family unique --family affine-copies --family weighted \
-  --family bigint --cases 32 --vary-budget --seed 721155812 --out /tmp/rb152.json \
-  --worker ruby --disable-gems "$adapter"
-python recheck.py /tmp/rb152.json reports/dependent-compact-before.json \
-  /tmp/dep150.json /tmp/pool151.json --worker "ruby --disable-gems $adapter" \
-  --worker 'ruby --disable-gems ../implementations/ruby/worker.rb'
-python matrix.py --out /tmp/rbmatrix152.json \
-  --worker ruby-meganemura-adapted "ruby --disable-gems $adapter" \
-  --worker ruby 'ruby --disable-gems ../implementations/ruby/worker.rb'
+## Try it yourself
+
+Try eight-sided dice. Change both the maximum roll and the largest legal total.
+
+## Test a function
+
+Create `score.rb`. A scoring function should give the same answer in either order.
+
+```ruby
+require "hegel"
+
+die = Hegel::Generators.integers(min_value: 1, max_value: 6)
+def score(a, b)
+  a + b
+end
+
+Hegel.test(seed: 7, test_cases: 32) do |tc|
+  a = tc.draw(die)
+  b = tc.draw(die)
+  raise "order matters" unless score(a, b) == score(b, a)
+end
 ```
+
+```sh
+ruby -Ilib score.rb
+```
+
+The script exits silently. Replace addition with subtraction. A one and a two would
+score −1 in one order and 1 in the other.
+
+## What could still pass?
+
+A score of zero on every roll is independent of order. Fix the score of two ones at two, then require that increasing one die by one increases the score by one. Only increase rolls below six.
+
+## Repeat a failure
+
+Keep seed 7 and the 32-roll budget. Run `ruby -Ilib score.rb` again with the broken
+function. Keep both draws in their original order so the same pair fails. Restore
+addition and confirm the exception disappears.

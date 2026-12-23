@@ -224,14 +224,6 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 }
 
 /* Keep the example and its expected outcome together on narrow screens. */
-.profile .lesson{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.35fr);gap:clamp(24px,5vw,70px);align-items:start;border-block:1px solid var(--ink);padding:36px 0 42px;margin-top:28px}
-.lesson h3{font-size:clamp(32px,3.4vw,50px);line-height:1.04;text-wrap:balance}
-.lesson-copy{font-size:19px;line-height:1.52}
-.lesson-copy p{margin:14px 0 0}
-.lesson-copy code{font-size:.85em;background:#eae5d8;padding:1px 4px;border-radius:3px}
-.expect{margin-top:28px;border-left:3px solid #267463;padding-left:18px;color:var(--dim);font-size:17px}
-.expect h4{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:1px;color:#215f51;margin:0}
-.expect p{margin-top:6px}
 .listing{min-width:0}
 .listing .codehead{padding:12px 20px;background:#323932;color:#e8eadf;border-bottom:1px solid #535e54}
 .listing .codehead a{color:#c8dfd8}
@@ -242,12 +234,7 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .profile .reading h3{font-size:clamp(24px,2.2vw,31px);margin-top:1.5em}
 .profile .reading .prose pre{font-size:14px;line-height:1.55}
 @media(max-width:850px){
-  .profile .lesson{display:flex;flex-direction:column;align-items:stretch;padding:24px 0}
-  .lesson-copy{display:contents}
-  .lesson-copy p{margin-top:0}
-  .listing{order:1}
   .listing pre{padding:14px;font-size:13px}
-  .expect{order:2;margin:0}
 }
 .listing .codehead button{font:inherit;color:#fff;background:transparent;border:1px solid #899f93;border-radius:4px;padding:6px 10px}
 .listing .codehead button:is(:hover,:focus-visible){background:#c8dfd8;color:#20251f}
@@ -264,8 +251,6 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
   .reading aside .chapter-search{padding-bottom:6px}
 }
 .reading .listing{margin:1.25em 0 1.5em}
-.lesson-copy .lesson-link{display:inline-flex;align-items:baseline;gap:.55em;font-size:16px;font-weight:600;text-underline-offset:4px}
-.lesson-link::after{content:"↓";font-family:var(--mono)}
 .receipt{border-bottom:1px solid var(--line)}
 .receipt summary{position:relative;padding:18px 46px 18px 0;font-size:18px;font-weight:600}
 .receipt summary:after{top:10px}
@@ -284,3 +269,13 @@ footer .brand{width:100%}footer{gap:12px;font-size:11px}
 .reading aside a.found{border-left:2px solid var(--red);padding-left:10px}
 .reading aside .match{display:block;color:var(--dim);font:13px/1.5 var(--mono);margin:4px 0;overflow-wrap:anywhere}
 .reading aside mark{background:#f6d9a2;color:var(--ink)}
+
+/* The same sequence of tasks in every language. */
+.profile #start{counter-reset:task}
+.profile #start>p:first-child{font:400 clamp(22px,2vw,29px)/1.35 var(--serif);margin-top:0}
+.profile #start h3{counter-increment:task;border-top:1px solid var(--line);padding-top:22px}
+.profile #start h3:before{content:counter(task,decimal-leading-zero);color:var(--red);font:15px var(--mono);letter-spacing:.04em;margin-right:14px}
+.profile .supplement{border-top:1px solid var(--line);margin-top:24px}
+.profile .supplement>summary{position:relative;padding:18px 30px 18px 0;font:500 26px var(--serif)}
+.profile .supplement>summary:after{top:18px}
+.profile .receipt{max-width:100%;margin:0}

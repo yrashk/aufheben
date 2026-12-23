@@ -15,7 +15,7 @@ The independent hegeltest package exports hegel. Its procedural macro, stream, r
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
@@ -95,7 +95,7 @@ Both frontends expose [counted sequences](src/counted.rs) on the shared
 case. The reducer invokes the callback on shorter prefixes to discover
 the smallest failing count. It retries passing shorter counts with fresh
 suffixes, reduces repeated elements together and records partially consumed
-probes. See [the supported bounds](README.md#counted-sequences).
+probes. See [the supported bounds](MAINTENANCE.md#counted-sequences).
 The shared worker also checks that affine replay has a failure predicate.
 
 Both paths use [address and UUID generators](src/addresses.rs) on the
@@ -136,7 +136,7 @@ The [shared worker](src/bin/check.rs) calls each frontend’s
 `draw_counted` and sums the returned packet after index zero in
 `IBig`. Both worker test suites include
 `counted_sum_excludes_count_and_trailing_choice`.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

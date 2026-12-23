@@ -684,8 +684,8 @@ class CatalogTest(unittest.TestCase):
         for key, row in (workers | others).items():
             self.assertEqual(row['matched'], 544, key)
         folder = DOCS.parent / 'implementations/dart'
-        self.assertIn((folder/'offsets.dart').read_text(), (folder/'README.md').read_text())
-        self.assertIn((folder/'recorded.dart').read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/'offsets.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'recorded.dart').read_text(), (folder/'EXAMPLES.md').read_text())
         crossing, versions = read('zig-extra-matrix')
         identical, cross_paths = read('translated-crossing')
         self.assertEqual(crossing, identical)
@@ -806,9 +806,9 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(replay['sources'], sources)
         self.assertEqual(replay['workers'], dict.fromkeys(four.keys() | clever.keys(), {'matched':start}))
         folder = DOCS.parent/'implementations/dart'
-        self.assertIn((folder/'between.dart').read_text(), (folder/'README.md').read_text())
-        self.assertIn((folder/'replay.dart').read_text(), (folder/'README.md').read_text())
-        self.assertIn((folder/'interval.dart').read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/'between.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'replay.dart').read_text(), (folder/'EXAMPLES.md').read_text())
+        self.assertIn((folder/'interval.dart').read_text(), (folder/'EXAMPLES.md').read_text())
 
     def test_address_controls(self):
         from build import supplemental_data
@@ -847,7 +847,7 @@ class CatalogTest(unittest.TestCase):
                          dict(start=0, count=192, sha256=sha256(raw).hexdigest())})
         self.assertEqual(replay['workers'], {'blood': {'matched': 192}})
         folder = DOCS.parent/'implementations/dart'
-        self.assertIn((folder/'addresses.dart').read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/'addresses.dart').read_text(), (folder/'EXAMPLES.md').read_text())
 
     def test_mixed_block_evidence(self):
         from build import supplemental_data
@@ -1156,7 +1156,8 @@ class CatalogTest(unittest.TestCase):
 
     def test_clever_property_is_the_checked_law(self):
         package = DOCS.parent / 'implementations/clever'
-        snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
+        snippets = (package / 'README.md').read_text().split('```clever\n')[1:2]
+        snippets += (package / 'EXAMPLES.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
                 'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay',
                 'uuidVersionFour', 'floatTape']
@@ -1182,24 +1183,25 @@ class CatalogTest(unittest.TestCase):
     def test_first_property_matches_linked_program(self):
         for port, filename in {
             'ada': 'example.adb', 'blood': 'example.blood', 'cobol': 'example.cob',
-            'dart': 'example.dart', 'fortran': 'example.f90', 'pascal': 'example.pas',
+            'dart': 'example.dart', 'fortran': 'duration.f90', 'pascal': 'balance.pas',
             'lira': 'test.fi',
         }.items():
             with self.subTest(port=port):
                 folder = DOCS.parent / 'implementations' / port
-                intro = (folder / 'README.md').read_text().split('\n---', 1)[0]
+                intro = (folder / 'README.md').read_text().split('## Write a property', 1)[1]
                 self.assertIn(f']({filename})', intro)
                 snippet = intro.split('```')[1].split('\n', 1)[1].rstrip()
                 self.assertIn(snippet, (folder / filename).read_text())
 
     def test_blood_property_examples_match_runnable_source(self):
         package = DOCS.parent / 'implementations/blood'
-        guide = (package / 'README.md').read_text().split('## Build the worker')[0]
+        guide = (package / 'README.md').read_text().split('## Test a function')[0]
+        guide += (package / 'EXAMPLES.md').read_text().split('## Shrink a variable-length list')[0]
         snippets = [block.split('```', 1)[0].rstrip() for block in guide.split('```blood\n')[1:]]
         self.assertEqual(len(snippets), 3)
         self.assertEqual('\n\n'.join(snippets) + '\n', (package / 'example.blood').read_text())
 
-        branch = (package / 'README.md').read_text().split('## Independent child streams')[1]
+        branch = (package / 'EXAMPLES.md').read_text().split('## Independent child streams')[1]
         code = branch.split('```blood\n')[1].split('```')[0]
         self.assertIn(code, (package / 'branches_tests.blood').read_text())
 
@@ -1705,13 +1707,13 @@ class CatalogTest(unittest.TestCase):
             self.assertLess(body.index('id="start"'), body.index('id="sample"'))
             self.assertLess(body.index('id="sample"'), body.index('id="native"'))
             lesson = body.split('id="start"', 1)[1].split('</section>', 1)[0]
-            self.assertIn('What to expect', lesson)
+            for heading in ('Write a property', 'Run it', 'See it fail', 'Test a function',
+                            'What could still pass?', 'Repeat a failure'):
+                self.assertIn(heading, lesson)
             self.assertEqual(body.count('id="replay-example"'), 1)
             self.assertIn('properties.html#list-prefix', body)
             self.assertIn('id="list-prefix"', pages['properties.html'])
-            setup, = re.findall(r'href="#([^"]+)" class="lesson-link"', lesson)
-            self.assertEqual(body.count(f'id="{setup}"'), 1)
-            self.assertEqual(lesson.count('class="language-'), 1)
+            self.assertEqual(lesson.count('class="language-'), 5)
             self.assertIn('<span class=', lesson)
             self.assertNotIn('class="err"', lesson)
             if p["project"] == "adapted":

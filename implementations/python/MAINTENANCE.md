@@ -1,0 +1,186 @@
+# Maintenance
+
+## Install in a virtual environment
+
+**Native adaptation.** This frontend retains upstream code and runs on a local engine.
+The native package runs without Hegel’s Rust core. [Source history and tests](NATIVE.md)
+
+This experimental package provides the `hegel` import using Python 3.11+
+and the standard library. Install it in its own environment because the
+upstream package also owns the `hegel` import.
+
+```sh
+python3 -m venv /tmp/aufheben-python
+/tmp/aufheben-python/bin/python -m pip install .
+```
+
+## Evidence
+
+From this directory, run the native corpus verifier and self-hosted
+properties without site packages. The selected upstream tests need pytest.
+
+```sh
+python3 -S -m unittest -q test_engine test_frontend
+/tmp/aufheben-python/bin/python -m pip install pytest
+/tmp/aufheben-python/bin/python -m pytest -q tests/test_labels.py \
+    tests/test_generators_numeric.py tests/test_generators_collections.py \
+    tests/test_generators_combinators.py tests/test_generators_composite.py
+```
+
+Tested on CPython 3.12.14. The worker and native verifier matched 739
+frozen runs. The verifier replays 198 failure blobs. The local tests
+include a false property that shrinks to 10, replay against a changed
+predicate, and seed sweeps for scalar float and unique set shrinking.
+The five upstream files passed 96 tests on the latest run. They use random
+seeds. Earlier runs exposed intermittent failures. Run them repeatedly.
+
+From the [oracle environment](../../properties/README.md), in `properties/`:
+
+```sh
+python -S conformance.py --worker python -S ../implementations/python/worker.py
+python differential.py --replay-all reports/python-37.json --worker python -S ../implementations/python/worker.py
+```
+
+The [first campaign](../../properties/reports/python-first.json) matched
+875 generated inputs. Historical replay also matched all 3,224 inputs
+from the six original campaigns and all 100 divisibility inputs.
+
+## Scope and origin
+
+The portable program interpreter and public frontend share the Python
+case stream, primitive samplers, mutation and replay code. The worker
+interprets the portable program directly. Its trace results do not imply
+full public API compatibility. The frontend has a separate callback
+scheduler. It supports basic properties, generation observations, integer
+shrinking and mixed primitive replay. Its fallback shrinkers for compound and
+floating-point values have no exact trace guarantee. Unsupported settings
+may currently be ignored. Full reporting, profile and database semantics,
+targeting, multiple failures, arbitrary-size distributions, advanced Unicode
+filters, grammars, recursion, temporal and stateful operations still require
+implementation or verification. The full upstream suite has not passed.
+
+The MIT-licensed [Python frontend](https://github.com/hegeldev/hegel/tree/d5c3c7388768de8c039a46bc09edb44344ec438f/frontends/python)
+and its top-level tests are preserved here, excluding the separate Hypothesis
+port. See LICENSE. The upstream bridge contract is recorded in
+`upstream-native.pyi`. This package replaces PyO3 with `hegel/_native.py`
+and adapts the frontend runner and package metadata. Engine algorithms
+derive from Aufheben's Racket port and Hegel, see LICENSE.hegel.
+
+## Public frontend comparison
+
+The second adapter executes the shared property callbacks through
+`hegel.run`, `tc.draw` and `hegel.observe`. It imports the local frontend
+and the portable property descriptions with site packages disabled.
+From `properties/` run
+
+```sh
+python -S conformance.py --worker python -S ../implementations/python/frontend_worker.py
+python differential.py --replay-all reports/python-37.json --worker python -S ../implementations/python/frontend_worker.py
+```
+
+The initial frontend check diverged on all 196 failures. Reporting shrink
+acceptance after each decision and scheduling list shrink attempts through
+the same callbacks brought all 684 frozen and 1,184 generated traces into
+agreement. These comparisons include final blobs and partial choice nodes.
+They do not check timing, span metadata, or every field of a shrink report.
+
+## Recursive generation
+
+The [tree campaign](../../properties/reports/trees.json) adds 300 inputs
+and six frozen runs. Both Python adapters matched the generated traces.
+Run the previous upstream pytest command with
+`tests/test_generators_recursive.py` added. The six files passed 108 tests
+in the latest run. The local suite now has nine tests and 690 frozen runs.
+The public API supports dynamic branch arities, retry budgets and depth
+limits. Only the binary-tree family has differential evidence for recursion.
+
+### Filtered characters
+
+The native frontend supports `g.characters` and `g.text` with ASCII,
+Latin-1 or UTF-8, code point bounds, inclusions and exclusions. Intervals
+exclude surrogate code points. Named category selection remains open.
+See [F35](https://yrashk.com/aufheben/findings.html#F35).
+
+## Mixed primitive failure replay
+
+Both Python workers accept the [tuple replay operation](../../properties/README.md#mixed-primitive-replay).
+The public adapter calls `hegel.run(..., reproduce_blob=...)` and reads the
+local handle's recorded choices to expose a final event. The direct adapter
+uses the portable interpreter. Both use the standard-library codec for
+raw and compressed integer, Boolean, binary64, byte and Unicode scalar
+choices. Raw float bits distinguish NaN payloads and the two zeros.
+The 19 native tests include changed predicates, incompatible primitive
+tapes, minimized Rust tuples and replay from a local failure observation.
+Exact mixed shrinking and stochastic replay remain open.
+
+## Cloned test cases
+
+The native handle now supports `tc.clone()` and nested children. Tests cover
+independent integer and Boolean draws, parent mutations, threaded draws,
+generation-only confirmations and explicit replay. The native verifier
+also runs nine [generation cases](../../properties/fixtures/clone-streams.json)
+and fifteen [shrink cases](../../properties/fixtures/clone-shrink.json).
+Run `python -S -m unittest -q test_engine test_frontend` in this directory.
+
+A replay can stop after creating children without drawing any values.
+The sum is then zero and each consumed child record is empty.
+Both Python workers matched all 42 [prefix checks](../../properties/clone_prefix.py).
+For an explicit changed threshold the workers return the completed passing
+callback and consumed tape. Removing the threshold still rejects replay.
+
+Shrinking supports a chain ending in one bounded integer and two root
+siblings created before drawing one bounded integer each, in either order.
+A chain can also end in two draws with identical integer bounds,
+including ranges that exclude zero. The two maxima can differ when
+both lower bounds are zero. Two siblings can use independent signed
+bounds. Longer child sequences, worker attribution, general child span
+labeling and nondeterministic replay remain open. The short DEFLATE encoder follows
+miniz_oxide 0.8.9 for single blocks through 8,192 bytes. Longer tapes use zlib. See [LICENSE.miniz](LICENSE.miniz).
+
+## Shrinking with required list elements
+
+Each Python path matched 88 generated programs and two reductions for
+lists with minima of three through five. Both also matched 90 independent
+replays and 90 changed predicates each. From `properties/`, generate the
+fresh cases and repeat the comparison with the pinned oracle.
+
+```sh
+python list_minima.py --worker "python -S ../implementations/python/worker.py" \
+  --seed 1451873 --cases 64 --out /tmp/python-minima.json
+python recheck.py reports/list-minima-before.json /tmp/python-minima.json \
+  --worker "python -S ../implementations/python/worker.py" \
+  --worker "python -S ../implementations/python/frontend_worker.py" --replay --check-fixed
+```
+
+For the two saved regressions the callback interrupts three times in a
+row on the prefix `[True, 0, True, 2, True]`. Each attempt asks for a
+third element after the candidate tape has run out. A check limited to
+the final minimum would miss these interruptions.
+
+### Shrinking after a deletion
+
+On CPython 3.12.14 the direct and frontend workers each matched 880
+histories, 612 independent replays and 612 changed predicates. Both
+also matched 65 inputs requiring optional elements, with another 12
+replays and 12 predicate changes per path. All 43 local tests passed.
+From `properties/`, use Bash and the [sum inputs and fresh 40 programs](../../properties/README.md#list-order-checks-after-the-scheduler-change).
+
+```bash
+paths=(--worker "python -S ../implementations/python/worker.py" --worker "python -S ../implementations/python/frontend_worker.py")
+python recheck.py reports/{list-multiple-high-before,list-minima-before,ruby-list-minima-before,list-minima-multiple,nim-redistribution-before,pair-limit,pair-cache,fixed-pair-wide}.json /tmp/sf187.json /tmp/after190.json --replay --check-fixed "${paths[@]}"
+python recheck.py reports/{list-minima-extra,list-extra-boundary}.json --replay --check-fixed "${paths[@]}"
+```
+
+### Non-scalar text in replay suffixes
+
+A V1 text field contains a count followed by that many little-endian
+32-bit words. The decoder preserves a complete field with a surrogate
+or an out-of-range value as opaque data. A callback can stop before
+that field, but cannot consume it as Unicode text. A missing word still
+invalidates the whole tape. At seed 1452225 the scalar replay matrix
+matched all 1,296 probes, including 484 changed predicates.
+
+## Swap items between two baskets
+
+The first failure comes from quantities `(11, 5)`. Follow the first four
+shrink attempts in the [recorded comparison](../../properties/unequal_pairs.py).

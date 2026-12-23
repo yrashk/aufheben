@@ -1,0 +1,79 @@
+# Maintenance
+
+**Native adaptation.** The [generator modules](lib/generators) preserve the
+upstream typed generator representation, printer witnesses and selected
+combinators. The [entry point](hegel_adapted.ml) connects them to the
+[local OCaml engine](../hegel.ml). The worker builds from the same source
+as the independent frontend, with `Hegel_adapted` opened at compile time.
+
+## Build and test
+
+From this directory with OCaml 5.3.0, run
+
+```sh
+opam install dune zarith base64 camlzip yojson sexplib0 ipaddr
+cd ..
+dune build check.exe adapted/check.exe
+dune runtest --force
+_build/default/adapted/check.exe ../../fixtures
+```
+
+The tests run eleven upstream primitive examples and the shared native
+regressions through both frontends. The adaptation also runs six upstream
+combinator examples and checks branch printers, mapping and dependent draws.
+The frozen verifier matched 739 runs, 25,261 callbacks and 198 failure
+replays with no skipped runs.
+
+## Scope
+
+The subset includes integers, booleans, floats, bounded lists, sampling, constants,
+`map`, `flat_map` and `one_of`. Unprintable generators require `draw_silent`
+or `with_printer`. Printer tests cover direct rendering only. The runner
+ignores source locations and draw labels. Explicit spans guide mutation. PPX support, observation reporting,
+general nested shrinking and full combinator trace coverage remain open.
+
+## Bounded sequence coverage
+
+The worker now checks boolean and sampled sequences through the
+native list generator. A sampled element records its zero-based index.
+See the [six-worker checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam).
+
+The shared worker now also composes nested sequences, tuples and
+alternatives. Branches use the adapted `one_of` constructor and dependent
+Boolean lists use `flat_map`. Distinct lists retain the upstream printer
+and pass `~unique:true` into the local engine. The worker's generic
+`composite` wrapper uses an opaque placeholder printer. The JSON adapter
+serializes those values directly. See the [shared campaign and limits](../MAINTENANCE.md#structural-collections-and-retry-limits).
+
+The adapted list generator also runs the shared required-length shrink
+checks. Both workers matched the 139 programs in the
+[saved and fresh checks](../../../properties/README.md#checking-the-saved-list-regressions),
+including 139 independent replays and 139 changed thresholds each.
+
+The local [binary tree extension](../MAINTENANCE.md#binary-trees) accepts an
+adapted leaf generator. The engine invokes its upstream-style draw
+function on each leaf. The shared tests run through both frontends.
+
+The [counted sequence extension](../MAINTENANCE.md#counted-sequences) wraps
+the shared engine in an adapted printable generator. The same tests
+exercise the original local frontend and this adaptation separately.
+
+The [long recording example](../EXAMPLES.md#can-a-long-recording-round-trip-unchanged)
+also runs through this frontend. It checks every reading and all the
+encoded bytes for a sequence of 1,024 readings.
+
+The [address generators](../MAINTENANCE.md#ip-addresses-and-uuids) use
+ipaddr 5.6.2. The adapted `ip_addresses` keeps the upstream version
+selector, mixed-family `one_of` and printer. `ipv4_network` and `uuids`
+are local extensions with adapted printers.
+
+The local [byte and text generators](../MAINTENANCE.md#byte-strings-and-scalar-text)
+retain printable generator records. The character printer labels a scalar
+by its code point. Byte and text bounds have separate units.
+
+## Floating point
+
+`Generators.floats` wraps the shared OCaml sampler in a printable leaf.
+The [shared verification commands](../MAINTENANCE.md#floating-point) exercise
+the adapted draw and standalone failure replay. Binary64 is the default.
+The optional binary32 projection is a local extension.

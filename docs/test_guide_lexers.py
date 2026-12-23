@@ -29,6 +29,7 @@ class GuideLexers(unittest.TestCase):
         for port in ('blood', 'clever', 'odin', 'rattle', 'sbcl', 'v', 'zig'):
             language = 'lisp' if port == 'sbcl' else port
             guide = (implementations / port / 'README.md').read_text()
+            guide += (implementations / port / 'EXAMPLES.md').read_text()
             examples = re.findall(r'^```' + language + r'\n(.*?)^```', guide, re.M | re.S)
             self.assertTrue(examples, port)
             for index, source in enumerate(examples):
@@ -41,20 +42,20 @@ class GuideLexers(unittest.TestCase):
     def test_opening_examples_match_source(self):
         root = Path(__file__).resolve().parents[1] / 'implementations'
         for name in ('ada/example.adb', 'dart/example.dart', 'cobol/example.cob',
-                     'pascal/example.pas', 'fortran/example.f90', 'lira/test.fi',
+                     'pascal/balance.pas', 'fortran/duration.f90', 'lira/test.fi',
                      'ruby/hiasinho/dice.rb', 'ruby/meganemura/dice.rb',
                      'ruby/meganemura-adapted/dice.rb', 'blood/example.blood',
                      'clever/worker.clvr'):
             with self.subTest(example=name):
                 source = root / name
-                guide = source.with_name('README.md').read_text()
+                guide = source.with_name('README.md').read_text().split('## Write a property')[1]
                 snippet = re.search(r'^```\w+\n(.*?)\n```', guide, re.S | re.M)
                 self.assertIsNotNone(snippet)
                 self.assertIn(snippet[1], source.read_text())
 
     def test_rattle_contract(self):
         port = Path(__file__).resolve().parents[1] / 'implementations/rattle'
-        source = (port / 'README.md').read_text().split('```rattle\n')[1].split('```')[0]
+        source = (port / 'EXAMPLES.md').read_text().split('```rattle\n')[1].split('```')[0]
         self.assertIn(source, (port / 'src/lib.rt').read_text())
         rendered = colored(source, 'rattle', '')
         self.assertIn('<span class="k">ensures</span>', rendered)

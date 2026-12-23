@@ -21,7 +21,7 @@ The [protocol entry point](main.v) projects typed values onto the
 portable wire format. The [verifier](verify.v) reads the corpus only
 when given a directory argument. No fixture is loaded in worker mode.
 
-See [the guide](README.md) for supported generators, compiler revision,
+See [the guide](MAINTENANCE.md) for supported generators, compiler revision,
 measured results and remaining gaps.
 
 The [list reducer](hegel/list_shrink.v) follows the native Python
@@ -171,7 +171,7 @@ a callback beyond the mutation boundary.
 count still determines the reading bounds. Run
 `v -cc tcc test list_replay_test.v` to check the threshold and
 the canonical prefix.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

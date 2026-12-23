@@ -15,7 +15,7 @@ The module retains its import path. Native state replaces the foreign TestCase h
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
@@ -122,7 +122,7 @@ predicates. [The verdict function](program.go) adds the consumed
 readings in `draws[1:]` with `big.Int`. Run
 `go test -run TestReplayCountedSum` to check admission, rejection and
 a raised threshold on one recording.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

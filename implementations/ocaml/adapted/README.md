@@ -1,123 +1,89 @@
-# OCaml frontend adaptation
+# OCaml · printer-aware generators
 
-## Build a generator from two alternatives
+<!-- manual:1 -->
 
-Open the adapted module and combine two constant generators. Each draw chooses
-a branch.
+Model a shop that sells boxes of six or twelve eggs. A generator can describe the two sizes directly and carry a printer for each choice.
 
-[Build and test](#build-and-test)
+## Set up
+
+Use an active OCaml 5.3 opam switch with GMP and zlib headers. Start at the repository root. Create an example alongside the library so Dune can find both packages.
+
+```sh
+cd implementations/ocaml/adapted
+opam install dune ipaddr zarith base64 camlzip yojson sexplib0
+mkdir -p ../boxes
+printf '%s\n' '(executable (name shop) (libraries hegel_adapted sexplib0))' > ../boxes/dune
+```
+
+## Write a property
+
+Create `../boxes/shop.ml`.
 
 ```ocaml
 open Hegel_adapted
 open Hegel
 open Generators
 
+let size n = with_printer Sexplib0.Sexp_conv.sexp_of_int (just n)
+let boxes = one_of [size 6; size 12]
+
 let () =
-  let branch n = with_printer Sexplib0.Sexp_conv.sexp_of_int (just n) in
-  let gen = one_of [branch 1; branch 2] in
-  run_hegel_test ~settings:(Settings.create ~seed:7 ~test_cases:30 ()) (fun tc ->
-    let n = draw tc gen in
-    assert (n = 1 || n = 2))
+  let settings = Settings.create ~seed:7 ~test_cases:30 () in
+  run_hegel_test ~settings (fun tc ->
+    let eggs = draw tc boxes in
+    assert (eggs mod 6 = 0));
+  print_endline "Box sizes passed"
 ```
 
-### What to expect
+`just` supplies a constant. `with_printer` attaches an integer renderer, and `one_of` selects a branch for each draw. The assertion asks whether a box always holds complete rows of six.
 
-The generator can only produce 1 or 2. Replace the assertion with `n = 1` to
-make every choice of the second branch fail.
-
----
-
-**Native adaptation.** The [generator modules](lib/generators) preserve the
-upstream typed generator representation, printer witnesses and selected
-combinators. The [entry point](hegel_adapted.ml) connects them to the
-[local OCaml engine](../hegel.ml). The worker builds from the same source
-as the independent frontend, with `Hegel_adapted` opened at compile time.
-
-## Build and test
-
-From this directory with OCaml 5.3.0, run
+## Run it
 
 ```sh
-opam install dune zarith base64 camlzip yojson sexplib0 ipaddr
-cd ..
-dune build check.exe adapted/check.exe
-dune runtest --force
-_build/default/adapted/check.exe ../../fixtures
+dune exec ../boxes/shop.exe
 ```
 
-The tests run eleven upstream primitive examples and the shared native
-regressions through both frontends. The adaptation also runs six upstream
-combinator examples and checks branch printers, mapping and dependent draws.
-The frozen verifier matched 739 runs, 25,261 callbacks and 198 failure
-replays with no skipped runs.
+Look for `Box sizes passed`.
 
-## Scope
+## See it fail
 
-The subset includes integers, booleans, floats, bounded lists, sampling, constants,
-`map`, `flat_map` and `one_of`. Unprintable generators require `draw_silent`
-or `with_printer`. Printer tests cover direct rendering only. The runner
-ignores source locations and draw labels. Explicit spans guide mutation. PPX support, observation reporting,
-general nested shrinking and full combinator trace coverage remain open.
+Change `size 6` to `size 8`. Eight eggs leave a row of two, so the assertion fails. Restore `size 6`.
 
-## Bounded sequence coverage
+## Try it yourself
 
-The worker now checks boolean and sampled sequences through the
-native list generator. A sampled element records its zero-based index.
-See the [six-worker checks](../../../properties/README.md#bounded-lists-and-replay-on-the-beam).
+Add a third branch, `size 18`, and run the property again.
 
-The shared worker now also composes nested sequences, tuples and
-alternatives. Branches use the adapted `one_of` constructor and dependent
-Boolean lists use `flat_map`. Distinct lists retain the upstream printer
-and pass `~unique:true` into the local engine. The worker's generic
-`composite` wrapper uses an opaque placeholder printer. The JSON adapter
-serializes those values directly. See the [shared campaign and limits](../README.md#structural-collections-and-retry-limits).
+## Test a function
 
-The adapted list generator also runs the shared required-length shrink
-checks. Both workers matched the 139 programs in the
-[saved and fresh checks](../../../properties/README.md#checking-the-saved-list-regressions),
-including 139 independent replays and 139 changed thresholds each.
+Replace `../boxes/shop.ml` with this packing check. Work out how many cartons are needed for an order of 25 eggs.
 
-The local [binary tree extension](../README.md#binary-trees) accepts an
-adapted leaf generator. The engine invokes its upstream-style draw
-function on each leaf. The shared tests run through both frontends.
+```ocaml
+open Hegel_adapted
+open Hegel
+open Generators
 
-The [counted sequence extension](../README.md#counted-sequences) wraps
-the shared engine in an adapted printable generator. The same tests
-exercise the original local frontend and this adaptation separately.
+let cartons eggs capacity = (eggs + capacity - 1) / capacity
 
-The [long recording example](../README.md#can-a-long-recording-round-trip-unchanged)
-also runs through this frontend. It checks every reading and all the
-encoded bytes for a sequence of 1,024 readings.
+let () =
+  let size n = with_printer Sexplib0.Sexp_conv.sexp_of_int (just n) in
+  let settings = Settings.create ~seed:7 ~test_cases:30 () in
+  run_hegel_test ~settings (fun tc ->
+    let capacity = draw tc (one_of [size 6; size 12]) in
+    let n = cartons 25 capacity in
+    assert (n * capacity >= 25 && (n - 1) * capacity < 25));
+  print_endline "Packing passed"
+```
 
-The [address generators](../README.md#ip-addresses-and-uuids) use
-ipaddr 5.6.2. The adapted `ip_addresses` keeps the upstream version
-selector, mixed-family `one_of` and printer. `ipv4_network` and `uuids`
-are local extensions with adapted printers.
+```sh
+dune exec ../boxes/shop.exe
+```
 
-The local [byte and text generators](../README.md#byte-strings-and-scalar-text)
-retain printable generator records. The character printer labels a scalar
-by its code point. Byte and text bounds have separate units.
+`Packing passed` means every tested order fits and one fewer carton would be too small. Replace the function body with `eggs / capacity`. Two cartons of twelve leave one egg unpacked.
 
-## Floating point
+## What could still pass?
 
-`Generators.floats` wraps the shared OCaml sampler in a printable leaf.
-The [shared verification commands](../README.md#floating-point) exercise
-the adapted draw and standalone failure replay. Binary64 is the default.
-The optional binary32 projection is a local extension.
+The number of cartons cannot tell you whether the warehouse lost an item. Once the function returns actual cartons, flatten them and compare with the original order, including duplicates.
 
-## Why does sharing the limit change the result?
+## Repeat a failure
 
-Run the [meter example](../README.md#why-does-sharing-the-limit-change-the-result)
-with `../_build/default/adapted/check.exe` from here. With shrinking disabled,
-the first failing packet keeps all three readings, 7, 3 and 3.
-Enable shrinking with a zero lower threshold to see the
-[empty packet](../README.md#when-does-an-empty-packet-fail).
-Try the [positive threshold](../README.md#why-keep-one-reading) to see why
-the same reducer sometimes keeps one reading.
-
-## Does the count belong in the total?
-
-Use `../_build/default/adapted/check.exe` from this directory for the
-[replay example](../README.md#does-the-count-belong-in-the-total).
-The `counted-sum` check adds the two readings 3 and 4. Both the length
-and the unused final choice stay outside the total.
+Keep seed `7`, 30 cases and the same branch order. Rerun with the failing edit in place. The printer describes the generated value but does not save it. To replay one input, capture `failure_blob tc` before raising, then pass `~failure_blobs:[saved]` to `run_hegel_test`.

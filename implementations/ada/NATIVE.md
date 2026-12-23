@@ -97,7 +97,7 @@ cover bound changes and truncated recordings.
 
 ## Replay by total
 
-The [total example](README.md#does-the-count-belong-in-the-total) uses
+The [total example](MAINTENANCE.md#does-the-count-belong-in-the-total) uses
 `counted-sum` to replay a saved packet. The count still sets the number of readings
 and any shared bound. Only the consumed readings contribute to the
 total. Switching predicates leaves the choices and saved prefix intact.
@@ -110,7 +110,7 @@ and a total of 4,294,967,294.
 
 ## Generate by total
 
-The [meter example](README.md#why-does-sharing-the-limit-change-the-result)
+The [meter example](EXAMPLES.md#why-does-sharing-the-limit-change-the-result)
 uses `counted-sum` with explicit `shrink: false`, `lo: 0`, a maximum
 from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
 optionally `fail_through` for an inclusive window. A `multiple_of`
@@ -120,11 +120,11 @@ gets four unreported confirmations and a final observation with the
 original choices.
 
 With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
-0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
+0 through 65. The [empty packet](EXAMPLES.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
 
-For [one positive reading](README.md#why-keep-one-reading), use
+For [one positive reading](MAINTENANCE.md#why-keep-one-reading), use
 `fail_at: 1`, no filter and a maximum from 1 through 10. The first
 failing packet must start with a positive reading. If it exceeds 1,
 the search lowers it to 1 and tries longer packets in two rounds.
@@ -154,12 +154,12 @@ For `fail_at = 0`, the worker applies the count filter before the optional
 inclusive `fail_through` bound. It checks the original failure five more
 times, tries individual and repeated values, then probes nearby counts.
 An extension draws up to 16 readings from a fresh child stream. The
-[worked example](README.md#why-does-the-seventeenth-reading-go-missing)
+[worked example](EXAMPLES.md#why-does-the-seventeenth-reading-go-missing)
 shows the incomplete suffix and final recording.
 
 ## Shrinking to one reading
 
-With `fail_at = 1`, the [one-reading example](README.md#what-if-the-empty-sample-passes)
+With `fail_at = 1`, the [one-reading example](EXAMPLES.md#what-if-the-empty-sample-passes)
 checks both the minimum and a repaired predicate. Generation supports
 maxima from 1 to 10 without filters. An explicit `multiple_of = 1` is also
 accepted. When the count grows, the reducer tries extensions with the
@@ -169,7 +169,7 @@ to skip.
 
 ## Shrinking to two readings
 
-The [filter example](README.md#can-a-filter-rule-out-every-failure) shows
+The [filter example](EXAMPLES.md#can-a-filter-rule-out-every-failure) shows
 how to reach a minimum of two with `fail_at = 1`. Setting `fail_at = 2`
 works directly. For maxima up to 10, the reducer tracks previous
 one-reading attempts separately from changes to each position of the
@@ -184,7 +184,7 @@ window determines the target length. The reducer tries shorter prefixes,
 redraws missing readings, groups equal choices, then moves part of the
 count into individual positions. It remembers each attempted prefix so
 it can skip known results while still drawing fresh repairs when a
-shared bound changes. The [four-reading example](README.md#why-did-two-readings-change-together)
+shared bound changes. The [four-reading example](EXAMPLES.md#why-did-two-readings-change-together)
 shows how an exact length affects the order of improvements.
 
 A positive count minimum with a maximum above ten remains unsupported

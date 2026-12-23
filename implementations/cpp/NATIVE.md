@@ -23,7 +23,7 @@ observable even if they consume the same prefix.
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
@@ -147,7 +147,7 @@ tried in first-occurrence order, and incomplete probes retain the
 choices they consumed. Each frontend exposes the operation on its own
 `TestCase`. The [worker codec](worker_codec.h) evaluates count filters
 and thresholds only after drawing the complete suffix. See the
-[supported scope](README.md#counted-sequences).
+[supported scope](MAINTENANCE.md#counted-sequences).
 
 ## Child streams
 
@@ -185,7 +185,7 @@ siblings it runs scalar passes against a cache keyed by both values in
 creation order. Every partial trial re-enters the property, preserving
 the choices actually consumed before interruption. The shared
 [worker](worker_codec.h) uses the child cursor to distinguish a completed
-draw from an empty span. See [limits and checks](README.md#two-integer-draws).
+draw from an empty span. See [limits and checks](MAINTENANCE.md#two-integer-draws).
 
 ### Replay a total
 
@@ -194,7 +194,7 @@ method. [The shared predicate](worker_codec.h) totals these values
 in a wide accumulator. The leading count appears only in the output
 tape. Run [the replay tests](test_list_replay.sh) with either worker
 to check rejection and a raised threshold.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

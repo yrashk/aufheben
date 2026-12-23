@@ -88,7 +88,7 @@ class LegacySigns(unittest.TestCase):
             return  # The two worker requests are checked in test_choice_kind.
         folder = DIRECTORY.parents[1] / 'implementations' / path
         example = 'replay.f90' if path == 'fortran' else 'replay.cob'
-        self.assertIn((folder/example).read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/example).read_text(), (folder/'EXAMPLES.md').read_text())
 
     def test_unconsumed_width(self):
         cases = report('legacy-sign-expanded')['examples']

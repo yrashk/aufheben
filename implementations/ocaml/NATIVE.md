@@ -15,7 +15,7 @@ Local OCaml modules provide the public subset, stream, reducer and tape. Zarith 
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
@@ -103,7 +103,7 @@ and the final retry flag.
 ### Counted sequences
 
 Both paths call the [OCaml reducer](counted.ml) for the local
-[counted generator](README.md#counted-sequences). It evaluates the
+[counted generator](MAINTENANCE.md#counted-sequences). It evaluates the
 callback on shorter prefixes, retries passing or rejected counts with
 new suffixes, and revisits duplicate groups in first-occurrence order.
 The [adapted constructor](adapted/hegel_adapted.ml) uses the retained
@@ -174,7 +174,7 @@ equivalent spans before checking individual probabilities. The
 
 ## Generate by total
 
-The [meter example](README.md#why-does-sharing-the-limit-change-the-result)
+The [meter example](EXAMPLES.md#why-does-sharing-the-limit-change-the-result)
 uses `counted-sum` with explicit `shrink: false`, `lo: 0`, a maximum
 from 1 through 10 and a budget from 1 through 24. Supply `fail_at` and
 optionally `fail_through` for an inclusive window. The `multiple_of`
@@ -183,11 +183,11 @@ gets four unreported confirmations and a final observation with the
 original choices.
 
 With `shrink: true` and `fail_at: 0`, the worker accepts maxima from
-0 through 65. The [empty packet](README.md#when-does-an-empty-packet-fail)
+0 through 65. The [empty packet](EXAMPLES.md#when-does-an-empty-packet-fail)
 remains a failure. Five confirmations precede shrinking. Each complete
 attempt checks the sum again. Incomplete packets report an interruption.
 
-For [one positive reading](README.md#why-keep-one-reading), use
+For [one positive reading](MAINTENANCE.md#why-keep-one-reading), use
 `fail_at: 1`, no filter and a maximum from 1 through 10. The first
 failing packet must start with a positive reading. If it exceeds 1,
 the search lowers it to 1 and tries longer packets in two rounds.
@@ -198,7 +198,7 @@ unsupported for positive-sum shrinking.
 
 ## Replay by total
 
-The [total example](README.md#does-the-count-belong-in-the-total) uses
+The [total example](MAINTENANCE.md#does-the-count-belong-in-the-total) uses
 `counted-sum` to replay a saved packet. The count still controls the number of
 readings and any shared bound. Filters and inclusive failure thresholds
 use the sum of the consumed readings. The [native checks](native.ml)

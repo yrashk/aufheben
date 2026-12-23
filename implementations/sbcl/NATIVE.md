@@ -15,7 +15,7 @@ its [license](LICENSE.miniz). System zlib provides decompression and
 fallback compression. SBCL's binary logarithm primitive is used directly
 to keep sampling stable at wide integer bounds.
 
-**Scope.** See the [test commands and current limits](README.md).
+**Scope.** See the [test commands and current limits](MAINTENANCE.md).
 The [inventory](../PORTS.md) describes the other language paths.
 
 ## Collection choices
@@ -80,7 +80,7 @@ branch arities remain untested.
 failing count by invoking the Lisp property on shorter prefixes. Fresh
 continuations use child streams. Incomplete attempts retain their draws
 and stop when the supplied prefix runs out. Replay checks the current
-element bound before exposing the consumed choices. The [guide](README.md#counted-integer-draws)
+element bound before exposing the consumed choices. The [guide](MAINTENANCE.md#counted-integer-draws)
 describes the count-only restriction.
 
 ### IP addresses and UUIDs
@@ -156,20 +156,20 @@ The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
 count and unused suffix contribute nothing.
 
-To [keep the first failure](README.md#keep-the-first-failing-total), set
+To [keep the first failure](EXAMPLES.md#keep-the-first-failing-total), set
 `shrink: false`, `lo = 0`, `hi` from 1 through 10 and a budget from 1
 through 24. The first failing total triggers four confirmations and
 a final replay of the same choices.
 
-[Empty basket shrinking](README.md#shrink-to-an-empty-basket) requires
+[Empty basket shrinking](EXAMPLES.md#shrink-to-an-empty-basket) requires
 `shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
 zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
 one random draw, the upper limit is 10.
 
-[One retained price](README.md#keep-one-price) covers `shrink: true`,
+[One retained price](EXAMPLES.md#keep-one-price) covers `shrink: true`,
 `fail_at = 1`, `lo = 0` and `hi` from 1 through 10. The first failing
 packet must start with a positive price, and one must fail on its own.
-[Lowering a larger price](README.md#lower-the-first-price) restarts
+[Lowering a larger price](EXAMPLES.md#lower-the-first-price) restarts
 the count probes with that price reduced to one. Deleting the original
 count gives two interrupted reads unless it equals the first price.
 A zero first price and higher failure thresholds remain unsupported.

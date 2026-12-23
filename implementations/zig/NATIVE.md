@@ -6,7 +6,7 @@
 
 **Source evidence.** There is no earlier Zig frontend in the pinned upstream inventory. The [sampler](src/stream.zig) and [reducer](src/shrink.zig) implement the algorithms used in Hegel and the project's native Python and Elixir engines. See [Hegel attribution](LICENSE.hegel). The positive-tail exponential follows [SunPro](LICENSE.expm1). The [tape writer](src/tape.zig) handles integer and Boolean sequences with fixed and dynamic Huffman codes. Match selection follows [miniz_oxide](LICENSE.miniz). The dynamic header follows the [SBCL encoder](../sbcl/deflate.lisp).
 
-**Scope.** Scalar reduction extends to fixed integer pairs with a sum threshold. The [Rust port](../rust/src/shrink/pair.rs) served as the algorithm reference for the Zig pair reducer. Passing flat tuples and dependent programs exercise generation and mutation. The [guide](README.md) lists the checked surface and open work.
+**Scope.** Scalar reduction extends to fixed integer pairs with a sum threshold. The [Rust port](../rust/src/shrink/pair.rs) served as the algorithm reference for the Zig pair reducer. Passing flat tuples and dependent programs exercise generation and mutation. The [maintenance guide](MAINTENANCE.md) lists the checked surface and open work.
 
 ## Bounded sequence generation
 
@@ -168,7 +168,7 @@ Set `.kind = .counted` and `.sum_readings = true` on a
 The predicate adds `draws[1..]` in an `i256` accumulator and
 checks divisibility before the failure interval. `zig build test`
 exercises rejection and the failure boundary.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

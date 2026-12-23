@@ -1,0 +1,167 @@
+# Maintenance
+
+Fortran 2018 with GNU Fortran 14.2.0 on Linux x86-64. Run `make test` here.
+Replay uses the system zlib development package (`zlib1g-dev` on Debian).
+The compiler must support 128-bit integers and wraparound arithmetic.
+The Makefile supplies `-fwrapv` and disables floating-point contraction.
+
+## Running the example
+
+A test receives a mutable case. Each call to a generator advances only
+that case. The runner returns zero on success or the first failing callback
+number. This example checks a property of two bounded integers.
+
+See [the executable example](example.f90) and [the tests](tests.f90).
+For a negative control, the tests require the claim that every number
+is zero to fail on the second callback with seed zero and budget 32.
+A budget of one draws randomly straight away. Larger budgets start with
+the simplest example. Use `tc%boolean()` for a fair coin or
+`tc%boolean(0.125d0)` to specify its probability.
+
+## Compare traces
+
+Build with `make`. From `properties/`, run
+
+```sh
+python matrix.py --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-matrix.json
+python differential.py --family boolean --family integer --family wide --family weighted --family integer-tails --family integer-seam --family sparse --family exhausted --seed 1465051 --vary-budget --cases 24 --out /tmp/fortran.json --worker ../implementations/fortran/build/worker
+```
+
+The [worker](worker.f90) accepts scalar and dependent integer programs
+with endpoints from −2¹²⁷ through 2¹²⁷ − 1. It supports Boolean probabilities,
+integer divisibility filters, health checks and rejection exhaustion.
+The protocol adapter handles generated scalar requests up to 131,071
+characters and budgets through 1,000. Failure shrinking, general multi-draw replay,
+other compound generators and standalone corpus verification remain open.
+
+## Nested draws
+
+Send one line to `build/worker` to draw a forced true followed by a
+nested pair of a fair flag and a flag with probability one quarter.
+
+```json
+{"seed":42,"budget":1,"program":{"kind":"tuple","parts":[{"kind":"weighted","p":1.0},{"kind":"tuple","parts":[{"kind":"boolean"},{"kind":"weighted","p":0.25}]}]}}
+```
+
+The first flag gets its own forced choice node. It consumes no random
+word, so the pair matches the same two draws without the prefix.
+The worker supports nonempty tuples of up to 64 Boolean or integer leaves, at
+most 32 levels deep, with budgets 1 through 1,000. After the tenth
+passing case the scheduler can copy repeated spans of the same shape.
+
+Inside tuples an integer interval must have both endpoints in
+[−32768, 32767]. Use `type(scalar_product)` for
+mixed layouts. A repeated pair of a flag and an integer can be copied
+even when its second field uses a different interval. The
+[scheduler](NATIVE.md) restores that field to a valid value.
+
+From `properties/`, repeat the 608 matched histories with Bash.
+
+```bash
+python report_matrix.py reports/boolean-{stream,copy}-{plain,forced,fair,weighted}.json reports/boolean-block-{flat,grouped,nested}.json reports/mixed-block-{positive,negative,reversed,nested}.json --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-stream.json
+```
+
+## Let the first two draws bound the third
+
+A `dependent_series` generates two integers in the supplied interval,
+then a third between them. Each row is one callback. Run [this example](dependent.f90)
+with `make build/dependent && build/dependent`.
+
+```fortran
+program dependent
+  use aufheben
+  implicit none
+  type(dependent_series) :: draws
+  integer(wide) :: row(3)
+  integer :: i
+
+  call draws%start(seed=1_wide,budget=32,lo=-100_wide,hi=100_wide)
+  do i=1,32
+     call draws%next(row)
+     if(row(3)<min(row(1),row(2)).or.row(3)>max(row(1),row(2))) &
+          error stop 'third draw outside the interval'
+  end do
+end program
+```
+
+Case ten produces `[-13, -35, -17]`. The next case copies the second
+parent onto the first. Both parents now equal −35, so the third draw
+must also become −35. Change either comparison in the example to reject
+equality and even the first case will fail.
+
+To compare these traces from `properties/`, use Bash.
+
+```bash
+worker=../implementations/fortran/build/worker
+python report_matrix.py reports/{dependent-meetings,whole-word-intervals,cpp-dependent,dependent-compact-before,dependent-edges,dependent-unsigned,dependent-unsigned-holdout}.json --worker fortran "$worker" --out /tmp/fortran-dependent.json
+python differential.py --family signed-wide-tail --family integer-seam --cases 48 --vary-budget --seed 1470117 --out /tmp/fortran-tail.json --worker "$worker"
+```
+
+## Which readings enter the total?
+
+A packet holds `[2, 1, 33, 66]`. The first number requests two readings.
+The meter therefore reports **1 + 33 = 34**. The spare 66 stays unread.
+Run this after building the worker to move the alarm threshold by one.
+
+```sh
+for floor in 34 35; do
+  printf '{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":66,"sized":true,"multiple_of":17,"fail_at":%s},"blob":"AXicY2EAAi5GIMEEoRghlCKEcgIABPcAlw=="}\n' "$floor" |
+    build/worker | grep -o '"verdict":"[a-z]*"'
+done
+```
+
+Expect `fail` at 34 and `pass` at 35. Both runs admit the total because
+34 is divisible by 17. Change the divisor to 3 and remove the `grep`
+pipeline to see the rejection error.
+
+## Can the same packet trip the alarm?
+
+Set an alarm at 13 and give each reading a limit of 10. Then share
+the same limit across the whole packet. Use the same seed both times.
+
+```sh
+for shared in false true; do
+  printf '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"sized":%s,"fail_at":13,"shrink":false}}\n' "$shared" |
+    build/worker | grep -o '"draws":\[[0-9,]*\]\|"status":"[a-z]*"' | awk '!seen[$0]++'
+done
+```
+
+The first run fails with `[3,7,3,3]`. The readings sum to exactly 13.
+With the shared limit each of three readings can reach at most 3.
+This time `[3,2,1,1]` passes. Set `shrink` to `false` explicitly to
+keep the first failure unchanged.
+
+## What if an empty packet fails?
+
+Lower the alarm threshold to zero. The same readings still fail, but
+so does a packet with no readings. Ask the runner to shrink it.
+
+```sh
+printf '%s\n' '{"seed":275,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":0,"shrink":true}}' |
+  build/worker | grep -o '"draws":\[[0-9,]*\]' | sed -n '1p;$p'
+```
+
+The first draw is `[3,7,3,3]`. The last is `[0]`, the count alone.
+Its total is zero.
+
+## Which reading keeps the alarm on?
+
+Raise the threshold to one. This time the empty packet passes.
+Look for the first shorter packet that still fails.
+
+```sh
+printf '%s\n' '{"seed":38,"budget":1,"program":{"kind":"counted-sum","lo":0,"hi":10,"fail_at":1,"shrink":true}}' |
+  build/worker | sed 's/^.*"trace":\[//' | grep -o '"draws":\[[0-9,]*\]' | awk '!seen[$0]++' | head -4
+```
+
+The runner starts from `[3,1,10,4]`. It tries `[0]`, keeps `[1,1]`,
+then tries `[1,0]`. The last attempt passes. The smallest failure is
+one reading of one.
+
+Change the seed to `275` and replace `awk` and `head` with
+`sed -n '7,12p'` to see the first six shrink attempts. From
+`[3,7,3,3]`, the runner keeps `[1,7]`. The packet `[1,0]` passes.
+It tries seven twice as a count, but neither attempt supplies any
+readings. Both stop with `interrupted`. Lowering the reading to one
+gives the same smallest failure, `[1,1]`. A failing packet whose first
+reading is zero still falls outside this search.

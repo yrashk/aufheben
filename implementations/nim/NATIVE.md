@@ -13,7 +13,7 @@ This new Nim package exposes typed generators. Native stream, generation, reduct
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 The [Nim list reducer](src/hegel/shrink.nim) follows
@@ -58,7 +58,7 @@ choices after index zero with `BigInt`. [The worker](worker.nim)
 returns the checked prefix even when a raised threshold passes.
 [The native tests](tests/check.nim) also change the divisor to
 exercise rejection.
-The [`counted-sum` example](README.md#which-readings-enter-the-total)
+The [`counted-sum` example](MAINTENANCE.md#which-readings-enter-the-total)
 shows how to change the predicate on a saved packet.
 
 ### Generate packet totals

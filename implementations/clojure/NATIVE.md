@@ -15,7 +15,7 @@ Clojure namespaces implement the public functions with a JVM-local stream, reduc
 
 ## Inspect the implementation
 
-See [the local guide](README.md) for build commands, tests and current limits.
+See [the maintenance notes](MAINTENANCE.md) for build commands, tests and current limits.
 The [inventory](../PORTS.md) records upstream dependencies and attribution.
 
 From the repository root, compare tracked source files to the pinned
@@ -122,27 +122,27 @@ oracle's primitive draws.
 
 ## Counted sums on replay
 
-The worker uses the [native counted draw](README.md#sum-the-two-prices)
+The worker uses the [native counted draw](MAINTENANCE.md#sum-the-two-prices)
 and adds the consumed readings with exact integer arithmetic. The
 `counted-sum` replay program applies the divisor and inclusive failure
 interval to this total. It preserves the count and drops the spare
 choices when writing the new recording. Filtered totals return an
 error.
 
-To [keep the first failure](README.md#keep-the-first-failing-total), set
+To [keep the first failure](MAINTENANCE.md#keep-the-first-failing-total), set
 `shrink: false`, `lo = 0`, `hi` from 1 through 10 and a budget from 1
 through 24. The first failing total triggers four confirmations and
 a final replay of the same choices.
 
-[Empty basket shrinking](README.md#shrink-to-an-empty-basket) requires
+[Empty basket shrinking](MAINTENANCE.md#shrink-to-an-empty-basket) requires
 `shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
 zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
 one random draw, the upper limit is 10.
 
-[One retained price](README.md#keep-one-price) covers `shrink: true`,
+[One retained price](MAINTENANCE.md#keep-one-price) covers `shrink: true`,
 `fail_at = 1`, `lo = 0` and `hi` from 1 through 10. The first failing
 packet must start with a positive price, and one must fail on its own.
-[Lowering a larger price](README.md#lower-the-first-price) restarts
+[Lowering a larger price](MAINTENANCE.md#lower-the-first-price) restarts
 the count probes with that price reduced to one. Deleting the original
 count gives two interrupted reads unless it equals the first price.
 A zero first price and higher failure thresholds remain unsupported.
