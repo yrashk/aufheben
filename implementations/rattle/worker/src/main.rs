@@ -199,10 +199,11 @@ impl Draw {
                     if min != max {
                         let forced = i < min || i == max;
                         let more = if self.case.is_none() {
-                            let Value::Flag(bit) = *self.prefix.get(self.tape.values.len())? else {
-                                return None;
+                            let slot = match self.prefix.get(self.tape.values.len()) {
+                                Some(Value::Flag(bit)) => Some(*bit),
+                                _ => None,
                             };
-                            aufheben::replay_flag(forced, i < min, bit)?
+                            aufheben::final_marker(min as u32, max as u32, i as u32, slot)?
                         } else if forced {
                             i < min
                         } else {
@@ -439,11 +440,12 @@ fn strict_replay() {
         r#"{"kind":"sequence","element":{"kind":"weighted","p":1.0},"minimum":1,"maximum":2}"#,
     )
     .unwrap();
-    for bits in [
-        [false, true, false],
-        [true, false, false],
-        [true, true, true],
-    ] {
+    assert!(replay(
+        &flags,
+        vec![Value::Flag(false), Value::Flag(true), Value::Flag(false)]
+    )
+    .is_some());
+    for bits in [[true, false, false], [true, true, true]] {
         assert!(replay(&flags, bits.into_iter().map(Value::Flag).collect()).is_none());
     }
     assert!(replay(
@@ -480,5 +482,29 @@ fn replay_preserves_values_across_signed_boundaries() {
             format!("[{}]", integer_json(x))
         );
         assert!(replay(&program, vec![Value::Int(hi + 1)]).is_none());
+    }
+}
+
+#[test]
+fn final_list_rebuilds_only_forced_slots() {
+    use Value::{Flag, Int};
+    let p = json::parse(r#"{"kind":"list","lo":0,"hi":1,"minimum":1,"maximum":2,"fail_at":1}"#)
+        .unwrap();
+    let canonical = replay(
+        &p,
+        vec![Flag(true), Int(1), Flag(true), Int(1), Flag(false)],
+    )
+    .unwrap();
+    for first in [Flag(true), Flag(false), Int(2)] {
+        for last in [Some(Flag(true)), Some(Flag(false)), Some(Int(2)), None] {
+            let mut prefix = vec![first, Int(1), Flag(true), Int(1)];
+            if let Some(marker) = last {
+                prefix.push(marker);
+            }
+            assert_eq!(replay(&p, prefix).as_ref(), Some(&canonical));
+        }
+        assert!(replay(&p, vec![first, Int(1)]).is_none());
+        assert!(replay(&p, vec![first, Int(1), Int(1)]).is_none());
+        assert!(replay(&p, vec![first, Int(2), Flag(false)]).is_none());
     }
 }
