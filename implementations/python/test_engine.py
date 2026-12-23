@@ -1,6 +1,8 @@
 """Run from implementations/python with python -S -m unittest."""
 import base64
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -89,6 +91,25 @@ class Conformance(unittest.TestCase):
             for tape in ([2, hi, 0], [2, 0], [True, 1], [1, True]):
                 with self.assertRaises(ValueError):
                     replay(p, blob(tape))
+
+    def test_clone_only_replay_prefix(self):
+        # Stop after creating two siblings. Neither of their saved draws
+        # belongs to the consumed prefix, and the empty sum is zero.
+        p = dict(kind="streams", steps=[["clone", 0], ["clone", 0]], lo=-10, hi=10)
+        saved = blob([(3,), (5,)])
+        requests = [dict(op="replay", program=dict(p, **predicate), blob=saved)
+                    for predicate in ({"fail_at": 0}, {"fail_at": 1}, {})]
+        for worker in ("worker.py", "frontend_worker.py"):
+            with self.subTest(worker=worker):
+                output = subprocess.check_output(
+                    [sys.executable, "-S", str(Path(__file__).with_name(worker))],
+                    input="".join(json.dumps(row) + "\n" for row in requests), text=True)
+                failed, passing, removed = map(json.loads, output.splitlines())
+                self.assertEqual(failed["event"]["draws"], [])
+                self.assertEqual(failed["event"]["verdict"], "fail")
+                self.assertEqual(choices(failed["blob"]), [(), ()])
+                self.assertEqual(passing, dict(failed, event=dict(failed["event"], verdict="pass")))
+                self.assertIn("error", removed)
 
     def test_replay_changed_child_limit(self):
         def plan(limit):
