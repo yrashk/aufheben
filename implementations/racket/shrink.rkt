@@ -70,6 +70,7 @@
                (exact-positive-integer? budget))
     (error 'run "expected a u64 seed and positive budget"))
   (case (hash-ref p 'kind)
+    [("counted-sum") (error 'run "counted sums support replay only")]
     [("streams") (run-streams p seed budget shrink)]
     [("affine") (run-affine p seed budget)]
     [else (run-base p seed budget)]))

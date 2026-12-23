@@ -52,6 +52,8 @@ and [cross-language checks](../../../properties/README.md#clojure-vectors-and-fi
 complete upstream generator catalog remain open. See the [local guide](../README.md)
 for shared engine limits.
 
+Try the [receipt example](../README.md#sum-the-two-prices) to replay a sum check.
+
 The additional [counted integer API](../README.md#counted-integer-draws)
 invokes this frontend’s native `draw!` for each choice. It shares the
 counted reducer and JSON worker with the independent Clojure frontend.

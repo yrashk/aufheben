@@ -122,8 +122,9 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     struct list_request list={0};
     struct workspace work;
     const char *text=json_object_get_string(get(r,"blob"));
-    if (!text || !kind || !get(p,"fail_at") || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list") && strcmp(kind,"counted")) ||
-        (get(p,"multiple_of") && strcmp(kind,"counted")) || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
+    int counted=kind && (!strcmp(kind,"counted") || !strcmp(kind,"counted-sum"));
+    if (!text || !kind || !get(p,"fail_at") || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list") && !counted) ||
+        (get(p,"multiple_of") && !counted) || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
         return 0;
     size_t len=strlen(text);
     if (len<4 || len%4 || len>2*TAPE_LIMIT) return 0;
@@ -143,7 +144,8 @@ static int replay_request(Json *r, Json *p, const char *kind) {
             endpoints=2;
         }
     }
-    if (!strcmp(kind,"counted")) {
+    if (counted) {
+        list.sum_readings=!strcmp(kind,"counted-sum");
         Json *sized=get(p,"sized");
         if (get(p,"multiple_of")) {
             int64_t divisor=json_object_get_int64(get(p,"multiple_of"));

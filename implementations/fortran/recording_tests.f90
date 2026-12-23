@@ -28,6 +28,8 @@ program recording_tests
   if(record_small_integers([0])/='AAEAAAAACgEAAAAA')error stop 'empty sample encoding'
   call replay_counted(pair,0_int64,66_int64,.true.,readings,upper,blob,ok)
   if(.not.ok)error stop 'counted replay'
+  if(counted_total(readings)/=34)error stop 'count and trailing value excluded'
+  if(counted_total([2_int64,huge(upper),huge(upper)])/2/=huge(upper))error stop 'wide reading total'
   if(upper/=33.or.lbound(readings,1)/=0.or.size(readings)/=3)error stop 'counted shape'
   if(any(readings/=[2,1,33]).or.blob/='AXicY2YAAi5GIMEEoRghlCIAAlUASQ==')error stop 'counted prefix'
   call replay_counted(blob,0_int64,65_int64,.true.,readings,upper,blob2,ok)
@@ -36,6 +38,7 @@ program recording_tests
   if(.not.ok.or.upper/=65)error stop 'plain counted replay'
   call replay_counted('AXicY2IAAi5GBjjFDAABCAAc',0_int64,huge(upper),.true.,readings,upper,blob,ok)
   if(.not.ok)error stop 'zero count'
+  if(counted_total(readings)/=0)error stop 'empty sum'
   if(size(readings)/=1.or.blob/='AAEAAAAACgEAAAAA')error stop 'zero retained an element'
   call replay_counted('AAIAAAAACgEAAAACAAoBAAAAAQ==',0_int64,66_int64,.false.,readings,upper,blob,ok)
   if(ok)error stop 'missing reading'

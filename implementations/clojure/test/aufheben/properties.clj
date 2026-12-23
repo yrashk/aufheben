@@ -351,6 +351,19 @@
                (get-in result [:failures 0 :reproduce-blob])))))
     (is (= :error (:status (replay [false 1]))))))
 
+(deftest counted-sum-replay
+  (let [saved (tape/encode [2 3 4 8])
+        seen (atom [])
+        check (fn [limit]
+                (h/test! {:reproduce-failure saved :observe #(swap! seen conj %)}
+                  (let [total (reduce +' 0 (h/draw-counted! 8 true))]
+                    (assert (< total limit)))))
+        failure (check 7)]
+    (is (= :failed (:status failure)))
+    (is (= [2 3 4] (tape/decode (get-in failure [:failures 0 :reproduce-blob]))))
+    (is (= :error (:status (check 8))))
+    (is (= "pass" (:verdict (last @seen))))))
+
 (deftest counted-reduction-and-replay
   (let [events (atom [])
         run (fn [opts threshold]

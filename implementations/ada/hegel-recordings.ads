@@ -39,5 +39,12 @@ package Hegel.Recordings is
    --  Values (1), so Size counts that choice as well.
    function Replay_Counted (Blob : String; Maximum : Natural; Sized : Boolean)
      return List_Recording;
+   --  Use a Replay_Counted result. The total excludes the count.
+   --  A rejected filter raises Constraint_Error before the window check.
+   function Counted_Total (Choices : List_Recording) return Number;
+   function Counted_Fails
+     (Choices : List_Recording; Fail_At : Number; Fail_Through : Number := Number'Last;
+      Multiple_Of : Number := 1; Even_Only : Boolean := False; By_Total : Boolean := False)
+      return Boolean;
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording;
 end Hegel.Recordings;

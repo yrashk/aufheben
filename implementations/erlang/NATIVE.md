@@ -156,3 +156,12 @@ The [sibling reducer](src/hegel_clones.erl) follows the
 [Java sibling schedule](../java/src/main/java/dev/hegel/SiblingShrink.java).
 It shrinks one child at a time, reuses results keyed by both children,
 and preserves the property's draw order on interrupted tapes.
+
+## Counted sums on replay
+
+The worker uses the [native counted draw](README.md#sum-the-two-prices)
+and adds the consumed readings with exact integer arithmetic. The
+`counted-sum` replay program applies the divisor and inclusive failure
+interval to this total. It preserves the count and drops the spare
+choices when writing the new recording. Filtered totals return an
+error. Counted-sum generation and shrinking remain open.

@@ -257,3 +257,13 @@ At seed 8423285 all 80 varied-budget cases matched across the ten
 families for three to ten readings and exact lengths. The strict
 [historical comparison](../../properties/reports/counted-replay-shrunk.json)
 also matched 64 shrink histories and 975 replay checks.
+
+### Replay a total
+
+[`counted_total`](recordings.f90) takes the zero-based array returned
+by `replay_counted`. It widens the readings in `values(1:)` to 128 bits
+before summing. Even 1,024 maximum signed 64-bit readings fit. An empty
+packet contributes zero. In `counted-sum` replay the worker applies
+`multiple_of` and the inclusive failure interval to that total, keeping
+the original choice nodes and canonical prefix. Generation and shrinking
+for this predicate remain open.

@@ -179,3 +179,13 @@ At seed 8423285 all 80 varied-budget cases matched across the ten
 families for three to ten readings and exact lengths. The strict
 [historical comparison](../../properties/reports/counted-replay-shrunk.json)
 also matched 64 shrink histories and 975 replay checks.
+
+### Replay a total
+
+[`CountedTotal(Tape, MultipleOf)`](integertapes.pas) returns an exact
+decimal total for a packet from `ReplayCounted`. It uses `TWide` for
+the sum of up to 1,024 readings and maintains the remainder separately.
+An empty packet contributes zero. A failed divisibility check raises
+`ERecording`. The worker compares the total to the inclusive failure
+interval and returns the same canonical packet and choices as `counted`.
+Generation and shrinking for `counted-sum` remain open.

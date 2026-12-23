@@ -53,7 +53,7 @@ checksum-pinned jars to build/deps and works offline once cached.
 ./upstream.sh
 ```
 
-On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 532 assertions,
+On Clojure 1.12.6 and OpenJDK 21.0.13 the native suite passed 536 assertions,
 739 complete fixture runs (25,261 callbacks) and 198 separate failure replays
 with no skips. The optional upstream script downloads
 the pinned generator test source into build/, verifies its hash and runs
@@ -267,6 +267,25 @@ original and a changed property. Ordinary replay choices require valid
 tape slots. At the depth limit and after two completed retries, a forced
 false decision replaces a stale slot or fills a missing one. General
 tree shrinking remains open.
+
+### Sum the two prices
+
+Load the native namespaces and run the sum check on a saved receipt.
+
+```clojure
+(require '[hegel-clj.core :as h] '[aufheben.tape :as tape])
+(def saved (tape/encode [2 3 4 8]))
+(def result
+  (h/test! {:reproduce-failure saved}
+    (let [total (reduce +' 0 (h/draw-counted! 8 true))]
+      (assert (< total 7)))))
+(tape/decode (get-in result [:failures 0 :reproduce-blob]))
+```
+
+You get `[2 3 4]`. The leading 2 selects the next two prices. Only 3 and
+4 enter the sum. The spare 8 disappears from the new receipt. The strict
+limit of seven fails. Change it to eight and replay reports `:error`
+because the original failure no longer reproduces.
 
 ### Counted integer draws
 

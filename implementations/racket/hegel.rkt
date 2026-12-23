@@ -1,6 +1,6 @@
 #lang racket/base
 (require "streams.rkt" racket/list "composite.rkt" "engine.rkt" "shrink.rkt" "blob.rkt")
-(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent run replay check-property)
+(provide ipv4 ipv6 uuids cloned-draws characters tuple branch constant sampled sequence-of affine integers booleans weighted-booleans lists dependent counted-sum run replay check-property)
 (define (integers lo hi)
   (unless (and (exact-integer? lo) (exact-integer? hi) (<= lo hi))
     (error 'integers "invalid bounds"))
@@ -86,6 +86,18 @@
   (define plan (hash-set* ints 'kind "streams" 'steps commands))
   (if shrink? (hash-set plan 'shrink #t) plan))
 
+;; Replay a count followed by integer readings. The verdict concerns
+;; the sum of the readings, while the count stays visible in the tape.
+(define (counted-sum hi #:fail-at start #:fail-through [end #f]
+                     #:multiple-of [divisor 1] #:sized? [shared? #f])
+  (unless (and (exact-nonnegative-integer? hi) (exact-integer? start)
+               (or (not end) (exact-integer? end))
+               (exact-positive-integer? divisor) (boolean? shared?))
+    (error 'counted-sum "expected integer bounds and a positive divisor"))
+  (define p (hash 'kind "counted-sum" 'lo 0 'hi hi 'sized shared?
+                  'fail_at start 'multiple_of divisor))
+  (if end (hash-set p 'fail_through end) p))
+
 (define (replay p blob)
   (define tape (blob-choices blob))
   (cond [(equal? (hash-ref p 'kind) "streams") (stream-event p #f tape)]
@@ -111,7 +123,11 @@
                    [(eq? #f (car rest)) '(#f)]
                    [else (error 'replay "expected continuation flag")])))]
       [("dependent") (take recorded 3)]
-      [("counted") (take recorded (add1 (car recorded)))]
+      [("counted" "counted-sum")
+       (unless (and (pair? recorded) (exact-nonnegative-integer? (car recorded))
+                    (< (car recorded) (length recorded)))
+         (error 'replay "invalid count or incomplete readings"))
+       (take recorded (add1 (car recorded)))]
       [else (take recorded 1)]))
   (define xs (if (equal? (hash-ref p 'kind) "list")
                  (list (filter exact-integer? tape)) tape))

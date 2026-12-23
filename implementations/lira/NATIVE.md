@@ -81,7 +81,7 @@ a floating-point value. List generation and shrinking remain open.
 
 [replay.fi](replay.fi) reads the leading count, checks the available
 records and divides the shared maximum with Lira's unsigned division.
-The count determines the verdict and occupies one of 1,025 integer slots.
+The count occupies one of 1,025 integer slots.
 A zero-based maximum through 2³¹ − 1 permits up to 1,024 actual readings.
 C translates the JSON fields and prints the constraints returned by
 Lira. Run `make FIAT=/path/to/fiatasm test-replay` to exercise the
@@ -98,7 +98,7 @@ starts at zero. It records the five repeat callbacks, distinguishes
 interrupted probes from rejections and limits endpoint extensions to 16
 readings. Lira writes the final integers into the V1 envelope.
 The device base64-encodes those bytes. [`replay.fi`](replay.fi) checks
-divisibility on the recorded count before reading its suffix.
+divisibility once the requested readings have been consumed.
 
 For positive failure thresholds, [`single.fi`](single.fi) rounds up to
 the first count admitted by the divisor. It keeps a separate bit mask
@@ -115,3 +115,14 @@ Lira handles all cache decisions, candidate selection and random repairs
 when a change of count changes the reading bound. [`pack.fi`](pack.fi)
 chooses the final representation before the device base64-encodes it.
 Run `make test-products` for the simultaneous reduction and replay cases.
+
+### Replay a total
+
+For `counted-sum` the driver sets `list_request.sum_readings`.
+[`replay.fi`](replay.fi) uses the count to choose the packet length,
+adds only its readings to the accumulator and checks divisibility
+before the inclusive failure interval. An empty packet contributes
+zero. With at most 1,024 nonnegative signed 32-bit readings, the sum
+fits in a signed 64-bit register. The direct [replay test](replay_test.c)
+changes the predicate on the same packet and checks an unused suffix.
+Generation and shrinking for this predicate remain open.

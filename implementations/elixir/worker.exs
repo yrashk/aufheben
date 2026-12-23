@@ -166,15 +166,17 @@ defmodule Portable do
         "replay" -> true
       end
 
-    if replay and p["kind"] in ["list", "counted", "integer", "affine"] and is_nil(p["fail_at"]),
-      do: raise(ArgumentError, "missing failure threshold")
+    if replay and p["kind"] in ["list", "counted", "counted-sum", "integer", "affine"] and
+         is_nil(p["fail_at"]),
+       do: raise(ArgumentError, "missing failure threshold")
 
     unless supported?(p) or
              (replay and
-                (p["kind"] in ["list", "streams"] or (p["kind"] == "counted" and p["lo"] == 0))),
+                (p["kind"] in ["list", "streams"] or
+                   (p["kind"] in ["counted", "counted-sum"] and p["lo"] == 0))),
            do: raise(ArgumentError, "unsupported program")
 
-    g = if p["kind"] not in ["counted", "streams"], do: generator(p)
+    g = if p["kind"] not in ["counted", "counted-sum", "streams"], do: generator(p)
 
     body = fn tc ->
       x =
@@ -182,8 +184,9 @@ defmodule Portable do
           "streams" ->
             stream_steps(tc, p)
 
-          "counted" ->
-            length(TestCase.draw_counted!(tc, p["hi"], sized: Map.get(p, "sized", false)))
+          kind when kind in ["counted", "counted-sum"] ->
+            readings = TestCase.draw_counted!(tc, p["hi"], sized: Map.get(p, "sized", false))
+            if kind == "counted-sum", do: Enum.sum(readings), else: length(readings)
 
           "list" ->
             Enum.sum(TestCase.draw!(tc, g))

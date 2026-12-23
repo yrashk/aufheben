@@ -119,3 +119,12 @@ Both public APIs expose `clone!` as an Aufheben extension. Child state,
 nested tape serialization, integer and pair reduction live in the
 shared Clojure namespaces. The observation labels describe the pinned
 oracle's primitive draws.
+
+## Counted sums on replay
+
+The worker uses the [native counted draw](README.md#sum-the-two-prices)
+and adds the consumed readings with exact integer arithmetic. The
+`counted-sum` replay program applies the divisor and inclusive failure
+interval to this total. It preserves the count and drops the spare
+choices when writing the new recording. Filtered totals return an
+error. Counted-sum generation and shrinking remain open.

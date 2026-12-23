@@ -352,3 +352,25 @@ The uncompressed body takes 8,192 bytes. The
 [regression test](test_engine.py) also checks the complete string
 against the pinned writer. A successful round trip alone would miss
 a change of compression format.
+
+## What does a two-item receipt cost?
+
+A till records `[2, 3, 4, 8]`. The cashier says the two items cost seven
+in total. Can a stale price in the fourth slot change the result?
+Run this in the package directory with `python -S`.
+
+```python
+from hegel.engine import replay
+from hegel.wire import blob
+
+receipt = blob([2, 3, 4, 8])
+rule = dict(kind="counted-sum", lo=0, hi=8, sized=True, fail_at=7)
+for limit in (7, 8):
+    event = replay(dict(rule, fail_at=limit), receipt)
+    print(limit, event["draws"], event["verdict"])
+```
+
+The first number tells replay to read two prices. The 8 goes unused.
+Both runs consume `[2, 3, 4]`. The total reaches seven, so the first
+check fails. Raising the limit to eight makes the second check pass.
+Set `multiple_of=2` on the rule to see the filter reject the odd total.

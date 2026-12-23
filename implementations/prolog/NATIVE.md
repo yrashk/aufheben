@@ -202,3 +202,12 @@ The [regressions](tests.pl) distinguish a passing pair from a filtered
 pair, check all six accepted steps in a ten-reading run and replay a
 changed failure threshold. Element-dependent shrinking and positive
 minima with maxima above ten remain open.
+
+## Counted sums on replay
+
+`replay_counted_sum/5` returns the consumed readings and their
+exact integer sum. It uses the same reader and limits as `replay_counted/4`.
+The `counted-sum` worker applies divisibility and the inclusive failure
+interval to the sum of the readings. A zero count gives a sum of zero.
+The worker returns an error for filtered totals and keeps the count
+in the recording. Generation and shrinking of counted sums remain open.

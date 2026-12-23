@@ -481,6 +481,27 @@
             (and (equal? (hash-ref result 'draws) (list (max 0 (- 7 limit)) (min 7 limit)))
                  (equal? (last trace) (replay spec (hash-ref result 'blob))))))
 
+(property 'counted-sum-replay (integers 1 255)
+          (lambda (k)
+            (define saved (failure-blob (list 2 0 k 1)))
+            (define p (counted-sum (* 2 k) #:sized? #t #:fail-at k #:fail-through k #:multiple-of k))
+            (define e (replay p saved))
+            (must-reject (lambda () (replay (hash-set p 'hi (sub1 (* 2 k))) saved)))
+            (and (equal? (hash-ref e 'draws) (list 2 0 k))
+                 (equal? (hash-ref e 'verdict) "fail")
+                 (equal? (hash-ref (replay (hash-set p 'fail_at (add1 k)) saved) 'verdict) "pass")
+                 (equal? (hash-ref (replay (hash-set p 'multiple_of (add1 k)) saved) 'verdict) "reject")
+                 (equal? (nodes->choices (hash-ref e 'choice_nodes)) (list 2 0 k)))))
+
+(let* ([saved (failure-blob '(2 3 4 8))]
+       [p (counted-sum 8 #:sized? #t #:fail-at 7 #:fail-through 7)]
+       [event (replay p saved)])
+  (unless (and (equal? (hash-ref event 'draws) '(2 3 4))
+               (equal? (hash-ref event 'verdict) "fail")
+               (equal? (hash-ref (replay p (failure-blob '(0 4))) 'verdict) "pass"))
+    (error 'counted-sum "count or unused values leaked into the sum"))
+  (must-reject (lambda () (run p 42 1))))
+
 (property 'counted-replay (integers 2 32)
           (lambda (hi)
             (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized #t 'fail_at 1))

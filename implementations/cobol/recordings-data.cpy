@@ -29,6 +29,17 @@
 *> rec-replay-counted uses the first choice as rec-list-size.
 *> Set rec-sized to 1 to divide rec-high by the count for subsequent draws.
 01 rec-sized usage binary-char.
+*> After rec-replay-counted, rec-list-sum excludes the length.
+*> Use rec-check-counted to apply a filter and inclusive failure window.
+01 rec-by-total binary-char value 0.
+01 rec-even-only binary-char value 0.
+01 rec-multiple binary-long-long value 1.
+01 rec-fail-at pic x(4096).
+01 rec-fail-through pic x(4096).
+01 rec-failed binary-char.
+01 rec-subject binary-long-long.
+01 rec-subject-text pic z(18)9.
+01 rec-window-value pic x(4096).
 01 rec-element-high pic x(11).
 01 rec-share pic z(9)9.
 01 rec-list-mode usage binary-char.

@@ -5,6 +5,7 @@ module recordings
   implicit none
   private
   public :: replay_integer, replay_list, replay_counted, record_small_integers, less, valid_decimal
+  public :: counted_total
   type,public :: recorded_integer
      character(:),allocatable :: value
   end type
@@ -153,6 +154,14 @@ contains
     call replay_list(blob,lo,hi,one,canonical,ok)
     if(ok)call move_alloc(one(1)%value,value)
   end subroutine
+
+  ! The count in slot zero only describes the shape. Even 1,024 readings
+  ! at huge(int64) fit when each is widened before addition.
+  pure function counted_total(values) result(total)
+    integer(int64),intent(in)::values(0:)
+    integer(selected_int_kind(38))::total
+    total=sum(int(values(1:),kind(total)))
+  end function
 
   ! A count followed by n integers occupies n+1 fixed slots. Validate the
   ! count first so the maximum never determines the space allocated.

@@ -65,6 +65,30 @@ rec-replay-counted.
     move 1 to rec-needed
     perform rec-prefix.
 
+rec-check-counted.
+    if rec-ok = 0 exit paragraph end-if
+    if rec-by-total = 1 move rec-list-sum to rec-subject
+    else move rec-list-size to rec-subject end-if
+    if rec-multiple < 1 move 0 to rec-ok exit paragraph end-if
+    if function mod(rec-subject, rec-multiple) not = 0
+        or (rec-even-only = 1 and function mod(rec-subject, 2) not = 0)
+        move 0 to rec-ok exit paragraph
+    end-if
+    move rec-subject to rec-subject-text
+    move function trim(rec-subject-text) to rec-window-value
+    perform rec-check-window.
+
+rec-check-window.
+    move 0 to rec-failed
+    if rec-fail-at = space exit paragraph end-if
+    move rec-fail-at to rec-a move rec-window-value to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 exit paragraph end-if
+    if rec-fail-through not = space
+        move rec-window-value to rec-a move rec-fail-through to rec-b perform rec-compare
+        if rec-ok = 0 or rec-order > 0 exit paragraph end-if
+    end-if
+    move 1 to rec-failed.
+
 *> Rust computes 1 - 2 / (4 + twice the desired extra length).
 *> Round the quotient on its binary64 grid first. The subtraction
 *> rounds again on the grid of 2**-53 between one half and one.

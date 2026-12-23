@@ -370,6 +370,21 @@ a higher maximum when the actual count fits. For instance, a recording
 of 1,024 readings with a shared maximum of 164,864 allows 161 per reading.
 Lower the maximum by one and the allowance drops to 160.
 
+## Sum only the requested readings
+
+Read a meter packet with a count of two. The next two values are 3
+and 4. The last value, 8, belongs to the unused part of the recording.
+
+```prolog
+?- integer_list_blob([2,3,4,8],Saved),
+   replay_counted_sum(integer(0,8),shared,Saved,Readings,Total).
+```
+
+You get `Readings = [3,4]` and `Total = 7`. The count controls the read
+and contributes nothing to the sum. A shared maximum of 8 gives each
+reading a limit of 4. Lower that maximum to 7 and the goal fails because
+the second reading no longer fits.
+
 ## What changes at 48 bytes?
 
 Try saving two powers of two. Moving the single set bit up by

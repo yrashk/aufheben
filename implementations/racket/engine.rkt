@@ -20,7 +20,7 @@
   (case (hash-ref p 'kind)
     [("boolean") (list (bool-node (car xs) 0.5 #f))]
     [("integer") (list (int-node p (car xs)))]
-    [("counted") (define elem (element-bounds p (car xs)))
+    [("counted" "counted-sum") (define elem (element-bounds p (car xs)))
                  (cons (int-node p (car xs)) (map (lambda (x) (int-node elem x)) (cdr xs)))]
     [("dependent") (list (int-node p (car xs)) (int-node p (cadr xs))
                          (int-node (bounds (car xs) (cadr xs)) (caddr xs)))]
@@ -34,7 +34,9 @@
            (list* (bool-node #t prob (< i (hash-ref p 'minimum)))
                   (int-node p (car items)) (loop (cdr items) (add1 i))))))]))
 (define (verdict p xs)
-  (define x (if (list? (car xs)) (apply + (car xs)) (car xs)))
+  (define x (cond [(equal? (hash-ref p 'kind) "counted-sum") (apply + (cdr xs))]
+                  [(list? (car xs)) (apply + (car xs))]
+                  [else (car xs)]))
   (cond [(hash-has-key? p 'judge) ((hash-ref p 'judge) x)]
         [(and (hash-ref p 'even_only #f) (odd? x)) "reject"]
         [(and (hash-has-key? p 'multiple_of)

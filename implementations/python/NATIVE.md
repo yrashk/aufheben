@@ -86,3 +86,8 @@ and have different upper bounds. A swap between matching generator labels
 can replace an incompatible value with the next legal choice after zero.
 A numeric swap requires both values to fit. Replay checks both bounds
 against the saved quantities. See the [five replay variations](../../properties/unequal_pairs.py).
+
+Both Python workers support `counted-sum` during replay. The local
+engine sums the consumed suffix. The public frontend uses sequential
+integer draws and the shared property callback. Generation and
+shrinking for this rule remain open.

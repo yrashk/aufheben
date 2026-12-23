@@ -50,7 +50,7 @@ Tested with OTP 28.5.0.9. Run `./test.sh` here to compile with warnings
 as errors, run EUnit and check the corpus without Python or Rust.
 The seed test starts three fresh VMs. On a busy machine,
 `EUNIT='{scale_timeouts,12}' ./test.sh` gives those VMs time to start.
-All six upstream hegel_tests and 50 local tests passed. The local suite
+All six upstream hegel_tests and 51 local tests passed. The local suite
 includes self-hosted threshold searches, nested checks, signed byte
 boundaries through 128 bytes, incompatible tapes, health checks and cleanup.
 The verifier matched 739 runs with 25,261 callbacks and 198 independent
@@ -258,6 +258,25 @@ a forced flag only inside an abandoned attempt. Ten of twelve programs
 exposed this difference. The reduction kept the final draw of 0 on both
 sides while changing the first choice of the fourth callback. With the
 control disabled, all twelve programs and the reduction matched.
+
+## Sum the two prices
+
+After compiling, start `erl -pa ebin` and try the same receipt at two limits.
+
+```erlang
+Saved = hegel_tape:encode([2,3,4,8]),
+Check = fun(Limit) ->
+    fun(TC) ->
+        Total = lists:sum(hegel:draw_counted(TC,8,true)),
+        Total >= Limit andalso error({over_budget,Total})
+    end
+end,
+hegel:reproduce(Check(7),Saved).
+```
+
+You get `{over_budget,7}`. The count of two selects the prices 3 and 4,
+leaving 8 unread. Try `hegel:reproduce(Check(8),Saved).` to see
+`hegel_stale_reproduction`. The callback now passes.
 
 ## Count-prefixed integer draws
 

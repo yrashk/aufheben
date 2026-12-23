@@ -190,6 +190,26 @@ counted_generation_tests :-
     Second.choice_nodes=[_,X,Y], X.value=A, Y.value=B,
     X.constraints.max_value=5, Y.constraints.max_value=5.
 
+counted_sum_tests :-
+    integer_list_blob([2,3,4,8],Saved),
+    replay_counted_sum(integer(0,8),shared,Saved,Readings,Total),
+    Readings=[3,4], Total=7,
+    P=_{kind:"counted-sum",lo:0,hi:8,sized:true,fail_at:7,fail_through:7,multiple_of:7},
+    Q=_{op:"replay",program:P,blob:Saved},
+    answer(Q,Hit), Hit.event.verdict=fail, Hit.event.draws=[2,3,4],
+    Hit.blob="AXicY2YAAi5GIMEEoZghFAsAAkgALg==",
+    answer(Q.put(program,P.put(fail_through,6)),Upper),
+    Upper.event.verdict=pass, Upper.blob=Hit.blob,
+    answer(Q.put(program,P.put(fail_at,8)),Raised),
+    Raised.event.verdict=pass, Raised.blob=Hit.blob,
+    \+ answer(Q.put(program,P.put(multiple_of,2)),_),
+    \+ answer(Q.put(program,P.put(hi,7)),_),
+    \+ answer(_{op:"run",program:P,seed:42,budget:1},_),
+    integer_list_blob([0,4],Empty),
+    replay_counted_sum(integer(0,8),shared,Empty,[],0),
+    Max is 1<<63, Twice is 2*Max, integer_list_blob([2,Max,Max],Big),
+    replay_counted_sum(integer(0,Max),each,Big,[Max,Max],Twice).
+
 counted_replay_tests :-
     long_counted(600,"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw="),
     long_counted(900,"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA=="),
@@ -335,6 +355,7 @@ tests :-
     one_reading_tests,
     counted_failure_tests,
     counted_generation_tests,
+    counted_sum_tests,
     counted_replay_tests,
     list_replay_tests,
     float_tests,

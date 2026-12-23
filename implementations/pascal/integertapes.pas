@@ -16,6 +16,7 @@ type
     Blob: String;
   end;
 
+function CountedTotal(const Tape: TRecordedList; MultipleOf: Int64 = 1): String;
 function RecordSmallIntegers(const Values: array of Byte): String;
 function ReplayCounted(const Blob: String; Lower, Upper: Int64; Sized: Boolean;
                        out ElementLimit: Int64): TRecordedList;
@@ -26,7 +27,7 @@ function CompareInteger(const A, B: String): Integer;
 
 implementation
 
-uses Classes, Base64, ZStream, ShortDeflate, Math;
+uses Classes, Base64, ZStream, ShortDeflate, Math, WideInts;
 
 const
   MaxTape = 1024 * 1024;
@@ -153,6 +154,28 @@ begin
   for I := 1 to Count do
     Require((CompareInteger(Result.Values[I], IntToStr(Lower)) >= 0) and
             (CompareInteger(Result.Values[I], IntToStr(ElementLimit)) <= 0));
+end;
+
+{ The decoder retains exactly the count followed by its readings.
+  Accumulate in 128 bits, reducing the remainder after each reading.
+  A remainder and one nonnegative Int64 always fit together in a QWord. }
+function CountedTotal(const Tape: TRecordedList; MultipleOf: Int64): String;
+var
+  Total: TWide;
+  X, Remainder: QWord;
+  I: Integer;
+begin
+  Require((MultipleOf > 0) and (Length(Tape.Values) > 0));
+  Require(Tape.Values[0] = IntToStr(High(Tape.Values)));
+  Total := Wide(0);
+  Remainder := 0;
+  for I := 1 to High(Tape.Values) do begin
+    X := StrToInt64(Tape.Values[I]);
+    Total := Total + UnsignedWide(X);
+    Remainder := (Remainder + X) mod QWord(MultipleOf);
+  end;
+  Require(Remainder = 0);
+  Result := Total.Decimal;
 end;
 
 function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;

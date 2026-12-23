@@ -297,6 +297,38 @@ and `rec-sized` to zero. The first two prices are 12,345 and 12,346.
 Check `rec-element(1023)` and `rec-element(1024)` to see the same prices
 again. The tests compare the entire compressed receipt after replay.
 
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. The first number says to read two
+values. Their total is **7**. The trailing 8 belongs to an older check
+and drops out of the new recording.
+
+```sh
+build/worker <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return the draws `[2, 3, 4]` and the same shorter
+recording. Change `multiple_of` to 2 in the second request. A total
+of 7 fails that filter, so the worker returns an error before checking
+the failure window.
+
+After `rec-replay-counted`, read `rec-list-sum` or check the total directly.
+
+```cobolfree
+    move 1 to rec-by-total
+    move 7 to rec-multiple
+    move '7' to rec-fail-at rec-fail-through
+    perform rec-check-counted
+    if rec-ok = 1 and rec-failed = 1 display 'Exactly seven' end-if
+```
+
+A rejected filter sets `rec-ok` to zero. Set `rec-by-total` to zero to
+check the count again.
+
 ## Read past a stop marker
 
 A recording contains two readings, −5 and 4, each preceded by a stop

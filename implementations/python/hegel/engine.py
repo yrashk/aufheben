@@ -45,7 +45,9 @@ def verdict(p, draws):
         p = tuple_thresholds(p)
     # A replay prefix may create children without drawing from any of them.
     value = sum(draws) if p["kind"] == "streams" else draws[0]
-    if p["kind"] == "list":
+    if p["kind"] == "counted-sum":
+        value = sum(draws[1:])
+    elif p["kind"] == "list":
         value = sum(value)
     if p.get("even_only") and value % 2:
         return "reject"
@@ -344,7 +346,7 @@ class Case:
                         draws.append(stream.draw(dict(kind="boolean")))
                     else:
                         raise ValueError(op)
-            elif p["kind"] == "counted":
+            elif p["kind"] in ("counted", "counted-sum"):
                 ints = dict(p, kind="integer")
                 n = self.draw(ints)
                 if p.get("sized"):
@@ -427,6 +429,8 @@ def replay(p, encoded, *, fail_always=False):
 
 
 def run_program(program, seed, budget=32):
+    if program["kind"] == "counted-sum":
+        raise ValueError("counted-sum supports replay only")
     if type(budget) is not int or budget < 1:
         raise ValueError("invalid test case budget")
     rng = Stream.seeded(seed)

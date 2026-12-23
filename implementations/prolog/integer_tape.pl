@@ -1,5 +1,5 @@
 :- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4, replay_marked/6, marked_blob/2,
-                         replay_counted/4, counted_choices/5]).
+                         replay_counted/4, replay_counted_sum/5, counted_choices/5]).
 :- use_module(v1).
 :- use_module(short_deflate, []).
 :- use_module(library(base64)).
@@ -51,6 +51,9 @@ replay_list(integer(L,H),N,Blob,Xs) :-
 % Check the header before constructing a list from an untrusted count.
 replay_counted(G,Mode,Blob,Xs) :-
     counted_choices(G,Mode,Blob,Xs,_).
+
+replay_counted_sum(G,Mode,Blob,Xs,Total) :-
+    replay_counted(G,Mode,Blob,Xs), sum_list(Xs,Total).
 
 counted_choices(integer(L,H),Mode,Blob,Xs,[integer(L,H,N)|Nodes]) :-
     integer(L), integer(H), 0=<L, L=<H,

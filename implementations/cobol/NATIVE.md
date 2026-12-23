@@ -169,6 +169,19 @@ invalidates the replay, including for scalar and affine programs (F268).
 The [counted replay campaigns](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
 cover bound changes and truncated recordings.
 
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still sets the number of readings
+and any shared bound. Only the consumed readings contribute to the
+total. Switching predicates leaves the choices and saved prefix intact.
+
+The [recordings copybook](recordings.cpy) accumulates the readings in
+`rec-list-sum`, a signed 64-bit integer. `rec-check-counted` uses the
+count by default. Set `rec-by-total` to 1 for the sum. The worker
+accepts positive divisors up to 18 digits. The [native checks](recording-tests.cob)
+cover an empty sample, filter rejection and a total of 4,294,967,294.
+
 ## Counted generation
 
 The [native sampler](counted.cpy) draws a count from zero through the

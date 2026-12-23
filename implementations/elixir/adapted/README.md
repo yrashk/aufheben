@@ -35,8 +35,8 @@ mix test
 ```
 
 The verifier matched 739 runs, 25,261 callbacks and 198 blob replays
-with no skips. The 62 tests include 13 selected upstream tests and
-49 shared native tests. The selected finite-float test covers exclusive
+with no skips. The 63 tests include 13 selected upstream tests and
+50 shared native tests. The selected finite-float test covers exclusive
 endpoints, a one-sided interval and the default generator. The [mixed tuple campaign](../../../properties/README.md#elixir-mixed-tuples)
 covers both frontends and Racket.
 
@@ -85,6 +85,8 @@ and comparisons](../README.md#binary-trees). The shared tests
 include failure replay and rejection of malformed tree tapes.
 
 ### Counted integer draws
+
+Try the [receipt example](../README.md#sum-the-two-prices) to replay a sum check.
 
 The adaptation runs the shared [counted draw helper](../README.md#counted-integer-draws)
 through this project's own `Hegel.Generators.integer/1`. The count and

@@ -1,7 +1,7 @@
 :- object(hegel).
 
     :- public([check/5, run_counted/6, replay/3, replay_integer/3, integer_blob/2,
-               replay_counted/4, replay_list/4, marked_blob/2, integer_list_blob/2, replay_float/3, float_blob/2, answer/2]).
+               replay_counted/4, replay_counted_sum/5, replay_list/4, marked_blob/2, integer_list_blob/2, replay_float/3, float_blob/2, answer/2]).
 
     % A property object implements holds/1. Dispatch goes through the
     % public protocol of the object rather than a Prolog call/1.
@@ -28,6 +28,9 @@
 
     replay_counted(Generator, Mode, Blob, Values) :-
         {aufheben:replay_counted(Generator, Mode, Blob, Values)}.
+
+    replay_counted_sum(Generator, Mode, Blob, Values, Total) :-
+        {aufheben:replay_counted_sum(Generator, Mode, Blob, Values, Total)}.
 
     replay_list(Generator, Count, Blob, Values) :-
         {aufheben:replay_list(Generator, Count, Blob, Values)}.

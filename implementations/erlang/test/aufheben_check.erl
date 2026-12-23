@@ -121,7 +121,7 @@ run(#{<<"program">> := Input}=Req) ->
     Replay = case maps:get(<<"op">>,Req,<<"run">>) of <<"run">> -> false; <<"replay">> -> true end,
     Kind = maps:get(<<"kind">>,P),
     ListReplay = Replay andalso Kind == <<"list">>,
-    case Replay andalso lists:member(Kind,[<<"integer">>,<<"affine">>,<<"counted">>,<<"streams">>])
+    case Replay andalso lists:member(Kind,[<<"integer">>,<<"affine">>,<<"counted">>,<<"counted-sum">>,<<"streams">>])
          andalso not is_integer(maps:get(<<"fail_at">>,P,undefined)) of
         true -> error(missing_replay_threshold);
         false -> ok
@@ -130,11 +130,16 @@ run(#{<<"program">> := Input}=Req) ->
         true -> error(missing_list_threshold);
         false -> ok
     end,
-    (supported(P) orelse ListReplay orelse (Replay andalso Kind == <<"streams">>)) orelse error(unsupported),
+    SumReplay = Replay andalso Kind == <<"counted-sum">> andalso maps:get(<<"lo">>,P) == 0,
+    (supported(P) orelse ListReplay orelse SumReplay orelse (Replay andalso Kind == <<"streams">>))
+        orelse error(unsupported),
     DrawFn = case Kind of
         <<"streams">> -> fun(TC) -> streams(TC,P) end;
-        <<"counted">> ->
-            fun(TC) -> length(hegel:draw_counted(TC,maps:get(<<"hi">>,P),maps:get(<<"sized">>,P,false))) end;
+        _ when Kind == <<"counted">>; Kind == <<"counted-sum">> ->
+            fun(TC) ->
+                Xs = hegel:draw_counted(TC,maps:get(<<"hi">>,P),maps:get(<<"sized">>,P,false)),
+                case Kind of <<"counted-sum">> -> lists:sum(Xs); _ -> length(Xs) end
+            end;
         _ ->
             G = generator(P),
             fun(TC) -> hegel:draw(TC,G) end

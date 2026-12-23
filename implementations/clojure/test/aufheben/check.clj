@@ -30,7 +30,7 @@
     "ipv4" (if base (g/ipv4 base prefix) (g/ipv4))
     "ipv6" (if mixed (g/ip-address) (g/ipv6))
     "uuid" (g/uuid {:version (when (pos? version) version) :allow-nil? allow_nil})
-    ("streams" "counted") nil
+    ("streams" "counted" "counted-sum") nil
     "tree" (g/recursive {:max-depth depth :max-leaves leaves} (g/wide-integer lo hi)
                         (fn [child] (g/tuple child child)))
     "permutation" (g/permutation values)
@@ -86,8 +86,10 @@
   (let [{:keys [op seed budget program blob]} (postwalk decode request)
         replay (= "replay" op)
         {:keys [even_only multiple_of fail_at fail_through suppress_filter]} program
-        _ (when (and replay (#{"list" "counted" "integer" "affine"} (:kind program)) (nil? fail_at))
+        _ (when (and replay (#{"list" "counted" "counted-sum" "integer" "affine"} (:kind program)) (nil? fail_at))
             (throw (ex-info "missing replay threshold" {})))
+        _ (when (and (= "counted-sum" (:kind program)) (not= 0 (:lo program)))
+            (throw (ex-info "expected count starting at zero" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))
@@ -106,9 +108,9 @@
                    (let [x (stream-sum program)]
                      (when (and fail_at (<= fail_at x (or fail_through x)))
                        (throw (ex-info "counterexample" {}))))
-                   "counted"
+                   ("counted" "counted-sum")
                    (let [xs (h/draw-counted! (:hi program) (:sized program))
-                         n (count xs)]
+                         n (if (= "counted-sum" (:kind program)) (reduce +' 0 xs) (count xs))]
                      (when even_only (h/assume! (even? n)))
                      (when multiple_of (h/assume! (zero? (rem n multiple_of))))
                      (when (and fail_at (<= fail_at n (or fail_through n)))

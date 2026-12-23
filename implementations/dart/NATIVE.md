@@ -114,3 +114,7 @@ through ten. All lengths share a cache of attempted tapes. Explicit
 retries still produce callbacks even if the readings repeat. See
 [groups.dart](groups.dart) for a count that also appears as a reading.
 The predicate currently depends on length alone.
+
+The `counted-sum` replay callback adds the values returned by
+`replayCounted` using `BigInt`. Filters and both failure bounds apply
+to this total. The generation and shrink paths still check length only.

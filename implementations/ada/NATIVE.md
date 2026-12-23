@@ -95,6 +95,19 @@ invalidates the replay, including for scalar and affine programs (F268).
 The [counted replay campaigns](../../properties/README.md#can-a-short-recording-outlive-the-generation-limit)
 cover bound changes and truncated recordings.
 
+## Replay by total
+
+The [total example](README.md#does-the-count-belong-in-the-total) uses
+`counted-sum` for replay only. The count still sets the number of readings
+and any shared bound. Only the consumed readings contribute to the
+total. Switching predicates leaves the choices and saved prefix intact.
+
+The [recordings package](hegel-recordings.ads) exposes `Counted_Total`
+and `Counted_Fails`. The latter uses the count by default. Pass
+`By_Total => True` to apply filters and thresholds to the total.
+The [native checks](tests.adb) cover an empty sample, filter rejection
+and a total of 4,294,967,294.
+
 ## Counted generation
 
 The [native sampler](hegel-counted.adb) draws a count from zero through the

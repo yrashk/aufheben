@@ -122,7 +122,21 @@ int main(void) {
     assert(!replay(&devices,readings,sizeof readings,&work));
     list.divisor=2;
     assert(replay(&devices,readings,sizeof readings,&work)==2);
-    list.divisor=0;
+    // The count is two, the readings sum to six and the suffix is unused.
+    list.sum_readings=1;
+    list.divisor=3;
+    list.floor=list.ceiling=6;
+    readings[15]=9;
+    assert(replay(&devices,readings,sizeof readings,&work)==2 && list.sum==6);
+    list.ceiling=5;
+    list.floor=0;
+    assert(replay(&devices,readings,sizeof readings,&work)==1);
+    list.divisor=4;
+    assert(!replay(&devices,readings,sizeof readings,&work));
+    readings[6]=0;
+    assert(replay(&devices,readings,sizeof readings,&work)==2 && list.sum==0);
+    list=(struct list_request){.counted=2,.high=10,.floor=2,.ceiling=2};
+    readings[15]=0;
     readings[6]=3;
     assert(!replay(&devices,readings,sizeof readings,&work));
     list.counted=1;

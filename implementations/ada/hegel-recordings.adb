@@ -297,6 +297,27 @@ package body Hegel.Recordings is
                           Prefix_Size'Last, Prefix_Size'Last, True, Sized);
    end Replay_Counted;
 
+   function Counted_Total (Choices : List_Recording) return Number is
+      Total : Number := 0;
+   begin
+      Require (Choices.Size > 0 and then Natural'Value (To_String (Choices.Values (1))) = Choices.Size - 1);
+      for I in 2 .. Choices.Size loop
+         Total := Total + Number'Value (To_String (Choices.Values (I)));
+      end loop;
+      return Total;
+   end Counted_Total;
+
+   function Counted_Fails
+     (Choices : List_Recording; Fail_At : Number; Fail_Through : Number := Number'Last;
+      Multiple_Of : Number := 1; Even_Only : Boolean := False; By_Total : Boolean := False)
+      return Boolean is
+      X : constant Number := (if By_Total then Counted_Total (Choices) else Number (Choices.Size - 1));
+   begin
+      Require (Choices.Size > 0 and then Multiple_Of > 0 and then X mod Multiple_Of = 0
+               and then (not Even_Only or X mod 2 = 0));
+      return X in Fail_At .. Fail_Through;
+   end Counted_Fails;
+
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording is
       List : constant List_Recording := Replay_List (Blob, Lower, Upper, 1);
    begin

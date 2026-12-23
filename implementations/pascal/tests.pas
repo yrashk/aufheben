@@ -56,12 +56,23 @@ begin
   Assert((Limit = 8) and (Length(Tape.Values) = 1025) and (Tape.Blob = Distant));
   Tape := ReplayCounted(Pair, 0, 66, True, Limit);
   Assert((Limit = 33) and (Length(Tape.Values) = 3));
+  Assert(CountedTotal(Tape,17) = '34');
+  try
+    CountedTotal(Tape,3);
+    Assert(False);
+  except
+    on ERecording do ;
+  end;
   Assert((Tape.Values[0] = '2') and (Tape.Values[1] = '1') and (Tape.Values[2] = '33'));
   Assert(Tape.Blob = 'AXicY2YAAi5GIMEEoRghlCIAAlUASQ==');
   Invalid(Tape.Blob, 65);
   Tape := ReplayCounted(Tape.Blob, 0, 65, False, Limit);
   Assert(Limit = 65);
+  Tape.Values[1] := '9223372036854775807';
+  Tape.Values[2] := Tape.Values[1];
+  Assert(CountedTotal(Tape,High(Int64)) = '18446744073709551614');
   Tape := ReplayCounted('AXicY2IAAi5GBjjFDAABCAAc', 0, High(Int64), True, Limit);
+  Assert(CountedTotal(Tape) = '0');
   Assert((Length(Tape.Values) = 1) and (Tape.Blob = 'AAEAAAAACgEAAAAA'));
   Invalid('AAIAAAAACgEAAAACAAoBAAAAAQ==', 66);
   Invalid('AAEAAAAACgQAAAD///9/', High(Int64));

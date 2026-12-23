@@ -265,6 +265,29 @@ two readings are 12,345 and 12,346. They appear again at the very end.
 The tests check that saving this 8,192-byte sequence reproduces the same
 compressed recording.
 
+## Does the count belong in the total?
+
+The saved choices are `[2, 3, 4, 8]`. The first number says to read two
+values. Their total is **7**. The trailing 8 belongs to an older check
+and drops out of the new recording.
+
+```sh
+build/worker <<'EOF'
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":8,"fail_at":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+{"op":"replay","program":{"kind":"counted-sum","lo":0,"hi":8,"fail_at":7,"fail_through":7,"multiple_of":7},"blob":"AXicY2EAAi5GIMEEoZghFAuE4gAAA/MAQg=="}
+EOF
+```
+
+The count check passes because 2 is below 7. The total check fails
+at exactly 7. Both return the draws `[2, 3, 4]` and the same shorter
+recording. Change `multiple_of` to 2 in the second request. A total
+of 7 fails that filter, so the worker returns an error before checking
+the failure window.
+
+After `Replay_Counted`, call `Counted_Total (Data)` to add the readings.
+Use `Counted_Fails (Data, 7, 7, Multiple_Of => 7, By_Total => True)`
+to check the inclusive window. A rejected filter raises `Constraint_Error`.
+
 ## Read past an old stop
 
 A sensor stored −1 and 4. A stop marker before each reading says the

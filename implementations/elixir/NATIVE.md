@@ -159,3 +159,12 @@ each offset before calling the property. Sibling candidates use the
 creation order of the two streams as their cache key. Deletions still
 run the original callback so an interrupted second draw preserves the
 first draw and both children’s spans.
+
+## Counted sums on replay
+
+The worker uses the [native counted draw](README.md#sum-the-two-prices)
+and adds the consumed readings with exact integer arithmetic. The
+`counted-sum` replay program applies the divisor and inclusive failure
+interval to this total. It preserves the count and drops the spare
+choices when writing the new recording. Filtered totals return an
+error. Counted-sum generation and shrinking remain open.

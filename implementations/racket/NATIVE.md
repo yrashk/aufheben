@@ -30,3 +30,13 @@ IPv6 and UUID replay requests to the existing [composite runner](composite.rkt).
 It previously rejected these requests before reaching the decoder.
 The replay probe uses an unconditional failure. Native callers can
 supply their own predicate on the same tape.
+
+## Counted sums on replay
+
+The `counted-sum` constructor builds a replay specification. Its
+`#:sized?` option shares the upper bound across the recorded count.
+Native replay reports a filtered total as `reject`.
+The `counted-sum` worker applies divisibility and the inclusive failure
+interval to the sum of the readings. A zero count gives a sum of zero.
+The worker returns an error for filtered totals and keeps the count
+in the recording. Generation and shrinking of counted sums remain open.

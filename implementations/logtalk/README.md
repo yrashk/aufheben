@@ -363,6 +363,22 @@ a higher maximum when the actual count fits. For instance, a recording
 of 1,024 readings with a shared maximum of 164,864 allows 161 per reading.
 Lower the maximum by one and the allowance drops to 160.
 
+## What is the total on this receipt?
+
+A till saves a count followed by prices and a spare value. Read the
+receipt, then check two spending limits using [under_budget](properties.lgt).
+
+```logtalk
+?- hegel::integer_list_blob([2,3,4,8], Bill),
+   hegel::replay_counted_sum(integer(0,8), shared, Bill, Items, Total),
+   hegel::replay(under_budget(7), counterexample(Items), Before),
+   hegel::replay(under_budget(8), counterexample(Items), After).
+```
+
+The count of two selects `Items = [3,4]` and leaves 8 unread.
+`Total = 7` is exactly the first limit, so `Before = fail`.
+The second limit allows the purchase and `After = pass`.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard

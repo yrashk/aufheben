@@ -117,6 +117,19 @@ procedure Tests is
    begin
       pragma Assert (Shared.Size = 3 and Shared.Values (1) = "2" and
                      Shared.Values (2) = "1" and Shared.Values (3) = "33");
+      pragma Assert (Counted_Total (Replay_Counted
+        ("AXicY2YAAi5GIMHEwMUCpP7//1+PYAEAOQcHJQ==", Natural'Last, False)) = 4_294_967_294);
+      pragma Assert (Counted_Total (Shared) = 34);
+      pragma Assert (Counted_Fails (Shared, 34, 34, Multiple_Of => 17, By_Total => True));
+      pragma Assert (not Counted_Fails (Shared, 34, 34));
+      pragma Assert (not Counted_Fails (Shared, 0, 33, By_Total => True));
+      begin
+         if Counted_Fails (Shared, 35, Multiple_Of => 3, By_Total => True) then null; end if;
+         raise Program_Error with "accepted filtered total";
+      exception
+         when Constraint_Error => null;
+      end;
+      pragma Assert (Counted_Total (Replay_Counted ("AAEAAAAACgEAAAAA", 4, False)) = 0);
       pragma Assert (Replay_Counted (Readings, 65, False).Blob = Shared.Blob);
       begin
          raise Program_Error with "accepted excluded reading: " &

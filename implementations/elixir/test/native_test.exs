@@ -241,6 +241,20 @@ defmodule Hegel.NativeTest do
     end
   end
 
+  test "sum the two prices and discard the spare reading" do
+    saved = Tape.encode([2, 3, 4, 8])
+
+    body = fn tc ->
+      total = Enum.sum(TestCase.draw_counted!(tc, 8, sized: true))
+      if total >= 7, do: raise("over budget")
+    end
+
+    failure = assert_raise Failure, fn -> Hegel.replay_blob!(body, saved, print_blob: false) end
+    assert Tape.decode(failure.blob) == [2, 3, 4]
+    fixed = fn tc -> assert Enum.sum(TestCase.draw_counted!(tc, 8, sized: true)) < 8 end
+    assert :ok = Hegel.replay_blob!(fixed, saved)
+  end
+
   test "short compressed replay bodies" do
     assert Tape.encode([(1 <<< 511) + 2]) == "AXicpcQxAQAACALB19FWNiM6dOCGG+I+LRVhFlkAzw=="
 

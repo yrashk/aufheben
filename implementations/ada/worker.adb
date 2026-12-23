@@ -213,13 +213,16 @@ procedure Worker is
    begin
       if Parse (Wire.Field (P, "lo")) /= 0 or Wire.Field (P, "fail_at") = ""
         or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= ""
-        or (Boolean'Value (Wire.Field (P, "even_only", "false")) and N mod 2 /= 0)
-        or N mod Parse (Wire.Field (P, "multiple_of", "1")) /= 0
       then
          raise Unsupported;
       end if;
-      Failed := N >= Parse (Wire.Field (P, "fail_at"))
-        and then (Wire.Field (P, "fail_through") = "" or else N <= Parse (Wire.Field (P, "fail_through")));
+      Failed := Counted_Fails
+        (List, Parse (Wire.Field (P, "fail_at")),
+         Fail_Through => (if Wire.Field (P, "fail_through") = "" then Number'Last
+                          else Parse (Wire.Field (P, "fail_through"))),
+         Multiple_Of => Parse (Wire.Field (P, "multiple_of", "1")),
+         Even_Only => Boolean'Value (Wire.Field (P, "even_only", "false")),
+         By_Total => Wire.Field (P, "kind") = """counted-sum""");
       for I in 2 .. List.Size loop
          declare
             X : constant Number := Number'Value (To_String (List.Values (I)));
@@ -420,7 +423,7 @@ begin
       begin
          if Wire.Field (Line, "op") /= """replay""" then
             Put_Line (Run (Line));
-         elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """counted""" then
+         elsif Wire.Field (Wire.Field (Line, "program"), "kind") in """counted""" | """counted-sum""" then
             Put_Line (Counted_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
          elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
             Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));

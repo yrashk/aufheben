@@ -219,6 +219,17 @@ procedure division.
         or rec-element(1) not = '1' or rec-element(2) not = '33'
         stop run returning 36
     end-if
+    move 1 to rec-by-total
+    move 17 to rec-multiple
+    move '34' to rec-fail-at rec-fail-through
+    perform rec-check-counted
+    if rec-ok not = 1 or rec-failed not = 1 or rec-list-sum not = 34 stop run returning 53 end-if
+    move '0' to rec-fail-at move '33' to rec-fail-through
+    perform rec-check-counted
+    if rec-ok not = 1 or rec-failed not = 0 stop run returning 54 end-if
+    move 3 to rec-multiple
+    perform rec-check-counted
+    if rec-ok not = 0 stop run returning 55 end-if
     move '65' to rec-high
     perform rec-replay-counted
     if rec-ok not = 0 stop run returning 37 end-if
@@ -252,6 +263,19 @@ procedure division.
     move '4' to rec-high
     perform rec-replay-counted
     if rec-ok not = 1 or rec-list-size not = 1 or rec-element(1) not = '0' stop run returning 44 end-if
+    move 'AAEAAAAACgEAAAAA' to rec-blob
+    perform rec-replay-counted
+    move '0' to rec-fail-at rec-fail-through
+    perform rec-check-counted
+    if rec-ok not = 1 or rec-failed not = 1 or rec-list-sum not = 0 stop run returning 56 end-if
+    move 'AXicY2YAAi5GIMHEwMUCpP7//1+PYAEAOQcHJQ==' to rec-blob
+    move '2147483647' to rec-high
+    perform rec-replay-counted
+    move '4294967294' to rec-fail-at rec-fail-through
+    move 4294967294 to rec-multiple
+    perform rec-check-counted
+    if rec-ok not = 1 or rec-failed not = 1 or rec-list-sum not = 4294967294
+        stop run returning 57 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

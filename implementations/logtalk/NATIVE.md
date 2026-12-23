@@ -78,3 +78,12 @@ the same reducer handles counts through ten with a maximum through ten,
 including exact-length requirements. The `third_slot_bug` judge exercises
 a three-item failure and replays the final basket. Shrinking predicates
 that depend on individual prices remains open.
+
+## Counted sums on replay
+
+`hegel::replay_counted_sum/5` returns the consumed prices and
+their total through the [shared reader](../prolog/integer_tape.pl).
+The `counted-sum` worker applies divisibility and the inclusive failure
+interval to the sum of the readings. A zero count gives a sum of zero.
+The worker returns an error for filtered totals and keeps the count
+in the recording. Generation and shrinking of counted sums remain open.

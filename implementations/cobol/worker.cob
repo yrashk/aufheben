@@ -22,8 +22,6 @@ copy "counted-data.cpy".
 01 field-name pic x(24).
 01 field-token pic x(16386).
 copy "recordings-data.cpy".
-01 replay-floor pic x(4096).
-01 replay-ceiling pic x(4096).
 01 replay-draw pic x(4096).
 01 replay-affine usage binary-char.
 01 replay-counted usage binary-char.
@@ -610,12 +608,14 @@ copy "counted-reduce.cpy".
 copy "recordings.cpy".
 
 replay-case.
-    move 0 to replay-list replay-affine replay-counted
+    move 0 to replay-list replay-affine replay-counted rec-by-total rec-even-only
+    move 1 to rec-multiple
     move '"kind":' to field-name perform extract-field
     evaluate field-token
       when '"integer"' continue
       when '"list"' move 1 to replay-list
       when '"counted"' move 1 to replay-counted
+      when '"counted-sum"' move 1 to replay-counted rec-by-total
       when '"affine"' move 1 to replay-affine
       when other perform unsupported exit paragraph
     end-evaluate
@@ -639,9 +639,9 @@ replay-case.
     move 1 to rec-ok
     move '"lo":' to field-name perform replay-field move field-token to rec-low
     move '"hi":' to field-name perform replay-field move field-token to rec-high
-    move '"fail_at":' to field-name perform replay-field move field-token to replay-floor
-    if replay-list = 0 and replay-floor = spaces perform unsupported exit paragraph end-if
-    move '"fail_through":' to field-name perform replay-field move field-token to replay-ceiling
+    move '"fail_at":' to field-name perform replay-field move field-token to rec-fail-at
+    if replay-list = 0 and rec-fail-at = spaces perform unsupported exit paragraph end-if
+    move '"fail_through":' to field-name perform replay-field move field-token to rec-fail-through
     if rec-ok = 0 perform unsupported exit paragraph end-if
     evaluate true
       when replay-counted = 1
@@ -654,18 +654,15 @@ replay-case.
         perform rec-replay-counted
         if rec-ok = 0 perform unsupported exit paragraph end-if
         move '"even_only":' to field-name perform extract-field
-        if field-token = 'true' and function mod(rec-list-size, 2) not = 0
-            perform unsupported exit paragraph
-        end-if
+        if field-token = 'true' move 1 to rec-even-only end-if
         move '"multiple_of":' to field-name perform extract-field
         if field-token not = spaces
-            if function length(function trim(field-token)) > 9 or function trim(field-token) is not numeric
+            if function length(function trim(field-token)) > 18 or function trim(field-token) is not numeric
                 perform unsupported exit paragraph
             end-if
-            compute divisor = function numval(field-token)
-            if divisor < 1 perform unsupported exit paragraph end-if
-            if function mod(rec-list-size, divisor) not = 0 perform unsupported exit paragraph end-if
+            compute rec-multiple = function numval(field-token)
         end-if
+        perform rec-check-counted
         move rec-list-size to replay-text
         move function trim(replay-text) to replay-draw
       when replay-list = 1 perform bounded-list-replay
@@ -686,17 +683,11 @@ replay-case.
         move replay-result to replay-text
         move function trim(replay-text) to replay-draw
     end-if
-    move 'pass' to verdict-text
-    if replay-floor not = space
-        move replay-floor to rec-a move replay-draw to rec-b perform rec-compare
-        if rec-order <= 0
-            move 'fail' to verdict-text
-            if replay-ceiling not = space
-                move replay-draw to rec-a move replay-ceiling to rec-b perform rec-compare
-                if rec-order > 0 move 'pass' to verdict-text end-if
-            end-if
-        end-if
+    if replay-counted = 0
+        move replay-draw to rec-window-value
+        perform rec-check-window
     end-if
+    if rec-failed = 1 move 'fail' to verdict-text else move 'pass' to verdict-text end-if
     if rec-ok = 0 perform unsupported exit paragraph end-if
     display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
         function trim(verdict-text) '","draws":[' with no advancing

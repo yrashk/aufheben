@@ -62,7 +62,7 @@ mix test
 ./upstream.sh
 ```
 
-49 self-hosted tests include nested runs, wide integers, filter limits,
+50 self-hosted tests include nested runs, wide integers, filter limits,
 16 independent threshold failures, malformed blobs and closed cases.
 The verifier matched 739 complete runs, 25,261 callbacks and 198
 standalone failure replays with no skips. The optional upstream
@@ -231,6 +231,28 @@ The native tests reject a missing ordinary stop decision. At the depth
 limit and after two completed retries, the engine instead records a
 forced false decision even when the tape slot is stale or absent.
 General tree shrinking remains open.
+
+## Sum the two prices
+
+Try this receipt in `iex -S mix` in either frontend.
+
+```elixir
+saved = Hegel.Tape.encode([2, 3, 4, 8])
+body = fn tc ->
+  total = Enum.sum(Hegel.TestCase.draw_counted!(tc, 8, sized: true))
+  if total >= 7, do: raise("over budget")
+end
+
+try do
+  Hegel.replay_blob!(body, saved, print_blob: false)
+rescue
+  failure in Hegel.Failure -> Hegel.Tape.decode(failure.blob)
+end
+```
+
+The result is `[2, 3, 4]`. The count of two selects the prices 3 and 4,
+which add up to seven. The spare 8 disappears from the new recording.
+Raise the limit to eight and the callback succeeds.
 
 ## Counted integer draws
 

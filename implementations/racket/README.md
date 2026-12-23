@@ -54,6 +54,25 @@ belong to the same Boolean generator family, so their positions matter
 even when the first value is forced. At weight zero the last row here
 is `(#f #t)`.
 
+## Which readings count toward the total?
+
+Replay a packet that starts with the number of readings. Ask whether
+the readings add up to exactly seven.
+
+```racket
+#lang racket/base
+(require "hegel.rkt" "blob.rkt")
+(define saved (failure-blob '(2 3 4 8)))
+(define rule (counted-sum 8 #:sized? #t #:fail-at 7 #:fail-through 7))
+(define event (replay rule saved))
+(displayln (hash-ref event 'draws))
+(displayln (hash-ref event 'verdict))
+```
+
+The output is `(2 3 4)` followed by `fail`. The first number asks for
+two readings. Only 3 and 4 enter the sum. The spare 8 stays unread.
+Change both thresholds to 8 to get `pass` on the same packet.
+
 ## Run independently
 
 Tested with Racket CS 8.16 on 64-bit Linux. From this directory run

@@ -631,3 +631,18 @@ hand. Three zero readings still trigger the bug.
 Try adding `multipleOf: 3` and printing every event’s `verdict`. A packet
 with two readings used to pass. Now the filter rejects it before the
 check runs. The smallest failing packet stays the same.
+
+## What does the packet add up to?
+
+Run [`dart total.dart`](total.dart). The meter recorded `[2, 3, 4, 8]`.
+The first number tells us to read two measurements. The last number is
+left over from a longer packet.
+
+```dart
+final (readings, tc) = replayCounted(packet, BigInt.from(8), sized: true);
+final total = readings.fold<BigInt>(BigInt.zero, (sum, x) => sum + x);
+```
+
+The readings add up to **7**. The replay uses three choices because it
+also reads the count. Change the last 8 to 1 and run again. The result
+stays the same. Change the first 2 to 1 and only the 3 contributes.

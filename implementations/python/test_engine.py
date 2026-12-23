@@ -11,6 +11,18 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_counted_total(self):
+        receipt = blob([2, 3, 4, 8])
+        p = dict(kind="counted-sum", lo=0, hi=8, sized=True, fail_at=7, fail_through=7)
+        event = replay(p, receipt)
+        self.assertEqual(event["draws"], [2, 3, 4])
+        self.assertEqual(event["verdict"], "fail")
+        self.assertEqual(replay(dict(p, multiple_of=2), receipt)["verdict"], "reject")
+        self.assertEqual(replay(dict(p, fail_at=8, fail_through=8), receipt)["verdict"], "pass")
+        self.assertEqual(replay(dict(p, fail_at=0), blob([0, 7]))["verdict"], "fail")
+        with self.assertRaisesRegex(ValueError, "replay only"):
+            run_program(p, 1)
+
     def test_code_length_limit(self):
         # Removing choices from seed 713414 still forces an eight-bit code
         # in the seven-bit DEFLATE header alphabet.

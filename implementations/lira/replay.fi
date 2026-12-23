@@ -261,12 +261,6 @@ in_range:
     ; One of the 1,025 output slots belongs to the count itself.
     jlt r3, 0, invalid
     jgt r3, 1024, invalid
-    ld r0, [r2 + 4208]
-    jeq r0, 0, count_allowed
-    mov r6, r3
-    rem r6, r0
-    jne r6, 0, invalid
-count_allowed:
     ld r0, [s2 + 0]
     jgt r3, r0, invalid
     mov r6, r3
@@ -274,7 +268,11 @@ count_allowed:
     add r0, 1
     st [r2 + 0], r0
     st4 [s4 + 0], r0
+    ; The initial accumulator is zero for sums, the count otherwise.
+    ld r0, [r2 + 4216]
+    jne r0, 0, count_limit_mode
     st [r2 + 40], r3
+count_limit_mode:
     jne r5, 2, save_limit
     jeq r3, 0, save_limit
     div r4, r3
@@ -284,7 +282,9 @@ save_limit:
 check_reading:
     ld r4, [r2 + 96]
     jgt r3, r4, invalid
-    jmp store_value
+    ; 1,024 signed 32-bit readings fit in one signed 64-bit sum.
+    ld r0, [r2 + 4216]
+    jeq r0, 0, store_value
 add_value:
     ld r4, [r2 + 40]
     add r4, r3
@@ -324,6 +324,15 @@ complete:
     ld r0, [ctx + 24]
     jeq r0, 0, scalar
     ld r1, [r0 + 40]
+    ; Apply divisibility and the interval to the same completed value.
+    ld r2, [r0 + 88]
+    jeq r2, 0, check_window
+    ld r2, [r0 + 4208]
+    jeq r2, 0, check_window
+    mov r3, r1
+    rem r3, r2
+    jne r3, 0, invalid
+check_window:
     ld r2, [r0 + 16]
     jlt r1, r2, passed
     ld r2, [r0 + 24]

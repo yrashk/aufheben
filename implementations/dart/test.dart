@@ -9,6 +9,7 @@ void main() {
   checkEmptySample();
   checkCountedSchedule();
   checkCountedReplay();
+  checkReadingTotal();
   checkListReplay();
   checkVariableReplay();
   // Reduced from seed 713414. Two header symbols need eight bits before
@@ -766,6 +767,29 @@ void checkRepeatedReadings() {
         events.firstWhere((e) => e.tape.first == 2).verdict !=
             (divisor == 1 ? 'pass' : 'reject')) {
       throw StateError('equal readings should shrink together');
+    }
+  }
+}
+
+void checkReadingTotal() {
+  final packet = integerRecording([2, 3, 4, 8].map(BigInt.from).toList());
+  final prefix = integerRecording([2, 3, 4].map(BigInt.from).toList());
+  for (final threshold in [2, 7, 8]) {
+    final answer = run({
+      'op': 'replay',
+      'blob': packet,
+      'program': {
+        'kind': 'counted-sum',
+        'lo': 0,
+        'hi': 8,
+        'sized': true,
+        'fail_at': threshold,
+        'fail_through': threshold,
+      },
+    });
+    if (answer['blob'] != prefix ||
+        answer['event']['verdict'] != (threshold == 7 ? 'fail' : 'pass')) {
+      throw StateError('only the two consumed readings contribute');
     }
   }
 }

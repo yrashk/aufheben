@@ -97,7 +97,7 @@ function CountedEvent(P: TJSONObject; const Blob: String): String;
 var
   Tape: TRecordedList;
   A, B, Limit, N, Divisor: Int64;
-  Values, Nodes, X, Verdict: String;
+  Values, Nodes, X, Verdict, Metric: String;
   I: Integer;
   Sized: Boolean;
 begin
@@ -114,9 +114,15 @@ begin
   N := Length(Tape.Values) - 1;
   Divisor := 1;
   if P.Find('multiple_of') <> nil then Divisor := StrToInt64(Digits(P.Elements['multiple_of']));
-  if (Divisor <= 0) or (N mod Divisor <> 0) or (P.Get('even_only', False) and Odd(N)) then
-    raise EUnsupported.Create('rejected count');
-  Verdict := ReplayVerdict(P, IntToStr(N));
+  if P.Strings['kind'] = 'counted-sum' then
+    Metric := CountedTotal(Tape, Divisor)
+  else begin
+    if (Divisor <= 0) or (N mod Divisor <> 0) then raise EUnsupported.Create('rejected count');
+    Metric := IntToStr(N);
+  end;
+  if P.Get('even_only', False) and Odd(Ord(Metric[Length(Metric)])) then
+    raise EUnsupported.Create('rejected odd value');
+  Verdict := ReplayVerdict(P, Metric);
   Values := '';
   Nodes := '';
   for I := 0 to N do begin
@@ -437,7 +443,7 @@ begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
   if Input.Get('op','') = 'replay' then begin
-    if Kind = 'counted' then Exit(CountedEvent(P, Input.Strings['blob']));
+    if (Kind = 'counted') or (Kind = 'counted-sum') then Exit(CountedEvent(P, Input.Strings['blob']));
     if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
     Exit(Replay(P, Input.Strings['blob']));
   end;

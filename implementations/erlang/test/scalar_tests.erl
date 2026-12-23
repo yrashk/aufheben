@@ -89,6 +89,17 @@ distant_readings_test() ->
     end, [{600,<<"AXic7djJDYMAEAPAJeKVqlNFLu5OAeESEOIxfnjkFty0VfV8bFXt4Tv7E7/xF/+xi30c4hinOMclvkiSJEmSJMkb6x8jSZIkeYVN7TmTFXtpLLw=">>},
           {900,<<"AXic7dm5EYMAEAPAw0Pkql2FP/5OgUEhIRmrQDuqQU1bVc/HVtUevrM/8Rt/8R+72MchjnGKc1ziiyRJkiRJkiRJkuRt9D+S5za150pWZPUsvA==">>}]).
 
+counted_sum_replay_test() ->
+    Saved = hegel_tape:encode([2,3,4,8]),
+    Check = fun(Limit) ->
+        fun(TC) ->
+            Total = lists:sum(hegel:draw_counted(TC,8,true)),
+            Total >= Limit andalso error({over_budget,Total})
+        end
+    end,
+    ?assertError({over_budget,7},hegel:reproduce(Check(7),Saved)),
+    ?assertError({hegel_stale_reproduction,Saved},hegel:reproduce(Check(8),Saved)).
+
 short_block_test() ->
     ?assertEqual(<<"eJztwIEAAAAAgKD9qVcY4GCVASwAAQ==">>,
                  base64:encode(hegel_short_deflate:pack(<<0:2400>>))),

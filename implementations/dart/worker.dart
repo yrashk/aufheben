@@ -213,13 +213,16 @@ Map replayCount(Map p, String blob) {
     sized: p['sized'] ?? false,
   );
   final n = BigInt.from(values.length);
-  if ((p['even_only'] == true && n.isOdd) ||
-      n % big(p['multiple_of'] ?? 1) != BigInt.zero) {
-    throw const FormatException('Count excluded by filter');
+  final value = p['kind'] == 'counted-sum'
+      ? values.fold<BigInt>(BigInt.zero, (sum, reading) => sum + reading)
+      : n;
+  if ((p['even_only'] == true && value.isOdd) ||
+      value % big(p['multiple_of'] ?? 1) != BigInt.zero) {
+    throw const FormatException('Value excluded by filter');
   }
   final fails =
-      n >= big(p['fail_at']) &&
-      (!p.containsKey('fail_through') || n <= big(p['fail_through']));
+      value >= big(p['fail_at']) &&
+      (!p.containsKey('fail_through') || value <= big(p['fail_through']));
   final draws = [n, ...values];
   return {
     'event': {
@@ -234,7 +237,8 @@ Map replayCount(Map p, String blob) {
 
 Map run(Map r) {
   final p = r['program'] as Map;
-  if (r['op'] == 'replay' && p['kind'] == 'counted')
+  if (r['op'] == 'replay' &&
+      (p['kind'] == 'counted' || p['kind'] == 'counted-sum'))
     return replayCount(p, r['blob']);
   if (r['op'] == 'replay' && p['kind'] == 'list')
     return replayList(p, r['blob']);

@@ -78,12 +78,14 @@ result(unsatisfiable, _{status:unsatisfiable}).
 result(filtered, _{status:health_check,check:filter_too_much}).
 
 answer(Q,_{event:Event,blob:Blob}) :-
-    get_dict(op,Q,"replay"), P=Q.program, P.kind="counted", !,
+    get_dict(op,Q,"replay"), P=Q.program, memberchk(P.kind,["counted","counted-sum"]), !,
     get_dict(fail_at,P,Start), integer(Start),
     ( get_dict(fail_through,P,End) -> integer(End) ; true ),
     ( get_dict(sized,P,true) -> Mode=shared ; Mode=each ),
     counted_choices(integer(P.lo,P.hi),Mode,Q.blob,Xs,Choices),
-    length(Xs,N), judge(P,N,Verdict), memberchk(Verdict,[pass,fail]),
+    length(Xs,N),
+    ( P.kind="counted-sum" -> sum_list(Xs,Value) ; Value=N ),
+    judge(P,Value,Verdict), memberchk(Verdict,[pass,fail]),
     Draws=[N|Xs], integer_list_blob(Draws,Blob),
     maplist(node,Choices,Nodes),
     Event=_{phase:final,verdict:Verdict,draws:Draws,choice_nodes:Nodes}.

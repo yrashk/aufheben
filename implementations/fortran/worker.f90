@@ -150,12 +150,13 @@ contains
          draws//']],"choice_nodes":['//nodes//']}}'
   end function
 
-  function counted_event(p,blob,lo,hi)result(json)
+  function counted_event(p,blob,lo,hi,use_total)result(json)
     character(*),intent(in)::p,blob,lo,hi
+    logical,intent(in)::use_total
     character(:),allocatable::json,canonical,draws,nodes,threshold,ceiling,verdict,mode
     integer(int64),allocatable::items(:)
     integer(int64)::upper
-    integer(wide)::a,b,n,x,divisor
+    integer(wide)::a,b,n,x,divisor,metric
     integer::i
     logical::ok,sized
     json='{"error":"invalid or unsupported counted replay"}'
@@ -170,10 +171,12 @@ contains
     call replay_counted(blob,int(a,int64),int(b,int64),sized,items,upper,canonical,ok)
     if(.not.ok)return
     n=items(0)
+    metric=n
+    if(use_total)metric=counted_total(items)
     divisor=number(field(p,'multiple_of','1'),ok)
     if(.not.ok.or.divisor<=0)return
-    if(mod(n,divisor)/=0)return
-    if(field(p,'even_only','false')=='true'.and.mod(n,2_wide)/=0)return
+    if(mod(metric,divisor)/=0)return
+    if(field(p,'even_only','false')=='true'.and.mod(metric,2_wide)/=0)return
     draws=decimal(n)
     nodes=integer_node(n,a,b)
     if(sized)a=0
@@ -183,9 +186,9 @@ contains
        nodes=nodes//','//integer_node(x,a,int(upper,wide))
     end do
     threshold=digits(field(p,'fail_at',''))
-    ceiling=digits(field(p,'fail_through',decimal(n)))
+    ceiling=digits(field(p,'fail_through',decimal(metric)))
     if(.not.valid_decimal(threshold).or..not.valid_decimal(ceiling))return
-    verdict=merge('fail','pass',.not.less(decimal(n),threshold).and..not.less(ceiling,decimal(n)))
+    verdict=merge('fail','pass',.not.less(decimal(metric),threshold).and..not.less(ceiling,decimal(metric)))
     json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":['// &
          draws//'],"choice_nodes":['//nodes//']}}'
   end function
@@ -204,8 +207,8 @@ contains
     blob=field(s,'blob','')
     if(len(blob)<3)return
     if(blob(:1)/='"'.or.blob(len(blob):)/='"')return
-    if(kind=='"counted"')then
-       json=counted_event(p,blob(2:len(blob)-1),lo,hi)
+    if(kind=='"counted"'.or.kind=='"counted-sum"')then
+       json=counted_event(p,blob(2:len(blob)-1),lo,hi,kind=='"counted-sum"')
        return
     end if
     if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
