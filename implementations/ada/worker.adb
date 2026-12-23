@@ -296,6 +296,8 @@ procedure Worker is
       Budget : constant Positive := Positive'Value (Wire.Field (Line, "budget", "10"));
       Lo : constant Number := Parse (Wire.Field (P, "lo", "0"));
       Hi : constant Number := Parse (Wire.Field (P, "hi", "0"));
+      Scale : constant Number := (if Kind = "affine" then Parse (Wire.Field (P, "scale")) else 1);
+      Offset : constant Number := (if Kind = "affine" then Parse (Wire.Field (P, "offset")) else 0);
       Modulus : constant Number := Parse (Wire.Field (P, "multiple_of", "1"));
       Even : constant Boolean := Wire.Field (P, "even_only") = "true";
       Suppress_Filter : constant Boolean := Wire.Field (P, "suppress_filter") = "true";
@@ -366,7 +368,7 @@ procedure Worker is
       then
          raise Unsupported;
       end if;
-      if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" or Kind = "affine" then
+      if Kind = "boolean" or Kind = "weighted" or Kind = "tuple" then
          Product_History (R, P, Budget, Trace);
          return Finish ("{""status"":""pass""}");
       elsif Kind = "counted" or By_Total then
@@ -405,12 +407,13 @@ procedure Worker is
       while Valid < Budget loop
          TC := Next_Case (R);
          declare
-            X : constant Number := Draw_Integer (TC, Lo, Hi);
+            Raw : constant Number := Draw_Integer (TC, Lo, Hi);
+            X : constant Number := Raw * Scale + Offset;
             Rejected : constant Boolean := (Even and X mod 2 /= 0) or X rem Modulus /= 0;
          begin
             if Length (Trace) > 0 then Append (Trace, ","); end if;
             Append (Trace, "{""draws"":[" & Image (X) & "],""choice_nodes"":[" &
-              Node (Lo, Hi, X) & "],""phase"":""generate"",""verdict"":""" &
+              Node (Lo, Hi, Raw) & "],""phase"":""generate"",""verdict"":""" &
               (if Rejected then "reject" else "pass") & """}");
             if Rejected then
                Invalid := Invalid + 1;

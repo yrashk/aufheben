@@ -134,9 +134,19 @@ request-case.
     end-if
     move 0 to ah-total-only ah-shrink-total
     evaluate field-token
-      when '"integer"' when '"counted"' when '"counted-sum"'
+      when '"integer"' when '"affine"' when '"counted"' when '"counted-sum"'
         move 0 to boolean-case
-        if field-token not = '"integer"' move 3 to boolean-case end-if
+        if field-token = '"counted"' or '"counted-sum"' move 3 to boolean-case end-if
+        if field-token = '"affine"'
+            move 4 to boolean-case
+            move 1 to rec-ok
+            move '"scale":' to field-name perform affine-operand
+            if rec-ok = 0 perform unsupported exit paragraph end-if
+            compute ah-map-scale = function numval(field-token)
+            move '"offset":' to field-name perform affine-operand
+            if rec-ok = 0 perform unsupported exit paragraph end-if
+            compute ah-map-offset = function numval(field-token)
+        end-if
         if field-token = '"counted-sum"'
             move 1 to ah-total-only
             move '"shrink":' to field-name perform extract-field
@@ -176,7 +186,7 @@ request-case.
         if field-token = space move '0.5' to field-token end-if
         perform parse-probability
         if parse-error = 1 perform unsupported exit paragraph end-if
-      when '"tuple"' when '"affine"'
+      when '"tuple"'
         move 2 to boolean-case
         perform parse-tuple
         if parse-error = 1 perform unsupported exit paragraph end-if
@@ -552,7 +562,8 @@ run-property.
             move ah-value to output-number
             move output-number to value-text
         end-evaluate
-        if function mod(ah-value, divisor) = 0 and (require-even = 0 or function mod(ah-value, 2) = 0)
+        if boolean-case = 4 perform ah-project else move ah-value to ah-projected end-if
+        if function mod(ah-projected, divisor) = 0 and (require-even = 0 or function mod(ah-projected, 2) = 0)
             add 1 to valid-count
             move 'pass' to verdict-text
         else
@@ -626,8 +637,15 @@ emit-counted-values.
 
 emit-event.
     display '{"phase":"generate","verdict":"' function trim(verdict-text)
-            '","draws":[' function trim(value-text) '],"choice_nodes":[{"value":'
-            function trim(value-text) with no advancing
+            '","draws":[' with no advancing
+    if boolean-case = 4
+        move ah-projected to replay-text
+        move function trim(replay-text) to replay-number
+        perform display-integer
+    else
+        display function trim(value-text) with no advancing
+    end-if
+    display '],"choice_nodes":[{"value":' function trim(value-text) with no advancing
     if boolean-case = 1
         display ',"type":"boolean","was_forced":' function trim(forced-text)
                 ',"constraints":{"p":' function trim(p-text) '}}]}' with no advancing

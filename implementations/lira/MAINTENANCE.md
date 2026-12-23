@@ -137,3 +137,11 @@ matched 104 additional scalar traces over 13 intervals, including 256 and
 257 values, both tails and the full supported range, at budget 40.
 The test and lamp examples passed and both documented edits tripped
 their assertions. Decimal cutoffs still depend on host math rounding.
+
+## Mapped filters
+
+Run the affine_filter.py campaign in properties with this worker. It
+checks the callback projection separately from its underlying integer
+and counts valid inputs after applying the filter. The fresh batch
+matched all 54 requests. Both manual exercises passed and their
+documented defects failed. This check covers generation only.

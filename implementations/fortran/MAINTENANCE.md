@@ -222,3 +222,11 @@ It tries seven twice as a count, but neither attempt supplies any
 readings. Both stop with `interrupted`. Lowering the reading to one
 gives the same smallest failure, `[1,1]`. A failing packet whose first
 reading is zero still falls outside this search.
+
+## Mapped filters
+
+Run the affine_filter.py campaign in properties with this worker. It
+checks the callback projection separately from its underlying integer
+and counts valid inputs after applying the filter. The fresh batch
+matched all 54 requests. Both manual exercises passed and their
+documented defects failed. This check covers generation only.

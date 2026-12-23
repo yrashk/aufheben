@@ -238,3 +238,11 @@ The tests check deterministic draws, budget one, singleton entropy, a
 512-case range property and an intentionally false Boolean property.
 The JSON-lines worker at `build/worker` supports Boolean and bounded
 integer generation, filters and dependent triples.
+
+## Mapped filters
+
+Run the affine_filter.py campaign in properties with this worker. It
+checks the callback projection separately from its underlying integer
+and counts valid inputs after applying the filter. The fresh batch
+matched all 54 requests. Both manual exercises passed and their
+documented defects failed. This check covers generation only.

@@ -359,11 +359,11 @@ contains
        if(kind=='"counted"')then
           multiple=min(multiple,int(max_generated_count+1,wide))
           if(mod(multiple,2_wide)/=0)multiple=multiple*2
-       else
+       else if(kind/='"affine"')then
           multiple=2
        end if
     end if
-    if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
+    if((kind=='"tuple"'.or.kind=='"dependent"').and.multiple/=1)return
     if(counted)then
        if(lo/=0.or.hi>max_generated_count)return
        if(reduce_total)then
@@ -404,7 +404,13 @@ contains
        else if(flag)then
           call r%next_case(tc)
           call product%draw(tc,value,node,first)
-          x=merge(1_wide,0_wide,first)
+          if(kind=='"affine"')then
+             ! The choice node holds the source integer. Filter the projection.
+             x=number(value,ok)
+             if(.not.ok)return
+          else
+             x=merge(1_wide,0_wide,first)
+          end if
        else
           call r%next_case(tc)
           x=tc%integer(lo,hi)
@@ -412,6 +418,7 @@ contains
           node=integer_node(x,lo,hi)
        end if
        if(.not.counted)accepted=mod(x,multiple)==0
+       if(kind=='"affine"'.and.field(program,'even_only','false')=='true')accepted=accepted.and.mod(x,2_wide)==0
        failing=accepted.and.x>=minimum.and.x<=through
        if(failing)then
           verdict='fail'

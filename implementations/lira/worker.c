@@ -366,7 +366,7 @@ static int compile(Json *p, int depth) {
     if (!strcmp(kind,"integer") || !strcmp(kind,"affine")) {
         Json *a = get(p,"lo"), *b = get(p,"hi");
         if (!a || !b || json_object_get_type(a)!=3 || json_object_get_type(b)!=3 ||
-            (get(p,"multiple_of") && (depth || strcmp(kind,"integer") ||
+            (get(p,"multiple_of") && (depth ||
              json_object_get_type(get(p,"multiple_of"))!=3 || json_object_get_int64(get(p,"multiple_of"))<=0)) ||
             get(p,"even_only") || cursor==nodes+MAX_NODES) return 0;
         int64_t lo = json_object_get_int64(a), hi = json_object_get_int64(b);
@@ -542,7 +542,7 @@ int main(void) {
             }
             first = 1;
             fputs("{\"trace\":[",stdout);
-            if (!strcmp(kind,"integer") && get(p,"multiple_of")) {
+            if ((!strcmp(kind,"integer") || !strcmp(kind,"affine")) && get(p,"multiple_of")) {
                 state.maximum = json_object_get_uint64(get(p,"multiple_of"));
                 state.shared = json_object_get_int64(get(p,"suppress_filter"));
             }

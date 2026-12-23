@@ -203,3 +203,11 @@ python differential.py "${args[@]}" --cases 12 --seed 1452901 --vary-budget --ou
 ```
 
 See [implementation notes](NATIVE.md) for coverage limits.
+
+## Mapped filters
+
+Run the affine_filter.py campaign in properties with this worker. It
+checks the callback projection separately from its underlying integer
+and counts valid inputs after applying the filter. The fresh batch
+matched all 54 requests. Both manual exercises passed and their
+documented defects failed. This check covers generation only.

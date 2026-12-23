@@ -208,3 +208,11 @@ threshold. The worker reads line-sequential records and consumes all
 pieces of an oversized request before returning one error. The next
 line starts a new case. Run `make test` to check this with a 9,500-character
 request, a 71,000-character request and a final short request.
+
+## Mapped filters
+
+Run the affine_filter.py campaign in properties with this worker. It
+checks the callback projection separately from its underlying integer
+and counts valid inputs after applying the filter. The fresh batch
+matched all 54 requests. Both manual exercises passed and their
+documented defects failed. This check covers generation only.

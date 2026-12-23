@@ -439,6 +439,7 @@ var
 var
   I: Integer;
   Rejected: Boolean;
+  Scale, Offset, Mapped: Int64;
   Upper: String;
 begin
   P := Input.Objects['program'];
@@ -468,7 +469,7 @@ begin
   Budget := Input.Get('budget',10);
   if Budget <= 0 then raise EUnsupported.Create('budget');
   R.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget);
-  if (Kind = 'dependent') or ((Kind = 'integer') and
+  if (Kind = 'dependent') or (Kind = 'affine') or ((Kind = 'integer') and
     (P.Get('even_only',False) or (P.Find('multiple_of') <> nil))) then begin
     Upper := Digits(P.Elements['hi']);
     Signed := (Upper[1] = '-') or (StrToQWord(Upper) <= High(Int64));
@@ -476,6 +477,11 @@ begin
     Lo := Key(Digits(P.Elements['lo']));
     Hi := Key(Upper);
     if Lo > Hi then raise EUnsupported.Create('interval');
+  end;
+  if Kind = 'affine' then begin
+    if not Signed then raise EUnsupported.Create('signed map required');
+    Scale := StrToInt64(Digits(P.Elements['scale']));
+    Offset := StrToInt64(Digits(P.Elements['offset']));
   end;
   EvenOnly := P.Get('even_only',False);
   Suppressed := P.Get('suppress_filter',False);
@@ -506,7 +512,7 @@ begin
       raise EUnsupported.Create('unsupported counted reduction');
     Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus,UseTotal);
   end;
-  if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then
+  if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') then
     ProductHistory
   else if (Kind = 'integer') and not EvenOnly and (P.Find('multiple_of') = nil) then
     Scalar
@@ -522,6 +528,13 @@ begin
           if Valid >= Budget then Break;
           Mutate;
         end;
+    end else if Kind = 'affine' then begin
+      V := Draw(Lo,Hi);
+      {$push}{$Q+}
+      Mapped := Int64(V xor Mask) * Scale + Offset;
+      {$pop}
+      Rejected := (EvenOnly and Odd(Mapped)) or (Mapped mod Modulus <> 0);
+      Emit(Tagged(IntToStr(Mapped)),Node(Lo,Hi,V),Rejected);
     end else if Counted then EmitCounted
     else begin
       V := Draw(Lo,Hi);

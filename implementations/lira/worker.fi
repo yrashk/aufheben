@@ -170,11 +170,15 @@ filter_draw:
     set s3, 0
     ld s2, [s0 + 64]
     call draw_integer
-    mov r2, r0
-    mov r3, r0
+    ; Leave the choice in r0 and test the absolute callback value.
+    ld r2, [s0 + 1176]
+    mul r2, r0
+    ld r3, [s0 + 1688]
+    add r2, r3
+    mov r3, r2
     jge r3, 0, filter_test
     set r3, 0
-    sub r3, r0
+    sub r3, r2
 filter_test:
     ld r4, [s0 + 2208]
     rem r3, r4
