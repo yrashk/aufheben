@@ -150,8 +150,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 583 histories and 19,701
-callbacks, skipping 156 unsupported histories. It also independently
+limit for the largest frozen input. It matched 607 histories and 20,474
+callbacks, skipping 132 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. Generating and shrinking those
 list failures is still unsupported. The native self-test checks ordering, signed tape round trips
@@ -524,4 +524,40 @@ python tree_integers.py --seed 1452679 --cases 64 --worker "$worker" --out /tmp/
 python tree_replay.py /tmp/clever-trees.json --worker "$worker"
 python tree_replay.py /tmp/clever-tree-integers.json --worker "$worker"
 python tree_markers.py --worker clever "$worker" --out /tmp/clever-markers.json
+```
+
+## Structured generators
+
+The worker composes tuples, branches and sequences with integer, Boolean,
+affine, constant, sample and binary tree children. It also draws distinct
+integer sequences and sorted sets. A branch records its index before the
+selected child. A copied integer goes through the destination's map, so
+two affine children can return different values from the same raw choice.
+
+Run `./worker --self-test` to exercise `structuralChoices`. This law
+distinguishes a numeric string from an integer, checks a mapped branch
+and preserves 9,007,199,254,740,993 in a set. It also checks that four
+duplicates interrupt the minimum draw of a two-element unique sequence
+without spending a valid-case slot.
+
+Composition accepts up to 100 levels and 1,024 parts, elements or samples
+per container, subject to the worker's heap limit. Integer children and
+their mapped values must fit signed 64-bit bounds. Structured failure
+shrinking and replay remain open.
+
+From `properties/` the fresh campaign matched all 336 programs. The
+historical comparison also matched all 848 programs, including the
+recursive tree histories that use the same mutation scheduler.
+
+```bash
+worker=../implementations/clever/worker
+families=()
+for f in product branch records mixed-records nested nested-limits tuple-copies affine-copies \
+         nested-alias-paths alias-branches unique set unique-precision unique-pressure; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --cases 24 --seed 1452682 \
+  --out /tmp/clever-shapes268.json --worker "$worker"
+python report_matrix.py reports/{v-shapes,v-shapes-long,clever-trees}.json \
+  --worker clever "$worker" --out /tmp/clever-shapes-history.json
 ```

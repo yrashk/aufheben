@@ -167,3 +167,18 @@ spans and rejects already visited tapes using keys that distinguish
 Booleans from integers. Replay validates every ordinary choice and
 reconstructs forced branch and finish decisions independently of stale
 tape values. The writer serializes the consumed records.
+
+**Structured generators.** Following [V's composition engine](../v/hegel/composition.v),
+Clever builds a postorder table with generator labels derived from child
+labels. A copied interval can therefore reach a sibling with different
+bounds or coefficients. The destination interprets the raw choices.
+The scheduler groups distinct intervals by label and orders ties by end
+position. Variable-length containers record a continuation decision for
+each attempt, including forced starts and stops. A rejected duplicate
+retains its choices. Once rejections exceed both three and twice the
+current size, the draw stops or interrupts if the minimum is unmet.
+
+For structured inputs the worker reads both protected numeric tokens and
+original JSON types. The protected tokens supply exact decimal digits,
+and the original types distinguish strings from numbers. The standalone
+verifier checks both views of supported structured traces.
