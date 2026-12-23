@@ -131,7 +131,17 @@ Send a request such as
 `{"op":"replay","program":{"kind":"integer","lo":-2,"hi":3,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}`.
 The worker returns the final event and the consumed prefix re-encoded as
 a blob. Its replay path has no random stream. Missing, mistyped and
-out-of-range choices and contradictory forced flags produce errors.
+out-of-range ordinary choices and contradictory weighted flags produce errors.
+In final replay, a variable-length list reconstructs mandatory continuation
+and maximum-length stop markers from its length. Each occupies one slot
+even when supplied as a contradictory Boolean or integer. A final forced
+stop may be absent. Ordinary continuations still require a Boolean.
+
+The [F220 baseline](witnesses/forced-before.json) matched 7 of 21 probes.
+After this change the native worker matched all 21 in
+`properties/list_markers.py`. AnTT checked the total `final_marker`
+decision for all unsigned 32-bit lengths and optional Boolean inputs.
+The parsing, slot consumption and event comparisons have test evidence only.
 It accepts canonical base64 envelopes up to 1 MiB of text, with
 Boolean bytes 0 or 1 and integer records fitting signed 64 bits.
 Integer and affine replay accept signed 64-bit bounds and checked affine
