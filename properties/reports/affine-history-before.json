@@ -1,0 +1,1490 @@
+{
+  "seed": 8423181,
+  "examples": [
+    [
+      42,
+      -100,
+      100,
+      10,
+      100,
+      3,
+      -2,
+      7
+    ],
+    [
+      0,
+      -8,
+      8,
+      -2,
+      -1,
+      3,
+      -7,
+      0
+    ],
+    [
+      4095,
+      -277,
+      1107,
+      92,
+      104,
+      7,
+      -7,
+      -2
+    ],
+    [
+      1023,
+      -2047,
+      2047,
+      6,
+      8,
+      5,
+      -1,
+      3
+    ],
+    [
+      2097151,
+      -71,
+      294,
+      8,
+      87,
+      5,
+      -7,
+      -3
+    ],
+    [
+      3228,
+      -2047,
+      536,
+      -790,
+      -764,
+      8,
+      -1,
+      1
+    ],
+    [
+      22818800,
+      -459,
+      24,
+      -42,
+      -14,
+      4,
+      3,
+      -4
+    ],
+    [
+      4294967294,
+      -2047,
+      9,
+      -548,
+      -349,
+      12,
+      3,
+      26
+    ],
+    [
+      1612,
+      -34,
+      123,
+      -6,
+      -5,
+      12,
+      2,
+      -7
+    ],
+    [
+      373195,
+      -147,
+      674,
+      -128,
+      -104,
+      8,
+      -1,
+      8
+    ],
+    [
+      62,
+      -143,
+      290,
+      -140,
+      -84,
+      9,
+      -7,
+      6
+    ],
+    [
+      102,
+      -149,
+      1213,
+      351,
+      367,
+      7,
+      2,
+      -44
+    ],
+    [
+      102,
+      -1213,
+      1213,
+      158,
+      174,
+      7,
+      2,
+      -44
+    ],
+    [
+      600,
+      -16,
+      797,
+      767,
+      779,
+      6,
+      3,
+      -16
+    ],
+    [
+      366,
+      -138,
+      1035,
+      249,
+      259,
+      7,
+      2,
+      -16
+    ],
+    [
+      746,
+      -718,
+      184,
+      -15,
+      -8,
+      4,
+      -7,
+      8
+    ],
+    [
+      12970,
+      -127,
+      15,
+      -103,
+      -80,
+      8,
+      -7,
+      1
+    ]
+  ],
+  "sha256": "d76b6b46b1c09c22e7fd1d7d51cf31e5e4aa2a698e7d16191a1cbcdab7aa62a7",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "racket": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "python": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "python-frontend": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "ruby": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "julia": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "clojure": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "clojure-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "typescript": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "sbcl": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "csharp": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "fsharp": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "haskell": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "lean": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "nassersala": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "semantical": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "blood": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "odin": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "go": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "zig": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "nim": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "erlang": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "elixir": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "elixir-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "ocaml": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "ocaml-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "v": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "cpp": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "cpp-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "rust": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "rust-adapted": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "java": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "clever": {
+      "raw": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "dart": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Unsupported operation: generation only"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "prolog": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "logtalk": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "smalltalk": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "Shrinking unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "pascal": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "ada": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "fortran": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program or operation"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "cobol": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    },
+    "lira": {
+      "raw": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 17
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported program"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 17
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 17
+        }
+      }
+    }
+  },
+  "revision": "914dcd9a623e78f7c88820a6aa10ae22af50e209"
+}
