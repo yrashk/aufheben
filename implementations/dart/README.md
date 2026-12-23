@@ -53,8 +53,9 @@ At 0 and 1 the result is forced and the next draw uses the same random
 word it would have seen without that call. A tiny positive probability
 still consumes a word even when its 64-bit threshold rounds down to zero.
 
-The runner records failing choices. You can replay a single integer or
-float. General replay and shrinking remain open. Use the native Dart VM
+The runner records failing choices. You can replay a single float, an
+integer, a tuple of integer fields or a fixed list of integers. General
+replay and shrinking remain open. Use the native Dart VM
 for its 64-bit integer operations.
 
 ## Draw a pair
@@ -395,3 +396,40 @@ The [standalone tests](test.dart) check the exact bytes for these pairs,
 negative numbers and values that need an extra sign byte. The writer
 tries compression for bodies through 1,024 bytes. Larger bodies remain
 readable but can differ from the reference byte for byte.
+
+## Read just the first two prices
+
+A receipt records 7, 9 and 255 cents. Suppose you only need to check
+the first two prices, each at most nine cents. Run
+[`dart list_replay.dart`](list_replay.dart) in this directory.
+
+```dart
+import 'lib/hegel.dart';
+
+void main() {
+  const receipt = 'AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU=';
+  final (prices, tc) = replayIntegerList(
+    receipt,
+    BigInt.zero,
+    BigInt.from(9),
+    length: 2,
+  );
+  final total = prices.fold(BigInt.zero, (a, b) => a + b);
+  print('$prices cost $total cents');
+  print('${tc.choices.length} choices');
+  print(integerRecording(prices));
+}
+```
+
+You should see the two prices, their sum and the shorter recording.
+
+```text
+[7, 9] cost 16 cents
+2 choices
+AAIAAAAACgEAAAAHAAoBAAAACQ==
+```
+
+Change `length` to 3. The same receipt now raises an `ArgumentError`
+because 255 exceeds the nine-cent limit. Raise the limit to 255 and the
+sum becomes 271. Try asking for all three prices from the shorter
+recording. It has only two choices, so replay raises a `FormatException`.

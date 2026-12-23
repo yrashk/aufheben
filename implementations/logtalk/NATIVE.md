@@ -37,3 +37,12 @@ The `integer_blob/2` and `replay_integer/3` messages use the shared
 [integer grammar](../prolog/integer_tape.pl). Object tests exercise
 both property outcomes for the same saved 161-bit magnitude and
 verify that an incompatible generator rejects it.
+
+`integer_list_blob/2` records a list of integers through the shared
+[SWI-Prolog codec](../prolog/integer_tape.pl). The message
+`replay_list(integer(Low, High), Count, Blob, Values)` consumes a prefix
+of 0–255 integer records. It applies the bounds only to the prefix and
+validates the remaining declared records. The [object tests](properties.lgt)
+send the same prefix to two budget objects. They also cover empty,
+exhausted, out-of-range and mixed-type recordings. List generation and
+variable-length replay remain open.

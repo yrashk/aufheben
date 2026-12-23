@@ -16,5 +16,14 @@ package Hegel.Recordings is
       Value, Blob : Ada.Strings.Unbounded.Unbounded_String;
    end record;
    function Less (A, B : String) return Boolean;
+   subtype List_Size is Natural range 0 .. 255;
+   type Decimal_Values is array (Positive range <>) of Ada.Strings.Unbounded.Unbounded_String;
+   type List_Recording (Size : List_Size) is record
+      Values : Decimal_Values (1 .. Size);
+      Blob : Ada.Strings.Unbounded.Unbounded_String;
+   end record;
+   --  Consume exactly Size top-level integers. Validate the suffix but
+   --  do not include it in the saved recording.
+   function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording;
    function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording;
 end Hegel.Recordings;

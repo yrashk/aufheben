@@ -69,8 +69,37 @@ procedure Tests is
       Invalid ("AXicY2QAAi4mIFH/HwACZwGN");
       Invalid ("AXicY2QAAi4mIFH/HwACZwGM", -128);
    end Check_Replay;
+
+   procedure Check_List is
+      use Hegel.Recordings;
+      use Ada.Strings.Unbounded;
+      Saved : constant String := "AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY=";
+      Flag : constant String := "AAMAAAAACgEAAAAHAAoBAAAACQEB";
+      Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
+      Empty : constant List_Recording := Replay_List (Saved, "0", "9", 0);
+      procedure Invalid (Tape, Hi : String; N : List_Size) is
+      begin
+         declare
+            Unexpected : constant List_Recording := Replay_List (Tape, "0", Hi, N);
+         begin
+            raise Program_Error with "accepted invalid list: " & To_String (Unexpected.Blob);
+         end;
+      exception
+         when Constraint_Error => null;
+      end Invalid;
+   begin
+      pragma Assert (Pair.Values (1) = "7" and Pair.Values (2) = "9");
+      pragma Assert (Pair.Blob = "AAIAAAAACgEAAAAHAAoBAAAACQ==");
+      pragma Assert (Replay_List (Flag, "0", "9", 2).Blob = Pair.Blob);
+      pragma Assert (Empty.Blob = "AAAAAAA=");
+      pragma Assert (Replay_List (Saved, "0", "128", 3).Blob = Saved);
+      Invalid (Flag, "128", 3);
+      Invalid (Saved, "127", 3);
+      Invalid (To_String (Pair.Blob), "128", 3);
+   end Check_List;
 begin
    Check_Replay;
+   Check_List;
    for V of Values loop
       TC := Next_Case (R);
       pragma Assert (Draw_Integer (TC, -100, -1) = V);

@@ -94,8 +94,8 @@ The [envelope reader](v1.pl) shares raw and zlib decoding with float
 replay. The [integer grammar](integer_tape.pl) accepts V1 signed
 little-endian bytes and the ten legacy signed and unsigned widths.
 It validates all declared records, including unused nested clones.
-The current bounds apply to the first integer. The worker re-encodes
-only that choice, removing redundant sign bytes. For example, the
+The current bounds apply to the consumed integers. The worker re-encodes
+only those choices, removing redundant sign bytes. For example, the
 three bytes `7f ff ff` represent −129 and become `7f ff` on output.
 
 ## When a recording becomes shorter
@@ -108,3 +108,16 @@ own Huffman codes. The fixed table applies below 48 bytes. Longer bodies
 through 1,024 bytes use dynamic tables. Beyond that range, or if the
 code length alphabet needs more than seven bits, the writer keeps the
 plain body. Logtalk calls the same encoder through its SWI backend.
+
+## Fixed integer list replay
+
+`replay_list/4` reads a fixed prefix under the current integer bounds.
+`integer_list_blob/2` serializes the list with one record per element.
+SWI-Prolog sums the readings with arbitrary-precision integers.
+The worker accepts `kind=list` on replay when `minimum` and `maximum`
+agree and fall between 0 and 255. The entire declared suffix must parse,
+but only the consumed prefix is checked against the bounds and saved.
+The result has one list draw, one node per element and a failure when
+the sum falls inside `fail_at` through `fail_through` inclusive. Omit
+`fail_through` for a lower threshold alone. Variable lengths, filters
+on lists, list generation and shrinking remain open.

@@ -128,6 +128,49 @@ procedure Worker is
       end;
    end Product_History;
 
+   function Replay_List_Event (P, Blob : String) return String is
+      use Hegel.Recordings;
+      N : constant List_Size := List_Size'Value (Wire.Field (P, "minimum"));
+      Lo : constant Number := Parse (Wire.Field (P, "lo"));
+      Hi : constant Number := Parse (Wire.Field (P, "hi"));
+      Values, Nodes : Unbounded_String;
+      Sum : Number := 0;
+      Failed : Boolean;
+   begin
+      if N /= List_Size'Value (Wire.Field (P, "maximum"))
+        or Lo < -2**63 or Hi >= 2**63 or Lo > Hi
+        or Wire.Field (P, "even_only") /= "" or Wire.Field (P, "multiple_of") /= ""
+        or Wire.Field (P, "weights") /= "" or Wire.Field (P, "shrink_towards") /= ""
+        or Wire.Field (P, "unique", "false") /= "false"
+      then
+         raise Unsupported;
+      end if;
+      declare
+         List : constant List_Recording := Replay_List
+           (Blob, Ada.Strings.Fixed.Trim (Lo'Image, Ada.Strings.Both),
+            Ada.Strings.Fixed.Trim (Hi'Image, Ada.Strings.Both), N);
+      begin
+         for I in List.Values'Range loop
+            declare
+               X : constant Number := Number'Value (To_String (List.Values (I)));
+            begin
+               if I > 1 then
+                  Append (Values, ",");
+                  Append (Nodes, ",");
+               end if;
+               Sum := Sum + X;
+               Append (Values, Image (X));
+               Append (Nodes, Node (Lo, Hi, X));
+            end;
+         end loop;
+         Failed := Wire.Field (P, "fail_at") /= "" and then Sum >= Parse (Wire.Field (P, "fail_at"))
+           and then (Wire.Field (P, "fail_through") = "" or else Sum <= Parse (Wire.Field (P, "fail_through")));
+         return "{""blob"":""" & To_String (List.Blob) & """,""event"":{""phase"":""final"","
+           & """verdict"":""" & (if Failed then "fail" else "pass") & """,""draws"":[[" & To_String (Values)
+           & "]],""choice_nodes"":[" & To_String (Nodes) & "]}}";
+      end;
+   end Replay_List_Event;
+
    function Replay (Line : String) return String is
       use Ada.Numerics.Big_Numbers.Big_Integers;
       P : constant String := Wire.Field (Line, "program");
@@ -250,7 +293,13 @@ begin
       declare
          Line : constant String := Request_Line;
       begin
-         Put_Line (if Wire.Field (Line, "op") = """replay""" then Replay (Line) else Run (Line));
+         if Wire.Field (Line, "op") /= """replay""" then
+            Put_Line (Run (Line));
+         elsif Wire.Field (Wire.Field (Line, "program"), "kind") = """list""" then
+            Put_Line (Replay_List_Event (Wire.Field (Line, "program"), Unquote (Wire.Field (Line, "blob"))));
+         else
+            Put_Line (Replay (Line));
+         end if;
       exception
          when Unsupported | Constraint_Error => Put_Line ("{""error"":""unsupported Ada program""}");
       end;

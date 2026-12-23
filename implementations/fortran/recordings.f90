@@ -4,7 +4,10 @@ module recordings
   use iso_fortran_env, only: int64
   implicit none
   private
-  public :: replay_integer, less, valid_decimal
+  public :: replay_integer, replay_list, less, valid_decimal
+  type,public :: recorded_integer
+     character(:),allocatable :: value
+  end type
   integer,parameter :: limit=1048576
   character(*),parameter :: alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
   interface
@@ -133,28 +136,51 @@ contains
     character(*),intent(in)::blob,lo,hi
     character(:),allocatable,intent(out)::value,canonical
     logical,intent(out)::ok
-    character(:),allocatable::data,bytes
-    integer::pos,n,last,prev
+    type(recorded_integer)::one(1)
+    call replay_list(blob,lo,hi,one,canonical,ok)
+    if(ok)call move_alloc(one(1)%value,value)
+  end subroutine
+
+  ! The shape of values sets the number of top-level integer choices to consume.
+  subroutine replay_list(blob,lo,hi,values,canonical,ok)
+    character(*),intent(in)::blob,lo,hi
+    type(recorded_integer),intent(out)::values(:)
+    character(:),allocatable,intent(out)::canonical
+    logical,intent(out)::ok
+    character(:),allocatable::data,tape
+    integer::pos
     logical::valid
     ok=.false.
+    if(size(values)>255)return
     if(.not.valid_decimal(lo).or..not.valid_decimal(hi))return
+    if(less(hi,lo))return
+    tape=achar(size(values))//repeat(achar(0),3)
     call unpack_blob(blob,data)
     if(.not.allocated(data))return
     pos=1; valid=.true.
     call choices(0)
-    if(.not.valid.or..not.allocated(bytes))return
-    n=len(bytes)
-    do while(n>1)
-       last=iachar(bytes(n:n)); prev=iachar(bytes(n-1:n-1))
-       if(.not.((last==0.and.prev<128).or.(last==255.and.prev>=128)))exit
-       n=n-1
-    end do
-    value=signed_text(bytes(:n))
-    if(less(value,lo).or.less(hi,value))return
-    canonical=encode(envelope(achar(1)//repeat(achar(0),4)//achar(10)// &
-         achar(mod(n,256))//achar(n/256)//repeat(achar(0),2)//bytes(:n)))
+    if(.not.valid)return
+    canonical=encode(envelope(tape))
     ok=.true.
   contains
+    subroutine keep(i,bytes)
+      integer,intent(in)::i
+      character(*),intent(in)::bytes
+      integer::n,last,prev
+      n=len(bytes)
+      do while(n>1)
+         last=iachar(bytes(n:n)); prev=iachar(bytes(n-1:n-1))
+         if(.not.((last==0.and.prev<128).or.(last==255.and.prev>=128)))exit
+         n=n-1
+      end do
+      values(i)%value=signed_text(bytes(:n))
+      if(less(values(i)%value,lo).or.less(hi,values(i)%value))then
+         valid=.false.
+         return
+      end if
+      tape=tape//achar(0)//achar(10)//achar(mod(n,256))//achar(n/256)//repeat(achar(0),2)//bytes(:n)
+    end subroutine
+
     integer function take(k)
       integer,intent(in)::k
       take=0
@@ -187,11 +213,11 @@ contains
       integer,intent(in)::depth
       integer::total,i,tag,width,k,start
       total=count32()
-      if(depth>100.or.(depth==0.and.total==0))valid=.false.
+      if(depth>100.or.(depth==0.and.total<size(values)))valid=.false.
       if(.not.valid)return
       do i=1,total
          tag=byte()
-         if(depth==0.and.i==1.and.tag/=0)valid=.false.
+         if(depth==0.and.i<=size(values).and.tag/=0)valid=.false.
          if(.not.valid)return
          select case(tag)
          case(0)
@@ -220,12 +246,16 @@ contains
          end select
          start=take(k)
          if(.not.valid)return
-         if(depth==0.and.i==1)then
+         if(depth==0.and.i<=size(values))then
             if(k>4096)then
                valid=.false.; return
             end if
-            bytes=data(start:start+k-1)
-            if(k==0.or.(width>=5.and.width<=9))bytes=bytes//achar(0)
+            if(k==0.or.(width>=5.and.width<=9))then
+               call keep(i,data(start:start+k-1)//achar(0))
+            else
+               call keep(i,data(start:start+k-1))
+            end if
+            if(.not.valid)return
          end if
       end do
     end subroutine

@@ -86,10 +86,25 @@ class _Tape {
   return (values.single, tc);
 }
 
+/// A fixed list uses one integer per element and no leading length choice.
+/// Validate the unused tail even when [length] is zero.
+(List<BigInt>, TestCase) replayIntegerList(
+  String blob,
+  BigInt low,
+  BigInt high, {
+  required int length,
+}) {
+  if (low > high) throw ArgumentError('Reversed integer bounds');
+  RangeError.checkNotNegative(length, 'length');
+  // Generate bounds lazily. An exhausted tape must fail before allocating
+  // a list proportional to a requested length from the wire.
+  return replayIntegers(blob, Iterable.generate(length, (_) => (low, high)));
+}
+
 /// Read one raw integer per interval, checking every remaining record.
 (List<BigInt>, TestCase) replayIntegers(
   String blob,
-  List<(BigInt, BigInt)> bounds,
+  Iterable<(BigInt, BigInt)> bounds,
 ) {
   final bytes = base64Decode(blob);
   if (bytes.isEmpty) throw const FormatException('Missing tape envelope');
@@ -100,10 +115,12 @@ class _Tape {
   };
   final tape = _Tape(ByteData.sublistView(raw));
   final count = tape.count();
-  if (count < bounds.length) throw const FormatException('Not enough choices');
+
   final values = <BigInt>[];
   final tc = TestCase._(null);
   for (final (low, high) in bounds) {
+    if (values.length == count)
+      throw const FormatException('Not enough choices');
     if (tape.byte() != 0)
       throw const FormatException('Expected an integer choice');
     final tag = tape.byte();
@@ -123,7 +140,7 @@ class _Tape {
       throw ArgumentError('Integer outside replay domain');
     values.add(tc._wide(low, high, x));
   }
-  tape.skip(count - bounds.length, 0);
+  tape.skip(count - values.length, 0);
   return (values, tc);
 }
 

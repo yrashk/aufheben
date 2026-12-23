@@ -70,6 +70,36 @@ Bounds and values use decimal strings so a recording can exceed the
 compiler’s integer range. After a successful call, `canonical` contains
 a new recording of just that value in the current signed format.
 
+## Keep the first two readings
+
+A meter saved 7, 9 and 128. Read the first two with a stricter upper
+bound of 9. The size of the output array tells the reader how many
+choices to consume. Try this in [the replay example](replay.f90).
+
+```fortran
+program replay
+  use recordings
+  implicit none
+  character(*),parameter :: saved='AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY='
+  type(recorded_integer) :: readings(3)
+  character(:),allocatable :: canonical
+  logical :: ok
+
+  call replay_list(saved,'0','9',readings(:2),canonical,ok)
+  if(.not.ok)error stop 'could not replay pair'
+  print '(a)',readings(1)%value,readings(2)%value,canonical
+end program
+```
+
+Run `make build/replay && build/replay`. Expect `7`, then `9`, then
+`AAIAAAAACgEAAAAHAAoBAAAACQ==`. That shorter recording contains only
+the pair. Change `readings(:2)` to `readings` to request all three.
+Now `ok` is false because 128 exceeds the bound. Raise it to `'128'`
+and all three values fit.
+
+See [the native tests](recording_tests.f90) for the empty slice and
+a recording whose third choice is a Boolean.
+
 ## When does one byte matter?
 
 Take two positive integers whose recordings each occupy 47 bytes before
@@ -131,7 +161,7 @@ The [worker](worker.f90) accepts scalar and dependent integer programs
 with endpoints from −2¹²⁷ through 2¹²⁷ − 1. It supports Boolean probabilities,
 integer divisibility filters, health checks and rejection exhaustion.
 The protocol adapter handles generated scalar requests up to 131,071
-characters and budgets through 1,000. Failure shrinking, multi-draw replay,
+characters and budgets through 1,000. Failure shrinking, general multi-draw replay,
 other compound generators and standalone corpus verification remain open.
 
 ## Nested draws

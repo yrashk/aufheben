@@ -41,6 +41,19 @@
     holds(triple(A,B,X)) :- abs(B-A) =:= abs(X-A)+abs(B-X).
 :- end_object.
 
+:- object(under_budget(_)).
+    :- public(holds/1).
+    holds(Prices) :-
+        parameter(1, Limit),
+        total(Prices, 0, Total),
+        Total < Limit.
+
+    total([], Sum, Sum).
+    total([Price|Rest], Sum, Total) :-
+        Next is Sum + Price,
+        total(Rest, Next, Total).
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -67,6 +80,21 @@
         hegel::replay(nonnegative, counterexample(Reading), fail),
         hegel::replay(square, counterexample(Reading), pass),
         \+ hegel::replay_integer(integer(Low,High), IntegerBlob, _),
+        hegel::integer_list_blob([7,128,255], Receipt),
+        Receipt = "AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt",
+        hegel::replay_list(integer(0,128), 2, Receipt, Prices),
+        Prices = [7,128],
+        hegel::replay(under_budget(135), counterexample(Prices), fail),
+        hegel::replay(under_budget(136), counterexample(Prices), pass),
+        hegel::integer_list_blob(Prices, Pair),
+        Pair = "AAIAAAAACgEAAAAHAAoCAAAAgAA=",
+        hegel::replay_list(integer(0,1), 0, Receipt, []),
+        hegel::integer_list_blob([], "AAAAAAA="),
+        \+ hegel::replay_list(integer(0,128), 3, Receipt, _),
+        \+ hegel::replay_list(integer(0,255), 3, Pair, _),
+        WithBoolean = "AAMAAAAACgEAAAAHAAoCAAAAgAABAQ==",
+        hegel::replay_list(integer(0,255), 2, WithBoolean, Prices),
+        \+ hegel::replay_list(integer(0,255), 3, WithBoolean, _),
         hegel::check(uuid(4,false), 42, 32, version_four, passed(32)),
         hegel::check(ipv4(4294967294,31), 42, 16, point_to_point, passed(16)),
         hegel::check(ipv6(false), 42, 16, packed_ipv6, passed(16)),

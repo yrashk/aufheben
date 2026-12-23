@@ -1,4 +1,4 @@
-:- module(integer_tape, [integer_blob/2, replay_integer/3]).
+:- module(integer_tape, [integer_blob/2, replay_integer/3, integer_list_blob/2, replay_list/4]).
 :- use_module(v1).
 :- use_module(short_deflate, []).
 :- use_module(library(base64)).
@@ -7,13 +7,20 @@
 
 % V1 always emits sub-tag 10. Stop as soon as the last byte can carry
 % the sign: 127 fits in one byte, but 128 requires a leading zero.
-integer_blob(X,Blob) :-
-    integer(X), signed_bytes(X,Bytes), length(Bytes,N),
-    phrase(size_le(N),Tail,Bytes), Raw=[1,0,0,0,0,10|Tail],
-    ( short_deflate:pack(Raw,Packed), length(Packed,K), K<N+10 ->
+integer_blob(X,Blob) :- integer_list_blob([X],Blob).
+
+integer_list_blob(Xs,Blob) :-
+    is_list(Xs), length(Xs,Count), Count=<255,
+    phrase((size_le(Count),integer_records(Xs)),Raw), length(Raw,Size),
+    ( Size>=9, short_deflate:pack(Raw,Packed), length(Packed,K), K<Size ->
         string_codes(Data,[1|Packed]),
         base64_encoded(Data,Blob,[encoding(octet)])
     ; raw_blob(Raw,Blob) ).
+
+integer_records([]) --> [].
+integer_records([X|Xs]) -->
+    { integer(X), signed_bytes(X,Bytes), length(Bytes,N) },
+    [0,10], size_le(N), Bytes, integer_records(Xs).
 
 signed_bytes(X,[B|Bs]) :-
     B is X /\ 255,
@@ -23,19 +30,25 @@ size_le(N) -->
     { A is N /\ 255, B is (N>>8) /\ 255, C is (N>>16) /\ 255, D is N>>24 },
     [A,B,C,D].
 
-replay_integer(integer(L,H),Blob,X) :-
-    integer(L), integer(H), L=<H,
+replay_integer(G,Blob,X) :- replay_list(G,1,Blob,[X]).
+
+replay_list(integer(L,H),N,Blob,Xs) :-
+    integer(L), integer(H), L=<H, integer(N), between(0,255,N),
     read_payload(Blob,1048576,Payload),
-    phrase(first_integer(X),Payload,_),
-    between(L,H,X).
+    phrase(integer_prefix(N,Xs),Payload,_),
+    maplist(between(L,H),Xs).
 
 u32(N) --> [A,B,C,D], { N is A+(B<<8)+(C<<16)+(D<<24) }.
 
-first_integer(X) -->
-    u32(Count), { Count>0, Rest is Count-1 },
+integer_prefix(N,Xs) -->
+    u32(Count), { Count>=N, length(Xs,N), Rest is Count-N },
+    integer_values(Xs), suffix(Rest,0).
+
+integer_values([]) --> [].
+integer_values([X|Xs]) -->
     [0,Tag], width(Tag,N), take(N,Bytes),
     { reverse(Bytes,Rev), signed_value(Rev,Tag,X) },
-    suffix(Rest,0).
+    integer_values(Xs).
 
 width(10,N) --> !, u32(N).
 width(Tag,N) --> { between(0,9,Tag), N is 1<<(Tag mod 5) }.
@@ -49,7 +62,7 @@ signed_value([B|Bs],Tag,X) :-
     foldl(next_byte,Bs,Head,X).
 next_byte(B,A,X) :- X is (A<<8)+B.
 
-% An integer callback consumes one choice. Validate every remaining
+% Even when a callback consumes no choices, validate every remaining
 % declared record, including clone children, before accepting that prefix.
 suffix(0,_) --> !.
 suffix(N,Depth) --> [Tag], skip_record(Tag,Depth), { M is N-1 }, suffix(M,Depth).

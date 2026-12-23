@@ -138,12 +138,11 @@ package body Hegel.Recordings is
       return To_String (Result);
    end Decimal;
 
-   function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording
-   is
+   function Replay_List (Blob, Lower, Upper : String; Size : List_Size) return List_Recording is
       Data : constant String := Payload (Blob);
       Pos : Positive := Data'First;
-      Bytes : Unbounded_String;
-      X : Unbounded_String;
+      Result : List_Recording (Size);
+      Tape : Unbounded_String := To_Unbounded_String (Character'Val (Size) & (1 .. 3 => ASCII.NUL));
 
       function Take (Count : Natural) return Positive is
          First : constant Positive := Pos;
@@ -164,14 +163,36 @@ package body Hegel.Recordings is
          return Value;
       end Count;
 
+      procedure Keep (I : Positive; Bytes : String) is
+         N : Positive := Bytes'Length;
+         function Byte (Offset : Positive) return Natural is
+           (Character'Pos (Bytes (Bytes'First + Offset - 1)));
+      begin
+         while N > 1 and then
+           ((Byte (N) = 0 and Byte (N-1) < 128) or
+            (Byte (N) = 255 and Byte (N-1) >= 128))
+         loop
+            N := N - 1;
+         end loop;
+         declare
+            Raw : constant String := Bytes (Bytes'First .. Bytes'First + N - 1);
+            X   : constant String := Decimal (Raw);
+         begin
+            Require (not Less (X, Lower) and not Less (Upper, X));
+            Result.Values (I) := To_Unbounded_String (X);
+            Append (Tape, ASCII.NUL & ASCII.LF & Character'Val (N mod 256)
+                    & Character'Val (N / 256) & ASCII.NUL & ASCII.NUL & Raw);
+         end;
+      end Keep;
+
       procedure Choices (Depth : Natural) is
          Total : constant Natural := Count;
          Tag, Width, First, Len : Natural;
       begin
-         Require (Depth <= 100 and (Depth > 0 or Total > 0));
+         Require (Depth <= 100 and (Depth > 0 or Total >= Size));
          for I in 1 .. Total loop
             Tag := Octet;
-            if Depth = 0 and I = 1 then Require (Tag = 0); end if;
+            if Depth = 0 and I <= Size then Require (Tag = 0); end if;
             case Tag is
                when 0 =>
                   Width := Octet;
@@ -185,33 +206,27 @@ package body Hegel.Recordings is
                when others => raise Constraint_Error;
             end case;
             First := Take (Len);
-            if Depth = 0 and I = 1 then
+            if Depth = 0 and I <= Size then
                Require (Len <= 4096);
-               Bytes := To_Unbounded_String (Data (First .. First + Len - 1));
-               if Len = 0 or Width in 5 .. 9 then Append (Bytes, ASCII.NUL); end if;
+               if Len = 0 or Width in 5 .. 9 then
+                  Keep (I, Data (First .. First + Len - 1) & ASCII.NUL);
+               else
+                  Keep (I, Data (First .. First + Len - 1));
+               end if;
             end if;
          end loop;
       end Choices;
    begin
+      Require (not Less (Upper, Lower));
       Choices (0);
-      declare
-         Raw : constant String := To_String (Bytes);
-         N : Positive := Raw'Length;
-         function Byte (I : Positive) return Natural is (Character'Pos (Raw (I)));
-      begin
-         --  Remove sign extension, retaining a sign byte when needed.
-         while N > 1 and then
-           ((Byte (N) = 0 and Byte (N-1) < 128) or
-            (Byte (N) = 255 and Byte (N-1) >= 128))
-         loop
-            N := N - 1;
-         end loop;
-         X := To_Unbounded_String (Decimal (Raw (1 .. N)));
-         Require (not Less (To_String (X), Lower) and not Less (Upper, To_String (X)));
-         return (X, Encode (Short_Envelope (ASCII.SOH & (1 .. 4 => ASCII.NUL)
-                   & ASCII.LF & Character'Val (N mod 256) & Character'Val (N / 256)
-                   & ASCII.NUL & ASCII.NUL & Raw (1 .. N))));
-      end;
+      Result.Blob := Encode (Short_Envelope (To_String (Tape)));
+      return Result;
+   end Replay_List;
+
+   function Replay_Decimal (Blob, Lower, Upper : String) return Decimal_Recording is
+      List : constant List_Recording := Replay_List (Blob, Lower, Upper, 1);
+   begin
+      return (List.Values (1), List.Blob);
    end Replay_Decimal;
 
    function Replay_Integer (Blob : String; Lower, Upper : Integer_Value)

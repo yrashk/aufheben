@@ -87,6 +87,49 @@ contains
     if(.not.less('-9223372036854775808',s).or.less('9223372036854775807',s))out='["integer","'//s//'"]'
   end function
 
+  function list_event(p,blob,lo,hi)result(json)
+    character(*),intent(in)::p,blob,lo,hi
+    character(:),allocatable::json,canonical,draws,nodes,threshold,ceiling,verdict,total
+    type(recorded_integer),allocatable::items(:)
+    integer(wide)::a,b,n,x,acc
+    integer::i
+    logical::ok
+    json='{"error":"invalid or unsupported list replay"}'
+    if(field(p,'unique','false')/='false')return
+    if(field(p,'minimum','')/=field(p,'maximum',''))return
+    n=number(field(p,'minimum',''),ok)
+    if(.not.ok.or.n<0.or.n>255)return
+    a=number(lo,ok)
+    if(.not.ok.or.a< -2_wide**63)return
+    b=number(hi,ok)
+    if(.not.ok.or.b>=2_wide**63.or.a>b)return
+    allocate(items(int(n)))
+    call replay_list(blob,lo,hi,items,canonical,ok)
+    if(.not.ok)return
+    acc=0; draws=''; nodes=''
+    do i=1,size(items)
+       x=number(items(i)%value,ok)
+       if(.not.ok)return
+       acc=acc+x
+       if(i>1)then
+          draws=draws//','
+          nodes=nodes//','
+       end if
+       draws=draws//decimal(x)
+       nodes=nodes//integer_node(x,a,b)
+    end do
+    total=digits(decimal(acc))
+    threshold=digits(field(p,'fail_at',''))
+    ceiling=digits(field(p,'fail_through',total))
+    verdict='pass'
+    if(len(threshold)>0)then
+       if(.not.valid_decimal(threshold).or..not.valid_decimal(ceiling))return
+       if(.not.less(total,threshold).and..not.less(ceiling,total))verdict='fail'
+    end if
+    json='{"blob":"'//canonical//'","event":{"phase":"final","verdict":"'//verdict//'","draws":[['// &
+         draws//']],"choice_nodes":['//nodes//']}}'
+  end function
+
   function replay(s)result(json)
     character(*),intent(in)::s
     character(:),allocatable::json,p,kind,lo,hi,blob,canonical,raw,value,floor,ceiling,verdict
@@ -95,7 +138,7 @@ contains
     json='{"error":"invalid or unsupported replay"}'
     p=field(s,'program','')
     kind=field(p,'kind','')
-    if(kind/='"integer"'.and.kind/='"affine"')return
+    if(kind/='"integer"'.and.kind/='"affine"'.and.kind/='"list"')return
     if(field(p,'even_only','')/=''.or.field(p,'multiple_of','')/='')return
     if(field(p,'weights','')/=''.or.field(p,'shrink_towards','')/='')return
     lo=digits(field(p,'lo',''))
@@ -103,6 +146,10 @@ contains
     blob=field(s,'blob','')
     if(len(blob)<3)return
     if(blob(:1)/='"'.or.blob(len(blob):)/='"')return
+    if(kind=='"list"')then
+       json=list_event(p,blob(2:len(blob)-1),lo,hi)
+       return
+    end if
     call replay_integer(blob(2:len(blob)-1),lo,hi,raw,canonical,ok)
     if(.not.ok)return
     value=raw

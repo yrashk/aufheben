@@ -67,6 +67,16 @@ result(unsatisfiable, _{status:unsatisfiable}).
 result(filtered, _{status:health_check,check:filter_too_much}).
 
 answer(Q,_{event:Event,blob:Blob}) :-
+    get_dict(op,Q,"replay"), P=Q.program, P.kind="list", !,
+    N=P.minimum, N=P.maximum, L=P.lo, H=P.hi,
+    \+ (member(K,[even_only,multiple_of,weights,shrink_towards]), get_dict(K,P,_)),
+    \+ get_dict(unique,P,true),
+    replay_list(integer(L,H),N,Q.blob,Xs),
+    sum_list(Xs,Sum), judge(P,Sum,Verdict),
+    maplist(integer_choice(L,H),Xs,Choices),
+    event(trial(Xs,Verdict,Choices),Generated), Event=Generated.put(phase,final),
+    integer_list_blob(Xs,Blob).
+answer(Q,_{event:Event,blob:Blob}) :-
     get_dict(op,Q,"replay"), !,
     P=Q.program, generator(P.kind,P,G),
     replay(G,P,Q.blob,Value,Choice,Verdict,Blob),
@@ -76,6 +86,8 @@ answer(Q,_{trace:Trace,result:Result}) :-
     (get_dict(budget,Q,Budget) -> true ; Budget=32),
     run(G,Q.seed,Budget,judge(P),Trials,Outcome),
     result(Outcome,Result), maplist(event,Trials,Trace).
+
+integer_choice(L,H,X,integer(L,H,X)).
 
 replay(floating(W,P),P,Input,Value,Choice,fail,Blob) :-
     replay_choice(floating(W,P),Input,Value,Choice),

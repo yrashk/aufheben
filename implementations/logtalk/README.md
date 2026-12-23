@@ -193,6 +193,26 @@ though both integers have almost entirely zero bytes. The [shared Prolog
 writer](../prolog/short_deflate.pl) handles bodies through 1,024 bytes.
 Larger integers use plain records.
 
+## Read only the first two prices
+
+A receipt records three prices in cents, 7, 128 and 255. What happens if
+the new budget covers only the first two? Load [properties.lgt](properties.lgt)
+after the loader. The object `under_budget(Limit)` requires a total strictly
+below `Limit`.
+
+```logtalk
+?- hegel::integer_list_blob([7,128,255], Receipt),
+   hegel::replay_list(integer(0,128), 2, Receipt, Prices),
+   hegel::replay(under_budget(135), counterexample(Prices), Before),
+   hegel::replay(under_budget(136), counterexample(Prices), After),
+   hegel::integer_list_blob(Prices, Shorter).
+```
+
+The two prices `[7,128]` total 135. The query binds `Before` to `fail`,
+`After` to `pass` and `Shorter` to `"AAIAAAAACgEAAAAHAAoCAAAAgAA="`.
+Change the count from 2 to 3. Now the third price exceeds 128, so the
+replay fails before the budget object receives a message.
+
 ## Reproduce
 
 Tested on Logtalk 3.104.0 with SWI-Prolog 9.2.9. Set the standard
@@ -207,5 +227,5 @@ The worker matched all 24 ranked IP address and UUID histories.
 Its trace endpoint shares the [SWI-Prolog engine](../prolog/README.md).
 The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. The object tests exercise property dispatch separately. Scalar filters
-and exhaustion are supported by the shared endpoint. Replay beyond a single float or integer,
-general shrinking and variable-length sequences remain open.
+and exhaustion are supported by the shared endpoint. Replay covers single floats, integers and fixed integer lists. General
+shrinking and variable-length sequences remain open.

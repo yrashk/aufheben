@@ -156,6 +156,29 @@ The returned blob contains the one consumed integer in its shortest
 signed representation. For an affine generator, the tape holds the
 integer before scaling and the predicate sees the transformed value.
 
+## Keep the first two readings
+
+A meter saved 7, 9 and 128. The new property reads just two values,
+each at most 9. Try this goal after loading `aufheben`.
+
+```prolog
+integer_list_blob([7,9,128], Saved),
+replay_list(integer(0,9), 2, Saved, Pair),
+integer_list_blob(Pair, Short),
+\+ replay_list(integer(0,9), 3, Saved, _),
+\+ replay_list(integer(0,128), 3, Short, _).
+```
+
+`Pair` unifies with `[7,9]` and `Short` with `"AAIAAAAACgEAAAAHAAoBAAAACQ=="`.
+The original third reading exceeds the new bound. The shorter recording
+has no third choice at all, so increasing the bound cannot recover it.
+To retrieve all three, try `replay_list(integer(0,128), 3, Saved, All)`
+in place of the last two goals.
+
+[The native checks](tests.pl) also replace the last reading with a
+Boolean. A two-element replay still succeeds. Asking for three integers
+fails at the changed choice.
+
 ## What changes at 48 bytes?
 
 Try saving two powers of two. Moving the single set bit up by
@@ -202,5 +225,5 @@ IPv4 prefix boundaries, and all 18 product, affine-copy and tuple-copy
 histories. The four Boolean stream campaigns matched 192 histories and
 1,024 callbacks. With each budget raised to 24, the same 192 histories
 matched through the mutation phase. The [Logtalk API](../logtalk/README.md) shares this engine.
-Counterexamples are unshrunk. Replay beyond a single float or integer, variable-length
+Counterexamples are unshrunk. Replay beyond a single float, integer or fixed integer list, variable-length
 collection mutation and sequence traces are still open.

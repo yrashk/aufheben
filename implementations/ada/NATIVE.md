@@ -37,14 +37,14 @@ integer takes the first alternative to the shrink target, moving up
 when possible and down otherwise. Singleton ranges stay fixed. Five proposals
 may follow each fresh callback starting with the tenth.
 
-[Hegel.Recordings](hegel-recordings.adb) reads a single integer from a V1
+[Hegel.Recordings](hegel-recordings.adb) reads one integer or a fixed list of integers from a V1
 recording and validates the remaining declared records through 100 nested
 clones. The worker can apply an affine map while retaining the raw choice.
 `Replay_Decimal` converts signed bytes directly to decimal and compares
 signed strings. GNAT 14 limits big integers to 201 limbs. The typed
 `Replay_Integer` convenience API and affine maps retain that runtime limit. System
 zlib supplies only decompression and checksum validation. The tape limit
-is 1 MiB after decoding and the consumed integer can use up to 4,096 bytes.
+is 1 MiB after decoding and each consumed integer can use up to 4,096 bytes.
 
 The [Ada writer](hegel-recordings-short_envelope.adb) follows the
 [Python encoder](../python/hegel/short_deflate.py) and miniz_oxide 0.8.9
@@ -54,3 +54,16 @@ tables for 48–1,024. Ada computes the Adler-32 checksum and selects the
 compressed envelope only when it is shorter. Larger bodies and code
 tables beyond DEFLATE width limits stay raw, which can change the exact
 recording relative to Rust.
+
+## Fixed integer list replay
+
+`Replay_List` uses the requested length to read a prefix. Values are
+returned as decimal strings. The worker supports signed 64-bit bounds
+and adds the readings in 128 bits.
+The worker accepts `kind=list` on replay when `minimum` and `maximum`
+agree and fall between 0 and 255. The entire declared suffix must parse,
+but only the consumed prefix is checked against the bounds and saved.
+The result has one list draw, one node per element and a failure when
+the sum falls inside `fail_at` through `fail_through` inclusive. Omit
+`fail_through` for a lower threshold alone. Variable lengths, filters
+on lists, list generation and shrinking remain open.

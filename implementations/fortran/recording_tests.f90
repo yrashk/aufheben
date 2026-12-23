@@ -3,6 +3,29 @@ program recording_tests
   implicit none
   character(:),allocatable :: x,blob,blob2
   logical :: ok
+  character(*),parameter :: saved='AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY='
+  character(*),parameter :: flag='AAMAAAAACgEAAAAHAAoBAAAACQEB'
+  type(recorded_integer) :: values(3)
+
+  call replay_list(saved,'0','9',values(:2),blob,ok)
+  if(.not.ok)error stop 'shorter list'
+  if(values(1)%value/='7'.or.values(2)%value/='9')error stop 'wrong prefix'
+  if(blob/='AAIAAAAACgEAAAAHAAoBAAAACQ==')error stop 'unexpected prefix bytes'
+  call replay_list(flag,'0','9',values(:2),blob2,ok)
+  if(.not.ok)error stop 'unused Boolean'
+  if(blob2/=blob)error stop 'retained Boolean'
+  call replay_list(flag,'0','128',values,blob2,ok)
+  if(ok)error stop 'consumed Boolean as integer'
+  call replay_list(blob,'0','128',values,blob2,ok)
+  if(ok)error stop 'invented missing element'
+  call replay_list(saved,'0','127',values,blob,ok)
+  if(ok)error stop 'last element out of range'
+  call replay_list(saved,'0','128',values,blob,ok)
+  if(.not.ok)error stop 'full list'
+  if(blob/=saved)error stop 'changed full list'
+  call replay_list(saved,'0','9',values(:0),blob,ok)
+  if(.not.ok)error stop 'empty list'
+  if(blob/='AAAAAAA=')error stop 'empty list bytes'
 
   call replay_integer('AAEAAAAAAP8=','-1','-1',x,blob,ok)
   if(.not.ok)error stop 'signed byte'

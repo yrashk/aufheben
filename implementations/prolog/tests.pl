@@ -54,6 +54,29 @@ float_tests :-
     real(64,0xfff0000000000123,Nan), draw_hex(Nan,["f64","fff0000000000123"]),
     real(64,1,5.0e-324), pattern(64,5.0e-324,1).
 
+list_replay_tests :-
+    integer_list_blob([7,9,128],Saved),
+    Saved="AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY=",
+    replay_list(integer(0,9),2,Saved,[7,9]),
+    replay_list(integer(0,9),0,Saved,[]),
+    integer_list_blob([],"AAAAAAA="),
+    \+ replay_list(integer(0,127),3,Saved,_),
+    Flag="AAMAAAAACgEAAAAHAAoBAAAACQEB",
+    replay_list(integer(0,9),2,Flag,[7,9]),
+    \+ replay_list(integer(0,128),3,Flag,_),
+    % The suffix is unused but must be structurally valid.
+    \+ replay_list(integer(0,9),2,"AAMAAAAACgEAAAAHAAoBAAAACQ==",_),
+    P=_{kind:"list",minimum:2,maximum:2,lo:0,hi:9,fail_at:16},
+    answer(_{op:"replay",program:P,blob:Saved},Reply),
+    Reply.event.draws=[[7,9]], Reply.event.verdict=fail,
+    Reply.blob="AAIAAAAACgEAAAAHAAoBAAAACQ==",
+    \+ replay_list(integer(0,128),3,Reply.blob,_),
+    answer(_{op:"replay",program:P.put(fail_at,17),blob:Saved},Passing),
+    Passing.event.verdict=pass, Passing.blob=Reply.blob,
+    Huge is 1<<100, Negative is -Huge,
+    integer_list_blob([Negative,Huge],Wide),
+    replay_list(integer(Negative,Huge),2,Wide,[Negative,Huge]).
+
 integer_replay_tests :-
     % One extra magnitude byte changes the reference's DEFLATE block.
     forall(member(Bit-Tape,[288-"AXicY2QAAi5VBuIAIwAH8AAy",
@@ -131,6 +154,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    list_replay_tests,
     float_tests,
     address_tests,
     Nested = tuple([boolean(0.0),tuple([boolean(1.0),boolean(0.5)]),boolean(0.25)]),

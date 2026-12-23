@@ -154,8 +154,49 @@ Map replayTuple(Map program, String blob) {
   };
 }
 
+Map replayList(Map p, String blob) {
+  const fields = {
+    'kind',
+    'minimum',
+    'maximum',
+    'lo',
+    'hi',
+    'fail_at',
+    'fail_through',
+  };
+  final n = p['minimum'];
+  if (n is! int ||
+      p['maximum'] is! int ||
+      p['maximum'] != n ||
+      !p.keys.every(fields.contains)) {
+    throw UnsupportedError('Expected a fixed integer list');
+  }
+  final (values, tc) = replayIntegerList(
+    blob,
+    big(p['lo']),
+    big(p['hi']),
+    length: n,
+  );
+  final sum = values.fold(BigInt.zero, (a, b) => a + b);
+  final fails =
+      p.containsKey('fail_at') &&
+      sum >= big(p['fail_at']) &&
+      (!p.containsKey('fail_through') || sum <= big(p['fail_through']));
+  return {
+    'event': {
+      'phase': 'final',
+      'draws': [values],
+      'choice_nodes': tc.choices,
+      'verdict': fails ? 'fail' : 'pass',
+    },
+    'blob': integerRecording(values),
+  };
+}
+
 Map run(Map r) {
   final p = r['program'] as Map;
+  if (r['op'] == 'replay' && p['kind'] == 'list')
+    return replayList(p, r['blob']);
   if (r['op'] == 'replay' && p['kind'] == 'tuple')
     return replayTuple(p, r['blob']);
   final affine = p['kind'] == 'affine';

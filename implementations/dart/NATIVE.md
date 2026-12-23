@@ -41,13 +41,23 @@ remaining bits come from random bytes, with rejection above the allowed
 maximum. Only the argument to the distribution is capped at the largest
 finite double. The integer bounds and the recorded values stay exact.
 
-## Single-integer replay
+## Integer replay
 
-[The codec](lib/replay.dart) reads raw and zlib-compressed V1 tapes with
-one integer. It accepts the ten legacy fixed-width tags and the signed
-variable-length format. Output uses the shortest signed little-endian
-encoding and a raw envelope. A different envelope can represent identical
-choice bytes. The worker also supports affine projections of that first integer. It validates unused records, including nested clones. Multi-draw replay and automatic integer shrinking remain open.
+[The codec](lib/replay.dart) reads raw and zlib-compressed V1 tapes.
+It accepts the ten legacy fixed-width tags and the signed variable-length
+format. Output uses the shortest signed little-endian encoding and the
+short recording writer below. The worker supports scalar integers and
+nested integer tuples, including affine projections. It checks unused
+records, including nested clones.
+
+`replayIntegerList` accepts a fixed length and inclusive `BigInt` bounds.
+The length supplies no extra choice. The reader asks for each interval
+as it consumes a value, so a short recording fails without allocating
+space for the requested length. The worker reports a single list draw,
+one choice node per element and a recording of the consumed prefix. It
+compares the exact sum with an inclusive failure window starting at
+`fail_at` and optionally ending at `fail_through`. Variable-length list
+replay, list generation and automatic shrinking remain open.
 
 ## Mapped fields
 

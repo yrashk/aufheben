@@ -58,6 +58,38 @@ bit in the checksum. Ada raises `Constraint_Error` before the property runs.
 You can also get that exception with an intact recording if the bounds
 exclude the saved value.
 
+## Keep the first two readings
+
+A meter saved three readings, 7, 9 and 128. A new check reads only the
+first two and accepts readings through 9. Does the old recording still
+work? Replace the body of [the replay example](replay.adb) with this
+procedure and its imports.
+
+```ada
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Text_IO; use Ada.Text_IO;
+with Hegel.Recordings; use Hegel.Recordings;
+
+procedure Replay is
+   Saved : constant String := "AXicY2YAAi5GIMEOoTgZuJiAVAMDAAP6ALY=";
+   Pair : constant List_Recording := Replay_List (Saved, "0", "9", 2);
+begin
+   for V of Pair.Values loop
+      Put_Line (To_String (V));
+   end loop;
+   Put_Line (To_String (Pair.Blob));
+end Replay;
+```
+
+Run `./build.sh && build/replay`. The first two lines are `7` and `9`.
+The last line is `AAIAAAAACgEAAAAHAAoBAAAACQ==`, a recording of just
+those two readings. Try changing the final argument from 2 to 3. Ada
+raises `Constraint_Error` because 128 exceeds the new upper bound. Change
+the bound to `"128"` and all three readings return.
+
+The [native tests](tests.adb) also check the empty prefix and a recording
+whose third choice is a Boolean.
+
 ## When does compression win?
 
 Replay two positive numbers. The second has the same set bit shifted

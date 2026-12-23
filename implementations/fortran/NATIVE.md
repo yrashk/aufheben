@@ -95,7 +95,7 @@ including one that uses a copied row.
 
 [Recordings](recordings.f90) decodes V1 integer choices including the ten
 fixed-width tags, checks nested records to depth 100 and returns the
-consumed choice in minimal signed form. It converts bytes to decimal in
+consumed choices in minimal signed form. It converts bytes to decimal in
 groups of nine digits. Replay accepts up to 4,096 bytes per consumed value
 and 1 MiB of decoded data. The worker caps input lines at 131,071 characters.
 Affine replay uses signed 64-bit operands and 128-bit intermediate results.
@@ -118,3 +118,16 @@ reference after `make test`, run from `properties` in the oracle environment.
 ```sh
 python recording_widths.py --compression-edges --worker fortran ../implementations/fortran/build/worker --out /tmp/fortran-edges.json
 ```
+
+## Fixed integer list replay
+
+`replay_list` reads one choice for each slot in the output array. Each
+`recorded_integer` holds decimal text. The worker uses signed 64-bit
+bounds and a 128-bit sum.
+The worker accepts `kind=list` on replay when `minimum` and `maximum`
+agree and fall between 0 and 255. The entire declared suffix must parse,
+but only the consumed prefix is checked against the bounds and saved.
+The result has one list draw, one node per element and a failure when
+the sum falls inside `fail_at` through `fail_through` inclusive. Omit
+`fail_through` for a lower threshold alone. Variable lengths, filters
+on lists, list generation and shrinking remain open.
