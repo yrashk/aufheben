@@ -38,6 +38,11 @@ let rec scalar tc p =
 and generate tc p =
   let field = get p in
   match field "kind" with
+  | `String "tree" ->
+    let ints = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
+    let leaf = Generators.composite (fun tc -> encode (draw tc ints)) in
+    draw tc (Generators.binary_tree ~max_depth:(to_int (field "depth"))
+      ~max_leaves:(to_int (field "leaves")) ~leaf ~branch:(fun a b -> `List [a;b]))
   | `String "dependent" ->
     let gen = Generators.wide_integers ~lo:(num (field "lo")) ~hi:(num (field "hi")) in
     let a = draw tc gen in
@@ -181,7 +186,7 @@ let verify path =
       let p = get item "program" and trace = get item "trace" and result = get item "result" in
       let rec simple p = match get p "kind" with
         | `String ("boolean"|"weighted"|"integer"|"affine"|"dependent") -> true
-        | `String ("list"|"constant"|"sample") -> true
+        | `String ("list"|"constant"|"sample"|"tree") -> true
         | `String ("set"|"unique"|"filter"|"flatmap"|"dict"|"permutation"|"subsequence") -> true
         | `String "sequence" -> simple (get p "element")
         | `String ("tuple"|"branch") -> List.for_all simple (to_list (get p "parts"))

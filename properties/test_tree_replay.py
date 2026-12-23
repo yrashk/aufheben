@@ -12,7 +12,7 @@ REPORTS = Path(__file__).parent / "reports"
 
 class RecursiveCampaign(unittest.TestCase):
     def test_regenerate_inputs(self):
-        for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values"):
+        for name in ("tree-varied", "tree-discard-control", "cpp-tree-map-before", "cpp-adapted-values", "ocaml-trees", "ocaml-root-before"):
             report = json.loads((REPORTS / (name + ".json")).read_text())
             for batch in report["batches"]:
                 family = batch["family"]

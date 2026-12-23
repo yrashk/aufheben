@@ -206,3 +206,21 @@ matched, including the probe after deleting an item at seed 1451900.
 All 55 failure tapes reproduced and showed a passing callback when the
 threshold increased. The seven focused checks also exercise unused
 choices, malformed tapes, changed bounds and a missing predicate.
+
+### Binary trees
+
+```ocaml
+let leaf = Generators.integers ~min_value:1 ~max_value:1 ()
+let size = Generators.binary_tree ~max_depth:4 ~max_leaves:8 ~leaf ~branch:(+)
+let () = run_hegel_test (fun tc ->
+  let n = draw tc size in
+  assert (1 <= n && n <= 8))
+```
+
+The branch function combines two child values in left-to-right draw order.
+The worker uses the same generator with a pair constructor to preserve
+the tree. A single root span contains all retry attempts. The tests in
+[native.ml](native.ml) cover a discarded complete leaf, a discarded
+branch and a mutation that changes the final tree. This API covers
+binary branches. Arbitrary recursive combinators and general tree
+shrinking remain open.

@@ -71,3 +71,12 @@ choices, then passes that changed values, then idle passes. Ties keep
 their earlier order. The worker records completed list callbacks even
 when a raised threshold lets the property pass. Public reproduction
 still requires a failure.
+
+### Binary trees
+
+Both paths use the [native OCaml tree sampler](hegel.ml). The
+[adapted constructor](adapted/hegel_adapted.ml) wraps the retained
+generator core with the local composite API. The worker draws the
+adapted integer leaf through this wrapper. The binary constructor is
+a local extension. The root span includes the target, abandoned draws
+and the final retry flag.

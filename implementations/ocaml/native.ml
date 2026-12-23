@@ -469,3 +469,48 @@ let () =
   match run_hegel_test ~settings property with
   | exception Pair (xs, _) -> assert (!calls = 198 && xs = [3;3;3])
   | () -> failwith "expected failure after a list deletion"
+
+(* F166. A completed leaf is discarded before the pair that reaches the property. *)
+let () =
+  let leaf = integers ~min_value:(-3) ~max_value:3 () in
+  let gen = binary_tree ~max_depth:2 ~max_leaves:11 ~leaf ~branch:(+) in
+  let blob = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo=" in
+  let property tc =
+    let sum = draw tc gen in
+    assert (List.length (choices tc) = 11);
+    assert (List.nth (choices tc) 4 = Continuation (0.5,true,false));
+    raise (Witness (sum,true))
+  in
+  match run_hegel_test ~failure_blobs:[blob] property with
+  | exception Witness (3,true) -> ()
+  | () -> failwith "lost the completed retry"
+
+(* F167. The root span owns all abandoned attempts and the target.
+   With a span per attempt the final value still matches. *)
+let () =
+  let settings = Settings.with_seed64 ~test_cases:12 (Int64.of_string "0u15998078693349660343") in
+  let leaf = integers ~min_value:0 ~max_value:0 () in
+  let gen = binary_tree ~max_depth:2 ~max_leaves:1 ~leaf ~branch:(+) in
+  let calls = ref 0 in
+  run_hegel_test ~settings (fun tc ->
+    incr calls;
+    let value = draw tc gen in
+    assert (value = 0);
+    if !calls=12 then (
+      assert (List.hd (choices tc) = Boolean (1. /. 3.,true));
+      assert (List.mem (Boolean (0.2,false)) (choices tc))));
+  assert (!calls=12)
+
+(* F168. Splitting the root span by attempt returns a pair on callback 12. *)
+let () =
+  let settings = Settings.with_seed64 ~test_cases:12 3812040369152456223L in
+  let leaf = integers ~min_value:1 ~max_value:1 () in
+  let gen = binary_tree ~max_depth:1 ~max_leaves:127 ~leaf ~branch:(+) in
+  let calls = ref 0 in
+  run_hegel_test ~settings (fun tc ->
+    let x = draw tc gen in
+    incr calls;
+    if !calls=12 then (
+      assert (x=1);
+      assert (List.hd (choices tc) = Boolean (0.75,false))));
+  assert (!calls=12)

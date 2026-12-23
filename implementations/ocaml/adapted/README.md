@@ -49,3 +49,7 @@ The adapted list generator also runs the shared required-length shrink
 checks. Both workers matched the 139 programs in the
 [saved and fresh checks](../../../properties/README.md#checking-the-saved-list-regressions),
 including 139 independent replays and 139 changed thresholds each.
+
+The local [binary tree extension](../README.md#binary-trees) accepts an
+adapted leaf generator. The engine invokes its upstream-style draw
+function on each leaf. The shared tests run through both frontends.

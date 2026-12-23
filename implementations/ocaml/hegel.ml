@@ -58,9 +58,7 @@ let next tc =
 let span tc label f =
   let stop = ref tc.position in
   tc.spans <- (label,tc.position,stop) :: tc.spans;
-  let x = f () in
-  stop := tc.position;
-  x
+  Fun.protect ~finally:(fun () -> stop := tc.position) f
 
 let mark ?(empty=false) tc label =
   let stop = if empty then tc.position else tc.position + 1 in
@@ -88,7 +86,7 @@ let compatible a b = match a,b with
 
 module Generators = struct
   let composite draw tc = ensure_open tc; draw tc
-  let booleans ?(p=0.5) () =
+  let flag ?(labeled=false) p =
     fun tc ->
       if not (p >= 0. && p <= 1.) then raise (Usage_error "requires a probability in [0.0, 1.0]");
       let v = match next tc with
@@ -97,9 +95,92 @@ module Generators = struct
         | Some _ -> raise Did_not_reproduce
         | None -> p = 1. || (p > 0. && Option.fold ~none:false ~some:(fun r -> Stream.boolean r p) tc.rng)
       in
-      mark tc "boolean"; mark tc "bool";
+      if labeled then mark tc "boolean";
+      mark tc "bool";
       tc.position <- tc.position + 1;
       tc.nodes <- Boolean (p,v) :: tc.nodes; v
+
+  let booleans ?(p=0.5) () = flag ~labeled:true p
+
+  (* The target is uniformly sampled with a 64-bit word. Ordinary integer
+     generators use edge-biased sampling and have an extra generator span. *)
+  let tree_target tc limit =
+    let lo = Z.of_int 2 and hi = Z.of_int limit in
+    let x = match next tc with
+      | Some (Tape.Number x) when Z.leq lo x && Z.leq x hi -> x
+      | Some _ when tc.phase = Generate -> Z.min hi (Z.of_int 3)
+      | Some _ -> raise Did_not_reproduce
+      | None -> match tc.rng with
+        | None -> lo
+        | Some rng -> Z.add lo (Stream.index rng 64 (Z.pred hi))
+    in
+    mark tc "int";
+    tc.position <- tc.position + 1;
+    tc.nodes <- Integer (lo,hi,x) :: tc.nodes;
+    Z.to_int x
+
+  (* A completed attempt ends with a recorded decision, without a new
+     random draw. A replayed flag takes precedence over recomputation. *)
+  let tree_retry tc forced proposed =
+    let x = match next tc with
+      | Some (Tape.Flag b) when not forced || not b -> b
+      | Some _ when tc.phase = Generate -> not forced
+      | Some _ -> raise Did_not_reproduce
+      | None -> not forced && Option.is_some tc.rng && proposed
+    in
+    mark tc "bool";
+    tc.position <- tc.position + 1;
+    tc.nodes <- Continuation (0.5,x,forced) :: tc.nodes;
+    x
+
+  let binary_tree ~max_depth ~max_leaves ~leaf ~branch =
+    if max_depth < 0 || max_leaves < 1 then raise (Usage_error "invalid tree budget");
+    (* Keep the target and all attempts in one root span. Only child
+       draws open nested tree spans, including on abandoned branches. *)
+    fun tc -> span tc "tree" (fun () ->
+      let exception Overflow in
+      let target = if max_leaves >= 2 && flag 0.75 tc then tree_target tc max_leaves else 1 in
+      let rec attempt i reprices =
+        if i >= 9 then raise Interrupted;
+        let goal = float_of_int (max 1 (target lsr i)) in
+        let tail = 1. /. float_of_int (3 + 2*i) in
+        (* For a pair, one additional level gives (1-p) + p*2*leaves.
+           Interpolate the last level to reach the requested expectation. *)
+        let grow = 0.95 in
+        let rec profile n low =
+          let high = (1. -. grow) +. grow *. 2. *. low in
+          if high < goal && n < max_depth then profile (n+1) high
+          else if high <= goal then n,grow
+          else if low >= goal then n,tail
+          else n,tail +. (grow -. tail) *. ((goal -. low) /. (high -. low))
+        in
+        let boundary,middle = profile 0 ((1. -. tail) /. (1. -. tail *. 2.)) in
+        let rec reachable remaining x =
+          if remaining = 0 || x >= goal then x
+          else reachable (remaining-1) ((1. -. grow) +. grow *. 2. *. x)
+        in
+        let leaves = ref 0 in
+        let rec subtree depth =
+          let p = if depth >= max_depth then 0.
+            else if depth < boundary then grow else if depth = boundary then middle else tail in
+          if flag p tc then span tc "tree-pair" (fun () ->
+            let child () = span tc "tree" (fun () -> subtree (depth+1)) in
+            let left = child () in
+            let right = child () in
+            branch left right)
+          else (
+            if !leaves >= max_leaves then raise Overflow;
+            incr leaves;
+            leaf tc)
+        in
+        match subtree 0 with
+        | exception Overflow -> attempt (i+1) reprices
+        | value ->
+          let retry = 2. *. float_of_int !leaves < goal &&
+            goal <= 2. *. reachable (if max_depth=0 then 0 else min max_depth 4096 + 1) 1. in
+          if tree_retry tc (reprices>=2) retry then attempt (i+1) (reprices+1)
+          else value
+      in attempt 0 0)
 
   let number ?(dependent=false) ~label ~lo ~hi =
     fun tc ->

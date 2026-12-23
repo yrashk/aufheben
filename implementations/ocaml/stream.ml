@@ -81,7 +81,8 @@ let pools =
 
 let index r bits n =
   let product () =
-    let x = if bits = 32 then Z.of_int64 (Int64.shift_right_logical (word r) 32)
+    let x = if bits = 64 then Z.of_int64_unsigned (word r)
+      else if bits = 32 then Z.of_int64 (Int64.shift_right_logical (word r) 32)
       else
         let low = Z.of_int64_unsigned (word r) in
         Z.logor low (Z.shift_left (Z.of_int64_unsigned (word r)) 64)
