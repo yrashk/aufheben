@@ -21,6 +21,10 @@ def probability(p):
 
 def label(p):
     kind = p["kind"]
+    # Both constructors use Booleans.label. Mutation chooses spans by
+    # generator label before deciding whether their probabilities agree.
+    if kind == "weighted":
+        return "boolean"
     if kind in ("branch", "tuple"):
         return kind, tuple(map(label, p["parts"]))
     if kind == "sequence":

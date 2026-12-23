@@ -123,3 +123,18 @@ and lookahead algorithm used by [native Python](../python/hegel/short_deflate.py
 and miniz_oxide (see [license](LICENSE.miniz)). The 300-byte cutoff
 covers the tested pairs of wide integers. Longer bodies use the raw
 envelope and can differ from the reference's compressed bytes.
+
+## Copy candidates in weighted tuples
+
+A tuple with a forced false followed by a nested pair of fair flags
+is enough to expose the grouping rule. Run seed zero with budget 11.
+At callback 11 the original composite sampler drew
+`[false, [true, false]]`. The reference drew
+`[false, [false, false]]`.
+
+The two Boolean constructors share the same generator label.
+Separating them changes the spans available for copying and the
+resulting random cursor, even when no new copy reaches the callback.
+The [composite generator](src/composite.zig) compares tuple shapes
+using that shared label. When selecting a donor it still requires
+matching probability constraints.

@@ -11,6 +11,20 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_boolean_copy_group_ignores_probability(self):
+        fair = dict(kind="boolean")
+        for p, seed, expected in [
+                (0.0, 0, [False, False, False]),
+                (0.125, 0, [False, False, False]),
+                (0.5, 1, [True, True, False])]:
+            with self.subTest(p=p):
+                parts = [fair, dict(kind="weighted", p=p), fair]
+                trace, _ = run_program(dict(kind="tuple", parts=parts), seed, 11)
+                self.assertEqual(trace[10]["draws"], [expected])
+                middle = trace[10]["choice_nodes"][1]
+                self.assertEqual(middle["constraints"], {"p": p})
+                self.assertEqual(middle["was_forced"], p == 0.0)
+
     def test_short_block_match_search(self):
         import zlib
         from hegel.short_deflate import compress

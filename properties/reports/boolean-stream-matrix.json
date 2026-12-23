@@ -1,0 +1,2301 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "236fe9011612a0ee8725c48ece12402a6b8752f1",
+  "sources": {
+    "boolean-copy-fair.json": {
+      "count": 48,
+      "sha256": "592bddc91cf0a0b86826b69eb4e7d5891c17c1409f47f69455674eaaa9c53de4",
+      "start": 288
+    },
+    "boolean-copy-forced.json": {
+      "count": 48,
+      "sha256": "20788413f461d67c746463762d5e6596c58d08a5ad8c0848dd645011f736a006",
+      "start": 240
+    },
+    "boolean-copy-plain.json": {
+      "count": 48,
+      "sha256": "8c8c019b7cdba80c49008cea92bf8aa2ade01dd79e73a740ffbe646e4f330cca",
+      "start": 192
+    },
+    "boolean-copy-weighted.json": {
+      "count": 48,
+      "sha256": "889b32fcf593d26c7eb0700bab19efbc790ae3311dc8859c6bd895d133bcc9c9",
+      "start": 336
+    },
+    "boolean-stream-fair.json": {
+      "count": 48,
+      "sha256": "83cd2bd1d363dadcb943252be008e75b4d51eadf4937703f2a882f8ae1e4550a",
+      "start": 96
+    },
+    "boolean-stream-forced.json": {
+      "count": 48,
+      "sha256": "16e6661d918f50830931c209b0b6f27ade70b0a4da5b9c2d9f85183c9f05a91d",
+      "start": 48
+    },
+    "boolean-stream-plain.json": {
+      "count": 48,
+      "sha256": "b1dd47aa530f03ea32da23ec045a51950c595a2fab1094532e0870da7b48bba0",
+      "start": 0
+    },
+    "boolean-stream-weighted.json": {
+      "count": 48,
+      "sha256": "2e026c672d8a5d8f1eac86e0b1cd121a327006d1658b332bee763e855e895610",
+      "start": 144
+    }
+  },
+  "workers": {
+    "ada": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "unsupported Ada program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "unsupported Ada program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported Ada program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "unsupported Ada program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "blood": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "clever": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "clojure": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "clojure-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "cobol": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "unsupported scalar request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "unsupported scalar request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported scalar request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "unsupported scalar request"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "cpp": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "cpp-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "csharp": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "dart": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "Unsupported operation: generation without copy mutations only"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "Unsupported operation: generation without copy mutations only"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "Unsupported operation: generation without copy mutations only"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "Unsupported operation: generation without copy mutations only"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "elixir": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "elixir-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "erlang": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "fortran": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "unsupported program or operation"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "unsupported program or operation"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported program or operation"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "unsupported program or operation"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "fsharp": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "go": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 336,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "haskell": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "java": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "julia": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 336,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "lean": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 336,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "lira": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "unsupported program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "logtalk": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "nassersala": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "nim": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 336,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ocaml": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ocaml-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "odin": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "pascal": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "unsupported Pascal program"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "prolog": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 336,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "python-frontend": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "racket": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ruby": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "rust": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "rust-adapted": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              false,
+              true,
+              true,
+              true,
+              false
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 240,
+          "rust": false,
+          "rust_draws": [
+            [
+              false,
+              true,
+              false,
+              true,
+              false
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "sbcl": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "semantical": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "smalltalk": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "error": {
+          "index": 288,
+          "message": "Tuple mutation unsupported"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "error": {
+          "index": 240,
+          "message": "Tuple mutation unsupported"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "error": {
+          "index": 192,
+          "message": "Tuple mutation unsupported"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "error": {
+          "index": 336,
+          "message": "Tuple mutation unsupported"
+        },
+        "errors": 48,
+        "matched": 0
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "typescript": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "v": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    },
+    "zig": {
+      "boolean-copy-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-forced.json": {
+        "difference": {
+          "call": 10,
+          "candidate": false,
+          "candidate_draws": [
+            [
+              true,
+              false,
+              false,
+              false,
+              true,
+              true,
+              true,
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[2].value",
+          "index": 241,
+          "rust": true,
+          "rust_draws": [
+            [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              [
+                true,
+                true
+              ]
+            ]
+          ]
+        },
+        "differences": 25,
+        "errors": 0,
+        "matched": 23
+      },
+      "boolean-copy-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-copy-weighted.json": {
+        "difference": {
+          "call": 12,
+          "candidate": true,
+          "candidate_draws": [
+            [
+              true,
+              true,
+              true,
+              false,
+              false,
+              false,
+              [
+                false,
+                true
+              ]
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 337,
+          "rust": false,
+          "rust_draws": [
+            [
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              [
+                false,
+                true
+              ]
+            ]
+          ]
+        },
+        "differences": 25,
+        "errors": 0,
+        "matched": 23
+      },
+      "boolean-stream-fair.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-forced.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-plain.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "boolean-stream-weighted.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      }
+    }
+  }
+}
