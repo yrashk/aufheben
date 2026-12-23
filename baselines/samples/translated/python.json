@@ -1,0 +1,36 @@
+{
+  "families": {
+    "translate-dependent-far": {
+      "counts": {
+        "run": 40,
+        "run_matches": 40
+      }
+    },
+    "translate-dependent-near": {
+      "counts": {
+        "run": 40,
+        "run_matches": 40
+      }
+    },
+    "translate-integer-far": {
+      "counts": {
+        "run": 40,
+        "run_matches": 40
+      }
+    },
+    "translate-integer-near": {
+      "counts": {
+        "run": 40,
+        "run_matches": 40
+      }
+    }
+  },
+  "identity": {
+    "binding": "0.6.1",
+    "core": "0.53.8",
+    "runtime": "3.12.14"
+  },
+  "inputs_sha256": "5ad50b280630f45d9eaf640859dc11ae55a7328d5f5a3819ace972376f2dcd3b",
+  "project": "python",
+  "revision": "hegeltest==0.6.1"
+}

@@ -1,17 +1,21 @@
 // Direct 0.43.1 control for the original Lean generator, bypassing its
-// signed integer codec. Input is seed, budget and two 17-byte hex strings.
+// signed integer codec. Input is seed, budget and two WIDTH-byte hex strings.
 #include "hegel.h"
 #include <inttypes.h>
 #include <stdio.h>
+
+#ifndef WIDTH
+#define WIDTH 17
+#endif
 
 #define CALL(expr) do { if ((expr) != HEGEL_OK) return 2; } while (0)
 
 int main(void) {
     uint64_t seed, budget;
-    uint8_t lo[17], hi[17], value[17];
+    uint8_t lo[WIDTH], hi[WIDTH], value[WIDTH];
     while (scanf("%" SCNu64 "%" SCNu64, &seed, &budget) == 2) {
-        for (int i = 0; i < 17; ++i) if (scanf("%2hhx", &lo[i]) != 1) return 1;
-        for (int i = 0; i < 17; ++i) if (scanf("%2hhx", &hi[i]) != 1) return 1;
+        for (int i = 0; i < WIDTH; ++i) if (scanf("%2hhx", &lo[i]) != 1) return 1;
+        for (int i = 0; i < WIDTH; ++i) if (scanf("%2hhx", &hi[i]) != 1) return 1;
         hegel_context_t *ctx = hegel_context_new();
         hegel_settings_t *s = NULL;
         hegel_run_t *run = NULL;
@@ -28,8 +32,8 @@ int main(void) {
             CALL(hegel_next_test_case(ctx, run, &tc));
             if (!tc) break;
             size_t len = 0;
-            CALL(hegel_generate_integer_big(ctx, tc, lo, 17, hi, 17, value, 17, &len));
-            if (!len || len > 17) return 3;
+            CALL(hegel_generate_integer_big(ctx, tc, lo, WIDTH, hi, WIDTH, value, WIDTH, &len));
+            if (!len || len > WIDTH) return 3;
             for (size_t i = 0; i < len; ++i) printf("%02x", value[i]);
             putchar(' ');
             CALL(hegel_mark_complete(ctx, tc, HEGEL_STATUS_VALID, NULL));

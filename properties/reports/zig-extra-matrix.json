@@ -1,0 +1,46 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "1e1111589d38fc058952f9c9f9124dea05970aa7",
+  "sources": {
+    "zig-extra.json": {
+      "count": 60,
+      "sha256": "0404e23bf27ee29ee5c5752b3aacc9a93eaf224043807d668e5a5dc14d84bc4e",
+      "start": 0
+    }
+  },
+  "workers": {
+    "after": {
+      "zig-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 60
+      }
+    },
+    "before": {
+      "zig-extra.json": {
+        "difference": {
+          "call": 1,
+          "candidate": 0,
+          "candidate_draws": [
+            -1023,
+            0,
+            -63
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[1].value",
+          "index": 45,
+          "rust": -6634965,
+          "rust_draws": [
+            -1023,
+            -6634965,
+            -309862
+          ]
+        },
+        "differences": 6,
+        "errors": 0,
+        "matched": 54
+      }
+    }
+  }
+}

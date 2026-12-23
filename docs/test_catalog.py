@@ -645,6 +645,75 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 288)
         self.assertEqual(workers, {'rattle': dict(matched=288, differences=0, errors=0)})
 
+    def test_integer_translation(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return supplemental_data(json.loads((directory / f'{name}.json').read_text()), directory)
+
+        cases, initial = read('translate-before')
+        same, prior = read('translate-many-before')
+        repeat, repaired = read('translate-four')
+        self.assertEqual(cases, same)
+        self.assertEqual(cases, repeat)
+        self.assertEqual(len(cases), 160)
+        self.assertEqual(set(initial), {'prolog', 'logtalk', 'smalltalk', 'dart'})
+        self.assertEqual(initial.keys(), repaired.keys())
+        self.assertTrue(initial.keys().isdisjoint(prior))
+        self.assertEqual(len(prior), 33)
+        for key, row in initial.items():
+            self.assertEqual(row['errors'], 160 if key == 'dart' else 80)
+            self.assertEqual(repaired[key]['matched'], 160)
+        self.assertEqual(prior['blood']['errors'], 14)
+        self.assertEqual(sum(row['matched'] == 160 for row in prior.values()), 20)
+        more, workers = read('translate-check')
+        last, others = read('translate-last')
+        compat, result = read('translate-compat')
+        self.assertEqual(compat, more)
+        self.assertEqual(result['rattle-compat']['matched'], 272)
+        self.assertEqual(result['rattle-compat']['errors'], 272)
+        for name, row in json.loads((directory / 'translate-compat.json').read_text())['workers']['rattle-compat'].items():
+            self.assertEqual(row['matched'] == 0, 'dependent' in name)
+        self.assertEqual(more, last)
+        self.assertEqual(more[:160], cases)
+        self.assertEqual(len(more), 544)
+        self.assertTrue(workers.keys().isdisjoint(others))
+        self.assertEqual(workers.keys() | others.keys(), prior.keys() | initial.keys())
+        for key, row in (workers | others).items():
+            self.assertEqual(row['matched'], 544, key)
+        folder = DOCS.parent / 'implementations/dart'
+        self.assertIn((folder/'offsets.dart').read_text(), (folder/'README.md').read_text())
+        crossing, versions = read('zig-extra-matrix')
+        identical, cross_paths = read('translated-crossing')
+        self.assertEqual(crossing, identical)
+        self.assertEqual(len(crossing), 60)
+        self.assertEqual(versions['before']['differences'], 6)
+        self.assertEqual(versions['after']['matched'], 60)
+        delta = versions['before']['difference']
+        self.assertEqual(crossing[delta['index']]['seed'], 2418832116394813018)
+        self.assertEqual(delta['rust_draws'], [-1023, -6634965, -309862])
+        self.assertEqual(len(cross_paths), 8)
+        self.assertTrue(all(row['matched'] == 60 for row in cross_paths.values()))
+        originals = {}
+        for path in (DOCS.parent/'baselines/samples/translated').glob('*.json'):
+            counts = [r['counts'] for r in json.loads(path.read_text())['families'].values()]
+            originals[path.stem] = (sum(c.get('run_matches', 0) for c in counts),
+                                    sum(c.get('skipped', 0) for c in counts))
+        self.assertEqual(len(originals), 19)
+        self.assertEqual({k for k,v in originals.items() if v == (160, 0)},
+                         {'python','typescript','csharp','fsharp','java','meganemura'})
+        self.assertEqual(originals['lean'], (14, 0))
+        self.assertEqual(originals['elixir'], (20, 0))
+        self.assertEqual(list(originals.values()).count((0, 160)), 11)
+        direct = json.loads((DOCS.parent/'baselines/reports/lean-translated.json').read_text())
+        self.assertEqual(direct['direct_core']['matches'], 81)
+        self.assertEqual(direct['direct_core']['calls'], 1 + sum(x['budget'] for x in cases[:80]))
+        probe = direct['probe']
+        self.assertEqual(probe['original'], probe['direct'])
+        self.assertEqual(probe['direct'], [2**129])
+        self.assertEqual(probe['oracle'], [2**129+1])
+
     def test_dependent_and_wide_controls(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

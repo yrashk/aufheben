@@ -98,5 +98,7 @@ end
 IO.puts(JSON.encode!(%{runtime: System.version(), core: core}))
 
 for line <- IO.stream(:stdio, :line) do
-  IO.puts(JSON.encode!(Baseline.run(JSON.decode!(line))))
+  # The default JSON decoder limits integers to 310 decimal digits.
+  {input, nil, ""} = JSON.decode(line, nil, integer: &String.to_integer/1)
+  IO.puts(JSON.encode!(Baseline.run(input)))
 end

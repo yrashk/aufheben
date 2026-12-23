@@ -626,8 +626,12 @@ def matrix(family, labels, report, sample_kind='generated inputs'):
 
 
 def original_booleans(data):
+    return original_campaign(data, 'boolean-boundaries-matrix.json', 'boolean')
+
+
+def original_campaign(data, filename, group):
     directory = ROOT / 'properties/reports'
-    report = json.loads((directory / 'boolean-boundaries-matrix.json').read_text())
+    report = json.loads((directory / filename).read_text())
     cases, _ = supplemental_data(report, directory)
     inputs = []
     for filename, part in sorted(report['sources'].items(), key=lambda pair: pair[1]['start']):
@@ -635,13 +639,13 @@ def original_booleans(data):
         inputs.extend(dict(case, family=Path(filename).stem)
                       for case in cases[start:start + part['count']])
     ids = {item['family'] for item in inputs}
-    folder = ROOT / 'baselines/samples/boolean'
+    folder = ROOT / 'baselines/samples' / group
     rows = []
     for key, p in sorted({p['baseline']: p for p in data if p.get('baseline')}.items()):
         sample = upstream_sample(p, dict(inputs=inputs), ids, folder)
         totals = sum((Counter(row['counts']) for row in sample['families'].values()), Counter())
         different = totals['run'] - totals['run_matches'] - totals['run_errors']
-        rows.append(f"""<tr><th scope="row"><a href="{BLOB}/baselines/samples/boolean/{key}.json">{esc(key)}</a></th>
+        rows.append(f"""<tr><th scope="row"><a href="{BLOB}/baselines/samples/{group}/{key}.json">{esc(key)}</a></th>
             <td>{esc(sample['identity']['core'])}</td><td>{totals['run_matches']}</td>
             <td>{different}</td><td>{totals['run_errors']}</td><td>{totals['skipped']}</td></tr>""")
     return f"""<h4>Original bindings</h4><p>Each row covers {len(inputs)} callback histories.
@@ -650,6 +654,61 @@ def original_booleans(data):
         <div style="overflow-x:auto"><table><thead><tr><th>Binding</th><th>Rust core</th>
         <th>Matched</th><th>Differed</th><th>Errors</th><th>Skipped</th></tr></thead>
         <tbody>{''.join(rows)}</tbody></table></div>"""
+
+
+def translated_law(data):
+    directory = ROOT / 'properties/reports'
+    links = profile_links(data)
+    labels = {k: worker_link(v, k, links) for k, v in worker_labels(data).items()}
+
+    def comparison(key, files):
+        combined = {}
+        inputs = None
+        evidence = []
+        for name in files:
+            report = json.loads((directory / f'{name}.json').read_text())
+            cases, rows = supplemental_data(report, directory)
+            require(inputs is None or inputs == cases, 'Translated inputs differ')
+            inputs = cases
+            require(combined.keys().isdisjoint(rows) and rows.keys() <= labels.keys(),
+                    'Repeated or unknown translated worker')
+            combined.update({k: {key: v} for k, v in rows.items()})
+            evidence.append(f'<a href="{BLOB}/properties/reports/{name}.json">{name} · {report["revision"][:7]}</a>')
+        table = matrix(key, labels, dict(inputs=inputs, count=len(inputs), workers=combined),
+                       'integer histories')
+        return table + '<p>Reports · ' + ' · '.join(evidence) + '</p>'
+
+    filename = 'translated_integers.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="translated-integers"><summary>Large integers · does moving the interval change the draw?</summary>
+    <p>Number 257 seats starting at 2²⁰⁰. Repeat with the same seed, starting
+    at 2⁵⁰⁰. The first four positions should be 0, 132, 105 and 50 both times.
+    <a href="implementation-dart.html#guide-move-a-range-without-changing-its-width">Run the example in Dart</a>.</p>
+    <p>Both intervals sit beyond the sampler’s preferred powers of two.
+    With the same width and sign, the same random stream should pick the
+    same offsets. For three draws, the first two set the bounds of the third.
+    We check every offset, endpoint and recorded choice, including the
+    decimal encoding of large integers.</p>
+    <h3>Before the repairs</h3>
+    <p>Each of 40 schedules tests a single draw and a dependent triple
+    at two distances from zero. An implementation can pass all 80 single-draw
+    histories while rejecting every triple.</p>
+    {comparison('translate-original', ['translate-before', 'translate-many-before'])}
+    <h3>After the repairs</h3>
+    <p>Repeat the original 160 histories and add 384 from a fresh seed.
+    These checks cover generation. They do not score shrinking or replay.</p>
+    {comparison('translate-recheck', ['translate-check', 'translate-last'])}
+    <p>The separate <a href="{BLOB}/properties/reports/translate-compat.json">Rattle compatibility build</a>
+    matched all 272 single-integer histories and rejected all 272 dependent
+    requests. The build uses rustc and skips Rattle contracts.</p>
+    {original_campaign(data, 'translate-before.json', 'translated')}
+    <p>Originals use the first 160 histories. The Python wheel also supplies
+    the oracle, so its result checks reproducibility. A skipped interval
+    is outside the comparison adapter’s range.
+    <a href="findings.html#F238">Compare Lean directly with its pinned Rust core</a>.</p>
+    {code}</details>"""
 
 
 def dependent_law(data):
@@ -1080,6 +1139,7 @@ def guide(items, branches, source, data):
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
     {address_law(data)}
+    {translated_law(data)}
     {dependent_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}

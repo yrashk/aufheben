@@ -1,0 +1,35 @@
+{
+  "families": {
+    "translate-dependent-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-dependent-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    }
+  },
+  "identity": {
+    "core": "0.48.0",
+    "core_binary_sha256": "7662636b658065f08962ead44d0cd4e5d1e93dde09bc4117f7cee0320f42561e"
+  },
+  "inputs_sha256": "5ad50b280630f45d9eaf640859dc11ae55a7328d5f5a3819ace972376f2dcd3b",
+  "project": "haskell",
+  "revision": "603eec1c70f4f6e1e445cdf0847c6723fd63997e"
+}

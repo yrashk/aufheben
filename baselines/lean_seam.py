@@ -11,6 +11,8 @@ from prepare import verify
 
 
 def direct(cache, inputs):
+    width = max(17, max((abs(x["program"][k]).bit_length() + 8) // 8
+                        for x in inputs for k in ("lo", "hi")))
     lib = cache / "libhegel-0.43.1.a"
     verify(lib, "636277ef6c0a1520abeffc303f58fdf1683f0dba048afd76494a346bb366e2d8")
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
@@ -21,11 +23,11 @@ def direct(cache, inputs):
             header.write_bytes(archive.extractfile(member).read())
         verify(header, "39fe7b089ecb0aea5638bb28b50adfb59de4ecd86cc46fb9d71ced3428709add")
         exe = Path(tmp) / "control"
-        subprocess.run(["cc", "-I", tmp, ROOT / "baselines/workers/lean_seam.c", lib,
+        subprocess.run(["cc", f"-DWIDTH={width}", "-I", tmp, ROOT / "baselines/workers/lean_seam.c", lib,
                         "-lm", "-ldl", "-lpthread", "-o", exe], check=True)
         lines = []
         for x in inputs:
-            bounds = [x["program"][k].to_bytes(17, "little", signed=True).hex() for k in ("lo", "hi")]
+            bounds = [x["program"][k].to_bytes(width, "little", signed=True).hex() for k in ("lo", "hi")]
             lines.append(f"{x['seed']} {x['budget']} {' '.join(bounds)}\n")
         rows = subprocess.check_output([exe], input="".join(lines), text=True).splitlines()
     return [[int.from_bytes(bytes.fromhex(s), "little", signed=True)

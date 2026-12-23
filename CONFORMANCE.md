@@ -4192,3 +4192,30 @@ of [the Fortran rounding discrepancy](properties/README.md#reproduce-the-fortran
 The [schedule law](properties/dependent_schedule.py) checks equality of
 trace prefixes and the recorded bounds when endpoints coincide.
 These supplemental checks reuse cases and do not change the denominator.
+
+### Translated arbitrary-size integers
+
+With hegeltest 0.6.1 and libhegel 0.53.8 the
+[translation check](properties/README.md#do-large-integers-keep-their-positions-when-you-move-the-bounds)
+keeps interval width, sign, seed and budget fixed. It compares single
+draws and dependent triples. Initially 20 of 37 paths matched all 160
+histories. The [first 33](properties/reports/translate-check.json) and
+[remaining four](properties/reports/translate-last.json) now match those
+histories and 384 additional ones each. Ada, COBOL, Fortran, Lira, Pascal
+and Rattle were outside this native run. A separate
+[Rattle compatibility build](properties/reports/translate-compat.json)
+matched all 272 scalar histories and rejected all 272 dependent requests.
+It uses rustc without contract checks. This evidence covers generation, including
+the constraints and decimal tags in choice nodes. Arbitrary-width replay
+and shrinking remain separate capabilities.
+
+Dart matched [256 fresh boundary and large integer cases](properties/reports/dart-arbitrary.json)
+and gained three ranked families, reaching 39. SWI-Prolog and Logtalk
+each reached 43, and Pharo reached 28. The [matrix](properties/reports/matrix.json)
+still scores six histories per family. The supplemental checks add no rank.
+
+The [original binding comparison](baselines/README.md#compare-the-same-positions-in-very-large-intervals)
+uses the same 160 inputs. Six original bindings match all of them, Lean
+matches 14 and Elixir 20. Eleven comparison adapters skip these intervals.
+The direct Lean control covers only the scalar subset. Its result isolates
+a core version difference on those histories.

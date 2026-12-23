@@ -2149,6 +2149,20 @@
           "fortran-rounding.json": "96 generated intervals plus the reduced example"
         }
       }
+    },
+    {
+      "id": "F238",
+      "category": "Integers",
+      "title": "A large integer draw depends on the pinned core version",
+      "case": "At seed 0, draw once from the two integers starting at 2¹²⁹.",
+      "body": "Use the first endpoint as position 0 and the second as position 1. The entire disagreement fits in one bit.\n\n| Path | Core | Position |\n| --- | --- | ---: |\n| Original Lean binding | 0.43.1 | 0 |\n| Direct C call to the same Rust archive | 0.43.1 | 0 |\n| Python oracle | 0.53.8 | 1 |\n\nThe [direct comparison](baselines/reports/lean-translated.json) also covers all 80 translated single-integer histories. Lean and its own core agree on every callback, including the one-draw example above. Only 8 of the 80 histories match 0.53.8. The version difference accounts for these single-integer discrepancies. The direct control does not cover dependent triples.\n\nAcross all 160 histories, [Lean](baselines/samples/translated/lean.json) matches 14 and [Elixir](baselines/samples/translated/elixir.json) matches 20. Elixir uses 0.44.1. Its differences still need a separate direct-core comparison. Our Elixir adapter initially stopped at a 348-digit endpoint because the default JSON parser limits integers to 310 digits. Passing a decimal parser to the adapter let the unchanged binding run all inputs.\n\nThe original Python, Java, TypeScript, C#, F# and meganemura Ruby bindings match all 160 histories on 0.53.8. Python supplies the oracle, so that comparison checks repeatability. The remaining 11 comparison adapters skip these bounds."
+    },
+    {
+      "id": "F239",
+      "category": "Integers",
+      "title": "An infinite span distorted a finite Zig draw",
+      "case": "Draw two endpoints in [−2¹¹⁰⁰, 2¹¹⁰⁰ − 1] and a third integer between them. Use seed 2418832116394813018 and 24 cases.",
+      "body": "On the second callback, the first endpoint agreed. The second endpoint became zero in a development build of Zig’s arbitrary-size generator. That also changed the interval for the final draw.\n\n| Path | First | Second | Third |\n| --- | ---: | ---: | ---: |\n| Reference | −1,023 | −6,634,965 | −309,862 |\n| Initial wide Zig build | −1,023 | 0 | −63 |\n\nThe integer span was too large to convert to a finite binary64 value. The reference caps the distribution input at the largest finite double while retaining the actual integer endpoints. Applying that rule in Zig repaired six of 60 histories without changing the other 54.\n\n[The development comparison](properties/reports/zig-extra-matrix.json) labels the two experimental binaries `before` and `after`. Its revision identifies the checkout during development. [Eight other workers](properties/reports/translated-crossing.json) matched all 60 histories. These examples reach 2⁴⁰⁹⁶ and cover generation only."
     }
   ]
 }

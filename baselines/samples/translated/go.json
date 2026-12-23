@@ -1,0 +1,36 @@
+{
+  "families": {
+    "translate-dependent-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-dependent-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    }
+  },
+  "identity": {
+    "core": "0.53.8",
+    "core_binary_sha256": "148139caa60916fc1106f206e385f06b6823b039167d5db3aef144ab8f7164c5",
+    "runtime": "go1.26.12"
+  },
+  "inputs_sha256": "5ad50b280630f45d9eaf640859dc11ae55a7328d5f5a3819ace972376f2dcd3b",
+  "project": "go",
+  "revision": "d5c3c7388768de8c039a46bc09edb44344ec438f"
+}

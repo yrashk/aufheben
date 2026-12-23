@@ -1,0 +1,35 @@
+{
+  "families": {
+    "translate-dependent-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-dependent-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    }
+  },
+  "identity": {
+    "compiler": "dev-2026-08",
+    "core": "0.43.7"
+  },
+  "inputs_sha256": "5ad50b280630f45d9eaf640859dc11ae55a7328d5f5a3819ace972376f2dcd3b",
+  "project": "odin",
+  "revision": "19fa871022c614961d6f68794f0a13675f6a5086"
+}

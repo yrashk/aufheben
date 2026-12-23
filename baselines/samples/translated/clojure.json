@@ -1,0 +1,36 @@
+{
+  "families": {
+    "translate-dependent-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-dependent-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-far": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    },
+    "translate-integer-near": {
+      "counts": {
+        "skipped": 40
+      },
+      "skip": "outside_i64"
+    }
+  },
+  "identity": {
+    "core": "0.51.0",
+    "java": "25.0.5.1",
+    "runtime": "1.12.6"
+  },
+  "inputs_sha256": "5ad50b280630f45d9eaf640859dc11ae55a7328d5f5a3819ace972376f2dcd3b",
+  "project": "clojure",
+  "revision": "6da98b8c715140eab3d84114f5d5fed25f62abc5"
+}

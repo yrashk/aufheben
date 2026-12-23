@@ -584,3 +584,28 @@ The [reports](samples/boolean/) record the first difference in each
 subset. The adapters compare callback histories only. The native workers
 also compare the exact choice nodes. An unsupported operation or seed
 contributes a skip and never counts as a match.
+
+### Compare the same positions in very large intervals
+
+From this directory, use the prepared binding cache. The four file names
+are ordered. They define the witness indices in the reports.
+
+```bash
+inputs=(../properties/reports/translate-{integer,dependent}-{near,far}.json)
+for name in $(python -c 'from sample import PINS; print(*PINS)'); do
+  python sample.py "$name" --cache /tmp/battery --examples "${inputs[@]}" \
+    --out "/tmp/translated-$name.json"
+done
+python lean_translated.py --cache /tmp/battery | cmp - reports/lean-translated.json
+```
+
+The [19 original samples](samples/translated) distinguish unsupported
+adapter ranges from actual callback differences. Eleven adapters skip all
+160. The Elixir adapter uses `String.to_integer/1` for JSON integer tokens
+to read endpoints beyond the default parser's 310-digit limit. This changes
+only the test harness. The original package remains untouched.
+
+[Lean's direct control](lean_translated.py) compiles the existing C check
+with enough bytes to represent both signed endpoints. It compares 80
+single-integer histories and one two-value example with the pinned Rust
+archive. All 611 callbacks agree. This control excludes dependent draws.

@@ -23,6 +23,12 @@ class TranslationTests(unittest.TestCase):
             self.assertTrue(any(x['program']['hi'] == x['program']['lo'] for x in cases))
             self.assertTrue(any(abs(x['program']['hi']) >= 2**1024 for x in cases))
 
+    def test_fresh_seed(self):
+        reports = generate(1471013, 96)
+        directory = Path(__file__).parent / 'reports'
+        for name, report in reports.items():
+            self.assertEqual(report, json.loads((directory / f'shift-{name}.json').read_text()))
+
     def test_compare_offsets_and_tape_separately(self):
         histories = []
         for bits in [200, 500]:

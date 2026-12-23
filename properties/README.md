@@ -6068,3 +6068,41 @@ python report_matrix.py reports/fortran-rounding.json \
   --worker system "$control/build/worker" \
   --worker fortran ../implementations/fortran/build/worker --out "$control/comparison.json"
 ```
+
+### Do large integers keep their positions when you move the bounds?
+
+[Run the Dart example](../implementations/dart/offsets.dart). Start the
+same 257-value interval at 2²⁰⁰ and at 2⁵⁰⁰. At seed 688 the first four
+offsets in a 12-case run are 0, 132, 105 and 50.
+
+[The translation law](translated_integers.py) keeps the sign, width, seed
+and budget fixed. Every endpoint is farther from zero than 2¹²⁸. This
+keeps the intervals on the arbitrary-precision sampling path, outside
+the preferred small integers and powers of two. Translating an interval
+across zero or into signed 128-bit range need not preserve the offsets.
+
+Run both schedules in Bash from this directory with the pinned Python
+oracle and Dart on PATH.
+
+```bash
+out=$(mktemp -d)
+python translated_integers.py --seed 1471009 --count 40 --out "$out"
+python translated_integers.py --seed 1471013 --count 96 --out "$out/next"
+for file in "$out"/next/translate-*.json; do
+  cp "$file" "$out/shift-${file##*/translate-}"
+done
+python report_matrix.py "$out"/{translate,shift}-{integer,dependent}-{near,far}.json \
+  --worker dart 'dart ../implementations/dart/worker.dart' --out "$out/results.json"
+python -m unittest test_translated_integers
+```
+
+Each schedule has four histories, one scalar and one dependent program
+at each distance. A dependent program draws two endpoints and then an
+integer between them. The tests mutate the recorded interval separately
+from the chosen offsets. A legal draw can still be a wrong draw.
+
+The [additional Zig probes](reports/zig-extra.json) use a separate
+deterministic grid of 60 dependent programs, including intervals crossing
+zero through 2⁴⁰⁹⁶. Their comparison keeps the [development build](reports/zig-extra-matrix.json)
+separate from [eight other implementations](reports/translated-crossing.json).
+See also the [unmodified binding checks](../baselines/README.md#compare-the-same-positions-in-very-large-intervals).

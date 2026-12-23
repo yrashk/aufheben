@@ -1,0 +1,107 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "a216d5c3764f73e3dbe2ae86841931ebb6804b55",
+  "sources": {
+    "shift-dependent-far.json": {
+      "count": 96,
+      "sha256": "41aaa2ed7753475e3feebc730d2f8ccd61931c9bf9c99cc1c11c5a8c3356ec62",
+      "start": 448
+    },
+    "shift-dependent-near.json": {
+      "count": 96,
+      "sha256": "4944c0c854aff085419953454932d261c669abf98100a7475e9b09110f9e01c6",
+      "start": 352
+    },
+    "shift-integer-far.json": {
+      "count": 96,
+      "sha256": "4785a7b8514a8805ed0a2707f6e97dc30e891a9f45ae0502fb8708d05b9b5d0a",
+      "start": 256
+    },
+    "shift-integer-near.json": {
+      "count": 96,
+      "sha256": "287b7684c7e68fd6d1a20353e58208ebe161788bb38a0bb9573404b890c9fff0",
+      "start": 160
+    },
+    "translate-dependent-far.json": {
+      "count": 40,
+      "sha256": "360568344e240520dba65baa2528b8653330a474c825ad6473fa548aa5875397",
+      "start": 120
+    },
+    "translate-dependent-near.json": {
+      "count": 40,
+      "sha256": "b9c6b10177c59bb1fcdee8afe3c78fc99e8b45bb077abb38351a62ae7baa115d",
+      "start": 80
+    },
+    "translate-integer-far.json": {
+      "count": 40,
+      "sha256": "dca93813d85e527f08d385cbdee2f0a10213d673aa5c1c8ee53eef3867562878",
+      "start": 40
+    },
+    "translate-integer-near.json": {
+      "count": 40,
+      "sha256": "dc76c31d354c7580264fd60b552c447cfa35f315f163a7e31b7d5364b23f5839",
+      "start": 0
+    }
+  },
+  "workers": {
+    "rattle-compat": {
+      "shift-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 448,
+          "message": "invalid or unsupported request"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shift-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 352,
+          "message": "invalid or unsupported request"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "shift-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "shift-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      },
+      "translate-dependent-far.json": {
+        "differences": 0,
+        "error": {
+          "index": 120,
+          "message": "invalid or unsupported request"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-dependent-near.json": {
+        "differences": 0,
+        "error": {
+          "index": 80,
+          "message": "invalid or unsupported request"
+        },
+        "errors": 40,
+        "matched": 0
+      },
+      "translate-integer-far.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      },
+      "translate-integer-near.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 40
+      }
+    }
+  }
+}
