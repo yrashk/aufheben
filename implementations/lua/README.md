@@ -35,7 +35,12 @@ print(result.status, result.values and result.values[1] or "")
 ```
 
 The callback receives a fresh case on every trial. Return true to accept
-the result. Returning false stops the search and saves the first failure.
+the result. By default, returning false stops the search and saves the first failure.
+For a deterministic property with one bounded integer draw, add
+`shrink=true` to the options to search for a simpler failing input.
+Keep both bounds within 2⁶² − 1 of the legal value closest to zero.
+The runner calls your property again to confirm the failure, try simpler
+values and replay the final recording. The case count limits generation.
 
 ## Run it
 

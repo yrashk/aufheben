@@ -1,5 +1,6 @@
 local stream = require "stream"
 local recording = require "recording"
+local shrink = require "shrink"
 local H = {}
 local Case = {}
 Case.__index = Case
@@ -106,12 +107,36 @@ function H.check(options, property)
     local count, parent = options.cases or 100, stream.new(options.seed or 0)
     assert(math.type(count) == "integer" and count > 0, "invalid case count")
     local passed, rejected, index, seen = 0, 0, 0, {}
+    local function observe(tc, phase, accepted)
+        tc.phase, tc.accepted = phase, accepted
+        if options.observe then options.observe(tc) end
+    end
+    local function reduce(tc)
+        assert(#tc.nodes == 1 and tc.nodes[1].type == "integer", "expected one integer for shrinking")
+        local node = tc.nodes[1]
+        local function evaluate(value)
+            local trial = attempt(property, nil, {value})
+            assert(#trial.nodes == 1 and trial.nodes[1].type == "integer", "changed draw shape")
+            return trial
+        end
+        for _ = 1, 5 do
+            local check = evaluate(node.value)
+            observe(check, "unreported")
+            assert(check.verdict == "fail", "unstable failure")
+        end
+        local best = shrink(node, evaluate, observe)
+        local final = H.replay(recording.encode({best}), property)
+        observe(final, "final")
+        assert(final.verdict == "fail", "unstable failure")
+        return final
+    end
     local function emit(rng, prefix)
         index = index + 1
         local tc = attempt(property, rng, nil, prefix)
         seen[recording.encode(tc.values)] = true
-        if options.observe then options.observe(tc) end
+        observe(tc, "generate")
         if tc.verdict == "fail" then
+            if options.shrink then tc = reduce(tc) end
             return {status="fail", index=index, values=tc.values, blob=recording.encode(tc.values)}
         elseif tc.verdict == "reject" then
             rejected = rejected + 1

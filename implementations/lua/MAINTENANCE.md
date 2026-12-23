@@ -18,17 +18,16 @@ PYTHONPATH=../../properties python compare.py
 ```
 
 All three programs pass. The changes produce failures at position one,
-one row and the pair (1, 1). The public runner stops at the first failure.
+one row and the pair (1, 1). By default the public runner stops at the first failure.
 It replays raw and compressed integer and Boolean choices and drops unused
-suffixes. Callback exceptions propagate. Shrinking,
-nested span mutation and narrow tail sampling remain open. The runner tries
+suffixes. Callback exceptions propagate. Compound shrinking and nested span mutation remain open. The runner tries
 five equal-domain copy mutations after ten passing cases. The span groups
 are limited to single primitive positions. The protocol handles tagged
 unsigned seeds and signed 64-bit integer bounds. Affine arithmetic uses
 Lua's fixed-width integer operations.
 
 Run `lua implementations/lua/worker.lua` from the root. Errors identify
-unsupported requests, including searches requiring shrink traces.
+unsupported requests, including compound shrink traces.
 The comparison checks 15 programs at budgets 1, 2, 9 and 10 against the
 pinned engine. All 60 traces matched. Two further regression searches check a probability
 near one at budget one and a dependent draw on the eleventh trial. Both
@@ -41,9 +40,8 @@ and counted packets. They leave longer compound searches and other
 program families unverified.
 
 The standalone checker reads `fixtures.json` and `extra.json`. It compares
-232 passing integer and Boolean traces and 116 final integer failure
-events and blobs. It skips 174 list and dependent runs. The replay
-comparisons do not check the search that found each failure.
+348 integer and Boolean traces, including 116 integer failure searches.
+It replays those 116 final blobs separately and skips 174 list and dependent runs.
 The copy pass follows the order of [Julia's generation loop](../julia/src/generation.jl).
 The wide-tail calculation uses [SunPro's polynomial](LICENSE.expm1)
 to preserve low bits when rounding large choices.
@@ -72,3 +70,15 @@ The decoder validates declared records through clone depth 100. It skips
 bytes beyond the root count and canonicalizes consumed signed integers.
 Unsupported choices retain their positions and cannot satisfy a draw.
 Reading an unused clone does not provide a public clone generator.
+
+## Single-integer reduction
+
+Lua 5.4.7 with dkjson 2.8 on Debian x86-64 passed the standalone commands
+above, including the rejection, shrink cache and replay regressions.
+The edition 2 exercises passed. The mutations failed at position one
+and one row. The manual recording failed with the broken pages function
+and passed after repair. The optional `shrink=true` requires a stable
+single integer draw. The observer receives generation, five confirmation
+callbacks marked unreported, uncached shrink attempts and final replay.
+`index` counts only generation callbacks. Arbitrary-size ranks, changing
+draw shapes and compressed compound output remain open.

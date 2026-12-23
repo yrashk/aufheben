@@ -75,19 +75,24 @@ local function run(request)
             nodes[i] = {type=node.type, constraints=node.constraints, value=node.value, was_forced=node.was_forced}
             if node.type == "integer" then node.constraints.weights = json.null end
         end
-        return {draws=tc.draws, choice_nodes=nodes, verdict=tc.verdict,
-                phase=replay and "final" or "generate"}
+        return {draws=tc.draws, choice_nodes=tc.phase == "unreported" and json.null or nodes,
+                verdict=tc.verdict, accepted=tc.accepted, phase=replay and "final" or tc.phase}
     end
     if replay then
         local tc = h.replay(request.blob, property)
         assert(tc.verdict == "fail" or (p.fail_at and tc.verdict == "pass"), "did not reproduce")
         return {event=event(tc), blob=tc.blob}
     end
+    local scalar = p.kind == "integer" or p.kind == "affine"
     local result = h.check({
+        shrink=scalar and p.shrink ~= false,
         seed=parse_seed(request.seed), cases=request.budget, suppress_filter=p.suppress_filter,
         observe=function(tc) trace[#trace+1] = event(tc) end
     }, property)
-    assert(result.status ~= "fail", "shrink trace unsupported")
+    if result.status == "fail" then
+        assert(scalar and p.shrink ~= false, "shrink trace unsupported")
+        result = {status="fail", draws=trace[#trace].draws, blob=result.blob}
+    end
     return {trace=trace, result=result}
 end
 

@@ -53,4 +53,59 @@ local row600_6 = codec.decode("AXic7cUxAQAgDAOwjhOF+Dcy5mFvnuSdJLeGliRJkiRJWvcBj
 assert(#row600_6 == 600 and row600_6[600] == -1)
 assert(not pcall(codec.decode, "AXic7cUxAQAgDAOwjhOF+Dcy5mFvnuSdJLeGliRJkiRJWvcBjM9v"))
 assert(not pcall(codec.decode, "AXic7cUxAQAgDAOwjhOF+Dcy5mFvnuSdJLeGliRJkiRJWvcBjM9v6A=="))
+-- Moving the anchor across zero changes the draw order but preserves
+-- the smallest failing distance. Rejection must precede failure.
+for _, sign in ipairs{1,-1} do
+    local lo, hi = math.min(sign,25*sign), math.max(sign,25*sign)
+    local threshold = 2
+    local function check(tc)
+        local distance = sign*tc:integer(lo,hi)-1
+        if distance%2 ~= 0 then return "reject" end
+        return distance < threshold
+    end
+    local original = run(0,4,check)
+    assert(original.values[1] == (sign == 1 and 17 or -9))
+    local accepted, seen, confirmations, rejected = {}, {}, 0, 0
+    local function observe(tc)
+        local value = tc.values[1]
+        if tc.phase == "unreported" then
+            confirmations = confirmations + 1
+            assert(value == original.values[1])
+        elseif tc.phase == "shrink" then
+            assert(not seen[value])
+            seen[value] = true
+            if tc.accepted then accepted[#accepted+1] = value end
+            if tc.verdict == "reject" then rejected = rejected+1 end
+        end
+    end
+    local result = h.check({seed=0,cases=4,shrink=true,observe=observe}, check)
+    assert(result.status == "fail" and result.values[1] == 3*sign)
+    assert(table.concat(accepted,",") == (sign == 1 and "9,5,3" or "-5,-3"))
+    assert(confirmations == 5 and rejected > 0)
+    assert(h.replay(result.blob, check).verdict == "fail")
+    threshold = 3
+    assert(h.replay(result.blob, check).verdict == "pass")
+end
+assert(not pcall(h.check, {shrink=true}, broken))
+-- Both intervals are too far out for a nonempty floating CDF window.
+for _, lo in ipairs{(1 << 53)+1, (1 << 60)+1} do
+    local distances = {}
+    local function check(tc)
+        local x = tc:integer(lo, lo+24) - lo
+        if x%2 ~= 0 then return "reject" end
+        return x < 2
+    end
+    local result = h.check({seed=0, cases=4, shrink=true, observe=function(tc)
+        if tc.phase == "generate" then table.insert(distances, tc.values[1]-lo) end
+    end}, check)
+    assert(table.concat(distances, ",") == "0,17,21,12")
+    assert(result.values[1] == lo+2 and h.replay(result.blob,check).verdict == "fail")
+end
+-- A shorter envelope must replace the raw input even on passing replay.
+local raw = "AAEAAAAACggAAAAAAAAAAAAAAQ=="
+local power = 1 << 56
+local compressed = h.replay(raw, function(tc) return tc:integer(power,power) == power end)
+assert(compressed.verdict == "pass" and compressed.blob == "AXicY2QAAi4OBjhgBAABBwAV")
+assert(codec.decode(compressed.blob)[1] == power)
+assert(codec.encode({-power}) == "AXicY2QAAi4OBjj4DwACBQET")
 print("Lua checks passed")

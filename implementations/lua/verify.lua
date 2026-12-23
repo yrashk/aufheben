@@ -15,14 +15,15 @@ for _, name in ipairs{"fixtures", "extra"} do
     local data = assert(json.decode(file:read("a"), 1, json.null))
     for i, row in ipairs(data.runs) do
         local p = row.program
-        if p.kind == "integer" and row.result.status == "fail" then
-            local actual = run{op="replay",program=p,blob=row.result.blob}
-            assert(actual.blob == row.result.blob and same(actual.event, row.trace[#row.trace]), i)
-            replayed = replayed+1
-        elseif p.kind == "integer" or p.kind == "boolean" then
+        if p.kind == "integer" or p.kind == "boolean" then
             local actual = run{program=p,seed=row.seed,budget=data.settings.test_cases}
             assert(same(actual.trace,row.trace) and same(actual.result,row.result), name.." "..i)
             generated = generated+1
+            if row.result.status == "fail" then
+                local replay = run{op="replay", program=p, blob=actual.result.blob}
+                assert(replay.blob == row.result.blob and same(replay.event, row.trace[#row.trace]), i)
+                replayed = replayed+1
+            end
         else
             skipped = skipped+1
         end

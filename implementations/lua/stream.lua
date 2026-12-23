@@ -145,6 +145,35 @@ local function inverse(u)
     return (y < 0 and -1 or 1)*expm1(math.abs(y)*math.log(2))
 end
 
+-- High half of the unsigned product. Each partial sum fits in one
+-- unsigned word, and Lua shifts insert zeroes even on negative words.
+local function high_product(x, y)
+    local mask = 0xffffffff
+    local a, b = x >> 32, x & mask
+    local c, d = y >> 32, y & mask
+    local t = a*d + ((b*d) >> 32)
+    return a*c + (t >> 32) + (((t & mask) + b*c) >> 32)
+end
+
+local function scale128(r, n)
+    local x = word(r)
+    local y = word(r)
+    local middle = y*n + high_product(x, n)
+    local high = high_product(y, n)
+    if math.ult(middle, y*n) then high = high+1 end
+    return high, middle, x*n
+end
+
+-- rand's inclusive i128 range sampler consumes the low word first.
+local function uniform(r, n)
+    local high, middle, low = scale128(r, n)
+    if middle == -1 and math.ult(-n, low) then
+        local extra = scale128(r, n)
+        if math.ult(low + extra, low) then high = high+1 end
+    end
+    return high
+end
+
 local function integer(r, lo, hi)
     if not r or lo == hi then return math.max(lo, math.min(hi, 0)) end
     local u = unit(r)
@@ -166,7 +195,7 @@ local function integer(r, lo, hi)
         end
     end
     local a, b = cdf(lo-0.5), cdf(hi+0.5)
-    assert(b-a >= 1e-13, "narrow tail interval unsupported")
+    if b-a < 1e-13 then return lo + uniform(r, hi-lo+1) end
     local x = inverse(a + unit(r)*(b-a))
     return math.max(lo, math.min(hi, x < 0 and math.ceil(x-0.5) or math.floor(x+0.5)))
 end

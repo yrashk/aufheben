@@ -73,6 +73,16 @@ def decimal_edges():
                                       seed=0, budget=1)
 
 
+def scalar_edges():
+    # Repeated low bytes can make compression profitable even at eight bytes.
+    for sign, name in [(1, 'positive'), (-1, 'negative')]:
+        for bit in range(48, 63):
+            for delta in (-1, 0, 1):
+                x = sign * ((1 << bit) + delta)
+                yield 'scalar-' + name, dict(program=dict(kind='integer', lo=x, hi=x, fail_at=x),
+                                             seed=0, budget=1)
+
+
 def compression_edges():
     # Hold signed width fixed. Grow a repeated prefix one byte at a time
     # across the points where saving a compressed recording starts to pay.
@@ -187,12 +197,14 @@ if __name__ == '__main__':
     subset.add_argument('--suite', action='store_true')
     subset.add_argument('--distances', action='store_true')
     subset.add_argument('--signed-distances', action='store_true')
+    subset.add_argument('--scalar-edges', action='store_true')
     subset.add_argument('--compression-edges', action='store_true')
     subset.add_argument('--decimal', action='store_true')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
     sample = (suite() if args.suite else
+              scalar_edges() if args.scalar_edges else
               compression_edges() if args.compression_edges else
               signed_distances() if args.signed_distances else
               long_distances() if args.distances else

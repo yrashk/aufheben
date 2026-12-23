@@ -9,7 +9,7 @@ for line in io.lines() do
         local response = run(request)
         -- dkjson's default tostring loses digits on probabilities near one.
         for _, event in ipairs(response.trace or {response.event}) do
-            for _, node in ipairs(event.choice_nodes) do
+            for _, node in ipairs(event.choice_nodes == json.null and {} or event.choice_nodes) do
                 local p = node.constraints.p
                 if p then
                     node.constraints.p = setmetatable({}, {

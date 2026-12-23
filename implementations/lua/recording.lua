@@ -1,4 +1,5 @@
--- Read raw or compressed V1 tapes. Write canonical raw choices.
+-- Write raw V1 choices or a shorter compressed integer recording.
+local compress = require "scalar_deflate"
 local inflate = require "inflate"
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local function base64(bytes)
@@ -42,7 +43,12 @@ local function encode(values)
             out[#out+1] = string.pack("<BBI4i"..n, 0, 10, n, x)
         end
     end
-    return base64(table.concat(out))
+    local raw = table.concat(out)
+    if #values == 1 and math.type(values[1]) == "integer" and #raw >= 17 then
+        local packed = compress(raw:sub(2))
+        if #packed < #raw-1 then return base64("\1"..packed) end
+    end
+    return base64(raw)
 end
 
 local function decode(s)
