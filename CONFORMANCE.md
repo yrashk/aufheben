@@ -4072,3 +4072,13 @@ false and a fair draw. The last pair at budget eleven is false, true.
 Keep the probability on the choice and give both generators the same
 structural label. The [recorded differences](properties/reports/boolean-copy-before.json)
 show how treating them as separate families changed the first copy.
+
+### Rattle scalar sequences and binary floating point
+
+Through 5f6bf8a the native worker matches 872 of 1,020 matrix requests,
+covering all six inputs in 143 of 170 families. The other 148 requests
+were unsupported. The native verifier matched 698 of 739 generation
+histories and 198 failure replays. The [fresh samples](properties/README.md#native-rattle-strings-and-floating-point)
+add 376 comparisons. The contracts cover scalar rank, ordered floating
+keys and replay given the computed keys. These checks leave the policy
+construction and the floating sampler outside the proof.
