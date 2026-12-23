@@ -328,61 +328,47 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
         val blob = token(req,"blob") ?: return null
         return replayEvent(p,blob)
     }
-    if ((token(req,"op") ?: "run") != "run" || p.get("fail_at") != null) { return null }
+    if ((token(req,"op") ?: "run") != "run") { return null }
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
     val coin = kind == "boolean" || kind == "weighted"
     if (!coin && kind != "integer" && kind != "affine") { return null }
-    val probability = prob(token(p,"p") ?: "0.5") ?: return null
-    if (!(probability >= 0.0 && probability <= 1.0)) { return null }
-    val lo = signed(token(p,"lo") ?: "0") ?: return null
-    val hi = signed(token(p,"hi") ?: "0") ?: return null
+    if (coin) {
+        if (p.get("fail_at") != null) { return null }
+        val probability = prob(token(p,"p") ?: "0.5") ?: return null
+        if (!(probability >= 0.0 && probability <= 1.0)) { return null }
+        var root = stream(seed)
+        var out = Bytes()
+        out.append(b"{\"trace\":[")
+        for (i in 0u64 until budget) {
+            if (i != 0) { out.push(44u8) }
+            var s = root.child(i == 0 && budget > 1)
+            val b = s.boolean(probability)
+            val nodes = boolNode(b,probability)
+            val event = "{\"phase\":\"generate\",\"verdict\":\"pass\",\"draws\":[$b],\"choice_nodes\":[$nodes]}"
+            out.append(event.utf8)
+        }
+        out.append(b"],\"result\":{\"status\":\"pass\"}}")
+        return out
+    }
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
     val scale = signed(token(p,"scale") ?: "1") ?: return null
     val offset = signed(token(p,"offset") ?: "0") ?: return null
     val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
     val even = flag(p,"even_only")
     val suppress = flag(p,"suppress_filter")
-    if (lo > hi || divisor < 1) { return null }
-    var root = stream(seed)
-    var out = Bytes()
-    out.append(b"{\"trace\":[")
-    var status = "{\"status\":\"pass\"}"
-    var valid = 0u64
-    var invalid = 0u64
-    while (valid < budget && invalid <= 458 + 100*valid) decreases (budget*101+459-valid-invalid) {
-        if (valid + invalid != 0) { out.push(44u8) }
-        var s = root.child(valid+invalid == 0 && budget > 1)
-        var verdict = "pass"
-        var draws = ""
-        var nodes = ""
-        if (coin) {
-            val b = s.boolean(probability)
-            draws = "$b"
-            nodes = boolNode(b,probability)
-        } else {
-            val x = s.integer(lo,hi)
-            val y = x.toI128()*scale.toI128()+offset.toI128()
-            if (y < MIN.toI128() || y > MAX.toI128()) { return null }
-            val v = y.truncI64()
-            if ((even && v%2 != 0) || v%divisor != 0) { verdict = "reject" }
-            draws = wire(v)
-            nodes = intNode(x,lo,hi)
-        }
-        val event = "{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":[$draws],\"choice_nodes\":[$nodes]}"
-        out.append(event.utf8)
-        if (verdict == "pass") { valid = valid+1 } else {
-            invalid = invalid+1
-            if (!suppress && invalid >= 50 && valid < 10) {
-                status = "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"
-                break
-            }
-            if (valid == 0 && invalid > 458) { status = "{\"status\":\"unsatisfiable\"}" }
-        }
-    }
-    val end = "],\"result\":$status}"
-    out.append(end.utf8)
-    out
+    if (divisor < 1) { return null }
+    val canFail = p.get("fail_at") != null
+    val start = signed(token(p,"fail_at") ?: "0") ?: return null
+    val end = signed(token(p,"fail_through") ?: "9223372036854775807") ?: return null
+    val g = Integers(lo,hi,scale,offset)
+    val report = g.check(seed,budget,suppress) { v ->
+        if ((even && v%2 != 0) || v%divisor != 0) { null }
+        else { canFail && v >= start && v <= end }
+    } ?: return null
+    scalarResponse(g,report)
 }
 
 fun answer(line: &Bytes): Bytes? {
@@ -474,6 +460,18 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
 }
 
 fun main(io: Io): U8 {
+    if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
+        if (!shrinkExample() || !repaired()) { return 1 }
+        for (i in 0u64 until 4096u64) {
+            val seed = mix(42,i)
+            if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
+                io.out.println("Property failed at seed $seed")
+                return 1
+            }
+        }
+        io.out.println("4096 seeds passed ordering, shrinking and tape round trips")
+        return 0
+    }
     if (io.args.len() > 0) {
         var paths = Buf<Bytes>()
         for (i in 0u64 until io.args.len()) { paths.push(io.args.bytes(i)) }
@@ -662,7 +660,7 @@ fun inflate(src: &Bytes): Bytes? {
     null
 }
 
-fun rawBlob(x: I64): String {
+fun integerEnvelope(x: I64): Bytes {
     var out = Bytes.zeros(11)
     out[1] = 1u8
     out[6] = 10u8
@@ -678,7 +676,7 @@ fun rawBlob(x: I64): String {
     for (i in 0u64 until width) {
         out.push((x.truncU64() >> (8*i)).truncU8())
     }
-    tapeEncode(out)
+    out
 }
 
 // All cursor movement is bounded by the decoded tape.
@@ -800,7 +798,7 @@ fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
         verdict = "fail"
     }
     val node = intNode(event.choice,lo,hi)
-    val canonical = rawBlob(event.choice)
+    val canonical = canonicalBlob(event.choice)
     val response = "{\"event\":{\"phase\":\"final\",\"verdict\":\"$verdict\",\"draws\":[${wire(v)}],\"choice_nodes\":[$node]},\"blob\":\"$canonical\"}"
     var bytes = Bytes()
     bytes.append(response.utf8)
@@ -868,3 +866,413 @@ fun tapeDecode(src: &Bytes): Bytes? {
     // The caller re-encodes to check padding, unused bits and exhaustion.
     out
 }
+
+// Scalar properties return true for a failure, false for a pass and null
+// for a rejected draw. The reducer works in distances from the closest
+// point to zero. Mapping to the public value happens only at the callback.
+data Trial(val choice: I64, val value: I64, val phase: U8, val failed: Bool?, val accepted: Bool)
+data Report(val trace: Buf<Trial>, val failure: I64?, val health: Bool, val exhausted: Bool)
+data Reducer(val g: Integers, val origin: I64, val sign: I64, val low: I64, val high: I64,
+             val coarse: Bool, val best: I64, val seen: Buf<I64>, val trace: Buf<Trial>)
+
+fun Integers.trial(&this, x: I64, phase: U8, lower: Bool, pred: (I64) -> Bool?): Trial {
+    val y = (x.toI128()*this.scale.toI128()+this.offset.toI128()).truncI64()
+    val failed = pred(y)
+    Trial(x,y,phase,failed,lower && failed == true)
+}
+
+fun distance(x: I64): I64 = if (x < 0) { -x } else { x }
+fun rank(x: I64): U64 = distance(x).truncU64()*2 - if (x > 0) { 1u64 } else { 0u64 }
+
+fun Reducer.probe(&mut this, x: I64, lower: Bool, pred: (I64) -> Bool?): Bool {
+    // The seen choices align with the tail of the trace, starting at
+    // the last confirmation. Repeated probes must not invoke pred again.
+    for (i in 0u64 until this.seen.len) {
+        if (this.seen[i] == x) {
+            return this.trace[this.trace.len-this.seen.len+i].failed == true
+        }
+    }
+    val eligible = lower && !(this.coarse && x == 0)
+    val trial = this.g.trial(this.origin+this.sign*x,2,eligible,pred)
+    this.seen.push(x)
+    this.trace.push(trial)
+    trial.failed == true
+}
+
+fun Reducer.attempt(&mut this, x: I64, inspect: Bool, pred: (I64) -> Bool?): Bool {
+    if (x == this.best) { return true }
+    if (x < this.low || x > this.high) { return false }
+    val lower = rank(x) < rank(this.best)
+    if (!lower && !inspect) { return false }
+    if (this.probe(x,lower,pred) && lower) {
+        this = this.copy(best = x)
+        return true
+    }
+    false
+}
+
+fun Reducer.magnitude(&mut this, x: I64, pred: (I64) -> Bool?): Bool {
+    this.attempt(x,false,pred) || (x > 0 && this.attempt(-x,false,pred))
+}
+
+fun Reducer.neighbor(&mut this, x: I64, delta: I64, pred: (I64) -> Bool?) {
+    val paired = if (this.high < -this.low) { this.high } else { -this.low }
+    val pos = if (distance(x) <= paired) { rank(x).truncI64() } else { distance(x)+paired }
+    val j = pos+delta
+    if (j < 0 || j > this.high-this.low) { return }
+    val y = if (j > 2*paired) {
+        if (this.high > -this.low) { j-paired } else { paired-j }
+    } else if (j%2 == 1) { j/2+1 } else { -(j/2) }
+    this.attempt(y,true,pred)
+}
+
+fun Reducer.binary(&mut this, pred: (I64) -> Bool?) {
+    if (this.sign < 0) { return }
+    var left = 0i64
+    var right = this.best
+    while (right-left > 1) decreases ((right-left).truncU64()) {
+        val mid = left+(right-left)/2
+        if (this.attempt(mid,false,pred)) { right = mid } else { left = mid }
+    }
+}
+
+fun bitWidth(x: I64): U64 {
+    var n = x.truncU64()
+    var w = 0u64
+    while (n > 0) decreases (n) {
+        n = n >> 1
+        w = w+1
+    }
+    w
+}
+
+// Remove high bits, shift, or subtract a multiple of two or one.
+fun Reducer.step(&mut this, mode: U8, x: I64, k: I64, pred: (I64) -> Bool?): Bool {
+    val bits = k.truncU64()
+    if (mode == 0) {
+        val width = bitWidth(x)
+        if (bits >= width) { return false }
+        val mask = ((1u64 << (width-bits))-1).truncI64()
+        return this.magnitude(x & mask,pred)
+    }
+    if (mode == 1) {
+        val y = if (bits >= 63) { 0i64 } else { (x.truncU64() >> bits).truncI64() }
+        return k < 128 && this.magnitude(y,pred)
+    }
+    if (mode == 2) { return k <= x/2 && this.magnitude(x-2*k,pred) }
+    k <= x && this.magnitude(x-k,pred)
+}
+
+fun Reducer.search(&mut this, mode: U8, pred: (I64) -> Bool?) {
+    val x = distance(this.best)
+    var k = 1i64
+    for (i in 0u64 until 68u64) {
+        if (!this.step(mode,x,k,pred)) { break }
+        if (k > MAX/2) { return }
+        k = if (k < 5) { k+1 } else { 2*k }
+    }
+    if (k <= 5) { return }
+    var a = k/2
+    while (k-a > 1) decreases ((k-a).truncU64()) {
+        val mid = a+(k-a)/2
+        if (this.step(mode,x,mid,pred)) { a = mid } else { k = mid }
+    }
+}
+
+fun stripFactors(x: I64, d: I64): I64 {
+    var n = x
+    while (n > 0 && n%d == 0) decreases (n.truncU64()) { n = n/d }
+    n
+}
+
+fun Reducer.simplify(&mut this, pred: (I64) -> Bool?) {
+    this.magnitude(0,pred)
+    this.magnitude(1,pred)
+    this.search(0,pred)
+    val x = distance(this.best)
+    val width = bitWidth(x)
+    if (width > 8) {
+        this.magnitude((x.truncU64() >> (width-8)).truncI64(),pred)
+        this.magnitude(x & 255,pred)
+    }
+    while (this.best != 0) decreases (rank(this.best)) {
+        val before = distance(this.best)
+        this.search(1,pred)
+        for (i in 0u64 until 4u64) {
+            val d = if (i == 3) { 10i64 } else { 3+2*i.truncI64() }
+            val m = distance(this.best)
+            if (m >= d) { this.magnitude(m/d,pred) }
+        }
+        var n = distance(this.best)
+        for (i in 2u64 until 1001u64) {
+            val d = i.truncI64()
+            if (d*d > n) { break }
+            val q = stripFactors(n,d)
+            if (d > 7 && q < n) {
+                val m = distance(this.best)
+                this.magnitude(m/d,pred)
+            }
+            n = q
+        }
+        if (n > 7) {
+            val m = distance(this.best)
+            this.magnitude(m/n,pred)
+        }
+        for (i in 0u64 until 2u64) {
+            val m = distance(this.best)
+            if (m == 0) { break }
+            val base = if (i == 0) { 10i64 } else { 2i64 }
+            val power = m/stripFactors(m,base)
+            if (power > 1 && power < m) { this.magnitude(power,pred) }
+        }
+        this.search(2,pred)
+        this.search(3,pred)
+        if (before == distance(this.best)) { break }
+    }
+    val size = bitWidth(distance(this.best))
+    if (size > 8) {
+        var stride = 1u64
+        var k = 2u64
+        while (k < size) decreases (128u64-k) {
+            val y = this.best/(1u64 << (size-k)).truncI64()
+            if (this.attempt(y,false,pred)) { break }
+            if (k >= 8 && (k & (k-1)) == 0) { stride = k/2 }
+            k = k+stride
+        }
+    }
+}
+
+fun Reducer.runPass(&mut this, pass: U64, pred: (I64) -> Bool?) {
+    val x = this.best
+    if (pass == 0) { this.attempt(0,false,pred) }
+    else if (pass == 1) {
+        if (x < 0) { this.attempt(-x,false,pred) }
+    } else if (pass == 2) { this.simplify(pred) }
+    else if (pass == 3 || pass == 4) {
+        this.binary(pred)
+        if (pass == 4 && x != 0 && x == this.best) {
+            val y = if (x > 0) { x-1 } else { x+1 }
+            this.probe(y,false,pred)
+        }
+    } else if (pass == 5) {
+        this.neighbor(x,1,pred)
+        val bound = if (this.high > -this.low) { this.high } else { this.low }
+        this.attempt(bound,true,pred)
+    } else {
+        for (i in 1u64 until 6u64) {
+            this.neighbor(x,i.truncI64(),pred)
+            this.neighbor(x,-i.truncI64(),pred)
+        }
+    }
+}
+
+// A sweep promotes all passes that made progress, keeping ties stable.
+fun Reducer.minimize(&mut this, pred: (I64) -> Bool?): I64 {
+    val initial = this.best
+    this.seen.push(initial)
+    var order = Buf<U64>()
+    for (i in 0u64 until 7u64) { order.push(i) }
+    while (true) decreases (rank(this.best)) {
+        var improved = Buf<U64>()
+        var idle = Buf<U64>()
+        for (i in 0u64 until order.len) {
+            val pass = order[i]
+            val start = this.best
+            while (true) decreases (rank(this.best)) {
+                val before = this.best
+                this.runPass(pass,pred)
+                if (this.best == before || pass == 6) { break }
+            }
+            if (start != this.best) { improved.push(pass) } else { idle.push(pass) }
+        }
+        if (improved.len == 0) { break }
+        for (i in 0u64 until idle.len) { improved.push(idle[i]) }
+        order = improved
+    }
+    this.origin+this.sign*this.best
+}
+
+fun Integers.fits(&this, x: I64): Bool {
+    val y = x.toI128()*this.scale.toI128()+this.offset.toI128()
+    y >= MIN.toI128() && y <= MAX.toI128()
+}
+
+fun Integers.check(&this, seed: U64, budget: U64, suppress: Bool, pred: (I64) -> Bool?): Report? {
+    val lo = this.lo
+    val hi = this.hi
+    if (lo > hi || budget == 0 || budget > 10000 || !this.fits(lo) || !this.fits(hi)) { return null }
+    var trace = Buf<Trial>()
+    var root = stream(seed)
+    var valid = 0u64
+    var invalid = 0u64
+    while (valid < budget && invalid <= 458 + 100*valid) decreases (budget*101+459-valid-invalid) {
+        var s = root.child(valid+invalid == 0 && budget > 1)
+        val x = s.integer(lo,hi)
+        val t = this.trial(x,0,false,pred)
+        trace.push(t)
+        if (t.failed == true) {
+            // Leave room for five adjacent ranks in either direction.
+            if (hi.toI128()-lo.toI128() > MAX.toI128()-5) { return null }
+            for (i in 0u64 until 5u64) {
+                val confirm = this.trial(x,1,false,pred)
+                if (confirm.failed != true) { return null }
+                trace.push(confirm)
+            }
+            val origin = clamp(0,lo,hi)
+            val sign = if (hi < 0) { -1i64 } else { 1i64 }
+            val low = if (hi < 0) { 0i64 } else { lo-origin }
+            val high = if (hi < 0) { hi-lo } else { hi-origin }
+            var reducer = Reducer(this,origin,sign,low,high,lo == 0 && x <= 10,
+                                  sign*(x-origin),Buf<I64>(),trace)
+            val best = reducer.minimize(pred)
+            val last = this.trial(best,3,false,pred)
+            if (last.failed != true) { return null }
+            reducer.trace.push(last)
+            val answer = Report(reducer.trace.share(),best,false,false)
+            return answer
+        }
+        if (t.failed == false) { valid = valid+1 }
+        else {
+            invalid = invalid+1
+            if (!suppress && invalid >= 50 && valid < 10) {
+                val answer = Report(trace,null,true,false)
+                return answer
+            }
+        }
+    }
+    Report(trace,null,false,valid == 0)
+}
+
+fun scalarResponse(g: &Integers, r: &Report): Bytes {
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    for (i in 0u64 until r.trace.len) {
+        if (i != 0) { out.push(44u8) }
+        val e = r.trace[i]
+        val phase = if (e.phase == 0) { "generate" } else if (e.phase == 1) { "unreported" }
+                    else if (e.phase == 2) { "shrink" } else { "final" }
+        val verdict = if (e.failed == null) { "reject" } else if (e.failed == true) { "fail" } else { "pass" }
+        val nodes = if (e.phase == 1) { "null" } else { "[${intNode(e.choice,g.lo,g.hi)}]" }
+        val accepted = if (e.phase == 2) { ",\"accepted\":${e.accepted}" } else { "" }
+        val event = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":[${wire(e.value)}],\"choice_nodes\":$nodes$accepted}"
+        out.append(event.utf8)
+    }
+    var result = "{\"status\":\"pass\"}"
+    val x = r.failure
+    if (x != null) {
+        val last = r.trace[r.trace.len-1]
+        result = "{\"status\":\"fail\",\"draws\":[${wire(last.value)}],\"blob\":\"${canonicalBlob(x)}\"}"
+    } else if (r.health) { result = "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}" }
+    else if (r.exhausted) { result = "{\"status\":\"unsatisfiable\"}" }
+    val end = "],\"result\":$result}"
+    out.append(end.utf8)
+    out
+}
+
+fun shrinkExample(): Bool {
+    val g = Integers(0,20,2,1)
+    val r = g.check(42,128,false) { y -> y >= 17 } ?: return false
+    val x = r.failure ?: return false
+    x == 8 && g.replay(rawBlob(x)) { y -> y >= 17 } && !g.replay(rawBlob(x)) { y -> y >= 18 }
+}
+law affineShrink(): shrinkExample()
+
+fun rawBlob(x: I64): String = tapeEncode(integerEnvelope(x))
+
+// An integer payload has at most 18 bytes. Search the entire tiny window,
+// preferring the nearest match and allowing a longer match one byte later.
+data TinyMatch(val length: U64, val distance: U64)
+
+fun tinyMatch(src: &Bytes, pos: U64): TinyMatch {
+    var best = TinyMatch(0,0)
+    // As in zlib, position zero is the empty chain marker.
+    for (d in 1u64 until pos) {
+        var n = 0u64
+        for (j in pos until src.len) {
+            if (src[j] != src[j-d]) { break }
+            n = n+1
+        }
+        if (n >= 3 && n > best.length) { best = TinyMatch(n,d) }
+    }
+    best
+}
+
+// DEFLATE stores Huffman codes most significant bit first. The block
+// header and extra bits of lengths and distances use the opposite order.
+data TinyWriter(val used: U64)
+
+fun TinyWriter.put(&mut this, out: &mut Buf<U8>, code: U64, n: U64, huffman: Bool): Unit {
+    for (j in 0u64 until n) {
+        val i = if (huffman) { n-j-1 } else { j }
+        val bit = (code >> i) & 1u64
+        val shift = (this.used+j)%8
+        if (shift == 0) { out.push(0u8) }
+        val byte = out[out.len-1] | (bit << shift).truncU8()
+        out[out.len-1] = byte
+    }
+    this = TinyWriter(this.used+n)
+}
+
+fun canonicalBlob(x: I64): String {
+    val envelope = integerEnvelope(x)
+    tinyEnvelope(envelope,envelope.sub(1,envelope.len-1))
+}
+
+fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
+    if (src.len < 16) { return tapeEncode(envelope) }
+    var out = Bytes()
+    out.append(b"\x01\x78\x9c")
+    var bits = TinyWriter(0)
+    bits.put(out,3,3,false)
+    var pos = 0u64
+    while (pos < src.len) decreases (src.len-pos) {
+        val i = pos
+        val m = tinyMatch(src,i)
+        if (m.length == 0 || tinyMatch(src,i+1).length > m.length) {
+            val byte = src[i].toU64()
+            if (byte < 144) { bits.put(out,48+byte,8,true) }
+            else { bits.put(out,256+byte,9,true) }
+            pos = pos+1
+        } else {
+            // No match can begin before the second group of zeroes at
+            // offset 7 except the first group itself. Thus length <= 11.
+            if (m.length <= 10) { bits.put(out,m.length-2,7,true) }
+            else { bits.put(out,9,7,true); bits.put(out,0,1,false) }
+            val d = m.distance
+            if (d <= 4) { bits.put(out,d-1,5,true) }
+            else {
+                val extra = if (d <= 8) { 1u64 } else { 2u64 }
+                bits.put(out,2*extra+((d-1) >> extra),5,true)
+                bits.put(out,d-1,extra,false)
+            }
+            pos = pos+m.length
+        }
+    }
+    bits.put(out,0,7,true)
+    if (out.len+4 >= envelope.len) { return tapeEncode(envelope) }
+    var a = 1u64
+    var b = 0u64
+    for (i in 0u64 until src.len) {
+        a = (a+src[i].toU64())%65521
+        b = (b+a)%65521
+    }
+    out.push((b >> 8).truncU8())
+    out.push(b.truncU8())
+    out.push((a >> 8).truncU8())
+    out.push(a.truncU8())
+    tapeEncode(out)
+}
+law shortCompression(): canonicalBlob(4611686018427387904) == "AXicY2QAAi4OBjhwAAABRgBU"
+
+// With budget one the first choice is random. Choose a threshold at
+// half that draw so the run always fails and has a known minimum.
+fun thresholdMinimum(seed: U64): Bool {
+    var root = stream(seed)
+    var s = root.child(false)
+    val threshold = s.integer(0,255)/2
+    val g = Integers(0,255,1,0)
+    val r = g.check(seed,1,false) { x -> x >= threshold } ?: return false
+    val x = r.failure ?: return false
+    x == threshold && r.trace[r.trace.len-1].value == threshold
+}
+law smallestThreshold(seed: U64): thresholdMinimum(seed)

@@ -28,6 +28,35 @@ clever test worker.clvr --law orderedDraws --n 12 --seed 42
 The law runner exercised 248 inputs including its own boundary cases.
 This is a randomized test. It does not establish a formal proof.
 
+## Find and shrink a failure
+
+Use `Integers(lo,hi,scale,offset)` to draw an integer and test
+`scale*x + offset`. The callback returns `true` for a failure, `false` for
+a pass or `null` to reject a draw. Here the predicate fails at 17.
+The smallest failing raw choice is 8. Raising the threshold to 18
+repairs the counterexample.
+
+```clever
+fun shrinkExample(): Bool {
+    val g = Integers(0,20,2,1)
+    val r = g.check(42,128,false) { y -> y >= 17 } ?: return false
+    val x = r.failure ?: return false
+    x == 8 && g.replay(rawBlob(x)) { y -> y >= 17 } && !g.replay(rawBlob(x)) { y -> y >= 18 }
+}
+law affineShrink(): shrinkExample()
+```
+
+The arguments to `check` are the seed, valid-case budget and whether to
+suppress the filter health check. An unsupported configuration or a
+non-reproducible failure returns `null`. A report retains all callbacks
+in `trace`. Its optional `failure` is the minimized raw choice. Use
+`canonicalBlob` to serialize the choice for another run.
+
+```sh
+clever test worker.clvr --law affineShrink --n 12 --seed 42
+clever test worker.clvr --law shortCompression --n 12 --seed 42
+```
+
 ## Replay an affine failure
 
 The tape records the choice 8. The map `2*x + 1` turns that into
@@ -63,6 +92,7 @@ The tested Linux x86-64 distribution was
 
 ```sh
 clever c worker.clvr --exe --link -lm -o worker
+./worker --self-test
 printf '%s\n' '{"program":{"kind":"integer","lo":-5,"hi":6},"budget":3,"seed":1}' | ./worker
 cd ../..
 implementations/clever/worker fixtures/*.json fixtures/oracle/*.json
@@ -74,10 +104,11 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 259 histories and 8,632
-callbacks, skipping 480 unsupported histories. It also independently
-replayed 134 saved failures from the skipped histories, comparing
-the last event and the consumed integer.
+limit for the largest frozen input. It matched 393 histories and 13,540
+callbacks, skipping 346 unsupported histories. It also independently
+replayed 134 saved failures, comparing the last event and consumed
+integer. The native self-test checks ordering, signed tape round trips
+and the minimum failing threshold over 4,096 seeds. It needs no fixtures.
 
 ## Limits
 
@@ -87,10 +118,11 @@ It supports parity and divisibility rejection and the corresponding
 filter health check. It accepts unsigned 64-bit seeds and test budgets
 from 1 through 10,000. Unsupported requests return a worker error.
 Replay accepts raw and zlib envelopes with one signed 64-bit integer
-or affine draw. The worker emits a canonical raw tape for the consumed
-choice. Compressed output, multi-choice callbacks, failure generation,
-shrinking, arbitrary-width integers,
-collections and stateful generators remain open.
+or affine draw. The worker uses zlib when the compressed
+payload is shorter. Failure shrinking currently requires a domain
+width of at most 2⁶³ − 6, leaving room for neighbor probes.
+Multi-choice callbacks, arbitrary-width integers, collections and
+stateful generators remain open.
 
 The native law exercises dependent bounds directly. The worker does
 not yet expose dependent programs with span copying. Gamma sampling

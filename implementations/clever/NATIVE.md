@@ -30,3 +30,17 @@ It validates the zlib header, stored and Huffman-coded DEFLATE blocks,
 and the Adler-32 trailer. The scalar Base64 codec avoids the 48-lane
 vector operations in Clever 0.4.0’s standard encoder, which GCC 14.2
 rejects. Reproduction compares the consumed tape after decompression.
+
+**Failure generation.** The reducer ports the [Blood scalar algorithm](../blood/shrink.blood)
+to Clever. A nullable Boolean callback distinguishes rejection from pass
+and failure. It confirms the initial failure five times, then searches
+distances from the closest in-range point to zero. Repeated candidates
+reuse the verdict stored in the trace. The next sweep moves successful
+passes to the front in stable order. The worker records the original
+choice alongside each mapped callback value. Widened arithmetic checks
+both endpoints before running a mapped property.
+
+**Output tapes.** The encoder searches the entire integer payload (at
+most 18 bytes) for DEFLATE matches, looking ahead one byte. Fixed codes
+and an Adler-32 trailer suffice for these short inputs. It keeps the
+raw representation on ties. This encoder is specific to one integer.
