@@ -386,7 +386,7 @@ Map run(Map r) {
           : {'status': status},
     };
   }
-  if (p['kind'] == 'integer' &&
+  if ((p['kind'] == 'integer' || affine) &&
       p.keys.any({'multiple_of', 'even_only', 'suppress_filter'}.contains)) {
     final base = Map.of(p);
     final divisor = big(base.remove('multiple_of') ?? 1);

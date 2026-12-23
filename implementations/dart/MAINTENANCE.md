@@ -18,3 +18,11 @@ check stopped after 50 rejections. The callback returns null to reject,
 false to report a failure and true to count a valid trial. The first
 failure is retained without a shrink search. Both manual examples and
 their suggested changes were checked again after sharing the budget loop.
+
+## Filtering a mapped value
+
+The worker passes the compiled affine generator to checkFiltered. Test
+with affine_filter.py and filter_budget.py from properties. Failures with
+a shrink search remain outside this generation check. The analyzer and
+assertion suite passed. The manual examples passed and both edits exposed
+a length of one.

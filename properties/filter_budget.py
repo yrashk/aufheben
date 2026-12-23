@@ -30,13 +30,15 @@ def validate(p, budget, run):
     for e in run['trace']:
         if reason:
             raise ValueError('continued after stopping condition')
-        x, = e['draws']
+        raw, = e['choice_nodes']
+        x = raw['value']
         if type(x) is not int or not p['lo'] <= x <= p['hi']:
             raise ValueError('invalid integer')
-        reject = x % p['multiple_of'] != 0
+        value = p.get('scale', 1) * x + p.get('offset', 0)
+        reject = value % p['multiple_of'] != 0
         node = dict(type='integer', value=x, was_forced=False,
                     constraints=dict(min_value=p['lo'], max_value=p['hi'], shrink_towards=0, weights=None))
-        if e != dict(phase='generate', draws=[x], choice_nodes=[node],
+        if e != dict(phase='generate', draws=[value], choice_nodes=[node],
                      verdict='reject' if reject else 'pass'):
             raise ValueError('wrong observation')
         accepted += not reject
@@ -93,8 +95,8 @@ def examples(seed, subset=None):
         raise ValueError('unknown subset')
     return [case for row in rows for case in schedule(*row)]
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__)
+def campaign(description, generate):
+    ap = argparse.ArgumentParser(description=description)
     ap.add_argument('--worker', nargs=2, action='append', metavar=('ID','COMMAND'), required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--seed', type=int, default=935507)
@@ -103,10 +105,10 @@ def main():
     data = dict(hegeltest=h.__version__, libhegel=h._native.version(), seed=args.seed,
                 revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
                 workers={})
-    cases = examples(args.seed, args.subset)
+    cases = generate(args.seed, args.subset)
     data['sha256'] = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
     return run_matrix(args, data, cases)
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    raise SystemExit(campaign(__doc__, examples))

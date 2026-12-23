@@ -9,7 +9,7 @@
 
 typedef json_object json;
 typedef struct {
-    int64_t lo, hi, divisor;
+    int64_t lo, hi, divisor, scale, offset;
     double p;
     bool integer, first, even;
 } program;
@@ -45,13 +45,15 @@ static bool observe(ah_case *tc, void *ctx) {
     program *p = ctx;
     if (!p->first) putchar(',');
     p->first = false;
-    int64_t x = p->integer ? ah_int(tc, p->lo, p->hi) : 0;
+    int64_t raw = p->integer ? ah_int(tc, p->lo, p->hi) : 0;
+    // Map the callback value only. Replay and choice metadata use the source.
+    int64_t x = (int64_t)((__int128)raw * p->scale + p->offset);
     bool reject = (p->even && x % 2) || (p->divisor && x % p->divisor);
     printf("{\"phase\":\"generate\",\"verdict\":\"%s\",\"draws\":[", reject ? "reject" : "pass");
     if (p->integer) {
         integer(x);
         printf("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":");
-        integer(x);
+        integer(raw);
         printf(",\"was_forced\":false,\"constraints\":{\"weights\":null,\"shrink_towards\":0,\"min_value\":");
         integer(p->lo);
         printf(",\"max_value\":");
@@ -79,10 +81,16 @@ static bool request(json *input) {
     if (!*seed || *seed == '-' || *end || errno) return false;
     int64_t n;
     if (!number(json_object_object_get(input, "budget"), &n) || n < 1 || n > 100000) return false;
-    program p = {.first=true, .p=.5};
+    program p = {.first=true, .p=.5, .scale=1};
     int fields = json_object_object_length(obj);
     bool suppress = false;
-    if (!strcmp(name, "integer")) {
+    bool affine = !strcmp(name, "affine");
+    if (!strcmp(name, "integer") || affine) {
+        if (affine) {
+            if (!number(json_object_object_get(obj, "scale"), &p.scale) ||
+                !number(json_object_object_get(obj, "offset"), &p.offset)) return false;
+            fields -= 2;
+        }
         json *v;
         if (json_object_object_get_ex(obj, "multiple_of", &v)) {
             if (!number(v, &p.divisor) || p.divisor <= 0) return false;
@@ -101,6 +109,11 @@ static bool request(json *input) {
         if (fields != 3) return false;
         if (!number(json_object_object_get(obj, "lo"), &p.lo) ||
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
+        // Both extrema of an affine map occur at endpoints, even for negative scales.
+        __int128 left = (__int128)p.lo * p.scale + p.offset;
+        __int128 right = (__int128)p.hi * p.scale + p.offset;
+        if (left < INT64_MIN || left > INT64_MAX || right < INT64_MIN || right > INT64_MAX)
+            return false;
         p.integer = true;
     } else if (!strcmp(name, "weighted") && fields == 2) {
         json *prob = json_object_object_get(obj, "p");

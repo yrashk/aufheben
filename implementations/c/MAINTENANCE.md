@@ -52,3 +52,15 @@ shrinking and rejection during replay. The sanitizer run and all three
 earlier examples and mutations still passed after adding the filter.
 The public result now uses a 64-bit attempt count and adds a rejection
 count. Recompile clients that used the previous struct layout.
+
+## Filtering a mapped value
+
+The worker accepts affine programs whose source, coefficients and mapped
+range fit signed 64-bit integers. It computes in 128 bits before narrowing.
+With the undefined-behavior sanitizer, mapping 2 to 2 × 2^62 − 1 and −2
+to −2 × 2^62 produced the two signed limits. Both signs of scale were
+tested with an endpoint exceeding the maximum and returned unsupported.
+The callback sees the mapped integer while the choice records its source.
+Run the filter_budget.py and affine_filter.py campaigns from properties.
+The verifier retained 232 generation runs and 116 final replays with 174
+skips. All three manual examples passed and their mutations failed.
