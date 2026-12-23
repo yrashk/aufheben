@@ -1,0 +1,70 @@
+{
+  "seed": 8423171,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "413935dd1450c24f051e58e162c447336974b286",
+  "sha256": "9a43ff83a1d3e29345fde3900843492972c58ba88d520d464c3b9552320aaf9b",
+  "workers": {
+    "lean": {
+      "counts": {
+        "restore": {
+          "replay:envelope": 6,
+          "exact": 6
+        },
+        "cut": {
+          "replay:envelope": 9,
+          "exact": 3
+        },
+        "reopen": {
+          "replay:envelope": 9,
+          "exact": 3
+        },
+        "one": {
+          "exact": 12
+        },
+        "reopen-one": {
+          "exact": 12
+        },
+        "missing": {
+          "exact": 12
+        },
+        "restart": {
+          "replay:envelope": 6,
+          "exact": 6
+        }
+      },
+      "first": {
+        "replay:envelope": [
+          "0-1023",
+          "restore"
+        ]
+      }
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 12
+        },
+        "cut": {
+          "exact": 12
+        },
+        "reopen": {
+          "exact": 12
+        },
+        "one": {
+          "exact": 12
+        },
+        "reopen-one": {
+          "exact": 12
+        },
+        "missing": {
+          "exact": 12
+        },
+        "restart": {
+          "exact": 12
+        }
+      },
+      "first": {}
+    }
+  }
+}
