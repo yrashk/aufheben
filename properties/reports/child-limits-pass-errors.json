@@ -1,0 +1,85 @@
+{
+  "errors": {
+    "clojure": {
+      "count": 36,
+      "error": "java.lang.IllegalArgumentException: No matching ctor found for class java.math.BigInteger"
+    },
+    "clojure-adapted": {
+      "count": 36,
+      "error": "java.lang.IllegalArgumentException: No matching ctor found for class java.math.BigInteger"
+    },
+    "julia": {
+      "count": 36,
+      "error": "ArgumentError: did not reproduce"
+    },
+    "nim": {
+      "count": 36,
+      "error": "did not reproduce"
+    }
+  },
+  "example": {
+    "blob": "AXicY2RgYGBlAhIMXIwMCAoAAYAAHw==",
+    "op": "replay",
+    "program": {
+      "fail_at": 1,
+      "fail_through": 1,
+      "hi": 0,
+      "kind": "streams",
+      "lo": 0,
+      "shrink": true,
+      "steps": [
+        [
+          "clone",
+          0
+        ],
+        [
+          "int",
+          1
+        ],
+        [
+          "int",
+          1,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "d464bc381da0a4105f5c7f3418b7f009ac065d5c",
+  "sources": {
+    "child-limits.json": "f8015124db3841eff00b338d58fba072cf753d6fb663dd5ce2a3c34cb2e8d790"
+  },
+  "workers": [
+    "blood",
+    "clever",
+    "clojure",
+    "clojure-adapted",
+    "cpp",
+    "cpp-adapted",
+    "csharp",
+    "elixir",
+    "elixir-adapted",
+    "erlang",
+    "fsharp",
+    "go",
+    "java",
+    "julia",
+    "nassersala",
+    "nim",
+    "ocaml",
+    "ocaml-adapted",
+    "python",
+    "python-frontend",
+    "racket",
+    "ruby",
+    "ruby-meganemura-adapted",
+    "rust",
+    "rust-adapted",
+    "sbcl",
+    "semantical",
+    "typescript",
+    "v"
+  ]
+}

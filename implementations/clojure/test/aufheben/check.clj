@@ -1,6 +1,7 @@
 (ns aufheben.check
   (:require [clojure.data.json :as json]
             [aufheben.properties :as properties]
+            [aufheben.clones :as clones]
             [aufheben.tape :as tape]
             [clojure.java.io :as io]
             [clojure.walk :refer [postwalk]]
@@ -125,7 +126,7 @@
                  :passed {:status "pass"}
                  :failed {:status "fail" :draws (:draws (peek @events)) :blob (:reproduce-blob failure)}
                  :error (cond (and replay (= "pass" (:verdict (peek @events))))
-                              {:blob (tape/encode (map :value (:choice_nodes (peek @events))))}
+                              {:blob (tape/encode (clones/values (:choice_nodes (peek @events))))}
                               (:health-check-failed? report)
                               {:status "health_check" :check "filter_too_much"}
                               (= "Unsatisfiable" (:error report)) {:status "unsatisfiable"}
@@ -135,6 +136,13 @@
       (if replay {:event (peek @events) :blob (:blob result)} {:trace @events :result result}))))
 
 (defn- verify [path]
+  ;; A changed predicate still consumes the nested tape on a passing replay.
+  (let [p {:kind "streams" :steps [["clone" 0] ["clone" 1] ["int" 2] ["int" 2 0 1]]
+           :lo 0 :hi 0 :shrink true :fail_at 0}
+        out (run {:program p :seed 0 :budget 1})
+        saved (get-in out [:result :blob])]
+    (assert (= {:event (assoc (peek (:trace out)) :verdict "pass") :blob saved}
+               (run {:op "replay" :program (assoc p :fail_at 1) :blob saved}))))
   (let [totals (volatile! {:runs 0 :callbacks 0 :replays 0 :skipped 0})]
     (doseq [file (file-seq (io/file path)) :when (.endsWith (.getName file) ".json")
             :let [doc (json/read-str (slurp file) :key-fn keyword)]

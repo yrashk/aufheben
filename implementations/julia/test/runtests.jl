@@ -428,3 +428,14 @@ end
     @test A.blob(tape) == expected
     @test A.choices(expected) == tape
 end
+
+@testset "Changed child predicate keeps its passing callback" begin
+    p = JSON.parse("""{"kind":"streams","steps":[["clone",0],["int",1],["int",1,0,1]],"lo":0,"hi":0,"shrink":true,"fail_at":0}""") |> A.decode
+    saved = A.runprogram(p,0,1)["result"]["blob"]
+    failing = replay_response(p,saved)
+    p["fail_at"] = 1
+    passing = replay_response(p,saved)
+    @test passing["blob"] == saved
+    @test exact(passing["event"],merge(failing["event"], A.Object("verdict"=>"pass")))
+    @test_throws ArgumentError replay_response(delete!(p,"fail_at"),saved)
+end

@@ -149,12 +149,9 @@ def main():
                         failures += 1
                     if fixed:
                         response = request(worker, fixed)
-                        if args.replay_only or case["program"]["kind"] in ("list", "integer", "affine", "counted"):
-                            # A decoder error must not count as successful predicate repair.
-                            passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
-                            invalid = replay_difference(passing, response, exact_blob=args.exact_blob)
-                        else:
-                            invalid = "error" not in response and response.get("event", {}).get("verdict") != "pass"
+                        # Require the same consumed tape even when the predicate now passes.
+                        passing = dict(expected, trace=[dict(expected["trace"][-1], verdict="pass")])
+                        invalid = replay_difference(passing, response, exact_blob=args.exact_blob)
                         if invalid:
                             print(json.dumps(dict(worker=command, origin=origin, case=fixed,
                                                   difference=dict(category="replay:fixed", actual=response))),

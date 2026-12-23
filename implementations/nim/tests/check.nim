@@ -461,3 +461,16 @@ block:
   let tape = @[%*["bytes",base64.encode(newString(291))]]
   doAssert blob(tape) == expected
   doAssert choices(expected) == tape
+
+block changedChildPredicate:
+  let p = %*{"kind":"streams","steps":[["clone",0],["int",1],["int",1,0,1]],"lo":0,"hi":0,"shrink":true,"fail_at":0}
+  let saved = generate(p,seeded(0),1)["result"]["blob"].str
+  let expected = replayResponse(p,saved)
+  p["fail_at"] = %1
+  expected["event"]["verdict"] = %"pass"
+  doAssert replayResponse(p,saved) == expected
+  p.delete("fail_at")
+  try:
+    discard replayResponse(p,saved)
+    doAssert false
+  except ValueError: discard

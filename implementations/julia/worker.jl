@@ -5,7 +5,7 @@ function replay_response(p,encoded)
     event = Aufheben.event!(tc,p,"final")
     # A changed threshold can pass. Return its actual callback, but
     # keep a missing predicate or a rejected draw as a replay error.
-    passed_replay = p["kind"] in ("list", "integer", "affine", "counted") && haskey(p,"fail_at") && event["verdict"] == "pass"
+    passed_replay = p["kind"] in ("list", "integer", "affine", "counted", "streams") && haskey(p,"fail_at") && event["verdict"] == "pass"
     event["verdict"] == "fail" || passed_replay || throw(ArgumentError("did not reproduce"))
     Dict("event"=>event,"blob"=>Aufheben.finishreplay(tc))
 end

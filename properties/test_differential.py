@@ -321,6 +321,42 @@ class HarnessTests(unittest.TestCase):
                 if mode != "ok":
                     self.assertIn("replay:fixed", result.stdout)
 
+    def test_changed_stream_requires_callback(self):
+        import json
+        import oracle
+        import reference
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        root = Path(__file__).resolve().parent
+        p = dict(kind="streams", lo=0, hi=0, fail_at=0, shrink=True,
+                 steps=[["clone", 0], ["int", 1], ["int", 1, 0, 1]])
+        run = reference.encode(oracle.record(p, 0, 1))
+        report = dict(hegeltest=h.__version__, libhegel=h._native.version(),
+                      examples=[dict(case=dict(program=p, seed=0, budget=1))])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)
+            (path / "case.json").write_text(json.dumps(report))
+            worker = path / "worker.py"
+            worker.write_text(f"""import json, sys
+run = {run!r}
+for line in sys.stdin:
+    req = json.loads(line)
+    response = run
+    if req.get("op") == "replay":
+        response = dict(event=run["trace"][-1], blob=req["blob"])
+        if req["program"]["fail_at"] == 1:
+            response = dict(error="did not reproduce")
+    print(json.dumps(response), flush=True)
+""")
+            result = subprocess.run([sys.executable, root / "recheck.py", path / "case.json",
+                                     "--worker", f"{sys.executable} {worker}", "--replay", "--check-fixed"],
+                                    text=True, capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout.splitlines()[0])["difference"]["category"], "replay:fixed")
+        self.assertIn("1 differences", result.stdout)
+
     def test_recheck_detects_worker_ignoring_changed_predicate(self):
         import json
         import oracle
