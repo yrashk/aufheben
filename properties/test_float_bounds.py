@@ -11,6 +11,13 @@ class BoundaryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.examples = {item["name"]: item for item in probes()}
 
+    def test_published_probes(self):
+        directory = Path(__file__).parent / "reports"
+        report = json.loads((directory / "float-bounds-replay.json").read_text())
+        self.assertEqual(report["examples"], list(self.examples.values()))
+        self.assertEqual(len(report["workers"]), 16)
+        self.assertFalse(any(report["workers"].values()))
+
     def test_distinct_signs_and_payloads(self):
         self.assertEqual(len(self.examples), 36)
         for width in (32, 64):

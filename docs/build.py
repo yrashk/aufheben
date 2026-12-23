@@ -743,7 +743,13 @@ def replay_table(directory, data, group, inputs):
     labels = worker_labels(data)
     links = profile_links(data)
     measured = json.loads((directory / 'matrix.json').read_text())['workers']
-    require(workers.keys() == measured.keys() <= labels.keys(), f'Incomplete {subject} comparison')
+    if group == 'float':
+        # This historical cohort includes only paths with all float families
+        # at the time of the campaign. Additional ports can qualify later.
+        require(len(workers) == 16 and workers.keys() <= measured.keys() <= labels.keys(),
+                'Incomplete float comparison')
+    else:
+        require(workers.keys() == measured.keys() <= labels.keys(), f'Incomplete {subject} comparison')
     counts, headers = [], []
     expected = {}
     size = 0
@@ -774,6 +780,16 @@ def replay_table(directory, data, group, inputs):
         headers.append(f'<th><a href="{BLOB}/properties/reports/{filename}">{label}</a> · '
                        f'<a href="{REPO}/commit/{revision}">{revision[:7]}</a></th>')
     intro = ''
+    if group == 'float':
+        bounds = json.loads((directory / 'float-bounds-replay.json').read_text())
+        require(all(bounds[k] == replay[k] for k in ('revision', 'hegeltest', 'libhegel')),
+                'Different float boundary revision or oracle')
+        require(bounds['workers'] == dict.fromkeys(workers, {}), 'Incomplete float boundary checks')
+        require(len(bounds['examples']) == len({x['name'] for x in bounds['examples']}) == 36,
+                'Missing float boundary')
+        intro = (f'<p>All {len(workers)} paths also passed the '
+                 f'<a href="{BLOB}/properties/reports/float-bounds-replay.json">36 boundary checks</a>. '
+                 'Each reproduced the original choice and rejected it after a bound changed.</p>')
     if group == 'addresses':
         bounds = json.loads((directory / 'address-bounds.json').read_text())
         require(all(bounds[k] == replay[k] for k in ('revision', 'hegeltest', 'libhegel')),
@@ -928,6 +944,8 @@ def findings():
                                           e.get('replay_family')) + extra
         if e.get('address_replay'):
             extra += address_replay_table(ROOT / 'properties/reports', implementations)
+        if e.get('float_replay'):
+            extra += replay_table(ROOT / 'properties/reports', implementations, 'float', ('rust-floats.json',))
         if e.get('sized_replay'):
             extra += replay_table(ROOT / 'properties/reports', implementations, 'sized', ('clojure-sized.json',))
         if e.get('tree_replay'):

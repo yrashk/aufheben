@@ -3315,3 +3315,20 @@ At 985d98a all 30 paths matched all 45,660 generation comparisons and
 The nine cases without choices had no field to remove. See
 [F182](https://yrashk.com/aufheben/findings.html#F182) for results by
 path. These probes use unconditional failures with shrinking disabled.
+
+### Float widths, replay and changed bounds
+
+At b66a736 both Rust frontends matched nine additional float families.
+Across 30 paths the ranked sample has 26,052 exact matches, 4,188 errors
+or unsupported inputs and no returned trace differences. Fourteen paths
+match 133 families, eight match 142 and eight match all 168. The nine
+float families remain open on 14 paths and 26 clone families on 22 paths.
+
+The [supplemental comparison](properties/README.md#floating-point-generation-and-standalone-replay)
+covers 16 float-capable paths. Each matched 2,169 histories, including
+nine reductions, for 34,704 comparisons. Initially only the two Rust
+paths accepted all 864 standalone replay probes. At 3c480e6 all 16
+passed, for 13,824 matches. All 576 injected boundary choices reproduced
+and the corresponding 576 changed-domain controls were rejected. These
+checks cover unconditional failure replay. General float shrinking and
+broader frontend API compatibility remain open.
