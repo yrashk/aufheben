@@ -5,6 +5,7 @@ pub struct WideEvent {
     verdict: Verdict
     draw: std.bigint.BigInt
     accepted: bool = false
+    interrupted_depth: u64 = 0
 }
 
 pub struct WideReport {
@@ -21,36 +22,45 @@ fn WideIntegers.valid_scalar(g: WideIntegers) -> bool {
 /// -x-1 for negatives, including an extra all-ones byte when it is needed.
 pub fn WideIntegers.blob(g: WideIntegers, x: std.bigint.BigInt) -> Option<str> {
     if !g.valid_scalar() || !inside(x,g.low,g.high) { return .None }
+    let raw: Vec<u8> = [1,0,0,0]
+    append_wide(mut raw,x)
+    .Some(scalar_envelope(raw))
+}
+
+fn append_wide(mut raw: Vec<u8>, x: std.bigint.BigInt) {
     let negative = x.is_neg()
     let magnitude = if negative { x.neg().sub(whole(1)) } else { x.clone() }
     let size = magnitude.bit_len()/8 + 1
-    let raw: Vec<u8> = [1,0,0,0,0,10]
+    raw.push(0)
+    raw.push(10)
     raw.push_u32_le(size.to_u32())
     for i in 0..size {
         let b = (magnitude.shr(8*i).to_u64_wrapping() & 255).to_u8()
         raw.push(if negative { 255-b } else { b })
     }
-    .Some(scalar_envelope(raw))
 }
 
 fn wide_from_blob(blob: str) -> Option<std.bigint.BigInt> {
     // list_tape validates the complete declared suffix before consumption.
     let .Some(t) = list_tape(blob) else { return .None }
     if t.offsets.len() < 2 || t.raw[4] != 0 { return .None }
-    let code = t.raw[5]
-    let from: u64 = if code == 10 { 10 } else { 6 }
-    let end = t.offsets[1]
-    let negative = (code < 5 || code == 10) && end > from && t.raw[end-1] >= 128
+    wide_at(t.raw,4,t.offsets[1])
+}
+
+fn wide_at(raw: [u8], start: u64, end: u64) -> Option<std.bigint.BigInt> {
+    let code = raw[start+1]
+    let from = start+(if code == 10 { 6 } else { 2 })
+    let negative = (code < 5 || code == 10) && end > from && raw[end-1] >= 128
     let size = end-from
     if size > 137 {
         for i in from+137..end {
-            if t.raw[i] != (if negative { 255 } else { 0 }) { return .None }
+            if raw[i] != (if negative { 255 } else { 0 }) { return .None }
         }
         size = 137
     }
     let x = whole(0)
     for j in 0..size {
-        let b = t.raw[from+size-1-j]
+        let b = raw[from+size-1-j]
         x = x.shl(8).add(whole(b.to_i64()))
     }
     if negative { x = x.sub(whole(1).shl(8*size)) }
@@ -74,6 +84,10 @@ pub fn WideIntegers.replay(g: WideIntegers, blob: str, pred: std.bigint.BigInt -
 // Translate relative to the bound nearest zero. The scalar reducer sees
 // the same signed distances, and callbacks always see the original values.
 fn WideIntegers.shrink(g: WideIntegers, x: std.bigint.BigInt, mut trace: Vec<WideEvent>, pred: std.bigint.BigInt -> Verdict) -> Option<std.bigint.BigInt> {
+    g.shrink_child(x,mut trace,0,pred)
+}
+
+fn WideIntegers.shrink_child(g: WideIntegers, x: std.bigint.BigInt, mut trace: Vec<WideEvent>, depth: u64, pred: std.bigint.BigInt -> Verdict) -> Option<std.bigint.BigInt> {
     let origin = clip(whole(0),g.low,g.high)
     let sign: i64 = if g.high.is_neg() { -1 } else { 1 }
     let .Ok(span) = try g.high.sub(g.low).to_i64_checked() else { return .None }
@@ -85,12 +99,12 @@ fn WideIntegers.shrink(g: WideIntegers, x: std.bigint.BigInt, mut trace: Vec<Wid
         gen: Integers { low, high }, origin: 0, sign, best: sign*start,
         low: if sign < 0 { 0 } else { low },
         high: if sign < 0 { span } else { high },
-        coarse: g.low.is_zero() && start <= 10, seen: Map.new<i64,bool>(), trace: [],
+        depth, coarse: depth == 0 && g.low.is_zero() && start <= 10, seen: Map.new<i64,bool>(), trace: [],
     }
     let best = reducer.minimize() { n => pred(origin.add(whole(n))) }
     for node in reducer.trace {
         trace.push(WideEvent {
-            phase: .Shrink, verdict: node.verdict, accepted: node.accepted,
+            phase: .Shrink, interrupted_depth: node.interrupted_depth, verdict: node.verdict, accepted: node.accepted,
             draw: origin.add(whole(node.draw)),
         })
     }

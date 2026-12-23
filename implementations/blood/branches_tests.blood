@@ -1,0 +1,133 @@
+namespace hegel
+
+fn branch_threshold(xs: Vec<std.bigint.BigInt>) -> Verdict {
+    if xs[0].sub(whole(17)).is_neg() { return .Pass }
+    .Fail
+}
+
+test "shrink a child integer and replay with a changed predicate" {
+    let plan = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Fork, source: 1 },
+        BranchStep { op: .Integer, source: 2, low: whole(0), high: whole(100) },
+    ] }
+    for seed in 0..8 {
+        let .Some(report) = plan.check(Settings { seed, budget: 80 },branch_threshold) else {
+            assert false
+            return
+        }
+        assert report.status == .Fail
+        let last = report.trace[report.trace.len()-1]
+        assert last.phase == .Final && last.draws[0] == whole(17)
+        let levels: u64 = 0
+        for event in report.trace {
+            if event.interrupted_depth > 0 {
+                assert event.draws.is_empty() && !event.accepted
+                levels = levels | (1 << event.interrupted_depth)
+            }
+        }
+        assert levels == 6
+        let .Some(same) = plan.replay(report.blob,branch_threshold) else {
+            assert false
+            return
+        }
+        assert same.status == .Fail && same.blob == report.blob
+        let changed = plan.replay(report.blob) { xs =>
+            if xs[0].sub(whole(18)).is_neg() { Verdict.Pass } else { Verdict.Fail }
+        }
+        let .Some(fixed) = changed else {
+            assert false
+            return
+        }
+        assert fixed.status == .Pass && fixed.blob == report.blob
+    }
+}
+
+fn always_fail_branch(xs: Vec<std.bigint.BigInt>) -> Verdict { .Fail }
+
+test "revisiting a sibling preserves independent replay cursors" {
+    let p = BranchPlan { steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Flag, source: 1 },
+        BranchStep { op: .Integer, source: 2, high: whole(100) },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+    ] }
+    let q = BranchPlan { steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 2, high: whole(100) },
+    ] }
+    let wrong = BranchPlan { steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+    ] }
+    for seed in 0..8 {
+        let s = Settings { seed, budget: 1 }
+        let .Some(report) = p.check(s,always_fail_branch) else {
+            assert false
+            return
+        }
+        let .Some(prefix) = q.replay(report.blob,always_fail_branch) else {
+            assert false
+            return
+        }
+        let .Some(expected) = q.check(s,always_fail_branch) else {
+            assert false
+            return
+        }
+        assert prefix.blob == expected.blob
+        assert wrong.replay(report.blob,always_fail_branch).is_none()
+        assert p.replay(prefix.blob,always_fail_branch).is_none()
+    }
+}
+
+test "parent mutation selects both public and primitive spans" {
+    let p = BranchPlan { steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Flag, source: 0 },
+        BranchStep { op: .Integer, source: 0, high: whole(100) },
+        BranchStep { op: .Flag, source: 0 },
+        BranchStep { op: .Integer, source: 1, high: whole(100) },
+    ] }
+    let r = p.check(Settings { seed: 1, budget: 11 }) { xs => Verdict.Pass }
+    let .Some(report) = r else {
+        assert false
+        return
+    }
+    assert draw_key(report.trace[10].draws) == "1,51,1,15,"
+}
+
+test "longest DEFLATE run and short lazy child match" {
+    let raw = Vec.new<u8>()
+    for i in 0..300 { raw.push(0) }
+    assert payload(scalar_envelope(raw)) == Option.Some(raw)
+    let x = whole(1).shl(480)
+    let y = x.add(whole(1))
+    let p = BranchPlan { steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 1, low: x.clone(), high: x.clone() },
+        BranchStep { op: .Integer, source: 1, low: y.clone(), high: y.clone() },
+    ] }
+    let .Some(report) = p.check(Settings { seed: 42, budget: 1 },always_fail_branch) else {
+        assert false
+        return
+    }
+    assert report.blob == "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa"
+}
+
+test "an integer in a child stream" {
+    let plan = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 1, low: whole(0), high: whole(100) },
+    ] }
+    let result = plan.check(Settings { seed: 42, budget: 80 }) { xs =>
+        if xs[0].sub(whole(17)).is_neg() { Verdict.Pass } else { Verdict.Fail }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    assert report.trace[report.trace.len()-1].draws[0] == whole(17)
+}

@@ -19,6 +19,7 @@ pub struct Event {
     choice: i64
     draw: i64
     accepted: bool
+    interrupted_depth: u64 = 0
 }
 
 @derive(Eq, Copy)
@@ -62,6 +63,7 @@ pub fn Integers.replay(g: Integers, blob: str, pred: i64 -> Verdict) -> Option<E
 
 struct Reducer {
     gen: Integers
+    depth: u64 = 0
     low: i64
     high: i64
     origin: i64
@@ -205,11 +207,12 @@ fn Reducer.simplify(mut r: Reducer, pred: i64 -> Verdict) {
 }
 
 @derive(Copy, Eq)
-enum Pass { Zero, Positive, Simplify, Binary, Adjacent, Bounds, Neighbors }
+enum Pass { DeleteLeaf, Zero, Positive, Simplify, Binary, Adjacent, Bounds, Neighbors }
 
 fn Reducer.run_pass(mut r: Reducer, pass: Pass, pred: i64 -> Verdict) {
     let x = r.best
     match pass {
+        .DeleteLeaf => r.interrupt(r.depth,9),
         .Zero => { let _ = r.attempt(0,false,pred) },
         .Positive => { if x < 0 { let _ = r.attempt(-x,false,pred) } },
         .Simplify => r.simplify(pred),
@@ -236,8 +239,40 @@ fn Reducer.run_pass(mut r: Reducer, pass: Pass, pred: i64 -> Verdict) {
 // A successful pass rises to the front of the next sweep. Keep the original
 // relative order within the successful and idle groups.
 fn Reducer.minimize(mut r: Reducer, pred: i64 -> Verdict) -> i64 {
-    let order: Vec<Pass> = [.Zero,.Positive,.Simplify,.Binary,.Adjacent,.Bounds,.Neighbors]
     r.seen.insert(r.best,true)
+    r.descend(0,pred)
+    r.origin+r.sign*r.best
+}
+
+fn Reducer.interrupt(mut r: Reducer, level: u64, count: u64) {
+    for i in 0..count {
+        r.trace.push(Event { phase: .Shrink, verdict: .Reject, choice: 0, draw: 0, accepted: false, interrupted_depth: level })
+    }
+}
+
+// Only the child pass can improve a chain. After an improvement it
+// precedes the interrupted structural attempts in the next sweep.
+fn Reducer.descend(mut r: Reducer, level: u64, pred: i64 -> Verdict) {
+    if level < r.depth {
+        if level > 0 { r.interrupt(level,9) }
+        r.interrupt(level+1,1)
+        let start = r.best
+        loop {
+            let old = r.best
+            r.descend(level+1,pred)
+            if old == r.best { break }
+        }
+        if start != r.best {
+            r.descend(level+1,pred)
+            if level > 0 { r.interrupt(level,9) }
+            r.interrupt(level+1,1)
+        }
+        return
+    }
+    let order: Vec<Pass> = [.Zero]
+    if level > 0 { order.push(.DeleteLeaf) }
+    let remaining: Vec<Pass> = [.Positive,.Simplify,.Binary,.Adjacent,.Bounds,.Neighbors]
+    for item in remaining { order.push(item) }
     loop {
         let improved = Vec.new<Pass>()
         let idle = Vec.new<Pass>()
@@ -254,7 +289,6 @@ fn Reducer.minimize(mut r: Reducer, pred: i64 -> Verdict) -> i64 {
         for p in idle { improved.push(p) }
         order = improved
     }
-    r.origin+r.sign*r.best
 }
 
 pub fn Integers.check(g: Integers, settings: Settings, pred: i64 -> Verdict) -> Option<Report> {

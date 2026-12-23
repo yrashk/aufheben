@@ -1,0 +1,133 @@
+namespace hegel
+
+fn branch_spans(flag: bool, start: u64, end: u64) -> str {
+    let a = if flag { "11831254163728645249" } else { "12151622342271564127" }
+    let b = if flag { "14264759746430117512" } else { "4292566895643532246" }
+    "[\"$a\",$start,$end,false],[\"$b\",$start,$end,false]"
+}
+
+fn child_node(values: str, spans: str) -> str {
+    "{\"type\":\"clone\",\"value\":[$values],\"was_forced\":false,\"constraints\":{\"spans\":[$spans]}}"
+}
+
+fn BranchLayout.nodes(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigInt>, id: u64) -> str {
+    let values = ""
+    let spans = ""
+    let index: u64 = 0
+    for i in 0..p.steps.len() {
+        let step = p.steps[i]
+        if step.source != id { continue }
+        let slot = l.slots[i]
+        if index > 0 { values.push(",") }
+        if step.op == .Fork {
+            values.push(l.nodes(p,draws,slot))
+        } else {
+            if id != 0 {
+                if !spans.is_empty() { spans.push(",") }
+                spans.push(branch_spans(step.op == .Flag,index,index+1))
+            }
+            if step.op == .Flag { values.push(flag_node(!draws[slot].is_zero(),0.5,false)) }
+            else {
+                let x = wide_wire(draws[slot])
+                let lo = wide_wire(step.low)
+                let hi = wide_wire(step.high)
+                values.push("{\"type\":\"integer\",\"value\":$x,\"was_forced\":false,\"constraints\":{\"min_value\":$lo,\"max_value\":$hi,\"shrink_towards\":0,\"weights\":null}}")
+            }
+        }
+        index = index+1
+    }
+    if id == 0 { return "[$values]" }
+    child_node(values,spans)
+}
+
+fn BranchLayout.values(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigInt>) -> str {
+    let out = "["
+    for i in 0..draws.len() {
+        if i > 0 { out.push(",") }
+        if p.steps[l.draw_steps[i]].op == .Flag {
+            out.push(if draws[i].is_zero() { "false" } else { "true" })
+        } else { out.push(wide_wire(draws[i])) }
+    }
+    out.push("]")
+    out
+}
+
+fn BranchLayout.event(l: BranchLayout, p: BranchPlan, e: BranchEvent) -> str {
+    let phase = match e.phase {
+        .Generate => "generate", .Unreported => "unreported", .Shrink => "shrink", .Final => "final"
+    }
+    let verdict = if e.interrupted_depth > 0 { "interrupted" } else {
+        match e.verdict { .Pass => "pass", .Reject => "reject", .Fail => "fail" }
+    }
+    let nodes = if e.phase == .Unreported { "null" } else if e.interrupted_depth > 0 {
+        let spans = if e.interrupted_depth == p.steps.len()-1 { branch_spans(false,0,0) } else { "" }
+        let child = child_node("",spans)
+        for i in 1..e.interrupted_depth { child = child_node(child,"") }
+        "[$child]"
+    } else { l.nodes(p,e.draws,0) }
+    let accepted = if e.phase == .Shrink { ",\"accepted\":${e.accepted}" } else { "" }
+    let draws = l.values(p,e.draws)
+    "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":$draws,\"choice_nodes\":$nodes$accepted}"
+}
+
+fn branch_verdict(test_case: Option<IntegerPredicate>, draws: Vec<std.bigint.BigInt>) -> Verdict {
+    let .Some(condition) = test_case else { return .Pass }
+    let sum = whole(0)
+    for x in draws { sum = sum.add(x) }
+    condition.test_value(sum)
+}
+
+fn branch_request(req: std.json.Cursor, p: std.json.Cursor, op: str) -> str fails { std.json.Bad } {
+    let steps = Vec.new<BranchStep>()
+    let items = p.field("steps")?
+    while items.next_elem()? is .Some(item) {
+        let name = item.index(0)?.as_str()?
+        let source = item.index(1)?.as_u64()?
+        if name == "clone" { steps.push(BranchStep { source, op: .Fork }) }
+        else if name == "boolean" { steps.push(BranchStep { source, op: .Flag }) }
+        else if name == "int" {
+            let .Some(low) = read_wide(item.index(2) ?? p.field("lo")?)? else { return BAD.clone() }
+            let .Some(high) = read_wide(item.index(3) ?? p.field("hi")?)? else { return BAD.clone() }
+            steps.push(BranchStep { source, op: .Integer, low, high })
+        } else { return BAD.clone() }
+    }
+    let plan = BranchPlan { steps, shrink: p.bool_or("shrink",false)? }
+    let .Some(l) = plan.layout() else { return BAD.clone() }
+    let condition: Option<IntegerPredicate> = .None
+    if p.get_field("fail_at")?.is_some() {
+        condition = integer_predicate(p,false)?
+        if condition.is_none() { return BAD.clone() }
+    }
+    if op == "replay" {
+        if condition.is_none() { return BAD.clone() }
+        let inspected = plan.replay(req.field("blob")?.as_str()?) { xs => branch_verdict(condition,xs) }
+        let .Some(r) = inspected else { return BAD.clone() }
+        let event = l.event(plan,r.trace[0])
+        return "{\"event\":$event,\"blob\":\"${r.blob}\"}"
+    }
+    if op != "run" { return BAD.clone() }
+    let c = req.field("seed")?
+    let seed = c.as_u64() ?? parse_seed(c)?
+    let budget = req.u64_or("budget",32)?
+    if budget == 0 || budget > 10000 { return BAD.clone() }
+    let settings = Settings { seed, budget, suppress_filter: p.bool_or("suppress_filter",false)? }
+    let result = plan.check(settings) { xs => branch_verdict(condition,xs) }
+    let .Some(r) = result else { return BAD.clone() }
+    let out = "{\"trace\":["
+    for i in 0..r.trace.len() {
+        if i > 0 { out.push(",") }
+        out.push(l.event(plan,r.trace[i]))
+    }
+    out.push("],\"result\":")
+    match r.status {
+        .Pass => out.push("{\"status\":\"pass\"}"),
+        .Unsatisfiable => out.push("{\"status\":\"unsatisfiable\"}"),
+        .FilterTooMuch => out.push("{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"),
+        .Fail => {
+            let draws = l.values(plan,r.trace[r.trace.len()-1].draws)
+            out.push("{\"status\":\"fail\",\"draws\":$draws,\"blob\":\"${r.blob}\"}")
+        }
+    }
+    out.push("}")
+    out
+}

@@ -129,7 +129,7 @@ To replay a saved scalar failure, send the following line to the worker.
 {"op":"replay","program":{"kind":"integer","lo":1,"hi":4,"fail_at":3},"blob":"AAEAAAAACgEAAAAD"}
 ```
 
-This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. Multi-choice failure generation and shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, recursive generators, nested lists and arbitrary map values, cloned streams and database support remain open.
+This returns a final failing draw of three. Raising the threshold to four invalidates the failure. The worker reports a final passing event with unchanged draws and tape, while the native `reproduce` and `Integers.replay` APIs return `.None` for a stale predicate. Scalar replay consumes a signed 64-bit value in raw or zlib envelopes, including wider legacy fields when the value fits. It checks the structure of unused records and returns only the consumed choice. General multi-choice shrinking, shrinking across intervals wider than 2⁶³ − 6, floats, recursive generators, nested lists and arbitrary map values and database support remain open.
 
 ## Generate, shrink and replay wide integers
 
@@ -335,6 +335,52 @@ python differential.py --family i128-failure --family wide-residue \
   --cases 48 --seed 1452502 --vary-budget --out /tmp/blood2502.json --worker "$w"
 python recheck.py reports/{signed-wide,wide-offset-before,wide-residue-local,ocaml-block-before}.json \
   /tmp/blood2502.json --replay --check-fixed --exact-blob --worker "$w"
+```
+
+## Independent child streams
+
+A fork creates a child with its own cursor. The root is stream zero. Children
+are numbered in creation order. The predicate receives the draws in call
+order as arbitrary-precision integers, with flags represented by zero and one.
+
+```blood
+test "an integer in a child stream" {
+    let plan = BranchPlan { shrink: true, steps: [
+        BranchStep { op: .Fork, source: 0 },
+        BranchStep { op: .Integer, source: 1, low: whole(0), high: whole(100) },
+    ] }
+    let result = plan.check(Settings { seed: 42, budget: 80 }) { xs =>
+        if xs[0].sub(whole(17)).is_neg() { Verdict.Pass } else { Verdict.Fail }
+    }
+    let .Some(report) = result else {
+        assert false
+        return
+    }
+    assert report.status == .Fail
+    assert report.trace[report.trace.len()-1].draws[0] == whole(17)
+}
+```
+
+The [native tests](branches_tests.blood) also replay the reduced failure
+with a changed predicate. Shrinking currently covers a chain ending in one
+integer. Interleaved and sibling streams support generation and replay.
+The short-block encoder covers tapes through 300 bytes. Exact compression
+outside that range or with exceptional Huffman tables is unverified.
+
+Blood 0.0.19 matched 432 fresh programs across nine stream families.
+The combined replay check reproduced 1,096 exact failures, passed 1,096
+changed predicates and skipped 382 nonfailures. Run from `properties/`
+after building the worker.
+
+```bash
+w=../implementations/blood/worker
+families=()
+for f in clone-{streams,failures,cancellation,interleaved,idle-chain,shrink,window,offset-window,unsigned-seam}; do
+  families+=(--family "$f")
+done
+python differential.py "${families[@]}" --vary-budget --seed 1452591 --cases 48 --out /tmp/blood-streams259.json --worker "$w"
+python recheck.py /tmp/blood-streams259.json reports/{v-streams,java-streams,java-streams-before,branch-blocks-before,branch-blocks,branch-probe}.json --replay-only --check-fixed --exact-blob --worker "$w"
+python clone_prefix.py --worker blood "$w" --out /tmp/blood-prefix.json
 ```
 
 ## Frozen corpus

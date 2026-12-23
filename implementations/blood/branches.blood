@@ -1,0 +1,271 @@
+namespace hegel
+
+@derive(Eq, Copy)
+pub enum BranchOp { Fork, Flag, Integer }
+
+pub struct BranchStep {
+    source: u64
+    op: BranchOp
+    low: std.bigint.BigInt = whole(0)
+    high: std.bigint.BigInt = whole(1)
+}
+
+/// Stream zero is the parent. Each fork appends one independent stream.
+/// The callback receives integers in execution order, with flags as 0 or 1.
+pub struct BranchPlan {
+    steps: Vec<BranchStep>
+    shrink: bool = false
+}
+
+pub struct BranchEvent {
+    phase: Phase
+    verdict: Verdict
+    draws: Vec<std.bigint.BigInt>
+    accepted: bool = false
+    interrupted_depth: u64 = 0
+}
+
+pub struct BranchReport {
+    status: Status
+    trace: Vec<BranchEvent>
+    blob: str = ""
+}
+
+// A slot names a stream for forks and a callback position for draws.
+struct BranchLayout {
+    slots: Vec<u64>
+    counts: Vec<u64>
+    draw_steps: Vec<u64>
+    flags: Vec<u64>
+    integers: Vec<u64>
+}
+
+fn BranchPlan.layout(p: BranchPlan) -> Option<BranchLayout> {
+    let l = BranchLayout { slots: [], counts: [0], draw_steps: [], flags: [], integers: [] }
+    let depths: Vec<u64> = [0]
+    for i in 0..p.steps.len() {
+        let s = p.steps[i]
+        if s.source >= depths.len() { return .None }
+        l.counts[s.source] = l.counts[s.source]+1
+        if s.op == .Fork {
+            let depth = depths[s.source]+1
+            if depth > 100 { return .None }
+            l.slots.push(depths.len())
+            depths.push(depth)
+            l.counts.push(0)
+        } else {
+            if s.op == .Integer && (s.high.sub(s.low).is_neg() || s.high.bit_len() > 1088 || s.low.bit_len() > 1088) { return .None }
+            let index = l.draw_steps.len()
+            l.slots.push(index)
+            l.draw_steps.push(i)
+            if s.source == 0 {
+                if s.op == .Flag { l.flags.push(index) } else { l.integers.push(index) }
+            }
+        }
+    }
+    .Some(l)
+}
+
+fn Stream.fork(mut s: Stream) -> Stream {
+    let a = s.word()
+    let b = s.word()
+    let c = s.word()
+    let d = s.word()
+    Stream { a,b,c,d, edge: s.edge, special: s.special, diffuse: s.diffuse, minimal: s.minimal }
+}
+
+fn BranchPlan.sample(p: BranchPlan, mut root: Stream, minimal: bool, pools: WidePools) -> Vec<std.bigint.BigInt> {
+    let streams: Vec<Stream> = [root.child(minimal)]
+    let draws = Vec.new<std.bigint.BigInt>()
+    for step in p.steps {
+        let i = step.source
+        match step.op {
+            .Fork => {
+                let child = streams[i].fork()
+                streams.push(child)
+            },
+            .Flag => draws.push(whole(if streams[i].boolean(0.5) { 1 } else { 0 })),
+            .Integer => draws.push(streams[i].wide_draw(pools,step.low,step.high)),
+        }
+    }
+    draws
+}
+
+fn copy_draws(xs: Vec<std.bigint.BigInt>) -> Vec<std.bigint.BigInt> {
+    let out = Vec.new<std.bigint.BigInt>()
+    for x in xs { out.push(x.clone()) }
+    out
+}
+
+fn draw_key(xs: Vec<std.bigint.BigInt>) -> str {
+    let key = ""
+    for x in xs { key.push(x.to_str())
+        key.push(",") }
+    key
+}
+
+fn BranchLayout.mutate(l: BranchLayout, p: BranchPlan, mut root: Stream, source: Vec<std.bigint.BigInt>) -> Vec<std.bigint.BigInt> {
+    // Each eligible group occurs twice (generator and primitive spans).
+    let both = l.flags.len() > 1 && l.integers.len() > 1
+    let group = root.index(if both { 4 } else { 2 })
+    let flag = if both { (l.flags[0] < l.integers[0]) == (group < 2) } else { l.flags.len() > 1 }
+    let size = if flag { l.flags.len() } else { l.integers.len() }
+    let i = root.index(size)
+    let j = root.index(size-1)
+    if j >= i { j = j+1 }
+    let a = if flag { l.flags[i] } else { l.integers[i] }
+    let b = if flag { l.flags[j] } else { l.integers[j] }
+    let x = p.steps[l.draw_steps[a]]
+    let y = p.steps[l.draw_steps[b]]
+    if x.low != y.low || x.high != y.high { return [] }
+    let draws = copy_draws(source)
+    if (root.word() >> 63 == 1) == (a < b) { draws[b] = source[a].clone() }
+    else { draws[a] = source[b].clone() }
+    draws
+}
+
+fn BranchLayout.write_stream(l: BranchLayout, p: BranchPlan, mut raw: Vec<u8>, id: u64, draws: Vec<std.bigint.BigInt>) {
+    raw.push_u32_le(l.counts[id].to_u32())
+    for i in 0..p.steps.len() {
+        let step = p.steps[i]
+        if step.source != id { continue }
+        let slot = l.slots[i]
+        match step.op {
+            .Fork => {
+                raw.push(5)
+                l.write_stream(p,mut raw,slot,draws)
+            },
+            .Flag => {
+                raw.push(1)
+                raw.push(if draws[slot].is_zero() { 0 } else { 1 })
+            },
+            .Integer => append_wide(mut raw,draws[slot]),
+        }
+    }
+}
+
+fn BranchLayout.blob(l: BranchLayout, p: BranchPlan, draws: Vec<std.bigint.BigInt>) -> str {
+    let raw = Vec.new<u8>()
+    l.write_stream(p,mut raw,0,draws)
+    scalar_envelope(raw)
+}
+
+// list_tape validates all suffixes. Each child consumes only its requested prefix.
+fn BranchLayout.consume(l: BranchLayout, p: BranchPlan, raw: [u8], start: u64, id: u64, mut draws: Vec<std.bigint.BigInt>) -> bool {
+    if read_count(raw,start) < l.counts[id] { return false }
+    let pos = start+4
+    for i in 0..p.steps.len() {
+        let step = p.steps[i]
+        if step.source != id { continue }
+        let slot = l.slots[i]
+        let .Some(end) = skip_record(raw,pos,0) else { return false }
+        match step.op {
+            .Fork => {
+                if raw[pos] != 5 || !l.consume(p,raw,pos+1,slot,mut draws) { return false }
+            },
+            .Flag => {
+                if raw[pos] != 1 { return false }
+                draws[slot] = whole(if raw[pos+1] == 0 { 0 } else { 1 })
+            },
+            .Integer => {
+                if raw[pos] != 0 { return false }
+                let .Some(x) = wide_at(raw,pos,end) else { return false }
+                if !inside(x,step.low,step.high) { return false }
+                draws[slot] = x
+            },
+        }
+        pos = end
+    }
+    true
+}
+
+pub fn BranchPlan.replay(p: BranchPlan, blob: str, pred: Vec<std.bigint.BigInt> -> Verdict) -> Option<BranchReport> {
+    let .Some(l) = p.layout() else { return .None }
+    let .Some(t) = list_tape(blob) else { return .None }
+    let draws = Vec.new<std.bigint.BigInt>()
+    for i in 0..l.draw_steps.len() { draws.push(whole(0)) }
+    if !l.consume(p,t.raw,0,0,mut draws) { return .None }
+    let verdict = pred(draws)
+    if verdict == .Reject { return .None }
+    let canonical = l.blob(p,draws)
+    let event = BranchEvent { phase: .Final, verdict, draws }
+    .Some(BranchReport { status: if verdict == .Fail { .Fail } else { .Pass }, trace: [event], blob: canonical })
+}
+
+fn BranchPlan.reduce_leaf(p: BranchPlan, draws: Vec<std.bigint.BigInt>, mut trace: Vec<BranchEvent>, pred: Vec<std.bigint.BigInt> -> Verdict) -> Option<std.bigint.BigInt> {
+    if p.steps.len() < 2 || draws.len() != 1 { return .None }
+    let depth = p.steps.len()-1
+    for i in 0..p.steps.len() { if p.steps[i].source != i { return .None } }
+    let leaf = p.steps[depth]
+    if leaf.op != .Integer { return .None }
+    let g = WideIntegers { low: leaf.low.clone(), high: leaf.high.clone() }
+    let events = Vec.new<WideEvent>()
+    let result = g.shrink_child(draws[0],mut events,depth) { x => pred([x.clone()]) }
+    for e in events {
+        let values = Vec.new<std.bigint.BigInt>()
+        if e.interrupted_depth == 0 { values.push(e.draw.clone()) }
+        trace.push(BranchEvent { phase: .Shrink, verdict: e.verdict, draws: values,
+            accepted: e.accepted, interrupted_depth: e.interrupted_depth })
+    }
+    result
+}
+
+pub fn BranchPlan.check(p: BranchPlan, settings: Settings, pred: Vec<std.bigint.BigInt> -> Verdict) -> Option<BranchReport> {
+    let .Some(l) = p.layout() else { return .None }
+    if settings.budget == 0 { return .None }
+    let pools = wide_pools()
+    let root = Stream.new(settings.seed)
+    let trace = Vec.new<BranchEvent>()
+    let source = Vec.new<std.bigint.BigInt>()
+    let seen = Map.new<str,bool>()
+    let left: u64 = 0
+    let valid: u64 = 0
+    let rejected: u64 = 0
+    while valid < settings.budget {
+        let draws = Vec.new<std.bigint.BigInt>()
+        while left > 0 {
+            left = left-1
+            let candidate = l.mutate(p,mut root,source)
+            if !candidate.is_empty() && seen.lookup(draw_key(candidate)).is_none() {
+                draws = candidate
+                break
+            }
+        }
+        let fresh = draws.is_empty()
+        if fresh { draws = p.sample(mut root,trace.is_empty() && settings.budget > 1,pools) }
+        else { let _ = root.child(false) }
+        let verdict = pred(draws)
+        trace.push(BranchEvent { phase: .Generate, verdict, draws: copy_draws(draws) })
+        if verdict == .Fail {
+            let attempts: u64 = if p.shrink { 5 } else { 4 }
+            for i in 0..attempts {
+                if pred(draws) != .Fail { return .None }
+                trace.push(BranchEvent { phase: .Unreported, verdict, draws: copy_draws(draws) })
+            }
+            if p.shrink {
+                let .Some(best) = p.reduce_leaf(draws,mut trace,pred) else { return .None }
+                draws = [best]
+            }
+            let .Some(last) = p.replay(l.blob(p,draws),pred) else { return .None }
+            if last.status != .Fail { return .None }
+            trace.push(BranchEvent { phase: .Final, verdict, draws: copy_draws(last.trace[0].draws) })
+            return .Some(BranchReport { status: .Fail, trace, blob: last.blob })
+        }
+        seen.insert(draw_key(draws),true)
+        if verdict == .Pass {
+            valid = valid+1
+            if valid >= 10 && fresh && (l.flags.len() > 1 || l.integers.len() > 1) {
+                source = copy_draws(draws)
+                left = 5
+            }
+        } else {
+            rejected = rejected+1
+            if valid < 10 && rejected >= 50 && !settings.suppress_filter {
+                return .Some(BranchReport { status: .FilterTooMuch, trace })
+            }
+            if rejected > 458+100*valid { break }
+        }
+        if p.steps.is_empty() { break }
+    }
+    .Some(BranchReport { status: if valid == 0 { .Unsatisfiable } else { .Pass }, trace })
+}

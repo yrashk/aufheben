@@ -1,6 +1,6 @@
 namespace hegel
 
-// One RFC 1951 block for a scalar integer record. Match selection, Huffman
+// One RFC 1951 block for scalar and child records. Match selection, Huffman
 // ties, and the switch at 48 bytes follow the Zig port and miniz_oxide.
 // See LICENSE.miniz. Blood's general-purpose zlib encoder can choose a
 // smaller valid block that differs from the reference failure blob.
@@ -161,17 +161,27 @@ struct BlockToken {
     distance: u64 = 0
 }
 
-fn longest_match(raw: [u8], i: u64) -> (u64,u64) {
-    let length: u64 = 2
+// Level six checks at most three hash links per probe. A matching
+// two-byte suffix ends that probe even when no improvement follows.
+fn longest_match(raw: [u8], prior: Vec<u64>, i: u64, initial: u64) -> (u64,u64) {
+    let limit = std.num.min(raw.len-i,258)
+    let length = initial
     let distance: u64 = 0
     let j = i
-    while j > 1 {
-        j = j-1
-        let n: u64 = 0
-        while i+n < raw.len && raw[j+n] == raw[i+n] { n = n+1 }
-        if n > length {
-            length = n
-            distance = i-j
+    let budget: u64 = if initial < 32 { 43 } else { 11 }
+    for probe in 0..budget {
+        if length >= limit { break }
+        for k in 0..3 {
+            j = prior[j]
+            if j == 0 { return (length,distance) }
+            if raw[i+length-1] != raw[j+length-1] || raw[i+length] != raw[j+length] { continue }
+            let n: u64 = 0
+            while n < limit && raw[j+n] == raw[i+n] { n = n+1 }
+            if n > length {
+                length = n
+                distance = i-j
+            }
+            break
         }
     }
     (length,distance)
@@ -183,18 +193,33 @@ fn slot(bases: Vec<u64>, n: u64) -> u64 {
     i
 }
 
-// Ten record bytes plus up to 137 signed bytes. Larger payloads use
-// a different length and distance alphabet.
-fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 147 {
-    let lengths: Vec<u64> = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131]
-    let distances: Vec<u64> = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129]
+// Two sibling streams can each hold a 137-byte signed integer.
+fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 300 {
+    let lengths: Vec<u64> = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258]
+    let distances: Vec<u64> = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257]
     let literals = zeros(286)
     let offsets = zeros(distances.len())
+    let prior = zeros(raw.len)
+    let heads = Map.new<u64,u64>()
+    let j: u64 = 1
+    while j+2 < raw.len {
+        let key = ((raw[j].to_u64()<<10) ^ (raw[j+1].to_u64()<<5) ^ raw[j+2].to_u64()) & 32767
+        if heads.lookup(key) is .Some(at) { prior[j] = at }
+        heads.insert(key,j)
+        j = j+1
+    }
     let tokens = Vec.new<BlockToken>()
     let i: u64 = 0
     while i < raw.len {
-        let m = longest_match(raw,i)
-        if m.1 == 0 || longest_match(raw,i+1).0 > m.0 {
+        let m = longest_match(raw,prior,i,2)
+        while m.1 != 0 && m.0 < 128 {
+            let longer = longest_match(raw,prior,i+1,m.0)
+            if longer.1 == 0 { break }
+            tokens.push(BlockToken { symbol: raw[i].to_u64() })
+            i = i+1
+            m = longer
+        }
+        if m.1 == 0 {
             tokens.push(BlockToken { symbol: raw[i].to_u64() })
             i = i+1
         } else {
@@ -218,7 +243,7 @@ fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 147 {
         if t.distance == 0 { continue }
         let l = t.symbol-257
         let d = slot(distances,t.distance)
-        bits.write(t.length-lengths[l],if l < 8 { 0 } else { l/4-1 },false)
+        bits.write(t.length-lengths[l],if l == 28 || l < 8 { 0 } else { l/4-1 },false)
         if dynamic { dist.emit(mut bits,d) } else { bits.write(d,5,true) }
         bits.write(t.distance-distances[d],if d < 4 { 0 } else { d/2-1 },false)
     }
@@ -229,7 +254,7 @@ fn pack_scalar(raw: [u8]) -> Vec<u8> requires raw.len <= 147 {
 }
 
 fn scalar_envelope(raw: [u8]) -> str {
-    if raw.len > 147 { return envelope(raw) }
+    if raw.len > 300 { return envelope(raw) }
     let packed = pack_scalar(raw)
     let data = Vec.new<u8>()
     if !packed.is_empty() && packed.len() < raw.len {
