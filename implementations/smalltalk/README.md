@@ -5,7 +5,7 @@
 Load [Aufheben.st](Aufheben.st) into Pharo and evaluate the expression in a Playground. The
 first block supplies a number and the second tests its square.
 
-[Change units](#shrink-a-reading-after-changing-units) · [Reduce a list](#why-would-a-shrinker-make-a-number-bigger) · [Run the tests](#running-the-port)
+[Running the port](#running-the-port)
 
 ```smalltalk
 | result |
@@ -19,6 +19,8 @@ result := Aufheben
 
 Inspect `result`. A passing run returns `nil`. Replace the check with `x * x >
 0` to get zero back as a counterexample.
+
+---
 
 ## Shrink a reading after changing units
 
@@ -59,7 +61,7 @@ calibration or the limit and try the same reading again.
 
 ## Why would a shrinker make a number bigger?
 
-Load [ListShrink.st](ListShrink.st) after the files above. Claim that
+Load [ListGeneration.st](ListGeneration.st) and then [ListShrink.st](ListShrink.st) after the files above. Claim that
 every list of up to six digits adds up to less than seven.
 
 ```smalltalk
@@ -75,7 +77,7 @@ changes. At `#(2 5)` deleting either digit makes the property pass.
 Moving two units to the right gives `#(0 7)`. Now the zero can go.
 The single digit **7** tells you exactly where the claim breaks.
 
----
+## Draw several values
 
 Use `sample boolean: 0.25` for a biased Boolean. Calling a stream several
 times advances its choices in order.

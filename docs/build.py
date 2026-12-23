@@ -1145,6 +1145,52 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def affine_history_law(data):
+    def report(suffix):
+        return json.loads((ROOT / f'properties/reports/affine-history{suffix}.json').read_text())
+
+    original, current, fresh = map(report, ('-before', '', '-fresh'))
+    labels, profiles = worker_labels(data), profile_links(data)
+    keys = original['workers'].keys()
+    require(keys == current['workers'].keys() == fresh['workers'].keys() <= labels.keys(),
+            'Missing affine comparison')
+    steps = ('raw', 'short', 'mapped', 'replay', 'repair')
+    rows, matched = [], 0
+    for key in sorted(keys, key=labels.get):
+        runs = [r['workers'][key] for r in (current, fresh)]
+        require(all(set(run) == set(steps) and all(sum(g['counts'].values()) == 17
+                    for g in run.values()) for run in runs), f'Incomplete affine history for {key}')
+        scores = [sum(run[s]['counts'].get('exact', 0) for run in runs) for s in steps]
+        matched += min(scores) == 34
+        cells = ''.join(f'<td>{score}</td>' for score in scores)
+        name = worker_link(labels[key], key, profiles)
+        rows.append(f'<tr><th>{name}</th>{cells}</tr>')
+    source = (ROOT / 'properties/affine_history.py').read_text()
+    lines = source.splitlines(keepends=True)
+    code = ''.join(excerpt(lines, node, node.name, 'affine_history.py')
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="affine-history">
+    <summary>Does changing units change the smallest failure? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>A sensor reports <code>7 − 2x</code>. A reading of 10 or higher breaks the limit.
+    On the display, that means −13 or lower. Which number should we save?</p>
+    <p>With seed 42, the first two readings pass. The third, 61, displays as −115.
+    The shrinker accepts −51, −19, −15 and finally <strong>−13</strong>.
+    The recording still holds <strong>10</strong>. Only the displayed values should
+    change, even on unsuccessful attempts. <a href="implementation-smalltalk.html#guide-shrink-a-reading-after-changing-units">Try it in Pharo</a>.</p>
+    <details><summary>Compare paths · 34 runs per column</summary>
+    <p>Run the raw property, stop one draw early in the new units, then run the full
+    mapped property. Replay the saved minimum twice. It must fail the original check
+    and pass after the failure interval moves away.</p>
+    <table><thead><tr><th>Path</th><th>Raw</th><th>Short</th><th>Mapped</th><th>Replay</th><th>Changed limit</th></tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches. Both batches include the sensor example and
+    16 generated cases. Unsupported requests count as misses. These checks carry no ranking points.</p>
+    <p><a href="{BLOB}/properties/reports/affine-history-before.json">Before the Pharo change</a> ·
+    <a href="{BLOB}/properties/reports/affine-history.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/affine-history-fresh.json">Fresh inputs</a></p></details>
+    <details><summary>Read the executable property</summary>{code}</details></details>'''
+
+
 def marker_chain_law(data):
     latest = json.loads((ROOT / 'properties/reports/marker-chain.json').read_text())
     history = json.loads((ROOT / 'properties/reports/marker-recheck.json').read_text())
@@ -2105,6 +2151,15 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {affine_history_law(data)}
+    <details id="stream-witnesses"><summary>Where does a copied stream resume?</summary>
+    <p>Copy a generator, then interleave draws from the original and its copy.
+    Each branch should pick up at the copy point, even when we shrink a failure.
+    This comparison keeps all 24 earlier examples and adds four reduced requests
+    from the Pharo survey. It carries no ranking points.</p>
+    {supplemental_table('stream-witnesses', 'stream-28.json', data,
+                        {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
+    </details>
     {marker_chain_law(data)}
     {variable_marker_law(data)}
     {signed_battery_law(data)}

@@ -5410,7 +5410,7 @@ PY
   python differential.py "${options[@]}" --vary-budget --out "/tmp/$id-clones.json" --worker "${bins[i]}"
 done
 python stream_witnesses.py > /tmp/stream-witnesses.json
-cmp /tmp/stream-witnesses.json reports/stream-witnesses.json
+cmp /tmp/stream-witnesses.json reports/stream-witnesses-28.json
 histories=(reports/{haskell,lean,odin,zig}-clones.json
   reports/{stream-witnesses,stream-mutations,clone-pair-window}.json
   reports/{child-limits,branch-blocks-before,branch-blocks,branch-probe,branch-blocks-shrink}.json)
@@ -6695,3 +6695,82 @@ The final step always starts again from the original recording.
 
 [Before repair](reports/marker-chain-before.json) · [All paths](reports/marker-chain.json)
 · [Earlier checks rerun](reports/marker-recheck.json)
+
+## Does changing units change the smallest failure?
+
+With seed 42 the third raw reading is 61. The sensor displays
+`7 − 2 × 61 = −115`. The failing raw interval [10, 100] becomes
+[−193, −13]. The first two readings pass in either system. The third
+starts a search that ends at 10, displayed as −13. Both runs must
+save `AAEAAAAACgEAAAAK`.
+
+[affine_history.py](affine_history.py) generates the range, seed,
+budget and map together. It chooses a failure interval containing the
+last draw, excluding every preceding draw and zero, with room for at
+least one improvement. It checks the nearest endpoint independently.
+Every callback must survive projection with its original choices and
+acceptance flag. A one-draw budget cut must give the exact passing
+prefix. Replay must fail, then pass with a changed predicate on the
+same bytes. The two campaigns share the sensor example. The five
+stages are diagnostics and add no ranking points.
+
+From this directory with the pinned Python oracle and Pharo configured,
+run the two batches and the saved regressions.
+
+```sh
+worker=../implementations/smalltalk/worker.sh
+for seed in 8423181 8423189; do
+  python affine_history.py --seed "$seed" --worker smalltalk "$worker" --out "/tmp/units-$seed.json"
+done
+python -m unittest test_list_prefix.ListPrefix.test_affine_history
+for name in retries-before list-before survey-before; do
+  python differential.py --worker "$worker" --replay-all "reports/pharo-$name.json"
+done
+python tree_integers.py --worker "$worker" --seed 8423182 --cases 96 --out /tmp/trees.json
+python tree_integers.py --worker "$worker" --seed 8423182 --cases 8 --control --out /tmp/trees-control.json
+```
+
+Use repeated `--worker NAME COMMAND` arguments to compare paths.
+[Before](reports/affine-history-before.json) · [Same programs](reports/affine-history.json)
+· [Fresh programs](reports/affine-history-fresh.json) · [Pharo walkthrough](../implementations/smalltalk/README.md#shrink-a-reading-after-changing-units)
+
+### What does a successful Pharo run cover?
+
+Run `./test.sh` in [the Pharo directory](../implementations/smalltalk).
+The verifier compares every frozen callback and replays each failure.
+Additional runs use hegeltest 0.6.1 and libhegel 0.53.8 as the oracle.
+The saved inputs include the individual seeds and budgets.
+
+| Sample | What to inspect |
+| --- | --- |
+| [First 44 families](reports/pharo-core-8423183.json) and [fresh seed](reports/pharo-core-8423190.json) | 528 histories per run through UUID generation |
+| [Scalar](reports/pharo-scalar.json) and [list](reports/pharo-list.json) | 240 histories each, including rejected shrink attempts |
+| [Tree](reports/pharo-tree.json) and [negative control](reports/pharo-tree-control.json) | 96 histories, then eight probes that flip a forced flag only when a discarded branch exists. Three differences detected |
+| [Retry regressions](reports/pharo-retries-before.json) and [list regressions](reports/pharo-list-before.json) | Recheck the six minimized cases with `--replay`, or all 128 inputs with `--replay-all` |
+| [Wider survey](reports/pharo-survey-before.json) | First 117 families through clone-window, captured during development. Includes the first 44 families and the retry regressions above |
+
+Samples overlap. Keep the original failures visible when rerunning
+these inputs. The wider survey includes requests the worker cannot run.
+
+The [survey recheck](reports/pharo-survey-recheck.json) matched 1,284
+of 1,404 inputs. Expect 120 worker errors in ten families. The original
+survey stopped in the clone families. The saved comparison uses only
+the first 117 complete batches.
+
+### Where does a copied stream resume?
+
+Imagine drawing a number, copying the generator and drawing once on
+each branch. The next numbers reveal whether both branches inherited
+the same state. Interleaving draws, adding a failure window and then
+shrinking the failure also tests the order of callbacks.
+
+The [original 24 examples](reports/stream-witnesses.json) remain the
+input to the historical stream comparison. The [expanded set](reports/stream-witnesses-28.json)
+adds four reduced requests from the Pharo survey. Regenerate it with
+`python stream_witnesses.py`. To rerun the [expanded comparison](reports/stream-28.json)
+for one path, use the command below. Add more workers to compare paths.
+
+```sh
+python report_matrix.py reports/stream-witnesses-28.json \
+  --worker smalltalk ../implementations/smalltalk/worker.sh --out /tmp/stream-28.json
+```

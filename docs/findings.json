@@ -2345,6 +2345,20 @@
       "title": "Shortening a saved list can expose an encoding difference",
       "case": "Trim the last four readings. Save the result and replay those exact bytes with the original length limit.",
       "body": "**Fixed on the tested Lean path.** The earlier Lean writer agreed with Rust on the decoded values. Comparing saved bytes exposed 30 differences across 84 requests. In particular, the old writer disagreed on six of twelve complete lists and nine of twelve shortened lists.\n\n| Step | Different recordings before repair |\n| --- | ---: |\n| Read the full list | 6 |\n| Trim four entries | 9 |\n| Restore the old limit on the shorter recording | 9 |\n| Keep one, raise the limit, then require two | 0 |\n| Start again with the original input | 6 |\n\nThe shorter list still uses more than 1,024 bytes before compression. The old writer delegated those blocks to zlib, which can choose different codes. Lean now uses its own single-block writer through 4,096 bytes.\n\n**Why replay the output?** The stop at the shorter maximum is forced. When the maximum rises, that same stop becomes an ordinary choice. The saved bytes should remain identical across those two reads even though the forced flag changes. Replaying the original input both times would miss that distinction.\n\n[Before repair](properties/reports/marker-chain-before.json) · [Replay loop](properties/marker_chain.py) · [Current results](properties/reports/marker-chain.json) · [Try two sizes in Lean](implementations/lean/README.md#can-a-larger-number-take-less-space)"
+    },
+    {
+      "id": "F266",
+      "category": "Generation",
+      "title": "Pharo retried an interrupted filter prefix",
+      "case": "Draw from −5 to 5 with divisor 2, seed 8316709377445111068 and budget 64.",
+      "body": "**Watch callback 59.** Rust returns `1`. Pharo started another attempt with `−2` and returned no value. Looking at the final pass verdict alone hides the difference.\n\nThe generator recorded completed attempts in its duplicate check. An interrupted attempt also consumes choices. Pharo now remembers that prefix before looking for the next candidate. Hegel reduced the original range of −13 to 9 in 85 attempts.\n\n[Original and reduced inputs](properties/reports/pharo-retries-before.json) · [Native regression](implementations/smalltalk/CollectionTests.st) · [Rerun](properties/reports/pharo-core-8423183.json)"
+    },
+    {
+      "id": "F267",
+      "category": "Collections",
+      "title": "Two interrupted list reductions looked alike in Pharo",
+      "case": "Generate lists of zeros and ones of length 1 to 10. Fail when the sum reaches one. Use budget one and seed 12128749746589185329.",
+      "body": "At callback 12 neither engine delivers a list. Rust records **19 choices**. Pharo left off the last continuation flag when the extension budget ran out.\n\nNow raise the minimum length to two and use seed `12128749746589177137`. Callbacks 17 and 18 both end on the same three choices. Pharo collapsed the two interruptions during deletion. Matching the smallest list would miss both errors.\n\n[Reduced examples](properties/reports/pharo-list-before.json) · [Native checks](implementations/smalltalk/ListShrinkTests.st) · [Fresh campaign](properties/reports/pharo-list.json)"
     }
   ]
 }

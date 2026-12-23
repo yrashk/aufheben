@@ -4578,3 +4578,34 @@ See [the procedure](properties/README.md#can-a-discarded-reading-come-back)
 and F265. These tests exercise replay only. The Pharo standalone fixture
 run still skips 412 histories, and the single-block checks do not establish
 general compression or multi-block compatibility.
+
+## Changing units and shrinking in Pharo
+
+The [affine history comparison](properties/README.md#does-changing-units-change-the-smallest-failure)
+tests five stages with a common example and two sets of 16 generated
+programs. On 3179ee1, 34 of 42 worker paths matched all stages, up from
+33 in the original batch. All 42 matched replay with both predicates.
+SWI-Prolog and Logtalk also matched the shorter passing history.
+Ada, COBOL, Dart, Fortran, Lira and Pascal rejected all three generation
+requests. A worker error gives no evidence about its shrink order.
+The comparison leaves the scored property set unchanged.
+
+Pharo 13.1 now matches 739 frozen histories, 25,261 callbacks and 198
+failure replays, clearing the earlier 412 skips. The
+[guide](implementations/smalltalk/README.md) follows an integer and a
+list through the search. F266 and F267 describe errors found outside
+the frozen histories. All six reduced cases and 128 original inputs
+from those batches matched after repair.
+
+The [broader recheck](properties/reports/pharo-survey-recheck.json)
+matched 1,284 of 1,404 inputs in the first 117 families. The other 120
+were unsupported requests across character filters, fixed pairs, counted
+and sized draws and cloned streams. The initial exploratory run was
+stopped during the clone families. Later families remain outside this
+comparison. See [inputs and controls](properties/README.md#what-does-a-successful-pharo-run-cover).
+
+The [stream recheck](properties/reports/stream-28.json) retains the
+original 24 examples and adds four reduced clone requests. Of 42 paths,
+33 matched all 28. The eight paths missing affine generation above and
+Pharo returned worker errors. The historical matrix keeps its original
+input file and digest.

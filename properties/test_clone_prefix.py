@@ -39,6 +39,10 @@ class PrefixReplay(unittest.TestCase):
 
     def test_reduced_streams(self):
         from stream_witnesses import REPORTS, collect
-        saved = json.loads((REPORTS / 'stream-witnesses.json').read_text())
+        historical = json.loads((REPORTS / 'stream-witnesses.json').read_text())
+        saved = json.loads((REPORTS / 'stream-witnesses-28.json').read_text())
+        self.assertEqual(len(historical['examples']), 24)
+        self.assertEqual(historical['examples'], [e for e in saved['examples']
+                         if e['source'] != 'pharo-survey-before.json'])
         self.assertEqual(saved, collect())
-        self.assertEqual(len(saved['examples']), 24)
+        self.assertEqual(len(saved['examples']), 28)

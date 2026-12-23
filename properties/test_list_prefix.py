@@ -506,3 +506,59 @@ class ListPrefix(TestCase):
         self.assertEqual(after['workers'].keys(), current['workers'].keys())
         for key, row in after['workers'].items():
             self.assertEqual(row, dict(counts={name: {'exact': 12} for name in names}, first={}), key)
+
+    def test_affine_history(self):
+        from affine_history import campaign, compare
+        from copy import deepcopy
+
+        def read(suffix):
+            return json.loads((REPORTS / ('affine-history' + suffix + '.json')).read_text())
+
+        before = read('-before')
+        self.assertEqual(before['sha256'], read('')['sha256'])
+        for suffix, seed in [('', 8423181), ('-fresh', 8423189)]:
+            report = read(suffix)
+            rows, cases, digest = campaign(seed)
+            self.assertEqual(report['seed'], seed)
+            self.assertEqual(report['sha256'], digest)
+            self.assertEqual(report['examples'], [list(row) for row in rows])
+            self.assertEqual(report['workers'].keys(), before['workers'].keys())
+            self.assertEqual(len(cases), 17)
+            for row in report['workers'].values():
+                self.assertEqual(set(row), {'raw', 'short', 'mapped', 'replay', 'repair'})
+                for group in row.values():
+                    self.assertEqual(sum(group['counts'].values()), len(cases))
+                    self.assertEqual('first' in group, group['counts'].get('exact') != len(cases))
+            self.assertTrue(all(group['counts'] == {'exact': 17}
+                                for group in report['workers']['smalltalk'].values()))
+            raw, short, mapped, replay, repair = [run for _, _, run in cases[0]]
+            self.assertEqual(mapped['result']['draws'], [-13])
+            self.assertEqual(raw['result']['draws'], [10])
+            for field, replacement in [('accepted', False), ('draws', [10])]:
+                wrong = deepcopy(mapped)
+                event = next(e for e in wrong['trace'] if e.get('accepted'))
+                event[field] = replacement
+                self.assertEqual(compare(mapped, wrong)['category'], 'shrink:.' + field)
+            stale = dict(event=replay['trace'][0], blob=replay['result']['blob'])
+            self.assertIsNone(replay_difference(replay, stale, exact_blob=True))
+            self.assertIsNotNone(replay_difference(repair, stale, exact_blob=True))
+
+    def test_pharo_survey(self):
+        report = json.loads((REPORTS / 'pharo-survey-recheck.json').read_text())
+        original = json.loads((REPORTS / report['source']).read_text())['batches']
+        self.assertEqual(list(report['results']), [batch['family'] for batch in original])
+        self.assertEqual(len(original), 117)
+        for batch in original:
+            counts = report['results'][batch['family']]
+            self.assertEqual(sum(counts.values()), len(batch['inputs']))
+            self.assertGreaterEqual(counts.get('exact', 0), batch['cases'] - batch['failures'])
+        for name in ('filter', 'filter-boundaries', 'sum-min-two', 'sum-continuation'):
+            self.assertEqual(report['results'][name], {'exact': 12})
+        for seed in (8423183, 8423190):
+            core = json.loads((REPORTS / f'pharo-core-{seed}.json').read_text())['batches']
+            self.assertEqual(len(core), 44)
+            for old, new in zip(original, core):
+                self.assertEqual(new['family'], old['family'])
+                self.assertEqual(new['failures'], 0)
+                if seed == 8423183:
+                    self.assertEqual(new['inputs'], old['inputs'])
