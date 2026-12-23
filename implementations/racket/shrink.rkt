@@ -531,13 +531,9 @@
                     #:break (for/or ([i places]) (not (= value (list-ref best i)))))
                 (reduce-group (remove skip places))))))
         (unless (equal? best snapshot) (regroup best)))))
-  (define (coordinated)
+  (define (two i x j y) (try (list-set (list-set best i x) j y)))
+  (define (transfer-values)
     (define n (length best))
-    (define room? (< n (hash-ref p 'maximum)))
-    (define (two i x j y) (try (list-set (list-set best i x) j y)))
-    (define (extend-prefix xs)
-      (define tape (map (lambda (node) (hash-ref node 'value)) (nodes p (draws xs))))
-      (for ([_ 3]) (raw (append (drop-right tape 1) '(#t)))))
     ;; Count integer positions for transfers and joint lowering.
     (let transfer ()
       (define start best)
@@ -551,7 +547,13 @@
               (define mid (quotient (+ left right) 2))
               (if (and (<= (- total mid) hi) (two i mid j (- total mid)))
                   (bisect left mid) (bisect mid right))))))
-      (unless (equal? start best) (transfer)))
+      (unless (equal? start best) (transfer))))
+  (define (coordinated)
+    (define n (length best))
+    (define room? (< n (hash-ref p 'maximum)))
+    (define (extend-prefix xs)
+      (define tape (map (lambda (node) (hash-ref node 'value)) (nodes p (draws xs))))
+      (for ([_ 3]) (raw (append (drop-right tape 1) '(#t)))))
     (for* ([i n] [j (in-range (add1 i) (min n (+ i 4)))])
       (define x (list-ref best i))
       (define y (list-ref best j))
@@ -602,12 +604,17 @@
       (empty-child level)
       (for ([width (in-range 8 0 -1)]) (empty-child level))))
   (define (schedule passes)
-    (define-values (improved idle)
-      (partition (lambda (pass)
-                   (define before best)
-                   (pass)
-                   (not (equal? before best))) passes))
-    (unless (null? improved) (schedule (append improved idle))))
+    ;; Stable priorities from the preceding sweep. A deletion takes
+    ;; precedence over an improvement that kept the same tape length.
+    (define ranked
+      (for/list ([pass passes])
+        (define before best)
+        (pass)
+        (cons (cond [(< (length best) (length before)) 0]
+                    [(equal? best before) 2]
+                    [else 1]) pass)))
+    (when (ormap (lambda (entry) (< (car entry) 2)) ranked)
+      (schedule (map cdr (sort ranked < #:key car)))))
   (define (pair-sweep)
     (define (trivial)
       (define before best)
@@ -710,32 +717,15 @@
                     (lambda () (delete-child depth))
                     (lambda () (when (negative? (car best)) (replace 0 (- (car best)))))
                     binary-pass bisect-pass individual shorten mutation)))
-  (define groups-first? #f)
-  (define (sweep early-search?)
-    (define original best)
-    ;; A productive pass precedes previously idle passes on the next
-    ;; sweep. Deletions take priority over value-only improvements.
-    (when (eq? early-search? 'first) (binary-pass))
-    (when list-mode?
-      (cond [fixed-pair? (duplicates)]
-            [groups-first?
-             (duplicates)
-             (delete-spans)
-             (when (< (length best) (length original)) (set! groups-first? #f))]
-            [else
-             (delete-spans)
-             (define before-groups best)
-             (duplicates)
-             (set! groups-first? (and (= (length original) (length best))
-                                     (not (equal? best before-groups))))]))
-    (when (eq? early-search? 'after-delete) (binary-pass))
+  (define (simplify-list)
     (when (and (positive? minimum) (not fixed-pair?)) (try (make-list minimum 0)))
     (let simplify ()
       (define before best)
       (for ([i (length best)])
         (replace i 0)
         (when (negative? (list-ref best i)) (replace i (- (list-ref best i)))))
-      (when (and list-mode? (not fixed-pair?) (not (equal? before best))) (simplify)))
+      (when (and list-mode? (not fixed-pair?) (not (equal? before best))) (simplify))))
+  (define (order-list)
     (when (and list-mode? (> (length best) 1)) (try (sort best <)))
     (when fixed-pair?
       ;; The fixed-size tape contains no continuation flags. A deletion
@@ -745,7 +735,8 @@
       (unless (for/or ([known (in-hash-keys seen)]) (= (car known) tail))
         (for ([_ 2])
           (emit (hash 'phase "shrink" 'draws '() 'verdict "interrupted"
-                      'choice_nodes (list (int-node p tail))) #f))))
+                      'choice_nodes (list (int-node p tail))) #f)))))
+  (define (delete-blocks)
     (when (and list-mode? (not fixed-pair?) (> (length best) 1))
       (chunks)
       (delete-between-repeats)
@@ -764,30 +755,10 @@
                       (raw (for/list ([x tape] [j (in-naturals)])
                              (if (<= i j (+ i k -1)) (if (boolean? x) #f 0) x))))
                     (scan (+ i k))))))
-          (widths (quotient k 2)))))
-    (define before-search best)
-    (unless early-search? (binary-pass))
-    (define promote?
-      (and (not (equal? best before-search)) (> (length best) 1)
-           (cond [(= (length original) (length best)) 'first]
-                 [(= minimum (length best)) 'after-delete]
-                 [else #f])))
-    ;; Bind deletion bisects each integer before redistribution.
-    ;; Each accepted bisection changes the starting point of the
-    ;; next pass. A sparse predicate can improve more than once here.
-    (bisect-pass)
-    (lower-common-offset)
+          (widths (quotient k 2))))))
+  (define (lower-together)
     (define multi? (and list-mode? (> (length best) 1) (> (apply + best) hi)))
     (when multi? (coordinated))
-    (when (and list-mode? (not multi?) (> (length best) 1))
-      (let redistribute ()
-        (define start best)
-        (for* ([gap (in-range 1 (min 8 (length best)))]
-               [i (in-range (- (length best) gap 1) -1 -1)])
-          (define j (+ i gap))
-          (define total (+ (list-ref best i) (list-ref best j)))
-          (when (<= total hi) (try (list-set (list-set best i 0) j total))))
-        (unless (equal? start best) (redistribute))))
     (when (and list-mode? (not fixed-pair?) (not multi?))
       ;; Boolean sorting cannot swap a forced stop with the preceding continuation.
       (when (< 1 (length best) (hash-ref p 'maximum)) (try (drop-right best 1)))
@@ -799,14 +770,19 @@
         (define raised (map (lambda (n) (hash-ref n 'value)) (nodes p (draws lowered))))
         ;; Relative bump, power-of-two search and max all try true.
         (when (< (length best) (hash-ref p 'maximum))
-          (for ([k 3]) (raw (append (drop-right raised 1) '(#t)))))))
+          (for ([k 3]) (raw (append (drop-right raised 1) '(#t))))))))
+  (define (probe-neighbors)
     (for ([i (length best)])
       (by-index i 1 'probe)
       (replace i (if (> hi (- lo)) hi lo) 'probe))
     (when (and list-mode? (< (length best) (hash-ref p 'maximum))) (extend))
     (for* ([i (length best)] [delta (in-range 1 6)] [sign '(1 -1)])
-      (by-index i (* sign delta)))
-    (unless (equal? original best) (sweep promote?)))
+      (by-index i (* sign delta))))
+  (define (list-sweep)
+    (schedule (append (if fixed-pair? '() (list delete-spans))
+                      (list duplicates simplify-list order-list delete-blocks
+                            binary-pass bisect-pass lower-common-offset
+                            transfer-values lower-together probe-neighbors))))
   (cond
     [child?
      (scalar-sweep)
@@ -816,7 +792,7 @@
        (for/list ([i 5])
          (define event (evaluate p initial "unreported"))
          (if nested-pair? (hash-update event 'draws car) event)))
-     (if (and list-mode? (not nested-pair?)) (sweep #f) (children 0))
+     (if (and list-mode? (not nested-pair?)) (list-sweep) (children 0))
      (define final (complete (draws best) "final"))
      (values (append generated confirmations (reverse log) (list final))
              (hash 'status "fail" 'draws (hash-ref final 'draws)

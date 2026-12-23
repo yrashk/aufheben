@@ -515,3 +515,15 @@
                                    (hash-ref event 'choice_nodes))
                               '(#t 0 #t 2 #t)))))
     (error 'repeat-cuts "wrong interrupted callback or replay")))
+
+;; A fresh deletion takes priority over productive value passes. Preserve the
+;; latter's relative order before returning to previously idle duplicate probes.
+(let ()
+  (define p (hash-set (lists (integers 0 3) 3 5) 'fail_at 9))
+  (define-values (trace result) (run p 1451900 3))
+  (unless (and (= (length trace) 198)
+               (hash-ref (list-ref trace 130) 'accepted)
+               (equal? (for/list ([e (take (drop trace 131) 6)]) (car (hash-ref e 'draws)))
+                       '((3 0 3) (3 1 3) (3 3 0) (3 3 1) (3 3 2) (1 1 1)))
+               (equal? (last trace) (replay p (hash-ref result 'blob))))
+    (error 'pass-order "unexpected post-deletion probes or replay")))

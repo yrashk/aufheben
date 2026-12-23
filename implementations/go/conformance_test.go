@@ -157,3 +157,19 @@ func TestRequiredMarkerDeletions(t *testing.T) {
 		}
 	}
 }
+
+func TestListPassOrderAfterDeletion(t *testing.T) {
+	p := object{"kind": "list", "lo": int64(0), "hi": int64(3), "minimum": int64(3), "maximum": int64(5), "fail_at": int64(9)}
+	trace := program(p, 1451900, 3)["trace"].([]object)
+	if len(trace) != 198 || trace[130]["accepted"] != true {
+		t.Fatalf("unexpected shrink history with %d calls", len(trace))
+	}
+	for j, want := range [][]int64{{3, 0, 3}, {3, 1, 3}, {3, 3, 0}, {3, 3, 1}, {3, 3, 2}, {1, 1, 1}} {
+		choices := trace[131+j]["choice_nodes"].([]node)
+		for i, v := range want {
+			if choices[2*i+1].Value != v {
+				t.Fatalf("callback %d got %v want %v", 131+j, choices, want)
+			}
+		}
+	}
+}

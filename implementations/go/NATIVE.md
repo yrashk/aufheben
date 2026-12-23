@@ -73,3 +73,11 @@ and coordinated changes. The [runner](runner.go) re-enters the property
 with actual nested records. Interrupted draws keep the consumed prefix
 and completed attempts are cached. Magnitudes use arbitrary-precision
 origins with bounded signed distances for the search.
+
+The list reducer follows the stable pass priorities in libhegel 0.53.8
+(`libhegel/src/native/shrinker/scheduling.rs`). After each sweep, passes
+that removed choices run first, followed by those that improved values,
+then idle passes. Equal priorities retain the last sweep's order. Moving
+value between two elements has a separate priority from lowering both.
+This covers the retained integer-list cases. It does not implement every
+upstream pass or its stochastic retry policy.

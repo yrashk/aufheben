@@ -564,27 +564,29 @@ func (s *reducer) chunks() {
 		}
 	}
 }
-func (s *reducer) coordinated() {
+func (s *reducer) replaceTwo(i int, x int64, j int, y int64) bool {
+	xs := slices.Clone(s.best)
+	xs[i], xs[j] = x, y
+	return s.attempt(xs, reduce)
+}
+
+func (s *reducer) transfer() {
 	n := len(s.best)
-	two := func(i int, x int64, j int, y int64) bool {
-		xs := slices.Clone(s.best)
-		xs[i], xs[j] = x, y
-		return s.attempt(xs, reduce)
-	}
+
 	for {
 		old := s.best
 		for gap := 1; gap < min(8, n); gap++ {
 			for i := n - gap - 1; i >= 0; i-- {
 				j := i + gap
 				a, b := s.best[i], s.best[j]
-				if a <= s.hi-b && two(i, 0, j, b+a) {
+				if a <= s.hi-b && s.replaceTwo(i, 0, j, b+a) {
 					continue
 				}
 				left, right := int64(0), a
 				for right-left > 1 {
 					mid := left + (right-left)/2
 					delta := a - mid
-					if delta <= s.hi-b && two(i, mid, j, b+delta) {
+					if delta <= s.hi-b && s.replaceTwo(i, mid, j, b+delta) {
 						right = mid
 					} else {
 						left = mid
@@ -596,10 +598,14 @@ func (s *reducer) coordinated() {
 			break
 		}
 	}
+}
+func (s *reducer) coordinated() {
+	n := len(s.best)
+
 	for i := range n {
 		for j := i + 1; j < min(i+4, n); j++ {
 			x, y := s.best[i], s.best[j]
-			search(func(k int64) bool { return k <= min(x, y) && two(i, x-k, j, y-k) })
+			search(func(k int64) bool { return k <= min(x, y) && s.replaceTwo(i, x-k, j, y-k) })
 		}
 	}
 	if n < s.limit && s.attempt(s.best[:n-1], reduce) {
@@ -630,15 +636,15 @@ func (s *reducer) coordinated() {
 						s.replace(i, v, reduce)
 					}
 					for _, k := range []int64{1, 2, 4} {
-						if k <= s.hi-b && two(i, v, i+1, b+k) {
+						if k <= s.hi-b && s.replaceTwo(i, v, i+1, b+k) {
 							continue targets
 						}
 					}
 					for k := int64(1); k <= min(128, s.hi); k *= 2 {
-						two(i, v, i+1, k-1)
-						two(i, v, i+1, k)
+						s.replaceTwo(i, v, i+1, k-1)
+						s.replaceTwo(i, v, i+1, k)
 					}
-					two(i, v, i+1, s.hi)
+					s.replaceTwo(i, v, i+1, s.hi)
 					continue
 				}
 				xs := slices.Clone(s.best)
@@ -661,7 +667,7 @@ func (s *reducer) coordinated() {
 		}
 	}
 }
-func (s *reducer) redistribute() {
+func (s *reducer) lowerTogether() {
 	remaining := s.hi
 	for _, x := range s.best {
 		if x > remaining {
@@ -669,22 +675,6 @@ func (s *reducer) redistribute() {
 			return
 		}
 		remaining -= x
-	}
-	if len(s.best) > 1 {
-		for {
-			old := s.best
-			for gap := 1; gap < min(8, len(s.best)); gap++ {
-				for i := len(s.best) - gap - 1; i >= 0; i-- {
-					j := i + gap
-					xs := slices.Clone(s.best)
-					xs[i], xs[j] = 0, xs[i]+xs[j]
-					s.attempt(xs, reduce)
-				}
-			}
-			if slices.Equal(old, s.best) {
-				break
-			}
-		}
 	}
 	n := len(s.best)
 	if s.fixedPair {
@@ -755,104 +745,90 @@ func shrink(p object, trace []object, r *stream) ([]object, object) {
 	if !s.lists {
 		s.scalar()
 	}
-	early, afterDelete, groupsFirst := false, false, false
-	for s.lists {
-		original := s.best
-		if early {
-			s.binary()
+	// Keep the previous pass order within each priority class. A pass
+	// that shortened the tape outranks one that only changed values.
+	var passes []func()
+	if s.lists {
+		if !s.fixedPair {
+			passes = append(passes, s.deleteSpans)
 		}
-		if s.lists {
-			if s.fixedPair {
-				s.duplicates()
-			} else if groupsFirst {
-				s.duplicates()
-				s.deleteSpans()
-				if len(s.best) < len(original) {
-					groupsFirst = false
-				}
-			} else {
-				s.deleteSpans()
-				beforeGroups := s.best
-				s.duplicates()
-				groupsFirst = len(original) == len(s.best) && !slices.Equal(beforeGroups, s.best)
+		passes = append(passes, s.duplicates, func() {
+			if s.minimum > 0 && !s.fixedPair {
+				s.attempt(make([]int64, s.minimum), reduce)
 			}
-		}
-		if afterDelete {
-			s.binary()
-		}
-		if s.minimum > 0 && !s.fixedPair {
-			s.attempt(make([]int64, s.minimum), reduce)
-		}
-		for {
-			before := s.best
-			for i := range s.best {
-				s.replace(i, 0, reduce)
-				if s.best[i] < 0 {
-					s.replace(i, -s.best[i], reduce)
-				}
-			}
-			if s.fixedPair || slices.Equal(before, s.best) {
-				break
-			}
-		}
-		if s.lists && len(s.best) > 1 {
-			xs := slices.Clone(s.best)
-			slices.Sort(xs)
-			s.attempt(xs, reduce)
-			if s.fixedPair {
+			for {
+				before := s.best
 				for i := range s.best {
 					s.replace(i, 0, reduce)
+					if s.best[i] < 0 {
+						s.replace(i, -s.best[i], reduce)
+					}
 				}
-				s.shortPair()
-			} else {
-				s.chunks()
-			}
-		}
-		before := s.best
-		if !early && !afterDelete {
-			s.binary()
-		}
-		afterDelete = len(original) > len(s.best) && len(s.best) == s.minimum && s.minimum > 1 && !slices.Equal(before, s.best)
-		early = len(original) == len(s.best) && len(s.best) > 1 && !slices.Equal(before, s.best)
-		s.bisect()
-		s.offset()
-		if s.lists && len(s.best) > 0 {
-			s.redistribute()
-		}
-		for i := range s.best {
-			s.byIndex(i, 1, probe)
-			x := s.lo
-			if uint64(s.hi) > uint64(-x) {
-				x = s.hi
-			}
-			s.replace(i, x, probe)
-		}
-		if s.lists && len(s.best) > 0 && len(s.best) < s.limit {
-			child := r.spawn()
-			xs := slices.Clone(s.best)
-			for {
-				xs = append(xs, child.integer(s.lo, s.hi))
-				if len(xs) == s.limit || !child.coin(s.q) {
-					s.attempt(xs, continuation)
-					break
-				}
-				if len(xs) == len(s.best)+8 {
-					prefix := s.nodes(xs)
-					prefix[len(prefix)-1] = boolNode(s.q, true, false)
-					s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": prefix, "accepted": false})
+				if s.fixedPair || slices.Equal(before, s.best) {
 					break
 				}
 			}
-		}
-		for i := range s.best {
-			for d := int64(1); d <= 5; d++ {
-				s.byIndex(i, d, inspect)
-				s.byIndex(i, -d, inspect)
+		}, func() {
+			if len(s.best) > 1 {
+				xs := slices.Clone(s.best)
+				slices.Sort(xs)
+				s.attempt(xs, reduce)
+				if s.fixedPair {
+					for i := range s.best {
+						s.replace(i, 0, reduce)
+					}
+					s.shortPair()
+				}
 			}
+		})
+		if !s.fixedPair {
+			passes = append(passes, func() {
+				if len(s.best) > 1 {
+					s.chunks()
+				}
+			})
 		}
-		if slices.Equal(original, s.best) {
-			break
-		}
+		passes = append(passes, s.binary, s.bisect, s.offset, s.transfer, func() {
+			if len(s.best) > 0 {
+				s.lowerTogether()
+			}
+		})
+	}
+	if s.lists {
+		passes = append(passes, func() {
+			for i := range s.best {
+				s.byIndex(i, 1, probe)
+				x := s.lo
+				if uint64(s.hi) > uint64(-x) {
+					x = s.hi
+				}
+				s.replace(i, x, probe)
+			}
+			if s.lists && len(s.best) > 0 && len(s.best) < s.limit {
+				child := r.spawn()
+				xs := slices.Clone(s.best)
+				for {
+					xs = append(xs, child.integer(s.lo, s.hi))
+					if len(xs) == s.limit || !child.coin(s.q) {
+						s.attempt(xs, continuation)
+						break
+					}
+					if len(xs) == len(s.best)+8 {
+						prefix := s.nodes(xs)
+						prefix[len(prefix)-1] = boolNode(s.q, true, false)
+						s.trace = append(s.trace, object{"phase": "shrink", "draws": []any{}, "verdict": "interrupted", "choice_nodes": prefix, "accepted": false})
+						break
+					}
+				}
+			}
+			for i := range s.best {
+				for d := int64(1); d <= 5; d++ {
+					s.byIndex(i, d, inspect)
+					s.byIndex(i, -d, inspect)
+				}
+			}
+		})
+		s.schedule(passes)
 	}
 	final := s.event(s.best, "final")
 	encoded, err := blob(s.tape(s.best))
@@ -941,19 +917,21 @@ func (s *reducer) scalar() {
 }
 func (s *reducer) schedule(passes []func()) {
 	for {
-		var improved, idle []func()
+		var shorter, improved, idle []func()
 		for _, pass := range passes {
 			before := s.best
 			pass()
-			if !slices.Equal(before, s.best) {
+			if len(s.best) < len(before) {
+				shorter = append(shorter, pass)
+			} else if !slices.Equal(before, s.best) {
 				improved = append(improved, pass)
 			} else {
 				idle = append(idle, pass)
 			}
 		}
-		if len(improved) == 0 {
+		if len(shorter)+len(improved) == 0 {
 			return
 		}
-		passes = append(improved, idle...)
+		passes = append(append(shorter, improved...), idle...)
 	}
 }
