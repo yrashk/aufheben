@@ -1,0 +1,31 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "259868e7f7b1728acb3466e2029ed181610db8de",
+  "sources": {
+    "counted-replay-shrunk.json": "238c35fcb474c26b231c08e9aac91ace564120223bb77f7bc8e9df5b826b240c",
+    "removed-predicate-before.json": "4166ed0c9fff2860f0b56bdf34d11dcccdf0d03c4a5af2007f9b7a62d00b7c39"
+  },
+  "workers": {
+    "smalltalk": {
+      "count-outside": 64,
+      "filtered": 64,
+      "fixed": 64,
+      "fixed-upper": 64,
+      "history": 64,
+      "last-bound": 64,
+      "last-outside": 64,
+      "longer": 64,
+      "narrowed": 38,
+      "one": 38,
+      "original": 64,
+      "removed": 64,
+      "removed-regression": 3,
+      "shorter": 64,
+      "truncated": 64,
+      "wider": 64,
+      "wrong-count-type": 64,
+      "wrong-element-type": 64
+    }
+  }
+}

@@ -640,3 +640,117 @@ class ListPrefix(TestCase):
             self.assertEqual(spec['sha256'], replay['sources'][name])
             self.assertEqual(history['workers']['smalltalk'][name]['matched'], spec['count'])
         self.assertEqual(replay['workers']['smalltalk'], dict(replays=337, changed=337, skipped=268))
+
+    def test_count_chain_mutations(self):
+        from copy import deepcopy
+        from count_chain import chain
+        from marker_chain import compare
+        from mixed_campaign import payload
+
+        xs = [2, 1, 5]
+        steps = chain(xs)
+        self.assertEqual(payload(steps[0][1]['blob']), body(xs + [10]))
+        self.assertEqual(payload(steps[2][1]['blob']), body(xs))
+        self.assertEqual(payload(steps[5][1]['blob']), body(xs[:-1]))
+        self.assertEqual(steps[6][1]['blob'], steps[0][1]['blob'])
+
+        def trial(stage):
+            requests = iter(steps)
+
+            def send(req):
+                name, expected, target = next(requests)
+                while expected != req and name != "restart":
+                    name, expected, target = next(requests)
+                self.assertEqual(req, expected)
+                if not target:
+                    return {} if name == stage else {'error': 'invalid tape'}
+                event = deepcopy(target['trace'][0])
+                blob = target['result']['blob']
+                if name == stage:
+                    if name == 'sized':
+                        event['choice_nodes'][-1]['constraints']['max_value'] = 10
+                    if name == 'raise':
+                        event['verdict'] = 'fail'
+                    if name == 'cut':
+                        blob = req['blob']
+                return dict(event=event, blob=blob)
+
+            return compare([(xs, steps)], send)['counts']
+
+        self.assertEqual(trial(None), {name: {'exact': 1} for name, _, _ in steps})
+        for name in ('missing', 'narrow'):
+            self.assertNotIn('exact', trial(name)[name])
+        for name in ('sized', 'raise', 'cut'):
+            counts = trial(name)
+            self.assertNotIn('exact', counts[name])
+            self.assertEqual(counts['missing'], {'untested': 1})
+            self.assertEqual(counts['restart'], {'exact': 1})
+
+    def test_count_chain_reports(self):
+        from count_chain import campaign
+
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        keys = read('marker-chain')['workers'].keys()
+        distinct = set()
+        for seed, suffix in [(8423201, ''), (8423204, '-fresh')]:
+            rows, digest = campaign(seed)
+            distinct.update(tuple(xs) for xs, _ in rows)
+            self.assertEqual(len(rows), 16)
+            before = read('count-chain' + suffix + '-initial')
+            after = read('count-chain' + suffix)
+            for report in (before, after):
+                self.assertEqual(report['sha256'], digest)
+                self.assertEqual(report['seed'], seed)
+                self.assertEqual(report['workers'].keys(), keys)
+            if not suffix:
+                old = read('count-chain-before')
+                self.assertEqual(old['sha256'], digest)
+                self.assertEqual(old['workers']['smalltalk']['counts']['plain'], {'untested': 16})
+            for worker, row in after['workers'].items():
+                previous = before['workers'][worker]
+                if worker in ('java', 'typescript'):
+                    self.assertGreater(previous['counts']['sized']['replay:error'], 0)
+                else:
+                    self.assertEqual(row, previous)
+                self.assertEqual(list(row['counts']), [step for step, _, _ in rows[0][1]])
+                for counts in row['counts'].values():
+                    self.assertEqual(sum(counts.values()), 16)
+                    if worker in ('smalltalk', 'java', 'typescript'):
+                        self.assertEqual(counts, {'exact': 16})
+        self.assertEqual(len(distinct), 30)
+        bound = read('count-bound')
+        for worker, maximum in [('rust', 66), ('lean', 1025)]:
+            finding, = bound['workers'][worker]['findings']
+            self.assertEqual(finding['reduced']['program']['hi'], maximum)
+            self.assertEqual(finding['difference']['category'], 'replay:error')
+
+    def test_pharo_counted_and_stream_evidence(self):
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        survey = read('pharo-survey-streams')
+        source = (REPORTS / survey['source']).read_bytes()
+        self.assertEqual(hashlib.sha256(source).hexdigest(), survey['sha256'])
+        self.assertEqual(survey['results'], {batch['family']: dict(counts={'exact': len(batch['inputs'])},
+                                                                  first={})
+                                             for batch in json.loads(source)['batches']})
+        for name, n in [('counted', 192), ('count-minima', 120), ('count-shrink', 120),
+                        ('streams', 128), ('streams-more', 128), ('clone-pairs', 192), ('siblings', 160)]:
+            batches = read('pharo-' + name)['batches']
+            self.assertEqual(sum(len(b['inputs']) for b in batches), n)
+            self.assertFalse(any(b['failures'] for b in batches))
+        for name, n in [('streams', 164), ('children', 250), ('counted', 128), ('counted-shrunk', 64)]:
+            report = read('pharo-' + name + '-strict')
+            for path, digest in report['sources'].items():
+                self.assertEqual(hashlib.sha256((REPORTS / path).read_bytes()).hexdigest(), digest)
+            result = report['workers']['smalltalk']
+            if name.startswith('counted'):
+                self.assertEqual(result['original'], n)
+                self.assertEqual(result['fixed'], n)
+                self.assertEqual(result['removed-regression'], 3)
+            else:
+                self.assertTrue(report['exact_blob'])
+                self.assertEqual(result['replays'], n)
+                self.assertEqual(result['changed'], n)

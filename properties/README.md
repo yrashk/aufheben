@@ -6830,3 +6830,82 @@ and [character filters](reports/pharo-characters.json) use 128 inputs each.
 The [latest Pharo survey](reports/pharo-survey-pairs.json) repeats the
 same 1,404 inputs as the earlier recheck. Each family lists counts and
 the first example of each discrepancy category.
+
+## When does a reading become a count?
+
+Start with four numbers, `[2, 1, 5, 10]`. Read them as a fixed list.
+Now take the first number as a count. Only two more choices are needed.
+The new recording holds `[2, 1, 5]`. With a shared allowance of ten,
+each element can reach five. Reduce the allowance to nine and five no
+longer fits. Try the same recording in [Pharo](../implementations/smalltalk/README.md#when-is-a-reading-a-count).
+
+[count_chain.py](count_chain.py) generates a count, a maximum per
+element and a position that must attain it. The shared allowance equals
+their product. This guarantees that subtracting one invalidates a
+previously legal element, even when all other values are zero.
+The callback also changes from one list to several draws and back.
+Each step consumes the worker's own recording. The [shared replay loop](marker_chain.py)
+marks dependent steps untested if the preceding recording is missing.
+Restarting with the original recording independently checks recovery.
+
+The two batches contain 30 distinct sequences across 32 runs. Each
+includes the four-number example. A run checks eight stages. None
+contribute ranking points. CI regenerates the inputs and oracle results,
+checks report digests and deliberately corrupts a bound, a verdict,
+a returned prefix and two refusals.
+
+| Batch | Before the Java and TypeScript repairs | After |
+| --- | --- | --- |
+| 8423201 | [18 of 42](reports/count-chain-initial.json) | [20 of 42](reports/count-chain.json) |
+| 8423204 | [18 of 42](reports/count-chain-fresh-initial.json) | [20 of 42](reports/count-chain-fresh.json) |
+
+[The original Pharo and Python check](reports/count-chain-before.json)
+predates counted replay in Pharo. [count_bound.py](count_bound.py)
+isolates the maximum by holding the saved count at zero. Hegel shrinks
+the maximum while preserving the replay error. See [the reduced inputs](reports/count-bound.json)
+and finding F269. Try small recordings under larger maxima in
+[Java](../implementations/java/README.md#can-two-items-fit-under-a-limit-of-256)
+and [TypeScript](../implementations/typescript/README.md#why-does-66-work-when-65-fails).
+
+```bash
+w=../implementations/smalltalk/worker.sh
+for seed in 8423201 8423204; do
+  python count_chain.py --seed "$seed" --out "/tmp/count-$seed.json" \
+    --worker smalltalk "$w" --worker java ../implementations/java/worker.sh \
+    --worker typescript 'node ../implementations/typescript/dist/worker.js'
+done
+python count_bound.py --worker smalltalk "$w" --out /tmp/count-bound.json
+python -m unittest test_list_prefix.ListPrefix.test_count_chain_reports \
+  test_list_prefix.ListPrefix.test_count_chain_mutations
+```
+
+### Recheck the Pharo workers
+
+Use the pinned Python environment and [Pharo launcher](../implementations/smalltalk/README.md#running-the-port).
+From this directory, run the commands below. The survey and the ranking
+use different input sets. The saved campaigns overlap with those sets.
+
+```bash
+w=../implementations/smalltalk/worker.sh
+python survey_recheck.py reports/pharo-survey-before.json --worker "$w" --out /tmp/pharo-survey.json
+python matrix.py --worker smalltalk "$w" --out /tmp/pharo-ranked.json
+python counted_replay.py reports/counted-replay.json --worker "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+python clone_prefix.py --worker smalltalk "$w" --out /tmp/pharo-prefix.json
+python report_matrix.py reports/{stream-witnesses-28,stream-mutations}.json \
+  --worker smalltalk "$w" --out /tmp/pharo-streams.json
+for group in streams streams-more siblings clone-pairs count-minima count-shrink counted; do
+  python differential.py --replay-all "reports/pharo-$group.json" --worker "$w"
+done
+python recheck.py reports/pharo-{streams,streams-more,siblings,clone-pairs}.json \
+  --replay-only --check-fixed --exact-blob --worker "$w"
+```
+
+| Evidence | What matched |
+| --- | --- |
+| [Survey](reports/pharo-survey-streams.json) | 1,404 original inputs across 117 families |
+| [Counted generation](reports/pharo-counted.json), [reductions](reports/pharo-count-shrink.json), [minima](reports/pharo-count-minima.json) | 192 generation cases and 240 shrinking cases |
+| [Original counts](reports/pharo-counted-strict.json), [reduced counts](reports/pharo-counted-shrunk-strict.json) | 128 original recordings, 64 reduced histories and their edited replays |
+| [Clones](reports/pharo-streams.json), [second run](reports/pharo-streams-more.json), [replay](reports/pharo-streams-strict.json) | 256 histories and 164 recordings with both predicates |
+| [Sibling branches](reports/pharo-siblings.json), [pairs](reports/pharo-clone-pairs.json), [replay](reports/pharo-children-strict.json) | 352 histories and 250 recordings with both predicates |
+| [Changed schedules](reports/pharo-clone-prefix.json), [historical inputs](reports/pharo-stream-matrix.json) | 42 prefix checks, 28 reduced cases and 36 mutations |

@@ -4626,3 +4626,20 @@ histories. The same 117-family survey improved from 1,284 to 1,332
 matches out of 1,404. Counted draws, sized draws and four clone families
 still return 72 worker errors. The [guide](implementations/smalltalk/README.md)
 shows the two different searches and a custom alphabet.
+
+## Counted replay and child streams
+
+At e6bbd85, Pharo matched all six inputs in each of the 170 ranked
+families, up from 29 complete families. The separate 117-family survey
+matched all 1,404 inputs. See the [native checks and limits](implementations/smalltalk/NATIVE.md)
+and [reproduction commands](properties/README.md#recheck-the-pharo-workers).
+The reducers specialize in count-only predicates and selected branch
+layouts. The samples cannot establish general shrink equivalence.
+
+The [counted replay comparison](properties/README.md#when-does-a-reading-become-a-count)
+now matches every stage on 20 of 42 paths. Pharo rejects removed
+predicates (F268). Java and TypeScript accept short recordings at
+larger maxima while keeping their generation limit of 65 (F269).
+Fourteen paths pass the small examples but reject some larger maxima.
+Eight more reject counted replay even on the opening example. Later
+checks that depend on an unavailable recording are untested.

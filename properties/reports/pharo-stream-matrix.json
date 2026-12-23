@@ -1,0 +1,31 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e6bbd859be86f780c2455f3c38beb89b031ed896",
+  "sources": {
+    "stream-mutations.json": {
+      "count": 36,
+      "sha256": "ed2b67fa40adecc46ff5926c398d05ca1988a7791b18c80da890165531a09c60",
+      "start": 28
+    },
+    "stream-witnesses-28.json": {
+      "count": 28,
+      "sha256": "136a9313a3698cdb99fc362b0a778c071ebe8b85c3c6f8931ef4ff265d39e32d",
+      "start": 0
+    }
+  },
+  "workers": {
+    "smalltalk": {
+      "stream-mutations.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 36
+      },
+      "stream-witnesses-28.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 28
+      }
+    }
+  }
+}

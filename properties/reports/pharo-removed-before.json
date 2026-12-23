@@ -1,0 +1,89 @@
+{
+  "revision": "3a8242fd5fbead1832d1dc6815bffc7e40715e5f",
+  "cases": [
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "counted",
+          "lo": 0,
+          "hi": 0
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "response": {
+        "error": "Expected scalar integer"
+      }
+    },
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "integer",
+          "lo": 0,
+          "hi": 0
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "response": {
+        "event": {
+          "draws": [
+            0
+          ],
+          "verdict": "pass",
+          "choice_nodes": [
+            {
+              "was_forced": false,
+              "constraints": {
+                "weights": null,
+                "max_value": 0,
+                "shrink_towards": 0,
+                "min_value": 0
+              },
+              "value": 0,
+              "type": "integer"
+            }
+          ],
+          "phase": "final"
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      }
+    },
+    {
+      "request": {
+        "op": "replay",
+        "program": {
+          "kind": "affine",
+          "lo": 0,
+          "hi": 0,
+          "scale": 2,
+          "offset": 1
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      },
+      "response": {
+        "event": {
+          "draws": [
+            1
+          ],
+          "verdict": "pass",
+          "choice_nodes": [
+            {
+              "was_forced": false,
+              "constraints": {
+                "weights": null,
+                "max_value": 0,
+                "shrink_towards": 0,
+                "min_value": 0
+              },
+              "value": 0,
+              "type": "integer"
+            }
+          ],
+          "phase": "final"
+        },
+        "blob": "AAEAAAAACgEAAAAA"
+      }
+    }
+  ]
+}

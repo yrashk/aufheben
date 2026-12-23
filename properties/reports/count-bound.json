@@ -1,0 +1,438 @@
+{
+  "seed": 8423205,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "e6bbd859be86f780c2455f3c38beb89b031ed896",
+  "workers": {
+    "rust": {
+      "family": "count-bound",
+      "cases": 16,
+      "failures": 13,
+      "findings": [
+        {
+          "first": {
+            "op": "replay",
+            "program": {
+              "kind": "counted",
+              "lo": 0,
+              "hi": 347,
+              "sized": true,
+              "fail_at": 0
+            },
+            "blob": "AAEAAAAACgEAAAAA"
+          },
+          "reduced": {
+            "op": "replay",
+            "program": {
+              "kind": "counted",
+              "lo": 0,
+              "hi": 66,
+              "sized": true,
+              "fail_at": 0
+            },
+            "blob": "AAEAAAAACgEAAAAA"
+          },
+          "attempts": 42,
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid count bounds"
+          },
+          "occurrences": 13
+        }
+      ],
+      "inputs": [
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 0,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 347,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 171,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9813,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8192,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 511,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 186352,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 13847,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 327679,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 288,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 28797,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 511,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2574,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 206,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        }
+      ]
+    },
+    "lean": {
+      "family": "count-bound",
+      "cases": 16,
+      "failures": 7,
+      "findings": [
+        {
+          "first": {
+            "op": "replay",
+            "program": {
+              "kind": "counted",
+              "lo": 0,
+              "hi": 9813,
+              "sized": true,
+              "fail_at": 0
+            },
+            "blob": "AAEAAAAACgEAAAAA"
+          },
+          "reduced": {
+            "op": "replay",
+            "program": {
+              "kind": "counted",
+              "lo": 0,
+              "hi": 1025,
+              "sized": true,
+              "fail_at": 0
+            },
+            "blob": "AAEAAAAACgEAAAAA"
+          },
+          "attempts": 67,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported"
+          },
+          "occurrences": 7
+        }
+      ],
+      "inputs": [
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 0,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 347,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 171,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 9813,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 15,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 8192,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 5,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 511,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 186352,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 13847,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 327679,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 288,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 28797,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 511,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 2574,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        },
+        {
+          "op": "replay",
+          "program": {
+            "kind": "counted",
+            "lo": 0,
+            "hi": 206,
+            "sized": true,
+            "fail_at": 0
+          },
+          "blob": "AAEAAAAACgEAAAAA"
+        }
+      ]
+    }
+  }
+}

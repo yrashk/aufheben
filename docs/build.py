@@ -1226,6 +1226,68 @@ def affine_history_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
+def count_chain_law(data):
+    directory = ROOT / 'properties/reports'
+    reports = [json.loads((directory / f'count-chain{suffix}.json').read_text())
+               for suffix in ('', '-fresh')]
+    steps = ('restore', 'sized', 'plain', 'raise', 'cut', 'missing', 'restart', 'narrow')
+    labels, profiles = worker_labels(data), profile_links(data)
+    keys = reports[0]['workers'].keys()
+    require(keys == reports[1]['workers'].keys() <= labels.keys(), 'Missing count chain comparison')
+    rows, matched = [], 0
+    for key in sorted(keys, key=labels.get):
+        groups = [report['workers'][key]['counts'] for report in reports]
+        require(all(tuple(group) == steps and all(sum(g.values()) == 16 for g in group.values())
+                    for group in groups), f'Incomplete counted replay for {key}')
+        counts = [sum(group[step].get('exact', 0) for group in groups) for step in steps]
+        matched += min(counts) == 32
+        cells = ''
+        for step, exact in zip(steps, counts):
+            skipped = sum(group[step].get('untested', 0) for group in groups)
+            missed = 32 - skipped - exact
+            note = (f'<br><small>{skipped} untested</small>' if skipped else '')
+            if missed:
+                note += f'<br><small>{missed} missed</small>'
+            cells += f'<td>{exact}{note}</td>'
+        name = worker_link(labels[key], key, profiles)
+        rows.append(f'<tr><th>{name}</th>{cells}</tr>')
+    code = ''
+    for filename in ('count_chain.py', 'marker_chain.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code += ''.join(excerpt(lines, node, node.name, filename)
+                        for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                        and (filename == 'count_chain.py' or node.name == 'compare'))
+    return f'''<details class="prose" id="count-chain">
+    <summary>When does a reading become a count? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Save <code>[2, 1, 5, 10]</code> as a list. Now let the first number tell
+    the reader how many values follow. It reads one and five. The ten drops
+    out of the new recording. <a href="implementation-smalltalk.html#guide-when-is-a-reading-a-count">Try it in Pharo</a>.</p>
+    <table><thead><tr><th>Step</th><th>Change</th><th>Expected result</th></tr></thead><tbody>
+    <tr><th>1</th><td>Read a fixed list</td><td>One list with all four numbers</td></tr>
+    <tr><th>2</th><td>Share ten units across two readings</td><td>Save 2, 1, 5. Each reading can reach five.</td></tr>
+    <tr><th>3</th><td>Give each reading ten units</td><td>Same values and bytes, different bounds</td></tr>
+    <tr><th>4</th><td>Share again, fail only at three or more readings</td><td>Pass with two</td></tr>
+    <tr><th>5</th><td>Read a fixed pair</td><td>Save only 2, 1</td></tr>
+    <tr><th>6</th><td>Use two as the count again</td><td>Reject the missing reading</td></tr>
+    <tr><th>7</th><td>Start again from the original recording</td><td>Recover 2, 1, 5</td></tr>
+    <tr><th>8</th><td>Share nine units instead of ten</td><td>Reject five. Each reading can reach only four.</td></tr>
+    </tbody></table>
+    <details><summary>Compare paths · 32 runs per step</summary>
+    <table><thead><tr><th>Path</th>{''.join(f'<th>{i}</th>' for i in range(1, 9))}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches. Steps use the preceding worker recording
+    until the explicit restart. A missing recording leaves dependent steps untested.
+    The two batches overlap and carry no ranking points.</p>
+    <p>See how the allowed maximum changes replay in
+    <a href="implementation-java.html#guide-can-two-items-fit-under-a-limit-of-256">Java</a> and
+    <a href="implementation-typescript.html#guide-why-does-66-work-when-65-fails">TypeScript</a>.</p>
+    <p><a href="{BLOB}/properties/reports/count-chain-before.json">Earlier Pharo and Python results</a> ·
+    <a href="{BLOB}/properties/reports/count-chain.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/count-chain-fresh.json">Second batch</a></p></details>
+    <details><summary>Read the executable property</summary>{code}</details></details>'''
+
+
 def marker_chain_law(data):
     latest = json.loads((ROOT / 'properties/reports/marker-chain.json').read_text())
     history = json.loads((ROOT / 'properties/reports/marker-recheck.json').read_text())
@@ -2196,6 +2258,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {count_chain_law(data)}
     {marker_chain_law(data)}
     {variable_marker_law(data)}
     {signed_battery_law(data)}

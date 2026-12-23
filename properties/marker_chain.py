@@ -90,11 +90,11 @@ def measure(command, rows):
     return result
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+def run_campaign(campaign, seed, description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--seed', type=int, default=8423171)
+    parser.add_argument('--seed', type=int, default=seed)
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
@@ -108,3 +108,7 @@ if __name__ == '__main__':
             result = report['workers'][key] = job.result()
             print(key, sum(g['exact'] for g in result['counts'].values()), result['first'], flush=True)
     args.out.write_text(json.dumps(report, indent=2)+'\n')
+
+
+if __name__ == '__main__':
+    run_campaign(campaign, 8423171, __doc__)

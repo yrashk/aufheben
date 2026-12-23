@@ -1,0 +1,76 @@
+{
+  "seed": 8423201,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "3a8242fd5fbead1832d1dc6815bffc7e40715e5f",
+  "sha256": "4d03c77737250d084e63e082690ca5b22fa608f48c6aa0eeec8e6cd9b4601b4d",
+  "workers": {
+    "smalltalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    }
+  }
+}

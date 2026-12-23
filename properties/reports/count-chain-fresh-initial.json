@@ -1,0 +1,1559 @@
+{
+  "seed": 8423204,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "259868e7f7b1728acb3466e2029ed181610db8de",
+  "sha256": "9ca552051fec6b43363ccba5906bff8f06f47670b751e99ddd13497409ec3606",
+  "workers": {
+    "racket": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "python": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "python-frontend": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ruby": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ruby-meganemura-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "julia": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "clojure": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "clojure-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "typescript": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "sbcl": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "csharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "fsharp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "haskell": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "lean": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "plain": {
+          "exact": 12,
+          "untested": 4
+        },
+        "raise": {
+          "exact": 12,
+          "untested": 4
+        },
+        "cut": {
+          "exact": 12,
+          "untested": 4
+        },
+        "missing": {
+          "exact": 12,
+          "untested": 4
+        },
+        "restart": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "narrow": {
+          "exact": 12,
+          "untested": 4
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            3,
+            32768,
+            16,
+            8
+          ],
+          "sized"
+        ]
+      }
+    },
+    "nassersala": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "plain": {
+          "exact": 12,
+          "untested": 4
+        },
+        "raise": {
+          "exact": 12,
+          "untested": 4
+        },
+        "cut": {
+          "exact": 12,
+          "untested": 4
+        },
+        "missing": {
+          "exact": 12,
+          "untested": 4
+        },
+        "restart": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "narrow": {
+          "exact": 12,
+          "untested": 4
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            3,
+            32768,
+            16,
+            8
+          ],
+          "sized"
+        ]
+      }
+    },
+    "semantical": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "plain": {
+          "exact": 12,
+          "untested": 4
+        },
+        "raise": {
+          "exact": 12,
+          "untested": 4
+        },
+        "cut": {
+          "exact": 12,
+          "untested": 4
+        },
+        "missing": {
+          "exact": 12,
+          "untested": 4
+        },
+        "restart": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "narrow": {
+          "exact": 12,
+          "untested": 4
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            3,
+            32768,
+            16,
+            8
+          ],
+          "sized"
+        ]
+      }
+    },
+    "blood": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "odin": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "plain": {
+          "exact": 12,
+          "untested": 4
+        },
+        "raise": {
+          "exact": 12,
+          "untested": 4
+        },
+        "cut": {
+          "exact": 12,
+          "untested": 4
+        },
+        "missing": {
+          "exact": 12,
+          "untested": 4
+        },
+        "restart": {
+          "exact": 12,
+          "replay:error": 4
+        },
+        "narrow": {
+          "exact": 12,
+          "untested": 4
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            3,
+            32768,
+            16,
+            8
+          ],
+          "sized"
+        ]
+      }
+    },
+    "go": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "zig": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "nim": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "erlang": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "elixir": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "elixir-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "ocaml": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "ocaml-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "v": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "cpp": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "cpp-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "rust": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "rust-adapted": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "java": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "plain": {
+          "exact": 10,
+          "untested": 6
+        },
+        "raise": {
+          "exact": 10,
+          "untested": 6
+        },
+        "cut": {
+          "exact": 10,
+          "untested": 6
+        },
+        "missing": {
+          "exact": 10,
+          "untested": 6
+        },
+        "restart": {
+          "exact": 10,
+          "replay:error": 6
+        },
+        "narrow": {
+          "exact": 10,
+          "untested": 6
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            255,
+            154
+          ],
+          "sized"
+        ]
+      }
+    },
+    "clever": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "dart": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "prolog": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "logtalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "smalltalk": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "exact": 16
+        },
+        "plain": {
+          "exact": 16
+        },
+        "raise": {
+          "exact": 16
+        },
+        "cut": {
+          "exact": 16
+        },
+        "missing": {
+          "exact": 16
+        },
+        "restart": {
+          "exact": 16
+        },
+        "narrow": {
+          "exact": 16
+        }
+      },
+      "first": {}
+    },
+    "pascal": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "ada": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "fortran": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "cobol": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    },
+    "lira": {
+      "counts": {
+        "restore": {
+          "exact": 16
+        },
+        "sized": {
+          "replay:error": 16
+        },
+        "plain": {
+          "untested": 16
+        },
+        "raise": {
+          "untested": 16
+        },
+        "cut": {
+          "untested": 16
+        },
+        "missing": {
+          "untested": 16
+        },
+        "restart": {
+          "replay:error": 16
+        },
+        "narrow": {
+          "untested": 16
+        }
+      },
+      "first": {
+        "replay:error": [
+          [
+            2,
+            1,
+            5
+          ],
+          "sized"
+        ]
+      }
+    }
+  }
+}

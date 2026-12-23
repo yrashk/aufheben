@@ -1,0 +1,4209 @@
+{
+  "seed": 1493203,
+  "cases": 32,
+  "control": false,
+  "batches": [
+    {
+      "family": "clone-streams",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "streams",
+            "lo": 0,
+            "hi": 1,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791154242,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -69,
+            "hi": 214,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791154597,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -83,
+            "hi": 198,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791153769,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -7,
+            "hi": 102,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791154589,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -54,
+            "hi": 112,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374250167214478,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": 0,
+            "hi": 255,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791157194,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -26,
+            "hi": 60,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "boolean",
+                3
+              ],
+              [
+                "boolean",
+                4
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ]
+          },
+          "seed": 1363374988791153676,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -3,
+            "hi": 4,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791154287,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -81,
+            "hi": 149,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791156529,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -90,
+            "hi": 90,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988790954945,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -90,
+            "hi": 90,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988790954945,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -78,
+            "hi": 229,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791153730,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -78,
+            "hi": 229,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791153730,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -78,
+            "hi": 229,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791153730,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -26,
+            "hi": 6,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791156423,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -84,
+            "hi": 143,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791168203,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -94,
+            "hi": 250,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "clone",
+                5
+              ],
+              [
+                "int",
+                6
+              ],
+              [
+                "int",
+                4
+              ]
+            ]
+          },
+          "seed": 1363709533363560086,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -4,
+            "hi": 3,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "boolean",
+                4
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ]
+          },
+          "seed": 1363374988791149538,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -13,
+            "hi": 78,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                3
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791154372,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -13,
+            "hi": 78,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791154372,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -57,
+            "hi": 240,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791154241,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -2,
+            "hi": 107,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                3
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791153841,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -2,
+            "hi": 107,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                3
+              ],
+              [
+                "int",
+                3
+              ],
+              [
+                "int",
+                2
+              ]
+            ]
+          },
+          "seed": 1363374988791153841,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -35,
+            "hi": 1,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                3
+              ]
+            ]
+          },
+          "seed": 1363374988791154276,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -35,
+            "hi": 1,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                3
+              ]
+            ]
+          },
+          "seed": 1363374988791154276,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -35,
+            "hi": 1,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                3
+              ]
+            ]
+          },
+          "seed": 1363374988791154276,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -4,
+            "hi": 38,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791153758,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -4,
+            "hi": 38,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791153758,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -41,
+            "hi": 41,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363375035119014905,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -41,
+            "hi": 41,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363375035119014905,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -40,
+            "hi": 150,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791225142,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -51,
+            "hi": 6,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                1
+              ]
+            ]
+          },
+          "seed": 1363374988791120642,
+          "budget": 64
+        }
+      ]
+    },
+    {
+      "family": "clone-failures",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "streams",
+            "lo": 0,
+            "hi": 1,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 0
+          },
+          "seed": 12764089808114352727,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -52,
+            "hi": 38,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 19
+          },
+          "seed": 12764089808114352734,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -42,
+            "hi": 104,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 30
+          },
+          "seed": 12764089808114352782,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -18,
+            "hi": 93,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 66
+          },
+          "seed": 12764089808114352805,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -18,
+            "hi": 229,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 31
+          },
+          "seed": 12764089808114359720,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -95,
+            "hi": 240,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                3
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                3
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 214
+          },
+          "seed": 12764089807372152460,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -29,
+            "hi": 227,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 51
+          },
+          "seed": 12764089808114374538,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -73,
+            "hi": 88,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 50
+          },
+          "seed": 12764089808114352868,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -15,
+            "hi": 6,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 4
+          },
+          "seed": 12764089808114352261,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -60,
+            "hi": 204,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 62
+          },
+          "seed": 12764089808114352703,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -6,
+            "hi": 63,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 32
+          },
+          "seed": 12764089808105255783,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -6,
+            "hi": 63,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 32
+          },
+          "seed": 12764089808105255783,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -83,
+            "hi": 113,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 28
+          },
+          "seed": 5682654265595198889,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -83,
+            "hi": 113,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 28
+          },
+          "seed": 5682654265595198889,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -83,
+            "hi": 113,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 28
+          },
+          "seed": 5682654265595198889,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": 0,
+            "hi": 67,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 36
+          },
+          "seed": 12764089808116824751,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -7,
+            "hi": 210,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 130
+          },
+          "seed": 12764089808114352503,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -8,
+            "hi": 219,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 186
+          },
+          "seed": 12764089808114352723,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -48,
+            "hi": 62,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 51
+          },
+          "seed": 12764089808114352552,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -16,
+            "hi": 194,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                5
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 127
+          },
+          "seed": 12764089808114356899,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -16,
+            "hi": 194,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 127
+          },
+          "seed": 12764089808114356899,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -97,
+            "hi": 32,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 24
+          },
+          "seed": 12764089808114353108,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -97,
+            "hi": 32,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 24
+          },
+          "seed": 12764089808114353108,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -97,
+            "hi": 32,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 24
+          },
+          "seed": 12764089808114353108,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -97,
+            "hi": 32,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "fail_at": 24
+          },
+          "seed": 12764089808114353108,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -97,
+            "hi": 32,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "boolean",
+                2
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 24
+          },
+          "seed": 12764089808114353108,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -96,
+            "hi": 63,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "fail_at": 53
+          },
+          "seed": 12764089808114352858,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -96,
+            "hi": 63,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "fail_at": 53
+          },
+          "seed": 12764089808114352858,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -27,
+            "hi": 135,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 76
+          },
+          "seed": 12764089808114352727,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -27,
+            "hi": 135,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 76
+          },
+          "seed": 12764089808114352727,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -27,
+            "hi": 135,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                0
+              ],
+              [
+                "boolean",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 76
+          },
+          "seed": 12764089808114352727,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "lo": -27,
+            "hi": 135,
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "boolean",
+                0
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                1
+              ],
+              [
+                "int",
+                2
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "fail_at": 76
+          },
+          "seed": 12764089808114352727,
+          "budget": 10
+        }
+      ]
+    },
+    {
+      "family": "clone-shrink",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 1,
+            "fail_at": 0,
+            "shrink": true
+          },
+          "seed": 5718060553727999596,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 250,
+            "fail_at": 40,
+            "shrink": true
+          },
+          "seed": 5718060553728095653,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 136,
+            "fail_at": 103,
+            "shrink": true
+          },
+          "seed": 5718060553735422039,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 285,
+            "fail_at": 280,
+            "shrink": true
+          },
+          "seed": 5718060553728452658,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 127,
+            "fail_at": 15,
+            "shrink": true
+          },
+          "seed": 5718060553727967635,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 15,
+            "fail_at": 3,
+            "shrink": true
+          },
+          "seed": 5718060553727999603,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 219,
+            "fail_at": 8,
+            "shrink": true
+          },
+          "seed": 5718060553728410453,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 142,
+            "fail_at": 128,
+            "shrink": true
+          },
+          "seed": 5429830177576287853,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 511,
+            "fail_at": 6,
+            "shrink": true
+          },
+          "seed": 5718060553727999574,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 155,
+            "fail_at": 81,
+            "shrink": true
+          },
+          "seed": 5718060553727999741,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 90,
+            "fail_at": 85,
+            "shrink": true
+          },
+          "seed": 5718060553744539999,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 273,
+            "fail_at": 15,
+            "shrink": true
+          },
+          "seed": 5718060553727999719,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 36,
+            "fail_at": 10,
+            "shrink": true
+          },
+          "seed": 5718060553727968433,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 465,
+            "fail_at": 158,
+            "shrink": true
+          },
+          "seed": 5718060553727995301,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 312,
+            "fail_at": 190,
+            "shrink": true
+          },
+          "seed": 5718060553727999544,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 328,
+            "fail_at": 119,
+            "shrink": true
+          },
+          "seed": 5718060554200758376,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 277,
+            "fail_at": 154,
+            "shrink": true
+          },
+          "seed": 5718060553727994037,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 186,
+            "fail_at": 136,
+            "shrink": true
+          },
+          "seed": 5718060553727972304,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 1,
+            "fail_at": 0,
+            "shrink": true
+          },
+          "seed": 5718060553727999942,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 2,
+            "fail_at": 2,
+            "shrink": true
+          },
+          "seed": 5718060553727999594,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 180,
+            "fail_at": 80,
+            "shrink": true
+          },
+          "seed": 5718060553852128758,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 128,
+            "fail_at": 67,
+            "shrink": true
+          },
+          "seed": 12728683519981552019,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 236,
+            "fail_at": 43,
+            "shrink": true
+          },
+          "seed": 5718060553727999564,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 64,
+            "fail_at": 18,
+            "shrink": true
+          },
+          "seed": 5718060553676359892,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 28,
+            "fail_at": 4,
+            "shrink": true
+          },
+          "seed": 5718060553727999852,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 230,
+            "fail_at": 0,
+            "shrink": true
+          },
+          "seed": 5718060553732620469,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 2,
+            "fail_at": 0,
+            "shrink": true
+          },
+          "seed": 5718060553727992211,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 212,
+            "fail_at": 212,
+            "shrink": true
+          },
+          "seed": 5718060553853989649,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 94,
+            "fail_at": 1,
+            "shrink": true
+          },
+          "seed": 5718060553728145699,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 272,
+            "fail_at": 31,
+            "shrink": true
+          },
+          "seed": 5718060553727998468,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 0,
+            "hi": 32,
+            "fail_at": 19,
+            "shrink": true
+          },
+          "seed": 5718060553727998942,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 0,
+            "hi": 272,
+            "fail_at": 104,
+            "shrink": true
+          },
+          "seed": 12728683519981552019,
+          "budget": 31
+        }
+      ]
+    },
+    {
+      "family": "clone-window",
+      "cases": 32,
+      "failures": 0,
+      "findings": [],
+      "inputs": [
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 0,
+            "hi": 0,
+            "fail_at": 0,
+            "fail_through": 0,
+            "shrink": true
+          },
+          "seed": 17118775373051198081,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -32,
+            "hi": 53,
+            "fail_at": 1,
+            "fail_through": 36,
+            "shrink": true
+          },
+          "seed": 17118775373051196332,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 396,
+            "hi": 402,
+            "fail_at": 400,
+            "fail_through": 402,
+            "shrink": true
+          },
+          "seed": 17118775373010874248,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 512,
+            "hi": 778,
+            "fail_at": 588,
+            "fail_through": 680,
+            "shrink": true
+          },
+          "seed": 17118775537486012691,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 7,
+            "hi": 134,
+            "fail_at": 13,
+            "fail_through": 84,
+            "shrink": true
+          },
+          "seed": 17118775373051196798,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 293,
+            "hi": 604,
+            "fail_at": 298,
+            "fail_through": 307,
+            "shrink": true
+          },
+          "seed": 16160575609015435265,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 404,
+            "hi": 599,
+            "fail_at": 446,
+            "fail_through": 497,
+            "shrink": true
+          },
+          "seed": 17118775373051186648,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": -5,
+            "hi": 1,
+            "fail_at": 0,
+            "fail_through": 1,
+            "shrink": true
+          },
+          "seed": 17118775373051197953,
+          "budget": 64
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 478,
+            "hi": 909,
+            "fail_at": 490,
+            "fail_through": 511,
+            "shrink": true
+          },
+          "seed": 17118775373051132544,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -466,
+            "hi": -462,
+            "fail_at": -466,
+            "fail_through": -464,
+            "shrink": true
+          },
+          "seed": 17118775372632302827,
+          "budget": 8
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": -501,
+            "hi": 104,
+            "fail_at": -15,
+            "fail_through": 4,
+            "shrink": true
+          },
+          "seed": 17118775373051198337,
+          "budget": 12
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": -544,
+            "hi": -31,
+            "fail_at": -196,
+            "fail_through": -60,
+            "shrink": true
+          },
+          "seed": 17112416943169843153,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": -360,
+            "hi": 249,
+            "fail_at": 71,
+            "fail_through": 136,
+            "shrink": true
+          },
+          "seed": 17118775373051198338,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": -494,
+            "hi": -16,
+            "fail_at": -170,
+            "fail_through": -79,
+            "shrink": true
+          },
+          "seed": 17118775373051199429,
+          "budget": 9
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -129,
+            "hi": 118,
+            "fail_at": -14,
+            "fail_through": 2,
+            "shrink": true
+          },
+          "seed": 17118762118143801840,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -421,
+            "hi": -321,
+            "fail_at": -339,
+            "fail_through": -323,
+            "shrink": true
+          },
+          "seed": 17118775373051198083,
+          "budget": 2
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": -15,
+            "hi": -8,
+            "fail_at": -11,
+            "fail_through": -10,
+            "shrink": true
+          },
+          "seed": 17118775373051196798,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -127,
+            "hi": -122,
+            "fail_at": -122,
+            "fail_through": -122,
+            "shrink": true
+          },
+          "seed": 17118775373051189889,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -243,
+            "hi": 160,
+            "fail_at": -144,
+            "fail_through": -106,
+            "shrink": true
+          },
+          "seed": 17118775373051018519,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 0,
+            "hi": 0,
+            "fail_at": 0,
+            "fail_through": 0,
+            "shrink": true
+          },
+          "seed": 17118775373051198081,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": 53,
+            "hi": 342,
+            "fail_at": 79,
+            "fail_through": 250,
+            "shrink": true
+          },
+          "seed": 17118775373051043306,
+          "budget": 11
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "int",
+                3
+              ]
+            ],
+            "lo": 255,
+            "hi": 270,
+            "fail_at": 269,
+            "fail_through": 270,
+            "shrink": true
+          },
+          "seed": 17118775373051648805,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 190,
+            "hi": 334,
+            "fail_at": 302,
+            "fail_through": 313,
+            "shrink": true
+          },
+          "seed": 17118775373059922517,
+          "budget": 33
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -222,
+            "hi": 379,
+            "fail_at": 90,
+            "fail_through": 127,
+            "shrink": true
+          },
+          "seed": 17118775373051196296,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -139,
+            "hi": 34,
+            "fail_at": 33,
+            "fail_through": 34,
+            "shrink": true
+          },
+          "seed": 17118775373053685722,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": 2,
+            "hi": 865,
+            "fail_at": 333,
+            "fail_through": 620,
+            "shrink": true
+          },
+          "seed": 17118775373049110534,
+          "budget": 32
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 128,
+            "hi": 579,
+            "fail_at": 313,
+            "fail_through": 314,
+            "shrink": true
+          },
+          "seed": 17118775373051197953,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -327,
+            "hi": 32,
+            "fail_at": -267,
+            "fail_through": 0,
+            "shrink": true
+          },
+          "seed": 17118775372994429459,
+          "budget": 10
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -176,
+            "hi": -107,
+            "fail_at": -141,
+            "fail_through": -120,
+            "shrink": true
+          },
+          "seed": 17118775373200283732,
+          "budget": 31
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "clone",
+                2
+              ],
+              [
+                "clone",
+                3
+              ],
+              [
+                "int",
+                4
+              ]
+            ],
+            "lo": -512,
+            "hi": -497,
+            "fail_at": -503,
+            "fail_through": -497,
+            "shrink": true
+          },
+          "seed": 17118775373060279393,
+          "budget": 1
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "int",
+                1
+              ]
+            ],
+            "lo": -193,
+            "hi": -93,
+            "fail_at": -103,
+            "fail_through": -98,
+            "shrink": true
+          },
+          "seed": 17118775373051197292,
+          "budget": 3
+        },
+        {
+          "program": {
+            "kind": "streams",
+            "steps": [
+              [
+                "clone",
+                0
+              ],
+              [
+                "clone",
+                1
+              ],
+              [
+                "int",
+                2
+              ]
+            ],
+            "lo": 4,
+            "hi": 67,
+            "fail_at": 44,
+            "fail_through": 54,
+            "shrink": true
+          },
+          "seed": 17118775373052478858,
+          "budget": 9
+        }
+      ]
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8"
+}

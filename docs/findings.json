@@ -2359,6 +2359,20 @@
       "title": "Two interrupted list reductions looked alike in Pharo",
       "case": "Generate lists of zeros and ones of length 1 to 10. Fail when the sum reaches one. Use budget one and seed 12128749746589185329.",
       "body": "At callback 12 neither engine delivers a list. Rust records **19 choices**. Pharo left off the last continuation flag when the extension budget ran out.\n\nNow raise the minimum length to two and use seed `12128749746589177137`. Callbacks 17 and 18 both end on the same three choices. Pharo collapsed the two interruptions during deletion. Matching the smallest list would miss both errors.\n\n[Reduced examples](properties/reports/pharo-list-before.json) · [Native checks](implementations/smalltalk/ListShrinkTests.st) · [Fresh campaign](properties/reports/pharo-list.json)"
+    },
+    {
+      "id": "F268",
+      "category": "Replay",
+      "title": "Pharo accepted a recording after the predicate disappeared",
+      "case": "Replay zero from AAEAAAAACgEAAAAA with the generator fixed to zero. Remove the failure condition.",
+      "body": "The pinned Python oracle raises `DidNotReproduce`. Pharo returned a passing event both for the integer and for the map `2x + 1`. The comparison protocol distinguishes two situations.\n\n- **Change the condition.** A callback still runs. Its result may now be a pass, and the worker must return the observed choices.\n- **Remove the condition.** The worker must report that the failure cannot be reproduced.\n\nPharo now rejects the second request. [Earlier responses](properties/reports/pharo-removed-before.json) · [Native regression](implementations/smalltalk/Tests.st) · [Replay controls](properties/reports/pharo-counted-strict.json)"
+    },
+    {
+      "id": "F269",
+      "category": "Counted draws",
+      "title": "A large maximum ruled out a short recording",
+      "case": "Replay the single choice zero with maximum 66. The count is zero, so no more choices are needed.",
+      "body": "The pinned core accepts this recording. A limit on generating long sequences also blocked replay in several native implementations. Shrinking only the maximum isolated the first rejected value at **66** in native Rust and **1,025** in Lean.\n\nJava and TypeScript also stopped at 65. They now check the recorded count against the available choices before reading the suffix. Their generation limit stays at 65. The native Rust and Lean limits remain open.\n\nTry a second example with two entries in [Java](implementations/java/README.md#can-two-items-fit-under-a-limit-of-256) or [TypeScript](implementations/typescript/README.md#why-does-66-work-when-65-fails).\n\n[Reduced requests](properties/reports/count-bound.json) · [Before repair](properties/reports/count-chain-initial.json) · [After repair](properties/reports/count-chain.json)"
     }
   ]
 }
