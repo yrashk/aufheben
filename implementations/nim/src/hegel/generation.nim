@@ -78,11 +78,20 @@ proc flag(tc: TestCase, q: float, forced = -1, collection = false): bool =
 proc probability*(a,b: int): float =
   if a == b: 0.99 else: 1.0 - 1.0/(2.0 + min(max(a,5).float, (b-a)/2))
 
+proc forceSlot(tc: TestCase, value: bool) =
+  # A forced decision occupies one position independent of the recorded kind.
+  # Fill a missing final stop, but never fill a gap left by a required draw.
+  if tc.strict:
+    let i = tc.nodes.len
+    if i == tc.prefix.len: tc.prefix.add(%value)
+    elif i < tc.prefix.len: tc.prefix[i] = %value
+
 proc more(tc: TestCase, p: JsonNode, i: int, stop = false): bool =
   let a = p["minimum"].asInt
   let b = p["maximum"].asInt
   if a == b: return i < a
   let forced = if stop or i >= b: 0 elif i < a: 1 else: -1
+  if forced >= 0: tc.forceSlot(forced == 1)
   tc.flag(probability(a,b), forced, true)
 
 proc label(p: JsonNode): string =

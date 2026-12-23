@@ -447,10 +447,15 @@ pub fn replayEvent(p: Program, settings: Settings, blob: []const u8) !Event {
         if (p.kind == .filter and i > 0 and @rem(prefix.values[i - 1], p.divisor) != 0) break;
         if ((p.kind == .flatmap or p.kind == .counted) and i > 0 and i > prefix.values[0]) break;
         if (if (i % p.width() == 0) p.continuation() else null) |c| {
-            const marker = try records.at(pos);
+            const index = i / p.width();
+            if (c.forced(index)) {
+                if (index >= c.minimum) break;
+            } else {
+                const marker = try records.at(pos);
+                if (marker != .boolean) return error.InvalidReplay;
+                if (!marker.boolean) break;
+            }
             pos += 1;
-            if (marker != .boolean or (c.forced(i / p.width()) and marker.boolean != (i / p.width() < c.minimum))) return error.InvalidReplay;
-            if (!marker.boolean) break;
         } else if (i == p.length()) break;
         const leaf = p.part(i);
         if (leaf.kind != .constant) {

@@ -233,7 +233,10 @@ impl TestCase {
     fn more(&self, p: f64, n: usize, min: usize, max: usize) -> bool {
         let mut s = self.0.lock();
         let forced = n < min || n >= max;
-        let value = match s.next() {
+        // Explicit replay reconstructs forced markers. Shrink trials still
+        // need s.next() to interrupt a truncated candidate.
+        let record = if forced && s.phase == Phase::Final { None } else { s.next() };
+        let value = match record {
             Some(Value::Flag(b)) if !forced || b == (n < max) => b,
             Some(_) if s.phase == Phase::Generate => n < max,
             Some(_) => panic!("incompatible continuation"),

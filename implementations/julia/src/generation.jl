@@ -83,6 +83,7 @@ function more!(tc,p,n,stop=false)
     a,b = p["minimum"],p["maximum"]
     a == b && return n < a
     forced = stop || n >= b ? false : n < a ? true : nothing
+    forced !== nothing && force_slot!(tc, forced)
     flag!(tc,probability(a,b),forced,true)
 end
 

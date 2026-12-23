@@ -30,13 +30,13 @@ end
 
 # Forced positions ignore the recorded value. Normalize only the local
 # replay buffer so strict validation still checks all ordinary choices.
-function forced_tree_stop!(tc)
+function force_slot!(tc, value)
     tc.strict || return
     i = length(tc.nodes)+1
     if i == length(tc.prefix)+1
-        push!(tc.prefix,false)
+        push!(tc.prefix,value)
     else
-        tc.prefix[i] = false
+        tc.prefix[i] = value
     end
 end
 
@@ -68,7 +68,7 @@ function tree!(tc,p)
             boundary,middle,_ = profile(effective(),depth,tail)
             level < boundary ? 0.95 : level == boundary ? middle : tail
         end
-        q == 0 && forced_tree_stop!(tc)
+        q == 0 && force_slot!(tc, false)
         branch = span(()->flag!(tc,q,q == 0 ? false : nothing),tc,"bool")
         if !branch
             leaves >= maximum && throw(Retry())
@@ -86,7 +86,7 @@ function tree!(tc,p)
             forced = reprices >= 2
             retry = leaves*2 < effective() <= 2*last(profile(effective(),depth,0.0))
             if forced
-                forced_tree_stop!(tc)
+                force_slot!(tc, false)
                 retry = false
             elseif length(tc.nodes)<length(tc.prefix)
                 retry = tc.prefix[length(tc.nodes)+1] !== false

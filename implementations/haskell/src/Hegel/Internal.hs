@@ -26,7 +26,7 @@ value (BoolNode _ x) = Flag x
 value (ContinuationNode _ _ x) = Flag x
 
 data Collection = ListBounds Int Int | Counted Int Bool deriving Eq
-data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, collectionShape :: Maybe Collection, spans :: [(Text,[(Int,Int)])] }
+data Context = Context { source :: Source, replaying :: Bool, nodes :: [Node], journal :: [Note], position :: !Int, collectionShape :: Maybe Collection, spans :: [(Text,[(Int,Int)])] }
 type TC = IORef Context
 newtype Gen a = Gen (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad)
 newtype Property a = Property (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad,MonadIO,MonadFail)
@@ -60,7 +60,11 @@ groups :: Context -> [[(Int,Int)]]
 groups ctx = [g | (_,ranges) <- reverse ctx.spans, let g = Set.toAscList (Set.fromList ranges), length g > 1]
 
 choose :: Value -> Value -> (S.Stream -> (Value,S.Stream)) -> (Value -> Maybe Node) -> Gen Value
-choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
+choose = chooseWith Nothing
+
+-- Only explicit replay can supply an absent forced continuation.
+chooseWith :: Maybe Value -> Value -> Value -> (S.Stream -> (Value,S.Stream)) -> (Value -> Maybe Node) -> Gen Value
+chooseWith forced simplest repair draw validate = Gen $ ReaderT $ \tc -> do
   ctx <- readIORef tc
   (x,next) <- case ctx.source of
     Simple -> pure (simplest, Simple)
@@ -73,6 +77,7 @@ choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
             Nothing -> repair
             Just _ -> v
       pure (candidate, Prefix vs s)
+    Replay vs | ctx.replaying, Just v <- forced -> pure (v, Replay (drop 1 vs))
     Replay [] -> throwIO Overrun
     Replay (v:vs) -> pure (v, Replay vs)
   case validate x of

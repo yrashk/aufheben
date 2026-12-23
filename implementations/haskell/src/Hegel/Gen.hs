@@ -256,7 +256,8 @@ collection initial insertNew lo hi element
 continuation :: Int -> Int -> Int -> Bool -> Gen Bool
 continuation lo hi i exhausted
   | lo == hi = pure (i < hi)
-  | otherwise = (== Flag True) <$> choose (Flag required) (Flag (not stop)) draw validNode
+  | otherwise = (== Flag True) <$> chooseWith (if forced then Just (Flag required) else Nothing)
+      (Flag required) (Flag (not stop)) draw validNode
   where
     gap = P.min (fromIntegral (P.max lo 5)) (fromIntegral (hi-lo)/2)
     p = 1 - 1/(2+gap)

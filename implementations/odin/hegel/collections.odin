@@ -155,7 +155,7 @@ collection_more :: proc(tc: ^Test_Case, coll: Collection) -> bool {
     if c.lo!=c.hi {
         s := tc._case
         forced := more || stop || c.count>=c.hi
-        if s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
+        if !(s.capturing && forced) && s.replay && (s.stream==nil || len(s.nodes)<len(s.tape)) {
             v := next_value(tc)
             if s.stream==nil && (!v.flag || forced && (v.x==1)!=more) {abort(tc,.Overrun)}
             if !forced {more = !v.flag || v.x==1}

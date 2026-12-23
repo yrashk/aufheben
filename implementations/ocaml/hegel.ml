@@ -110,9 +110,9 @@ let compatible a b = match a,b with
 
 module Generators = struct
   let composite draw tc = ensure_open tc; draw tc
-  (* A forced tree choice owns its position even if replay has no value
+  (* A forced choice owns its position even if replay has no value
      there. The decision is supplied by the generator. *)
-  let forced_tree tc =
+  let consume_forced tc =
     ensure_open tc;
     match tc.tape with Some (_::xs) -> tc.tape <- Some xs | _ -> ()
 
@@ -122,7 +122,7 @@ module Generators = struct
       if tc.depth > 0 && tc.tape = Some [] && tc.phase <> Generate then (
         if labeled then mark ~empty:true tc "boolean";
         mark ~empty:true tc "bool");
-      let v = if not labeled && p = 0. then (forced_tree tc; false) else match next tc with
+      let v = if not labeled && p = 0. then (consume_forced tc; false) else match next tc with
         | Some (Tape.Flag b) when (p > 0. && p < 1.) || b = (p = 1.) -> b
         | Some _ when tc.phase = Generate -> p > 0.
         | Some _ -> raise Did_not_reproduce
@@ -155,7 +155,7 @@ module Generators = struct
   (* A completed attempt ends with a recorded decision, without a new
      random draw. A replayed flag takes precedence over recomputation. *)
   let tree_retry tc forced proposed =
-    let x = if forced then (forced_tree tc; false) else match next tc with
+    let x = if forced then (consume_forced tc; false) else match next tc with
       | Some (Tape.Flag b) -> b
       | Some _ when tc.phase = Generate -> not forced
       | Some _ -> raise Did_not_reproduce
@@ -366,7 +366,8 @@ module Generators = struct
       if stop && i < min_size then raise Interrupted;
       if min_size = limit then i < limit else
       let forced = i < min_size || stop || i >= limit in
-      let v = match next tc with
+      let v = if forced && tc.phase = Final then (consume_forced tc; i < min_size)
+      else match next tc with
         | Some (Tape.Flag b) when not forced || b = (i < min_size) -> b
         | Some _ when tc.phase = Generate -> not forced || i < min_size
         | Some _ -> raise Did_not_reproduce

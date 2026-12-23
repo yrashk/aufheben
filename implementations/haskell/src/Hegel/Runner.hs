@@ -40,7 +40,7 @@ sync e = case fromException e :: Maybe SomeAsyncException of
 
 invoke :: IORef Stats -> Observer -> Property () -> Text -> Source -> Bool -> IO Row
 invoke counts observe (Property body) phase src eligible = do
-  tc <- newIORef (Context src [] [] 0 Nothing [])
+  tc <- newIORef (Context src (phase == "final") [] [] 0 Nothing [])
   outcome <- tryJust sync (runReaderT body tc)
   ctx <- readIORef tc
   (status,key,msg) <- case outcome of
