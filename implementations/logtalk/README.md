@@ -263,6 +263,31 @@ basket contains three prices, `[4,3,1]`. It fails the minimum. The runner
 reduces it to an empty basket and returns `Token = "AAEAAAAACgEAAAAA"`.
 The 30 steps in `History` include confirmations and incomplete reads.
 
+### Does a free item make a basket empty?
+
+A closed checkout should accept only empty baskets. The
+[example objects](properties.lgt) include a judge that checks the item
+count, so a free item still fails.
+
+```logtalk
+:- object(empty_only).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N =:= 0 -> Verdict = pass ; Verdict = fail ).
+:- end_object.
+```
+
+```logtalk
+?- hegel::run_counted(counted(6,shared), 8, 1, empty_only,
+                      Steps, counterexample([0], Token)),
+   hegel::replay_counted(integer(0,6), shared, Token, [0]).
+```
+
+The initial basket costs two cents, one cent and one cent. An empty
+basket passes. A single item still fails, even when its price reaches
+zero. The recording holds `[1,0]`. The first number is the count and
+the second is the price. The replay returns just the prices, `[0]`.
+
 ## What if the receipt starts with a count?
 
 The till saves `[2,1,33,66]`. The first number says to read two prices.

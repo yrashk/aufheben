@@ -165,6 +165,16 @@ up to 16 fresh readings. A short recording can interrupt an attempt
 before the judge runs. The final step reopens a recording of count zero.
 
 Shrinking supports maxima through 65 when the empty sequence fails.
-Positive failing minima and element-dependent shrinking remain open.
+For a minimum count of one, see the next case.
 The [tests](tests.pl) check a filtered run at seed 42 and two successive
 reductions of repeated values at seed 7624080738303461111.
+
+## Keeping one reading
+
+When zero passes and one fails, the reducer supports maxima from 1 to 10.
+The failure interval can stop at any count through the maximum. After
+dropping extra readings the reducer tries the smallest value and checks
+neighboring counts. Changing the shared bound can force fresh draws.
+The native tests exercise an interrupted two-reading probe and a changed
+failure interval on the final recording. Larger failing minima and
+element-dependent shrinking remain open.

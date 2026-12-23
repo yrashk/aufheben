@@ -3,7 +3,7 @@ FIAT ?= /tmp/fiatasm
 build/worker: worker.c replay.h build/worker.o build/replay.o build/pack.o
 	$(CC) -O2 -Wall -Wextra $(filter-out %.h,$^) -Wl,-z,noexecstack -lm -l:libjson-c.so.5 -lgmp -lz -lcrypto -o $@
 
-build/%.o: %.fi hegel.fi integer.fi counted.fi reduce.fi
+build/%.o: %.fi hegel.fi integer.fi counted.fi reduce.fi single.fi
 	mkdir -p build
 	ln -sfn "$(abspath $(FIAT))/lib" build/lib
 	cp $^ build/

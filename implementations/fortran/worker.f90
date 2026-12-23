@@ -261,17 +261,17 @@ contains
     end do
   end subroutine
 
-  subroutine counted_failure(series,hi,sized,through,trace,status)
+  subroutine counted_failure(series,hi,sized,minimum,through,trace,status)
     type(counted_series),intent(inout)::series
     integer(wide),intent(in)::hi
     logical,intent(in)::sized
-    integer,intent(in)::through
+    integer,intent(in)::minimum,through
     character(:),allocatable,intent(inout)::trace
     character(:),allocatable,intent(out)::status
     type(counted_probe),allocatable::steps(:)
     character(:),allocatable::value,nodes,flag,blob
     integer::i
-    call series%reduce_to_empty(through,steps)
+    call series%reduce_window(minimum,through,steps)
     do i=1,size(steps)
        call counted_fields(steps(i)%draws,hi,sized,value,nodes)
        nodes='['//nodes//']'
@@ -293,7 +293,7 @@ contains
     type(dependent_series)::series
     type(counted_series)::counts
     integer,allocatable::readings(:)
-    integer::through
+    integer::minimum,through
     logical::sized,accepted,failing
     type(runner)::r
     type(test_case)::tc
@@ -307,11 +307,15 @@ contains
     if(field(s,'op','"run"')/='"run"')return
     program=field(s,'program','')
     kind=field(program,'kind','')
+    minimum=0
     through=-1
     if(index(s,'"fail_at":')/=0)then
-       if(kind/='"counted"'.or.field(program,'fail_at','')/='0')return
+       if(kind/='"counted"')return
+       x=number(field(program,'fail_at',''),ok)
+       if(.not.ok.or.x<0.or.x>1)return
+       minimum=int(x)
        x=number(field(program,'fail_through','65'),ok)
-       if(.not.ok.or.x<0)return
+       if(.not.ok.or.x<minimum)return
        through=int(min(x,int(max_generated_count,wide)))
     end if
     seed=number(field(s,'seed',''))
@@ -343,6 +347,7 @@ contains
     if((kind=='"tuple"'.or.kind=='"dependent"'.or.kind=='"affine"').and.multiple/=1)return
     if(kind=='"counted"')then
        if(lo/=0.or.hi>max_generated_count)return
+       if(minimum==1.and.(hi<1.or.hi>10.or.multiple/=1))return
        sized=field(program,'sized','false')=='true'
        call counts%start(seed,int(budget),int(hi),sized,int(min(multiple,int(max_generated_count+1,wide))))
     end if
@@ -378,7 +383,7 @@ contains
           node=integer_node(x,lo,hi)
        end if
        if(kind/='"counted"')accepted=mod(x,multiple)==0
-       failing=through>=0.and.accepted.and.x<=through
+       failing=accepted.and.x>=minimum.and.x<=through
        if(failing)then
           verdict='fail'
        else if(accepted)then
@@ -391,7 +396,7 @@ contains
        if(len(trace)>0)trace=trace//','
        trace=trace//'{"phase":"generate","draws":['//value//'],"choice_nodes":['//node//'],"verdict":"'//verdict//'"}'
        if(failing)then
-          call counted_failure(counts,hi,sized,through,trace,status)
+          call counted_failure(counts,hi,sized,minimum,through,trace,status)
           exit
        end if
        if(valid<10.and.invalid>=50.and..not.suppress)then

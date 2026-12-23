@@ -173,6 +173,26 @@ Look for an interrupted attempt with a count of 17. The reducer can
 generate only 16 extra readings per attempt. The missing reading keeps
 the predicate from running.
 
+### What if an empty sample passes?
+
+Suppose the meter should stay silent. Any sample with one to six
+readings fails. Reuse the declarations from the previous example and
+try the [second reduction](tests.f90) with seed one.
+
+```fortran
+call series%start(1_wide, 12, 6, .false.)
+call series%next(xs, accepted)
+call series%next(xs, accepted)
+call series%reduce_window(1, 6, history)
+```
+
+The first call returns an empty sample. The second returns
+`[5, 6, 5]`. Keeping just the first reading still exposes the problem.
+The smallest failure is a single reading of zero. Its recording
+`AAIAAAAACgEAAAABAAoBAAAAAA==` contains two choices, the count
+`1` and the reading `0`. Replay it with a failure threshold of two
+and the sample passes.
+
 ## How many readings fit?
 
 A meter saved four numbers, `2, 1, 33, 66`. The first number says how

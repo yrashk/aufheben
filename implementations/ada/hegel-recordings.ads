@@ -9,6 +9,8 @@ package Hegel.Recordings is
    end record;
 
    subtype Small_Natural is Natural range 0 .. 127;
+   type Small_Choices is array (Positive range <>) of Small_Natural;
+   function Save_Small (Values : Small_Choices) return Ada.Strings.Unbounded.Unbounded_String;
    function Save_Small (Value : Small_Natural) return Ada.Strings.Unbounded.Unbounded_String;
    --  Decode one integer, checking every declared record before returning.
    --  Constraint_Error indicates a malformed tape or an excluded value.

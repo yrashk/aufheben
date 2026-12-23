@@ -63,6 +63,8 @@ first failure.
 
 `hegel::run_counted/6` sends `judge(Count, Verdict)` to the property
 object. It uses the [shared reducer](../prolog/NATIVE.md#shrinking-a-count-to-zero)
-when zero fails and the upper bound is at most 65. Positive failing
-minima and element-dependent shrinking remain open. The object tests
-check rejection, failure and replay of the final empty basket.
+when zero fails and the upper bound is at most 65. When zero passes and one
+fails, the [single-item reducer](../prolog/NATIVE.md#keeping-one-reading)
+supports maxima from 1 to 10. The object tests check both the empty basket
+and a basket containing one free item. Larger failing minima and
+price-dependent shrinking remain open.

@@ -107,7 +107,6 @@ and a fresh varied-budget run at seed 8423258 covered `counted-draws`,
 `sized-draws` and `counted-filter`. All 192 historical and 144 fresh
 programs matched.
 
-
 ### Counted failures at zero
 
 [`ReduceToEmpty`](README.md#can-the-failure-survive-an-empty-sample)
@@ -119,8 +118,27 @@ try zero first.
 The history begins after the failing draw. It includes five confirmations,
 each reduction attempt with its acceptance flag, and the final reproduction.
 Counts above ten trigger a second sweep of nearby sizes. Each continuation
-may draw up to 16 fresh readings. Positive failing minima and predicates
-on the readings themselves remain open.
+may draw up to 16 fresh readings. Predicates on the readings themselves
+remain open.
 
 At seed 8423255 the varied-budget comparison matched 24 programs each
 for `counted-zero` and `counted-continuation`.
+
+### Counted failures at one
+
+[`ReduceWindow`](README.md#what-if-an-empty-sample-passes)
+takes the inclusive lower and upper bounds of the failure window.
+For a lower bound of one, generation supports maxima from 1 to 10,
+both sizing modes and an optional divisor of one. Larger divisors
+and higher failing minima remain open.
+
+The reducer first checks zero, keeps the first reading and tries
+lowering it. If the shared bound changes, the reducer draws one
+fresh reading for each retry. Longer requests are interrupted.
+The last shrink attempt marked accepted can differ from the final
+reproduction because an earlier probe already reached the minimum.
+
+At seed 8423265 all 32 varied-budget `counted-one` programs matched.
+An additional 220 runs covered every upper threshold at budgets one
+and twelve. All 164 failures replayed with both the original predicate
+and a raised threshold.

@@ -691,6 +691,7 @@ String _generateCounted(
   required int multipleOf,
   required bool sized,
   int? failThrough,
+  int failFrom = 0,
   void Function(TestCase, List<int>, bool)? observe,
 }) {
   if (maximum < 0 || maximum > 65 || cases < 1 || multipleOf <= 0) {
@@ -738,7 +739,8 @@ String _generateCounted(
     final passed = n % multipleOf == 0;
     observe?.call(tc, List.unmodifiable(tape), passed);
     if (passed) {
-      if (failThrough != null && n <= failThrough) return 'fail';
+      if (failThrough != null && n >= failFrom && n <= failThrough)
+        return 'fail';
       accept(values);
       valid++;
       if (proposal == null && valid >= 10 && n > 0) {

@@ -16,6 +16,9 @@ report_limit:
     rem r5, r6
     set r4, 1
     jne r5, 0, report_ready
+    ld r5, [s0 + 2288]
+    set r4, 0
+    jlt r3, r5, report_ready
     ld r5, [s0 + 2240]
     set r4, 2
     jle r3, r5, report_ready
@@ -26,7 +29,7 @@ report_ready:
     dev 3
     return
 
-; The lower end of the failure interval is zero. Keep the failing tape
+; Keep the failing tape
 ; in s1 and use the proposal buffer in s4 for all reductions.
 reduce_count:
     mov s1, s3
@@ -41,6 +44,8 @@ repeat_count:
     call report_count
     sub s3, 1
     jne s3, 0, repeat_count
+    ld r0, [s0 + 2288]
+    jeq r0, 1, single_start
     jeq s2, 0, begin_sweeps
     jle s2, 10, reduce_small
     ; Probe one small element at a time, restoring it after the call.
@@ -164,14 +169,28 @@ count_final:
     set r1, 1
     set r2, 4
     call report_count
-    ; Uncompressed V1 envelope with a single one-byte integer.
-    set r0, 1
+count_encode:
+    ; These minima contain only integers with one-byte magnitudes.
+    ld r0, [s4 + 0]
+    add r0, 1
     st4 [s0 + 2265], r0
-    set r1, 2560
-    st4 [s0 + 2269], r1
-    st4 [s0 + 2271], r0
-    ld r1, [s4 + 0]
-    st1 [s0 + 2275], r1
+    mov r1, s0
+    add r1, 2269
+    mov r2, s4
+encode_choice:
+    set r3, 2560
+    st4 [r1 + 0], r3
+    set r3, 1
+    st4 [r1 + 2], r3
+    ld r3, [r2 + 0]
+    st1 [r1 + 6], r3
+    add r1, 7
+    add r2, 8
+    sub r0, 1
+    jne r0, 0, encode_choice
+    sub r1, s0
+    sub r1, 2264
+    st [s0 + 2296], r1
     set r0, 3
     c.leave
 
@@ -186,7 +205,10 @@ endpoint_limit:
     call spawn
     push s4
     set s4, 1
-    set s3, 0
+    ld s3, [s0 + 2288]
+    set r0, 0
+    ld r1, [s0 + 656]
+    st [r1 + 8], r0
 endpoint_draw:
     ld s2, [s0 + 64]
     shl s2, 16

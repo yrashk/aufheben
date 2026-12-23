@@ -39,11 +39,20 @@ package body Hegel.Recordings is
       return Text;
    end Encode;
 
-   function Save_Small (Value : Small_Natural) return Unbounded_String is
+   function Save_Small (Values : Small_Choices) return Unbounded_String is
+      Tape : Unbounded_String := To_Unbounded_String ((1 .. 4 => ASCII.NUL));
       One : constant String := ASCII.SOH & ASCII.NUL & ASCII.NUL & ASCII.NUL;
    begin
-      return Encode (Short_Envelope (One & ASCII.NUL & ASCII.LF & One & Character'Val (Value)));
+      Require (Values'Length <= 255);
+      Replace_Element (Tape, 1, Character'Val (Values'Length));
+      for Value of Values loop
+         Append (Tape, ASCII.NUL & ASCII.LF & One & Character'Val (Value));
+      end loop;
+      return Encode (Short_Envelope (To_String (Tape)));
    end Save_Small;
+
+   function Save_Small (Value : Small_Natural) return Unbounded_String is
+     (Save_Small ([Value]));
 
    function Decode (Text : String) return String is
       Data : Unbounded_String;

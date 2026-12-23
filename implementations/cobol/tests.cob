@@ -130,6 +130,22 @@ procedure division.
         or probe-count not = 68 or confirmation-count not = 5
         or interrupted-count not = 50 or extension-count not = 2
         or accepted-count not = 2 stop run returning 1 end-if
+    move 4 to ah-maximum ah-fail-through
+    move 1 to ah-fail-at
+    perform varying ah-sized from 0 by 1 until ah-sized > 1
+        move 0 to probe-count interrupted-count accepted-count
+        perform ah-start-counted
+        perform ah-next-counted
+        if ah-count not = 3 stop run returning 1 end-if
+        perform ah-reduce-counted
+        if ah-phase not = 'final' or ah-count not = 1 or ah-reading(1) not = 0
+            or ah-verdict not = 'fail' or accepted-count not = 1 stop run returning 1 end-if
+        if ah-sized = 0
+            if probe-count not = 28 or interrupted-count not = 12 stop run returning 1 end-if
+        else
+            if probe-count not = 104 or interrupted-count not = 90 stop run returning 1 end-if
+        end-if
+    end-perform
     display "COBOL properties passed"
     goback.
 copy "aufheben.cpy".
@@ -137,6 +153,18 @@ copy "counted.cpy".
 copy "counted-reduce.cpy".
 ah-observe-counted.
     add 1 to probe-count
+    if ah-fail-at = 1
+        if ah-count = 0 and ah-verdict not = 'pass' stop run returning 1 end-if
+        if ah-verdict = 'interrupted'
+            add 1 to interrupted-count
+            if ah-consumed not = 1 or ah-count < 2 stop run returning 1 end-if
+        end-if
+        if ah-improved = 1
+            add 1 to accepted-count
+            if ah-count not = 1 stop run returning 1 end-if
+        end-if
+        exit paragraph
+    end-if
     if ah-phase = 'unreported' add 1 to confirmation-count end-if
     if ah-verdict = 'interrupted'
         add 1 to interrupted-count

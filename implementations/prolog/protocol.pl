@@ -72,7 +72,7 @@ counted_event(step(Phase,Accepted,Draws,V,Ns),Event) :-
     Base=_{phase:Phase,draws:Draws,verdict:Verdict,choice_nodes:Nodes},
     ( Phase=shrink -> Event=Base.put(accepted,Accepted) ; Event=Base ).
 
-result(counterexample([],Blob),_{status:fail,draws:[0],blob:Blob}).
+result(counterexample(Xs,Blob),_{status:fail,draws:[N|Xs],blob:Blob}) :- length(Xs,N).
 result(passed(_), _{status:pass}).
 result(unsatisfiable, _{status:unsatisfiable}).
 result(filtered, _{status:health_check,check:filter_too_much}).

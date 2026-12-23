@@ -263,6 +263,36 @@ The history has 30 steps. At step 11 a probe asks for 17 readings with
 room to draw only 16. Look for `interrupted` there. The judge never
 receives a partial delivery.
 
+### Is a zero reading the same as no readings?
+
+Suppose a disconnected meter should report no readings. Even a single
+zero would be a failure. Define the rule below or load [tests.pl](tests.pl).
+
+```prolog
+empty_only(N,V) :- ( N=:=0 -> V=pass ; V=fail ).
+```
+
+```prolog
+?- run_counted(counted(6,shared),8,1,empty_only,History,
+               counterexample([0],Token)),
+   replay_counted(integer(0,6),shared,Token,[0]).
+```
+
+Seed 8 starts with three readings. Follow the first few attempts in
+`History`. The first number of each recording gives the count.
+
+| Step | Recording | Result |
+| --- | --- | --- |
+| 1 | `[3,2,1,1]` | Three unexpected readings |
+| 7 | `[0]` | No readings, so the meter passes |
+| 8 | `[1,2]` | One reading still fails |
+| 9 | `[1,0]` | The smallest reading still fails |
+
+The runner checks neighboring counts before returning the final
+recording. The judge sees the count 1 and the caller gets the list
+`[0]`. To reproduce the failure, keep the count with the reading in
+`Token`.
+
 ## Let the first number tell you how many to read
 
 The meter now saves a count followed by its readings. The recording

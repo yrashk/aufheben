@@ -560,3 +560,31 @@ It asks for zero readings and receives zero, which breaks the promise.
 
 Change both occurrences of 17 to 16. The probe now returns `pass`.
 Set `cases: 1` to start with a random count instead of an empty sample.
+
+## Is a zero reading the same as no readings?
+
+A meter can stay silent. When it sends a batch, it must send at least
+five readings. Test the short batches by running [`dart single.dart`](single.dart).
+
+```dart
+checkReadingCount(
+  seed: 2, cases: 2, maximum: 4,
+  minimumExclusive: 4, allowEmpty: true,
+  observe: (event) {
+    if (event.phase == 'final') print(event.tape);
+  },
+);
+```
+
+The smallest failure is `[1, 0]`. Read the first number as the count and
+the second as the meter value. Silence would be `[0]`, which passes.
+
+The example runs twice. Both runs start with the same failing batch
+`[2, 0, 0]`. In the second run, `sized: true` divides four units among
+the readings. Changing the count now changes each reading’s range.
+The runner tries fresh values when the old range no longer applies.
+
+| Reading limit | Interrupted attempts | Smallest failure |
+| --- | ---: | --- |
+| Four per reading | 6 | `[1, 0]` |
+| Four shared | 96 | `[1, 0]` |

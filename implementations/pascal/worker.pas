@@ -179,7 +179,7 @@ var
   Current: TTriple;
   Counts: TCountedSeries;
   Share, Failed: Boolean;
-  Through: Integer;
+  MinimumCount, Through: Integer;
 
   function Key(const S: String): QWord;
   begin
@@ -252,7 +252,7 @@ var
     Row[0] := Length(Values);
     for I := 0 to High(Values) do Row[I+1] := Values[I];
     CountedFields(Row, Draws, Nodes);
-    Failed := Accepted and (Length(Values) <= Through);
+    Failed := Accepted and (Length(Values) >= MinimumCount) and (Length(Values) <= Through);
     if not Failed then begin
       Emit(Draws, Nodes, not Accepted);
       Exit;
@@ -260,7 +260,7 @@ var
     if Trace <> '' then Trace := Trace + ',';
     Trace := Trace + '{"draws":[' + Draws + '],"choice_nodes":[' + Nodes
       + '],"phase":"generate","verdict":"fail"}';
-    Steps := Counts.ReduceToEmpty(Through);
+    Steps := Counts.ReduceWindow(MinimumCount, Through);
     for I := 0 to High(Steps) do begin
       CountedFields(Steps[I].Draws, Draws, Nodes);
       if Steps[I].Phase = 'unreported' then Nodes := 'null'
@@ -442,12 +442,14 @@ begin
     Exit(Replay(P, Input.Strings['blob']));
   end;
   Failed := False;
+  MinimumCount := 0;
   Through := -1;
   if P.Find('fail_at') <> nil then begin
-    if (Kind <> 'counted') or (Digits(P.Elements['fail_at']) <> '0') then
+    MinimumCount := StrToInt(Digits(P.Elements['fail_at']));
+    if (Kind <> 'counted') or (MinimumCount < 0) or (MinimumCount > 1) then
       raise EUnsupported.Create('failure predicate');
     Through := P.Get('fail_through', MaxGeneratedCount);
-    if Through < 0 then raise EUnsupported.Create('negative upper threshold');
+    if Through < MinimumCount then raise EUnsupported.Create('invalid upper threshold');
   end;
   if ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent') and (Kind <> 'counted'))
     then raise EUnsupported.Create('program');
@@ -479,6 +481,8 @@ begin
     Mask := 0;
     Share := P.Get('sized', False);
     if EvenOnly and Odd(Modulus) and (Modulus <= MaxGeneratedCount) then Modulus := Modulus * 2;
+    if (MinimumCount = 1) and ((Hi < 1) or (Hi > 10) or (Modulus <> 1)) then
+      raise EUnsupported.Create('unsupported singleton reduction');
     Counts.Init(StrToQWord(Digits(Input.Elements['seed'])),Budget,Hi,Share,Modulus);
   end;
   if (Kind = 'boolean') or (Kind = 'weighted') or (Kind = 'tuple') or (Kind = 'affine') then

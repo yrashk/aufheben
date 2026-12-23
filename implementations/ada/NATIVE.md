@@ -117,5 +117,15 @@ inclusive `fail_through` bound. It checks the original failure five more
 times, tries individual and repeated values, then probes nearby counts.
 An extension draws up to 16 readings from a fresh child stream. The
 [worked example](README.md#why-does-the-seventeenth-reading-go-missing)
-shows the incomplete suffix and final recording. Positive failure minima
-and predicates on element values remain open.
+shows the incomplete suffix and final recording.
+
+## Shrinking to one reading
+
+With `fail_at = 1`, the [one-reading example](README.md#what-if-the-empty-sample-passes)
+checks both the minimum and a repaired predicate. Generation supports
+maxima from 1 to 10 without filters. An explicit `multiple_of = 1` is also
+accepted. When the count grows, the reducer tries extensions with the
+first reading held at zero. Shared bounds trigger additional one-reading
+attempts. The original count and first value determine which duplicates
+to skip. Generation with larger failure minima or element predicates
+remains open.

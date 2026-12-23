@@ -266,9 +266,10 @@ struct plan {
     U divisor, maximum, shared, rejected, mode;
     int64_t fail_through;
     U verdict, limit;
-    unsigned char envelope[16];
+    unsigned char envelope[24];
+    U fail_at, encoded_length;
 };
-_Static_assert(sizeof(struct plan)==2280 && sizeof(struct node)==40 &&
+_Static_assert(sizeof(struct plan)==2304 && sizeof(struct node)==40 &&
                sizeof(struct group)==520, "worker.fi layout");
 static Json *program;
 static size_t count, position;
@@ -407,26 +408,29 @@ static U emit_count(U *row, U length, U phase, struct plan *state) {
 static int counted_request(struct devices *table, Json *p, Json *seed, U budget) {
     int64_t hi=json_object_get_int64(get(p,"hi"));
     int64_t divisor=get(p,"multiple_of") ? json_object_get_int64(get(p,"multiple_of")) : 1;
+    int64_t start=json_object_get_int64(get(p,"fail_at"));
+    if (start<0 || start>1 || (start==1 && (hi<1 || hi>10 || divisor!=1))) return 0;
     if (!seed || !budget || budget>100 || !get(p,"hi") || hi<0 || hi>65 ||
-        json_object_get_int64(get(p,"lo")) || divisor<1 || json_object_get_int64(get(p,"fail_at")) ||
-        (get(p,"fail_through") && (!get(p,"fail_at") || json_object_get_int64(get(p,"fail_through"))<0)) ||
+        json_object_get_int64(get(p,"lo")) || divisor<1 ||
+        (get(p,"fail_through") && (!get(p,"fail_at") || json_object_get_int64(get(p,"fail_through"))<start)) ||
         get(p,"even_only") || get(p,"suppress_filter")) return 0;
     // Before a last rejection, at most 458 + 100 * valid rejects fit.
     U rows=459 + 101*budget;
     U *storage=calloc((rows+1)*66,sizeof(U));
     if (!storage) return 0;
     struct plan state={.history=storage, .candidate=storage, .proposal=storage+rows*66,
-        .fail_through=!get(p,"fail_at") ? -1 : get(p,"fail_through") ?
+        .fail_at=start, .fail_through=!get(p,"fail_at") ? -1 : get(p,"fail_through") ?
             json_object_get_int64(get(p,"fail_through")) : hi,
         .divisor=divisor, .maximum=hi, .shared=json_object_get_int64(get(p,"sized"))};
     first=1;
     fputs("{\"trace\":[",stdout);
     U status=check(table,state.streams,json_object_get_uint64(seed),budget);
     if (status==3) {
-        unsigned char encoded[17];
-        EVP_EncodeBlock(encoded,state.envelope,12);
-        printf("],\"result\":{\"status\":\"fail\",\"draws\":[%lu],\"blob\":\"%s\"}}\n",
-               state.proposal[0],encoded);
+        unsigned char encoded[33];
+        EVP_EncodeBlock(encoded,state.envelope,state.encoded_length);
+        fputs("],\"result\":{\"status\":\"fail\",\"draws\":[",stdout);
+        for (U i=0; i<=state.proposal[0]; i++) printf("%s%lu",i?",":"",state.proposal[i]);
+        printf("],\"blob\":\"%s\"}}\n",encoded);
     } else puts(status==2 ? "],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}"
                    : "],\"result\":{\"status\":\"pass\"}}");
     free(storage);

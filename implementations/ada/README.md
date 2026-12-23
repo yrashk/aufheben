@@ -89,6 +89,30 @@ directly. Compare `Count` with `Values'Length` in the callback. A shorter
 array indicates an interrupted attempt. The [native test](tests.adb)
 counts 69 callbacks, including both interrupted extensions.
 
+## What if the empty sample passes?
+
+Change the failure rule to require at least one reading. Run both lines
+through the worker after building it.
+
+```sh
+build/worker <<'EOF'
+{"seed":0,"budget":1,"program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":1,"fail_through":4}}
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":2},"blob":"AAIAAAAACgEAAAABAAoBAAAAAA=="}
+EOF
+```
+
+The first sample contains three readings. Removing all three makes the
+property pass. Keeping **one reading of zero** still fails. That explains
+the two numbers in the final `draws` array, `[1, 0]`. The second request
+replays that recording with a failure threshold of two. The same reading
+now passes.
+
+Use `Fail_At => 1, Fail_Through => 4` with `Hegel.Counted.Run`.
+The observer sees the count separately, so the final `Values` array is
+`[0]`. The [native checks](tests.adb) also try
+`sized: false`. Both runs reach the same minimum. Sharing the maximum
+changes the allowed range during shrinking and causes extra attempts.
+
 ## Read a saved counterexample
 
 A temperature alarm went off below −100. Run [replay.adb](replay.adb)

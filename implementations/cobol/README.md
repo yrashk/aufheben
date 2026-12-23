@@ -110,6 +110,30 @@ perform `ah-reduce-counted`. Inside the observer, read only the first
 `ah-consumed` entries, even when `ah-count` is larger. The [native test](tests.cob)
 counts 69 callbacks, including both interrupted extensions.
 
+## What if the empty sample passes?
+
+Change the failure rule to require at least one reading. Run both lines
+through the worker after building it.
+
+```sh
+build/worker <<'EOF'
+{"seed":0,"budget":1,"program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":1,"fail_through":4}}
+{"op":"replay","program":{"kind":"counted","lo":0,"hi":4,"sized":true,"fail_at":2},"blob":"AAIAAAAACgEAAAABAAoBAAAAAA=="}
+EOF
+```
+
+The first sample contains three readings. Removing all three makes the
+property pass. Keeping **one reading of zero** still fails. That explains
+the two numbers in the final `draws` array, `[1, 0]`. The second request
+replays that recording with a failure threshold of two. The same reading
+now passes.
+
+Set `ah-fail-at` to 1 and `ah-fail-through` to 4. After
+`ah-reduce-counted`, read `ah-count` for the quantity and
+`ah-reading(1)` for the surviving value. The [native checks](tests.cob) also try
+`sized: false`. Both runs reach the same minimum. Sharing the maximum
+changes the allowed range during shrinking and causes extra attempts.
+
 ## Replay a negative balance
 
 Suppose an account used to allow an overdraft of 20. A saved balance

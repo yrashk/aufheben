@@ -58,6 +58,7 @@ type
     procedure Init(Seed: QWord; CaseBudget, MaxCount: Integer; Share: Boolean; MultipleOf: Int64 = 1);
     procedure Next(out Values: TReadings; out Accepted: Boolean);
     function ReduceToEmpty(Through: Integer): TCountedHistory;
+    function ReduceWindow(Minimum, Through: Integer): TCountedHistory;
   end;
 
   TProperty = function(var TC: TCase): Boolean;
@@ -534,82 +535,134 @@ end;
 
 { Minimize a failure whose count lies in the inclusive window 0..Through. }
 function TCountedSeries.ReduceToEmpty(Through: Integer): TCountedHistory;
+begin
+  Result := ReduceWindow(0, Through);
+end;
+
+function TCountedSeries.ReduceWindow(Minimum, Through: Integer): TCountedHistory;
 var
   Steps: TCountedHistory;
-  Original, Candidate: TCountedRow;
-  N, I, J, X, Pass, Retry, Used: Integer;
-  Frequencies: array[0..MaxGeneratedCount] of Integer;
+  Original: TCountedRow;
+  N, I, Used: Integer;
 
   procedure Emit(const Row: array of Byte; const Phase: String; Accepted: Boolean);
   var K: Integer;
   begin
+    if Used = Length(Steps) then SetLength(Steps, 2*Used);
     Steps[Used].Phase := Phase;
     Steps[Used].Accepted := Accepted;
     SetLength(Steps[Used].Draws, Length(Row));
     for K := 0 to High(Row) do Steps[Used].Draws[K] := Row[K];
     if Length(Row) <> Row[0]+1 then Steps[Used].Verdict := 'interrupted'
     else if Row[0] mod Divisor <> 0 then Steps[Used].Verdict := 'reject'
-    else if Row[0] <= Through then Steps[Used].Verdict := 'fail'
+    else if (Row[0] >= Minimum) and (Row[0] <= Through) then Steps[Used].Verdict := 'fail'
     else Steps[Used].Verdict := 'pass';
     Inc(Used);
   end;
 
-  procedure Extend(Amount: Integer);
+  procedure Probe(const Prefix: array of Byte; Extra: Integer);
   var
     TC: TCase;
     Row: TReadings;
     K, Upper: Integer;
   begin
-    TC := Root.NextCase;
+    if Extra > 0 then TC := Root.NextCase;
     Upper := Maximum;
-    if Sized then Upper := Maximum div Amount;
-    SetLength(Row, 1 + Min(16, Amount));
-    Row[0] := Amount;
-    for K := 1 to High(Row) do Row[K] := TC.DrawInteger(0, Upper);
+    if Sized then Upper := Maximum div Prefix[0];
+    SetLength(Row, Min(Prefix[0]+1, Length(Prefix)+Extra));
+    for K := 0 to High(Prefix) do Row[K] := Prefix[K];
+    for K := Length(Prefix) to High(Row) do Row[K] := TC.DrawInteger(0, Upper);
     Emit(Row, 'shrink', False);
+  end;
+
+  procedure Empty;
+  var
+    Candidate: TCountedRow;
+    Frequencies: array[0..MaxGeneratedCount] of Integer;
+    I, J, X, Pass, Retry: Integer;
+  begin
+    if (N > 0) and (N <= 10) then Emit([0], 'shrink', False)
+    else if N > 10 then begin
+      FillChar(Frequencies, SizeOf(Frequencies), 0);
+      for I := 0 to N do begin
+        Inc(Frequencies[Original[I]]);
+        if (Original[I] = 0) or (Original[I] > 10) then Continue;
+        Candidate := Original;
+        Candidate[I] := 0;
+        Emit(Slice(Candidate,N+1), 'shrink', False);
+      end;
+      { Remove duplicates in first-appearance order. Stop at a repeated
+        count because replacing that value changes the whole shape. }
+      Candidate := Original;
+      for I := 0 to N do begin
+        X := Original[I];
+        if (X = 0) or (Frequencies[X] < 2) then Continue;
+        if X = N then Break;
+        Frequencies[X] := 0;
+        for J := 1 to N do if Candidate[J] = X then Candidate[J] := 0;
+        Emit(Slice(Candidate,N+1), 'shrink', True);
+      end;
+      Emit([0], 'shrink', True);
+    end;
+    for Pass := 1 to 1+Ord(N>10) do begin
+      if Maximum > 0 then Probe([1],16);
+      if Maximum > 1 then Probe([Maximum],16);
+      for Retry := 1 to 6 do
+        for I := 2 to Min(5, Maximum-1) do
+          if I <> N then Emit([I], 'shrink', False);
+    end;
+    Emit([0], 'final', False);
+  end;
+
+  procedure Singleton;
+  var
+    First, Pass, Retry, K, J: Integer;
+    Known: set of Byte;
+
+    procedure Element(X, Extra: Byte);
+    begin
+      if X in Known then Exit;
+      Include(Known,X);
+      Probe([1,X],Extra);
+    end;
+
+  begin
+    First := Original[1];
+    Emit([0], 'shrink', False);
+    if N > 1 then Emit([1,First], 'shrink', True);
+    if First <> 0 then Emit([1,0], 'shrink', False);
+    Known := [First];
+    for Pass := 1 to 1+Ord(First<>0) do begin
+      if Maximum >= 2 then Probe([2,0],16);
+      if Maximum > 2 then Probe([Maximum,0],16);
+      { A complete endpoint probe also allocates a fresh child stream. }
+      Element(1,16);
+      Element(Maximum,16);
+      for Retry := 1 to 6 do begin
+        for K := 2 to Min(6, Maximum) do begin
+          if (K <> 2) and (K <> Maximum) and ((K <> N) or (First <> 0)) then Probe([K,0],0);
+          if Sized then
+            for J := 1 to 5 do Probe([K],1);
+        end;
+        for K := 1 to Min(5, Maximum) do Element(K,0);
+      end;
+    end;
+    Emit([1,0], 'final', False);
   end;
 
 begin
   if Calls = 0 then raise ERangeError.Create('no counted sample');
+  if (Minimum < 0) or (Minimum > 1) or
+     ((Minimum = 1) and ((Maximum > 10) or (Divisor <> 1))) then
+    raise ERangeError.Create('unsupported counted minimum');
   Original := Seen[Calls-1];
   N := Original[0];
-  if (N > Through) or (N mod Divisor <> 0) then raise ERangeError.Create('last sample did not fail');
-  { Five confirmations, two passes per choice, an empty candidate,
-    two sweeps of up to 26 neighbors and the final reproduction. }
-  SetLength(Steps, 5 + 2*(N+1) + 1 + 2*26 + 1);
+  if (N < Minimum) or (N > Through) or (N mod Divisor <> 0) then
+    raise ERangeError.Create('last sample did not fail');
+  SetLength(Steps, 64);
   Used := 0;
   for I := 1 to 5 do Emit(Slice(Original,N+1), 'unreported', False);
-  if (N > 0) and (N <= 10) then Emit([0], 'shrink', False)
-  else if N > 10 then begin
-    FillChar(Frequencies, SizeOf(Frequencies), 0);
-    for I := 0 to N do begin
-      Inc(Frequencies[Original[I]]);
-      if (Original[I] = 0) or (Original[I] > 10) then Continue;
-      Candidate := Original;
-      Candidate[I] := 0;
-      Emit(Slice(Candidate,N+1), 'shrink', False);
-    end;
-    { Remove duplicates in first-appearance order. Stop at a repeated
-      count because replacing that value changes the whole shape. }
-    Candidate := Original;
-    for I := 0 to N do begin
-      X := Original[I];
-      if (X = 0) or (Frequencies[X] < 2) then Continue;
-      if X = N then Break;
-      Frequencies[X] := 0;
-      for J := 1 to N do if Candidate[J] = X then Candidate[J] := 0;
-      Emit(Slice(Candidate,N+1), 'shrink', True);
-    end;
-    Emit([0], 'shrink', True);
-  end;
-  for Pass := 1 to 1+Ord(N>10) do begin
-    if Maximum > 0 then Extend(1);
-    if Maximum > 1 then Extend(Maximum);
-    for Retry := 1 to 6 do
-      for I := 2 to Min(5, Maximum-1) do
-        if I <> N then Emit([I], 'shrink', False);
-  end;
-  Emit([0], 'final', False);
+  if Minimum = 1 then Singleton else Empty;
   SetLength(Steps, Used);
   Result := Steps;
 end;

@@ -10,7 +10,7 @@ package body Hegel.Counted is
         (Count : Size; Values : Readings; Stage : Phase; Outcome : Verdict; Improved : Boolean);
       Result : out Status; Multiple_Of : Positive := 1;
       Even_Only : Boolean := False; Suppress_Filter : Boolean := False;
-      Fail_Through : Integer := -1)
+      Fail_Through : Integer := -1; Fail_At : Natural := 0)
    is
       R : Runner := Start (Seed, Budget);
       TC : Test_Case;
@@ -23,7 +23,7 @@ package body Hegel.Counted is
 
       function Judge (Count : Size) return Verdict is
         (if Count mod Multiple_Of /= 0 or (Even_Only and Count mod 2 /= 0) then Reject
-         elsif Count <= Fail_Through then Fail else Pass);
+         elsif Count in Fail_At .. Fail_Through then Fail else Pass);
 
       procedure Reduce (Initial : Readings) is
          Best, Probe : Readings := Initial;
@@ -36,18 +36,62 @@ package body Hegel.Counted is
                      (if Values'Length < Count then Interrupted else Judge (Count)), Improved);
          end Attempt;
 
-         procedure Extend (Count : Positive) is
+         procedure Extend (Count : Positive; Kept : Readings := []; Extra : Positive := 16) is
+            --  Even a complete prefix consumes a child when extension is enabled.
             Child : Test_Case := Next_Case (R);
             Limit : constant Number := Number (if Sized then Maximum / Count else Maximum);
-            Suffix : Readings (1 .. Positive'Min (16, Count));
+            Values : Readings (1 .. Positive'Min (Kept'Length + Extra, Count));
          begin
-            for X of Suffix loop X := Size (Draw_Integer (Child, 0, Limit)); end loop;
-            Attempt (Count, Suffix);
+            Values (1 .. Kept'Length) := Kept;
+            for I in Kept'Length + 1 .. Values'Last loop
+               Values (I) := Size (Draw_Integer (Child, 0, Limit));
+            end loop;
+            Attempt (Count, Values);
          end Extend;
+
+         procedure Reduce_One is
+            First : constant Size := Initial (1);
+            Tried : array (Size) of Boolean := [others => False];
+
+            procedure Element (X : Size; With_Child : Boolean) is
+            begin
+               if Tried (X) then return; end if;
+               Tried (X) := True;
+               if With_Child then Extend (1, [X]); else Attempt (1, [X]); end if;
+            end Element;
+         begin
+            Attempt (0, Empty);
+            if N > 1 then Attempt (1, [First], True); end if;
+            if First > 0 then Attempt (1, [0]); end if;
+            Tried (First) := True;
+            for Sweep in 1 .. (if First = 0 then 1 else 2) loop
+               if Maximum >= 2 then Extend (2, [0]); end if;
+               if Maximum > 2 then Extend (Maximum, [0]); end if;
+               Element (1, True);
+               Element (Maximum, True);
+               for Repeat in 1 .. 6 loop
+                  for K in 2 .. Natural'Min (6, Maximum) loop
+                     if K /= 2 and K /= Maximum and (K /= N or First /= 0) then
+                        Attempt (K, [0]);
+                     end if;
+                     if Sized then
+                        --  The changed bound triggers five one-reading repairs.
+                        for Retry in 1 .. 5 loop Extend (K, Extra => 1); end loop;
+                     end if;
+                  end loop;
+                  for X in 1 .. Natural'Min (5, Maximum) loop Element (X, False); end loop;
+               end loop;
+            end loop;
+            Observe (1, [0], Final, Fail, False);
+         end Reduce_One;
       begin
          for Repeat in 1 .. 5 loop
             Observe (N, Initial, Unreported, Fail, False);
          end loop;
+         if Fail_At = 1 then
+            Reduce_One;
+            return;
+         end if;
          if N in 1 .. 10 then
             Attempt (0, Empty);
          elsif N > 10 then
@@ -107,6 +151,11 @@ package body Hegel.Counted is
          if not Seen.Contains (Trial (1 .. Width)) then Prefix := Width; end if;
       end Propose;
    begin
+      if Fail_At > 1 or else (Fail_At = 1 and then
+        (Maximum not in 1 .. 10 or Fail_Through < 1 or Multiple_Of /= 1 or Even_Only))
+      then
+         raise Constraint_Error;
+      end if;
       Result := Complete;
       while Valid < Budget loop
          Prefix := 0;

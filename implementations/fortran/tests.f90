@@ -98,6 +98,29 @@ contains
     call series%reduce_to_empty(0,history)
     if(history(6)%verdict/='reject'.or.history(7)%verdict/='pass')error stop 'filtered shrink'
     if(history(8)%verdict/='interrupted')error stop 'missing suffix'
+
+    ! Empty passes. Keep the first reading, then lower it to zero.
+    call series%start(1_wide,12,6,.false.)
+    call series%next(xs,accepted)
+    if(size(xs)/=0)error stop 'expected initial empty sample'
+    call series%next(xs,accepted)
+    if(any(xs/=[5,6,5]))error stop 'expected three readings'
+    call series%reduce_window(1,6,history)
+    if(size(history)/=54.or.count(history%accepted)/=1)error stop 'singleton sweep'
+    if(history(6)%verdict/='pass'.or..not.history(7)%accepted)error stop 'empty should pass'
+    if(any(history(7)%draws/=[1,5]))error stop 'lost first reading'
+    if(history(8)%accepted.or.any(history(8)%draws/=[1,0]))error stop 'cached minimum'
+    if(history(54)%phase/='final'.or.any(history(54)%draws/=[1,0]))error stop 'singleton reproduction'
+
+    ! A shared limit changes later constraints and triggers fresh partial probes.
+    call series%start(0_wide,12,4,.true.,multiple_of=1)
+    do k=1,2
+       call series%next(xs,accepted)
+    end do
+    call series%reduce_window(1,4,history)
+    if(size(history)/=104)error stop 'shared singleton sweep'
+    if(history(12)%verdict/='interrupted'.or.any(history(12)%draws/=[2,1]))error stop 'partial probe'
+    if(any(history(13)%draws/=[2,2]))error stop 'child stream reuse'
   end subroutine
 
   subroutine dependent_checks()

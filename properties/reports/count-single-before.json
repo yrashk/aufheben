@@ -1,0 +1,939 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 2,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 2
+  },
+  {
+   "budget": 2,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 0
+  },
+  {
+   "budget": 2,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 0
+  },
+  {
+   "budget": 1,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 6
+  },
+  {
+   "budget": 1,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 6
+  },
+  {
+   "budget": 1,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 6
+  },
+  {
+   "budget": 1,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 6
+  },
+  {
+   "budget": 24,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 24,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 1
+  },
+  {
+   "budget": 24,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 1
+  },
+  {
+   "budget": 24,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 1
+  },
+  {
+   "budget": 1,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423261
+  },
+  {
+   "budget": 1,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423261
+  },
+  {
+   "budget": 1,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423261
+  },
+  {
+   "budget": 1,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423261
+  },
+  {
+   "budget": 21,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423330
+  },
+  {
+   "budget": 21,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423330
+  },
+  {
+   "budget": 21,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423330
+  },
+  {
+   "budget": 21,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423330
+  },
+  {
+   "budget": 12,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8422677
+  },
+  {
+   "budget": 12,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8422677
+  },
+  {
+   "budget": 12,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8422677
+  },
+  {
+   "budget": 12,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 4,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8422677
+  },
+  {
+   "budget": 11,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423304
+  },
+  {
+   "budget": 11,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423304
+  },
+  {
+   "budget": 11,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423304
+  },
+  {
+   "budget": 11,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423304
+  },
+  {
+   "budget": 5,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8457613
+  },
+  {
+   "budget": 5,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 8,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8457613
+  },
+  {
+   "budget": 5,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8457613
+  },
+  {
+   "budget": 5,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 8,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8457613
+  },
+  {
+   "budget": 22,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423266
+  },
+  {
+   "budget": 22,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423266
+  },
+  {
+   "budget": 22,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8423266
+  },
+  {
+   "budget": 22,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8423266
+  },
+  {
+   "budget": 7,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8396103
+  },
+  {
+   "budget": 7,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 2,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8396103
+  },
+  {
+   "budget": 7,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8396103
+  },
+  {
+   "budget": 7,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 2,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8396103
+  },
+  {
+   "budget": 9,
+   "family": "any-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8436554
+  },
+  {
+   "budget": 9,
+   "family": "any-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8436554
+  },
+  {
+   "budget": 9,
+   "family": "exact-fixed",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": false
+   },
+   "seed": 8436554
+  },
+  {
+   "budget": 9,
+   "family": "exact-shared",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 1,
+    "hi": 10,
+    "kind": "counted",
+    "lo": 0,
+    "sized": true
+   },
+   "seed": 8436554
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "e25f497b32dbeb2a9bc08881c0df79436ea1a64f",
+ "seed": 8423261,
+ "sha256": "e60748dfcc157c05bb794f97852cb6a7681c18b676ba10e5caeccd80a5abbc2a",
+ "workers": {
+  "ada": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Ada program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Ada program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported Ada program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "unsupported Ada program"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "cobol": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported scalar request"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported scalar request"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported scalar request"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "unsupported scalar request"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "dart": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "Unsupported operation: positive failure minimum"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "Unsupported operation: positive failure minimum"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "Unsupported operation: positive failure minimum"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "Unsupported operation: positive failure minimum"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "fortran": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported program or operation"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported program or operation"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported program or operation"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "unsupported program or operation"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "lira": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported counted program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported counted program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported counted program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "unsupported counted program"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "logtalk": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 11,
+    "matched": 1
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 11,
+    "matched": 1
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 18,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 5,
+    "matched": 7
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 15,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 6,
+    "matched": 6
+   }
+  },
+  "pascal": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 2,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 12,
+    "matched": 0
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 3,
+     "message": "unsupported Pascal program"
+    },
+    "errors": 12,
+    "matched": 0
+   }
+  },
+  "prolog": {
+   "any-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 0,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 11,
+    "matched": 1
+   },
+   "any-shared": {
+    "differences": 0,
+    "error": {
+     "index": 1,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 11,
+    "matched": 1
+   },
+   "exact-fixed": {
+    "differences": 0,
+    "error": {
+     "index": 18,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 5,
+    "matched": 7
+   },
+   "exact-shared": {
+    "differences": 0,
+    "error": {
+     "index": 15,
+     "message": "unsupported or invalid request"
+    },
+    "errors": 6,
+    "matched": 6
+   }
+  }
+ }
+}

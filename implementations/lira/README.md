@@ -307,3 +307,23 @@ done
 Both replies keep the same recording. The filter checks whether readings
 can be grouped in pairs. The first rule catches the empty batch because
 the meter sent no pairs. The second rule accepts it.
+
+## Why does a shared limit add retries?
+
+A silent meter passes. A meter sending one to four readings fails.
+Give each reading a limit of four, then divide the same allowance among
+the readings. Count the attempts that run out of choices.
+
+```sh
+for shared in false true; do
+  printf '{"seed":2,"budget":2,"program":{"kind":"counted","lo":0,"hi":4,"sized":%s,"fail_at":1,"fail_through":4}}\n' "$shared" |
+    build/worker | grep -o '"verdict":"interrupted"' | wc -l
+done
+```
+
+Expect **6** and **96**. In both runs the runner keeps one zero reading.
+With a shared limit, increasing the count changes the bound on that
+reading. Follow [`single_repair`](single.fi) to see the runner try five
+fresh values for each of three larger counts, across six rounds.
+Those 90 extra attempts use up the two available choices on the count
+and first reading. Each needs at least one more reading to finish.

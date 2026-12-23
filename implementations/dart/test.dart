@@ -3,6 +3,7 @@ import 'worker.dart' show run;
 import 'lib/hegel.dart';
 
 void main() {
+  checkSingleSample();
   checkEmptySample();
   checkCountedSchedule();
   checkCountedReplay();
@@ -674,5 +675,37 @@ void checkEmptySample() {
   if (events.first.tape.first != 14 ||
       !events.any((e) => e.accepted && e.tape.first == 0)) {
     throw StateError('random count did not shrink');
+  }
+}
+
+void checkSingleSample() {
+  for (final shared in [false, true]) {
+    final events = <CountedEvent>[];
+    checkReadingCount(
+      seed: 2,
+      cases: 2,
+      maximum: 4,
+      minimumExclusive: 4,
+      allowEmpty: true,
+      sized: shared,
+      observe: events.add,
+    );
+    if (events[1].tape.join(',') != '2,0,0' ||
+        events.singleWhere((e) => e.accepted).tape.join(',') != '1,0' ||
+        events.where((e) => e.verdict == 'interrupted').length !=
+            (shared ? 96 : 6)) {
+      throw StateError('wrong one-reading history');
+    }
+    final status = checkReadingCount(
+      seed: 1,
+      cases: 24,
+      maximum: 10,
+      minimumExclusive: 1,
+      allowEmpty: true,
+      sized: shared,
+      observe: (_) {},
+    );
+    if (status != (shared ? 'fail' : 'pass'))
+      throw StateError('late one-reading failure');
   }
 }

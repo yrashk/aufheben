@@ -199,6 +199,44 @@ procedure Tests is
                      "AAEAAAAACgEAAAAA");
    end Check_Empty_Minimum;
 
+   procedure Check_One_Minimum is
+      use Hegel.Counted;
+      Result : Status;
+      Calls, Successes, Cut_Short : Natural;
+      procedure Observe
+        (N : Hegel.Counted.Size; Values : Readings; Stage : Phase;
+         Decision : Verdict; Improved : Boolean)
+      is
+      begin
+         Calls := Calls + 1;
+         if Stage = Final then
+            pragma Assert (N = 1 and Values = [0] and Decision = Fail);
+         elsif Decision = Interrupted then
+            Cut_Short := Cut_Short + 1;
+            pragma Assert (N > 1 and Values'Length = 1);
+         elsif N = 0 then
+            pragma Assert (Decision = Pass);
+         end if;
+         if Improved then
+            Successes := Successes + 1;
+            pragma Assert (Stage = Shrink and N = 1);
+         end if;
+      end Observe;
+      Saved : constant String := Ada.Strings.Unbounded.To_String (Hegel.Recordings.Save_Small ([1, 0]));
+   begin
+      for Sized in Boolean loop
+         Calls := 0;
+         Successes := 0;
+         Cut_Short := 0;
+         Hegel.Counted.Run (0, 1, 4, Sized, Observe'Access, Result, Fail_Through => 4, Fail_At => 1);
+         pragma Assert (Result = Failed and Successes = 1);
+         pragma Assert (Calls = (if Sized then 105 else 29));
+         pragma Assert (Cut_Short = (if Sized then 90 else 12));
+      end loop;
+      pragma Assert (Saved = "AAIAAAAACgEAAAABAAoBAAAAAA==");
+      pragma Assert (Hegel.Recordings.Replay_Counted (Saved, 4, True).Size = 2);
+   end Check_One_Minimum;
+
    procedure Check_Counted is
       use Hegel.Counted;
       Result : Status;
@@ -236,6 +274,7 @@ procedure Tests is
 begin
    Check_Counted;
    Check_Empty_Minimum;
+   Check_One_Minimum;
    Check_Replay;
    Check_List;
    for V of Values loop

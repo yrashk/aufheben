@@ -5,7 +5,8 @@ package Hegel.Counted is
    type Phase is (Generating, Unreported, Shrink, Final);
    type Verdict is (Pass, Reject, Fail, Interrupted);
 
-   --  A nonnegative Fail_Through fails on accepted counts in 0..Fail_Through.
+   --  Accepted counts in Fail_At..Fail_Through fail. A minimum of one
+   --  requires an unfiltered sequence and Maximum in 1..10.
    --  An interrupted shrink attempt may have fewer Values than Count.
    procedure Run
      (Seed : Seed_Type; Budget : Positive; Maximum : Size; Sized : Boolean;
@@ -13,7 +14,7 @@ package Hegel.Counted is
         (Count : Size; Values : Readings; Stage : Phase; Outcome : Verdict; Improved : Boolean);
       Result : out Status; Multiple_Of : Positive := 1;
       Even_Only : Boolean := False; Suppress_Filter : Boolean := False;
-      Fail_Through : Integer := -1);
+      Fail_Through : Integer := -1; Fail_At : Natural := 0);
 
    --  One count per case. The callback sees the readings and whether
    --  the count passed the filter. Only accepted cases spend the budget.

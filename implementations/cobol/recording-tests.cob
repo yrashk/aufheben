@@ -229,6 +229,15 @@ procedure division.
     move 0 to rec-small
     perform rec-save-small
     if rec-ok not = 1 or rec-canonical not = 'AAEAAAAACgEAAAAA' stop run returning 42 end-if
+    move 2 to rec-small-count
+    move 1 to rec-small-choice(1)
+    move 0 to rec-small-choice(2)
+    perform rec-save-choices
+    if rec-ok not = 1 or rec-canonical not = 'AAIAAAAACgEAAAABAAoBAAAAAA==' stop run returning 43 end-if
+    move rec-canonical to rec-blob
+    move '4' to rec-high
+    perform rec-replay-counted
+    if rec-ok not = 1 or rec-list-size not = 1 or rec-element(1) not = '0' stop run returning 44 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

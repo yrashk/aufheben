@@ -63,6 +63,12 @@
         ; Verdict = pass ).
 :- end_object.
 
+:- object(empty_only).
+    :- public(judge/2).
+    judge(N, Verdict) :-
+        ( N =:= 0 -> Verdict = pass ; Verdict = fail ).
+:- end_object.
+
 :- object(examples).
     :- public(test/0).
     test :-
@@ -94,6 +100,14 @@
         hegel::replay_list(integer(-5,5), sizes(2,3), Marked, [-3,5]),
         hegel::marked_blob([-3,5], "AAUAAAABAQAKAQAAAP0BAQAKAQAAAAUBAA=="),
         \+ hegel::replay_list(integer(-5,4), sizes(2,3), Marked, _),
+        hegel::run_counted(counted(6,shared), 8, 1, empty_only,
+                           Steps, counterexample([0], Single)),
+        Single = "AAIAAAAACgEAAAABAAoBAAAAAA==",
+        hegel::replay_counted(integer(0,6), shared, Single, [0]),
+        {length(Steps,355)},
+        Steps = [step(generate,none,[3,2,1,1],fail,_)|_],
+        hegel::run_counted(counted(1,each), 42, 1, empty_only,
+                           [step(generate,none,[0],pass,_)], passed(1)),
         hegel::run_counted(counted(17,shared), 42, 1, two_triples,
                            History, counterexample([], Token)),
         Token = "AAEAAAAACgEAAAAA",

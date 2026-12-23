@@ -50,3 +50,11 @@ for floor in 0 1; do
     printf '{"op":"replay","blob":"AAEAAAAACgEAAAAA","program":{"kind":"counted","lo":0,"hi":0,"multiple_of":2,"fail_at":%s}}\n' "$floor" |
         build/worker | grep -q "\"verdict\":\"$verdict\""
 done
+
+# A different reading bound changes the number of interrupted repairs.
+for shared in false true; do
+    row=$(printf '{"seed":2,"budget":2,"program":{"kind":"counted","lo":0,"hi":4,"sized":%s,"fail_at":1,"fail_through":4}}\n' "$shared" | build/worker)
+    case "$shared" in false) expected=6;; true) expected=96;; esac
+    test "$(printf '%s\n' "$row" | grep -o '"verdict":"interrupted"' | wc -l)" -eq "$expected"
+    printf '%s\n' "$row" | grep -q '"result":{"status":"fail","draws":\[1,0\],"blob":"AAIAAAAACgEAAAABAAoBAAAAAA=="}'
+done

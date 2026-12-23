@@ -1,0 +1,149 @@
+; The empty tape passes. Shorten to the first reading, then try zero.
+; s1 points at the failing history slot, s4 at the proposal. Reuse
+; unused tuple slots for sweep state: 72 sweeps, 80 retries, 88 count,
+; 96 repairs, 104 seen reading mask, 112 element, 120 reserve stream.
+single_start:
+    set r0, 0
+    st [s4 + 0], r0
+    mov r0, s4
+    set r1, 1
+    set r2, 2
+    call report_count
+    ld r0, [s1 + 8]
+    set r1, 1
+    shlv r1, r0
+    st [s0 + 104], r1
+    jeq s2, 1, single_zero
+    set r2, 3
+    call single_pair
+single_zero:
+    set r0, 1
+    ld r1, [s1 + 8]
+    jeq r1, 0, single_ready
+    set r0, 0
+    set r2, 2
+    call single_pair
+    set r0, 2
+single_ready:
+    st [s0 + 72], r0
+single_sweep:
+    ld r0, [s0 + 2208]
+    jeq r0, 1, single_elements
+    set r0, 2
+    call endpoint_count
+    ld r0, [s0 + 2208]
+    jeq r0, 2, single_elements
+    call endpoint_count
+single_elements:
+    ; Even complete endpoint probes reserve a stream unless cached.
+    set r0, 1
+    st [s0 + 120], r0
+    call single_element
+    ld r0, [s0 + 2208]
+    call single_element
+    set r0, 0
+    st [s0 + 120], r0
+    set r0, 6
+    st [s0 + 80], r0
+single_retry:
+    set r0, 2
+single_neighbor:
+    st [s0 + 88], r0
+    ld r1, [s0 + 2208]
+    jgt r0, r1, single_values
+    jeq r0, r1, single_divergence
+    jeq r0, 2, single_divergence
+    ld r2, [s1 + 0]
+    jne r0, r2, single_partial
+    ld r2, [s1 + 8]
+    jeq r2, 0, single_divergence
+single_partial:
+    st [s4 + 0], r0
+    set r1, 0
+    st [s4 + 8], r1
+    mov r0, s4
+    set r1, 2
+    set r2, 2
+    call report_count
+single_divergence:
+    ; Sharing changes the reading bound. Try five fresh continuations
+    ; within the two slots available in the current target.
+    ld r0, [s0 + 2216]
+    jeq r0, 0, single_next
+    set r0, 5
+    st [s0 + 96], r0
+single_repair:
+    call spawn
+    ld r0, [s0 + 88]
+    st [s4 + 0], r0
+    ld s2, [s0 + 2208]
+    div s2, r0
+    shl s2, 16
+    push s4
+    set s4, 1
+    call draw_integer
+    pop s4
+    st [s4 + 8], r0
+    mov r0, s4
+    set r1, 2
+    set r2, 2
+    call report_count
+    ld r0, [s0 + 96]
+    sub r0, 1
+    st [s0 + 96], r0
+    jne r0, 0, single_repair
+single_next:
+    ld r0, [s0 + 88]
+    add r0, 1
+    jle r0, 6, single_neighbor
+single_values:
+    set r0, 1
+single_value:
+    call single_element
+    ld r0, [s0 + 112]
+    ld r1, [s0 + 2208]
+    jge r0, r1, single_end
+    add r0, 1
+    jle r0, 5, single_value
+single_end:
+    ld r0, [s0 + 80]
+    sub r0, 1
+    st [s0 + 80], r0
+    jne r0, 0, single_retry
+    ld r0, [s0 + 72]
+    sub r0, 1
+    st [s0 + 72], r0
+    jne r0, 0, single_sweep
+    set r0, 0
+    set r2, 4
+    call single_pair
+    jmp count_encode
+
+single_element:
+    st [s0 + 112], r0
+    set r1, 1
+    shlv r1, r0
+    ld r2, [s0 + 104]
+    mov r3, r2
+    and r3, r1
+    jne r3, 0, single_cached
+    or r2, r1
+    st [s0 + 104], r2
+    ld r1, [s0 + 120]
+    jeq r1, 0, single_emit
+    call spawn
+    ld r0, [s0 + 112]
+single_emit:
+    set r2, 2
+    call single_pair
+single_cached:
+    return
+
+single_pair:
+    set r1, 1
+    st [s4 + 0], r1
+    st [s4 + 8], r0
+    mov r0, s4
+    set r1, 2
+    call report_count
+    return

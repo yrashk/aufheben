@@ -58,6 +58,7 @@ module aufheben
      procedure :: start => start_counted
      procedure :: next => next_counted
      procedure :: reduce_to_empty
+     procedure :: reduce_window
   end type
   abstract interface
      logical function property(tc)
@@ -572,68 +573,121 @@ contains
     end if
   end subroutine
 
-  ! Minimize a failure whose count lies in the inclusive window 0..through.
+  ! Retain the empty-minimum entry point for callers of the original reducer.
   subroutine reduce_to_empty(self,through,history)
     class(counted_series),intent(inout)::self
     integer,intent(in)::through
     type(counted_probe),allocatable,intent(out)::history(:)
+    call self%reduce_window(0,through,history)
+  end subroutine
+
+  subroutine reduce_window(self,minimum,through,history)
+    class(counted_series),intent(inout)::self
+    integer,intent(in)::minimum,through
+    type(counted_probe),allocatable,intent(out)::history(:)
     type(counted_probe),allocatable::steps(:)
-    integer,allocatable::original(:),candidate(:)
-    integer::n,i,k,x,pass,retry,used
+    integer,allocatable::original(:)
+    integer::n,i,used
+    if(minimum/=0.and.minimum/=1)error stop 'unsupported counted minimum'
+    if(minimum==1.and.(self%maximum>10.or.self%divisor/=1))error stop 'unsupported singleton reduction'
     if(self%calls==0)error stop 'no counted sample'
     n=self%seen(0,self%calls)
-    if(n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
+    if(n<minimum.or.n>through.or.mod(n,self%divisor)/=0)error stop 'last sample did not fail'
     original=self%seen(0:n,self%calls)
-    ! Five confirmations, at most two passes per choice, an empty
-    ! candidate, two sweeps of 26 neighbors and a final reproduction.
-    allocate(steps(5+2*size(original)+1+2*26+1))
+    allocate(steps(64))
     used=0
     do i=1,5
        call emit(original,'unreported',.false.)
     end do
-    if(n>0.and.n<=10)then
-       call emit([0],'shrink',.false.)
-    else if(n>10)then
-       do i=2,size(original)
-          if(original(i)<1.or.original(i)>10)cycle
-          candidate=original
-          candidate(i)=0
-          call emit(candidate,'shrink',.false.)
-       end do
-       ! Remove repeated values in first-appearance order. When the
-       ! count itself repeats, replacing it changes the whole shape.
-       candidate=original
-       do i=1,size(original)
-          x=original(i)
-          if(x==0.or.any(original(:i-1)==x))cycle
-          if(count(original==x)<2)cycle
-          if(x==n)exit
-          where(candidate==x)candidate=0
-          call emit(candidate,'shrink',.true.)
-       end do
-       call emit([0],'shrink',.true.)
+    if(minimum==1)then
+       call singleton()
+    else
+       call empty()
     end if
-    do pass=1,merge(2,1,n>10)
-       if(self%maximum>0)call extend(1)
-       if(self%maximum>1)call extend(self%maximum)
-       do retry=1,6
-          do k=2,min(self%maximum-1,5)
-             if(k/=n)call emit([k],'shrink',.false.)
-          end do
-       end do
-    end do
-    call emit([0],'final',.false.)
     history=steps(:used)
   contains
-    subroutine extend(amount)
-      integer,intent(in)::amount
+    subroutine empty()
+      integer,allocatable::candidate(:)
+      integer::i,k,x,pass,retry
+      if(n>0.and.n<=10)then
+         call emit([0],'shrink',.false.)
+      else if(n>10)then
+         do i=2,size(original)
+            if(original(i)<1.or.original(i)>10)cycle
+            candidate=original
+            candidate(i)=0
+            call emit(candidate,'shrink',.false.)
+         end do
+         ! Remove repeated values in first-appearance order. When the
+         ! count itself repeats, replacing it changes the whole shape.
+         candidate=original
+         do i=1,size(original)
+            x=original(i)
+            if(x==0.or.any(original(:i-1)==x))cycle
+            if(count(original==x)<2)cycle
+            if(x==n)exit
+            where(candidate==x)candidate=0
+            call emit(candidate,'shrink',.true.)
+         end do
+         call emit([0],'shrink',.true.)
+      end if
+      do pass=1,merge(2,1,n>10)
+         if(self%maximum>0)call probe([1],16)
+         if(self%maximum>1)call probe([self%maximum],16)
+         do retry=1,6
+            do k=2,min(self%maximum-1,5)
+               if(k/=n)call emit([k],'shrink',.false.)
+            end do
+         end do
+      end do
+      call emit([0],'final',.false.)
+    end subroutine
+
+    subroutine singleton()
+      integer::first,pass,retry,k,j,hi
+      logical::known(0:10)
+      hi=self%maximum
+      first=original(2)
+      call emit([0],'shrink',.false.)
+      if(n>1)call emit([1,first],'shrink',.true.)
+      if(first/=0)call emit([1,0],'shrink',.false.)
+      known=.false.
+      known(first)=.true.
+      do pass=1,merge(2,1,first/=0)
+         if(hi>=2)call probe([2,0],16)
+         if(hi>2)call probe([hi,0],16)
+         ! The endpoint probes allocate a fresh stream even with a full prefix.
+         if(.not.known(1))call probe([1,1],16)
+         known(1)=.true.
+         if(.not.known(hi))call probe([1,hi],16)
+         known(hi)=.true.
+         do retry=1,6
+            do k=2,min(6,hi)
+               if(k/=2.and.k/=hi.and.(k/=n.or.first/=0))call probe([k,0],0)
+               if(self%sized)then
+                  do j=1,5
+                     call probe([k],1)
+                  end do
+               end if
+            end do
+            do k=1,min(5,hi)
+               if(.not.known(k))call probe([1,k],0)
+               known(k)=.true.
+            end do
+         end do
+      end do
+      call emit([1,0],'final',.false.)
+    end subroutine
+
+    subroutine probe(prefix,extra)
+      integer,intent(in)::prefix(:),extra
+      integer::row(1+min(prefix(1),size(prefix)-1+extra)),j,upper
       type(test_case)::tc
-      integer::row(1+min(16,amount)),j,upper
-      call self%root%next_case(tc)
+      if(extra>0)call self%root%next_case(tc)
       upper=self%maximum
-      if(self%sized)upper=upper/amount
-      row(1)=amount
-      do j=2,size(row)
+      if(self%sized)upper=upper/prefix(1)
+      row(:size(prefix))=prefix
+      do j=size(prefix)+1,size(row)
          row(j)=int(tc%integer(0_wide,int(upper,wide)))
       end do
       call emit(row,'shrink',.false.)
@@ -643,6 +697,12 @@ contains
       integer,intent(in)::draws(:)
       character(*),intent(in)::phase
       logical,intent(in)::accepted
+      type(counted_probe),allocatable::expanded(:)
+      if(used==size(steps))then
+         allocate(expanded(2*used))
+         expanded(:used)=steps
+         call move_alloc(expanded,steps)
+      end if
       used=used+1
       steps(used)%phase=phase
       steps(used)%draws=draws
@@ -651,7 +711,7 @@ contains
          steps(used)%verdict='interrupted'
       else if(mod(draws(1),self%divisor)/=0)then
          steps(used)%verdict='reject'
-      else if(draws(1)<=through)then
+      else if(draws(1)>=minimum.and.draws(1)<=through)then
          steps(used)%verdict='fail'
       else
          steps(used)%verdict='pass'

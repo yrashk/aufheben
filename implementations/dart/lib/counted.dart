@@ -11,17 +11,28 @@ typedef CountedEvent = ({
 });
 
 /// Check that each accepted sample contains more than [minimumExclusive]
-/// readings. A failed run ends with a replayable empty sample.
+/// readings. Set [allowEmpty] to exempt empty samples. In that case the
+/// smallest counterexample has one reading, with value zero.
 String checkReadingCount({
   required int maximum,
   required int seed,
   required int cases,
   int minimumExclusive = 0,
+  bool allowEmpty = false,
   int multipleOf = 1,
   bool sized = false,
   required void Function(CountedEvent) observe,
 }) {
   if (minimumExclusive < 0) throw ArgumentError.value(minimumExclusive);
+  if (allowEmpty &&
+      (maximum < 1 ||
+          maximum > 10 ||
+          minimumExclusive < 1 ||
+          multipleOf != 1)) {
+    throw ArgumentError(
+      'A nonempty minimum needs an unfiltered maximum of 1..10 and a positive threshold',
+    );
+  }
   final parent = _Stream.seeded(seed);
   int limit(int n) => sized && n > 0 ? maximum ~/ n : maximum;
   void emit(
@@ -45,7 +56,7 @@ String checkReadingCount({
         ? 'interrupted'
         : n % multipleOf != 0
         ? 'reject'
-        : n <= minimumExclusive
+        : (!allowEmpty || n > 0) && n <= minimumExclusive
         ? 'fail'
         : 'pass';
     observe((
@@ -66,6 +77,7 @@ String checkReadingCount({
     sized: sized,
     multipleOf: multipleOf,
     failThrough: minimumExclusive,
+    failFrom: allowEmpty ? 1 : 0,
     observe: (tc, xs, _) {
       initial = xs;
       emit(xs, 'generate', generated: tc);
@@ -76,6 +88,52 @@ String checkReadingCount({
     emit(initial, 'unreported');
   }
   final n = initial.first;
+  if (allowEmpty) {
+    final first = initial[1];
+    emit([0], 'shrink');
+    if (n > 1) emit([1, first], 'shrink', accepted: true);
+    if (first != 0) emit([1, 0], 'shrink');
+
+    // The first reading has already been tested. A restarted sweep
+    // remembers complete probes, but retries interrupted ones.
+    final seen = {first};
+    void element(int value, {bool reserve = false}) {
+      if (!seen.add(value)) return;
+      if (reserve) parent.spawn();
+      emit([1, value], 'shrink');
+    }
+
+    for (var sweep = 0; sweep < (first == 0 ? 1 : 2); sweep++) {
+      for (final count in {2, maximum}) {
+        if (count < 2 || count > maximum) continue;
+        final child = TestCase._(parent.spawn());
+        emit([
+          count,
+          0,
+          ...List.generate(count - 1, (_) => child.integer(0, limit(count))),
+        ], 'shrink');
+      }
+      element(1, reserve: true);
+      element(maximum, reserve: true);
+      for (var retry = 0; retry < 6; retry++) {
+        for (var k = 2; k <= min(maximum, 6); k++) {
+          if (k != 2 && k != maximum && (k != n || first != 0))
+            emit([k, 0], 'shrink');
+          if (limit(k) != limit(1)) {
+            for (var repair = 0; repair < 5; repair++) {
+              final child = TestCase._(parent.spawn());
+              emit([k, child.integer(0, limit(k))], 'shrink');
+            }
+          }
+        }
+        for (var value = 1; value <= min(maximum, 5); value++) {
+          element(value);
+        }
+      }
+    }
+    emit([1, 0], 'final');
+    return status;
+  }
   // Coarse probes try each small choice. For a large leading count,
   // simplify repeated readings together before reducing the count.
   if (n > 10) {

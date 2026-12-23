@@ -79,6 +79,27 @@ two_triples(N,V) :-
 
 fail_count(_,fail).
 
+empty_only(N,V) :- ( N=:=0 -> V=pass ; V=fail ).
+
+one_reading_tests :-
+    run_counted(counted(6,shared),8,1,empty_only,History,counterexample([0],Token)),
+    Token="AAIAAAAACgEAAAABAAoBAAAAAA==",
+    replay_counted(integer(0,6),shared,Token,[0]),
+    length(History,355),
+    History=[step(generate,none,[3,2,1,1],fail,_)|_],
+    nth1(7,History,step(shrink,false,[0],pass,_)),
+    nth1(8,History,step(shrink,true,[1,2],fail,_)),
+    nth1(9,History,step(shrink,false,[1,0],fail,_)),
+    nth1(14,History,step(shrink,false,[2,1],interrupted,_)),
+    last(History,step(final,none,[1,0],fail,[integer(0,6,1),integer(0,6,0)])),
+    P=_{kind:"counted",lo:0,hi:4,fail_at:1,fail_through:2,multiple_of:1},
+    answer(_{seed:42,budget:32,program:P},Reply),
+    length(Reply.trace,29), Reply.result.draws=[1,0], Reply.result.blob=Token,
+    nth1(11,Reply.trace,Long), Long.draws=[4,0,0,3,3], Long.verdict=pass,
+    answer(_{op:"replay",program:P.put(fail_at,2),blob:Token},Changed),
+    Changed.event.verdict=pass, Changed.event.draws=[1,0], Changed.blob=Token,
+    run_counted(counted(1,shared),42,1,empty_only,[step(generate,none,[0],pass,_)],passed(1)).
+
 counted_failure_tests :-
     run_counted(counted(17,shared),42,1,two_triples,History,counterexample([],Token)),
     Token="AAEAAAAACgEAAAAA", replay_counted(integer(0,17),shared,Token,[]),
@@ -257,6 +278,7 @@ tests :-
     dependent_tests,
     replay_tests,
     integer_replay_tests,
+    one_reading_tests,
     counted_failure_tests,
     counted_generation_tests,
     counted_replay_tests,

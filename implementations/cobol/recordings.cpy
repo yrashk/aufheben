@@ -1,11 +1,22 @@
 *> Save one nonnegative integer with a one-byte signed representation.
 rec-save-small.
+    move 1 to rec-small-count
+    move rec-small to rec-small-choice(1)
+    perform rec-save-choices.
+
+rec-save-choices.
     move 0 to rec-ok
     move spaces to rec-canonical
-    if rec-small > 127 exit paragraph end-if
-    move x'0001000000000a01000000' to rec-envelope(1:11)
-    move function char(rec-small + 1) to rec-envelope(12:1)
-    move 12 to rec-written
+    if rec-small-count < 0 or rec-small-count > 66 exit paragraph end-if
+    move low-values to rec-envelope(1:5)
+    move function char(rec-small-count + 1) to rec-envelope(2:1)
+    move 5 to rec-written
+    perform varying rec-i from 1 by 1 until rec-i > rec-small-count
+        if rec-small-choice(rec-i) > 127 exit paragraph end-if
+        move x'000a01000000' to rec-envelope(rec-written + 1:6)
+        move function char(rec-small-choice(rec-i) + 1) to rec-envelope(rec-written + 7:1)
+        add 7 to rec-written
+    end-perform
     perform rec-encode
     move 1 to rec-ok.
 

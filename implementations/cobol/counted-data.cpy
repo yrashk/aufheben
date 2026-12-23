@@ -24,6 +24,7 @@
     02 ah-seen pic x(66) occurs 101500.
 
 *> Optional counted-reduce.cpy. A negative upper threshold disables failure.
+01 ah-fail-at binary-long value 0.
 01 ah-fail-through binary-long value -1.
 01 ah-divisor binary-long value 1.
 01 ah-even binary-char value 0.
@@ -36,3 +37,8 @@
 01 ah-candidate binary-long.
 01 ah-frequencies.
     02 ah-repeats binary-long occurs 66.
+01 ah-kept binary-long.
+01 ah-extra binary-long.
+01 ah-neighbour binary-long.
+01 ah-single-cache.
+    02 ah-single-tried binary-char occurs 11.

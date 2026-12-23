@@ -308,13 +308,15 @@ Map run(Map r) {
       throw UnsupportedError('unsupported counted program');
     }
     if (p.containsKey('fail_at')) {
-      if (p['fail_at'] != 0) throw UnsupportedError('positive failure minimum');
+      if (p['fail_at'] != 0 && p['fail_at'] != 1)
+        throw UnsupportedError('count minimum above one');
       final status = checkReadingCount(
         maximum: p['hi'],
         seed: signedSeed,
         cases: r['budget'],
         multipleOf: p['multiple_of'] ?? 1,
         sized: p['sized'] ?? false,
+        allowEmpty: p['fail_at'] == 1,
         minimumExclusive: p['fail_through'] ?? p['hi'],
         observe: (e) => trace.add({
           'draws': e.tape,

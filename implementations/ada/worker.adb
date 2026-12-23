@@ -304,6 +304,7 @@ procedure Worker is
         ("{""trace"":[" & To_String (Trace) & "],""result"":" & Result & "}");
       Sized : constant Boolean := Wire.Field (P, "sized") = "true";
       Status : Hegel.Counted.Status;
+      Failure : Unbounded_String;
       procedure Counted
         (Count : Hegel.Counted.Size; Values : Hegel.Counted.Readings;
          Stage : Hegel.Counted.Phase; Outcome : Hegel.Counted.Verdict; Improved : Boolean)
@@ -316,6 +317,19 @@ procedure Worker is
          Append (Trace, "{""draws"":[" & Image (N));
          for X of Values loop Append (Trace, "," & Image (Number (X))); end loop;
          Append (Trace, "],""choice_nodes"":");
+         if Stage = Final then
+            declare
+               Saved : Hegel.Recordings.Small_Choices (1 .. Count + 1);
+            begin
+               Saved (1) := Count;
+               Failure := To_Unbounded_String ("{""status"":""fail"",""draws"":[" & Image (N));
+               for I in 1 .. Count loop
+                  Saved (I + 1) := Values (I);
+                  Append (Failure, "," & Image (Number (Values (I))));
+               end loop;
+               Append (Failure, "],""blob"":""" & To_String (Hegel.Recordings.Save_Small (Saved)) & """}");
+            end;
+         end if;
          if Stage = Unreported then
             Append (Trace, "null");
          else
@@ -358,15 +372,13 @@ procedure Worker is
          declare
             Through : constant Natural := Natural (Parse (Wire.Field (P, "fail_through", Wire.Field (P, "hi"))));
          begin
-            if Wire.Field (P, "fail_at", "0") /= "0" then raise Unsupported; end if;
             Hegel.Counted.Run (Seed, Budget, Hegel.Counted.Size (Hi), Sized, Counted'Access,
                                Status, Positive (Modulus), Even, Suppress_Filter,
-                               (if Wire.Field (P, "fail_at") = "" then -1 else Through));
+                               (if Wire.Field (P, "fail_at") = "" then -1 else Through),
+                               Natural (Parse (Wire.Field (P, "fail_at", "0"))));
          end;
          case Status is
-            when Hegel.Counted.Failed =>
-               return Finish ("{""status"":""fail"",""draws"":[0],""blob"":""" &
-                              To_String (Hegel.Recordings.Save_Small (0)) & """}");
+            when Hegel.Counted.Failed => return Finish (To_String (Failure));
             when Hegel.Counted.Complete => return Finish ("{""status"":""pass""}");
             when Hegel.Counted.Too_Many_Filters =>
                return Finish ("{""status"":""health_check"",""check"":""filter_too_much""}");

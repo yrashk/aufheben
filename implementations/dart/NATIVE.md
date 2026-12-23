@@ -95,7 +95,7 @@ differ from the reference.
 record count before iterating. The worker saves only the count and
 consumed readings. See [the example](counted.dart) and run
 `dart test.dart` for changed bounds, missing readings and removed
-scalar predicates. Shrinking to a positive count remains open.
+scalar predicates. Shrinking to two or more readings remains open.
 
 [`generateCounted`](lib/hegel.dart) supports zero-based counts through 65,
 shared bounds and divisibility filters. Its observer sees rejected tapes
@@ -105,4 +105,4 @@ as well as passes. Run `dart test.dart` for copy and filter regressions.
 length. `minimumExclusive: 0` requires at least one reading. The observer
 sees the first failure, repeat attempts, interrupted and accepted probes
 and the final sample. The worker serializes the final tape for replay.
-This reduction requires that the empty sample fail.
+By default the empty sample fails. With `allowEmpty: true`, an unfiltered maximum of 1–10 and a positive threshold, the reducer keeps one reading. See [single.dart](single.dart).

@@ -125,6 +125,28 @@ begin
   Steps := Series.ReduceToEmpty(0);
   Assert((Steps[5].Verdict = 'reject') and (Steps[6].Verdict = 'pass'));
   Assert(Steps[7].Verdict = 'interrupted');
+
+  { Empty passes. Keep the first reading, then lower it to zero. }
+  Series.Init(1, 12, 6, False);
+  Series.Next(Values, Accepted);
+  Assert(Length(Values) = 0);
+  Series.Next(Values, Accepted);
+  Expect([5,6,5]);
+  Steps := Series.ReduceWindow(1,6);
+  Assert(Length(Steps) = 54);
+  Assert((Steps[5].Verdict = 'pass') and Steps[6].Accepted);
+  Assert((Steps[6].Draws[0] = 1) and (Steps[6].Draws[1] = 5));
+  Assert((Steps[7].Draws[1] = 0) and not Steps[7].Accepted);
+  Assert(Steps[53].Phase = 'final');
+  Assert(RecordSmallIntegers(Steps[53].Draws) = 'AAIAAAAACgEAAAABAAoBAAAAAA==');
+
+  { A shared limit changes later constraints and triggers fresh partial probes. }
+  Series.Init(0, 12, 4, True, 1);
+  for I := 1 to 2 do Series.Next(Values, Accepted);
+  Steps := Series.ReduceWindow(1,4);
+  Assert(Length(Steps) = 104);
+  Assert((Steps[11].Verdict = 'interrupted') and (Steps[11].Draws[0] = 2));
+  Assert((Steps[11].Draws[1] = 1) and (Steps[12].Draws[1] = 2));
 end;
 
 procedure CheckListReplay;

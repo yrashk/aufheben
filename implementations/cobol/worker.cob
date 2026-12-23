@@ -172,12 +172,14 @@ request-case.
       when other
         perform unsupported exit paragraph
     end-evaluate
+    move 0 to ah-fail-at
     move -1 to ah-fail-through
     move '"fail_at":' to field-name perform extract-field
     if field-token not = space
-        if boolean-case not = 3 or field-token not = '0'
+        if boolean-case not = 3 or (field-token not = '0' and field-token not = '1')
             perform unsupported exit paragraph
         end-if
+        compute ah-fail-at = function numval(field-token)
         move ah-maximum to ah-fail-through
         move '"fail_through":' to field-name perform extract-field
         if field-token not = spaces
@@ -216,6 +218,10 @@ request-case.
     move '"suppress_filter":' to field-name perform extract-field
     move 0 to suppress-health
     if field-token = 'true' move 1 to suppress-health end-if
+    if ah-fail-at = 1 and (ah-maximum < 1 or ah-maximum > 10
+        or ah-fail-through < 1 or divisor not = 1 or require-even not = 0)
+        perform unsupported exit paragraph
+    end-if
     perform run-property.
 
 parse-probability.
@@ -524,12 +530,13 @@ run-property.
             perform emit-counted
             if ah-verdict = 'fail'
                 perform ah-reduce-counted
-                move ah-count to rec-small
-                perform rec-save-small
-                move spaces to result-text
-                string '{"status":"fail","draws":[0],"blob":"' function trim(rec-canonical) '"}'
-                    into result-text end-string
-                exit perform
+                compute rec-small-count = ah-count + 1
+                move ah-counted-tape to rec-small-values
+                perform rec-save-choices
+                display '],"result":{"status":"fail","draws":[' with no advancing
+                perform emit-counted-values
+                display '],"blob":"' function trim(rec-canonical) '"}}'
+                exit paragraph
             end-if
             perform ah-finish-counted
         else
@@ -553,11 +560,7 @@ ah-observe-counted.
 emit-counted.
     display '{"phase":"' function trim(ah-phase) '","verdict":"' function trim(ah-verdict)
             '","draws":[' with no advancing
-    perform varying item-at from 1 by 1 until item-at > ah-consumed + 1
-        if item-at > 1 display ',' with no advancing end-if
-        move ah-slot(item-at) to output-number
-        display function trim(output-number) with no advancing
-    end-perform
+    perform emit-counted-values
     if ah-phase = 'unreported'
         display '],"choice_nodes":null}' with no advancing
         exit paragraph
@@ -579,6 +582,13 @@ emit-counted.
     else
         display ']}' with no advancing
     end-if.
+
+emit-counted-values.
+    perform varying item-at from 1 by 1 until item-at > ah-consumed + 1
+        if item-at > 1 display ',' with no advancing end-if
+        move ah-slot(item-at) to output-number
+        display function trim(output-number) with no advancing
+    end-perform.
 
 emit-event.
     display '{"phase":"generate","verdict":"' function trim(verdict-text)
