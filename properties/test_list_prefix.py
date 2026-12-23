@@ -188,3 +188,61 @@ class ListPrefix(TestCase):
         self.assertEqual(scores(initial), {171: 20, 162: 19, 132: 2, 0: 1})
         self.assertEqual(scores(fixed), {171: 30, 162: 12})
         self.assertEqual(scores(alternate), {171: 30, 165: 12})
+
+    def test_signed_prefix_mutations(self):
+        from signed_prefix import probes as signed_probes
+        items = {name: (req, exp) for name, req, exp in signed_probes([4, -3, 8], 8, 2)}
+        complete, full = items['extended']
+        _, restored = items['restore']
+        _, cut = items['cut']
+        _, outside = items['outside']
+        self.assertEqual(len({req['blob'] for req, _ in items.values()}), 1)
+        self.assertEqual(full['trace'][0]['draws'], [[4, -3, 8, -128]])
+        self.assertEqual(restored['trace'][0]['draws'], [[4, -3, 8]])
+        event = cut['trace'][0]
+        self.assertEqual(event['draws'], [[4, -3]])
+        self.assertEqual(event['verdict'], 'fail')
+        self.assertEqual(outside['trace'][0]['verdict'], 'pass')
+        self.assertEqual(payload(cut['result']['blob']), body([4, -3]))
+        self.assertEqual(outside['result'], cut['result'])
+        stale = dict(event=event, blob=cut['result']['blob'])
+        self.assertEqual(replay_difference(outside, stale)['category'], 'replay:event')
+        self.assertEqual(replay_difference(cut, dict(stale, blob=complete['blob']))['category'], 'replay:tape')
+        nodes = full['trace'][0]['choice_nodes'][:2]
+        stale_bounds = dict(stale, event=dict(event, choice_nodes=nodes))
+        self.assertEqual(replay_difference(cut, stale_bounds)['category'], 'replay:event')
+
+    def test_signed_battery(self):
+        from signed_battery import battery
+        from collections import Counter
+        report = json.loads((REPORTS / 'signed-battery.json').read_text())
+        manifest, cases = battery()
+        for k, v in manifest.items():
+            self.assertEqual(report[k], v)
+        prior = json.loads((REPORTS / 'signed-prefix-before.json').read_text())
+        batches = report['signed_batches']
+        self.assertEqual(batches['prefix-8423121']['sha256'], prior['sha256'])
+        self.assertEqual(set(prior['workers']), {'blood', 'clever'})
+        for groups in prior['workers'].values():
+            self.assertEqual(groups['generated']['cut']['first'], {'replay:envelope': 41})
+            self.assertEqual(groups['generated']['outside']['first'], {'replay:envelope': 41})
+            self.assertEqual(groups['generated']['extended']['counts'], {'exact': 24})
+        _, xs, _, cut = prior['examples'][41]
+        self.assertEqual((len(xs), cut), (92, 50))
+        self.assertEqual(report['reduced'], xs[:4]+xs[18:50])
+        reduced = canonical(tuple(report['reduced']))
+        for path in ('blood/list_replay_tests.blood', 'clever/worker.clvr'):
+            self.assertIn(reduced, (REPORTS.parents[1] / 'implementations' / path).read_text())
+        for seed, suffix in [(8423121, 'recheck'), (8423129, 'alternate')]:
+            old = json.loads((REPORTS / f'signed-lists-{suffix}.json').read_text())
+            self.assertEqual(old['sha256'], batches[f'signed-{seed}']['sha256'])
+            self.assertEqual(old['workers'].keys(), report['workers'].keys())
+            cuts = batches[f'prefix-{seed}']['cuts']
+            self.assertIn(0, cuts)
+            self.assertGreater(len(set(cuts)), 25)
+        counts = Counter((group, change) for group, checks in cases for change, _, _ in checks)
+        self.assertEqual(sum(counts.values()), 802)
+        for key, groups in report['workers'].items():
+            actual = {(group, change): row['counts'] for group, checks in groups.items()
+                      for change, row in checks.items()}
+            self.assertEqual(actual, {pair: {'exact': n} for pair, n in counts.items()}, key)

@@ -35,7 +35,7 @@ def battery():
                 short = xs[:4]+xs[18:cut]
     cases.append(('reduced-prefix', list(signed_lists.probes(short, 32))))
     digest = hashlib.sha256(json.dumps(cases, sort_keys=True).encode()).hexdigest()
-    return dict(batches=manifest, sha256=digest, reduced=short), cases
+    return dict(signed_batches=manifest, sha256=digest, reduced=short), cases
 
 
 if __name__ == '__main__':

@@ -1145,6 +1145,54 @@ def address_law(data):
     {table('address-fresh', fresh, second)}{code}</details>"""
 
 
+def signed_battery_law(data):
+    report = json.loads((ROOT / 'properties/reports/signed-battery.json').read_text())
+    labels, profiles = worker_labels(data), profile_links(data)
+    workers = report['workers']
+    require(workers.keys() <= labels.keys(), 'Unknown signed replay worker')
+    rows = []
+    matched = 0
+    columns = [('historical', 1), ('signed-8423121/', 171), ('signed-8423129/', 171),
+               ('prefix-8423121/', 228), ('prefix-8423129/', 228), ('reduced-prefix', 3)]
+    for key in sorted(workers, key=labels.get):
+        cells = []
+        passed = True
+        for prefix, n in columns:
+            counts = sum((Counter(row['counts']) for name, changes in workers[key].items()
+                          if name.startswith(prefix) for row in changes.values()), Counter())
+            require(sum(counts.values()) == n, f'Incomplete signed replay for {key} / {prefix}')
+            passed &= counts['exact'] == n
+            cells.append(f'<td>{counts["exact"]} / {n}</td>')
+        matched += passed
+        name = worker_link(labels[key], key, profiles)
+        rows.append(f'<tr><th>{name}</th>{"".join(cells)}</tr>')
+    code = []
+    for filename in ('signed_prefix.py', 'signed_battery.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code.extend(excerpt(lines, node, node.name, filename) for node in ast.parse(source).body
+                    if isinstance(node, ast.FunctionDef))
+    return f'''<details class="prose" id="signed-prefix">
+    <summary>What if a property reads only 50 of 93 readings? · {matched} of {len(workers)} paths matched</summary>
+    <p>A meter records a day of signed readings. A revised check stops partway through.
+    It must save just the readings it used, even if the old recording ends with a value
+    outside the new bounds. Changing the upper limit by one can make that same check pass.</p>
+    <p>One recording worked at full length but exposed a compression bug at 50 readings.
+    <a href="findings.html#F260">See the 36-item reduction</a> or run it in
+    <a href="implementation-blood.html#guide-why-can-a-shorter-list-be-harder-to-save">Blood</a>
+    and <a href="implementation-clever.html#guide-keep-the-same-recording-after-replay">Clever</a>.</p>
+    <details><summary>Compare current results · 802 requests per path</summary>
+    <p>The original test keeps its original threshold. A and B use seeds 8423121 and 8423129.
+    The signed batches repeat the earlier checks. The prefix batches append a negative endpoint,
+    then read the complete list, the original list and a shorter prefix with two different limits.
+    The last column tests the reduced example three ways. These overlapping checks carry no ranking points.</p>
+    <table><thead><tr><th>Path</th><th>Original</th><th>Signed A</th><th>Signed B</th>
+    <th>Prefix A</th><th>Prefix B</th><th>Reduced</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/signed-battery.json">Report at {report["revision"][:8]}</a>
+    · <a href="#signed-lists">Compare earlier results</a></p></details>
+    <details><summary>Read the prefix checks and comparison</summary>{''.join(code)}</details></details>'''
+
+
 def signed_list_law(data):
     def load(suffix):
         return json.loads((ROOT / f'properties/reports/signed-lists{suffix}.json').read_text())
@@ -1184,9 +1232,9 @@ def signed_list_law(data):
                        for s, r, tag in [('-before', before, ''), ('', first, ''),
                                          ('-recheck', after, ''), ('-alternate', other, ' alternate')])
     return f'''<details class="prose" id="signed-lists">
-    <summary>Can a shorter recording still expose a compression bug? · {matched} of {len(keys)} paths matched both batches</summary>
-    <p>Start with 64 signed numbers. Delete 33 and the remaining 31 still produce a different
-    recording on some paths. Remove <em>any one more</em> and the difference disappears on
+    <summary>Earlier signed-list results · {matched} of {len(keys)} paths matched both batches at {after["revision"][:8]}</summary>
+    <p>Start with 64 signed numbers. Deleting 33 left a 31-item example that still produced different
+    bytes on some paths. <a href="#signed-prefix">Check the current results</a>. Remove <em>any one more</em> and the difference disappears on
     the six paths tested before the repair. <a href="findings.html#F258">See why seven bits matter</a>.</p>
     <p>Each batch includes the original, the reduction, all 31 single deletions and 24 generated
     lists. For each list we replay the saved bytes, raise the threshold by one to make it pass,
@@ -1217,7 +1265,7 @@ def list_prefix_law(data):
     historical = report('long-list-recording-final')
     require(all(historical[k] == long[k] for k in ('program', 'seed', 'result')),
             'Original signed list replay changed')
-    signed = historical['workers']
+    signed = report('signed-battery')['workers']
     require(signed.keys() == keys, 'Missing signed replay path')
     outcomes = {'exact': 'Exact', 'replay:envelope': 'Encoding differs', 'replay:error': 'Error'}
     rows = []
@@ -1230,7 +1278,7 @@ def list_prefix_law(data):
                                            for k in ('matched', 'different', 'untested'))
             require(matched + different + missing == len(r['cases']) * 18, 'Incomplete replay sample')
             cells += f'<td>{matched} / {different} / {missing}</td>'
-        category = signed[key]['category']
+        category, = signed[key]['historical']['original']['counts']
         rows.append(f'<tr><th>{name}</th>{cells}<td>{outcomes[category]}</td></tr>')
     source = (ROOT / 'properties/list_prefix.py').read_text()
     lines = source.splitlines(keepends=True)
@@ -1883,6 +1931,7 @@ def guide(items, branches, source, data):
     {unequal_pair_law()}
     {recording_width_law(data)}
     {list_prefix_law(data)}
+    {signed_battery_law(data)}
     {signed_list_law(data)}
     {mapped_pair_replay()}
     {address_law(data)}

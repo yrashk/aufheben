@@ -6536,3 +6536,42 @@ For example, index 43 of the [default run](reports/signed-lists.json)
 uses nine-bit integers. A `replay:envelope` difference means the callback
 and decoded choices matched. A `replay:error` means the worker refused
 the request. Check these categories even when the command exits successfully.
+
+### Replay a different number of signed readings
+
+Run the signed comparison from `properties/` with the pinned reference environment.
+Each worker starts once and processes the old and new checks in order.
+
+```sh
+python signed_battery.py --worker blood ../implementations/blood/worker --out /tmp/battery.json
+python signed_prefix.py --worker blood ../implementations/blood/worker --out /tmp/prefix.json
+python -m unittest test_list_prefix
+```
+
+The [combined runner](signed_battery.py) starts with the exact 64-item failure,
+including its original threshold. For seeds 8423121 and 8423129 it runs
+[signed lists](signed_lists.py) alongside [prefix replay](signed_prefix.py).
+The prefix check appends the lowest representable signed value of the chosen
+width. Hegel draws a cut position with the next seed, reduced modulo the
+original length. Each callback takes its bounds from the values it reads,
+including zero in the legal interval.
+
+| Change | Read | Expected result |
+| --- | --- | --- |
+| `extended` | Everything, including the new negative endpoint | Fail at the inclusive upper limit |
+| `restore` | The original readings | Fail and discard the endpoint |
+| `cut` | A shorter prefix, possibly empty | Fail and save just those choices |
+| `outside` | The same prefix | Pass with the upper limit lowered by one |
+
+For each request the test independently checks the sum window, draws,
+choice constraints, decoded tape and canonical bytes. A failing reference
+replay supplies the draws. A passing worker must expose its callback even
+though the reference reports that the failure did not reproduce.
+
+The last three checks use a 36-item reduction from the first prefix batch.
+The [report](reports/signed-battery.json) stores the cuts in input order.
+Pair them with the signed examples in [batch A](reports/signed-lists-recheck.json)
+or [batch B](reports/signed-lists-alternate.json). First-difference indices
+use the combined case list, starting at zero. Subtract the batch's `start`
+to find its local example. Each group records counts per change.
+The 802 requests include repeated controls and overlapping lists.

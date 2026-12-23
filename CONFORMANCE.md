@@ -4497,7 +4497,36 @@ They cover 80 distinct lists. The 240 refusals in the first full run are
 resolved on these inputs.
 
 C#, F#, Haskell, Lean, both Swift paths, Blood, Odin, V, Clever, Smalltalk
-and Ada still differ in compressed bytes on nine requests in the first
+and Ada differed at c37ca4b in compressed bytes on nine requests in the first
 batch and six in the second. All callbacks and decoded choices matched on
 both reruns. These are unranked checks of fixed-list replay within a single
 1,024-byte block. They do not establish generation or shrinking equivalence.
+
+### Signed prefix and historical replay
+
+At 9273d6e, [all 42 measured paths](properties/reports/signed-battery.json)
+matched all 802 requests per path. This closes the discrepancies in the
+signed-list samples above. The reference used hegeltest 0.6.1 and libhegel
+0.53.8. [Run the comparison](properties/README.md#replay-a-different-number-of-signed-readings)
+to reproduce the checks.
+
+| Subset | Requests per path |
+| --- | ---: |
+| Original 64-item recording, original threshold | 1 |
+| Both signed-list batches with their historical input hashes | 342 |
+| Both prefix batches with new lengths, bounds and upper cutoffs | 456 |
+| Reduced 36-item prefix with three replay changes | 3 |
+
+In the [early prefix run](properties/reports/signed-prefix-before.json),
+Blood and Clever each matched 221 of 228 requests. The 93-item recording at
+index 41 matched at full length. Replaying only the first 50 exposed different
+compressed bytes on both sides of the upper failure cutoff. The native tests
+preserve a 36-item reduction. The repairs limit the DEFLATE header alphabet
+to seven bits and redistribute overlong codes.
+
+The corpus and self-hosted tests remain separate. In this round the Lean
+checker used dynamic linking to the Lean runtime locally. Smalltalk's standalone
+verifier matched 327 histories and skipped 412. The 42 paths exclude native
+Rattle. Repeating earlier requests does not increase the ranked property count.
+No claim about general list shrinking or arbitrary multiblock recordings
+follows from this replay comparison.
