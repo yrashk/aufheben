@@ -41,7 +41,9 @@ The worker exercises boolean, weighted, integer, dependent, affine and
 float programs, plus tuples of scalar generators, constants and samples. For integer bounds
 outside signed or unsigned 64-bit ranges, the worker draws through
 `gs::big_integers(lo,hi)`. This local extension accepts GMP `mpz_class`
-values. Both C++ paths use the same underlying reducer and encoder.
+values. The [dependent integer example](../README.md#dependent-integers)
+uses this extension for all three draws. Both C++ paths use the same underlying
+reducer and encoder.
 The public API also includes compose, map, flat_map, filter, one_of,
 sampled_from and deferred. Reflection, full pretty printing, label reporting,
 and upstream test framework integration

@@ -137,6 +137,28 @@ strict. The current mutation group covers primitive integer draws.
 The comparison covers passing programs with two draws followed by a
 third bounded by the first two. Multi-choice shrinking is still open.
 
+### A narrow interval above 2¹³⁰
+
+Both C++ frontends keep the endpoints and the third draw in GMP integers
+when the original bounds exceed machine precision. This [native
+test](test_dependent.h) checks how a copy changes the third interval.
+
+```cpp
+namespace gs = hegel::generators;
+const mpz_class base = mpz_class(1) << 130;
+auto endpoints = gs::big_integers(base, base + 127);
+hegel::test([&](hegel::TestCase& tc) {
+    mpz_class a = tc.draw(endpoints);
+    mpz_class b = tc.draw(endpoints);
+    mpz_class c = tc.draw(gs::big_integers(std::min(a,b), std::max(a,b)));
+    assert(std::min(a,b) <= c && c <= std::max(a,b));
+}, {.test_cases=12, .seed=0});
+```
+
+Subtracting `base` from each draw, case ten gives `[66, 14, 52]`.
+Copying 14 onto the first endpoint leaves 14 as the only valid third
+value. The next two cases give `[14, 14, 14]` and `[66, 66, 66]`.
+
 From properties, replay the [fresh campaign](../../properties/reports/cpp-dependent.json)
 and historical inputs with
 

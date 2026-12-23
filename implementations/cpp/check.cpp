@@ -121,17 +121,22 @@ template<class T> hegel::Labeled<json> float_generator(const json& p) {
 }
 
 template<class T>
-json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
+json dependent_draws(hegel::TestCase& tc, const json& p) {
     auto ints = gs::integers<T>({T(bound(p.at("lo"))),T(bound(p.at("hi")))});
+    auto a = tc.draw(ints);
+    auto b = tc.draw(ints);
+    auto c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
+    return json::array({encode(a),encode(b),encode(c)});
+}
+
+json dependent_run(const json& p, uint64_t seed, uint64_t budget) {
+    auto draw = needs_big(p) ? big_dependent<hegel::TestCase> :
+        bound(p.at("hi")) > INT64_MAX ? dependent_draws<uint64_t> : dependent_draws<int64_t>;
     auto trace = json::array();
     hegel::test([&](hegel::TestCase& tc) {
-        auto a = tc.draw(ints);
-        auto b = tc.draw(ints);
-        auto c = tc.draw(gs::integers<T>({std::min(a,b),std::max(a,b)}));
-        auto nodes = json::array();
-        for (auto& n : tc.choices()) nodes.push_back(integer_node(std::get<hegel::IntegerChoice>(n)));
-        trace.push_back({{"draws",json::array({encode(a),encode(b),encode(c)})},
-                         {"verdict","pass"}, {"phase","generate"}, {"choice_nodes",nodes}});
+        auto draws = draw(tc,p);
+        trace.push_back({{"draws",draws}, {"verdict","pass"},
+                         {"phase","generate"}, {"choice_nodes",nodes_of(tc)}});
     }, {.test_cases = budget, .seed = seed});
     return {{"trace",trace}, {"result",{{"status","pass"}}}};
 }
@@ -381,10 +386,7 @@ json run(const json& program, uint64_t seed, uint64_t budget) {
         return vector_run(program,seed,budget);
     if (kind=="float" || kind=="text" || kind=="binary" || kind=="characters" || address_program(kind))
         return vector_run(program,seed,budget);
-    if (kind == "dependent") {
-        if (bound(program.at("hi")) > INT64_MAX) return dependent_run<uint64_t>(program,seed,budget);
-        return dependent_run<int64_t>(program,seed,budget);
-    }
+    if (kind == "dependent") return dependent_run(program,seed,budget);
     if (kind == "integer" || kind == "affine") return integer_run(program, seed, budget);
     const auto gen = kind == "boolean" ? gs::booleans() :
                      gs::weighted_booleans(program.at("p").get<double>());

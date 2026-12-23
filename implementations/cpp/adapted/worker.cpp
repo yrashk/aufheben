@@ -273,6 +273,8 @@ void draw_program(const hegel::TestCase& tc, const json& p, json& draws) {
     } else if (kind == "boolean" || kind == "weighted") {
         draws.push_back(tc.draw(kind == "boolean" ? gs::booleans() :
                                 gs::weighted_booleans(p.at("p").get<double>())));
+    } else if (kind == "dependent" && needs_big(p)) {
+        draws = big_dependent(tc,p);
     } else if (needs_big(p)) {
         Big x = tc.draw(gs::big_integers(big_bound(p.at("lo")),big_bound(p.at("hi"))));
         draws.push_back(encode_big(x));

@@ -49,9 +49,20 @@ json encode_big(const Big& x) {
 }
 
 bool needs_big(const json& p) {
-    if (p.at("kind")!="integer") return false;
+    if (p.at("kind")!="integer" && p.at("kind")!="dependent") return false;
     Big lo=big_bound(p.at("lo")), hi=big_bound(p.at("hi"));
     return lo<INT64_MIN || hi>UINT64_MAX || (lo<0 && hi>INT64_MAX);
+}
+
+// Keep all three draws in the same representation, even if the interval
+// between the endpoints happens to fit in a native integer.
+template<class Case>
+json big_dependent(Case& tc, const json& p) {
+    auto endpoints = gs::big_integers(big_bound(p.at("lo")), big_bound(p.at("hi")));
+    Big a = tc.draw(endpoints);
+    Big b = tc.draw(endpoints);
+    Big c = tc.draw(gs::big_integers(std::min(a,b), std::max(a,b)));
+    return json::array({encode_big(a),encode_big(b),encode_big(c)});
 }
 
 json float_tag(double x) {

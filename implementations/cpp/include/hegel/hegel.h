@@ -572,7 +572,14 @@ public:
             if (auto x = std::get_if<Big>(&v)) value = *x;
             else if (auto x = std::get_if<Wide>(&v)) value = big(*x);
             else throw std::invalid_argument("expected integer");
-            if (value<lo || value>hi) throw std::invalid_argument("incompatible integer");
+            if (value<lo || value>hi) {
+                // A copied endpoint may have changed a later interval.
+                // Explicit replays must still obey the supplied bounds.
+                if (!source) throw std::invalid_argument("incompatible integer");
+                value = std::clamp(Big(0),lo,hi);
+                if (value < hi) ++value;
+                else if (value > lo) --value;
+            }
         } else if (stream) value = sample_big(*stream,lo,hi);
         nodes.push_back(BigChoice{lo,hi,value});
         primitive("int");

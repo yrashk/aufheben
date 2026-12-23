@@ -1,6 +1,7 @@
 #include <hegel/hegel.h>
 #include <cassert>
 #include "test_counted.h"
+#include "test_dependent.h"
 #include "test_streams.h"
 #include <limits>
 
@@ -15,6 +16,7 @@ void expect(Body body) {
 }
 
 int main() {
+    test_big_dependent();
     test_streams([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
     test_counted([](auto& tc) { return hegel::detail::blob(tc.consumed()); });
     // A 300-byte body reaches DEFLATE length 258, with no extra bits.
