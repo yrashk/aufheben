@@ -73,6 +73,19 @@ def decimal_edges():
                                       seed=0, budget=1)
 
 
+def signed_distances():
+    # Repeating a marker ending in 0x80 requires an extra sign byte.
+    # Its complement must end in 0xff. Both must survive compression.
+    for distance in (256, 257, 384, 385, 512, 513, 768, 769, 999):
+        for end in (0x7f, 0x80):
+            marker = bytes(range(1, 14)) + bytes([end])
+            data = marker + bytes(distance - len(marker)) + marker
+            positive = int.from_bytes(data, 'little')
+            for x in (positive, ~positive):
+                yield 'signed-distance', dict(program=dict(kind='integer', lo=x, hi=x, fail_at=x),
+                                              seed=0, budget=1)
+
+
 def long_distances():
     # A single nonzero marker repeated across a zero-filled gap. The
     # additional distance slots start at 385, 513 and 769 bytes.
@@ -136,11 +149,15 @@ if __name__ == '__main__':
     parser.add_argument('--out', type=Path, required=True)
     subset = parser.add_mutually_exclusive_group()
     subset.add_argument('--distances', action='store_true')
+    subset.add_argument('--signed-distances', action='store_true')
     subset.add_argument('--decimal', action='store_true')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    items = list(probes(long_distances() if args.distances else decimal_edges() if args.decimal else None))
+    sample = (signed_distances() if args.signed_distances else
+              long_distances() if args.distances else
+              decimal_edges() if args.decimal else None)
+    items = list(probes(sample))
     report = summary(items)
     print(report, flush=True)
     report['revision'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()

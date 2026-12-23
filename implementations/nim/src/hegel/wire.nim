@@ -110,7 +110,7 @@ proc writeTape(data:var string,tape:seq[JsonNode]) =
 proc blob*(tape: seq[JsonNode]): string =
   var data = "\0"
   data.writeTape(tape)
-  if data.len-1 <= 300:
+  if data.len-1 <= 1024:
     let compressed = shortDeflate(data[1..^1])
     if compressed.len > 0:
       return encode(if compressed.len < data.len-1: "\1" & compressed else: data)

@@ -11,7 +11,19 @@ fn test_short_deflate_round_trip() ! {
 			assert zlib.decompress(block)! == data
 		}
 	}
-	if _ := short_deflate([]u8{len: 301}) {
+	for size in [301, 408, 409, 536, 537, 792, 793, 1023, 1024] {
+		for period in [257, 384, 385, 512, 513, 768, 769, 999] {
+			mut data := []u8{len: size}
+			for i in 0 .. size {
+				if i % period < 14 {
+					data[i] = u8(i % period + 1)
+				}
+			}
+			block := short_deflate(data) or { return error('unexpected fallback') }
+			assert zlib.decompress(block)! == data
+		}
+	}
+	if _ := short_deflate([]u8{len: 1025}) {
 		assert false
 	}
 }

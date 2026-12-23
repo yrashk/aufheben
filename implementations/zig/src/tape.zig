@@ -5,7 +5,7 @@ pub const Choice = union(enum) { integer: i128, boolean: bool };
 pub const capacity = 1024; // Includes abandoned recursive attempts and retry markers
 const max_raw = 4 + capacity * 22;
 const wideBytes = @bitSizeOf(i1096) / 8;
-const max_block = 300;
+const max_block = 1024;
 const compressed_capacity = max_block + 8;
 pub const WideBuffer = [codec.Encoder.calcSize(11 + wideBytes)]u8;
 pub const Buffer = [codec.Encoder.calcSize(max_raw + 1)]u8;
@@ -461,7 +461,7 @@ fn dynamicHeader(bits: *Bits, lit: *const Book, dist: *const Book) bool {
 
 fn pack(data: []const u8, out: *[compressed_capacity]u8) []const u8 {
     const lengths = [_]usize{ 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258 };
-    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257 };
+    const distances = [_]usize{ 1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769 };
     const Token = struct { symbol: usize, m: Match = .{} };
     var tokens: [max_block + 1]Token = undefined;
     var literals: [286]u16 = @splat(0);

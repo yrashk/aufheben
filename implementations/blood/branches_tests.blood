@@ -99,9 +99,11 @@ test "parent mutation selects both public and primitive spans" {
 }
 
 test "longest DEFLATE run and short lazy child match" {
-    let raw = Vec.new<u8>()
-    for i in 0..300 { raw.push(0) }
-    assert payload(scalar_envelope(raw)) == Option.Some(raw)
+    for size in [300u64,1024] {
+        let raw = Vec.new<u8>()
+        for i in 0..size { raw.push(0) }
+        assert payload(scalar_envelope(raw)) == Option.Some(raw)
+    }
     let x = whole(1).shl(480)
     let y = x.add(whole(1))
     let p = BranchPlan { steps: [

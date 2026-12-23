@@ -529,7 +529,7 @@ integer, two integers in a shared child, and one integer in each of two
 siblings. More general interleavings support generation and replay.
 For two draws the maximum interval width per axis is 2⁶⁰. A shared child
 requires matching bounds or two nonnegative ranges starting at zero.
-The short-block encoder covers tapes through 300 bytes. Exact compression
+The short-block encoder covers tapes through 1,024 bytes. Exact compression
 outside that range or with exceptional Huffman tables is unverified.
 
 Blood 0.0.19 matched 432 fresh programs across nine stream families.

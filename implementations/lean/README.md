@@ -141,7 +141,7 @@ integers. With `sized`, the element bound is the upper count divided by
 the positive length, rounded down. The reducer targets count predicates
 with positive minima through ten and empty minima tested through an
 upper count of 32. An explicit replay never fills missing choices.
-Short dynamic DEFLATE blocks (48–300 bytes before compression) follow
+Short dynamic DEFLATE blocks (48–1,024 bytes before compression) follow
 [miniz_oxide 0.8.9](LICENSE.miniz). Other lengths use zlib.
 
 ### Dependent integer draws

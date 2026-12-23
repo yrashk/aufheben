@@ -201,7 +201,7 @@ python recheck.py reports/lean-{counted-before,counted,sized}.json \
 See the [filtered campaign](../../properties/README.md#filtered-counted-draws)
 for the rejection and health check comparisons.
 
-Short replay bodies up to 300 bytes use a native single-block encoder
+Short replay bodies up to 1,024 bytes use a native single-block encoder
 following miniz_oxide 0.8.9 ([license](LICENSE.miniz)). Longer bodies
 and exceptional Huffman tables use zlib, which may produce different
 strings for the same choices. See [F126](https://yrashk.com/aufheben/findings.html#F126).
@@ -274,3 +274,37 @@ above U+10FFFF. The decoder preserves these 32-bit words as an opaque
 field. Consuming the field as a string fails. A truncated field makes
 the whole tape invalid, even when unused. The native tests cover both
 cases and verify a lossless round trip of the unused bytes.
+
+## Why does the sign need its own byte?
+
+Set the first and last bits of a 14-byte marker. Copy the marker 999 bytes
+to the left, leaving a long run of zeros between the copies. The top bit
+is one, so a signed reader would see a negative number without a final
+zero byte. Flip every bit with `-x - 1` and the extra byte becomes `ff`.
+
+```nim
+import std/json
+import bigints, hegel/wire
+
+let one = initBigInt(1)
+let marker = (one shl 111) + one
+let x = (marker shl (999 * 8)) + marker
+for value in [x, -x - one]:
+  let saved = blob(@[number(value)])
+  doAssert choices(saved)[0].asBig == value
+  echo saved
+```
+
+Run [the example](tests/sign.nim) with
+`nim c -r --path:src -o:build/sign tests/sign.nim`. Both recordings have
+1,014 signed bytes plus ten bytes of metadata before compression. The
+assertion opens each saved recording and checks every bit. The two lines
+below are the corresponding Rust reference recordings, positive first.
+
+```text
+AXic7dOxDQAABEXBJzpTm1pNKUaQfzucMaIcjCURkX9O8wYH1AIH
+AXic7dM5DQAACAPAEjZM45qRZyRIID0PJxgWCmQtXkT0z2ne3K/yOg==
+```
+
+Change the shift from 111 to 110. The top bit now fits below the sign bit,
+so each uncompressed recording loses one byte.
