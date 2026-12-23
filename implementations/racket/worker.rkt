@@ -15,7 +15,7 @@
         [("replay")
          (define spec
            (case (hash-ref p 'kind)
-             [("tuple") (hash-set p 'predicate (lambda (_) #f))]
+             [("tuple" "tree") (hash-set p 'predicate (lambda (_) #f))]
              [("list" "integer" "affine" "streams" "counted") p]
              [else (error 'replay "unsupported replay program")]))
          (define event (replay spec (hash-ref input 'blob)))

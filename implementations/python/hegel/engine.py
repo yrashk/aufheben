@@ -312,7 +312,7 @@ class Case:
             return [values[i] for i in picked]
         raise ValueError(f"unsupported generator {kind}")
 
-    def event(self, p, phase="generate"):
+    def event(self, p, phase="generate", *, fail_always=False):
         try:
             if p["kind"] == "streams":
                 streams, draws = [self], []
@@ -340,7 +340,7 @@ class Case:
                 draws = [a, b, c]
             else:
                 draws = [self.draw(p)]
-            status = verdict(p, draws)
+            status = "fail" if fail_always else verdict(p, draws)
             draws = portable_draws(draws)
         except Interrupted:
             draws, status = [], "interrupted"
@@ -396,10 +396,10 @@ def matches(tape, consumed):
     return True
 
 
-def replay(p, encoded):
+def replay(p, encoded, *, fail_always=False):
     tape = choices(encoded)
     case = Case(None, tape)
-    event = case.event(p, "final")
+    event = case.event(p, "final", fail_always=fail_always)
     if not matches(tape, node_values(case.nodes)):
         raise ValueError("invalid choice shape or value")
     return event

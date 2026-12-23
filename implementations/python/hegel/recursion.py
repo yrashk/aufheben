@@ -122,10 +122,12 @@ class Recursion:
             retry = self.leaves * 2 < target <= 2 * reachable
         with tc.span("bool"):
             forced = self.reprices >= 2
-            if forced or tc.r is None:
+            if forced:
                 retry = False
             elif len(tc.nodes) < len(tc.prefix):
                 retry = tc.prefix[len(tc.nodes)] is not False
+            elif tc.r is None:
+                retry = False
             tc.record_node(bool_node(retry, 0.5, forced))
         if retry:
             self.reprices += 1

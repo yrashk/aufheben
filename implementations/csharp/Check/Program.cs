@@ -154,7 +154,7 @@ internal static class Program
         var p = request["program"]!;
         string kind = (string)p["kind"]!;
         bool standalone = blob != null && (string?)request["op"] == "replay";
-        bool mixedReplay = kind == "tuple" && standalone;
+        bool mixedReplay = (kind is "tuple" or "tree") && standalone;
         if (standalone && kind == "list" && p["fail_at"] == null)
             throw new ArgumentException("List replay requires a sum predicate");
         var gen = Compile(p);
@@ -285,7 +285,7 @@ internal static class Program
                 string? blob = (string?)x["op"] switch
                 {
                     null or "run" => null,
-                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "list" or "integer" or "affine" =>
+                    "replay" when (string?)x["program"]?["kind"] is "tuple" or "tree" or "list" or "integer" or "affine" =>
                         (string?)x["blob"] ?? throw new ArgumentException("Missing blob"),
                     _ => throw new ArgumentException("Unsupported operation")
                 };

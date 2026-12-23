@@ -143,7 +143,7 @@ let run (request:JsonNode) (budget:int) replay =
     let kind = p["kind"].GetValue<string>()
     let flag (key:string) = not (isNull p[key]) && p[key].GetValue<bool>()
     let num (key:string) = number p[key]
-    let mixedReplay = kind="tuple" && Option.isSome replay
+    let mixedReplay = (kind="tuple" || kind="tree") && Option.isSome replay
     let standalone = Option.isSome replay && string request["op"]="replay"
     if standalone && kind="list" && isNull p["fail_at"] then
         invalidArg "program" "List replay requires a sum predicate"
@@ -449,7 +449,7 @@ let main args =
                 let replay =
                     match Option.ofObj req["op"] |> Option.map string with
                     | None | Some "run" -> None
-                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"list";"integer";"affine"] -> Some (req["blob"].GetValue<string>())
+                    | Some "replay" when List.contains (string (req["program"]["kind"])) ["tuple";"tree";"list";"integer";"affine"] -> Some (req["blob"].GetValue<string>())
                     | _ -> invalidArg "op" "Unsupported operation"
                 Console.WriteLine((run req budget replay).ToJsonString())
             with e -> Console.WriteLine(JsonSerializer.Serialize {|error=e.Message|})

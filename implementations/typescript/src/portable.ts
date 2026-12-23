@@ -281,7 +281,7 @@ export function dispatch(request: Request | { op: "replay"; program: Program; bl
     const event = replayEvent(program, blob);
     return { event, blob: encode(event.choice_nodes.map(n => n.value)) };
   }
-  if (program.kind !== "tuple" || !supported(program))
+  if ((program.kind !== "tuple" && program.kind !== "tree") || !supported(program))
     throw new Error("unsupported operation");
   const gen = compile(program);
   const draws: unknown[] = [];

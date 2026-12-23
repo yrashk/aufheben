@@ -72,10 +72,12 @@ function tree!(tc,p)
             x = subtree(0)
             forced = reprices >= 2
             retry = leaves*2 < effective() <= 2*last(profile(effective(),depth,0.0))
-            if forced || tc.rng === nothing
+            if forced
                 retry = false
             elseif length(tc.nodes)<length(tc.prefix)
                 retry = tc.prefix[length(tc.nodes)+1] !== false
+            elseif tc.rng === nothing
+                retry = false
             end
             span(()->push!(tc.nodes,boolnode(0.5,retry,forced)),tc,"bool")
             retry || return x

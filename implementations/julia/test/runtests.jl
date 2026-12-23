@@ -362,3 +362,13 @@ include("../worker.jl")
     scalar = A.Object("kind"=>"integer","lo"=>0,"hi"=>3,"fail_at"=>3)
     @test_throws ArgumentError replay_response(scalar,A.blob(Any[2]))
 end
+
+@testset "Tree replay follows a recorded retry" begin
+    p = A.Object("kind"=>"tree", "depth"=>2, "leaves"=>11, "lo"=>-3, "hi"=>3)
+    g = A.Generator(tc->A.draw!(tc,p))
+    tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+    failure, nodes = A.replayfailure(_->false, g, tape, 0)
+    @test failure.value == [3,0]
+    @test length(nodes) == 11
+    @test nodes[5]["value"] === true
+end

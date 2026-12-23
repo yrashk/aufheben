@@ -296,7 +296,7 @@ public final class Check {
     static JsonObject replayProgram(JsonObject p, String blob) {
         boolean list = p.get("kind").getAsString().equals("list");
         boolean scalar = Set.of("integer", "affine").contains(p.get("kind").getAsString());
-        if (!list && !scalar && !p.get("kind").getAsString().equals("tuple"))
+        if (!list && !scalar && !Set.of("tuple", "tree").contains(p.get("kind").getAsString()))
             throw new IllegalArgumentException("Unsupported replay");
         var generator = compile(p);
         var output = new JsonObject();

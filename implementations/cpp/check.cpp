@@ -233,6 +233,14 @@ hegel::Labeled<json> compile(const json& p) {
     if (k=="affine") return {k,[p](auto& tc){
         return tc.span("integer",[&]{ return encode(draw_integer(tc,p)); });
     }};
+    if (p.at("kind")=="tree") {
+        auto leaf = compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
+        return gs::recursive(leaf,[](auto child) {
+            return gs::tuples(child,child).map([](auto pair) {
+                return json::array({std::get<0>(pair),std::get<1>(pair)});
+            });
+        },{number(p.at("depth")),number(p.at("leaves"))});
+    }
     throw std::invalid_argument("unsupported child generator");
 }
 
@@ -244,14 +252,7 @@ json vector_run(const json& p, uint64_t seed, uint64_t budget) {
     json output;
     std::optional<hegel::Labeled<json>> composed;
     if (composable(p)) composed = compile(p);
-    if (p.at("kind")=="tree") {
-        auto leaf = compile({{"kind","integer"},{"lo",p.at("lo")},{"hi",p.at("hi")}});
-        composed = gs::recursive(leaf,[](auto child) {
-            return gs::tuples(child,child).map([](auto pair) {
-                return json::array({std::get<0>(pair),std::get<1>(pair)});
-            });
-        },{number(p.at("depth")),number(p.at("leaves"))});
-    }
+    if (p.at("kind")=="tree") composed = compile(p);
     auto body = [&](hegel::TestCase& tc) {
         auto& k = p.at("kind");
         if (composed) {
@@ -472,7 +473,7 @@ void verify(const fs::path& root) {
 json replay_program(const json& p, const std::string& blob) {
     bool list = p.at("kind")=="list";
     bool scalar = p.at("kind")=="integer" || p.at("kind")=="affine";
-    if (!list && ((!scalar && p.at("kind")!="tuple") || !supported(p))) throw std::invalid_argument("unsupported replay");
+    if (!list && ((!scalar && p.at("kind")!="tuple" && p.at("kind")!="tree") || !supported(p))) throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.
     struct Replay { json event; std::string encoded; };
     try {

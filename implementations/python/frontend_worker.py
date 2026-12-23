@@ -23,6 +23,8 @@ def replay_failure(p, encoded):
     if p["kind"] == "list":
         gen = oracle.g.lists(oracle.g.integers(p["lo"], p["hi"]),
                              min_size=p["minimum"], max_size=p["maximum"])
+    elif p["kind"] == "tree":
+        gen = oracle.generator(p)
     elif p["kind"] == "tuple":
         gen = generator(p)
     elif p["kind"] in ("integer", "affine"):
@@ -43,7 +45,7 @@ def replay_failure(p, encoded):
                 raise oracle.ref.Counterexample(draws, tc._handle.nodes)
             return
         value = tc.draw(gen)
-        if p["kind"] != "tuple":
+        if p["kind"] not in ("tuple", "tree"):
             total = sum(value) if p["kind"] == "list" else value
             if (p.get("even_only") and total % 2) or total % p.get("multiple_of", 1):
                 return

@@ -8,6 +8,15 @@ from hegel.wire import blob, choices, decode, encode
 
 
 class Conformance(unittest.TestCase):
+    def test_recursive_replay_preserves_completed_retry(self):
+        p = dict(kind="tree", depth=2, leaves=11, lo=-3, hi=3)
+        tape = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="
+        event = replay(p, tape, fail_always=True)
+        self.assertEqual(event["draws"], [[3, 0]])
+        self.assertEqual([n["value"] for n in event["choice_nodes"]], choices(tape))
+        with self.assertRaises(ValueError):
+            replay(p, blob(choices(tape)[:-1]), fail_always=True)
+
     def test_counted_filter_precedes_threshold(self):
         p = dict(kind="counted", lo=0, hi=2, fail_at=1, multiple_of=2)
         trace, result = run_program(p, 0, 1)
