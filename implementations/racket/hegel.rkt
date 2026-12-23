@@ -95,9 +95,17 @@
       [("list")
        (if (= (hash-ref p 'minimum) (hash-ref p 'maximum))
            (take recorded (hash-ref p 'maximum))
-           (let loop ([rest recorded])
-             (if (eq? #f (car rest)) '(#f)
-                 (list* (car rest) (cadr rest) (loop (cddr rest))))))]
+           (let loop ([rest recorded] [n 0])
+             ;; Forced flags consume an available slot regardless of its value.
+             ;; At the cap we can also reconstruct an absent forced stop.
+             (cond [(= n (hash-ref p 'maximum)) '(#f)]
+                   [(null? rest) (error 'replay "missing continuation")]
+                   [(or (< n (hash-ref p 'minimum)) (eq? #t (car rest)))
+                    (unless (and (pair? (cdr rest)) (exact-integer? (cadr rest)))
+                      (error 'replay "missing list integer"))
+                    (list* #t (cadr rest) (loop (cddr rest) (add1 n)))]
+                   [(eq? #f (car rest)) '(#f)]
+                   [else (error 'replay "expected continuation flag")])))]
       [("dependent") (take recorded 3)]
       [("counted") (take recorded (add1 (car recorded)))]
       [else (take recorded 1)]))

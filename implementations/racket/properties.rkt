@@ -569,3 +569,15 @@
 (unless (equal? (failure-blob (list (clone-record (list probe-value (add1 probe-value)))))
                 "AXicpcwxDQBACMDA9pNf8IR/W5DgAG7oWIH/OkRy4yxkzwI8IgCa")
   (error 'wide-child "match search changed the compressed replay"))
+
+;; F220. An altered forced flag cannot change the length of a required prefix.
+(property 'forced-list-replay (integers 1 8)
+          (lambda (minimum)
+            (define p (lists (integers 0 1) minimum (add1 minimum)))
+            (define prefix (append* (make-list minimum '(#t 1))))
+            (define (play tape) (replay p (failure-blob tape)))
+            (define canonical (play (append prefix '(#f))))
+            (must-reject (lambda () (play prefix)))
+            (and (equal? canonical (play (append (append* (make-list minimum '(#f 1))) '(#f))))
+                 (equal? canonical (play (append (append* (make-list minimum '(0 1))) '(#f))))
+                 (equal? (play (append prefix '(#t 1 #f))) (play (append prefix '(#t 1)))))))
