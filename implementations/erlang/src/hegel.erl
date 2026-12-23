@@ -176,7 +176,11 @@ choose(TC,Kind,C,Forced,Draw,Valid) ->
     #{source := Source} = State = get(TC),
     {X,Next} = case Source of
         [] -> throw(hegel_overrun);
-        [Y|Ys] ->
+        [Item|Ys] ->
+            Y = case Item of
+                {Kind,V} when Kind == bytes; Kind == string -> V;
+                _ -> Item
+            end,
             case maps:get(phase,State) == generate andalso not Valid(Y) of
                 true -> {repair(Kind,C,Forced,Draw),Ys};
                 false -> {Y,Ys}
@@ -231,7 +235,7 @@ invoke({Property,Opts},Phase,Source,Eligible) ->
         _ -> ok
     end,
     #{nodes => Nodes,spans => maps:get(spans,State),counted => maps:get(counted,State,none),
-      values => [V || #{value := V} <- Nodes],result => Result,
+      values => lists:map(fun hegel_tape:value/1,Nodes),result => Result,
       output => iolist_to_binary(lists:join(<<"\n">>,lists:reverse(Notes)))}.
 
 propose(Root,Seen,{Xs,Groups,N}) when N > 0 ->

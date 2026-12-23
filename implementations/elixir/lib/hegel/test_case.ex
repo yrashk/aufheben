@@ -250,6 +250,8 @@ defmodule Hegel.TestCase do
     {x, tape} =
       case s.tape do
         nil -> {generate.(s.rng), nil}
+        [{:bytes, v} | rest] when kind == "bytes" -> {v, rest}
+        [{:string, v} | rest] when kind == "string" -> {v, rest}
         [v | rest] -> {v, rest}
         [] when s.rng != nil -> {generate.(s.rng), nil}
         [] -> throw({:hegel, :stop_test})

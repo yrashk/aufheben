@@ -80,7 +80,7 @@ copy_pair(Root, Nodes, Groups) ->
                       maps:get(constraints,lists:nth(C,Nodes)) of
             false -> none;
             true ->
-                Xs = [X || #{value := X} <- Nodes],
+                Xs = lists:map(fun hegel_tape:value/1,Nodes),
                 case D =< B of
                     true -> lists:sublist(Xs,C-1) ++ lists:nthtail(A-1,Xs);
                     false ->

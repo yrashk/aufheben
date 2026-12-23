@@ -109,7 +109,7 @@ defmodule Hegel.Stream do
       {c, d} = max(i, j)
       # Empty or incompatible spans spend an attempt without a direction word.
       if a < b and c < d and Enum.at(nodes, a).constraints == Enum.at(nodes, c).constraints do
-        xs = Enum.map(nodes, & &1.value)
+        xs = Enum.map(nodes, &Hegel.Tape.value/1)
 
         tape =
           if d <= b do

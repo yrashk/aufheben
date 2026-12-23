@@ -192,7 +192,7 @@ defmodule Portable do
 
             case Process.get(ref) do
               [%{verdict: "pass", choice_nodes: nodes}] ->
-                %{blob: Hegel.Tape.encode(Enum.map(nodes, & &1.value))}
+                %{blob: Hegel.Tape.encode(Enum.map(nodes, &Hegel.Tape.value/1))}
 
               _ ->
                 raise ArgumentError, "replay rejected by assumption"

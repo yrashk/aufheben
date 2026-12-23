@@ -283,5 +283,6 @@ text uses all Unicode scalar values. `Hegel.Generators.characters/1`
 draws one scalar with optional `:codec`, `:min_codepoint`, `:max_codepoint`,
 `:include_characters` and `:exclude_characters` filters. Both frontends
 share this engine. [Reproduction commands](../erlang/README.md#byte-strings-and-unicode-scalars)
-cover both workers. This comparison covers generation. Failure replay
-and shrinking for these types remain open.
+cover generation and standalone failure replay for both workers.
+Each matched all 320 replay probes, including compressed and raw
+tapes. General byte and string shrinking remains open.

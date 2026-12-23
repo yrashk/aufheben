@@ -114,3 +114,9 @@ Both Elixir paths use [sized choices](lib/hegel/sized.ex) for bytes and
 Unicode. The ordered constant strings follow Hegel's MIT-licensed pool
 (see [license](LICENSE.hegel)). The generator records one raw binary
 or UTF-8 value. Only the worker Base64-encodes binary choices.
+
+The [tape codec](lib/hegel/tape.ex) keeps the type tag when converting
+choice nodes to replay inputs. Both kinds produce binaries in the public
+API. Tag 3 stores raw bytes and tag 4 stores little-endian UTF-32 scalar
+values. Even a byte sequence containing valid UTF-8 cannot satisfy a
+text draw on replay.

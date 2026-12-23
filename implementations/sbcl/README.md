@@ -333,9 +333,14 @@ string. The other filters are `:min-codepoint`, `:max-codepoint` and
 `:include-characters`. The default domain excludes surrogates.
 
 SBCL 2.5.2 passed 128 generated size and domain checks and matched
-480 fresh histories across ten families. These checks cover generation.
-Byte and text failure replay and shrinking remain open. To repeat from
-`properties/` with the pinned oracle environment, run
+480 fresh histories across ten families. Standalone failure replay matched
+320 probes including raw and compressed envelopes and rejection of
+missing final choices. A native test replays an octet vector and a
+string with a supplementary scalar and NUL. A passing predicate on the
+same tape is rejected as a stale failure. General byte and text
+shrinking remains open.
+
+To repeat from `properties/` with the pinned oracle environment, run
 
 ```bash
 families=()
@@ -344,4 +349,6 @@ for name in binary byte-lengths byte-plateau string-boundaries alphabet alphabet
 done
 python differential.py "${families[@]}" --cases 48 --vary-budget --seed 1452058 \
   --out /tmp/sbcl205.json --worker ../implementations/sbcl/worker.sh
+python address_replay.py reports/clojure-sized.json --out /tmp/sbcl-sized-replay.json \
+  --worker sbcl ../implementations/sbcl/worker.sh
 ```

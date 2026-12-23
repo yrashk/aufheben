@@ -105,3 +105,9 @@ byte binaries stay native until the comparison worker formats them.
 in Erlang. The ordered constant strings follow the MIT-licensed Hegel
 pool (see [license](LICENSE.hegel)). Generator outputs are binaries.
 The worker Base64-encodes arbitrary byte choices and preserves UTF-8 text.
+
+The [tape codec](src/hegel_tape.erl) keeps the type tag when converting
+choice nodes to replay inputs. Both kinds produce binaries in the public
+API. Tag 3 stores raw bytes and tag 4 stores little-endian UTF-32 scalar
+values. Even a byte sequence containing valid UTF-8 cannot satisfy a
+text draw on replay.

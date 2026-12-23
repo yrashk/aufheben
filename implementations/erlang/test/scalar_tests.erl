@@ -458,3 +458,21 @@ sized_draws_test() ->
     end,(opts())#{test_cases => 128}),
     ?assertError(badarg,hegel_gen:text(1,3,<<>>)),
     ?assertError(badarg,hegel_gen:characters(#{codec => ascii,include_characters => <<16#1f642/utf8>>})).
+
+sized_replay_test() ->
+    B = <<0,255>>,
+    S = <<$a,16#1f642/utf8,0>>,
+    P = fun(TC) ->
+        error({found,hegel:draw(TC,hegel_gen:binary(2,2)),hegel:draw(TC,hegel_gen:text(3,3,S))})
+    end,
+    Blob = hegel_tape:encode([{bytes,B},{string,S}]),
+    ?assertError({found,B,S},hegel:reproduce(P,Blob)),
+    Changed = fun(TC) ->
+        B = hegel:draw(TC,hegel_gen:binary(2,2)),
+        S = hegel:draw(TC,hegel_gen:text(3,3,S))
+    end,
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Changed,Blob)),
+    lists:foreach(fun(Xs) ->
+        Bad = hegel_tape:encode(Xs),
+        ?assertError({hegel_stale_reproduction,Bad},hegel:reproduce(P,Bad))
+    end,[[],[{string,<<"ab">>}],[{bytes,B}],[{bytes,B},{bytes,<<"aaa">>}],[{bytes,B},{string,<<"aab">>}]]).

@@ -317,7 +317,8 @@ bounds. Supply a third argument for a specific alphabet.
 draws one scalar. Codecs are `ascii`, `latin1` and `utf8`. Other filter
 keys are `min_codepoint`, `max_codepoint` and `include_characters`.
 The generator skips surrogates without enumerating the Unicode domain.
-Failure replay and shrinking of binary and text choices remain open.
+Standalone replay checks the choice type, size and alphabet. General
+shrinking for binary and text choices remains open.
 
 From `properties/` after building the Erlang and both Elixir workers,
 regenerate the two varied-budget samples and compare all three paths.
@@ -340,3 +341,18 @@ python report_matrix.py /tmp/{beamel205,beamer205}.json --out /tmp/beamjoint205.
 All three paths matched 960 of 960 histories each on OTP 28 and Elixir
 1.19.7. Each verifier matched 707 runs, 24,237 callbacks and 198
 additional replays, skipping 32 runs.
+
+Each worker also matched 320 standalone failure probes across the ten
+families, including raw and compressed envelopes. For every nonempty
+tape the worker must reject a replay missing its final choice. The
+native tests also replay a two-choice property containing a non-UTF-8
+binary and a string with NUL and a supplementary scalar. With a passing
+predicate on the same inputs, Erlang raises `hegel_stale_reproduction`
+and both Elixir frontends return `:ok` without reporting a failure.
+
+```bash
+python address_replay.py reports/clojure-sized.json --out /tmp/beam-sized-replay.json \
+  --worker erlang ../implementations/erlang/worker.sh \
+  --worker elixir ../implementations/elixir/worker.sh \
+  --worker elixir-adapted ../implementations/elixir/adapted/worker.sh
+```

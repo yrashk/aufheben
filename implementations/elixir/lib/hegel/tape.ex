@@ -12,6 +12,19 @@ defmodule Hegel.Tape do
       else: Base.encode64(<<0, raw::binary>>)
   end
 
+  # Both strings and arbitrary bytes are binaries. Preserve the tag on
+  # the tape so a valid UTF-8 byte vector cannot replay as text.
+  def value(%{type: "string", value: v}), do: {:string, v}
+  def value(%{type: "bytes", value: v}), do: {:bytes, v}
+  def value(%{value: v}), do: v
+
+  defp item({:bytes, b}), do: <<3, byte_size(b)::little-32, b::binary>>
+
+  defp item({:string, s}) do
+    data = :unicode.characters_to_binary(s, :utf8, {:utf32, :little})
+    <<4, div(byte_size(data), 4)::little-32, data::binary>>
+  end
+
   defp item(true), do: <<1, 1>>
   defp item(false), do: <<1, 0>>
 
@@ -60,6 +73,20 @@ defmodule Hegel.Tape do
   defp parse(<<5, count::little-32, data::binary>>, n, acc, depth) when depth < 100 do
     {children, rest} = parse(data, count, [], depth + 1)
     parse(rest, n - 1, [{:clone, children} | acc], depth)
+  end
+
+  defp parse(<<3, size::little-32, b::binary-size(size), rest::binary>>, n, acc, depth),
+    do: parse(rest, n - 1, [{:bytes, b} | acc], depth)
+
+  defp parse(
+         <<4, size::little-32, data::binary-size(size)-unit(32), rest::binary>>,
+         n,
+         acc,
+         depth
+       ) do
+    s = :unicode.characters_to_binary(data, {:utf32, :little}, :utf8)
+    unless is_binary(s), do: raise(ArgumentError, "invalid Unicode tape")
+    parse(rest, n - 1, [{:string, s} | acc], depth)
   end
 
   defp parse(<<1, b, rest::binary>>, n, acc, depth), do: parse(rest, n - 1, [b != 0 | acc], depth)

@@ -160,7 +160,7 @@ defmodule Hegel do
       nodes: nodes,
       groups: TestCase.groups(s.spans),
       collection: s.collection,
-      values: Enum.map(nodes, & &1.value),
+      values: Enum.map(nodes, &Hegel.Tape.value/1),
       draws: draws,
       notes: Enum.reverse(s.notes),
       error: error,

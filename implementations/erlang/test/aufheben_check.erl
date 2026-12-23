@@ -131,7 +131,7 @@ run(#{<<"program">> := Input}=Req) ->
                         [#{verdict := pass}] = get(R)
                 end,
                 [#{choice_nodes := Nodes}=Event] = get(R),
-                Blob = hegel_tape:encode([V || #{value := V} <- Nodes]),
+                Blob = hegel_tape:encode(lists:map(fun hegel_tape:value/1,Nodes)),
                 encode(#{event => Event,blob => Blob});
             false ->
                 Run = hegel:run(Property,Opts#{seed => decode(maps:get(<<"seed">>,Req))}),

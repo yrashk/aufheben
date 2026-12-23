@@ -82,3 +82,5 @@ own generator struct and runs the same three address tests.
 The adapted module exposes the shared local [binary, text and character
 generators](../README.md#byte-strings-and-unicode-scalars). Their limits count
 bytes for binaries and Unicode scalar values for text.
+The adapted frontend runs the same typed replay checks, including
+incompatible choice tags and changed alphabets.

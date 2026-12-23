@@ -95,3 +95,8 @@ and record a copy of each value before the callback can modify it.
 The string constant pool follows Hegel's selection order under its
 [MIT license](LICENSE.hegel). The JSON adapter encodes octet vectors
 as Base64.
+
+The [tape codec](tape.lisp) uses tag 3 for specialized octet vectors
+and tag 4 for strings. It checks payload lengths before allocation and
+rejects surrogate or out-of-range UTF-32 values. A single failing byte
+or string choice can be confirmed and replayed without minimization.

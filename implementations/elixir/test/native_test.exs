@@ -825,4 +825,40 @@ defmodule Hegel.SizedTest do
 
     assert_raise ArgumentError, fn -> Generators.binary(min_size: 3, max_size: 2) end
   end
+
+  test "replay keeps byte choices distinct from Unicode and checks the alphabet" do
+    bytes = Generators.binary(min_size: 2, max_size: 2)
+    text = Generators.text(min_size: 3, max_size: 3, alphabet: "a🙂\0")
+
+    prop = fn tc ->
+      if TestCase.draw!(tc, bytes) == <<0, 255>> and TestCase.draw!(tc, text) == "a🙂\0",
+        do: raise("found")
+    end
+
+    blob = Hegel.Tape.encode([{:bytes, <<0, 255>>}, {:string, "a🙂\0"}])
+
+    failure =
+      assert_raise Hegel.Failure, ~r/found/, fn ->
+        Hegel.replay_blob!(prop, blob, print_blob: false)
+      end
+
+    assert failure.blob == blob
+
+    changed = fn tc ->
+      assert TestCase.draw!(tc, bytes) == <<0, 255>>
+      assert TestCase.draw!(tc, text) == "a🙂\0"
+    end
+
+    assert :ok = Hegel.replay_blob!(changed, blob)
+
+    for bad <- [
+          [],
+          [string: "ab"],
+          [bytes: <<0, 255>>],
+          [bytes: <<0, 255>>, bytes: "aaa"],
+          [bytes: <<0, 255>>, string: "aab"]
+        ] do
+      assert_raise Hegel.EngineError, fn -> Hegel.replay_blob!(prop, Hegel.Tape.encode(bad)) end
+    end
+  end
 end
