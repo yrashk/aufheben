@@ -3924,6 +3924,17 @@ General shrinking of mixed child layouts and exact compression beyond
 
 ## Experimental Rattle
 
+At cb9d0cd the native worker matched all six inputs in each of the
+170 [matrix](properties/reports/matrix.json) families, with zero errors
+and zero differences. The standalone verifier matched 739 generation
+histories and 198 failure replays, with no skips. Two additional
+[catalog comparisons](properties/README.md#rattle-catalog-recheck)
+matched 6,800 histories and 2,342 independent replays. These are finite
+tests. The [proof boundary](implementations/rattle/README.md#current-native-evidence)
+covers specified functions and methods, leaving whole-worker equivalence open.
+
+### Initial measurements
+
 At fadd92d, [Rattle](implementations/rattle/README.md) passed 15 native
 tests and the linked worker verdict. AnTT checked the 17 total functions
 and methods in the library, including signed replay, forced Boolean
@@ -3936,7 +3947,7 @@ The standalone verifier matched 477 frozen generation histories, skipped
 On the shared sample it matched 223 inputs, returned unsupported errors
 for 785 and differed on none of the returned traces. It matched all six
 inputs for 29 of 168 families. Collection shrinking, compressed output,
-wide generation and floating-point choices remain open.
+wide generation and floating-point choices were open at that revision.
 
 The [extended contracts](implementations/rattle/README.md#additional-checked-kernels)
 add multiply-high sampling equivalence, minimum signed byte widths,

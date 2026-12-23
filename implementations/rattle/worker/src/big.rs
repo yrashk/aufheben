@@ -3,7 +3,7 @@
 use super::{Json, Value};
 use std::cmp::Ordering;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Hash, Default, PartialEq, Eq)]
 pub struct Big {
     neg: bool,
     bytes: Vec<u8>,

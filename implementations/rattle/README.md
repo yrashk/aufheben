@@ -41,7 +41,32 @@ pub fn cap_offset(offset: u32, span: u32) -> u32
 }
 ```
 
-## Checked native results
+## Current native evidence
+
+At [cb9d0cd](https://github.com/yrashk/aufheben/commit/cb9d0cd), the native
+worker matched all 1,020 [matrix inputs](../../properties/reports/matrix.json)
+across 170 families. The standalone verifier matched all 739 frozen
+generation histories and 198 failure replays. Two additional catalog runs
+matched 6,800 generated histories and 2,342 replays in fresh processes,
+including final events and exact failure blobs.
+[Commands and reports](../../properties/README.md#rattle-catalog-recheck)
+give the seeds and family counts. These finite comparisons leave other
+seeds, program shapes and larger inputs open.
+
+AnTT accepted the contracts on 57 total declarations in [lib.rt](src/lib.rt).
+These include interval membership and projection, multiply-high sampling,
+local shrink ordering, scalar ranks, ordered floating keys, replay policy
+and per-byte arithmetic. The native build checked the linked worker verdict.
+The generator, scheduler, interval construction, arbitrary precision loops,
+JSON codec and compression do not have end-to-end correctness proofs.
+
+The [CI workflow](../../.github/workflows/rattle.yml) downloads the
+[prerelease compiler](https://github.com/yrashk/aufheben/releases/tag/rattle-3237c149-linux-x86_64),
+checks the archive and executable hashes, recomputes proofs and runs
+the frozen and 16-case catalog checks. The worker needs no Python or
+Hegel installation. The external campaign uses the pinned Python oracle.
+
+## Bootstrap and initial results
 
 At [fadd92d](https://github.com/yrashk/aufheben/commit/fadd92dfaadb38d25e055d0f1d2e57a9aa270117),
 the pinned source bootstrap produced byte-identical stages 4 and 5 on

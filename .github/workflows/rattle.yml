@@ -2,9 +2,9 @@ name: Check Rattle
 on:
   push:
     branches: [master, rattle-handoff]
-    paths: ['implementations/rattle/**', 'fixtures/**', '.github/workflows/rattle.yml']
+    paths: ['implementations/rattle/**', 'fixtures/**', 'properties/*.py', 'properties/requirements.txt', '.github/workflows/rattle.yml']
   pull_request:
-    paths: ['implementations/rattle/**', 'fixtures/**', '.github/workflows/rattle.yml']
+    paths: ['implementations/rattle/**', 'fixtures/**', 'properties/*.py', 'properties/requirements.txt', '.github/workflows/rattle.yml']
   workflow_dispatch:
 
 permissions:
@@ -20,3 +20,12 @@ jobs:
           persist-credentials: false
       - name: Check contracts, native tests and frozen traces
         run: implementations/rattle/ci.sh
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Compare all catalog families and replay failures
+        run: |
+          python -m pip install -r properties/requirements.txt
+          python implementations/rattle/check_campaign.py --seed 607019554 --count 16 \
+            --worker implementations/rattle/bazel-bin/worker/worker --out "$RUNNER_TEMP/rattle.json"
