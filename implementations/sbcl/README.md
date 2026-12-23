@@ -467,3 +467,18 @@ above U+10FFFF. The decoder preserves these 32-bit words as an opaque
 field. Consuming the field as a string fails. A truncated field makes
 the whole tape invalid, even when unused. The native tests cover both
 cases and verify a lossless round trip of the unused bytes.
+
+## Replay a shorter shopping list
+
+The recording below holds prices 2, 3 and 7. Ask for only two prices.
+Their sum is 5, so the assertion fails exactly at its boundary.
+
+```sh
+echo '{"op":"replay","program":{"kind":"list","lo":0,"hi":7,"minimum":2,"maximum":2,"fail_at":5},"blob":"AAMAAAAACgEAAAACAAoBAAAAAwAKAQAAAAc="}' | ./worker.sh
+```
+
+Expect `"draws":[[2,3]]` and the shorter recording
+`AAIAAAAACgEAAAACAAoBAAAAAw==`. Set both lengths to 1. The sum is now 2
+and the property passes. The [regression test](prefix-tests.lisp)
+checks every length from three down to zero. A fresh search still needs
+a reducer for that shape. Replay reads saved choices directly.

@@ -10,6 +10,12 @@ type
     Value, Blob: String;
   end;
 
+  TRecordedList = record
+    Values: array of String;
+    Blob: String;
+  end;
+
+function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
 function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
 function CompareInteger(const A, B: String): Integer;
 
@@ -108,10 +114,29 @@ begin
   if Negative then Result := '-' + Result;
 end;
 
-function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
+function ReplayIntegers(const Blob, Lower, Upper: String; Needed: Integer): TRecordedList;
 var
-  Data, Bytes, Header: String;
-  Posn, N: Integer;
+  Data, Body: String;
+  Posn: Integer;
+
+  procedure Capture(Index, Start, Size: Integer; Width: Byte);
+  var
+    Bytes, Value: String;
+    N: Integer;
+  begin
+    Require(Size <= MaxInteger);
+    Bytes := Copy(Data, Start, Size);
+    if (Size = 0) or (Width in [5..9]) then Bytes := Bytes + #0;
+    { Strip only redundant sign bytes. The zero after 128 is significant. }
+    N := Length(Bytes);
+    while (N > 1) and (((Bytes[N] = #0) and (Bytes[N-1] < #128)) or
+                       ((Bytes[N] = #255) and (Bytes[N-1] >= #128))) do Dec(N);
+    SetLength(Bytes, N);
+    Value := Decimal(Bytes);
+    Require((CompareInteger(Lower, Value) <= 0) and (CompareInteger(Value, Upper) <= 0));
+    Result.Values[Index] := Value;
+    Body := Body + #0#10 + Chr(N and 255) + Chr(N shr 8) + #0#0 + Bytes;
+  end;
 
   function Take(Size: Int64): Integer;
   begin
@@ -141,21 +166,17 @@ var
   begin
     Require(Depth <= 100);
     Count := ReadCount;
-    if Depth = 0 then Require(Count > 0);
+    if Depth = 0 then Require(Count >= Needed);
     for I := 1 to Count do begin
       Tag := ReadByte;
-      if (Depth = 0) and (I = 1) then Require(Tag = 0);
+      if (Depth = 0) and (I <= Needed) then Require(Tag = 0);
       case Tag of
         0: begin
           Width := ReadByte;
           Require(Width <= 10);
           if Width = 10 then Size := ReadCount else Size := 1 shl (Width mod 5);
           Start := Take(Size);
-          if (Depth = 0) and (I = 1) then begin
-            Require(Size <= MaxInteger);
-            Bytes := Copy(Data, Start, Size);
-            if (Size = 0) or (Width in [5..9]) then Bytes := Bytes + #0;
-          end;
+          if (Depth = 0) and (I <= Needed) then Capture(I-1, Start, Size, Width);
         end;
         1: Take(1);
         2: Take(8);
@@ -168,18 +189,21 @@ var
   end;
 
 begin
+  Require((Needed >= 0) and (Needed <= 1024));
+  Require(CompareInteger(Lower, Upper) <= 0);
   Data := Unpack(Blob);
+  SetLength(Result.Values, Needed);
+  Body := Chr(Needed and 255) + Chr(Needed shr 8) + #0#0;
   Posn := 1;
   Choices(0);
-  { Only the consumed choice survives. Remove redundant sign extension. }
-  N := Length(Bytes);
-  while (N > 1) and (((Bytes[N] = #0) and (Bytes[N-1] < #128)) or
-                     ((Bytes[N] = #255) and (Bytes[N-1] >= #128))) do Dec(N);
-  SetLength(Bytes, N);
-  Result.Value := Decimal(Bytes);
-  Require((CompareInteger(Lower, Result.Value) <= 0) and
-          (CompareInteger(Result.Value, Upper) <= 0));
-  Header := #1#0#0#0#0#10 + Chr(N and 255) + Chr(N shr 8) + #0#0;
-  Result.Blob := EncodeStringBase64(Envelope(Header + Bytes));
+  Result.Blob := EncodeStringBase64(Envelope(Body));
+end;
+
+function ReplayInteger(const Blob, Lower, Upper: String): TRecordedInteger;
+var Tape: TRecordedList;
+begin
+  Tape := ReplayIntegers(Blob, Lower, Upper, 1);
+  Result.Value := Tape.Values[0];
+  Result.Blob := Tape.Blob;
 end;
 end.

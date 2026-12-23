@@ -48,9 +48,42 @@ generator: p
             xs at: (case integerFrom: 0 to: xs size - 1) + 1]].
     self error: 'Unsupported generator'
 !
+verdictFor: x program: p
+    | first last |
+    first := p at: 'fail_at' ifAbsent: [nil].
+    last := p at: 'fail_through' ifAbsent: [x].
+    (first isNil or: [first isInteger and: [last isInteger]])
+        ifFalse: [self error: 'Expected integer predicate'].
+    ^ (first notNil and: [x between: first and: last])
+        ifTrue: ['fail'] ifFalse: ['pass']
+!
+replayList: p blob: blob
+    | low high count choices stream sum verdict event |
+    (p keys allSatisfy: [:key | #('kind' 'lo' 'hi' 'minimum' 'maximum' 'fail_at' 'fail_through')
+        includes: key]) ifFalse: [self error: 'Unsupported list modifier'].
+    count := p at: 'minimum'.
+    (count = (p at: 'maximum') and: [(p at: 'maximum') isInteger])
+        ifFalse: [self error: 'Expected a fixed length'].
+    low := p at: 'lo'. high := p at: 'hi'.
+    (low isInteger and: [high isInteger and: [low <= high]])
+        ifFalse: [self error: 'Expected integer limits'].
+    choices := AufhebenIntegerTape decode: blob taking: count.
+    "Replay must reject an incompatible prefix before integerFrom:to:
+     can repair it as a mutation."
+    (choices allSatisfy: [:x | x between: low and: high])
+        ifFalse: [self error: 'List choice outside interval'].
+    stream := AufhebenStream new productPrefix: choices.
+    sum := 0.
+    count timesRepeat: [sum := sum + (stream integerFrom: low to: high)].
+    verdict := self verdictFor: sum program: p.
+    event := Dictionary newFrom: {'phase' -> 'final'. 'draws' -> {choices}.
+        'choice_nodes' -> stream nodes. 'verdict' -> verdict}.
+    ^ Dictionary newFrom: {'event' -> event. 'blob' -> (AufhebenIntegerTape encodeAll: choices)}
+!
 replay: request
-    | p choice x lo hi first last sample verdict event |
+    | p choice x lo hi sample verdict event |
     p := request at: 'program'.
+    (p at: 'kind') = 'list' ifTrue: [^ self replayList: p blob: (request at: 'blob')].
     (#('integer' 'affine') includes: (p at: 'kind'))
         ifFalse: [self error: 'Expected scalar integer'].
     choice := AufhebenIntegerTape decode: (request at: 'blob').
@@ -67,12 +100,7 @@ replay: request
         divisor := p at: 'multiple_of'.
         (divisor isInteger and: [divisor ~= 0 and: [(x rem: divisor) = 0]])
             ifFalse: [self error: 'Rejected replay choice']].
-    first := p at: 'fail_at' ifAbsent: [nil].
-    last := p at: 'fail_through' ifAbsent: [x].
-    (first isNil or: [first isInteger and: [last isInteger]])
-        ifFalse: [self error: 'Expected integer predicate'].
-    verdict := (first notNil and: [x between: first and: last])
-        ifTrue: ['fail'] ifFalse: ['pass'].
+    verdict := self verdictFor: x program: p.
     event := Dictionary newFrom: {'phase' -> 'final'. 'draws' -> {x}.
         'choice_nodes' -> sample nodes. 'verdict' -> verdict}.
     ^ Dictionary newFrom: {'event' -> event. 'blob' -> (AufhebenIntegerTape encode: choice)}

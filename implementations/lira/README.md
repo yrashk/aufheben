@@ -161,3 +161,17 @@ takes 46 bytes, and the writer returns 47 including the flag. The test
 also opens compressed blocks with zlib and compares them with the input.
 Change the comparison at the end of `body` from `jgt` to `jge` to see
 the one-byte saving disappear. Restore it before rebuilding the worker.
+
+## Can the receipt stop at two items?
+
+A recording contains 2, 3 and a Boolean. Read two prices and test whether
+their sum reaches 5. The last choice can stay unused.
+
+```sh
+echo '{"op":"replay","program":{"kind":"list","lo":0,"hi":6,"minimum":2,"maximum":2,"fail_at":5},"blob":"AAMAAAAACgEAAAACAAoBAAAAAwEB"}' | build/worker
+```
+
+The property fails with `"draws":[[2,3]]`. The new recording
+`AAIAAAAACgEAAAACAAoBAAAAAw==` contains just the two integers. Raise
+`fail_at` to 6 and the same choices pass. Set both lengths to 3 and replay
+the original recording again. Lira rejects the Boolean in the third slot.

@@ -1,0 +1,2710 @@
+{
+  "seed": 8421831,
+  "cases": [
+    {
+      "xs": [
+        1,
+        128
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        1,
+        54,
+        255
+      ],
+      "cut": 2
+    },
+    {
+      "xs": [
+        1,
+        0,
+        1,
+        2
+      ],
+      "cut": 3
+    },
+    {
+      "xs": [
+        1,
+        54,
+        107,
+        33,
+        127
+      ],
+      "cut": 4
+    },
+    {
+      "xs": [
+        1,
+        54,
+        107,
+        32,
+        85,
+        128
+      ],
+      "cut": 5
+    },
+    {
+      "xs": [
+        1,
+        54,
+        107,
+        160,
+        213,
+        11,
+        255
+      ],
+      "cut": 6
+    },
+    {
+      "xs": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2
+      ],
+      "cut": 7
+    },
+    {
+      "xs": [
+        1,
+        54,
+        107,
+        33,
+        86,
+        12,
+        65,
+        118,
+        127
+      ],
+      "cut": 8
+    },
+    {
+      "xs": [
+        1,
+        54,
+        107,
+        32,
+        85,
+        10,
+        63,
+        116,
+        41,
+        128
+      ],
+      "cut": 9
+    },
+    {
+      "xs": [
+        0,
+        2
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        135,
+        14,
+        214
+      ],
+      "cut": 2
+    },
+    {
+      "xs": [
+        36,
+        5,
+        9,
+        42
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        0,
+        10,
+        11,
+        8,
+        13
+      ],
+      "cut": 4
+    },
+    {
+      "xs": [
+        4,
+        1,
+        24,
+        28
+      ],
+      "cut": 3
+    },
+    {
+      "xs": [
+        30,
+        169
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        153,
+        142,
+        4,
+        125,
+        55,
+        13,
+        17,
+        60,
+        16,
+        173
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        38,
+        210,
+        73,
+        17,
+        64,
+        211
+      ],
+      "cut": 2
+    },
+    {
+      "xs": [
+        0,
+        7,
+        10,
+        1,
+        16,
+        15,
+        17,
+        7,
+        22
+      ],
+      "cut": 6
+    },
+    {
+      "xs": [
+        5,
+        246
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        1,
+        6
+      ],
+      "cut": 1
+    },
+    {
+      "xs": [
+        8,
+        27,
+        30,
+        32,
+        102
+      ],
+      "cut": 3
+    },
+    {
+      "xs": [
+        8,
+        27,
+        32,
+        32,
+        102
+      ],
+      "cut": 3
+    },
+    {
+      "xs": [
+        4,
+        27,
+        17,
+        31,
+        76,
+        78
+      ],
+      "cut": 5
+    },
+    {
+      "xs": [
+        4,
+        27,
+        17,
+        31,
+        4,
+        78
+      ],
+      "cut": 5
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "c3593b8e754894dad74c47bf2273555bdf477bb5",
+  "sha256": "46510e1cfd05ffedb393e8889ad0ed5fc5828fb06cb9d7fe2cc75af4f6990ee3",
+  "workers": {
+    "racket": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "python": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "python-frontend": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "ruby": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "julia": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "clojure": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "clojure-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "typescript": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "sbcl": {
+      "full": {
+        "matched": 10,
+        "different": 38,
+        "untested": 0,
+        "first": {
+          "index": 1,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 6,
+        "different": 42,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "raised": {
+        "matched": 10,
+        "different": 38,
+        "untested": 0,
+        "first": {
+          "index": 1,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "above": {
+        "matched": 10,
+        "different": 38,
+        "untested": 0,
+        "first": {
+          "index": 1,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "unused": {
+        "matched": 6,
+        "different": 42,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported list shrinking"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 10,
+        "different": 0,
+        "untested": 38
+      },
+      "short": {
+        "matched": 10,
+        "different": 0,
+        "untested": 38
+      },
+      "narrow": {
+        "matched": 10,
+        "different": 0,
+        "untested": 38
+      }
+    },
+    "csharp": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "fsharp": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "haskell": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "lean": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "nassersala": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "semantical": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "blood": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "odin": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "go": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "zig": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "nim": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "erlang": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "elixir": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "elixir-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "ocaml": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "ocaml-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "v": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "cpp": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "cpp-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "rust": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "rust-adapted": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "java": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "clever": {
+      "full": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "prefix": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "empty": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "raised": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "above": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "unused": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "wrong-kind": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "short": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      },
+      "narrow": {
+        "matched": 48,
+        "different": 0,
+        "untested": 0
+      }
+    },
+    "dart": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Unsupported operation: unknown generator"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "prolog": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "logtalk": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid request"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "smalltalk": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "Expected scalar integer"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "pascal": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Pascal program"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "ada": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported Ada program"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "fortran": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "invalid or unsupported replay"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "cobol": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    },
+    "lira": {
+      "full": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "prefix": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "empty": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "raised": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "above": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "unused": {
+        "matched": 0,
+        "different": 48,
+        "untested": 0,
+        "first": {
+          "index": 0,
+          "input": "raw",
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported or invalid replay"
+          }
+        }
+      },
+      "wrong-kind": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "short": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      },
+      "narrow": {
+        "matched": 0,
+        "different": 0,
+        "untested": 48
+      }
+    }
+  }
+}

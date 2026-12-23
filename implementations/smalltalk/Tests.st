@@ -125,4 +125,32 @@ program at: 'lo' put: -128.
 rejects value: [AufhebenProtocol answer: request].
 rejects value: [AufhebenIntegerTape decode: 'AAEAAAAACgIAAAB/'].
 rejects value: [AufhebenIntegerTape decode: 'AXicY2QAAi4mIFH/HwACZwGN'].
+program := Dictionary newFrom: {'kind' -> 'list'. 'lo' -> 0. 'hi' -> 128.
+    'minimum' -> 2. 'maximum' -> 2. 'fail_at' -> 135. 'fail_through' -> 135}.
+request := Dictionary newFrom: {'op' -> 'replay'. 'program' -> program.
+    'blob' -> 'AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt'}.
+response := AufhebenProtocol answer: request.
+(response at: 'blob') = 'AAIAAAAACgEAAAAHAAoCAAAAgAA='
+    ifFalse: [self error: 'Expected the shorter uncompressed recording'].
+(response at: 'event') in: [:event |
+    ((event at: 'draws') = #((7 128)) and: [(event at: 'choice_nodes') size = 2])
+        ifFalse: [self error: 'One list draw must consume two choices'].
+    (event at: 'verdict') = 'fail' ifFalse: [self error: 'Sum failed at equality']].
+program at: 'fail_at' put: 0; at: 'fail_through' put: 134.
+(((AufhebenProtocol answer: request) at: 'event') at: 'verdict') = 'pass'
+    ifFalse: [self error: 'Sum outside failure window'].
+program at: 'hi' put: 127.
+rejects value: [AufhebenProtocol answer: request].
+program at: 'hi' put: 255.
+request at: 'blob' put: 'AAMAAAAACgEAAAAHAAoCAAAAgAABAQ=='.
+((AufhebenProtocol answer: request) at: 'blob') = (response at: 'blob')
+    ifFalse: [self error: 'Unused Boolean changed prefix'].
+program at: 'minimum' put: 3; at: 'maximum' put: 3.
+rejects value: [AufhebenProtocol answer: request].
+request at: 'blob' put: (response at: 'blob').
+rejects value: [AufhebenProtocol answer: request].
+program at: 'minimum' put: 0; at: 'maximum' put: 0.
+((AufhebenProtocol answer: request) at: 'blob') = 'AAAAAAA='
+    ifFalse: [self error: 'Expected empty tape'].
+rejects value: [AufhebenIntegerTape decode: 'AAMAAAAACgEAAAAHAAoCAAAAgAAACgIAAAD/' taking: 2].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

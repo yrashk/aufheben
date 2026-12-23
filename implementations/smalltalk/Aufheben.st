@@ -660,10 +660,15 @@ compress: body
     slots: { #bytes. #cursor };
     package: 'Aufheben') install!
 
-!AufhebenIntegerTape class methodsFor: 'scalar replay'!
+!AufhebenIntegerTape class methodsFor: 'integer replay'!
 decode: blob
-    "Only the first choice is consumed. Still validate every declared record."
+    ^ (self decode: blob taking: 1) first
+!
+decode: blob taking: count
+    "Read a prefix of integer choices but validate every declared record."
     | envelope raw limit |
+    (count isInteger and: [count between: 0 and: 1024])
+        ifFalse: [self error: 'Expected a length from zero to 1024'].
     limit := 16 << 20.
     (blob isString and: [blob size between: 4 and: 2 * limit])
         ifFalse: [self error: 'Invalid replay blob'].
@@ -681,20 +686,32 @@ decode: blob
             raw := output contents]
         ifFalse: [envelope first = 0 ifFalse: [self error: 'Unknown tape envelope']].
     raw size > limit ifTrue: [self error: 'Oversized tape'].
-    ^ self new read: raw
+    ^ self new read: raw taking: count
 !
 encode: value
-    "V1 envelope with one arbitrary-width signed integer in little-endian order."
-    | magnitude width buffer packed |
-    value isInteger ifFalse: [self error: 'Expected an integer'].
-    magnitude := value negative ifTrue: [-1 - value] ifFalse: [value].
-    width := magnitude highBit // 8 + 1.
-    buffer := ByteArray new: 11 + width.
-    buffer at: 2 put: 1; at: 7 put: 10.
-    buffer unsignedLongAt: 8 put: width bigEndian: false.
-    1 to: width do: [:i | | byte |
-        byte := magnitude byteAt: i.
-        buffer at: 11 + i put: (value negative ifTrue: [255 - byte] ifFalse: [byte])].
+    ^ self encodeAll: {value}
+!
+encodeAll: values
+    | widths size buffer packed pos |
+    values size > 1024 ifTrue: [self error: 'Too many integers'].
+    size := 5.
+    widths := values collect: [:value | | width |
+        value isInteger ifFalse: [self error: 'Expected an integer'].
+        width := (value negative ifTrue: [-1 - value] ifFalse: [value]) highBit // 8 + 1.
+        size := size + 6 + width.
+        width].
+    buffer := ByteArray new: size.
+    buffer unsignedLongAt: 2 put: values size bigEndian: false.
+    pos := 6.
+    values with: widths do: [:value :width | | magnitude |
+        magnitude := value negative ifTrue: [-1 - value] ifFalse: [value].
+        buffer at: pos + 1 put: 10.
+        buffer unsignedLongAt: pos + 2 put: width bigEndian: false.
+        pos := pos + 6.
+        1 to: width do: [:i | | byte |
+            byte := magnitude byteAt: i.
+            buffer at: pos put: (value negative ifTrue: [255 - byte] ifFalse: [byte]).
+            pos := pos + 1]].
     buffer size <= 1025 ifTrue: [
         packed := AufhebenShortDeflate new compress: buffer allButFirst.
         (packed notNil and: [packed size < (buffer size - 1)]) ifTrue: [
@@ -703,10 +720,10 @@ encode: value
 ! !
 
 !AufhebenIntegerTape methodsFor: 'reading'!
-read: payload
+read: payload taking: count
     bytes := payload.
     cursor := 1.
-    ^ self recordsAtDepth: 0
+    ^ self recordsAtDepth: 0 taking: count
 !
 take: count
     | first |
@@ -721,20 +738,21 @@ byte
 length
     ^ bytes unsignedLongAt: (self take: 4) bigEndian: false
 !
-recordsAtDepth: depth
-    | count value |
+recordsAtDepth: depth taking: needed
+    | count values |
     depth > 100 ifTrue: [self error: 'Nested tape too deep'].
     count := self length.
     count > (1 << 20) ifTrue: [self error: 'Too many choices'].
-    (depth = 0 and: [count = 0]) ifTrue: [self error: 'Empty tape'].
+    count < needed ifTrue: [self error: 'Insufficient choices'].
+    values := Array new: needed.
     1 to: count do: [:i | | kind |
         kind := self byte.
-        (depth = 0 and: [i = 1])
+        i <= needed
             ifTrue: [
                 kind = 0 ifFalse: [self error: 'Expected integer choice'].
-                value := self integerRecord: true]
+                values at: i put: (self integerRecord: true)]
             ifFalse: [self skip: kind depth: depth]].
-    ^ value
+    ^ values
 !
 skip: kind depth: depth
     kind = 0 ifTrue: [^ self integerRecord: false].
@@ -742,7 +760,7 @@ skip: kind depth: depth
     kind = 2 ifTrue: [^ self take: 8].
     kind = 3 ifTrue: [^ self take: self length].
     kind = 4 ifTrue: [^ self take: 4 * self length].
-    kind = 5 ifTrue: [^ self recordsAtDepth: depth + 1].
+    kind = 5 ifTrue: [^ self recordsAtDepth: depth + 1 taking: 0].
     self error: 'Unknown choice type'
 !
 integerRecord: consume

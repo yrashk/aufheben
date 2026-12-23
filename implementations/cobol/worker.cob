@@ -24,6 +24,8 @@ copy "recordings-data.cpy".
 01 replay-ceiling pic x(4096).
 01 replay-draw pic x(4096).
 01 replay-affine usage binary-char.
+01 replay-list usage binary-char.
+01 replay-index usage binary-long.
 01 replay-result pic s9(37) packed-decimal.
 01 replay-scale pic s9(18) packed-decimal.
 01 replay-offset pic s9(18) packed-decimal.
@@ -507,9 +509,11 @@ copy "aufheben.cpy".
 copy "recordings.cpy".
 
 replay-case.
+    move 0 to replay-list replay-affine
     move '"kind":' to field-name perform extract-field
     evaluate field-token
-      when '"integer"' move 0 to replay-affine
+      when '"integer"' continue
+      when '"list"' move 1 to replay-list
       when '"affine"' move 1 to replay-affine
       when other perform unsupported exit paragraph
     end-evaluate
@@ -534,9 +538,13 @@ replay-case.
     move '"fail_at":' to field-name perform replay-field move field-token to replay-floor
     move '"fail_through":' to field-name perform replay-field move field-token to replay-ceiling
     if rec-ok = 0 perform unsupported exit paragraph end-if
-    perform rec-replay
+    if replay-list = 1
+        perform fixed-list-replay
+    else
+        perform rec-replay
+        move rec-value to replay-draw
+    end-if
     if rec-ok = 0 perform unsupported exit paragraph end-if
-    move rec-value to replay-draw
     if replay-affine = 1
         if function length(function trim(rec-value)) > 18 perform unsupported exit paragraph end-if
         move '"scale":' to field-name perform affine-operand
@@ -563,14 +571,53 @@ replay-case.
     if rec-ok = 0 perform unsupported exit paragraph end-if
     display '{"blob":"' function trim(rec-canonical) '","event":{"phase":"final","verdict":"'
         function trim(verdict-text) '","draws":[' with no advancing
-    move replay-draw to replay-number perform display-integer
-    display '],"choice_nodes":[{"type":"integer","value":' with no advancing
-    move rec-value to replay-number perform display-integer
+    if replay-list = 1
+        display '[' with no advancing
+        perform varying replay-index from 1 by 1 until replay-index > rec-list-size
+            if replay-index > 1 display ',' with no advancing end-if
+            display function trim(rec-element(replay-index)) with no advancing
+        end-perform
+        display ']],"choice_nodes":[' with no advancing
+        perform varying replay-index from 1 by 1 until replay-index > rec-list-size
+            if replay-index > 1 display ',' with no advancing end-if
+            move rec-element(replay-index) to replay-number
+            perform display-node
+        end-perform
+    else
+        move replay-draw to replay-number perform display-integer
+        display '],"choice_nodes":[' with no advancing
+        move rec-value to replay-number
+        perform display-node
+    end-if
+    display ']}}'.
+
+fixed-list-replay.
+    move '"minimum":' to field-name perform extract-field
+    if function length(function trim(field-token)) > 2
+       or function trim(field-token) is not numeric
+        move 0 to rec-ok exit paragraph
+    end-if
+    compute rec-list-size = function numval(field-token)
+    move '"maximum":' to field-name perform extract-field
+    if function length(function trim(field-token)) > 2
+       or function trim(field-token) is not numeric
+        move 0 to rec-ok exit paragraph
+    end-if
+    if function numval(field-token) not = rec-list-size
+        move 0 to rec-ok exit paragraph
+    end-if
+    perform rec-replay-list
+    move rec-list-sum to replay-text
+    move function trim(replay-text) to replay-draw.
+
+display-node.
+    display '{"type":"integer","value":' with no advancing
+    perform display-integer
     display ',"was_forced":false,"constraints":{"min_value":' with no advancing
     move rec-low to replay-number perform display-integer
     display ',"max_value":' with no advancing
     move rec-high to replay-number perform display-integer
-    display ',"weights":null,"shrink_towards":0}}]}}'.
+    display ',"weights":null,"shrink_towards":0}}' with no advancing.
 
 replay-field.
     perform extract-field

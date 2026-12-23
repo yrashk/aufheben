@@ -54,6 +54,57 @@ procedure division.
     move 'AXic7dOxDQAABEXBJzpTm1pNKUaQfzucMaIcjCURkX9O8wYH1AIH' to rec-blob
     perform rec-replay
     if rec-ok not = 1 or rec-canonical not = rec-blob stop run returning 12 end-if
+    *> The third integer is outside the bounds but the first two are legal.
+    move 'AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU=' to rec-blob
+    move '0' to rec-low
+    move '9' to rec-high
+    move 2 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-list-sum not = 16 or rec-element(1) not = '7'
+        or rec-element(2) not = '9' or rec-canonical not = 'AAIAAAAACgEAAAAHAAoBAAAACQ=='
+        stop run returning 13
+    end-if
+    move 3 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 14 end-if
+    move 0 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-list-sum not = 0 or rec-canonical not = 'AAAAAAA='
+        stop run returning 15
+    end-if
+    *> Legacy unsigned bytes followed by a Boolean. Validate even an unused suffix.
+    move 'AAMAAAAABQcABQkBAQ==' to rec-blob
+    move 2 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-list-sum not = 16 or rec-canonical not = 'AAIAAAAACgEAAAAHAAoBAAAACQ=='
+        stop run returning 16
+    end-if
+    move 3 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 17 end-if
+    move 'AAMAAAAABQcABQkB' to rec-blob
+    move 2 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 18 end-if
+    move 'AAIAAAAACgIAAAAAgAAKAgAAAP9/' to rec-blob
+    move '-32768' to rec-low
+    move '32767' to rec-high
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-list-sum not = -1 or rec-canonical not = rec-blob
+        stop run returning 19
+    end-if
+    move 3 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 20 end-if
+    move 64 to rec-list-size
+    move 'AXic7cWxDQAAAAEwVlf5/yrekOhSo0S83QLhggMB' to rec-blob
+    perform rec-replay-list
+    if rec-ok not = 1 or rec-element(64) not = '0' or rec-list-sum not = 0 or rec-canonical not = rec-blob
+        stop run returning 21
+    end-if
+    move 65 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 0 stop run returning 22 end-if
     display 'COBOL recording checks passed'
     goback.
 copy "recordings.cpy".

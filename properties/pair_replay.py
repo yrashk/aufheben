@@ -22,7 +22,7 @@ def variants(p, xs):
 def body(xs):
     raw = bytearray(len(xs).to_bytes(4, "little"))
     for x in xs:
-        n = x.bit_length()//8 + 1
+        n = (x if x >= 0 else ~x).bit_length()//8 + 1
         raw.extend([0, 10])
         raw.extend(n.to_bytes(4, "little"))
         raw.extend(x.to_bytes(n, "little", signed=True))

@@ -1,17 +1,33 @@
 rec-replay.
+    move 0 to rec-list-mode
+    move 1 to rec-needed
+    perform rec-prefix.
+
+rec-replay-list.
+    move 0 to rec-ok rec-list-sum
+    move spaces to rec-list-values rec-canonical
+    if rec-list-size < 0 or rec-list-size > 64 exit paragraph end-if
+    *> The sum of at most 64 signed 16-bit elements fits in binary-long.
+    move 1 to rec-ok rec-list-mode
+    move '-32768' to rec-a move rec-low to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-high to rec-a move '32767' to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-low to rec-a move rec-high to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-list-size to rec-needed
+    perform rec-prefix.
+
+rec-prefix.
     move 1 to rec-ok
     move spaces to rec-value rec-canonical
     perform rec-unpack
     if rec-ok = 0 exit paragraph end-if
+    move 0 to rec-taken
+    move 5 to rec-written
+    move low-values to rec-envelope(1:5)
+    move function char(rec-needed + 1) to rec-envelope(2:1)
     perform rec-choices
-    if rec-ok = 0 exit paragraph end-if
-    perform rec-decimal
-    move rec-low to rec-a move rec-value to rec-b
-    perform rec-compare
-    if rec-order > 0 move 0 to rec-ok end-if
-    move rec-value to rec-a move rec-high to rec-b
-    perform rec-compare
-    if rec-order > 0 move 0 to rec-ok end-if
     if rec-ok = 1 perform rec-encode end-if.
 
 rec-unpack.
@@ -65,12 +81,12 @@ rec-read-count.
     end-perform
     add 4 to rec-pos.
 
-*> Check all declared records. Only the first top-level integer is consumed.
+*> Validate the entire declared tape. Only the requested prefix contributes
+*> values and canonical records. The suffix may contain other choice types.
 rec-choices.
     move 1 to rec-pos rec-depth
-    move 0 to rec-used
     perform rec-read-count
-    if rec-count = 0 move 0 to rec-ok exit paragraph end-if
+    if rec-count < rec-needed move 0 to rec-ok exit paragraph end-if
     move rec-count to rec-left(1)
     perform until rec-depth = 0 or rec-ok = 0
         if rec-left(rec-depth) = 0
@@ -81,7 +97,7 @@ rec-choices.
         if rec-pos > rec-size move 0 to rec-ok exit paragraph end-if
         compute rec-tag = function ord(rec-data(rec-pos:1)) - 1
         add 1 to rec-pos
-        if rec-used = 0 and rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
+        if rec-taken < rec-needed and rec-tag not = 0 move 0 to rec-ok exit paragraph end-if
         evaluate rec-tag
           when 0
             if rec-pos > rec-size move 0 to rec-ok exit paragraph end-if
@@ -107,7 +123,7 @@ rec-choices.
         if rec-ok = 0 or rec-pos + rec-len > rec-size + 1
             move 0 to rec-ok exit paragraph
         end-if
-        if rec-used = 0
+        if rec-taken < rec-needed
             if rec-len > length of rec-bytes move 0 to rec-ok exit paragraph end-if
             move rec-len to rec-used
             if rec-used > 0 move rec-data(rec-pos:rec-used) to rec-bytes(1:rec-used) end-if
@@ -115,9 +131,31 @@ rec-choices.
                 add 1 to rec-used
                 move x'00' to rec-bytes(rec-used:1)
             end-if
+            perform rec-consume
         end-if
         add rec-len to rec-pos
     end-perform.
+
+rec-consume.
+    move spaces to rec-value
+    perform rec-decimal
+    move rec-low to rec-a move rec-value to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    move rec-value to rec-a move rec-high to rec-b perform rec-compare
+    if rec-ok = 0 or rec-order > 0 move 0 to rec-ok exit paragraph end-if
+    add 1 to rec-taken
+    if rec-list-mode = 1
+        move rec-value to rec-element(rec-taken)
+        compute rec-list-sum = rec-list-sum + function numval(rec-element(rec-taken))
+    end-if
+    *> rec-envelope is available for output once rec-unpack fills rec-data.
+    move x'000a00000000' to rec-envelope(rec-written + 1:6)
+    divide rec-used by 256 giving rec-i remainder rec-j
+    move function char(rec-j + 1) to rec-envelope(rec-written + 3:1)
+    move function char(rec-i + 1) to rec-envelope(rec-written + 4:1)
+    add 6 to rec-written
+    move rec-bytes(1:rec-used) to rec-envelope(rec-written + 1:rec-used)
+    add rec-used to rec-written.
 
 rec-decimal.
     perform until rec-used <= 1
@@ -145,14 +183,14 @@ rec-decimal.
             move rec-carry to rec-part(rec-k)
         end-if
     end-perform
-    move 1 to rec-pos
-    if rec-negative = 1 string '-' into rec-value pointer rec-pos end-string end-if
+    move 1 to rec-digit
+    if rec-negative = 1 string '-' into rec-value pointer rec-digit end-string end-if
     move rec-part(rec-k) to rec-leading
-    string function trim(rec-leading) into rec-value pointer rec-pos end-string
+    string function trim(rec-leading) into rec-value pointer rec-digit end-string
     compute rec-i = rec-k - 1
     perform until rec-i = 0
         move rec-part(rec-i) to rec-chunk
-        string rec-chunk into rec-value pointer rec-pos end-string
+        string rec-chunk into rec-value pointer rec-digit end-string
         subtract 1 from rec-i
     end-perform.
 
@@ -182,12 +220,7 @@ rec-compare.
     if rec-a(1:1) = '-' compute rec-order = 0 - rec-order end-if.
 
 rec-encode.
-    move x'0001000000000a00000000' to rec-envelope(1:11)
-    divide rec-used by 256 giving rec-i remainder rec-j
-    move function char(rec-j + 1) to rec-envelope(8:1)
-    move function char(rec-i + 1) to rec-envelope(9:1)
-    move rec-bytes(1:rec-used) to rec-envelope(12:rec-used)
-    compute rec-size = rec-used + 11
+    move rec-written to rec-size
     if rec-size <= 1025 perform df-compress end-if
     move 0 to rec-acc rec-bits rec-pos
     perform varying rec-i from 1 by 1 until rec-i > rec-size

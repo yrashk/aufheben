@@ -25,7 +25,57 @@ begin
   Result := Value;
 end;
 
+function ReplayVerdict(P: TJSONObject; const Value: String): String;
+begin
+  Result := 'pass';
+  if (P.Find('fail_at') <> nil) and (CompareInteger(Value, Digits(P.Elements['fail_at'])) >= 0)
+     and ((P.Find('fail_through') = nil) or (CompareInteger(Value, Digits(P.Elements['fail_through'])) <= 0))
+    then Result := 'fail';
+end;
+
 {$push}{$Q+}
+function ReplayList(P: TJSONObject; const Blob: String): String;
+var
+  Tape: TRecordedList;
+  A, B, Values, Nodes, Constraints, Verdict, Value: String;
+  N, I: Integer;
+  Sum: Int64;
+begin
+  for I := 0 to P.Count-1 do
+    case P.Names[I] of
+      'kind','lo','hi','minimum','maximum','fail_at','fail_through': ;
+      else raise EUnsupported.Create('list replay modifier');
+    end;
+  N := StrToInt(Digits(P.Elements['minimum']));
+  if (N < 0) or (N > 1024) or (IntToStr(N) <> Digits(P.Elements['minimum']))
+     or (IntToStr(N) <> Digits(P.Elements['maximum'])) then
+    raise EUnsupported.Create('fixed list length');
+  A := Digits(P.Elements['lo']);
+  B := Digits(P.Elements['hi']);
+  Tape := ReplayIntegers(Blob, A, B, N);
+  Constraints := ',"was_forced":false,"constraints":{"min_value":' + Tagged(A)
+    + ',"max_value":' + Tagged(B) + ',"weights":null,"shrink_towards":0}}';
+  Values := '';
+  Nodes := '';
+  Sum := 0;
+  for I := 0 to N-1 do begin
+    if I > 0 then begin
+      Values := Values + ',';
+      Nodes := Nodes + ',';
+    end;
+    if (CompareInteger(Tape.Values[I], '-9223372036854775808') < 0)
+       or (CompareInteger(Tape.Values[I], '9223372036854775807') > 0) then
+      raise EUnsupported.Create('list element outside Int64');
+    Sum := Sum + StrToInt64(Tape.Values[I]);
+    Value := Tagged(Tape.Values[I]);
+    Values := Values + Value;
+    Nodes := Nodes + '{"type":"integer","value":' + Value + Constraints;
+  end;
+  Verdict := ReplayVerdict(P, IntToStr(Sum));
+  Result := '{"blob":"' + Tape.Blob + '","event":{"phase":"final","verdict":"' + Verdict
+    + '","draws":[[' + Values + ']],"choice_nodes":[' + Nodes + ']}}';
+end;
+
 function Replay(P: TJSONObject; const Blob: String): String;
 var
   Choice: TRecordedInteger;
@@ -46,10 +96,7 @@ begin
     Value := IntToStr(StrToInt64(Value) * StrToInt64(Digits(P.Elements['scale']))
                       + StrToInt64(Digits(P.Elements['offset'])))
   else if P.Strings['kind'] <> 'integer' then raise EUnsupported.Create('replay kind');
-  Verdict := 'pass';
-  if (P.Find('fail_at') <> nil) and (CompareInteger(Value, Digits(P.Elements['fail_at'])) >= 0)
-     and ((P.Find('fail_through') = nil) or (CompareInteger(Value, Digits(P.Elements['fail_through'])) <= 0))
-    then Verdict := 'fail';
+  Verdict := ReplayVerdict(P, Value);
   Result := '{"blob":"' + Choice.Blob + '","event":{"phase":"final","verdict":"' + Verdict
     + '","draws":[' + Tagged(Value) + '],"choice_nodes":[{"type":"integer","value":'
     + Tagged(Choice.Value) + ',"was_forced":false,"constraints":{"min_value":'
@@ -276,7 +323,10 @@ var
 begin
   P := Input.Objects['program'];
   Kind := P.Strings['kind'];
-  if Input.Get('op','') = 'replay' then Exit(Replay(P, Input.Strings['blob']));
+  if Input.Get('op','') = 'replay' then begin
+    if Kind = 'list' then Exit(ReplayList(P, Input.Strings['blob']));
+    Exit(Replay(P, Input.Strings['blob']));
+  end;
   if (P.Find('fail_at') <> nil)
      or ((Kind <> 'integer') and (Kind <> 'boolean') and (Kind <> 'weighted') and (Kind <> 'tuple') and (Kind <> 'affine') and (Kind <> 'dependent'))
     then raise EUnsupported.Create('program');

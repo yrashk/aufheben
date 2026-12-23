@@ -84,6 +84,32 @@ Bounds and readings use decimal strings so you can replay values beyond
 the compiler’s integer range. Use `CompareInteger` for numeric order.
 The returned `Blob` holds just the consumed choice, ready for another run.
 
+## Read only the first two prices
+
+A receipt records three prices in cents, 7, 128 and 255. The new rule
+checks just the first two and rejects prices over 128. Can we reuse the
+receipt? Save this program as `prices.pas` beside [IntegerTapes](integertapes.pas).
+
+```pascal
+program Prices;
+{$mode objfpc}{$H+}
+uses IntegerTapes, SysUtils;
+var
+  Receipt: TRecordedList;
+begin
+  Receipt := ReplayIntegers('AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt', '0', '128', 2);
+  WriteLn(StrToInt(Receipt.Values[0]) + StrToInt(Receipt.Values[1]));
+  WriteLn(Receipt.Blob);
+end.
+```
+
+Run `fpc -FEbuild -FUbuild prices.pas` after `./build.sh`, then run
+`build/prices`. The total is `135`. The returned recording
+`AAIAAAAACgEAAAAHAAoCAAAAgAA=` contains just the two prices.
+The third field must be well formed, but its price is outside the part
+we read. Change the final argument to `3` and the new limit applies
+to 255 as well. That raises `ERecording`.
+
 ## Reproduce the sampling checks
 
 The first varied-budget run found two errors in large negative draws.

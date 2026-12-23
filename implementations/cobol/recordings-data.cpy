@@ -5,6 +5,16 @@
 01 rec-value pic x(4096).
 01 rec-canonical pic x(8192).
 01 rec-ok usage binary-char.
+*> Fixed lists have no length marker on tape. Supply rec-list-size separately.
+01 rec-list-size usage binary-long.
+01 rec-list-sum usage binary-long.
+01 rec-list-values.
+    02 rec-element pic x(6) occurs 64.
+01 rec-list-mode usage binary-char.
+01 rec-needed usage binary-long.
+01 rec-taken usage binary-long.
+01 rec-written usage binary-long.
+01 rec-digit usage binary-long.
 01 rec-alphabet pic x(64) value 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.
 01 rec-envelope pic x(8192).
 01 rec-data pic x(1048576).

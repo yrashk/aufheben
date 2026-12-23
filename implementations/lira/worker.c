@@ -77,10 +77,7 @@ int main(void) {
 #include <openssl/evp.h>
 #include <zlib.h>
 enum { TAPE_LIMIT = 1<<20, INTEGER_LIMIT = 4096 };
-struct workspace {
-    U remaining[101];
-    unsigned char tape[10 + INTEGER_LIMIT];
-};
+#include "replay.h"
 static mpz_t slots[8]; // raw, low, high, projected, floor, ceiling, scale, offset
 static U endpoints;
 
@@ -98,12 +95,7 @@ static U project(void) {
     mpz_add(slots[3],slots[3],slots[7]);
     return endpoints;
 }
-struct replay_devices {
-    void (*load)(const unsigned char *,U,U);
-    int64_t (*compare)(U,U);
-    U (*map)(void);
-};
-extern U replay(struct replay_devices *, const unsigned char *, U, struct workspace *);
+
 
 static int read_number(Json *v, int i) {
     if (!v) return 0;
@@ -125,10 +117,11 @@ static void emit_number(int i) {
 }
 extern U pack(void *, const unsigned char *, U, unsigned char *);
 static int replay_request(Json *r, Json *p, const char *kind) {
-    struct replay_devices devices={import_signed,compare_slots,project};
+    struct replay_devices devices={import_signed,compare_slots,project,NULL};
+    struct list_request list={0};
     struct workspace work;
     const char *text=json_object_get_string(get(r,"blob"));
-    if (!text || !kind || (strcmp(kind,"integer") && strcmp(kind,"affine")) ||
+    if (!text || !kind || (strcmp(kind,"integer") && strcmp(kind,"affine") && strcmp(kind,"list")) ||
         get(p,"multiple_of") || get(p,"even_only") || get(p,"weights") || get(p,"shrink_towards"))
         return 0;
     size_t len=strlen(text);
@@ -149,6 +142,18 @@ static int replay_request(Json *r, Json *p, const char *kind) {
             endpoints=2;
         }
     }
+    if (!strcmp(kind,"list")) {
+        if (!endpoints || !read_number(get(p,"minimum"),0) || !read_number(get(p,"maximum"),3) ||
+            mpz_cmp(slots[0],slots[3]) || mpz_sgn(slots[0])<0 || mpz_cmp_ui(slots[0],10)>0 ||
+            mpz_sgn(slots[1]) || mpz_cmp_ui(slots[2],1)<0 || mpz_cmp_ui(slots[2],255)>0 ||
+            !mpz_fits_slong_p(slots[4]) || !mpz_fits_slong_p(slots[5]) ||
+            get(p,"unique") || get(p,"element")) goto done;
+        list.count=mpz_get_ui(slots[0]);
+        list.high=mpz_get_ui(slots[2]);
+        list.floor=mpz_get_si(slots[4]);
+        list.ceiling=endpoints==2 ? mpz_get_si(slots[5]) : INT64_MAX;
+        devices.list=&list;
+    }
     int n=EVP_DecodeBlock(decoded,(const unsigned char *)text,len);
     n-=(text[len-1]=='=')+(text[len-2]=='=');
     if (n<2) goto done;
@@ -166,20 +171,35 @@ static int replay_request(Json *r, Json *p, const char *kind) {
     } else goto done;
     result=replay(&devices,data,size,&work);
     if (result) {
-        uint32_t width;
-        memcpy(&width,work.tape+6,4);
-        if (!width || width>INTEGER_LIMIT) { result=0; goto done; }
+        U length=list.length;
+        if (!devices.list) {
+            uint32_t width;
+            memcpy(&width,work.tape+6,4);
+            if (!width || width>INTEGER_LIMIT) { result=0; goto done; }
+            length=width+10;
+        }
         unsigned char raw[11+INTEGER_LIMIT]={0}, encoded[5600];
         U scratch[6250]={0};
-        U count=pack(scratch,work.tape,width+10,raw);
+        U count=pack(scratch,work.tape,length,raw);
         if (!count) {
             raw[0]=0;
-            memcpy(raw+1,work.tape,width+10);
-            count=width+11;
+            memcpy(raw+1,work.tape,length);
+            count=length+1;
         }
         EVP_EncodeBlock(encoded,raw,count);
         printf("{\"blob\":\"%s\",\"event\":{\"phase\":\"final\",\"verdict\":\"%s\",\"draws\":[",
                encoded,result==1?"pass":"fail");
+        if (devices.list) {
+            putchar('[');
+            for (U i=0;i<list.count;i++) printf("%s%u",i?",":"",list.values[i]);
+            fputs("]],\"choice_nodes\":[",stdout);
+            for (U i=0;i<list.count;i++)
+                printf("%s{\"type\":\"integer\",\"value\":%u,\"was_forced\":false,\"constraints\":"
+                       "{\"min_value\":0,\"max_value\":%u,\"weights\":null,\"shrink_towards\":0}}",
+                       i?",":"",list.values[i],(unsigned)list.high);
+            puts("]}}");
+            goto done;
+        }
         emit_number(3);
         fputs("],\"choice_nodes\":[{\"type\":\"integer\",\"value\":",stdout);
         emit_number(0);

@@ -65,14 +65,21 @@ exercise a 128-value interval starting at 2¹³⁰. Pharo integers preserve
 the bounds without enumerating the interval. The worker matched 192
 dependent histories and 42 histories varying the callback budget.
 
-## Scalar replay
+## Integer replay
 
 `AufhebenIntegerTape` in [Aufheben.st](Aufheben.st) decodes raw and
 zlib-compressed V1 envelopes. It checks the length of each declared
 record, including unused records and nested clones. Legacy fixed-width
 tags preserve signedness. The arbitrary-width tag uses little-endian
-two’s complement. The encoder writes just the consumed integer in the
-shortest signed representation.
+two’s complement. The encoder writes the consumed prefix with each
+integer in its shortest signed representation.
+
+The [worker](Protocol.st) replays lists of 0–1,024 integers with a fixed
+length. It checks each consumed choice against the current bounds before
+drawing from the saved prefix. One list draw contains the values and each
+integer has its own choice node. The inclusive failure window applies to
+the sum, which is zero for an empty list. Variable-length replay and list
+generation remain open.
 
 `AufhebenShortDeflate` implements a single DEFLATE block in Pharo,
 following the [Python encoder](../python/hegel/short_deflate.py) and

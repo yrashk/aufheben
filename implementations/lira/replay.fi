@@ -13,15 +13,23 @@ obj.func "replay"
     mov s3, r3
     mov s4, r3
     add s4, 808
-    jlt r2, 6, invalid
+    jlt r2, 4, invalid
     ld4 r0, [s0 + 0]
-    jeq r0, 0, invalid
     st [s2 + 0], r0
-    ld1 r0, [s0 + 4]
-    jne r0, 0, invalid
     add s0, 4
-    ; Capture only the first top-level integer.
+    ; r6 counts top-level integers still required by this callback.
     set r6, 1
+    ld r1, [ctx + 24]
+    jeq r1, 0, ready
+    ld r6, [r1 + 0]
+    jgt r6, 10, invalid
+    st4 [s4 + 0], r6
+    set r2, 4
+    st [r1 + 32], r2
+    set r2, 0
+    st [r1 + 40], r2
+ready:
+    jlt r0, r6, invalid
 next_record:
     ld r0, [s2 + 0]
     jeq r0, 0, end_list
@@ -31,6 +39,7 @@ next_record:
     ld1 r0, [s0 + 0]
     add s0, 1
     jeq r0, 0, integer
+    jne r6, 0, invalid
     set r1, 1
     jeq r0, 1, skip
     set r1, 8
@@ -79,7 +88,9 @@ variable:
     add s0, 4
 magnitude:
     jeq r6, 0, skip
-    set r6, 0
+    sub r6, 1
+    ld r2, [ctx + 24]
+    jne r2, 0, element
     jgt r1, 4096, invalid
     mov r2, s1
     sub r2, s0
@@ -128,7 +139,65 @@ header:
     st4 [s4 + 6], r1
     jmp next_record
 
+; Read an unsigned byte from a signed or legacy integer. Extra bytes
+; must be zero. A one-byte negative is never a legal list element.
+element:
+    mov r3, s1
+    sub r3, s0
+    jgt r1, r3, invalid
+    set r3, 0
+    jeq r1, 0, in_range
+    ld1 r3, [s0 + 0]
+    add s0, 1
+    sub r1, 1
+    jne r1, 0, padding
+    jlt r3, 128, in_range
+    jlt r0, 5, invalid
+    jeq r0, 10, invalid
+    jmp in_range
+padding:
+    ld1 r4, [s0 + 0]
+    jne r4, 0, invalid
+    add s0, 1
+    sub r1, 1
+    jne r1, 0, padding
+in_range:
+    ld r4, [r2 + 8]
+    jgt r3, r4, invalid
+    ld r4, [r2 + 40]
+    add r4, r3
+    st [r2 + 40], r4
+    ld r4, [r2 + 0]
+    sub r4, r6
+    add r4, r2
+    st1 [r4 + 47], r3
+    ; Rebuild the consumed prefix with minimal signed little-endian fields.
+    ld r4, [r2 + 32]
+    mov r5, s4
+    add r5, r4
+    set r0, 2560
+    set r1, 1
+    jlt r3, 128, write_element
+    set r1, 2
+write_element:
+    st4 [r5 + 0], r0
+    st4 [r5 + 2], r1
+    st4 [r5 + 6], r3
+    add r4, 6
+    add r4, r1
+    st [r2 + 32], r4
+    jmp next_record
+
 complete:
+    ld r0, [ctx + 24]
+    jeq r0, 0, scalar
+    ld r1, [r0 + 40]
+    ld r2, [r0 + 16]
+    jlt r1, r2, passed
+    ld r2, [r0 + 24]
+    jgt r1, r2, passed
+    jmp failed
+scalar:
     ; Import the signed value, then compare against the legal interval.
     mov r0, s4
     add r0, 10

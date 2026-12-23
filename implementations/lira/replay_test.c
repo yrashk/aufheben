@@ -3,13 +3,8 @@
 #include <stdint.h>
 #include <string.h>
 typedef uint64_t U;
-struct workspace { U remaining[101]; unsigned char tape[4106]; };
-struct replay_devices {
-    void (*load)(const unsigned char *,U,U);
-    int64_t (*compare)(U,U);
-    U (*map)(void);
-};
-extern U replay(struct replay_devices *, const unsigned char *, U, struct workspace *);
+#include "replay.h"
+
 static int values[6], loads;
 static void load(const unsigned char *data, U len, U negative) {
     assert(len==1);
@@ -21,7 +16,7 @@ static U project(void) { values[3]=values[0]+1; return 2; }
 
 int main(void) {
     struct workspace work;
-    struct replay_devices devices={load,compare,project};
+    struct replay_devices devices={load,compare,project,NULL};
     unsigned char data[]={2,0,0,0,0,0,1,1,1}; // signed byte 1, Boolean true
     const unsigned char expected[]={1,0,0,0,0,10,1,0,0,0,1};
     values[1]=0; values[2]=1;
@@ -41,5 +36,33 @@ int main(void) {
     // The declared length of a string counts 32-bit code points.
     const unsigned char short_text[]={2,0,0,0,0,0,1,4,255,255,255,255};
     assert(replay(&devices,short_text,sizeof short_text,&work)==0);
+    assert(loads==3);
+
+    // Keep only 2 and 3. The last choice is a Boolean and cannot
+    // supply a third integer. No scalar GMP device should be called.
+    struct list_request list={.count=2,.high=6,.floor=5,.ceiling=5};
+    devices.list=&list;
+    const unsigned char prices[]={3,0,0,0,0,0,2,0,0,3,1,1};
+    const unsigned char prefix[]={2,0,0,0,0,10,1,0,0,0,2,0,10,1,0,0,0,3};
+    assert(replay(&devices,prices,sizeof prices,&work)==2);
+    assert(list.sum==5 && list.length==sizeof prefix && !memcmp(work.tape,prefix,sizeof prefix));
+    list.ceiling=4;
+    assert(replay(&devices,prices,sizeof prices,&work)==1);
+    list.count=3;
+    assert(!replay(&devices,prices,sizeof prices,&work));
+    list.count=2;
+    assert(!replay(&devices,prices,sizeof prices-1,&work));
+    list.count=0;
+    list.floor=0;
+    const unsigned char empty[4]={0};
+    assert(replay(&devices,empty,sizeof empty,&work)==2);
+    assert(list.sum==0 && list.length==4 && !memcmp(work.tape,empty,4));
+    list.count=1;
+    list.high=255;
+    const unsigned char legacy[]={1,0,0,0,0,5,255};
+    assert(replay(&devices,legacy,sizeof legacy,&work)==1);
+    assert(list.values[0]==255 && list.length==12 && work.tape[11]==0);
+    const unsigned char negative[]={1,0,0,0,0,0,255};
+    assert(!replay(&devices,negative,sizeof negative,&work));
     assert(loads==3);
 }

@@ -119,6 +119,27 @@ The reply uses an uncompressed tape with minimal signed bytes. Inspect
 the same choice directly from a Playground with
 `AufhebenIntegerTape decode: 'AAEAAAAACgIAAAB//w=='`.
 
+## Read only the first two prices
+
+A receipt records three prices in cents, 7, 128 and 255. The rule now
+applies to the first two. Load [Aufheben.st](Aufheben.st) and inspect
+this expression in a Playground.
+
+```smalltalk
+| prices total |
+prices := AufhebenIntegerTape
+    decode: 'AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt'
+    taking: 2.
+total := prices sum.
+{prices. total. total >= 135. AufhebenIntegerTape encodeAll: prices}
+```
+
+The prices are `#(7 128)`. They total `135`, so the comparison returns
+`true`. Try a threshold of 136. The comparison changes but the shorter
+recording stays `AAIAAAAACgEAAAAHAAoCAAAAgAA=`. The worker reports
+one list draw and two integer choices. Set `taking:` to 3 to include
+the third price and bring the total to 390.
+
 ## When does compression pay off?
 
 Try both powers of two in a Pharo Playground. Inspect the first byte of
@@ -155,6 +176,6 @@ The [verifier](Verify.st) matched 327 frozen histories and 10,575 callbacks
 with 412 histories skipped. The [worker](Protocol.st) covers dependent triples,
 weighted Booleans, landmark and wide integer sampling, filters, health
 checks and exhaustion. The public property runner returns unshrunk
-examples. Replay covers scalar integers and their affine maps. General shrinking,
+examples. Replay covers scalar integers, their affine maps and fixed integer lists. General shrinking,
 failure recording, arbitrary block mutation and other compound generation
 traces remain open.

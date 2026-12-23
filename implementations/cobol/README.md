@@ -84,6 +84,42 @@ zero. Check `rec-ok` before using either `rec-value` or `rec-canonical`.
 Try keeping the lower bound at `'-1'`. The second replay now succeeds
 because the interval includes its endpoints.
 
+## Read just the first two prices
+
+A receipt stores three prices in cents, 7, 9 and 255. You want to check
+whether the first two reach 16 cents. Set both length bounds to two and
+limit each price to nine cents. After `make test`, run these two checks
+against the same recording.
+
+```sh
+build/worker <<'JSON'
+{"op":"replay","program":{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":16},"blob":"AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU="}
+{"op":"replay","program":{"kind":"list","lo":0,"hi":9,"minimum":2,"maximum":2,"fail_at":17},"blob":"AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU="}
+JSON
+```
+
+The first check fails at exactly 16 cents. Raising the threshold to 17
+makes the second pass. Both show one list draw, `[[7,9]]`, two integer
+choices, and a shorter recording, `AAIAAAAACgEAAAAHAAoBAAAACQ==`.
+Change both length bounds to three. Now the worker must read 255,
+which is outside the permitted range, so it rejects the recording.
+
+To try this in COBOL, use the copybooks from the negative balance example.
+[The native checks](recording-tests.cob) include this case.
+
+```cobolfree
+    move 'AXicY2YAAi5GIMEOoTgZuJiA1H8GAAT4ATU=' to rec-blob
+    move '0' to rec-low
+    move '9' to rec-high
+    move 2 to rec-list-size
+    perform rec-replay-list
+    if rec-ok not = 1 stop run returning 1 end-if
+    if rec-list-sum >= 16 display 'Reached 16 cents' end-if
+```
+
+Read the prices from `rec-element(1)` through `rec-element(rec-list-size)`.
+The list can contain zero to 64 integers in the signed 16-bit range.
+
 ## Which recording should I keep?
 
 Try the two values in [recording-tests.cob](recording-tests.cob). Both

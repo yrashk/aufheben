@@ -32,6 +32,35 @@ begin
   Invalid('AAEAAAAACgIAAACAAA==', '0', '127');
 end;
 
+procedure CheckListReplay;
+const
+  Triple = 'AXicY2YAAi5GIMHOwMUEpBoYIPR/BgAJ1gGt';
+  Pair = 'AAIAAAAACgEAAAAHAAoCAAAAgAA=';
+  WithBoolean = 'AAMAAAAACgEAAAAHAAoCAAAAgAABAQ==';
+var
+  Prefix: TRecordedList;
+  procedure Invalid(const Blob, Upper: String; Count: Integer);
+  begin
+    try
+      ReplayIntegers(Blob, '0', Upper, Count);
+      Assert(False);
+    except
+      on ERecording do ;
+    end;
+  end;
+begin
+  Prefix := ReplayIntegers(Triple, '0', '128', 2);
+  Assert((Length(Prefix.Values) = 2) and (Prefix.Values[0] = '7')
+    and (Prefix.Values[1] = '128') and (Prefix.Blob = Pair));
+  Assert(ReplayIntegers('AAMAAAAACgEAAAAHAAoCAAAAgAAACgIAAAD/AA==', '0', '255', 3).Blob = Triple);
+  Assert(ReplayIntegers(Triple, '0', '1', 0).Blob = 'AAAAAAA=');
+  Assert(ReplayIntegers(WithBoolean, '0', '255', 2).Blob = Pair);
+  Invalid(WithBoolean, '255', 3);
+  Invalid(Pair, '255', 3);
+  Invalid(Triple, '127', 2);
+  Invalid('AAMAAAAACgEAAAAHAAoCAAAAgAAACgIAAAD/', '255', 2);
+end;
+
 procedure CheckCopies;
 const
   Expected: array[10..16] of String = ('0001','0001','0001','0001','0011','1001','1011');
@@ -140,6 +169,7 @@ var
   I: Integer;
 begin
   CheckReplay;
+  CheckListReplay;
   CheckCopies;
   CheckMixed;
   CheckMapped;

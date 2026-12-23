@@ -18,12 +18,18 @@ tuple leaves retain their 64-bit interfaces.
 
 [IntegerTapes](integertapes.pas) uses FCL Base and paszlib for raw and
 compressed recordings. It validates every declared choice, including
-nested clones through depth 100, and replays one unfiltered integer.
-The decoded tape limit is 1 MiB and the first integer may use up to
+nested clones through depth 100, and reads a requested prefix of integers.
+The decoded tape limit is 1 MiB and each consumed integer may use up to
 4,096 bytes. The worker also supports checked signed 64-bit affine
 projections. Generation still uses the existing bounded sampler.
 
-General shrinking, multi-draw replay, standalone corpus verification,
+The [worker](worker.pas) replays fixed lists of 0–1,024 integers. It
+checks the interval on the consumed prefix only, returns one list draw,
+and evaluates the sum against an inclusive failure window. List elements
+and running sums must fit signed 64-bit integers. It rejects shorter
+recordings and variable lengths. An empty list sums to zero.
+
+General shrinking, variable-length list replay, standalone corpus verification,
 wider integer generation and collection generation remain open. Structural copy
 proposals cover dependent triples and fixed mixed products. Public
 properties can still draw multiple values with dynamic bounds.
