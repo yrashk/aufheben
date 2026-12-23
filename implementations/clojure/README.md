@@ -286,6 +286,22 @@ You get `[3 7 3 3]` and `:passed`. The leading 3 counts the prices.
 Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
 price at three, so the second run passes.
 
+### Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+```clojure
+(require '[hegel-clj.core :as h] '[aufheben.tape :as tape])
+(def report
+  (h/test! {:seed 275 :test-cases 1 :shrink? true}
+    (assert (neg? (reduce +' 0 (h/draw-counted! 10 false))))))
+(tape/decode (get-in report [:failures 0 :reproduce-blob]))
+```
+
+The result is `[0]`, a zero count with no prices.
+
 ### Sum the two prices
 
 Load the native namespaces and run the sum check on a saved receipt.

@@ -544,3 +544,19 @@ one case with shrinking disabled, then share the ten across the basket.
 You get `(3 7 3 3)` and `:pass`. The leading 3 counts the prices.
 Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
 price at three, so the second run passes.
+
+## Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+```lisp
+(let ((result (check (lambda ()
+                       (when (>= (reduce #'+ (nth-value 1 (draw-counted 10)) :initial-value 0) 0)
+                         (fail)))
+                     :seed 275 :test-cases 1 :shrink t)))
+  (failure-values result))
+```
+
+The result is `(0)`, a zero count with no prices.

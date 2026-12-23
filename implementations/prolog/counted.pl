@@ -1,45 +1,44 @@
-:- module(counted, [run_counted/6, run_counted_sum/6]).
+:- module(counted, [run_counted/6, run_counted_sum/6, run_counted_sum/7]).
 :- use_module(products).
 :- use_module(sampler).
 :- use_module(integer_tape).
 :- use_module(library(lists)).
 :- use_module(library(apply)).
 :- meta_predicate run_counted(+, +, +, 2, -, -).
-
-
 :- meta_predicate run_counted_sum(+, +, +, 2, -, -).
 
-% With shrinking disabled the first failing tape stays intact. Recheck
-% the total on every confirmation and read the final tape from its blob.
-run_counted_sum(counted(H,Mode),Seed,Budget,Judge,History,Result) :-
-    between(1,10,H), between(1,24,Budget), seed(Seed,R0),
-    product_run(counted(H,Mode),R0,Budget,by_sum(Judge),Trials,Outcome),
-    maplist(generated,Trials,Generation),
-    ( Outcome=counterexample(Xs) ->
-        length(Xs,N), Initial=[N|Xs],
-        confirmations(4,by_sum(Judge),Initial,Confirm),
-        integer_list_blob(Initial,Blob),
-        counted_choices(integer(0,H),Mode,Blob,Xs,Nodes),
-        once(by_sum(Judge,Xs,V)), V=fail,
-        Final=step(final,none,Initial,fail,Nodes),
-        append([Generation,Confirm,[Final]],History), Result=counterexample(Xs,Blob)
-    ; History=Generation, Result=Outcome ).
+:- meta_predicate run_counted_sum(+, +, +, +, 2, -, -).
+
+% Keep the first failing packet unless the caller requests an empty minimum.
+run_counted_sum(G,Seed,Budget,Judge,History,Result) :-
+    run_counted_sum(G,Seed,Budget,false,Judge,History,Result).
+
+run_counted_sum(counted(H,Mode),Seed,Budget,Shrink,Judge,History,Result) :-
+    ( Shrink==false -> between(1,10,H), between(1,24,Budget)
+    ; Shrink==true, between(0,65,H), between(1,33,Budget), ( Budget>1 -> true ; H=<10 ) ),
+    run_packet(counted(H,Mode),Seed,Budget,Shrink,by_sum(Judge),History,Result).
 
 by_sum(Judge,Xs,V) :- sum_list(Xs,Total), call(Judge,Total,V).
 
-% The judge sees the count alone. A completed callback must reproduce
-% its verdict during confirmation. Interrupted reads never call the judge.
-run_counted(counted(H,Mode),Seed,Budget,Judge,History,Result) :-
+run_counted(G,Seed,Budget,Judge,History,Result) :-
+    run_packet(G,Seed,Budget,true,by_count(Judge),History,Result).
+
+% Judge sees complete packets only. Recheck every confirmation, then
+% reconstruct the final callback from its serialized tape.
+run_packet(counted(H,Mode),Seed,Budget,Shrink,Judge,History,Result) :-
     integer(Budget), Budget>0, seed(Seed,R0),
-    product_run(counted(H,Mode),R0,Budget,by_count(Judge),Trials,Outcome,R),
+    product_run(counted(H,Mode),R0,Budget,Judge,Trials,Outcome,R),
     maplist(generated,Trials,Generation),
     ( Outcome=counterexample(Xs) ->
-        H=<65, length(Xs,N), Initial=[N|Xs],
-        confirmations(5,by_count(Judge),Initial,Confirm),
-        shrink(Initial,H,Mode,Judge,R,Shrinks,[Count|Best]),
+        length(Xs,N), Initial=[N|Xs],
+        ( Shrink==true ->
+            H=<65, confirmations(5,Judge,Initial,Confirm),
+            shrink(Initial,H,Mode,Judge,R,Shrinks,[Count|Best])
+        ; confirmations(4,Judge,Initial,Confirm),
+          Shrinks=[], Count=N, Best=Xs ),
         integer_list_blob([Count|Best],Blob),
         counted_choices(integer(0,H),Mode,Blob,Best,Nodes),
-        once(call(Judge,Count,V)), V=fail,
+        once(call(Judge,Best,V)), V=fail,
         Final=step(final,none,[Count|Best],fail,Nodes),
         append([Generation,Confirm,Shrinks,[Final]],History), Result=counterexample(Best,Blob)
     ; History=Generation, Result=Outcome ).
@@ -62,7 +61,7 @@ shrink(Initial,H,Mode,Judge,R,Steps,Best) :-
         Zero=step(_,_,_,Verdict,_), Steps=[Zero|Rest],
         ( Verdict=fail ->
             Best=[0], neighbors(N,H,Plan), execute(Plan,H,Mode,Judge,R,Rest)
-        ; Verdict=pass, H=<10, positive(Initial,H,Mode,Judge,R,Rest,Best) )
+        ; Verdict=pass, Judge=by_count(_), H=<10, positive(Initial,H,Mode,Judge,R,Rest,Best) )
     ; Best=[0],
       ( N=0 -> Coarse=[] ; reductions(Initial,Coarse) ),
       neighbors(N,H,More), append(Coarse,More,Plan),
@@ -273,7 +272,7 @@ limit(H,each,_,H).
 attempt(H,Mode,Judge,probe([N|Xs],Accepted),
         step(shrink,Accepted,[N|Xs],V,[integer(0,H,N)|Nodes])) :-
     limit(H,Mode,N,High), maplist(reading(High),Xs,Nodes),
-    ( length(Xs,N) -> once(call(Judge,N,V)) ; V=interrupted ),
+    ( length(Xs,N) -> once(call(Judge,Xs,V)) ; V=interrupted ),
     ( Accepted==true -> V=fail ; true ).
 
 reading(H,X,integer(0,H,X)) :- between(0,H,X).

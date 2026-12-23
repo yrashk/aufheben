@@ -1,6 +1,6 @@
 :- object(hegel).
 
-    :- public([check/5, run_counted/6, run_counted_sum/6, replay/3, replay_integer/3, integer_blob/2,
+    :- public([check/5, run_counted/6, run_counted_sum/6, run_counted_sum/7, replay/3, replay_integer/3, integer_blob/2,
                replay_counted/4, replay_counted_sum/5, replay_list/4, marked_blob/2, integer_list_blob/2, replay_float/3, float_blob/2, answer/2]).
 
     % A property object implements holds/1. Dispatch goes through the
@@ -10,6 +10,9 @@
 
     run_counted_sum(Generator, Seed, Budget, Property, History, Result) :-
         {aufheben:run_counted_sum(Generator, Seed, Budget, user:count_for(Property), History, Result)}.
+
+    run_counted_sum(Generator, Seed, Budget, Shrink, Property, History, Result) :-
+        {aufheben:run_counted_sum(Generator, Seed, Budget, Shrink, user:count_for(Property), History, Result)}.
 
     run_counted(Generator, Seed, Budget, Property, History, Result) :-
         {aufheben:run_counted(Generator, Seed, Budget, user:count_for(Property), History, Result)}.

@@ -257,6 +257,27 @@ You get `{[3, 7, 3, 3], :ok}`. The leading 3 counts the prices.
 Only 7, 3 and 3 contribute to the total. Sharing the ten caps each
 price at three, so the second run passes.
 
+## Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+```elixir
+body = fn tc ->
+  prices = Hegel.TestCase.draw_counted!(tc, 10)
+  if Enum.sum(prices) >= 0, do: raise("expected a refund")
+end
+
+try do
+  Hegel.test!(body, seed: 275, test_cases: 1, shrink: true, print_blob: false)
+rescue
+  failure in Hegel.Failure -> Hegel.Tape.decode(failure.blob)
+end
+```
+
+The result is `[0]`, a zero count with no prices.
+
 ## Sum the two prices
 
 Try this receipt in `iex -S mix` in either frontend.

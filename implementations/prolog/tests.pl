@@ -190,9 +190,13 @@ counted_generation_tests :-
     Second.choice_nodes=[_,X,Y], X.value=A, Y.value=B,
     X.constraints.max_value=5, Y.constraints.max_value=5.
 
+empty_limit(Total,Verdict) :- ( Total >= 0 -> Verdict=fail ; Verdict=pass ).
 price_limit(Total,Verdict) :- ( Total >= 13 -> Verdict=fail ; Verdict=pass ).
 
 counted_sum_tests :-
+    run_counted_sum(counted(10,each),275,1,true,empty_limit,EmptyHistory,
+                    counterexample([],"AAEAAAAACgEAAAAA")),
+    nth1(7,EmptyHistory,step(shrink,false,[0],fail,_)),
     run_counted_sum(counted(10,each),275,1,price_limit,History,counterexample([7,3,3],Blob)),
     Blob="AXicY2EAAi5GIMEModhReMwABDgAQQ==",
     Packet=[3,7,3,3], Repeat=step(unreported,none,Packet,fail,null),

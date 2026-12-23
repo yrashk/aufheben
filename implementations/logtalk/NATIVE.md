@@ -86,7 +86,13 @@ their total through the [shared reader](../prolog/integer_tape.pl).
 The `counted-sum` worker applies divisibility and the inclusive failure
 interval to the sum of the readings. A zero count gives a sum of zero.
 Replay returns an error for filtered totals and keeps the count
-in the recording. Generation requires explicit `shrink: false`,
+in the recording. To keep the first failure, set `shrink: false`,
 `lo = 0`, `hi` from 1 through 10 and budgets from 1 through 24.
 Filtered draws count toward the health check. A failure triggers four
-unreported confirmations and a final replay. Shrinking remains open.
+unreported confirmations and a final replay.
+
+[Empty basket shrinking](README.md#shrink-to-an-empty-basket) requires
+`shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
+zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
+one random draw, the upper limit is 10. Shrinking to a positive
+minimum remains open.

@@ -431,3 +431,17 @@ Load [properties.lgt](properties.lgt) after the loader. The
 13. The recorded draws start with the count, giving `[3,7,3,3]`.
 `Steps` contains the original draw, four confirmations and the final
 replay. With ten shared across all items, `Shared` is `passed(1)`.
+
+## Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+Use the same `under_budget` object from [properties.lgt](properties.lgt).
+
+```logtalk
+?- hegel::run_counted_sum(counted(10,each), 275, 1, true, under_budget(0), Steps, Result).
+```
+
+The result is `counterexample([], Blob)`. Replay the blob to read a count of zero.

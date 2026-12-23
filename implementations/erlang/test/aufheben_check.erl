@@ -132,7 +132,11 @@ run(#{<<"program">> := Input}=Req) ->
     end,
     Budget = maps:get(<<"budget">>,Req,32),
     (Replay orelse Kind /= <<"counted-sum">> orelse
-     (is_integer(Budget) andalso Budget >= 1 andalso Budget =< 24)) orelse error(unsupported_budget),
+     (is_integer(Budget) andalso Budget >= 1 andalso
+      case maps:get(<<"shrink">>,P,false) of
+          true -> Budget =< 33 andalso (Budget > 1 orelse maps:get(<<"hi">>,P) =< 10);
+          _ -> Budget =< 24
+      end)) orelse error(unsupported_budget),
     SumReplay = Replay andalso Kind == <<"counted-sum">> andalso maps:get(<<"lo">>,P) == 0,
     (supported(P) orelse ListReplay orelse SumReplay orelse (Replay andalso Kind == <<"streams">>))
         orelse error(unsupported),
@@ -221,6 +225,9 @@ verify(Path) ->
 supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}=P) ->
     stream_shape(Steps,0,{maps:get(<<"lo">>,P),maps:get(<<"hi">>,P)});
 supported(#{<<"kind">> := <<"streams">>}) -> true;
+supported(#{<<"kind">> := <<"counted-sum">>, <<"lo">> := 0, <<"hi">> := H,
+            <<"fail_at">> := 0, <<"shrink">> := true}=P) ->
+    is_integer(H) andalso H >= 0 andalso H =< 65 andalso maps:get(<<"fail_through">>,P,0) >= 0;
 supported(#{<<"kind">> := <<"counted-sum">>, <<"lo">> := 0, <<"hi">> := H,
             <<"fail_at">> := F, <<"shrink">> := false}) ->
     is_integer(F) andalso is_integer(H) andalso H >= 1 andalso H =< 10;

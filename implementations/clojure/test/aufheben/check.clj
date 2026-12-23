@@ -55,7 +55,9 @@
 
 (defn- supported? [{:keys [kind parts minimum maximum fail_at lo hi element shrink]}]
   (case kind
-    "counted-sum" (and (false? shrink) (integer? fail_at) (= 0 lo) (integer? hi) (<= 1 hi 10))
+    "counted-sum" (and (= 0 lo) (integer? hi)
+                       (or (and (false? shrink) (integer? fail_at) (<= 1 hi 10))
+                           (and (true? shrink) (= 0 fail_at) (<= 0 hi 65))))
     "counted" (and (= 0 lo) (or (nil? fail_at) (= 0 fail_at) (<= hi 10)))
     ("tuple" "branch") (every? supported? parts)
     "sequence" (supported? element)
@@ -91,8 +93,12 @@
             (throw (ex-info "missing replay threshold" {})))
         _ (when (and (= "counted-sum" (:kind program)) (not= 0 (:lo program)))
             (throw (ex-info "expected count starting at zero" {})))
-        _ (when (and (not replay) (= "counted-sum" (:kind program)) (not (<= 1 budget 24)))
-            (throw (ex-info "expected budget in 1..24" {})))
+        _ (when (and (not replay) (= "counted-sum" (:kind program))
+                     (not (if (:shrink program)
+                            (and (<= 1 budget 33) (or (> budget 1) (<= (:hi program) 10))
+                                 (<= 0 (or fail_through 0)))
+                            (<= 1 budget 24))))
+            (throw (ex-info "unsupported total or budget" {})))
         events (volatile! [])
         gen (if (or replay (supported? program)) (generator program)
               (throw (ex-info "unsupported program" {:kind (:kind program)})))

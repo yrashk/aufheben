@@ -308,6 +308,12 @@
   (assert (equal '(3 7 3 3) (failure-values (basket nil))))
   (assert (eq :pass (basket t))))
 
+(let ((result (check (lambda ()
+                       (when (>= (reduce #'+ (nth-value 1 (draw-counted 10)) :initial-value 0) 0)
+                         (fail)))
+                     :seed 275 :test-cases 1 :shrink t)))
+  (assert (equal '(0) (failure-values result))))
+
 ;; The upper bound is recomputed after replaying the count.
 (flet ((property ()
          (multiple-value-bind (n xs) (draw-counted 32 :sized t)

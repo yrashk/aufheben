@@ -157,6 +157,8 @@
         hegel::replay_counted(integer(0,1024), shared, Long, Readings),
         hegel::replay(under_budget(1024), counterexample(Readings), fail),
         hegel::replay(under_budget(1025), counterexample(Readings), pass),
+        hegel::run_counted_sum(counted(10,each), 275, 1, true, under_budget(0), _,
+                               counterexample([],"AAEAAAAACgEAAAAA")),
         hegel::run_counted_sum(counted(10,each), 275, 1, under_budget(13), SumSteps,
                                counterexample([7,3,3], SavedBill)),
         SavedBill = "AXicY2EAAi5GIMEModhReMwABDgAQQ==",

@@ -91,6 +91,22 @@ The first result contains `(3 7 3 3)`. The three prices sum to 13,
 so the rule fails. The shared basket passes because its total cannot
 exceed ten.
 
+## Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+```racket
+#lang racket/base
+(require "hegel.rkt")
+(define rule (counted-sum 10 #:fail-at 0 #:shrink? #t))
+(define-values (events result) (run rule 275 1))
+(displayln (hash-ref result 'draws))
+```
+
+The result is `(0)`, a zero count with no prices.
+
 ## Run independently
 
 Tested with Racket CS 8.16 on 64-bit Linux. From this directory run

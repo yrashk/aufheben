@@ -794,6 +794,14 @@ defmodule Hegel.CountedTest do
   use ExUnit.Case, async: true
   alias Hegel.{TestCase, EngineError, Failure, Tape}
 
+  test "shrink to an empty basket" do
+    body = fn tc -> assert Enum.sum(TestCase.draw_counted!(tc, 10)) < 0 end
+    failure = assert_raise Failure, fn ->
+      Hegel.test!(body, seed: 275, test_cases: 1, shrink: true, print_blob: false)
+    end
+    assert Tape.decode(failure.blob) == [0]
+  end
+
   test "keep the first basket whose prices sum to 13" do
     check = fn shared ->
       body = fn tc -> assert Enum.sum(TestCase.draw_counted!(tc, 10, sized: shared)) < 13 end

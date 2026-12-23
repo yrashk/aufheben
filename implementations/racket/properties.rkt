@@ -515,6 +515,13 @@
     (error 'counted-sum "unexpected first failure ~s" events))
   (must-reject (lambda () (run (hash-remove p 'shrink) 275 1))))
 
+(let ([p (counted-sum 10 #:fail-at 0 #:shrink? #t)])
+  (define-values (events result) (run p 275 1))
+  (unless (and (equal? (hash-ref (first events) 'draws) '(3 7 3 3))
+               (equal? (hash-ref (list-ref events 6) 'draws) '(0))
+               (equal? result (hash 'status "fail" 'draws '(0) 'blob "AAEAAAAACgEAAAAA")))
+    (error 'counted-sum "wrong empty minimum")))
+
 (property 'counted-replay (integers 2 32)
           (lambda (hi)
             (define p (hash 'kind "counted" 'lo 0 'hi hi 'sized #t 'fail_at 1))

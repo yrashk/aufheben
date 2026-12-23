@@ -71,14 +71,20 @@
     (error 'run "expected a u64 seed and positive budget"))
   (case (hash-ref p 'kind)
     [("counted-sum")
-     (unless (and (eq? #f (hash-ref p 'shrink #t))
-                  (equal? 0 (hash-ref p 'lo))
-                  (exact-integer? (hash-ref p 'hi))
-                  (<= 1 (hash-ref p 'hi) 10) (<= budget 24)
+     (define hi (hash-ref p 'hi))
+     (unless (and (equal? 0 (hash-ref p 'lo))
+                  (exact-integer? hi)
+                  (case (hash-ref p 'shrink)
+                    [(#f) (and (<= 1 hi 10) (<= budget 24))]
+                    [(#t) (and (zero? (hash-ref p 'fail_at))
+                               (>= (hash-ref p 'fail_through 0) 0)
+                               (<= 0 hi (if (= budget 1) 10 65))
+                               (<= budget 33))]
+                    [else #f])
                   (exact-integer? (hash-ref p 'fail_at))
                   (exact-integer? (hash-ref p 'fail_through 0))
                   (exact-positive-integer? (hash-ref p 'multiple_of 1)))
-       (error 'run "counted sums require shrink=false, lo=0, hi=1..10 and budget=1..24"))
+       (error 'run "unsupported counted sum settings"))
      (run-base p seed budget)]
     [("streams") (run-streams p seed budget shrink)]
     [("affine") (run-affine p seed budget)]
@@ -299,14 +305,14 @@
   (define invalid
     (count (lambda (e) (member (hash-ref e 'verdict) '("reject" "interrupted"))) generated))
   (cond [(and (equal? (hash-ref end 'verdict) "fail")
-              (equal? (hash-ref p 'kind) "counted-sum"))
+              (equal? (hash-ref p 'kind) "counted-sum") (not (hash-ref p 'shrink)))
          ;; Four confirmation calls precede the final recorded callback.
          (values (append generated
                          (for/list ([i 4]) (evaluate p xs "unreported"))
                          (list (evaluate p xs "final")))
                  (hash 'status "fail" 'draws xs 'blob (failure-blob xs)))]
         [(and (equal? (hash-ref end 'verdict) "fail")
-              (equal? (hash-ref p 'kind) "counted")
+              (member (hash-ref p 'kind) '("counted" "counted-sum"))
               (zero? (hash-ref p 'lo))
               (or (equal? (verdict p '(0)) "fail") (<= (hash-ref p 'hi) 10)))
          (shrink-counted p rng generated xs)]

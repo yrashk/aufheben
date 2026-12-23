@@ -156,7 +156,13 @@ The `counted-sum` replay path reuses the counted reader. Divisibility and
 both failure bounds apply to the consumed readings’ sum. The leading
 count and unused suffix contribute nothing.
 
-[Generation](README.md#keep-the-first-failing-total) requires explicit
+To [keep the first failure](README.md#keep-the-first-failing-total), set
 `shrink: false`, `lo = 0`, `hi` from 1 through 10 and a budget from 1
 through 24. The first failing total triggers four confirmations and
-a final replay of the same choices. Shrinking by total remains open.
+a final replay of the same choices.
+
+[Empty basket shrinking](README.md#shrink-to-an-empty-basket) requires
+`shrink: true`, `lo = 0`, `fail_at = 0` and an interval that includes
+zero. With budgets 2 through 33, `hi` can range from 0 to 65. With
+one random draw, the upper limit is 10. Shrinking to a positive
+minimum remains open.

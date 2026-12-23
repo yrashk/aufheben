@@ -170,8 +170,13 @@ defmodule Portable do
          is_nil(p["fail_at"]),
        do: raise(ArgumentError, "missing failure threshold")
 
-    if not replay and p["kind"] == "counted-sum" and req["budget"] not in 1..24,
-      do: raise(ArgumentError, "expected budget in 1..24")
+    if not replay and p["kind"] == "counted-sum" do
+      budget = req["budget"]
+      valid = if p["shrink"] == true,
+        do: budget in 1..33 and (budget > 1 or p["hi"] <= 10),
+        else: budget in 1..24
+      unless valid, do: raise(ArgumentError, "unsupported counted sum budget")
+    end
 
     unless supported?(p) or
              (replay and
@@ -318,6 +323,9 @@ defmodule Portable do
   end
 
   defp supported?(%{"kind" => "streams"}), do: true
+
+  defp supported?(%{"kind" => "counted-sum", "lo" => 0, "hi" => hi, "fail_at" => 0, "shrink" => true} = p),
+    do: hi in 0..65 and Map.get(p, "fail_through", 0) >= 0
 
   defp supported?(%{"kind" => "counted-sum", "lo" => 0, "hi" => hi, "fail_at" => start, "shrink" => false}),
     do: hi in 1..10 and is_integer(start)

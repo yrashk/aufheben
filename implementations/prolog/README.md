@@ -475,3 +475,21 @@ price_limit(Total,Verdict) :- ( Total >= 13 -> Verdict=fail ; Verdict=pass ).
 13. The recorded draws start with the count, giving `[3,7,3,3]`.
 `Steps` contains the original draw, four confirmations and the final
 replay. With ten shared across all items, `Shared` is `passed(1)`.
+
+## Shrink to an empty basket
+
+Suppose a refund should have a negative total. Seed 275 gives three
+prices, 7, 3 and 3. Even the empty basket breaks this rule because
+its total is zero.
+
+Add this judge to `prices.pl` and reload it.
+
+```prolog
+empty_limit(Total,Verdict) :- ( Total >= 0 -> Verdict=fail ; Verdict=pass ).
+```
+
+```prolog
+?- run_counted_sum(counted(10,each),275,1,true,empty_limit,Steps,Result).
+```
+
+The result is `counterexample([], Blob)`. Replay the blob to read a count of zero.
