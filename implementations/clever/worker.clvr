@@ -1,0 +1,396 @@
+import std.math.*
+import std.collections.*
+import std.json.*
+import std.strings.*
+
+// SplitMix64 seeds, xoshiro256++ state and per-example distribution parameters.
+data Stream(val a: U64, val b: U64, val c: U64, val d: U64)
+data Case(val rng: Stream, val minimal: Bool, val edge: F64, val special: F64, val diffuse: F64)
+
+fun mix(seed: U64, i: U64): U64 {
+    var x = seed +% (i *% 0x9e3779b97f4a7c15u64)
+    x = (x ^ (x >> 30)) *% 0xbf58476d1ce4e5b9u64
+    x = (x ^ (x >> 27)) *% 0x94d049bb133111ebu64
+    x ^ (x >> 31)
+}
+
+fun stream(seed: U64): Stream = Stream(mix(seed,1),mix(seed,2),mix(seed,3),mix(seed,4))
+
+fun Stream.word(&mut this): U64 {
+    val sum = this.a +% this.d
+    val value = ((sum << 23) | (sum >> 41)) +% this.a
+    val c = this.c ^ this.a
+    val d = this.d ^ this.b
+    this = Stream(this.a ^ d, this.b ^ c, c ^ (this.b << 17), (d << 45) | (d >> 19))
+    value
+}
+
+fun Stream.unit(&mut this): F64 = (this.word() >> 11).toF64() / 9007199254740992.0
+
+fun Stream.gamma(&mut this, shape: F64): F64 {
+    val a = if (shape < 1.0) { 1.0 + shape } else { shape }
+    val d = a - 1.0 / 3.0
+    val c = 1.0 / (9.0 * d).sqrt()
+    for (attempt in 0u64 until 1024u64) {
+        val radius = (-2.0 * (1.0 - this.unit()).ln()).sqrt()
+        val x = radius * (6.283185307179586 * this.unit()).cos()
+        val t = 1.0 + c*x
+        if (t > 0.0) {
+            val v = t*t*t
+            val u = this.unit()
+            if (u < 1.0 - 0.0331*x*x*x*x || u.ln() < 0.5*x*x + d*(1.0-v+v.ln())) {
+                if (shape < 1.0) { return d*v*this.unit().pow(1.0 / shape) }
+                return d*v
+            }
+        }
+    }
+    return 0.0
+}
+
+fun Stream.child(&mut this, minimal: Bool): Case {
+    if (minimal) { return Case(Stream(0,0,0,0),true,0.0,0.0,0.0) }
+    var s = Stream(this.word(), this.word(), this.word(), this.word())
+    val edge = s.gamma(0.08)
+    val special = s.gamma(0.8)
+    val diffuse = s.gamma(0.12)
+    val total = edge + special + diffuse + s.gamma(2.2)
+    // Advance all float weights even on integer-only callbacks.
+    for (i in 0u64 until 17u64) {
+        val shape: F64 = if (i == 16) { 4.0 } else if (i >= 9 && i <= 13) { 0.125 } else { 0.25 }
+        val ignored = s.gamma(shape)
+    }
+    Case(s,false,edge/total,special/total,diffuse/total)
+}
+
+fun Case.boolean(&mut this, p: F64): Bool requires p >= 0.0 && p <= 1.0 {
+    if (this.minimal || p == 1.0 || p == 0.0) { return p == 1.0 }
+    this.rng.word() < (p * 18446744073709551616.0).truncU64()
+}
+
+fun Stream.index(&mut this, n: U64): U64 requires n > 0 && n <= 0xffffffffu64 {
+    var x = (this.word() >> 32) * n
+    if ((x & 0xffffffffu64) > 0x100000000u64 - n) {
+        x = x + (((this.word() >> 32) * n) >> 32)
+    }
+    x >> 32
+}
+
+const MAX: I64 = 9223372036854775807i64
+const MIN: I64 = -9223372036854775807i64 - 1i64
+
+fun add(pool: &mut Buf<I64>, x: I64, lo: I64, hi: I64) {
+    if (x < lo || x > hi) { return }
+    for (i in 0u64 until pool.len) {
+        if (pool[i] == x) { return }
+    }
+    pool.push(x)
+}
+
+fun landmark(pool: &mut Buf<I64>, n: I64, lo: I64, hi: I64) {
+    for (i in 0u64 until 3u64) {
+        val x = n - 1 + i.truncI64()
+        add(pool,x,lo,hi)
+        add(pool,-x,lo,hi)
+    }
+}
+
+fun specials(pool: &mut Buf<I64>, lo: I64, hi: I64) {
+    for (i in 0u64 until 17u64) { add(pool,i.truncI64() - 8,lo,hi) }
+    for (i in 4u64 until 14u64) {
+        val x = (1u64 << i).truncI64()
+        add(pool,x,lo,hi)
+        add(pool,x-1,lo,hi)
+        add(pool,-x,lo,hi)
+        add(pool,1-x,lo,hi)
+    }
+    val limits = [32767i64,2147483647i64,MAX]
+    for (i in 0u64 until 3u64) {
+        add(pool,limits[i],lo,hi)
+        add(pool,-limits[i]-1,lo,hi)
+    }
+}
+
+fun landmarks(pool: &mut Buf<I64>, lo: I64, hi: I64) {
+    if (lo > -65535i64 && hi < 65535i64) { return }
+    for (i in 16u64 until 63u64) { landmark(pool,(1u64 << i).truncI64(),lo,hi) }
+    var ten = 10000i64
+    for (i in 5u64 until 19u64) {
+        ten = ten * 10
+        landmark(pool,ten,lo,hi)
+    }
+    var f = 40320i64
+    for (i in 9u64 until 21u64) {
+        f = f * i.truncI64()
+        landmark(pool,f,lo,hi)
+    }
+    landmark(pool,510510,lo,hi)
+    landmark(pool,6469693230,lo,hi)
+    landmark(pool,304250263527210,lo,hi)
+    add(pool,MAX,lo,hi)
+    add(pool,-MAX,lo,hi)
+    add(pool,MIN,lo,hi)
+}
+
+const EDGE: F64 = 0.4544300216602538
+const BETA: F64 = 0.09113995667949251
+const ALPHA: F64 = 1.5128493557095921
+const RIGHT: F64 = 0.6996197804195076
+
+fun cdf(x: F64): F64 {
+    if (x.fabs() <= 256.0) { return EDGE + BETA*((x+256.0)/512.0) }
+    val z = (1.0 + x.fabs()).log2()/13.0
+    val p = 0.5 + (if (x < 0.0) { -0.5f64 } else { 0.5f64 }) * (z/(2.0+z*z).sqrt())
+    if (x < 0.0) { ALPHA*p } else { EDGE + BETA + ALPHA*(p-RIGHT) }
+}
+
+// Positive-tail range reduction from the shared fdlibm translation in Blood.
+// See LICENSE.expm1. Rounding exp(x) before subtracting one can change the draw.
+fun positiveExpm1(v: F64): F64 {
+    val k = (v*1.4426950408889634).round()
+    val hi = v - k*0.6931471803691238
+    val lo = k*1.9082149292705877e-10
+    val x = hi-lo
+    val c = hi-x-lo
+    val h = 0.5*x*x
+    var poly: F64 = -2.0109921818362437e-7
+    poly = 4.008217827329362e-6 + h*poly
+    poly = -7.936507578674879e-5 + h*poly
+    poly = 0.0015873015872548146 + h*poly
+    poly = -0.03333333333333313 + h*poly
+    poly = 1.0 + h*poly
+    val t = 3.0-poly*0.5*x
+    val e = x*(h*((poly-t)/(6.0-x*t))-c)-c-h
+    val scale = 1.0f64.scaleB(k.truncI64())
+    if (k > 56.0) { return (x-e+1.0)*scale-1.0 }
+    if (k < 20.0) { return (x-e+(1.0-1.0/scale))*scale }
+    (x-(e+1.0/scale)+1.0)*scale
+}
+
+fun inverse(u: F64): F64 {
+    if (u > EDGE && u < EDGE+BETA) { return -256.0 + 512.0*((u-EDGE)/BETA) }
+    val p = if (u <= EDGE) { u/ALPHA } else { RIGHT+(u-EDGE-BETA)/ALPHA }
+    val y = 13.0*((2.0*p-1.0)/(2.0*p*(1.0-p)).sqrt())
+    val x = positiveExpm1(y.fabs()*0.6931471805599453)
+    if (y < 0.0) { -x } else { x }
+}
+
+data Product(val high: U64, val middle: U64, val low: U64)
+
+fun Stream.product(&mut this, n: U64): Product {
+    val a = this.word()
+    val b = this.word()
+    val low = a *% n
+    val mid = b *% n +% mulHi(a,n)
+    Product(mulHi(b,n) + (if (mid < (b *% n)) { 1u64 } else { 0u64 }),mid,low)
+}
+
+fun clamp(x: I64, lo: I64, hi: I64): I64 =
+    if (x < lo) { lo } else if (x > hi) { hi } else { x }
+
+fun Case.integer(&mut this, lo: I64, hi: I64): I64 requires lo <= hi {
+    if (lo == hi) { return lo }
+    if (this.minimal) { return clamp(0,lo,hi) }
+    val u = this.rng.unit()
+    var pool = Buf<I64>()
+    val span = hi.truncU64() -% lo.truncU64()
+    if (span < 256) {
+        add(pool,lo,lo,hi)
+        add(pool,hi,lo,hi)
+        specials(pool,lo,hi)
+        landmarks(pool,lo,hi)
+        if (u < 0.5 && u < pool.len.toF64()*0.01) {
+            pool.sort()
+            return pool[this.rng.index(pool.len)]
+        }
+    } else {
+        if (u < this.edge) {
+            val limits = [lo,hi,lo+1,hi-1]
+            return limits[this.rng.index(4)]
+        }
+        if (u < this.edge+this.special) { specials(pool,lo,hi) }
+        if (pool.len == 0 && u < this.edge+this.special+this.diffuse) { landmarks(pool,lo,hi) }
+        if (pool.len > 0) {
+            pool.sort()
+            return pool[this.rng.index(pool.len)]
+        }
+    }
+    val low = cdf(lo.toF64()-0.5)
+    val high = cdf(hi.toF64()+0.5)
+    if (high-low < 1.0e-13) {
+        val n = span+1
+        val product = this.rng.product(n)
+        var i = product.high
+        val mask = 0xffffffffffffffffu64
+        if (product.middle == mask && product.low > mask - n + 1) {
+            if (this.rng.product(n).high > mask - product.low) { i = i+1 }
+        }
+        return (lo.truncU64() +% i).truncI64()
+    }
+    val x = inverse(low+this.rng.unit()*(high-low)).round()
+    if (x >= 9223372036854775808.0) { return hi }
+    if (x <= -9223372036854775808.0) { return lo }
+    clamp(x.truncI64(),lo,hi)
+}
+
+fun bounded(seed: U64): Bool {
+    var root = stream(seed)
+    var s = root.child(false)
+    val x = s.integer(-32,32)
+    val y = s.integer(x,32)
+    x >= -32 && x <= y && y <= 32
+}
+law orderedDraws(seed: U64): bounded(seed)
+
+// std.json stores numbers as F64. Preserve decimal input tokens as strings
+// before parsing, including bare unsigned seeds and signed 64-bit bounds.
+fun protect(b: &Bytes): Bytes {
+    var out = Bytes()
+    var quoted = false
+    var escape = false
+    var number = false
+    for (i in 0u64 until b.len) {
+        val c = b[i]
+        if (quoted) {
+            if (!escape && c == 34u8) { quoted = false }
+            escape = !escape && c == 92u8
+        } else {
+            val digit = c >= 48u8 && c <= 57u8
+            if (number && !(digit || c == 46u8 || c == 45u8 || c == 43u8 || c == 69u8 || c == 101u8)) {
+                out.push(34u8)
+                number = false
+            }
+            if (!number && (digit || c == 45u8)) {
+                out.push(34u8)
+                number = true
+            }
+            if (c == 34u8) { quoted = true }
+        }
+        out.push(c)
+    }
+    out
+}
+
+fun token(doc: &JsonValue, key: &String): String? {
+    val n = doc.get(key) ?: return null
+    if (n.kind() == JsonKind.Arr) {
+        val tag = n.at(0) ?: return null
+        if ((tag.asStr() ?: "") != "integer") { return null }
+        val item = n.at(1) ?: return null
+        return item.asStr()
+    }
+    n.asStr()
+}
+
+fun signed(text: &String): I64? {
+    val parsed = parseI64(text,10u32)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun unsigned(text: &String): U64? {
+    val parsed = parseU64(text,10u32)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun prob(text: &String): F64? {
+    val parsed = parseF64(text)
+    when (parsed) { is Ok -> parsed.value; is Err -> null }
+}
+
+fun flag(p: &JsonValue, key: &String): Bool {
+    val field = p.get(key) ?: return false
+    field.asBool() ?: false
+}
+
+fun wire(x: I64): String =
+    if (x == MIN) { "[\"integer\",\"-9223372036854775808\"]" } else { "$x" }
+
+fun intNode(x: I64, lo: I64, hi: I64): String =
+    "{\"type\":\"integer\",\"value\":${wire(x)},\"was_forced\":false,\"constraints\":{\"min_value\":${wire(lo)},\"max_value\":${wire(hi)},\"shrink_towards\":0,\"weights\":null}}"
+
+fun boolNode(x: Bool, p: F64): String {
+    val forced = p == 0.0 || p == 1.0
+    val probability = if (p == 0.0) { "0.0" } else if (p == 1.0) { "1.0" } else { p.toStr() }
+    "{\"type\":\"boolean\",\"value\":$x,\"was_forced\":$forced,\"constraints\":{\"p\":$probability}}"
+}
+
+fun generate(req: &JsonValue): Bytes? {
+    val p = req.get("program") ?: return null
+    val kind = token(p,"kind") ?: return null
+    if ((token(req,"op") ?: "run") != "run" || p.get("fail_at") != null) { return null }
+    val seed = unsigned(token(req,"seed") ?: "") ?: return null
+    val budget = unsigned(token(req,"budget") ?: "32") ?: return null
+    if (budget == 0 || budget > 10000) { return null }
+    val coin = kind == "boolean" || kind == "weighted"
+    if (!coin && kind != "integer" && kind != "affine") { return null }
+    val probability = prob(token(p,"p") ?: "0.5") ?: return null
+    if (!(probability >= 0.0 && probability <= 1.0)) { return null }
+    val lo = signed(token(p,"lo") ?: "0") ?: return null
+    val hi = signed(token(p,"hi") ?: "0") ?: return null
+    val scale = signed(token(p,"scale") ?: "1") ?: return null
+    val offset = signed(token(p,"offset") ?: "0") ?: return null
+    val divisor = signed(token(p,"multiple_of") ?: "1") ?: return null
+    val even = flag(p,"even_only")
+    val suppress = flag(p,"suppress_filter")
+    if (lo > hi || divisor < 1) { return null }
+    var root = stream(seed)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    var status = "{\"status\":\"pass\"}"
+    var valid = 0u64
+    var invalid = 0u64
+    while (valid < budget && invalid <= 458 + 100*valid) decreases (budget*101+459-valid-invalid) {
+        if (valid + invalid != 0) { out.push(44u8) }
+        var s = root.child(valid+invalid == 0 && budget > 1)
+        var verdict = "pass"
+        var draws = ""
+        var nodes = ""
+        if (coin) {
+            val b = s.boolean(probability)
+            draws = "$b"
+            nodes = boolNode(b,probability)
+        } else {
+            val x = s.integer(lo,hi)
+            val y = x.toI128()*scale.toI128()+offset.toI128()
+            if (y < MIN.toI128() || y > MAX.toI128()) { return null }
+            val v = y.truncI64()
+            if ((even && v%2 != 0) || v%divisor != 0) { verdict = "reject" }
+            draws = wire(v)
+            nodes = intNode(x,lo,hi)
+        }
+        val event = "{\"phase\":\"generate\",\"verdict\":\"$verdict\",\"draws\":[$draws],\"choice_nodes\":[$nodes]}"
+        out.append(event.utf8)
+        if (verdict == "pass") { valid = valid+1 } else {
+            invalid = invalid+1
+            if (!suppress && invalid >= 50 && valid < 10) {
+                status = "{\"status\":\"health_check\",\"check\":\"filter_too_much\"}"
+                break
+            }
+            if (valid == 0 && invalid > 458) { status = "{\"status\":\"unsatisfiable\"}" }
+        }
+    }
+    val end = "],\"result\":$status}"
+    out.append(end.utf8)
+    out
+}
+
+fun answer(line: &Bytes): Bytes? {
+    val doc = parseJsonBytes(protect(line))
+    when (doc) { is Ok -> generate(doc.value); is Err -> null }
+}
+
+fun main(io: Io) {
+    var line = Bytes()
+    var left = 0xffffffffffffffffu64
+    while (left > 0) decreases (left) {
+        left = left-1
+        val c = io.inp.readByte()
+        if (c == 256 || c == 10) {
+            if (line.len > 0) {
+                val reply = answer(line) ?: b"{\"error\":\"unsupported or invalid request\"}"
+                io.out.println(reply)
+                line.clear()
+            }
+            if (c == 256) { return }
+        } else { line.push(c.truncU8()) }
+    }
+}
