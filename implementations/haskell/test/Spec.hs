@@ -3,6 +3,7 @@ module Main where
 import BasicProperties qualified
 import Control.Monad
 import Control.Monad.IO.Class
+import Data.Bits qualified as Bits
 import Data.Function
 import Data.Int
 import Data.IORef
@@ -21,6 +22,53 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Network and UUID choices" $ do
+    let opts = H.def{H.seed=Just (H.SeedFixed 1452032), H.testCases=Just 128}
+    it "keeps the final IPv4 subnet and singleton in unsigned range" $ do
+      H.check_ opts $ do
+        x <- H.forAll (G.ipv4Network 0xfffffffe 31)
+        y <- H.forAll (G.ipv4Network 0xffffffff 32)
+        H.assert (x >= 0xfffffffe && y == maxBound) "upper subnet"
+      H.Aborted (H.Errored _) <- H.result <$> H.check opts (void (H.forAll (G.ipv4Network 1 24)))
+      pure ()
+    it "draws both families while keeping IPv6 in 128 bits" $ do
+      families <- newIORef Set.empty
+      H.check_ opts $ do
+        address <- H.forAll G.ipAddress
+        case address of
+          G.IPv4 _ -> liftIO (modifyIORef' families (Set.insert False))
+          G.IPv6 x -> do
+            liftIO (modifyIORef' families (Set.insert True))
+            H.assert (0 <= x && x < Bits.bit 128) "IPv6"
+      readIORef families `shouldReturn` Set.fromList [False,True]
+    it "sets the UUID version and variant while preserving the original choices" $ do
+      forM_ [1..5] $ \version -> H.check_ opts $ do
+        x <- H.forAll (G.uuid (Just version) False)
+        H.assert (Bits.shiftR x 76 `mod` 16 == toInteger version) "version"
+        H.assert (Bits.shiftR x 62 `mod` 4 == 2) "variant"
+      events <- newIORef []
+      let observe _ nodes _ _ = modifyIORef' events (nodes:)
+          property target = do
+            x <- H.forAll (G.uuid (Just 4) False)
+            H.assert (x /= target) "uuid"
+          packed = Bits.shiftL 4 76 + Bits.bit 63
+      H.Failures fs <- H.result <$> R.checkWith observe opts (property packed)
+      Just token <- pure (NE.head fs).failureReplayToken
+      nodes:_ <- readIORef events
+      nodes `shouldBe` replicate 2 (R.IntNode 0 (Bits.bit 64-1) 0)
+      H.Failures changed <- H.result <$> H.replay H.def token (property 0)
+      H.Diverged divergence <- pure (NE.head changed).failureEvidence
+      divergence.replayReason `shouldBe` H.DidNotReproduce
+    it "uses the explicit nil branch and remaps an unversioned zero pair to one" $ do
+      values <- newIORef []
+      H.check_ opts $ do
+        x <- H.forAll (G.uuid Nothing False)
+        y <- H.forAll (G.uuid Nothing True)
+        H.assert (x > 0 && x < Bits.bit 128) "non-nil UUID"
+        liftIO (modifyIORef' values ((x,y):))
+      examples <- reverse <$> readIORef values
+      take 1 examples `shouldBe` [(1,1)]
+      any ((==0) . snd) examples `shouldBe` True
   describe "Counted integer draws" $ do
     it "scales each element bound by the actual count" $ do
       let opts = H.def{H.seed=Just (H.SeedFixed 1452031), H.testCases=Just 256}

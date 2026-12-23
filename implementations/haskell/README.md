@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 643 runs,
-22,250 callbacks and 198 replays. It skipped 96 other runs. The 37
+failure replays and skipped runs. The verifier matched 679 runs,
+23,402 callbacks and 198 replays. It skipped 60 other runs. The 41
 Hspec examples include all three unchanged BasicProperties tests and
-34 local tests. These cover nested threshold checks, typed bounds,
+38 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -203,7 +203,8 @@ the additional `G.integer lo hi` for ranges wider than 64 bits. Run
 coverage includes booleans, weighted booleans, bounded and wide integers,
 affine maps, dependent integer draws, rejection, nested lists, tuples,
 sampling, branches, ordered distinct lists, sets, filters, dependent lists,
-permutations, subsequences and dictionaries. List sum failure blobs can
+permutations, subsequences, dictionaries, counted sequences, IP addresses
+and UUIDs. List sum failure blobs can
 be replayed and checked against changed predicates. The worker runs sum searches
 for fixed pairs and variable lists of integers from zero through a common upper bound.
 General shrinking across multiple draws, floats,
@@ -345,3 +346,33 @@ saved shrink histories, 975 replay checks on shrunk examples and 1,799
 checks on unshrunk examples passed.
 The fresh campaign matched 144 additional histories, 84 independent
 failure replays and 84 changed predicates.
+
+## IP addresses and UUIDs
+
+`G.ipv4` draws a `Word32` in network byte order. Use
+`G.ipv4Network 0xc0000200 24` for the inclusive range from 192.0.2.0
+to 192.0.2.255. The base address must be aligned with its prefix.
+The /31 range includes both addresses and /32 has one possible result.
+
+`G.ipv6` draws a nonnegative 128-bit `Integer`. For mixed input use
+`G.ipAddress`, then pattern match on `G.IPv4` and `G.IPv6`. This keeps
+IPv4 and IPv6 addresses with identical numeric values distinct.
+
+`G.uuid (Just 4) False` draws two unsigned 64-bit words, then sets the
+version and variant in the packed integer. Versions one through five
+are supported. `G.uuid Nothing False` maps zero to one, while
+`G.uuid Nothing True` allows an explicit nil branch. The worker formats
+IPv4 as dotted decimal and IPv6 and UUIDs as 32 lowercase hexadecimal
+digits. The original choices are retained for observation and replay.
+
+From `properties/` with the built worker path in `w`, run
+
+```bash
+python recheck.py reports/{ipv4-before,csharp-uuid-before,ruby-addresses-fresh}.json --worker "$w"
+python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid \
+  --vary-budget --seed 1452032 --cases 48 --out /tmp/haskell-addresses.json --worker "$w"
+```
+
+GHC 9.12.2 matched 414 saved examples, two reduced cases and 192 new
+programs. The [native tests](test/Spec.hs) check subnet alignment, both
+address families, UUID bits, nil handling and a changed replay predicate.

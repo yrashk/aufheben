@@ -9,6 +9,9 @@ import Data.Aeson.Encoding qualified as E
 import Data.Foldable (toList)
 import Data.Aeson.KeyMap qualified as KM
 import Data.ByteString.Lazy.Char8 qualified as B
+import Data.Bits
+import Data.Word
+import Numeric (showHex)
 import Data.Function
 import Data.IORef
 import Data.List.NonEmpty qualified as NE
@@ -95,15 +98,35 @@ supported p = case kind p of
   "list" -> not (KM.member "fail_at" p) ||
             (num p "lo" == 0 && (num p "minimum" < num p "maximum" ||
              (num p "minimum" == 2 && num p "maximum" == 2)))
+  "ipv4" -> not (KM.member "base" p) || (num p "base" >= 0 && num p "base" < bit 32)
+  "ipv6" -> True
+  "uuid" -> True
   "filter" -> num p "divisor" > 0
   "flatmap" -> num p "lo" >= 0 && num p "hi" <= toInteger (maxBound :: Int)
   k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set",
                  "permutation","subsequence","dict"]
 
+format4 :: Word32 -> T.Text
+format4 x = T.intercalate "." [T.pack (show (shiftR x n .&. 255)) | n <- [24,16,8,0]]
+
+hex128 :: Integer -> T.Text
+hex128 x = T.justifyRight 32 '0' (T.pack (showHex x ""))
+
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
   "tree" -> G.binaryTree (get p "depth" 0) (get p "leaves" 0)
               (single <$> gen) (\a b -> pack [a,b])
+  "ipv4" -> json . format4 <$> if KM.member "base" p
+    then G.ipv4Network (fromInteger (n "base")) (get p "prefix" (-1))
+    else G.ipv4
+  "ipv6" | get p "mixed" False -> do
+      address <- G.ipAddress
+      pure $ json $ case address of
+        G.IPv4 x -> format4 x
+        G.IPv6 x -> hex128 x
+  "ipv6" -> json . hex128 <$> G.ipv6
+  "uuid" -> let v = get p "version" 0 in
+    json . hex128 <$> G.uuid (if v == 0 then Nothing else Just v) (get p "allow_nil" False)
   "integer" -> single <$> gen
   "affine" -> G.grouped "affine" $ (\x -> single (x*n "scale"+n "offset")) <$> gen
   "boolean" -> flag 0.5

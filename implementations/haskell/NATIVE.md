@@ -94,3 +94,13 @@ property to discover which count fails. Continuations draw from fresh
 child streams. The worker retains partially consumed prefixes when
 a probe overruns and only reports a passing replay for a completed
 callback. See [coverage and limits](README.md#counted-integer-draws).
+
+### IP addresses and UUIDs
+
+The [special-purpose network tables](src/Hegel/Networks.hs) follow
+libhegel's `special.rs` via [the TypeScript port](../typescript/src/addresses.ts),
+under the [Hegel MIT notice](LICENSE.hegel). The [Haskell generators](src/Hegel/Gen.hs)
+use local integer choices and preserve their original values on the tape.
+A network address or UUID occupies one generator span. Its component
+octets or words cannot be copied as independent draws. The [worker](test/Main.hs)
+formats the generated numbers for the portable protocol.

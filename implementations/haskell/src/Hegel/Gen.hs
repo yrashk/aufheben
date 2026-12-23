@@ -3,11 +3,13 @@ module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
     binaryTree, grouped, dependentInteger, counted, list, uniqueList, set, sampledFrom, oneOf, constant,
+    ipv4, ipv4Network, ipv6, ipAddress, IPAddress(..), uuid,
     suchThat, permutation, subsequence, dictionary ) where
 
 import Control.Exception (throwIO)
 import Control.Monad (replicateM)
 import Control.Monad.IO.Class
+import Data.Bits
 import Data.Int
 import Data.List (sortOn)
 import Data.Map.Strict qualified as Map
@@ -16,6 +18,7 @@ import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
 import Data.Word
 import Hegel.Internal
+import Hegel.Networks qualified as Networks
 import Hegel.Stream qualified as S
 import Hegel.Tape
 import Prelude hiding (min,max)
@@ -60,9 +63,14 @@ dependentInteger :: Integer -> Integer -> Gen Integer
 dependentInteger lo hi = grouped "integer" (rawInteger True lo hi)
 
 rawInteger :: Bool -> Integer -> Integer -> Gen Integer
-rawInteger dependent lo hi
+rawInteger dependent lo hi = grouped "int" (integerChoice dependent lo hi)
+
+-- The fields of addresses and UUIDs are choices inside a single draw.
+-- They must not create independently copyable spans.
+integerChoice :: Bool -> Integer -> Integer -> Gen Integer
+integerChoice dependent lo hi
   | lo > hi = Gen $ liftIO $ throwIO (Invalid "inverted integer bounds")
-  | otherwise = grouped "int" $ extract <$> choose (Number center) (Number repair) draw validNode
+  | otherwise = extract <$> choose (Number center) (Number repair) draw validNode
   where
     center = P.max lo (P.min hi 0)
     repair | dependent = center
@@ -74,6 +82,72 @@ rawInteger dependent lo hi
     validNode _ = Nothing
     extract (Number x) = x
     extract _ = error "invalid integer choice"
+
+-- | A family tag preserves the distinction between e.g. 0.0.0.1 and ::1.
+data IPAddress = IPv4 Word32 | IPv6 Integer deriving (Eq,Ord,Show)
+
+field :: Int -> Gen Integer
+field bits = integerChoice False 0 (bit bits - 1)
+
+specialAddress :: [(Integer,Int)] -> Gen Integer
+specialAddress ranges = do
+  i <- integerChoice False 0 (toInteger (length ranges)-1)
+  let (base,bits) = ranges !! fromInteger i
+  (base+) <$> field bits
+
+ipv4Value :: Gen Word32
+ipv4Value = field 1 >>= \case
+  0 -> foldl' (\x y -> shiftL x 8 .|. fromInteger y) 0 <$> replicateM 4 (field 8)
+  _ -> fromInteger <$> specialAddress Networks.ipv4
+
+-- | IPv4 as an unsigned integer in network byte order.
+ipv4 :: Gen Word32
+ipv4 = grouped "ipv4" ipv4Value
+
+-- | Inclusive IPv4 network. The base must have no host bits set.
+ipv4Network :: Word32 -> Int -> Gen Word32
+ipv4Network base prefix
+  | prefix < 0 || prefix > 32 || lo .&. mask /= 0 =
+      Gen $ liftIO $ throwIO (Invalid "invalid IPv4 network")
+  | otherwise = grouped "ipv4" (fromInteger <$> integerChoice False lo (lo+mask))
+  where lo = toInteger base
+        mask = bit (32-prefix)-1
+
+pair128 :: Gen Integer
+pair128 = do
+  hi <- field 64
+  lo <- field 64
+  pure (shiftL hi 64 .|. lo)
+
+ipv6Value :: Gen Integer
+ipv6Value = field 1 >>= \case
+  0 -> pair128
+  _ -> specialAddress Networks.ipv6
+
+-- | IPv6 as a nonnegative 128-bit integer.
+ipv6 :: Gen Integer
+ipv6 = grouped "ipv6" ipv6Value
+
+-- | Choose the family before generating the address.
+ipAddress :: Gen IPAddress
+ipAddress = grouped "ip-address" $ rawInteger False 0 1 >>= \case
+  0 -> IPv4 <$> ipv4Value
+  _ -> IPv6 <$> ipv6Value
+
+-- | Generate a packed UUID. Versions 1..5 set version and variant bits.
+-- The nil branch is available only for unconstrained versions.
+uuid :: Maybe Int -> Bool -> Gen Integer
+uuid version allowNil
+  | Just v <- version, v < 1 || v > 5 || allowNil =
+      Gen $ liftIO $ throwIO (Invalid "invalid UUID version or nil option")
+  | otherwise = grouped "uuid" $ do
+      nil <- if allowNil then flag 0.1 else pure False
+      if nil then pure 0 else do
+        x <- pair128
+        pure $ case version of
+          Nothing -> P.max 1 x
+          Just v -> (x .&. complement (shiftL 15 76 .|. shiftL 3 62))
+                    .|. shiftL (toInteger v) 76 .|. bit 63
 
 newtype BoolBuilder = Probability Double
 bool :: BoolBuilder
