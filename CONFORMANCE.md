@@ -3924,12 +3924,12 @@ General shrinking of mixed child layouts and exact compression beyond
 
 ## Experimental Rattle
 
-At cb9d0cd the native worker matched all six inputs in each of the
+At 5fe2e39 the native worker matched all six inputs in each of the
 170 [matrix](properties/reports/matrix.json) families, with zero errors
 and zero differences. The standalone verifier matched 739 generation
-histories and 198 failure replays, with no skips. Two additional
+histories and 198 failure replays, with no skips. Three additional
 [catalog comparisons](properties/README.md#rattle-catalog-recheck)
-matched 6,800 histories and 2,342 independent replays. These are finite
+matched 12,240 histories and 4,268 independent replays. These are finite
 tests. The [proof boundary](implementations/rattle/README.md#current-native-evidence)
 covers specified functions and methods, leaving whole-worker equivalence open.
 

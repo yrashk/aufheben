@@ -1,0 +1,733 @@
+{
+  "seed": 1013621233,
+  "count": 32,
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "families": {
+    "boolean": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "wide": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dependent": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "list": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "threshold": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "even": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "sum": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "flags": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "palette": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "product": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "branch": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "records": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "nested": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "mapped": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "mapped-even": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "weighted": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "binary": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "text": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "permutation": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "subsequence": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dict": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "unique": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "set": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "flatmap": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "filter": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float32": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float64": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sparse": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "exhausted": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "discard": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "window": {
+      "matched": 32,
+      "replayed": 17
+    },
+    "divisible": {
+      "matched": 32,
+      "replayed": 21
+    },
+    "alphabet": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "probability-edges": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-bounds": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "unicode": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "tree": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-edges": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dependent-edges": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "unsigned64": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "ipv4": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "ipv6": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "uuid": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "unsigned-threshold": {
+      "matched": 32,
+      "replayed": 26
+    },
+    "list-boundaries": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "alias-branches": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "string-boundaries": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-adjacent": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-tails": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sum-triplets": {
+      "matched": 32,
+      "replayed": 29
+    },
+    "tree-budgets": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sparse-threshold": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "unicode-seams": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "probability-neighbors": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dependent-unsigned": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "ipv4-boundaries": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-subnormal": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-fraction": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "probability-mantissa": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-landmarks": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "divisible-window": {
+      "matched": 32,
+      "replayed": 19
+    },
+    "offset-threshold": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "negative-window": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "crossing-window": {
+      "matched": 32,
+      "replayed": 21
+    },
+    "descending-map": {
+      "matched": 32,
+      "replayed": 25
+    },
+    "dependent-span": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "unique-pressure": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sum-pairs": {
+      "matched": 32,
+      "replayed": 15
+    },
+    "sum-wide-pairs": {
+      "matched": 32,
+      "replayed": 15
+    },
+    "sum-required-triples": {
+      "matched": 32,
+      "replayed": 12
+    },
+    "byte-lengths": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "character-filters": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-extremes": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-zero": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "repeated-populations": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "mixed-records": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "tree-limits": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "probability-half": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-upper-seam": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "list-precision": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "mapped-window": {
+      "matched": 32,
+      "replayed": 21
+    },
+    "sum-byte-boundaries": {
+      "matched": 32,
+      "replayed": 13
+    },
+    "filter-boundaries": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "nested-limits": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dict-capacity": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "tree-capacity": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "byte-plateau": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "alphabet-order": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "float-normal-seam": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "shifted-window": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "fixed-pair-sum": {
+      "matched": 32,
+      "replayed": 25
+    },
+    "fixed-pair-bytes": {
+      "matched": 32,
+      "replayed": 8
+    },
+    "integer-int63": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "shifted-divisible": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "fixed-pair-wide": {
+      "matched": 32,
+      "replayed": 2
+    },
+    "sum-span": {
+      "matched": 32,
+      "replayed": 29
+    },
+    "list-saturation": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sum-required-four": {
+      "matched": 32,
+      "replayed": 4
+    },
+    "sum-nonempty": {
+      "matched": 32,
+      "replayed": 31
+    },
+    "sum-min-two": {
+      "matched": 32,
+      "replayed": 31
+    },
+    "sum-continuation": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "int32-window": {
+      "matched": 32,
+      "replayed": 30
+    },
+    "fixed-vector-copies": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-tag-window": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "integer-byte-window": {
+      "matched": 32,
+      "replayed": 20
+    },
+    "bounded-integral": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "signed-wide-tail": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "affine-copies": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-i128-seam": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "i128-failure": {
+      "matched": 32,
+      "replayed": 30
+    },
+    "counted-draws": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "sized-draws": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "clone-streams": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "clone-failures": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "clone-shrink": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "clone-window": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "clone-siblings": {
+      "matched": 32,
+      "replayed": 25
+    },
+    "clone-sibling-window": {
+      "matched": 32,
+      "replayed": 19
+    },
+    "clone-pair": {
+      "matched": 32,
+      "replayed": 23
+    },
+    "clone-pair-nested": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "clone-pair-positive": {
+      "matched": 32,
+      "replayed": 21
+    },
+    "clone-pair-negative": {
+      "matched": 32,
+      "replayed": 17
+    },
+    "clone-pair-window": {
+      "matched": 32,
+      "replayed": 19
+    },
+    "clone-pair-above": {
+      "matched": 32,
+      "replayed": 25
+    },
+    "clone-pair-below": {
+      "matched": 32,
+      "replayed": 21
+    },
+    "clone-pair-wide": {
+      "matched": 32,
+      "replayed": 20
+    },
+    "clone-pair-limits": {
+      "matched": 32,
+      "replayed": 29
+    },
+    "clone-sibling-bounds": {
+      "matched": 32,
+      "replayed": 17
+    },
+    "clone-pair-primitive": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "counted-filter": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "counted-zero": {
+      "matched": 32,
+      "replayed": 31
+    },
+    "counted-one": {
+      "matched": 32,
+      "replayed": 29
+    },
+    "counted-two": {
+      "matched": 32,
+      "replayed": 29
+    },
+    "counted-filter-window": {
+      "matched": 32,
+      "replayed": 18
+    },
+    "counted-three": {
+      "matched": 32,
+      "replayed": 30
+    },
+    "counted-three-wide": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "counted-four": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "counted-five": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "counted-six": {
+      "matched": 32,
+      "replayed": 25
+    },
+    "counted-seven": {
+      "matched": 32,
+      "replayed": 23
+    },
+    "counted-eight": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "counted-nine": {
+      "matched": 32,
+      "replayed": 19
+    },
+    "counted-ten": {
+      "matched": 32,
+      "replayed": 18
+    },
+    "tuple-copies": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "clone-cancellation": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "wide-offset-failure": {
+      "matched": 32,
+      "replayed": 28
+    },
+    "replay-block-width": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "replay-block-pattern": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "wide-residue": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "clone-interleaved": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "clone-offset-window": {
+      "matched": 32,
+      "replayed": 20
+    },
+    "clone-sibling-offsets": {
+      "matched": 32,
+      "replayed": 22
+    },
+    "clone-pair-limit-window": {
+      "matched": 32,
+      "replayed": 26
+    },
+    "counted-continuation": {
+      "matched": 32,
+      "replayed": 32
+    },
+    "counted-exact-length": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "clone-idle-chain": {
+      "matched": 32,
+      "replayed": 27
+    },
+    "clone-unsigned-seam": {
+      "matched": 32,
+      "replayed": 14
+    },
+    "clone-sibling-seams": {
+      "matched": 32,
+      "replayed": 24
+    },
+    "clone-pair-transfer": {
+      "matched": 32,
+      "replayed": 31
+    },
+    "unique-precision": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "nested-alias-paths": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "signed-endpoints": {
+      "matched": 32,
+      "replayed": 15
+    },
+    "dependent-compact": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "dependent-pool": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "signed-cardinality": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "bigint": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "integer-seam": {
+      "matched": 32,
+      "replayed": 0
+    },
+    "fixed-pair-window": {
+      "matched": 32,
+      "replayed": 20
+    },
+    "sum-window": {
+      "matched": 31,
+      "replayed": 23
+    }
+  },
+  "failures": [
+    {
+      "family": "sum-window",
+      "case": {
+        "program": {
+          "kind": "list",
+          "lo": 0,
+          "hi": 7,
+          "minimum": 4,
+          "maximum": 8,
+          "fail_at": 32,
+          "fail_through": 36
+        },
+        "seed": 8259420800840797121,
+        "budget": 32
+      },
+      "difference": {
+        "category": "shrink:.choice_nodes",
+        "call": 238,
+        "field": ".choice_nodes[5].value",
+        "rust": 4,
+        "candidate": 0,
+        "rust_draws": [
+          [
+            0,
+            0,
+            4,
+            7,
+            7
+          ]
+        ],
+        "candidate_draws": [
+          [
+            0,
+            0,
+            0,
+            7,
+            7,
+            7,
+            7
+          ]
+        ]
+      }
+    }
+  ]
+}
