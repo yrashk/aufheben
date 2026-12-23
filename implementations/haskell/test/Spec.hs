@@ -21,6 +21,37 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Counted integer draws" $ do
+    it "scales each element bound by the actual count" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 1452031), H.testCases=Just 256}
+      H.check_ opts $ do
+        xs <- H.forAll (G.counted 65 True)
+        let n = toInteger (length xs)
+        H.assert (n <= 65 && all (\x -> x >= 0 && x*n <= 65) xs) "sized suffix"
+    it "discovers the first failing count after rejection and replays the suffix" $ do
+      let opts = H.def{H.seed=Just (H.SeedFixed 55), H.testCases=Just 32}
+          check threshold = do
+            xs <- H.forAll (G.counted 6 True)
+            H.assume (length xs `mod` 3 == 0)
+            H.assert (length xs < threshold) "multiple of three"
+      H.Failures fs <- H.result <$> H.check opts (check 1)
+      Just token <- pure (NE.head fs).failureReplayToken
+      H.Failures same <- H.result <$> H.replay H.def token (check 1)
+      H.Captured evidence <- pure (NE.head same).failureEvidence
+      map H.noteText evidence.notes `shouldBe` ["[0,0,0]"]
+      H.Failures changed <- H.result <$> H.replay H.def token (check 4)
+      H.Diverged divergence <- pure (NE.head changed).failureEvidence
+      divergence.replayReason `shouldBe` H.DidNotReproduce
+    it "records duplicate reductions before deleting the whole suffix" $ do
+      events <- newIORef []
+      let opts = H.def{H.seed=Just (H.SeedFixed 16), H.testCases=Just 1}
+          observe _ xs _ accepted = modifyIORef' events ((xs,accepted):)
+      H.Failures _ <- H.result <$> R.checkWith observe opts (do
+        _ <- H.forAll (G.counted 11 False)
+        H.assert False "always")
+      trace <- reverse <$> readIORef events
+      length trace `shouldBe` 74
+      [n | (R.IntNode _ _ n:_,True) <- trace] `shouldBe` [11,11,11,0]
   describe "Recursive binary trees" $ do
     it "replays a completed leaf discarded before the failing pair" $ do
       let blob = "AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo="

@@ -69,9 +69,9 @@ w=$(cabal list-bin exe:check)
 
 The four verifier counts are complete runs, callbacks, independent
 failure replays and skipped runs. The verifier matched 643 runs,
-22,250 callbacks and 198 replays. It skipped 96 other runs. The 34
+22,250 callbacks and 198 replays. It skipped 96 other runs. The 37
 Hspec examples include all three unchanged BasicProperties tests and
-31 local tests. These cover nested threshold checks, typed bounds,
+34 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -302,3 +302,46 @@ abandoned attempt. Recorded retry markers take precedence during replay.
 Tests also change the failing predicate to check that a discarded first
 leaf cannot satisfy it. This covers binary generation and replay.
 General recursive shrinking remains open.
+
+## Counted integer draws
+
+The local extension `G.counted 6 True` draws an integer from zero through
+six, then returns that many integers. The first choice is the length.
+Each element ranges from zero to six divided by the length, rounded down.
+With `False` the element bound stays at six.
+
+```haskell
+multipleOfThree :: H.Property ()
+multipleOfThree = do
+  xs <- H.forAll (G.counted 6 True)
+  H.assume (length xs `mod` 3 == 0)
+  H.assert (null xs) "multiple of three"
+```
+
+At seed 55 with 32 cases the smallest failing list is `[0,0,0]`.
+Its tape begins with the count three, followed by the three zeros.
+The [tests](test/Spec.hs) exercise the replay token, a changed predicate
+and the order of duplicate reductions at seed 16. Use one counted
+sequence and a predicate on the count alone. Generation supports maxima
+through 65. Shrinking a positive minimum requires a maximum through ten.
+
+Run the [shared checks](../../properties/README.md#counted-draws-and-replay)
+from `properties/` with `w` set to the absolute path of the built executable.
+
+```bash
+python report_matrix.py reports/{sbcl-counted,rust-counted}.json --out /tmp/hs-counted.json --worker haskell "$w"
+python counted_replay.py reports/counted-replay-shrunk.json --all-histories --worker "$w"
+python counted_replay.py reports/counted-replay.json --worker "$w"
+families=()
+for family in $(python -c 'import json; print(*(b["family"] for b in json.load(open("reports/rust-counted.json"))["batches"]))'); do
+  families+=(--family "$family")
+done
+python differential.py --seed 1452031 --cases 8 --vary-budget "${families[@]}" --out /tmp/hs-fresh.json --worker "$w"
+python recheck.py /tmp/hs-fresh.json --replay --check-fixed --worker "$w"
+```
+
+GHC 9.12.2 matched all 432 saved cases across 18 families. All 64
+saved shrink histories, 975 replay checks on shrunk examples and 1,799
+checks on unshrunk examples passed.
+The fresh campaign matched 144 additional histories, 84 independent
+failure replays and 84 changed predicates.

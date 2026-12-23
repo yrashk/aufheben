@@ -82,3 +82,15 @@ The local [binaryTree combinator](src/Hegel/Gen.hs) uses the existing
 generator monad. The [stream](src/Hegel/Stream.hs) provides a separate
 uniform 64-bit target draw. The worker and [native tests](test/Spec.hs)
 exercise the same public combinator with different result types.
+
+### Counted draws
+
+The [generator](src/Hegel/Gen.hs) draws a count and one integer per
+element using the existing Haskell sampler. The [runner](src/Hegel/Runner.hs)
+selects a [counted reducer](src/Hegel/Counted.hs) when the collection
+occupies the whole tape. It follows the pass order of the independent
+[Rust port](../rust/src/counted.rs). Shorter counts run the original
+property to discover which count fails. Continuations draw from fresh
+child streams. The worker retains partially consumed prefixes when
+a probe overruns and only reports a passing replay for a completed
+callback. See [coverage and limits](README.md#counted-integer-draws).

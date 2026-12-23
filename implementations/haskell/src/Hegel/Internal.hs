@@ -18,19 +18,20 @@ value (IntNode _ _ x) = Number x
 value (BoolNode _ x) = Flag x
 value (ContinuationNode _ _ x) = Flag x
 
-data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, listBounds :: Maybe (Int,Int), spans :: [(Text,[(Int,Int)])] }
+data Collection = ListBounds Int Int | Counted Int Bool deriving Eq
+data Context = Context { source :: Source, nodes :: [Node], journal :: [Note], position :: !Int, collectionShape :: Maybe Collection, spans :: [(Text,[(Int,Int)])] }
 type TC = IORef Context
 newtype Gen a = Gen (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad)
 newtype Property a = Property (ReaderT TC IO a) deriving newtype (Functor,Applicative,Monad,MonadIO,MonadFail)
 data Control = Reject | Overrun | Invalid String deriving Show
 instance Exception Control
 
--- A list reducer may run only if this collection occupied the whole tape.
-recordList :: Int -> Int -> Gen a -> Gen a
-recordList lo hi (Gen action) = Gen $ ReaderT $ \tc -> do
+-- A collection reducer may run only if this collection occupied the whole tape.
+recordCollection :: Collection -> Gen a -> Gen a
+recordCollection shape (Gen action) = Gen $ ReaderT $ \tc -> do
   start <- position <$> readIORef tc
   result <- runReaderT action tc
-  when (start == 0) $ modifyIORef' tc $ \ctx -> ctx{listBounds=Just (lo,hi)}
+  when (start == 0) $ modifyIORef' tc $ \ctx -> ctx{collectionShape=Just shape}
   pure result
 
 -- Register on entry: enclosing records precede their fields in mutation order.
@@ -69,7 +70,7 @@ choose simplest repair draw validate = Gen $ ReaderT $ \tc -> do
     Replay (v:vs) -> pure (v, Replay vs)
   case validate x of
     Nothing -> throwIO Overrun
-    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,listBounds=Nothing} >> pure x
+    Just node -> writeIORef tc ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,collectionShape=Nothing} >> pure x
 
 -- A forced tree decision reserves one position but does not inspect the
 -- recorded value. An exhausted replay can still supply the forced stop.
@@ -80,5 +81,5 @@ forcedTreeFlag node = grouped "bool" $ Gen $ ReaderT $ \tc -> do
           Replay xs -> Replay (drop 1 xs)
           Prefix xs s -> Prefix (drop 1 xs) s
           other -> other
-    in ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,listBounds=Nothing}
+    in ctx{source=next,nodes=node:ctx.nodes,position=ctx.position+1,collectionShape=Nothing}
   pure False

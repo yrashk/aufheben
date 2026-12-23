@@ -12,6 +12,7 @@ import Data.Text qualified as T
 import Data.Text.Encoding qualified as TE
 import Data.Typeable
 import Hegel.Internal
+import Hegel.Counted qualified as Counted
 import Hegel.Internal.Replay
 import Hegel.ListShrink qualified as ListShrink
 import Hegel.Phase
@@ -26,7 +27,7 @@ import System.Random (randomIO)
 
 data Verdict = Pass | Fail | Rejected | Interrupted deriving (Eq,Show)
 type Observer = Text -> [Node] -> Verdict -> Bool -> IO ()
-data Row = Row { verdict :: Verdict, choices :: [Node], ranges :: [[(Int,Int)]], bounds :: Maybe (Int,Int), origin :: Text, evidence :: FailureEvidence }
+data Row = Row { verdict :: Verdict, choices :: [Node], ranges :: [[(Int,Int)]], bounds :: Maybe Collection, origin :: Text, evidence :: FailureEvidence }
 
 version :: Text
 version = "aufheben-haskell-0.1"
@@ -56,7 +57,7 @@ invoke counts observe (Property body) phase src eligible = do
     Interrupted | phase == "generate" -> s{invalid=s.invalid+1}
                 | otherwise -> s
   observe phase xs status (eligible && status == Fail)
-  pure (Row status xs (groups ctx) ctx.listBounds key (FailureEvidence msg (reverse ctx.journal)))
+  pure (Row status xs (groups ctx) ctx.collectionShape key (FailureEvidence msg (reverse ctx.journal)))
 
 report :: (IORef Stats -> IO Result) -> IO Report
 report body = do
@@ -94,6 +95,14 @@ checkWith observe opts body = report $ \counts -> do
               pure row
         replicateM_ 5 (confirm "unreported" xs)
         best <- case r.choices of
+          IntNode 0 _ n : suffix
+            | Just (Counted hi sized) <- r.bounds, Shrink `elem` active
+            , let items = [x | IntNode 0 _ x <- suffix]
+            , length items == length suffix, toInteger (length items) == n -> do
+                bestCount <- Counted.reduce root hi sized (n:items) $ \ns eligible -> do
+                  row <- call "shrink" (Replay (map Tape.Number ns)) eligible
+                  pure (row.verdict == Fail && row.origin == r.origin)
+                pure (map Tape.Number bestCount)
           [IntNode lo hi x] | Shrink `elem` active -> do
             y <- Shrink.integer lo hi x $ \n lower -> do
               -- The coarse branch-shape probe populates the cache before adoption.
@@ -102,13 +111,13 @@ checkWith observe opts body = report $ \counts -> do
               pure (row.verdict == Fail && row.origin == r.origin)
             pure [Tape.Number y]
           [IntNode 0 hi a, IntNode 0 h b]
-            | hi == h && r.bounds == Just (2,2) && Shrink `elem` active -> do
+            | hi == h && r.bounds == Just (ListBounds 2 2) && Shrink `elem` active -> do
                 (u,v) <- Shrink.pair hi (a,b) $ \ns eligible -> do
                   row <- call "shrink" (Replay (map Tape.Number ns)) eligible
                   pure (row.verdict == Fail && row.origin == r.origin)
                 pure [Tape.Number u, Tape.Number v]
           ContinuationNode _ _ True : IntNode 0 hi _ : _
-            | Just (low,high) <- r.bounds, low < high, Shrink `elem` active
+            | Just (ListBounds low high) <- r.bounds, low < high, Shrink `elem` active
             , let items = [v | IntNode 0 h v <- r.choices, h == hi]
             , xs == concatMap (\x -> [Tape.Flag True,Tape.Number x]) items ++ [Tape.Flag False] ->
                 ListShrink.variable root low high hi items $ \vs eligible -> do

@@ -79,6 +79,13 @@ shape p = kind p <> case kind p of
   _ -> ""
   where children = "(" <> T.intercalate "," (map shape (parts p)) <> ")"
 
+-- Counted programs expose multiple top-level draws, so they cannot
+-- appear as one child of a portable tuple or sequence.
+countedProgram :: J.Object -> Bool
+countedProgram p = kind p == "counted" && num p "lo" == 0 &&
+  num p "hi" >= 0 && num p "hi" <= 65 &&
+  (not (KM.member "multiple_of" p) || num p "multiple_of" > 0)
+
 supported :: J.Object -> Bool
 supported p = case kind p of
   "tree" -> get p "depth" (-1::Int) >= 0 && get p "leaves" (0::Int) > 0
@@ -141,14 +148,19 @@ run req = do
       replay = get req "op" ("run"::T.Text) == "replay"
       s = H.def{H.testCases=Just (get req "budget" 32),H.seed=Just (H.SeedFixed (fromInteger (num req "seed"))),
                 H.suppressHealthCheck=Just [H.FilterTooMuch | get p "suppress_filter" False],H.printBlob=Just True}
-  when (replay && kind p `elem` ["list","integer","affine"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
-  unless (supported p || (replay && kind p == "list")) (fail "unsupported program")
+  when (replay && kind p `elem` ["list","integer","affine","counted"] && not (KM.member "fail_at" p)) (fail "missing replay predicate")
+  let counted = countedProgram p
+  unless (counted || supported p || (replay && kind p == "list")) (fail "unsupported program")
   consumed <- newIORef ""
   ref <- newIORef []
   draws <- newIORef []
   let body = do
         liftIO $ writeIORef draws []
-        (values,x) <- if kind p == "dependent" then do
+        (values,x) <- if counted then do
+          xs <- H.forAll (G.counted (fromInteger (n "hi")) (get p "sized" False))
+          let count = toInteger (length xs)
+          pure (map wire (count:xs),count)
+        else if kind p == "dependent" then do
           let endpoints = ints (n "lo") (n "hi")
           a <- H.forAll endpoints
           b <- H.forAll endpoints
@@ -165,7 +177,9 @@ run req = do
         H.assert (not fails) "counterexample"
       observe phase nodes status accepted = do
         when replay $ writeIORef consumed (R.consumedBlob nodes)
-        xs <- readIORef draws
+        xs <- if counted && status == R.Interrupted
+              then pure [wire x | R.IntNode _ _ x <- nodes]
+              else readIORef draws
         let verdict = case status of
               R.Pass -> "pass"
               R.Fail -> "fail"
@@ -183,7 +197,8 @@ run req = do
     H.Ok -> answer ["status" .= J.String "pass"]
     H.Aborted (H.UnhealthyInput check) -> answer ["status" .= J.String "health_check","check" .= check]
     H.GaveUp _ -> answer ["status" .= J.String "unsatisfiable"]
-    H.Failures fs | replay, [event] <- history,
+    H.Failures fs | replay, [event@(J.Object fields)] <- history,
+                    KM.lookup "verdict" fields == Just (J.String "pass"),
                     H.Diverged (H.ReplayDivergence H.DidNotReproduce) <- (NE.head fs).failureEvidence -> do
       blob <- readIORef consumed
       pure (J.object ["event" .= event,"blob" .= blob])
@@ -214,7 +229,7 @@ verify dir = do
           result = get row "result" KM.empty
           check expected actual = unless (expected == actual) $
             fail (show (path,p,num row "seed") ++ take 300 (show actual))
-      if not (supported p) then pure (0,0,0,1)
+      if not (countedProgram p || supported p) then pure (0,0,0,1)
       else do
         check (J.object ["trace" .= trace,"result" .= result]) =<<
           run (KM.insert "budget" (J.toJSON (get row "budget" budget)) row)

@@ -2,10 +2,11 @@
 module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
-    binaryTree, grouped, dependentInteger, list, uniqueList, set, sampledFrom, oneOf, constant,
+    binaryTree, grouped, dependentInteger, counted, list, uniqueList, set, sampledFrom, oneOf, constant,
     suchThat, permutation, subsequence, dictionary ) where
 
 import Control.Exception (throwIO)
+import Control.Monad (replicateM)
 import Control.Monad.IO.Class
 import Data.Int
 import Data.List (sortOn)
@@ -106,8 +107,18 @@ sampledFrom = grouped "sample" . index
 oneOf :: [Gen a] -> Gen a
 oneOf xs = index xs >>= id
 
+-- | Draw a count followed by that many integers. If sized, divide the
+-- element bound by the count. Reduction assumes a count-only predicate.
+counted :: Int -> Bool -> Gen [Integer]
+counted hi sized
+  | hi < 0 || hi > 65 = Gen $ liftIO $ throwIO (Invalid "count bound outside 0..65")
+  | otherwise = recordCollection (Counted hi sized) $ do
+      n <- integer 0 (toInteger hi)
+      let bound = if sized then toInteger hi `div` P.max 1 n else toInteger hi
+      replicateM (fromInteger n) (integer 0 bound)
+
 list :: Int -> Int -> Gen a -> Gen [a]
-list lo hi element = recordList lo hi (collection () (\() _ -> Just ()) lo hi element)
+list lo hi element = recordCollection (ListBounds lo hi) (collection () (\() _ -> Just ()) lo hi element)
 
 -- Preserve draw order and consume every duplicate, even on a fixed-length tape.
 uniqueList :: Ord a => Int -> Int -> Gen a -> Gen [a]
