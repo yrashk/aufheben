@@ -51,3 +51,9 @@ magnitude (x ∷ xs) = x + 256 * magnitude xs
 abbrev pub radix : List ℕ → ℕ
 radix [] = 1
 radix (x ∷ xs) = 256 * radix xs
+
+-- Maximal matching prefix, stopping at a mismatch or either slice end.
+abbrev pub common : List ℕ → List ℕ → ℕ
+common [] ys = 0
+common (x ∷ xs) [] = 0
+common (x ∷ xs) (y ∷ ys) = cond (eqb x y) (1 + common xs ys) 0

@@ -183,10 +183,8 @@ fn longest(data: &[u8], start: usize, min: usize) -> (usize, usize) {
         batch += 1;
         let n = best.0;
         if data[from + n] == data[start + n] && data[from + n - 1] == data[start + n - 1] {
-            let mut length = 0;
-            while length < limit && data[from + length] == data[start + length] {
-                length += 1;
-            }
+            let length =
+                aufheben::match_prefix(&data[from..from + limit], &data[start..start + limit]);
             if length > n {
                 best = (length, start - from);
             }
@@ -344,4 +342,16 @@ fn verify_all_short_tokens() {
     }
     assert_eq!(aufheben::frame_checksum(b""), 1);
     assert_eq!(aufheben::frame_checksum(b"Wikipedia"), 0x11e60398);
+}
+
+#[test]
+fn overlapping_matches() {
+    assert_eq!(aufheben::match_prefix(b"", b"abc"), 0);
+    assert_eq!(aufheben::match_prefix(b"ab", b"a"), 1);
+    assert_eq!(aufheben::match_prefix(b"abc", b"abd"), 2);
+    let mut data = vec![42; 300];
+    // The overlapping one-byte backreference stops at the RFC limit.
+    assert_eq!(longest(&data, 2, 2), (258, 1));
+    data[259] = 41;
+    assert_eq!(longest(&data, 2, 2), (257, 1));
 }

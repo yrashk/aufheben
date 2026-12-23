@@ -3,8 +3,8 @@ mod invariants ⦃this_target : ThisTarget⦄ where
 
 from RattleGenerated.Prelude use max, ◌≤◌, ◌-◌
 from Rattle.aufheben.crate.given use threshold_minimum-given
-from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given, sweep_rank-given, sweep_order_law-given, append_decimal-given, complement-given, combine_limbs-given
-from Rattle.aufheben.specs use append_mod, residue, accumulate, ahead, hits, scaled, overflow, negate, magnitude, radix
+from Rattle.aufheben.crate.given use magnitude_mod-given, frame_checksum-given, sweep_rank-given, sweep_order_law-given, append_decimal-given, complement-given, combine_limbs-given, match_prefix-given
+from Rattle.aufheben.specs use append_mod, residue, accumulate, ahead, hits, scaled, overflow, negate, magnitude, radix, common
 from Prim.Native.Nat use ◌<◌, ◌+◌, ◌*◌, ℕ
 from std.Bool use true, false
 from native.List use length
@@ -100,4 +100,12 @@ combine_limbs = record {
       magnitude now.limb-iterator.rest.new + magnitude now.suffix.now + 1 ≡
         magnitude now.limb-iterator.rest.old + now.carry →
       magnitude now.args.bytes.new + magnitude now.right.now ≡ magnitude now.args.bytes.old);
+}
+
+abbrev pub match_prefix {𝓁} : match_prefix-given {𝓁, _}
+match_prefix = record {
+  loop-x = λ now.
+    (now.count + length now.x-iterator ≡ length now.left.now) ×
+    (now.count + length now.rest.now ≡ length now.right.now) ×
+    (now.count + common now.x-iterator now.rest.now ≡ common now.left.now now.right.now);
 }

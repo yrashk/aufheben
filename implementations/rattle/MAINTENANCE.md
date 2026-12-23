@@ -747,3 +747,19 @@ histories and 1,430 replays. The shared matrix and frozen fixtures also
 passed. CI now reruns the four published translation schedules and the
 long tapes alongside the float and branch cases. These comparisons are
 empirical, including mutation repair and signed interval construction.
+
+## Backreference matching
+
+The compressor calls `match_prefix` on equal-sized, potentially overlapping
+windows capped at 258 bytes. Its contract also covers empty and unequal
+slices. AnTT checked equality with the recursive common-prefix length and
+a bound by each input length. Reversing the mismatch test failed both
+the loop invariant and the return goal. Native tests include distances
+of one with match lengths 257 and 258. Search windows, hash filtering,
+budgeting and lazy selection among competing matches are still outside
+the theorem.
+
+At seed 4918637 and 32 inputs per family the native worker matched 5,440
+histories and replayed 1,912 failures. The 739 frozen histories, 198
+fixture replays, 1,429 supplemental numeric and branch histories, 128
+long tapes and 544 translated histories passed. These sets may overlap.

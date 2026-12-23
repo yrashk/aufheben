@@ -1059,3 +1059,24 @@ pub fn combine_limbs(bytes: &mut [u8], right: &[u8], subtract: bool) -> u8
     if carry == 0 { return 0; }
     1
 }
+
+// Compute the exact match length for two windows. The slices may overlap.
+#[total]
+pub fn match_prefix(left: &[u8], right: &[u8]) -> usize
+    ensures { result ≡ specs.common left.now right.now }
+    ensures { result ≤ length left.now }
+    ensures { result ≤ length right.now }
+{
+    let mut count = 0usize;
+    let mut rest = right;
+    for &x in left {
+        if let [y, tail @ ..] = rest {
+            if x != *y { break; }
+            rest = tail;
+            count += 1;
+        } else {
+            break;
+        }
+    }
+    count
+}
