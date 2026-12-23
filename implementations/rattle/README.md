@@ -439,3 +439,10 @@ for each remaining position. The cutoff uses rounded-up division, so
 doubling the count cannot overflow. These local checks leave the order
 of retries, collection contents and mutation behavior to native tests
 and differential comparisons.
+
+The six-case sample missed an exhausted unique list whose size already
+equaled its minimum. A [fresh campaign](witnesses/duplicate-stop-before.json)
+found four differences in 16 cases. The reduced input has a single legal
+integer, minimum one and maximum two. Four duplicate attempts force a
+stop. Omitting the final marker preserved the list but lost the eleventh
+choice node. The corrected native worker passed all 16 replays.
