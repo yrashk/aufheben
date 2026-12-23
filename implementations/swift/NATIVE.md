@@ -67,7 +67,12 @@ The runner recognizes one array of uniformly bounded nonnegative integers
 from the actual draws. It runs the property again on candidate tapes,
 including partial prefixes that interrupt required elements, and preserves
 the five confirmation calls. Fixed pairs use two integer choices without
-continuation markers. Arbitrary nested array reductions remain open.
+continuation markers and skip span and block deletion. The scheduler
+orders passes by progress after each sweep. Deletions take priority
+over changes to values, followed by idle passes. Each group preserves
+the previous order. Moving part of one integer to another has its own
+priority, independent of reducing both values together. Arbitrary nested
+array reductions remain open.
 
 ## Inspect the implementation
 

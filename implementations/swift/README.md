@@ -78,7 +78,7 @@ done
 
 | Target | Swift tests | Runs | Callbacks | Blob replays | Unsupported |
 |---|---:|---:|---:|---:|---:|
-| Shared engine | 16 | 637 | 22,058 | 198 | 102 |
+| Shared engine | 17 | 637 | 22,058 | 198 | 102 |
 | Nassersala | 5 original + 5 local | 637 | 22,058 | 198 | 102 |
 | Semantical | 6 original + 6 local | 637 | 22,058 | 198 | 102 |
 
@@ -259,3 +259,26 @@ python recheck.py reports/nim-redistribution-before.json --replay --check-fixed 
 python list_minima.py --worker "$w" --seed 2451900 --cases 20 --out /tmp/sw190fresh.json
 python recheck.py /tmp/sw190fresh.json --replay --check-fixed "${paths[@]}"
 ```
+
+### Shrink order after deleting an element
+
+At seed 1451900 and budget three, fail when three to five integers in
+`0...3` sum to at least nine. The smallest failing array is `[3, 3, 3]`.
+The [engine regression](Tests/EngineTests/Engine.swift) checks the
+total of 198 callbacks and compares the six probes
+after the accepted deletion on callback 131. The first probe must be
+`[3, 0, 3]`. Trying `[1, 1, 1]` first exposes a difference even when
+the final failure blob agrees.
+
+From `properties/`, compare both adapted frontends with the reference.
+
+```bash
+base=../implementations/swift
+python recheck.py reports/{list-multiple-high-before,list-minima-extra,list-extra-boundary,pair-cache,pair-limit,fixed-pair-wide}.json --replay --check-fixed --worker "$base/nassersala/.build/debug/Check" --worker "$base/semantical/.build/debug/Check"
+```
+
+Both adapted paths matched 114 variable-list histories and 115
+fixed-pair histories, including one reduction and 20 saved witnesses
+across the two sets. Each frontend reproduced all 88 failures, then
+returned the exact passing callback and consumed tape on all 88
+raised thresholds.

@@ -414,7 +414,7 @@ struct IntegerList {
             for _ in 0..<3 { try raw(partial) }
         }
 
-        func redistribute() throws {
+        func lowerTogether() throws {
             guard !best.isEmpty else { return }
             var coordinated = pair
             if best.count > 1 {
@@ -423,7 +423,6 @@ struct IntegerList {
                     if x > remaining { coordinated = true; break }
                     remaining -= x
                 }
-                try transfer()
             }
             if coordinated { return try coordinate() }
             if best.count > 1 && best.count < maximum { try attempt(Array(best.dropLast())) }
@@ -467,49 +466,30 @@ struct IntegerList {
             }
         }
 
-        for i in best.indices where best[i] <= 10 { try replace(i,0,.inspect) }
-        if pair { try attempt([0,0]) }
-        var early = false, afterDelete = false, groupsFirst = false
-        try untilStable {
-            let original = best
-            if early { try binary() }
-            if pair { try duplicates() }
-            else if groupsFirst {
-                try duplicates()
-                let size = best.count
-                try deleteSpans()
-                if best.count < size { groupsFirst = false }
-            } else {
-                let size = best.count
-                try deleteSpans()
-                let before = best
-                try duplicates()
-                groupsFirst = size == best.count && best != before
-            }
-            if afterDelete { try binary() }
-            if minimum > 0 { try attempt(Array(repeating:0,count:minimum)) }
+        func simplify() throws {
             if pair {
                 for i in best.indices { try replace(i,0) }
-                if try attempt(best.sorted()) {
-                    for i in best.indices { try replace(i,0) }
-                }
+                return
+            }
+            if minimum > 0 { try attempt(Array(repeating:0,count:minimum)) }
+            try untilStable {
+                for i in best.indices { try replace(i,0) }
+            }
+        }
+
+        func reorder() throws {
+            guard best.count > 1 else { return }
+            try attempt(best.sorted())
+            if pair {
+                for i in best.indices { try replace(i,0) }
                 let tail = best[1]
                 if improvements < 500 && !seen.keys.contains(where: { $0.first == tail }) {
                     for _ in 0..<2 { _ = try evaluate([.integer(tail)],false) }
                 }
-            } else {
-                try untilStable {
-                    for i in best.indices { try replace(i,0) }
-                }
-                if best.count > 1 {
-                    try attempt(best.sorted())
-                    try chunks()
-                }
             }
-            let before = best
-            if !early && !afterDelete { try binary() }
-            afterDelete = original.count > best.count && best.count == minimum && minimum > 1 && before != best
-            early = original.count == best.count && best.count > 1 && before != best
+        }
+
+        func bisect() throws {
             try untilStable {
                 for i in best.indices {
                     var a: N = 0, b = best[i]
@@ -519,9 +499,40 @@ struct IntegerList {
                     }
                 }
             }
-            try lowerOffset()
-            try redistribute()
-            try probe()
+        }
+
+        for i in best.indices where best[i] <= 10 { try replace(i,0,.inspect) }
+        if pair { try attempt([0,0]) }
+
+        enum Pass: CaseIterable {
+            case spans, duplicates, simplify, reorder, chunks, binary, bisect
+            case offset, transfer, lowerTogether, probe
+        }
+        // Fixed pairs have no continuation slots for the deletion passes.
+        var order = Pass.allCases.filter { !pair || ($0 != .spans && $0 != .chunks) }
+        try untilStable {
+            var shorter = [Pass](), improved = [Pass](), idle = [Pass]()
+            for pass in order {
+                let before = best
+                switch pass {
+                case .spans: try deleteSpans()
+                case .duplicates: try duplicates()
+                case .simplify: try simplify()
+                case .reorder: try reorder()
+                case .chunks: if best.count > 1 { try chunks() }
+                case .binary: try binary()
+                case .bisect: try bisect()
+                case .offset: try lowerOffset()
+                case .transfer: if best.count > 1 { try transfer() }
+                case .lowerTogether: try lowerTogether()
+                case .probe: try probe()
+                }
+                if best.count < before.count { shorter.append(pass) }
+                else if best != before { improved.append(pass) }
+                else { idle.append(pass) }
+            }
+            // Keep the previous order within each priority class.
+            order = shorter + improved + idle
         }
         return tape(best)
     }

@@ -194,6 +194,26 @@ private enum Bug: Error { case threshold }
     }
 }
 
+@Test func listPassOrderAfterDeletion() throws {
+    var events = [Event](), last = [Int128]()
+    let failure = try check(.init(seed:1451900,budget:3),observe:{ events.append($0) }) { tc in
+        last = try tc.list(3...5) { try tc.integer(0...3) }
+        if last.reduce(0,+) >= 9 { throw Bug.threshold }
+    }
+    #expect(last == [3,3,3])
+    #expect(failure?.blob == "AXicY2dgYGBkZOBiBNLMWBgMAAQZADk=")
+    try #require(events.count == 198)
+    #expect(events[130].accepted)
+    func values(_ event: Event) -> [Int128] {
+        event.nodes.compactMap { node in
+            if case let .integer(n,_) = node { return n }
+            return nil
+        }
+    }
+    let probes: [[Int128]] = [[3,0,3], [3,1,3], [3,3,0], [3,3,1], [3,3,2], [1,1,1]]
+    #expect(events[131...136].map(values) == probes)
+}
+
 @Test func listRedistribution() throws {
     var events = [Event](), last = [Int128]()
     let failure = try check(.init(seed:4347296510,budget:9),observe:{ events.append($0) }) { tc in
