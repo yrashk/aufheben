@@ -1,0 +1,41 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "892a328fe594efe6fcc4744463e9fd11a8c8ff94",
+  "sources": {
+    "float-nan-payloads.json": {
+      "count": 78,
+      "sha256": "8532e8490037d0ee3e212ae1c5f3e07a92db293652eb6cb47f585da855a5d55a",
+      "start": 0
+    }
+  },
+  "workers": {
+    "clever": {
+      "float-nan-payloads.json": {
+        "difference": {
+          "call": 0,
+          "candidate": 9221120237041090560,
+          "candidate_draws": [
+            [
+              "f64",
+              "7ff8000000000000"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[1]",
+          "index": 0,
+          "rust": 9222723640871721551,
+          "rust_draws": [
+            [
+              "f64",
+              "7ffdb2498bc19a4f"
+            ]
+          ]
+        },
+        "differences": 48,
+        "errors": 0,
+        "matched": 30
+      }
+    }
+  }
+}

@@ -1,0 +1,865 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "stop": 2048,
+  "examples": [
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 84,
+        "budget": 1
+      },
+      "bits": "7ffdb2498bc19a4f"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 84,
+        "budget": 1
+      },
+      "bits": "7ffdb2498bc19a4f"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 108,
+        "budget": 1
+      },
+      "bits": "7ff3fa8deff2b045"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 108,
+        "budget": 1
+      },
+      "bits": "7ff3fa8deff2b045"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 195,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 195,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 287,
+        "budget": 1
+      },
+      "bits": "7ff9146e750bb978"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 287,
+        "budget": 1
+      },
+      "bits": "7ff9146e750bb978"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 324,
+        "budget": 1
+      },
+      "bits": "fff7e8e054619116"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 324,
+        "budget": 1
+      },
+      "bits": "fff7e8e054619116"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 368,
+        "budget": 1
+      },
+      "bits": "fff64dd76714e0b2"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 368,
+        "budget": 1
+      },
+      "bits": "fff64dd76714e0b2"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 373,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 373,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 451,
+        "budget": 1
+      },
+      "bits": "7ff05f07c98e8192"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 451,
+        "budget": 1
+      },
+      "bits": "7ff05f07c98e8192"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 474,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 474,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 577,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 577,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 600,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 600,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 619,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 619,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 636,
+        "budget": 1
+      },
+      "bits": "7ffcd7210109c181"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 636,
+        "budget": 1
+      },
+      "bits": "7ffcd7210109c181"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 683,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 683,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 832,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 832,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 849,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 849,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 913,
+        "budget": 1
+      },
+      "bits": "fff3b9689665c62a"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 913,
+        "budget": 1
+      },
+      "bits": "fff3b9689665c62a"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 952,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 952,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1169,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1169,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1214,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1214,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1336,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1336,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1351,
+        "budget": 1
+      },
+      "bits": "fff290dc31e425b9"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1351,
+        "budget": 1
+      },
+      "bits": "fff290dc31e425b9"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1445,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1445,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1492,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1492,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1564,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1564,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1600,
+        "budget": 1
+      },
+      "bits": "fff28afdf716d8ee"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1600,
+        "budget": 1
+      },
+      "bits": "fff28afdf716d8ee"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1642,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1642,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1700,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1700,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1723,
+        "budget": 1
+      },
+      "bits": "fff5fe5e9620d3a2"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1723,
+        "budget": 1
+      },
+      "bits": "fff5fe5e9620d3a2"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1732,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1732,
+        "budget": 1
+      },
+      "bits": "fff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1788,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1788,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1802,
+        "budget": 1
+      },
+      "bits": "fff70679be632591"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1802,
+        "budget": 1
+      },
+      "bits": "fff70679be632591"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1857,
+        "budget": 1
+      },
+      "bits": "7ff420e3080c23e7"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1857,
+        "budget": 1
+      },
+      "bits": "7ff420e3080c23e7"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1889,
+        "budget": 1
+      },
+      "bits": "7ff3c9397180e65c"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1889,
+        "budget": 1
+      },
+      "bits": "7ff3c9397180e65c"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1901,
+        "budget": 1
+      },
+      "bits": "7ff3faa3a24117ba"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1901,
+        "budget": 1
+      },
+      "bits": "7ff3faa3a24117ba"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1904,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1904,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1931,
+        "budget": 1
+      },
+      "bits": "fff158de8d79c313"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1931,
+        "budget": 1
+      },
+      "bits": "fff158de8d79c313"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1941,
+        "budget": 1
+      },
+      "bits": "7ffd6759908bd550"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1941,
+        "budget": 1
+      },
+      "bits": "7ffd6759908bd550"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 64
+        },
+        "seed": 1952,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    },
+    {
+      "case": {
+        "program": {
+          "kind": "float",
+          "width": 32
+        },
+        "seed": 1952,
+        "budget": 1
+      },
+      "bits": "7ff8000000000000"
+    }
+  ]
+}

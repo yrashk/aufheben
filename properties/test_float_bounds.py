@@ -6,6 +6,9 @@ from unittest.mock import patch
 from float_bounds import probes, verify
 
 
+NEW_PATHS = {"blood", "clever", "dart", "logtalk", "prolog"}
+
+
 class BoundaryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -20,6 +23,22 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(native["workers"], {"rattle": {}})
         self.assertEqual(len(report["workers"]), 16)
         self.assertFalse(any(report["workers"].values()))
+
+    def test_new_replay_paths(self):
+        from float_rounding import probes as rounding_probes
+        directory = Path(__file__).parent / "reports"
+        for kind, examples in [("bounds", self.examples), ("rounding", {p["name"]: p for p in rounding_probes()})]:
+            before, after = (json.loads((directory / f"float-{kind}-five{suffix}.json").read_text())
+                             for suffix in ("-before", ""))
+            for report in (before, after):
+                self.assertEqual(report["examples"], list(examples.values()))
+                self.assertEqual(report["workers"].keys(), NEW_PATHS)
+            for worker, errors in before["workers"].items():
+                self.assertEqual(set(errors), set() if worker in ("blood","clever") else set(examples))
+                for failure in errors.values():
+                    self.assertEqual(failure["stage"], "replay")
+                    self.assertIn("error", failure["response"])
+            self.assertFalse(any(after["workers"].values()))
 
     def test_distinct_signs_and_payloads(self):
         self.assertEqual(len(self.examples), 36)
@@ -59,7 +78,9 @@ class RoundingTests(unittest.TestCase):
         self.assertEqual(native["workers"], {"rattle": {}})
         self.assertEqual(before["workers"].keys(), after["workers"].keys())
         self.assertTrue(after["workers"].keys().isdisjoint(native["workers"]))
-        self.assertEqual(after["workers"].keys() | native["workers"].keys(), paths)
+        historical = after["workers"].keys() | native["workers"].keys()
+        self.assertTrue(historical.isdisjoint(NEW_PATHS))
+        self.assertEqual(historical | NEW_PATHS, paths)
         for report in (before, after, native):
             self.assertEqual(report["examples"], items)
             for key in ("hegeltest", "libhegel"):

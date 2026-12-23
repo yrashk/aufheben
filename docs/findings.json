@@ -2104,6 +2104,34 @@
       "case": "Draw from −2⁶² through −2⁵¹ with seed 16633418754874844009 and eight cases. Inspect case four.",
       "body": "Nine of 32 fresh probes of large integer intervals differed. The [reduced example](properties/reports/dart-address-before.json) shows the same bounds and seed giving different fourth draws.\n\n| Sampler | Integer |\n| --- | ---: |\n| Rust reference | −2755565807181461504 |\n| Dart before the fix | −2755565807181598208 |\n\nConverting a natural logarithm to base two in a single division introduced a small rounding error. The inverse distribution magnified it. Dart now splits the magnitude into a power of two and a fraction before taking the logarithm. Restoring the original expression makes the [native regression](implementations/dart/test.dart) fail.\n\nThe recheck includes the reduced input, all 320 original programs, both historical tail campaigns, network prefixes, addresses and mixed tuples.",
       "matrix": "dart-address-recheck.json"
+    },
+    {
+      "id": "F235",
+      "category": "Generation",
+      "title": "Excluding one float can change the smallest allowed magnitude",
+      "case": "At width 32, exclude the largest subnormal number and include the next number. Only the smallest normal number fits.",
+      "body": "The original workers all handled inclusive bounds. On open intervals, 28 ignored the flags and two rejected the program. The Python frontend passed all four forms. The initial comparison used the new recorder with implementations from 6a8ce4c. A worker missing an option does not establish a defect in its public binding.\n\n**Why compare the tape?** During the repair the Ruby, Clojure and TypeScript workers returned the right number but computed the minimum magnitude before stepping past an excluded endpoint.\n\n| Recorded field | Before stepping | Rust reference |\n| --- | ---: | ---: |\n| Smallest nonzero magnitude | 2⁻¹⁴⁹ | 2⁻¹²⁶ |\n\nAt seed 1468988 and budget 2 the mirrored negative interval produced the same callback bits, `b810000000000000`, in both runs. Only the constraint exposed the error. Moving the bound first resolved the difference. The [first recheck](properties/reports/float-open-recheck.json) and [six more paths](properties/reports/float-open-six.json) include a second batch targeting the transition.",
+      "matrix": "float-open-before.json",
+      "campaigns": {
+        "float-open-closed.json": "Both endpoints included",
+        "float-open-lower.json": "Lower endpoint excluded",
+        "float-open-upper.json": "Upper endpoint excluded",
+        "float-open-both.json": "Both endpoints excluded"
+      }
+    },
+    {
+      "id": "F236",
+      "category": "Generation",
+      "title": "Clever replaced distinct NaNs with a single bit pattern",
+      "case": "Generate one unbounded float at seed 84. Both widths expose the same payload.",
+      "body": "The first floating-point build passed all six ranked inputs in each of the nine float families. Longer histories exposed a loss of information. One draw is enough to reproduce it.\n\n```json\n{\"program\":{\"kind\":\"float\",\"width\":32},\"seed\":84,\"budget\":1}\n```\n\n| Implementation | Callback bits |\n| --- | --- |\n| Rust reference | `7ffdb2498bc19a4f` |\n| Initial Clever build | `7ff8000000000000` |\n| Repaired Clever build | `7ffdb2498bc19a4f` |\n\nNaN values carry a sign and payload. Passing the assembled bits through a floating-point value discarded that information. Clever now writes the unsigned word directly. [Read the sampler notes](implementations/clever/NATIVE.md).\n\nThe first table records an experimental build before commit 8171425. Its revision identifies the checkout, not a released binary. We kept every single-draw NaN from seeds 0 through 2047 and checked each at both widths. The follow-up repeats those 78 cases.",
+      "matrix": "float-nan-before.json",
+      "followup": {
+        "matrix": "float-nan-recheck.json",
+        "campaigns": {
+          "float-nan-payloads.json": "NaN sign and payload at both widths"
+        }
+      }
     }
   ]
 }

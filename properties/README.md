@@ -5964,3 +5964,45 @@ the other 30 paths. The [combined recheck](reports/address-controls-recheck.json
 covers V and five more paths. [Rattle](reports/rattle-address-law.json)
 ran only the first batch. The [Blood replay check](reports/blood-addresses-replay.json)
 uses [192 different inputs](reports/blood-addresses-fresh.json).
+
+### When do open float bounds change the tape?
+
+Take two steps above 1 in binary32. If you exclude both ends, just one
+value fits. [Run this example in Dart](../implementations/dart/interval.dart).
+Now move each bound one step inward and include it. The property should
+get the same value and the recording should describe the same domain.
+
+[The interval law](float_open.py) compares all four ways to spell the
+interval. Set `lo_open` or `hi_open` to exclude that endpoint. Each step
+uses the requested width. Excluding the largest subnormal can also
+change the smallest nonzero magnitude in the choice metadata. Comparing
+only the callback misses that change.
+
+From this directory with the oracle environment active and Dart on PATH,
+generate the two sets of schedules and compare a native worker.
+
+```bash
+out=$(mktemp -d)
+python float_open.py --seed 1469123 --count 64 --out "$out"
+python float_open.py --seed 1469217 --count 48 --edges --out "$out"
+python float_nan.py "$out/float-nan-payloads.json"
+inputs=("$out"/float-{open,edge}-{closed,lower,upper,both}.json)
+worker=(--worker dart 'dart ../implementations/dart/worker.dart')
+python report_matrix.py "${inputs[@]}" "${worker[@]}" --out "$out/generation.json"
+python address_replay.py "$out/float-nan-payloads.json" "${inputs[@]}" \
+  "${worker[@]}" --out "$out/replay.json"
+python float_bounds.py "${worker[@]}" --out "$out/bounds.json"
+python float_rounding.py "${worker[@]}" --out "$out/rounding.json"
+```
+
+The first comparison checks full generation histories. Replay takes one
+unshrunk failure per input, checks both tape envelopes and removes the
+required choice. The last two commands inject specific patterns and
+repeat with a domain that excludes the choice. In their reports, an empty
+object for a worker means every probe passed.
+
+Why check NaNs separately? Two NaNs can look identical when printed.
+[The seed search](float_nan.py) retains all 39 one-draw NaN seeds below
+2048 and tests each at both widths. Seed 84 exposed a lost payload in
+Clever. Compare the [original values](reports/float-nan-before.json)
+with the [corrected run](reports/float-nan-recheck.json).

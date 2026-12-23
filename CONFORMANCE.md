@@ -4145,3 +4145,32 @@ witness](properties/reports/dart-address-before.json) remain separate
 from the [Dart recheck](properties/reports/dart-address-recheck.json).
 The same-language workers can share code. Passing a sampled family
 does not establish conformance for all generator combinations.
+
+### Open floating-point intervals and exact replay
+
+A change to an endpoint can alter both the legal values and the minimum
+magnitude recorded on the tape. [Reproduce the comparisons](properties/README.md#when-do-open-float-bounds-change-the-tape)
+with hegeltest 0.6.1 and libhegel 0.53.8.
+
+* All 31 [initial paths](properties/reports/float-open-before.json) passed
+  the closed controls. Only the Python adaptation passed all 192 open
+  cases. See [F235 and F236](docs/findings.json) for the smallest cases.
+* [Thirty paths](properties/reports/float-open-recheck.json) and
+  [six more](properties/reports/float-open-six.json) now match 256
+  interval histories and 192 additional zero and normal boundary histories
+  each. [Rattle](properties/reports/rattle-branch-float.json) separately
+  matched the first 256.
+* Blood, Clever, Dart, Logtalk and SWI-Prolog each matched another 1,284
+  historical generation cases ([four paths](properties/reports/float-long-four.json),
+  [Clever](properties/reports/float-long-clever.json)). Dart and both
+  logic paths initially rejected [rounding](properties/reports/float-rounding-five-before.json)
+  and [boundary](properties/reports/float-bounds-five-before.json) replay.
+  All five now match [66 rounding probes](properties/reports/float-rounding-five.json),
+  [36 boundary probes](properties/reports/float-bounds-five.json) and
+  [526 single-choice reproductions](properties/reports/float-open-replay.json).
+  These measurements cover neither general float shrinking nor arbitrary tapes.
+
+The [ranked sample](properties/reports/matrix.json) remains six histories
+per family. Five paths gained nine float families each. Blood and Clever
+bring the total matching all 170 sampled families to 34 of 43 paths.
+Supplemental histories reuse inputs across checks and earn no extra rank.

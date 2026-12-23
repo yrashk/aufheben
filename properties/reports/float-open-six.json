@@ -1,0 +1,301 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cbb07db099e164ce8f4f14bbbace287c734216cf",
+  "sources": {
+    "float-edge-both.json": {
+      "count": 48,
+      "sha256": "9b58bf0cbc6c008736b7e2a282b50f071962f7b4ee5bb66f9cf97b8ad69e0c08",
+      "start": 400
+    },
+    "float-edge-closed.json": {
+      "count": 48,
+      "sha256": "794f5d6a1435ce3cf7834a49177f2e6208f1eb481a4a74f326227706d8d536ef",
+      "start": 256
+    },
+    "float-edge-lower.json": {
+      "count": 48,
+      "sha256": "e1b88a218fe5aaf5d2ee3ae307775d2a58aa8a308708d37bc68edab242831b3f",
+      "start": 304
+    },
+    "float-edge-upper.json": {
+      "count": 48,
+      "sha256": "e4d93d30fd0431a1b233693152c485e8d57260dd9db317ed93693ec185fc540f",
+      "start": 352
+    },
+    "float-open-both.json": {
+      "count": 64,
+      "sha256": "ab9fd919fe74a596421ad0390642831229f18e94c5f0a01a79a54023a1fb1ee3",
+      "start": 192
+    },
+    "float-open-closed.json": {
+      "count": 64,
+      "sha256": "9a5f445f4ec35dfda4c33e088aabaf9592621bc4f68b55135be55670a9933260",
+      "start": 0
+    },
+    "float-open-lower.json": {
+      "count": 64,
+      "sha256": "b1170ce0be347b59e9cd8d3846c871fd4335aacd9d151befb0fe763126ecd682",
+      "start": 64
+    },
+    "float-open-upper.json": {
+      "count": 64,
+      "sha256": "8724428101fa843a1c1fcb893a4da79de16921087218e277ba3472fd44f9427e",
+      "start": 128
+    }
+  },
+  "workers": {
+    "clever": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "cpp": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "cpp-adapted": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "java": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "rust": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    },
+    "rust-adapted": {
+      "float-edge-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-edge-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "float-open-both.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-closed.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-lower.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      },
+      "float-open-upper.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 64
+      }
+    }
+  }
+}

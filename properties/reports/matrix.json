@@ -20139,15 +20139,15 @@
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
   "ada": "df0ae25071e6dd24501659d45be8e19e477fb633",
-  "blood": "d05c533207e82752bb54697a1c3834e5872547cb",
-  "clever": "d05c533207e82752bb54697a1c3834e5872547cb",
+  "blood": "af6660228605f98dc095f563bc4c061c9f592894",
+  "clever": "cbb07db099e164ce8f4f14bbbace287c734216cf",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "cobol": "df0ae25071e6dd24501659d45be8e19e477fb633",
   "cpp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "cpp-adapted": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
-  "dart": "d05c533207e82752bb54697a1c3834e5872547cb",
+  "dart": "af6660228605f98dc095f563bc4c061c9f592894",
   "fortran": "df0ae25071e6dd24501659d45be8e19e477fb633",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "41cdc253cf3b61b52534715171a3df2cc656285e",
@@ -20156,14 +20156,14 @@
   "julia": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lean": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "lira": "df0ae25071e6dd24501659d45be8e19e477fb633",
-  "logtalk": "d05c533207e82752bb54697a1c3834e5872547cb",
+  "logtalk": "af6660228605f98dc095f563bc4c061c9f592894",
   "nassersala": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "nim": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "pascal": "df0ae25071e6dd24501659d45be8e19e477fb633",
-  "prolog": "d05c533207e82752bb54697a1c3834e5872547cb",
+  "prolog": "af6660228605f98dc095f563bc4c061c9f592894",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "rattle": "a80675dc9d319d906142655fd24aa524b9d5389b",
@@ -22015,84 +22015,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -22903,84 +22867,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -29855,84 +29783,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "Unsupported operation: unknown generator"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -41919,84 +41811,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,
@@ -49039,84 +48895,48 @@
    },
    "float-adjacent": {
     "differences": 0,
-    "error": {
-     "index": 288,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-bounds": {
     "differences": 0,
-    "error": {
-     "index": 210,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-extremes": {
     "differences": 0,
-    "error": {
-     "index": 438,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-fraction": {
     "differences": 0,
-    "error": {
-     "index": 348,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-normal-seam": {
     "differences": 0,
-    "error": {
-     "index": 534,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-subnormal": {
     "differences": 0,
-    "error": {
-     "index": 342,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float-zero": {
     "differences": 0,
-    "error": {
-     "index": 444,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float32": {
     "differences": 0,
-    "error": {
-     "index": 156,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "float64": {
     "differences": 0,
-    "error": {
-     "index": 162,
-     "message": "unsupported or invalid request"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "i128-failure": {
     "differences": 0,

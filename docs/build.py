@@ -652,6 +652,76 @@ def original_booleans(data):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def float_interval_law(data):
+    directory = ROOT / 'properties/reports'
+    labels = worker_labels(data)
+    links = profile_links(data)
+    names = {k: worker_link(v, k, links) for k,v in labels.items()}
+    batches = []
+    reports = []
+    for file in ('float-open-recheck', 'float-open-six', 'rattle-branch-float'):
+        report = json.loads((directory / f'{file}.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        batches.append((inputs, report['workers']))
+        reports.append(f'<a href="{BLOB}/properties/reports/{file}.json">{file} · {report["revision"][:7]}</a>')
+    require(batches[0][0] == batches[1][0] and batches[2][0][:256] == batches[0][0][:256],
+            'Different float schedules')
+    require(len(set().union(*(rows for _,rows in batches))) == sum(len(rows) for _,rows in batches),
+            'Repeated float measurements')
+
+    def comparison(prefix, start, size):
+        family = f'float-{prefix}'
+        rows = {}
+        for _, results in batches:
+            for key, groups in results.items():
+                if key == 'rattle' and prefix == 'edge':
+                    continue
+                checked = [groups[f'{family}-{k}.json'] for k in ('closed','lower','upper','both')]
+                require(key in names and all(x['matched'] == size//4 for x in checked),
+                        'Float interval results need individual discrepancy evidence')
+                rows[key] = {family: dict(matched=sum(x['matched'] for x in checked), differences=0, errors=0)}
+        return matrix(family, names, dict(inputs=batches[0][0][start:start+size],
+                                         count=size, workers=rows), 'float histories')
+
+    code = ''
+    for filename in ('float_open.py','float_nan.py'):
+        source = (ROOT / 'properties' / filename).read_text()
+        lines = source.splitlines(keepends=True)
+        code += ''.join(excerpt(lines, node, node.name, filename)
+                        for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    return f"""<details class="prose" id="float-intervals"><summary>Floating-point bounds · which numbers still fit?</summary>
+    <p>Start at 1 and move two steps to the right in binary32. Exclude both ends.
+    Exactly one number remains. Make either endpoint inclusive by moving it
+    one step inward. The draws and the recorded bounds should stay identical.</p>
+    <p><a href="implementation-dart.html#guide-leave-exactly-one-float-between-the-bounds">Try it in Dart</a>
+    or <a href="implementation-racket.html#guide-floating-point-generation">step past negative zero in Racket</a>.</p>
+    <h3>Four ways to describe one interval</h3>
+    <p>Each of 64 schedules compares closed, lower-open, upper-open and fully open
+    intervals. The sampler runs at both widths around zero, tiny values, the
+    smallest normal number and one. <a href="findings.html#F235">See the original mismatches</a>.</p>
+    {comparison('open', 0, 256)}
+    <h3>When a single step changes the domain</h3>
+    <p>Another 48 schedules put an endpoint directly on the boundary between
+    subnormal and normal values, or step past both signs of zero. A matching
+    callback can hide a different minimum magnitude in the recorded choice.</p>
+    {comparison('edge', 256, 192)}
+    <p>Reports · {" · ".join(reports)}</p>
+    <h3>What survives a width conversion?</h3>
+    <p>Check both widths on every seed below 2048 that draws a NaN in one case.
+    The 64-bit payload must survive. <a href="findings.html#F236">Inspect the single-draw regression and results</a>.</p>
+    <h3>Replay the same choice</h3>
+    <p><a href="implementation-dart.html#guide-why-did-a-float-round-down">Try a halfway value in Dart</a>.
+    The property sees 1.0, but rounding the choice on the tape would lose information.</p>
+    <p>Blood, Clever, Dart, Logtalk and Prolog each reproduced
+    <a href="{BLOB}/properties/reports/float-open-replay.json">526 single choices</a>
+    in raw and compressed form. Each also passed
+    <a href="{BLOB}/properties/reports/float-bounds-five.json">36 boundary checks</a> and
+    <a href="{BLOB}/properties/reports/float-rounding-five.json">66 rounding checks</a>.
+    Changing the bounds to exclude the choice must prevent reproduction.
+    These probes do not exercise shrinking or add to the ranked totals.</p>
+    {code}</details>"""
+
+
 def address_law(data):
     directory = ROOT / 'properties/reports'
     def read(name):
@@ -969,6 +1039,7 @@ def guide(items, branches, source, data):
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
     {address_law(data)}
+    {float_interval_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}
     {toolbar('properties', sorted({i['group'] for i in items}), len(cards))}

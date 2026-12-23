@@ -170,16 +170,6 @@ fit, and the first case shows a counterexample. Inspect `tc.choices` for
 the original binary64 value. The callback sees the result after conversion
 to the requested precision.
 
-## Verify the package
-
-```sh
-dart analyze
-dart test.dart
-```
-
-For single Boolean and bounded integer generation, Dart 3.14.5 matched 160 fresh programs of each kind at
-seed 1462931 with varied budgets.
-
 ## Why did a float round down?
 
 Run [replay.dart](replay.dart) with `dart replay.dart`. Put a number exactly
@@ -203,3 +193,13 @@ binary64 choice. Change the width to 64 and both lines agree.
 Try adding `low: 1, excludeLow: true` at width 32. The next allowed
 number is now above the recorded choice, so replay throws an
 `ArgumentError`. This check happens before rounding.
+
+## Verify the package
+
+```sh
+dart analyze
+dart test.dart
+```
+
+For single Boolean and bounded integer generation, Dart 3.14.5 matched 160 fresh programs of each kind at
+seed 1462931 with varied budgets.

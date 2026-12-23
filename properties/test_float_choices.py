@@ -50,3 +50,15 @@ class FloatChoiceTests(unittest.TestCase):
         event["draws"][0][1] = "fff8000000000000"
         with self.assertRaisesRegex(ValueError, "projection"):
             validate_float(p, event)
+
+    def test_generated_nan_payloads(self):
+        import json
+        from pathlib import Path
+        from float_nan import generate
+        report = generate()
+        saved = Path(__file__).parent/'reports'/'float-nan-payloads.json'
+        self.assertEqual(report, json.loads(saved.read_text()))
+        self.assertEqual(len(report['examples']), 78)
+        first = report['examples'][0]
+        self.assertEqual(first['case']['seed'], 84)
+        self.assertEqual(first['bits'], '7ffdb2498bc19a4f')

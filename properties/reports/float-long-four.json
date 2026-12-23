@@ -1,0 +1,92 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "af6660228605f98dc095f563bc4c061c9f592894",
+  "sources": {
+    "float-endpoints.json": {
+      "count": 384,
+      "sha256": "d05827f938f42f8fe81c9bdb7c235436153c453211b4954526373e2ce4d7d281",
+      "start": 900
+    },
+    "v-floats-long.json": {
+      "count": 324,
+      "sha256": "c9706118b3303bfbe8bcd7089f92bd7c4249104fc538b44753a8584cea98afee",
+      "start": 0
+    },
+    "v-floats.json": {
+      "count": 576,
+      "sha256": "bd790fbb5b4a4cbbfc5b684e76e3390b2eb7b51e36513e62701a4db26b1ac7a6",
+      "start": 324
+    }
+  },
+  "workers": {
+    "blood": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "dart": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "logtalk": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    },
+    "prolog": {
+      "float-endpoints.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 384
+      },
+      "v-floats-long.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 324
+      },
+      "v-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      }
+    }
+  }
+}

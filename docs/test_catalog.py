@@ -645,6 +645,65 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 288)
         self.assertEqual(workers, {'rattle': dict(matched=288, differences=0, errors=0)})
 
+    def test_open_float_comparisons(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return supplemental_data(json.loads((directory / f'{name}.json').read_text()), directory)
+
+        original, before = read('float-open-before')
+        cases, workers = read('float-open-recheck')
+        same, more = read('float-open-six')
+        self.assertEqual((len(original), len(cases)), (256, 448))
+        self.assertEqual(original, cases[:256])
+        self.assertEqual(cases, same)
+        self.assertEqual(len(before), 31)
+        self.assertEqual(before['python-frontend']['matched'], 256)
+        for key, row in before.items():
+            if key != 'python-frontend':
+                self.assertEqual(row['matched'], 64, key)
+                self.assertEqual(row['errors'], 192 if key in ('cpp','java') else 0, key)
+        self.assertTrue(workers.keys().isdisjoint(more))
+        self.assertEqual(workers.keys() | more.keys(), before.keys() |
+                         {'blood','clever','prolog','logtalk','dart'})
+        for key, row in (workers | more).items():
+            self.assertEqual(row['matched'], len(cases), key)
+        rattle, result = read('rattle-branch-float')
+        self.assertEqual(rattle[:256], original)
+        self.assertEqual(result['rattle']['matched'], len(rattle))
+        first, initial = read('float-nan-before')
+        second, revised = read('float-nan-recheck')
+        self.assertEqual(first, second)
+        self.assertEqual(initial['clever']['differences'], 48)
+        self.assertEqual(initial['clever']['difference']['rust_draws'], [['f64','7ffdb2498bc19a4f']])
+        self.assertEqual(len(revised), 7)
+        self.assertTrue(all(row['matched'] == 78 for row in revised.values()))
+        long, four = read('float-long-four')
+        other, clever = read('float-long-clever')
+        self.assertEqual(long, other)
+        self.assertEqual(set(four | clever), {'blood','clever','prolog','logtalk','dart'})
+        self.assertTrue(all(r['matched'] == 1284 for r in (four | clever).values()))
+        from hashlib import sha256
+        replay = json.loads((directory/'float-open-replay.json').read_text())
+        sources = {}
+        start = 0
+        for name in ['float-nan-payloads'] + [f'float-{batch}-{side}' for batch in ('open','edge')
+                                             for side in ('closed','lower','upper','both')]:
+            raw = (directory / f'{name}.json').read_bytes()
+            source = json.loads(raw)
+            for key in ('hegeltest','libhegel'):
+                self.assertEqual(source[key], replay[key])
+            count = len(source['examples'])
+            sources[f'{name}.json'] = dict(start=start, count=count, sha256=sha256(raw).hexdigest())
+            start += count
+        self.assertEqual(start, 526)
+        self.assertEqual(replay['sources'], sources)
+        self.assertEqual(replay['workers'], dict.fromkeys(four.keys() | clever.keys(), {'matched':start}))
+        folder = DOCS.parent/'implementations/dart'
+        self.assertIn((folder/'replay.dart').read_text(), (folder/'README.md').read_text())
+        self.assertIn((folder/'interval.dart').read_text(), (folder/'README.md').read_text())
+
     def test_address_controls(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'
@@ -994,7 +1053,7 @@ class CatalogTest(unittest.TestCase):
         snippets = (package / 'README.md').read_text().split('```clever\n')[1:]
         laws = ['orderedDraws', 'affineShrink', 'affineReplay', 'dependentBounds',
                 'listReplay', 'countedReplay', 'minimumThree', 'unicodeChoices', 'childReplay',
-                'uuidVersionFour']
+                'uuidVersionFour', 'floatTape']
         for law, snippet in zip(laws, snippets, strict=True):
             code = snippet.split('```', 1)[0]
             self.assertIn('law ' + law, code)

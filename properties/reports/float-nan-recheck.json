@@ -1,0 +1,63 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "cbb07db099e164ce8f4f14bbbace287c734216cf",
+  "sources": {
+    "float-nan-payloads.json": {
+      "count": 78,
+      "sha256": "8532e8490037d0ee3e212ae1c5f3e07a92db293652eb6cb47f585da855a5d55a",
+      "start": 0
+    }
+  },
+  "workers": {
+    "blood": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "clever": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "dart": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "logtalk": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "prolog": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "python": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    },
+    "racket": {
+      "float-nan-payloads.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 78
+      }
+    }
+  }
+}
