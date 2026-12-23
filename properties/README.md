@@ -4930,3 +4930,32 @@ For V address generation, reuse the four workers in `wide` above.
 python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --family uuid --vary-budget --cases 64 --seed 1452643 --out /tmp/v-address.json --worker "$v"
 python report_matrix.py reports/v-address.json "${wide[@]}" --out /tmp/v-address-matrix.json
 ```
+
+### Passing replay of paired child draws
+
+Run from `properties/` after building the workers. These commands use
+four paths. For all 29, append the remaining IDs from the
+[comparison](reports/child-limits-expanded-matrix.json) and their
+corresponding worker commands to the two arrays in the same order.
+
+```bash
+python child_limits.py
+b=../implementations
+ids=(clojure clojure-adapted julia nim)
+commands=("$b/clojure/worker.sh" "$b/clojure/adapted/worker.sh" "julia --project=$b/julia $b/julia/worker.jl" "$b/nim/build/worker")
+generation=()
+replay=()
+for i in "${!ids[@]}"; do
+  generation+=(--worker "${ids[i]}" "${commands[i]}")
+  replay+=(--worker "${commands[i]}")
+done
+python report_matrix.py reports/child-limits.json "${generation[@]}" --out /tmp/child-limits-expanded-matrix.json
+python recheck.py reports/child-limits.json --replay-only --check-fixed --exact-blob "${replay[@]}" \
+  --record /tmp/child-limits-expanded-strict.json --ids "${ids[@]}"
+```
+
+At d464bc3 the full 29-path replay command reproduced [144 errors](reports/child-limits-pass-errors.json).
+Use `--replay-only` to reproduce them at that revision. The combined
+`--replay --check-fixed` command only began checking the full passing
+stream callback in 50ee668. The same tape must still be consumed after
+the predicate changes, even if the public runner signals non-reproduction.

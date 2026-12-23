@@ -3717,3 +3717,15 @@ matched 256 fresh programs each on V, Go, Racket and SBCL. The V
 standalone run covered 637 histories, 21,434 callbacks and 198 replays.
 It skipped generation on 102 histories. These checks exercise generation
 of IP addresses and UUIDs, leaving their shrinking and replay open.
+
+### Changed predicates on child pairs
+
+At 50ee668 all 29 paired-stream paths matched the [36 fixed-zero
+programs](properties/reports/child-limits-expanded-matrix.json), then
+passed [36 exact replays and 36 predicate changes per path](properties/reports/child-limits-expanded-strict.json).
+The [first comparison](properties/reports/child-limits-pass-errors.json)
+caught 144 errors across Nim, Julia and both Clojure paths. Their standalone
+checks each matched 739 histories, 25,261 callbacks and 198 replays.
+[Reproduction instructions](properties/README.md#passing-replay-of-paired-child-draws)
+distinguish the older, weaker combined check from strict replay. This
+comparison excludes Haskell, Lean, Odin and Zig, which lack paired streams.

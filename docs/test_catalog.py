@@ -456,6 +456,7 @@ class CatalogTest(unittest.TestCase):
         paired = set(read('clone-prefix')['workers']) | {'v', 'sbcl'}
         dotnet = {'csharp', 'fsharp'}
         self.assertEqual(read('clone-prefix-dotnet')['workers'].keys(), dotnet)
+        expanded = paired | dotnet | four
         integer_paths = paired | dotnet | {'odin', 'lean', 'haskell', 'zig'}
         wide = {'go', 'sbcl', 'v', 'racket'}
         for name, size, cohort in [
@@ -467,6 +468,7 @@ class CatalogTest(unittest.TestCase):
                 ('paired-ports', 540, four | {'racket'}),
                 ('dotnet-streams', 574, dotnet | {'racket', 'go'}),
                 ('child-limits', 36, paired),
+                ('child-limits-expanded', 36, expanded),
                 ('new-streams', 1294, four | {'racket'}),
                 ('expanded-pairs', 844, {'v', 'sbcl', 'go', 'racket'})]:
             inputs, workers = supplemental_data(read(name + '-matrix'), directory)
@@ -484,6 +486,7 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(row['difference']['category'], 'unreported:.choice_nodes')
 
         for name, workers, replays, skipped in [
+                ('child-limits-expanded', expanded, 36, 0),
                 ('dotnet-pairs', dotnet, 435, 105),
                 ('paired-ports', four, 419, 121),
                 ('dotnet-streams', dotnet, 470, 104),
@@ -503,6 +506,15 @@ class CatalogTest(unittest.TestCase):
             self.assertEqual(sum(sources[k]['count'] for k in names), replays + skipped)
             self.assertEqual(strict['workers'], {
                 k: dict(replays=replays, changed=replays, skipped=skipped) for k in workers})
+
+        errors = read('child-limits-pass-errors')
+        rerun = read('child-limits-expanded-strict')
+        for field in ('hegeltest', 'libhegel', 'sources'):
+            self.assertEqual(errors[field], rerun[field])
+        self.assertEqual(set(errors['workers']), expanded)
+        self.assertEqual({k: row['count'] for k, row in errors['errors'].items()},
+                         dict.fromkeys(('clojure', 'clojure-adapted', 'julia', 'nim'), 36))
+        self.assertEqual(rerun['revision'], read('child-limits-expanded-matrix')['revision'])
 
     def test_differential_worker_arguments_are_last(self):
         guide = (DOCS.parent / 'properties/README.md').read_text()

@@ -1798,6 +1798,17 @@
         "fsharp-pairs.json": "Paired and sibling streams from seed 1452642",
         "branch-blocks-shrink.json": "Saved child shrinking programs"
       }
+    },
+    {
+      "id": "F216",
+      "category": "Replay",
+      "title": "A passing child replay can disappear behind an error",
+      "case": "Replay [0, 0] after changing the failure condition from a nonnegative sum to a sum of exactly one. The same two choices should now pass.",
+      "body": "Use the [F215 child program](properties/child_limits.py) at depth one with seed zero, budget one and ceiling one. Keep its failure blob and set both `fail_at` and `fail_through` to one.\n\n| Before the fix | Response to the changed predicate |\n| --- | --- |\n| Reference callback and 25 native paths | Pass with the same child choices |\n| Julia and Nim | “Did not reproduce” error |\n| Both Clojure paths | BigInteger constructor error |\n\nThe public runner can report that a failure disappeared. The worker also needs to show which callback ran. Julia and Nim discarded that callback for streams. The shared Clojure worker tried to encode a vector of child nodes as a scalar. It now rebuilds the nested tape recursively.\n\nThe [original errors](properties/reports/child-limits-pass-errors.json) affected all 36 controls on each of those four paths. The combined generation and replay check used to accept any error here. Both modes now require the complete passing callback and consumed tape. The table checks generation and shrinking. The [separate replay report](properties/reports/child-limits-expanded-strict.json) checks the original and changed predicates, including the exact encoded bytes.",
+      "matrix": "child-limits-expanded-matrix.json",
+      "campaigns": {
+        "child-limits.json": "Child pairs with a fixed zero, before changing the predicate"
+      }
     }
   ]
 }
