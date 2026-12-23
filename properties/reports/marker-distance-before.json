@@ -1,0 +1,567 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b0b776ae4fa99ebfa5365aa9bade9e69add6e001",
+  "sha256": "7184470132ad4f012a7bc62d407dcd947e26078c1c01b492afaeae77b5c5ea19",
+  "workers": {
+    "python": {
+      "0-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      }
+    },
+    "typescript": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "go": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "ocaml": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "ocaml-adapted": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "cpp": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "cpp-adapted": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "exact",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "replay:envelope",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    },
+    "rust": {
+      "0-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "0-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "1-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1023": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1024": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1025": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      },
+      "2-1404": {
+        "full": "exact",
+        "cut": "exact",
+        "outside": "exact"
+      }
+    },
+    "dart": {
+      "0-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "0-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "1-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1023": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1024": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1025": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      },
+      "2-1404": {
+        "full": "replay:envelope",
+        "cut": "replay:envelope",
+        "outside": "replay:envelope"
+      }
+    }
+  },
+  "seed": 8423161
+}

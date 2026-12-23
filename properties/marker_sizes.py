@@ -108,13 +108,17 @@ if __name__ == '__main__':
     parser.add_argument('--worker', nargs=2, action='append', required=True)
     parser.add_argument('--out', type=Path, required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--distances', type=int, metavar='SEED')
     mode.add_argument('--battery', action='store_true')
     mode.add_argument('--reduced-counts', action='store_true')
     mode.add_argument('--equal-size-seed', type=int, help='vary entry counts at fixed byte sizes')
     args = parser.parse_args()
     if len(dict(args.worker)) != len(args.worker):
         parser.error('duplicate worker')
-    if args.battery:
+    if args.distances is not None:
+        import marker_distances
+        cases, digest = marker_distances.campaign(args.distances)
+    elif args.battery:
         cases, digest = battery()
     elif args.reduced_counts:
         cases, digest = reduced_counts()
@@ -123,6 +127,8 @@ if __name__ == '__main__':
     report = dict(hegeltest=ref.h.__version__, libhegel=ref.h._native.version(),
                   revision=subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip(),
                   sha256=digest, workers={})
+    if args.distances is not None:
+        report['seed'] = args.distances
     if args.equal_size_seed is not None:
         report["seed"] = args.equal_size_seed
     with ThreadPoolExecutor(max_workers=3) as pool:
