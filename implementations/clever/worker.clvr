@@ -374,6 +374,7 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
+    if (kind == "tree") { return treeResponse(p,seed,budget) }
     if (kind == "counted") { return countResponse(p,seed,budget) }
     if (kind == "streams") { return branchResponse(p,seed,budget,null) }
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
@@ -519,7 +520,7 @@ fun verify(paths: &Buf<Bytes>, fs: &mut Fs): Totals? {
 
 fun main(io: Io): U8 {
     if (io.args.len() == 1 && io.args.bytes(0) == b"--self-test") {
-        if (!pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
+        if (!treeControls() || !pairControls() || !shrinkExample() || !repaired() || !wideCheckControls()) { return 1 }
         for (i in 0u64 until 4096u64) {
             val seed = mix(42,i)
             if (!thresholdMinimum(seed) || !bounded(seed) || !roundTrip(seed.truncI64())) {
@@ -529,7 +530,7 @@ fun main(io: Io): U8 {
         }
         for (i in 0u64 until 64u64) {
             val seed = mix(47,i)
-            if (!branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+            if (!treeRoundTrip(seed) || !branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
@@ -857,6 +858,7 @@ fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
 
 fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     val kind = token(p,"kind") ?: return null
+    if (kind == "tree") { return treeReplay(p,blob) }
     if (kind == "streams") { return branchResponse(p,0,1,blob.share()) }
     if (sizedKind(kind)) { return sizedReplay(p,kind,blob) }
     if (kind == "list" || kind == "counted") { return replaySequence(p,kind,blob) }
@@ -4411,3 +4413,425 @@ fun countControls(): Bool {
     false
 }
 law countedRepair(): countControls()
+
+// A preorder tree records a fork or an integer leaf at each position.
+// Retried subtrees stay on the tape but not in the returned value.
+data TreeSpec(val depth: U64, val leaves: U64, val lo: I64, val hi: I64)
+data TreePart(val fork: Bool, val value: I64)
+enum TreeTag { Number, Flag, Unused }
+data TreeChoice(val tag: TreeTag, val value: I64, val lo: I64, val hi: I64, val probability: F64, val forced: Bool)
+enum TreeLabel { Tree, Pair, BoolDraw, Leaf, Integer }
+data TreeSpan(val label: TreeLabel, val start: U64, val end: U64)
+data TreeDraw(val value: Buf<TreePart>, val nodes: Buf<TreeChoice>, val spans: Buf<TreeSpan>)
+data TreeProfile(val boundary: U64, val middle: F64, val reachable: F64)
+data TreeBuilder(val spec: TreeSpec, val rng: Case, val prefix: Buf<TreeChoice>,
+                 val value: Buf<TreePart>, val nodes: Buf<TreeChoice>, val spans: Buf<TreeSpan>,
+                 val leaves: U64)
+
+// Every completed fork has two children. The smoothed arity therefore
+// remains two, even across attempts that overflow the leaf budget.
+fun treeProfile(depth: U64, target: U64, tail: F64): TreeProfile {
+    if (depth == 0) { return TreeProfile(0,tail,1.0) }
+    val grow: F64 = 0.95
+    val goal = target.toF64()
+    var lo = (1.0-tail)/(1.0-tail*2.0)
+    var hi = (1.0-grow)+grow*2.0*lo
+    var boundary = 0u64
+    while (hi < goal && boundary < depth) decreases (depth-boundary) {
+        val next = (1.0-grow)+grow*2.0*hi
+        if (next-hi < 1.0e-9) { break }
+        lo = hi
+        hi = next
+        boundary = boundary+1
+    }
+    if (hi <= goal) { return TreeProfile(boundary,grow,hi) }
+    if (lo >= goal) { return TreeProfile(boundary,tail,lo) }
+    TreeProfile(boundary,tail+(grow-tail)*((goal-lo)/(hi-lo)),goal)
+}
+
+fun TreeBuilder.openSpan(&mut this, label: TreeLabel): U64 {
+    val slot = this.spans.len
+    this.spans.push(TreeSpan(label,this.nodes.len,0))
+    slot
+}
+
+fun TreeBuilder.closeSpan(&mut this, slot: U64) {
+    val span = this.spans[slot]
+    this.spans[slot] = TreeSpan(span.label,span.start,this.nodes.len)
+}
+
+// Forced markers consume a position regardless of its original tag.
+// Only a non-forced finish reflects an earlier retry decision on replay.
+fun TreeBuilder.flag(&mut this, q: F64, forced: Bool, finish: Bool, retry: Bool): Bool {
+    val slot = this.openSpan(TreeLabel.BoolDraw)
+    val i = this.nodes.len
+    var value = false
+    if (!forced) {
+        if (i < this.prefix.len) { value = this.prefix[i].tag != TreeTag.Flag || this.prefix[i].value != 0 }
+        else if (finish) { value = !this.rng.minimal && retry }
+        else { value = this.rng.boolean(q) }
+    }
+    this.nodes.push(TreeChoice(TreeTag.Flag,if (value) { 1i64 } else { 0i64 },0,1,q,forced))
+    this.closeSpan(slot)
+    value
+}
+
+fun Stream.treeTarget(&mut this, leaves: U64): I64 {
+    val size = leaves-1
+    val product = this.word().toU128()*size.toU128()
+    var offset = (product >> 64).truncU64()
+    val low = product.truncU64()
+    if (low > 0u64 -% size) {
+        val carry = (this.word().toU128()*size.toU128()) >> 64
+        if (low +% carry.truncU64() < low) { offset = offset+1 }
+    }
+    (offset+2).truncI64()
+}
+
+fun TreeBuilder.number(&mut this, lo: I64, hi: I64, uniform: Bool): I64 {
+    val slot = this.openSpan(TreeLabel.Integer)
+    val i = this.nodes.len
+    var value = clamp(0,lo,hi)
+    if (i < this.prefix.len) {
+        val copied = this.prefix[i]
+        if (copied.tag == TreeTag.Number && lo <= copied.value && copied.value <= hi) {
+            value = copied.value
+        } else if (value < hi) { value = value+1 }
+        else if (value > lo) { value = value-1 }
+    } else if (!this.rng.minimal) {
+        value = if (uniform) { this.rng.rng.treeTarget(hi.truncU64()) } else { this.rng.integer(lo,hi) }
+    }
+    this.nodes.push(TreeChoice(TreeTag.Number,value,lo,hi,0.0,false))
+    this.closeSpan(slot)
+    value
+}
+
+fun TreeBuilder.visit(&mut this, remaining: U64, effective: U64, tail: F64,
+                      profile: TreeProfile): Bool decreases (remaining) {
+    val level = this.spec.depth-remaining
+    val q = if (remaining == 0) { 0.0 } else if (effective == 1) { tail }
+            else if (level < profile.boundary) { 0.95 }
+            else if (level == profile.boundary) { profile.middle } else { tail }
+    val fork = this.flag(q,q == 0.0,false,false)
+    if (!fork) {
+        if (this.leaves >= this.spec.leaves) { return false }
+        val primitive = this.openSpan(TreeLabel.Leaf)
+        val lo = this.spec.lo
+        val hi = this.spec.hi
+        val x = this.number(lo,hi,false)
+        this.closeSpan(primitive)
+        this.value.push(TreePart(false,x))
+        this = this.copy(leaves = this.leaves+1)
+        return true
+    }
+    if (remaining == 0) { return false }
+    this.value.push(TreePart(true,0))
+    val pair = this.openSpan(TreeLabel.Pair)
+    var done = true
+    for (i in 0u64 until 2u64) {
+        val child = this.openSpan(TreeLabel.Tree)
+        done = this.visit(remaining-1,effective,tail,profile)
+        this.closeSpan(child)
+        if (!done) { break }
+    }
+    this.closeSpan(pair)
+    done
+}
+
+fun TreeSpec.valid(&this): Bool = this.lo <= this.hi && this.depth <= 64 && this.leaves <= 1024
+
+fun TreeSpec.draw(&this, rng: Case, prefix: &Buf<TreeChoice>): TreeDraw {
+    var b = TreeBuilder(this,rng,prefix.share(),Buf<TreePart>(),Buf<TreeChoice>(),Buf<TreeSpan>(),0)
+    val root = b.openSpan(TreeLabel.Tree)
+    var target = 1u64
+    if (this.leaves >= 2 && b.flag(0.75,false,false,false)) {
+        target = b.number(2,this.leaves.truncI64(),true).truncU64()
+    }
+    var reprices = 0u64
+    for (attempt in 0u64 until 9u64) {
+        val shifted = target >> attempt
+        val effective = if (shifted == 0) { 1u64 } else { shifted }
+        val tail = 1.0/(2.0*(2.0+attempt.toF64())-1.0)
+        val profile = treeProfile(this.depth,effective,tail)
+        if (b.visit(this.depth,effective,tail,profile)) {
+            val reachable = treeProfile(this.depth,effective,0.0).reachable
+            val retry = 2*b.leaves < effective && effective.toF64() <= 2.0*reachable
+            if (!b.flag(0.5,reprices >= 2,true,retry)) { break }
+            reprices = reprices+1
+        }
+        b = b.copy(value = Buf<TreePart>(),leaves = 0)
+    }
+    b.closeSpan(root)
+    TreeDraw(b.value.share(),b.nodes.share(),b.spans.share())
+}
+
+fun treeKey(xs: &Buf<TreeChoice>): Bytes {
+    var bytes = Bytes()
+    for (i in 0u64 until xs.len) {
+        if (xs[i].tag == TreeTag.Flag) { bytes.push(1u8) } else { bytes.push(0u8) }
+        val x = xs[i].value.truncU64()
+        for (j in 0u64 until 8u64) { bytes.push((x >> (8*j)).truncU8()) }
+    }
+    bytes
+}
+
+// Group by label in first-open order. Within each group each new span
+// starts at a larger choice index, including spans from abandoned trees.
+fun TreeDraw.groups(&this): Buf<Buf<Span>> {
+    var labels = Buf<TreeLabel>()
+    var groups = Buf<Buf<Span>>()
+    for (i in 0u64 until this.spans.len) {
+        val label = this.spans[i].label
+        var known = false
+        for (j in 0u64 until labels.len) { if (labels[j] == label) { known = true } }
+        if (!known) {
+            labels.push(label)
+            var spans = Buf<Span>()
+            for (j in i until this.spans.len) {
+                val s = this.spans[j]
+                if (s.label == label) { spans.push(Span(s.start,s.end)) }
+            }
+            if (spans.len > 1) { groups.push(spans) }
+        }
+    }
+    groups
+}
+
+fun copyChoices(xs: &Buf<TreeChoice>, start: U64, stop: U64, out: &mut Buf<TreeChoice>) {
+    for (i in start until stop) { out.push(xs[i]) }
+}
+
+fun TreeDraw.mutate(&this, rng: &mut Stream, groups: &Buf<Buf<Span>>): Buf<TreeChoice> {
+    var next = Buf<TreeChoice>()
+    val spans = groups[rng.index(groups.len)].share()
+    val i = rng.index(spans.len)
+    val k = rng.index(spans.len-1)
+    val j = if (k < i) { k } else { k+1 }
+    val a = spans[smaller(i,j)]
+    val b = spans[if (i > j) { i } else { j }]
+    if (a.lo == a.hi || b.lo == b.hi) { return next }
+    val x = this.nodes[a.lo]
+    val y = this.nodes[b.lo]
+    if (x.tag != y.tag || x.probability != y.probability || x.lo != y.lo || x.hi != y.hi) { return next }
+    if (b.hi <= a.hi) {
+        copyChoices(this.nodes,0,b.lo,next)
+        copyChoices(this.nodes,a.lo,this.nodes.len,next)
+    } else {
+        val src = if (rng.word() >> 63 != 0) { a } else { b }
+        copyChoices(this.nodes,0,a.lo,next)
+        copyChoices(this.nodes,src.lo,src.hi,next)
+        copyChoices(this.nodes,a.hi,b.lo,next)
+        copyChoices(this.nodes,src.lo,src.hi,next)
+        copyChoices(this.nodes,b.hi,this.nodes.len,next)
+    }
+    next
+}
+
+fun treeSpec(p: &JsonValue): TreeSpec? {
+    val lo = signed(token(p,"lo") ?: "") ?: return null
+    val hi = signed(token(p,"hi") ?: "") ?: return null
+    val depth = unsigned(token(p,"depth") ?: "") ?: return null
+    val leaves = unsigned(token(p,"leaves") ?: "") ?: return null
+    val spec = TreeSpec(depth,leaves,lo,hi)
+    if (!spec.valid()) { return null }
+    spec
+}
+
+fun TreeDraw.writeValue(&this, i: U64, out: &mut Buf<U8>, depth: U64): U64 decreases (depth) {
+    val part = this.value[i]
+    if (part.fork && depth > 0) {
+        out.push(91u8)
+        val j = this.writeValue(i+1,out,depth-1)
+        out.push(44u8)
+        val end = this.writeValue(j,out,depth-1)
+        out.push(93u8)
+        return end
+    }
+    out.append(wire(part.value).utf8)
+    i+1
+}
+
+fun TreeDraw.writeEvent(&this, replay: Bool, out: &mut Buf<U8>) {
+    val verdict = if (this.value.len == 0) { "interrupted" } else if (replay) { "fail" } else { "pass" }
+    val phase = if (replay) { "final" } else { "generate" }
+    val start = "{\"phase\":\"$phase\",\"verdict\":\"$verdict\",\"draws\":["
+    out.append(start.utf8)
+    if (this.value.len > 0) { this.writeValue(0,out,64) }
+    out.append(b"],\"choice_nodes\":[")
+    for (i in 0u64 until this.nodes.len) {
+        if (i != 0) { out.push(44u8) }
+        val x = this.nodes[i]
+        if (x.tag == TreeTag.Number) { out.append(intNode(x.value,x.lo,x.hi).utf8) }
+        else {
+            val prob = if (x.probability == 0.0) { "0.0" } else { x.probability.toStr() }
+            val choice = "{\"type\":\"boolean\",\"value\":${x.value != 0},\"was_forced\":${x.forced},\"constraints\":{\"p\":$prob}}"
+            out.append(choice.utf8)
+        }
+    }
+    out.append(b"]}")
+}
+
+fun treeResponse(p: &JsonValue, seed: U64, budget: U64): Bytes? {
+    val spec = treeSpec(p) ?: return null
+    var root = stream(seed)
+    var seen = hashSetOf<Bytes>()
+    var valid = 0u64
+    var bad = 0u64
+    var left = 0u64
+    var source = TreeDraw(Buf<TreePart>(),Buf<TreeChoice>(),Buf<TreeSpan>())
+    var groups = Buf<Buf<Span>>()
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    while (valid < budget && bad <= 458+100*valid) decreases (budget*101+459-valid-bad) {
+        var prefix = Buf<TreeChoice>()
+        while (left > 0) decreases (left) {
+            left = left-1
+            val candidate = source.mutate(root,groups)
+            if (candidate.len > 0 && !seen.contains(treeKey(candidate))) {
+                prefix = candidate
+                break
+            }
+        }
+        val event = spec.draw(root.child(valid+bad == 0 && budget > 1),prefix)
+        if (valid+bad > 0) { out.push(44u8) }
+        event.writeEvent(false,out)
+        seen.add(treeKey(event.nodes))
+        if (event.value.len > 0) {
+            valid = valid+1
+            if (valid >= 10 && prefix.len == 0) {
+                groups = event.groups()
+                if (groups.len > 0) {
+                    source = event
+                    left = 5
+                }
+            }
+        } else {
+            bad = bad+1
+            if (valid < 10 && bad >= 50 && !flag(p,"suppress_filter")) {
+                out.append(b"],\"result\":{\"status\":\"health_check\",\"check\":\"filter_too_much\"}}")
+                return out
+            }
+        }
+    }
+    val status = if (valid == 0) { "unsatisfiable" } else { "pass" }
+    val end = "],\"result\":{\"status\":\"$status\"}}"
+    out.append(end.utf8)
+    out
+}
+
+fun TreeDraw.blob(&this): String {
+    var out = Bytes.zeros(1)
+    putSize(out,this.nodes.len)
+    for (i in 0u64 until this.nodes.len) {
+        val x = this.nodes[i]
+        if (x.tag == TreeTag.Flag) {
+            out.push(1u8)
+            out.push(x.value.truncU8())
+        } else {
+            val choice = integerEnvelope(x.value)
+            out.append(choice.sub(5,choice.len-5))
+        }
+    }
+    tinyEnvelope(out,out.sub(1,out.len-1))
+}
+
+fun TreeSpec.inspect(&this, blob: &String): TreeDraw? {
+    if (!this.valid()) { return null }
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    val count = tape.size(src) ?: return null
+    if (count > src.len) { return null }
+    var prefix = Buf<TreeChoice>()
+    for (i in 0u64 until count) {
+        var tag = TreeTag.Unused
+        var value = 0i64
+        val start = tape.at
+        if (!tape.skip(src,1,100)) { return null }
+        if (src[start] == 0u8) {
+            var read = Tape(start)
+            val x = read.integer(src)
+            if (x != null) {
+                tag = TreeTag.Number
+                value = x
+            }
+        } else if (src[start] == 1u8) {
+            tag = TreeTag.Flag
+            if (src[start+1] != 0u8) { value = 1 }
+        }
+        prefix.push(TreeChoice(tag,value,0,0,0.0,false))
+    }
+    var root = stream(0)
+    val event = this.draw(root.child(true),prefix)
+    if (event.value.len == 0) { return null }
+    for (i in 0u64 until event.nodes.len) {
+        val x = event.nodes[i]
+        if (!x.forced && (i >= prefix.len || prefix[i].tag != x.tag || prefix[i].value != x.value)) {
+            return null
+        }
+    }
+    event
+}
+
+fun treeReplay(p: &JsonValue, blob: &String): Bytes? {
+    val spec = treeSpec(p) ?: return null
+    val event = spec.inspect(blob) ?: return null
+    var out = Bytes()
+    out.append(b"{\"event\":")
+    event.writeEvent(true,out)
+    val end = ",\"blob\":\"${event.blob()}\"}"
+    out.append(end.utf8)
+    out
+}
+
+// A preorder frontier must close after the last value. Check depth,
+// signed leaves and the full replay tape independently of the worker.
+fun treeRoundTrip(seed: U64): Bool {
+    val spec = TreeSpec(6,16,-12,12)
+    var root = stream(seed)
+    val tree = spec.draw(root.child(false),Buf<TreeChoice>())
+    if (tree.value.len == 0) { return false }
+    var depths = Buf<U64>()
+    depths.push(0)
+    var leaves = 0u64
+    for (i in 0u64 until tree.value.len) {
+        if (depths.len == 0) { return false }
+        val depth = depths.pop() ?: return false
+        val item = tree.value[i]
+        if (item.fork) {
+            if (depth >= spec.depth) { return false }
+            depths.push(depth+1)
+            depths.push(depth+1)
+        } else {
+            if (item.value < spec.lo || item.value > spec.hi) { return false }
+            leaves = leaves+1
+        }
+    }
+    if (depths.len != 0 || leaves > spec.leaves) { return false }
+    val replay = spec.inspect(tree.blob()) ?: return false
+    if (replay.value.len != tree.value.len || replay.nodes.len != tree.nodes.len) { return false }
+    for (i in 0u64 until tree.value.len) { if (replay.value[i] != tree.value[i]) { return false } }
+    for (i in 0u64 until tree.nodes.len) {
+        val x = replay.nodes[i]
+        val y = tree.nodes[i]
+        if (x.tag != y.tag || x.value != y.value || x.lo != y.lo || x.hi != y.hi ||
+            x.probability != y.probability || x.forced != y.forced) { return false }
+    }
+    true
+}
+law recursiveChoices(seed: U64): treeRoundTrip(seed)
+
+fun treeControls(): Bool {
+    val spec = TreeSpec(0,1,1,3)
+    // An omitted ordinary stop invalidates replay, but after two
+    // repricings the forced third stop is reconstructed.
+    if (spec.inspect("AAIAAAABAAAKAQAAAAE=") != null) { return false }
+    val last = spec.inspect("AAgAAAABAAAKAQAAAAEBAQEAAAoBAAAAAgEBAQAACgEAAAAD") ?: return false
+    if (last.nodes.len != 9 || !last.nodes[8].forced || last.value.len != 1 || last.value[0].value != 3) {
+        return false
+    }
+    val retry = TreeSpec(2,11,-3,3)
+    val result = retry.inspect("AXic42ZgYGBkZOBiBNLsQALM+McIAlAOM4zBwMgAACD9AUo=") ?: return false
+    result.nodes.len == 11 && result.nodes[3].value == -2 && result.value.len == 3 &&
+        result.value[0].fork && result.value[1].value == 3 && result.value[2].value == 0
+}
+law recursiveMarkers(): treeControls()

@@ -151,3 +151,19 @@ deletions preserve partial draws and both spans at an exhausted leaf.
 Each domain can span at most 2⁶⁰. Two draws in one child need equal
 domains or two zero-based nonnegative domains. Shrinking deeper sibling
 trees, Boolean leaves and three or more child draws remains open.
+
+**Recursive binary trees.** Clever follows [the Python profile](../python/hegel/recursion.py)
+and [Nim's binary specialization](../nim/src/hegel/tree.nim). Each
+completed fork has two children. The branch probability uses that fixed
+arity, the effective target and the retry count. The root draw keeps a
+single stream across retries. A leaf overflow retries before emitting a
+finish choice, whereas an underfilled tree can request a retry at the
+finish marker. After two such requests the next finish is forced.
+
+The native scheduler records spans for trees, pairs, leaf generators,
+integer primitives and Boolean primitives. It groups spans in opening
+order, including those abandoned on retry. Mutation copies compatible
+spans and rejects already visited tapes using keys that distinguish
+Booleans from integers. Replay validates every ordinary choice and
+reconstructs forced branch and finish decisions independently of stale
+tape values. The writer serializes the consumed records.

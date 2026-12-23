@@ -150,8 +150,8 @@ verifier, which compares supported histories to the frozen corpus.
 
 Run the verifier from the repository root. Clever confines file reads
 to the current directory tree. The worker requests a 256 MiB heap
-limit for the largest frozen input. It matched 577 histories and 19,509
-callbacks, skipping 162 unsupported histories. It also independently
+limit for the largest frozen input. It matched 583 histories and 19,701
+callbacks, skipping 156 unsupported histories. It also independently
 replayed 198 saved failures, comparing the last event and consumed
 choices. These include 64 list failures. Generating and shrinking those
 list failures is still unsupported. The native self-test checks ordering, signed tape round trips
@@ -171,8 +171,8 @@ The worker supports parity and divisibility rejection and the
 corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
-integer lists, counted sequences, child streams, bytes and Unicode strings.
-The scalar and child writers try zlib for payloads of 9–300 bytes and keeps the shorter representation. Failure shrinking currently requires a domain
+integer lists, counted sequences, child streams, binary trees, bytes and Unicode strings.
+The scalar, counted, tree and child writers try zlib for payloads of 9–300 bytes and keep the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
@@ -492,4 +492,36 @@ python differential.py "${pairs[@]}" --vary-budget --seed 1452612 --cases 12 \
   --out /tmp/clever-pairs.json --worker ../implementations/clever/worker
 python recheck.py /tmp/clever-pairs.json --replay-only --check-fixed --exact-blob \
   --worker ../implementations/clever/worker
+```
+
+## Recursive binary trees
+
+`TreeSpec(depth, leaves, lo, hi)` limits the depth, leaf budget and
+signed 64-bit integer range. The worker accepts depths through 64 and
+leaf budgets through 1,024. `TreeSpec.draw` returns a preorder value.
+A fork introduces two children. A leaf carries one integer. The separate
+choice tape retains every attempt, including subtrees discarded after
+exceeding the leaf budget. `TreeSpec.inspect` replays that tape.
+
+For example, seed `15998078693349660331` with depth two, eleven leaves
+and bounds −3 through 3 first draws −2. A retry discards this leaf.
+The callback sees the pair `[3, 0]`. Replaying only the pair would lose
+the earlier choices. The `recursiveMarkers` law checks the retry and
+the distinction between a missing ordinary finish and an omitted forced
+stop. The `recursiveChoices` law checks shape, bounds and replay on 64
+seeds in the native self-test. Recursive failure shrinking remains open.
+
+From `properties/`, the following checks matched 128 varied-budget
+histories and 64 additional programs with leaves near signed integer
+boundaries. Independent replay passed for all 192 programs and the
+eleven marker probes. These checks compare decompressed tape records.
+
+```bash
+worker=../implementations/clever/worker
+python differential.py --family tree --family tree-budgets --family tree-capacity --family tree-limits \
+  --vary-budget --cases 32 --seed 1452672 --out /tmp/clever-trees.json --worker "$worker"
+python tree_integers.py --seed 1452679 --cases 64 --worker "$worker" --out /tmp/clever-tree-integers.json
+python tree_replay.py /tmp/clever-trees.json --worker "$worker"
+python tree_replay.py /tmp/clever-tree-integers.json --worker "$worker"
+python tree_markers.py --worker clever "$worker" --out /tmp/clever-markers.json
 ```
