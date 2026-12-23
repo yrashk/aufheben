@@ -99,6 +99,18 @@ class CatalogTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Wrong witness'):
             supplemental_data(bad, directory)
 
+    def test_saved_list_order_regression(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        report = json.loads((directory / 'list-multiple-high-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        ranked = json.loads((directory / 'matrix.json').read_text())
+        self.assertEqual(set(workers), set(ranked['workers']))
+        self.assertEqual(len(inputs), 114)
+        for worker, row in workers.items():
+            with self.subTest(worker=worker):
+                self.assertEqual(row['matched'], len(inputs))
+
     def test_supplemental_campaign_labels_follow_saved_inputs(self):
         from build import supplemental_table
         data = ports(json.loads((DOCS/'ports.json').read_text()))

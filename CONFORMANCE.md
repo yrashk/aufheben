@@ -2927,7 +2927,7 @@ paths left the aggregate at 22,004 matches, 8,056 error or unsupported
 responses and zero returned differences. Only 89 of 167 families
 matched all six ranked inputs across all 30 paths.
 
-In the [114-input generation report](properties/reports/list-multiple-high-matrix.json)
+In the [114-input generation report](https://github.com/yrashk/aufheben/blob/6e41fb2/properties/reports/list-multiple-high-matrix.json)
 at 784fccb, 21 paths matched every history, up from nine. There were
 3,393 matches, 27 differences and no errors. Both Clojure paths, both
 Elixir paths, Haskell, Lean, SBCL and both Swift paths each diverged on
@@ -2940,3 +2940,38 @@ matched 104 generated histories, 61 independent failure replays and 61
 changed predicates on each of 12 paths. The programs use integer sums
 over bounded lists. General predicates, nested reductions and randomized
 pass scheduling remain open.
+
+## List pass ordering across the remaining nine paths
+
+At 48b4cbb the remaining nine paths replaced fixed priorities with a
+stable ordering based on the progress of each pass. Each matched all
+229 historical inputs, including 114 variable lists and 115 fixed
+pairs. The full comparison includes 208 generated programs, one
+reduction and 20 witnesses. Each worker matched 88 independent failure
+replays and the exact passing callbacks and consumed tapes on 88
+raised thresholds.
+
+| Engine | Environment | Native checks | Worker paths |
+| --- | --- | --- | ---: |
+| Clojure | 1.12.6, OpenJDK 21.0.13 | 18 tests and 400 assertions per path | 2 |
+| Elixir | 1.19.7 on OTP 28.5.0.9 | 21 tests and 33 adaptation tests | 2 |
+| Common Lisp | SBCL 2.5.2 | [Native assertions](implementations/sbcl/tests.lisp) | 1 |
+| Haskell | GHC 9.12.2 | 31 tests | 1 |
+| Lean | 4.37.1 | [Native checks](implementations/lean/Tests.lean) | 1 |
+| Swift | 6.4.2 | 17 shared tests, 10 Nassersala and 12 Semantical tests | 2 |
+
+Each path matched 637 frozen runs, 22,058 callbacks and 198 failure
+replays. Each skipped 102 unsupported runs. Rerunning the ranked
+1,002 programs on each of these paths changed no ranked scores.
+The [new seeds](properties/README.md#list-bounds-around-powers-of-two)
+1451930 and 1451931 exercised 88 more programs on the nine paths plus
+Go and Racket. Every path matched every history and all 49 independent
+replays and 49 changed thresholds.
+
+The [combined report](properties/reports/list-multiple-high-matrix.json)
+now records 3,420 matching histories across all 30 paths, up from
+3,393 at 784fccb. The Pages tests verify that the report covers every
+ranked worker, that the input hashes match and that all 114 histories
+match on every path. These finite comparisons cover bounded list sums.
+They do not establish complete shrinking behavior for nested collections
+or arbitrary predicates.

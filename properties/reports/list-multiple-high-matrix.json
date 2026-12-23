@@ -1,7 +1,7 @@
 {
   "hegeltest": "0.6.1",
   "libhegel": "0.53.8",
-  "revision": "784fccb83b5725c8630d8ae1e4dae6de2cfc0c71",
+  "revision": "48b4cbbc87c95cefdd623325166d0793ee7f3705",
   "sources": {
     "list-extra-boundary.json": {
       "count": 1,
@@ -32,31 +32,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "clojure-adapted": {
@@ -71,31 +49,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "cpp": {
@@ -161,31 +117,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "elixir-adapted": {
@@ -200,31 +134,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "erlang": {
@@ -290,31 +202,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "java": {
@@ -363,31 +253,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "nassersala": {
@@ -402,31 +270,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "nim": {
@@ -628,31 +474,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "semantical": {
@@ -667,31 +491,9 @@
         "matched": 64
       },
       "list-multiple-high-before.json": {
-        "difference": {
-          "call": 131,
-          "candidate": 1,
-          "candidate_draws": [
-            [
-              1,
-              1,
-              1
-            ]
-          ],
-          "category": "shrink:.choice_nodes",
-          "field": ".choice_nodes[1].value",
-          "index": 0,
-          "rust": 3,
-          "rust_draws": [
-            [
-              3,
-              0,
-              3
-            ]
-          ]
-        },
-        "differences": 3,
+        "differences": 0,
         "errors": 0,
-        "matched": 46
+        "matched": 49
       }
     },
     "typescript": {
