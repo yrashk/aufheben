@@ -125,7 +125,9 @@ checkWith observe opts body = report $ \counts -> do
                   pure (row.verdict == Fail && row.origin == r.origin)
           _ -> pure xs
         failure opts.printBlob <$> confirm "final" best
-      constraints (IntNode l h _) = Left (l,h)
+      constraints (IntNode l h _) = Left (l,h,Nothing)
+      constraints (BytesNode l h _) = Left (toInteger l,toInteger h,Just [])
+      constraints (StringNode l h rs _) = Left (toInteger l,toInteger h,Just rs)
       constraints (BoolNode p _) = Right p
       constraints (ContinuationNode p _ _) = Right p
       propose root _ Nothing = (Nothing,root,Nothing)

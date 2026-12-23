@@ -4,6 +4,7 @@ import Control.Exception
 import Control.Monad (when)
 import Control.Monad.Reader
 import Data.IORef
+import Data.ByteString qualified as B
 import Data.Text (Text)
 import Data.Set qualified as Set
 import Hegel.Report
@@ -12,8 +13,11 @@ import Hegel.Tape
 
 data Source = Simple | Random S.Stream | Prefix [Value] S.Stream | Replay [Value]
 data Node = IntNode !Integer !Integer !Integer | BoolNode !Double !Bool
+          | BytesNode Int Int B.ByteString | StringNode Int Int [(Int,Int)] Text
           | ContinuationNode !Double !Bool !Bool deriving (Eq,Show)
 value :: Node -> Value
+value (BytesNode _ _ x) = Bytes x
+value (StringNode _ _ _ x) = StringValue x
 value (IntNode _ _ x) = Number x
 value (BoolNode _ x) = Flag x
 value (ContinuationNode _ _ x) = Flag x

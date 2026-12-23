@@ -4,6 +4,7 @@ import BasicProperties qualified
 import Control.Monad
 import Control.Monad.IO.Class
 import Data.Bits qualified as Bits
+import Data.ByteString qualified as BS
 import Data.Function
 import Data.Int
 import Data.IORef
@@ -22,6 +23,27 @@ import TestSupport
 main :: IO ()
 main = hspec $ do
   describe "Zizek basic properties" BasicProperties.spec
+  describe "Opaque byte and scalar choices" $ do
+    let opts = H.def{H.seed=Just (H.SeedFixed 1452059), H.testCases=Just 128}
+    it "counts bytes and Unicode scalars independently" $ H.check_ opts $ do
+      b <- H.forAll (G.binary 255 514)
+      s <- H.forAll (G.text (Just "a!0🙂🙂") 2 12)
+      H.assert (BS.length b >= 255 && BS.length b <= 514) "byte length"
+      H.assert (T.length s >= 2 && T.length s <= 12 && T.all (`elem` ("a!0🙂" :: String)) s) "alphabet"
+    it "splits surrogates and includes and excludes individual scalars" $ H.check_ opts $ do
+      c <- H.forAll (G.characters 0xd7ff 0xe001 0x10ffff "A" "\xe000")
+      H.assert (c `elem` ("A\xd7ff\xe001" :: String)) "character range"
+    it "does not double-count two inclusions inside a wider interval" $ do
+      events <- newIORef []
+      let observe _ nodes _ _ = modifyIORef' events (nodes:)
+          s = H.def{H.seed=Just (H.SeedFixed 2148698493665118744), H.testCases=Just 1}
+      H.Ok <- H.result <$> R.checkWith observe s (void (H.forAll (G.characters 0 64 127 "09" "")))
+      readIORef events `shouldReturn` [[R.StringNode 1 1 [(0,64)] "\x04"]]
+    it "stops after one empty alphabet without recording a choice" $ do
+      events <- newIORef []
+      let observe _ nodes _ _ = modifyIORef' events (nodes:)
+      H.Ok <- H.result <$> R.checkWith observe opts (void (H.forAll (G.text (Just "") 0 5)))
+      readIORef events `shouldReturn` [[]]
   describe "Network and UUID choices" $ do
     let opts = H.def{H.seed=Just (H.SeedFixed 1452032), H.testCases=Just 128}
     it "keeps the final IPv4 subnet and singleton in unsigned range" $ do

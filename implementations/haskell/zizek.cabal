@@ -14,13 +14,13 @@ library
   import: defaults
   hs-source-dirs: src
   exposed-modules: Hegel, Hegel.Gen, Hegel.Settings, Hegel.Phase, Hegel.Seed, Hegel.Replay, Hegel.Report, Hegel.Property, Hegel.Runner
-  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.ListShrink, Hegel.Counted, Hegel.Networks, Hegel.Tape, Hegel.Internal
+  other-modules: Hegel.Internal.Replay, Hegel.Stream, Hegel.ShortDeflate, Hegel.Shrink, Hegel.ListShrink, Hegel.Counted, Hegel.Sized, Hegel.Networks, Hegel.Tape, Hegel.Internal
   build-depends: binary, base64-bytestring, zlib, random, data-default-class
 executable check
   import: defaults
   hs-source-dirs: test
   main-is: Main.hs
-  build-depends: zizek, aeson, directory, filepath
+  build-depends: zizek, base64-bytestring, aeson, directory, filepath
 test-suite unit
   import: defaults
   type: exitcode-stdio-1.0

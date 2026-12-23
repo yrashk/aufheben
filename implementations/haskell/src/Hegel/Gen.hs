@@ -3,7 +3,7 @@ module Hegel.Gen
   ( Gen, Build(..), HasMin(..), HasMax(..), IntegralBuilder, integral, int, int8, int16,
     int32, int64, word, word8, word16, word32, word64, integer, BoolBuilder, bool, weighted,
     binaryTree, grouped, dependentInteger, counted, list, uniqueList, set, sampledFrom, oneOf, constant,
-    ipv4, ipv4Network, ipv6, ipAddress, IPAddress(..), uuid,
+    binary, text, characters, ipv4, ipv4Network, ipv6, ipAddress, IPAddress(..), uuid,
     suchThat, permutation, subsequence, dictionary ) where
 
 import Control.Exception (throwIO)
@@ -18,6 +18,7 @@ import Data.Sequence qualified as Seq
 import Data.Set qualified as Set
 import Data.Word
 import Hegel.Internal
+import Hegel.Sized (binary, text, characters)
 import Hegel.Networks qualified as Networks
 import Hegel.Stream qualified as S
 import Hegel.Tape

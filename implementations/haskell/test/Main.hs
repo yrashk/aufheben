@@ -9,6 +9,9 @@ import Data.Aeson.Encoding qualified as E
 import Data.Foldable (toList)
 import Data.Aeson.KeyMap qualified as KM
 import Data.ByteString.Lazy.Char8 qualified as B
+import Data.ByteString qualified as BS
+import Data.ByteString.Base64 qualified as Base64
+import Data.Text.Encoding qualified as TE
 import Data.Bits
 import Data.Word
 import Numeric (showHex)
@@ -42,7 +45,14 @@ wire :: Integer -> J.Value
 wire x | abs x >= 9223372036854775808 = J.toJSON ["integer", T.pack (show x)]
        | otherwise = J.toJSON x
 
+bytesValue :: BS.ByteString -> J.Value
+bytesValue b = J.toJSON ["bytes", TE.decodeUtf8 (Base64.encode b)]
+
 node :: R.Node -> J.Value
+node (R.BytesNode lo hi x) = J.object ["type" .= J.String "bytes","value" .= bytesValue x,
+    "was_forced" .= False,"constraints" .= J.object ["min_size" .= lo, "max_size" .= hi]]
+node (R.StringNode lo hi rs x) = J.object ["type" .= J.String "string","value" .= x,
+    "was_forced" .= False,"constraints" .= J.object ["min_size" .= lo, "max_size" .= hi,"intervals" .= rs]]
 node (R.IntNode l h x) = J.object ["type" .= J.String "integer","value" .= wire x,
     "was_forced" .= False,"constraints" .= J.object ["min_value" .= wire l,"max_value" .= wire h,
     "shrink_towards" .= (0::Int),"weights" .= J.Null]]
@@ -101,10 +111,18 @@ supported p = case kind p of
   "ipv4" -> not (KM.member "base" p) || (num p "base" >= 0 && num p "base" < bit 32)
   "ipv6" -> True
   "uuid" -> True
+  "binary" -> validSize p
+  "text" -> validSize p
+  "characters" -> get p "codec" (""::T.Text) `elem` ["ascii","latin-1","iso-8859-1","utf-8"]
   "filter" -> num p "divisor" > 0
   "flatmap" -> num p "lo" >= 0 && num p "hi" <= toInteger (maxBound :: Int)
   k -> k `elem` ["boolean","weighted","integer","affine","dependent","constant","sample","unique","set",
                  "permutation","subsequence","dict"]
+
+validSize :: J.Object -> Bool
+validSize p = lo>=0 && lo<=hi && hi<=1024
+  where lo = num p "minimum"
+        hi = num p "maximum"
 
 format4 :: Word32 -> T.Text
 format4 x = T.intercalate "." [T.pack (show (shiftR x n .&. 255)) | n <- [24,16,8,0]]
@@ -114,6 +132,15 @@ hex128 x = T.justifyRight 32 '0' (T.pack (showHex x ""))
 
 generator :: J.Object -> G.Gen (J.Value,Integer)
 generator p = case kind p of
+  "binary" -> json . bytesValue <$> G.binary lo hi
+  "text" -> json <$> G.text (get p "alphabet" Nothing) lo hi
+  "characters" ->
+    let limit = case get p "codec" (""::T.Text) of
+          "ascii" -> 127
+          "utf-8" -> 0x10ffff
+          _ -> 255
+    in json . T.singleton <$> G.characters (get p "min_codepoint" 0) (get p "max_codepoint" limit)
+           limit (get p "include_characters" "") (get p "exclude_characters" "")
   "tree" -> G.binaryTree (get p "depth" 0) (get p "leaves" 0)
               (single <$> gen) (\a b -> pack [a,b])
   "ipv4" -> json . format4 <$> if KM.member "base" p

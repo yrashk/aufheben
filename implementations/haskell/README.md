@@ -68,10 +68,10 @@ w=$(cabal list-bin exe:check)
 ```
 
 The four verifier counts are complete runs, callbacks, independent
-failure replays and skipped runs. The verifier matched 679 runs,
-23,402 callbacks and 198 replays. It skipped 60 other runs. The 41
+failure replays and skipped runs. The verifier matched 707 runs,
+24,237 callbacks and 198 replays. It skipped 32 other runs. The 45
 Hspec examples include all three unchanged BasicProperties tests and
-38 local tests. These cover nested threshold checks, typed bounds,
+42 local tests. These cover nested threshold checks, typed bounds,
 token round trips, divergence, invalid tapes, exhaustion, whole-pair mutation,
 distinct integers beyond 64 bits, duplicate retries, list replay and the
 [F81–F85 regressions](https://yrashk.com/aufheben/findings.html#F81).
@@ -376,3 +376,31 @@ python differential.py --family ipv4 --family ipv4-boundaries --family ipv6 --fa
 GHC 9.12.2 matched 414 saved examples, two reduced cases and 192 new
 programs. The [native tests](test/Spec.hs) check subnet alignment, both
 address families, UUID bits, nil handling and a changed replay predicate.
+
+### Byte strings and Unicode scalars
+
+`G.binary 0 32` generates a strict ByteString. `G.text Nothing 0 32`
+generates Text from the full Unicode scalar domain. Use
+`G.text (Just "a🙂0") 1 8` to restrict the alphabet.
+`G.characters 48 90 127 "!" "Z"` generates one Char from the ASCII
+range 48 through 90 with an additional exclamation mark and no Z.
+Bounds are inclusive and lengths count bytes or scalars, up to 1,024.
+
+A first campaign at seed 1452059 exposed two character filter discrepancies.
+Including both 0 and 9 inside the range 0 through 64 left a duplicate
+interval for 9. The reduced program with seed 2148698493665118744 and
+budget one produced U+0005 instead of U+0004. Merging intervals from
+the low end now absorbs both inclusions. The [test](test/Spec.hs)
+checks the scalar and exact choice constraints.
+
+GHC 9.12.2 matched all 480 generated histories after this change.
+General string shrinking remains open. Use the checker built above,
+with `w` set to its absolute path, from `properties/`.
+
+```bash
+python differential.py --cases 48 --vary-budget --seed 1452059 \
+  --family binary --family byte-lengths --family byte-plateau --family text \
+  --family alphabet --family alphabet-order --family unicode --family unicode-seams \
+  --family character-filters --family string-boundaries --out /tmp/hs205.json \
+  --worker "$w"
+```

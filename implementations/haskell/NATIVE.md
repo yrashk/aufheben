@@ -104,3 +104,13 @@ use local integer choices and preserve their original values on the tape.
 A network address or UUID occupies one generator span. Its component
 octets or words cannot be copied as independent draws. The [worker](test/Main.hs)
 formats the generated numbers for the portable protocol.
+
+### Sized draws
+
+[Hegel.Sized](src/Hegel/Sized.hs) adds typed ByteString, Text and Char
+generators to the local Gen interface. Each nonempty domain records
+one choice with inclusive lengths and, for text, ordered disjoint
+scalar intervals. The edge pool follows Hegel GLOBAL_CONSTANTS_STRINGS
+under [MIT](LICENSE.hegel). [Tape](src/Hegel/Tape.hs) stores the raw
+byte payload or scalar count and UTF-32LE data. The verifier alone
+uses the portable JSON representation.

@@ -6,13 +6,16 @@ import Control.Monad
 import Data.Binary.Get
 import Data.Binary.Put
 import Data.Bits
+import Data.Char (chr)
+import Data.Text qualified as T
+import Data.Text.Encoding qualified as TE
 import Data.ByteString qualified as B
 import Data.ByteString.Base64 qualified as Base64
 import Data.ByteString.Lazy qualified as L
 import Hegel.ShortDeflate qualified as Short
 import Hegel.Stream (width)
 
-data Value = Number !Integer | Flag !Bool | Clone [Value] deriving (Eq,Ord,Show)
+data Value = Number !Integer | Flag !Bool | Bytes B.ByteString | StringValue T.Text | Clone [Value] deriving (Eq,Ord,Show)
 
 encode :: [Value] -> B.ByteString
 encode values = Base64.encode $ L.toStrict $
@@ -20,6 +23,8 @@ encode values = Base64.encode $ L.toStrict $
   where
     raw = runPut (putWord32le (fromIntegral (length values)) >> mapM_ item values)
     packed = if L.length raw <= 128 then maybe (Z.compress raw) L.fromStrict (Short.pack (L.toStrict raw)) else Z.compress raw
+    item (Bytes s) = putWord8 3 >> putWord32le (fromIntegral (B.length s)) >> putByteString s
+    item (StringValue s) = putWord8 4 >> putWord32le (fromIntegral (T.length s)) >> putByteString (TE.encodeUtf32LE s)
     item (Clone xs) = putWord8 5 >> putWord32le (fromIntegral (length xs)) >> mapM_ item xs
     item (Flag b) = putWord8 1 >> putWord8 (if b then 1 else 0)
     item (Number x) = do
@@ -47,6 +52,17 @@ decode input = case Base64.decode input >>= maybe (Left "empty") Right . B.uncon
       when (count > limit `div` 2) (fail "oversized tape")
       replicateM count (item depth)
     item depth = getWord8 >>= \case
+      3 -> do
+        n <- fromIntegral <$> getWord32le
+        when (n > limit) (fail "oversized byte string")
+        Bytes <$> getByteString n
+      4 -> do
+        n <- fromIntegral <$> getWord32le
+        when (n > limit `div` 4) (fail "oversized text")
+        StringValue . T.pack <$> replicateM n (do
+          x <- getWord32le
+          when (x > 0x10ffff || (x >= 0xd800 && x <= 0xdfff)) (fail "invalid scalar")
+          pure (chr (fromIntegral x)))
       5 -> Clone <$> tape (depth+1)
       1 -> Flag . (/=0) <$> getWord8
       0 -> do

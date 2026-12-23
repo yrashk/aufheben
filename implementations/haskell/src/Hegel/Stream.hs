@@ -1,4 +1,4 @@
-module Hegel.Stream (Root, Stream, root, copyPair, child, uniform64, coin, continuation, integer, width) where
+module Hegel.Stream (Root, Stream, Random, word, unit, runDraw, index, pick, root, copyPair, child, uniform64, coin, continuation, integer, width) where
 
 import Control.Monad (replicateM_)
 import Control.Monad.State.Strict (State, runState, state)
@@ -84,13 +84,20 @@ diffuse = sort $ nub [s*(x+d) | x <- landmarks, d <- [-1..1], s <- [-1,1]]
   where landmarks = map bit [16..65] ++ map (10^) [5..19::Int] ++
           [product [1..n] | n <- [9..20]] ++ [510510,6469693230,304250263527210,32589158477190044730]
 
+runDraw :: Random a -> Stream -> (a,Stream)
+runDraw action (Stream s a b c) = (x,Stream t a b c)
+  where (x,t) = runState action s
+
 pick :: [a] -> Random a
-pick xs = do
-  let n = fromIntegral (length xs)
+pick xs = (xs !!) <$> index (length xs)
+
+index :: Int -> Random Int
+index count = do
+  let n = fromIntegral count
       product32 = ((n*) . flip shiftR 32) <$> word
   x <- product32
   y <- if x .&. 0xffffffff > 0x100000000 - n then (+x) . flip shiftR 32 <$> product32 else pure x
-  pure (xs !! fromIntegral (shiftR y 32))
+  pure (fromIntegral (shiftR y 32))
 
 -- Collection markers consume the low byte, unlike ordinary Boolean draws.
 continuation :: Double -> Stream -> (Bool,Stream)
