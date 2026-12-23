@@ -806,3 +806,21 @@ pub fn v1_replay_flag(byte: u8, forced: bool, required: bool) -> Option<bool>
 {
     replay_flag(forced, required, v1_flag(byte))
 }
+
+// A tail swap exchanges two blocks of w integer/flag pairs. Each pair
+// starts with the integer, so the first flag is at element start+1.
+// Forced prefix flags and a forced terminal flag cannot participate.
+#[total]
+pub fn tail_swap(n: u32, minimum: u32, maximum: u32, w: u32) -> Option<u32>
+    ensures { w ≡ 0 → result ≡ None }
+    ensures { 4 < w → result ≡ None }
+    ensures { maximum ≤ n → result ≡ None }
+    ensures { n < 2 * w → result ≡ None }
+    ensures { n + 1 < minimum + 2 * w → result ≡ None }
+    ensures { 0 < w → w ≤ 4 → n < maximum → 2 * w ≤ n → minimum + 2 * w ≤ n + 1 → result ≡ Some (n - 2 * w) }
+    ensures { (start : ℕ) → result ≡ Some start → (start + 2 * w ≡ n) × (minimum ≤ start + 1) × (minimum ≤ start + w) × (start + w < n) × (n < maximum) }
+{
+    if w == 0 || w > 4 || n >= maximum || n < 2 * w { return None; }
+    let start = n - 2 * w;
+    if start + 1 < minimum { None } else { Some(start) }
+}

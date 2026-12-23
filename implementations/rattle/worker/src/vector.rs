@@ -635,6 +635,31 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             .into_iter()
             .chain((x > 1).then_some(x - 1))
     }
+    // After sorting the flags, exchanging adjacent equal-kind blocks
+    // can move the terminal false left by two, three or four elements.
+    // The first changed integer must not make the proposed tape larger.
+    fn swap_tail_blocks(&mut self) -> bool {
+        let n = self.best.len();
+        for width in 2..=4 {
+            let Some(start) =
+                aufheben::tail_swap(n as u32, self.min as u32, self.max as u32, width)
+            else {
+                continue;
+            };
+            let start = start as usize;
+            let middle = start + width as usize;
+            if self.best[start..middle] < self.best[middle..] {
+                continue;
+            }
+            let mut xs = self.best[..start].to_vec();
+            xs.extend_from_slice(&self.best[middle..]);
+            if self.attempt(xs, Reduce) {
+                return true;
+            }
+        }
+        false
+    }
+
     fn coordinated(&mut self) {
         let n = self.best.len();
         for i in 0..n {
@@ -644,6 +669,9 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             }
         }
         if n < self.max && self.attempt(self.best[..n - 1].to_vec(), Reduce) {
+            return;
+        }
+        if self.swap_tail_blocks() {
             return;
         }
         // Reducing a value can make the rest of the tape unnecessary.
@@ -737,6 +765,7 @@ impl<F: FnMut(&[Value], bool) -> bool> Lists<'_, F> {
             }
             if n < self.max {
                 self.attempt(self.best[..n - 1].to_vec(), Reduce);
+                self.swap_tail_blocks();
             }
         }
         for k in 1..self.best.len() {
@@ -1087,4 +1116,21 @@ fn sum_minima_and_exact_replay() {
             ));
         }
     }
+}
+
+#[test]
+fn swap_block_before_lowering_another_integer() {
+    use super::{generate, json};
+    let p = json::parse(
+        r#"{"kind":"list","lo":0,"hi":2,"minimum":3,"maximum":7,"fail_at":8,"fail_through":8}"#,
+    )
+    .unwrap();
+    let run = json::parse(&generate(&p, 8259420802386880836, 1).unwrap()).unwrap();
+    let trace = run.get("trace").unwrap().array().unwrap();
+    assert_eq!(trace.len(), 280);
+    assert_eq!(trace[170].get("draws").unwrap().encode(), "[[0,0,2,2]]");
+    assert_eq!(trace[171].get("draws").unwrap().encode(), "[[0,0,0,2,2,2]]");
+    assert_eq!(aufheben::tail_swap(6, 3, 7, 2), Some(2));
+    assert_eq!(aufheben::tail_swap(6, 4, 7, 2), None);
+    assert_eq!(aufheben::tail_swap(6, 3, 6, 2), None);
 }
