@@ -250,8 +250,8 @@ def profile(p, data, report, items):
             menu.append('<a href="#sample">Property results</a>')
         menu.append(f'<a href="#{key}">{label}</a>')
         if len(headings)>1:
-            toc = ''.join(f'<a href="#{a}">{esc(t)}</a>' for a,t in headings[1:])
-            menu.append(f'<details><summary>Sections ({len(headings)-1})</summary>{toc}</details>')
+            toc = ''.join(f'<a href="#{a}">{esc(t.replace("`", ""))}</a>' for a,t in headings[1:])
+            menu.append(f'<details class="chapters"><summary>{label} sections ({len(headings)-1})</summary>{toc}</details>')
         content.append(f'''<section id="{key}"><div class="docbar"><span class="kicker">{label}</span>
         <a href="{BLOB}/{path.relative_to(ROOT)}">{path.name} ↗</a></div>{html}</section>''')
     baseline = ''
@@ -297,7 +297,10 @@ def profile(p, data, report, items):
     <a href="{TREE}/{source.relative_to(ROOT)}">Source on GitHub ↗</a>
     <a href="{BLOB}/{(folder/p["entry"]).relative_to(ROOT)}">Entry point ↗</a></div>
     {opening}
-    <div class="reading"><aside>{''.join(menu)}{related}</aside>
+    <div class="reading"><aside aria-label="Guide contents">
+    <div class="chapter-search" hidden><label for="chapter-filter">Find a section</label>
+    <input type="search" id="chapter-filter" placeholder="Search headings">
+    <span role="status"></span></div>{''.join(menu)}{related}</aside>
     <div class="prose">{"".join(content[:-1])}<section id="sample"><div class="kicker">Property results</div>
     <div class="workers">{''.join(samples)}</div>
     <p class="note">A match covers all {report["count"]} generated inputs for one property.
