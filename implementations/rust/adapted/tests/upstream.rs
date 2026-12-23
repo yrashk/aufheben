@@ -1,4 +1,6 @@
-// Native test helpers for selected hegeldev/hegel integer tests.
+#[path = "numbers/test_floats.rs"]
+mod test_floats;
+// Native test helpers for selected hegeldev/hegel numeric tests.
 #[path = "numbers/test_integers.rs"]
 mod test_integers;
 

@@ -1366,6 +1366,23 @@
       "case": "Drawing zero bytes records a byte choice. Drawing text from an empty alphabet records no choice. Both values look empty.",
       "body": "**Try it.** Fail immediately after the draw, with shrinking disabled. Replay the saved failure.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"binary\",\"minimum\":0,\"maximum\":0},\"blob\":\"AAEAAAADAAAAAA==\"}\n```\n\nThe Rust reference reads a count of one, a bytes tag and a length of zero. Substitute `AAAAAAA=` and it rejects the missing field. That same zero-choice tape is valid for a text generator with an empty alphabet and both sizes set to zero.\n\n**What changed.** Six paths passed all probes before the fixes. Six more accepted only the nine cases with no choice. The other eighteen rejected every probe. Some workers needed to dispatch these three standalone generator kinds. Others needed native tape support for byte strings and Unicode scalars.\n\nThe [probe](properties/address_replay.py) checks every first draw in the Clojure campaign, the failure event, both raw and compressed envelopes and the exact decoded bytes. It removes the last choice when one exists and requires rejection. These are unconditional failures. They do not test general shrinking.",
       "sized_replay": true
+    },
+    {
+      "id": "F183",
+      "category": "Replay",
+      "title": "A 32-bit float can have a much larger choice on its tape",
+      "case": "At seed 9 the raw choice was negative and too large for binary32. The generator returned a positive finite number. Replay needs the original negative value.",
+      "body": "**Reproduce it.** Draw one unbounded float of width 32 with seed `9`, fail immediately and disable shrinking. Replay the saved failure.\n\n```json\n{\"op\":\"replay\",\"program\":{\"kind\":\"float\",\"width\":32},\"blob\":\"AAEAAAACNQXqTEdiT84=\"}\n```\n\n| What to compare | Expected value |\n| --- | --- |\n| Original binary64 choice | `-1.6922165651346835e69` |\n| Public draw, widened to binary64 | `0x47ed891d20000000` |\n| Replay with a lower bound of zero | Rejected |\n\n**Why the sign changes.** A finite value that overflows binary32 cannot simply be cast to infinity. Hegel uses the mantissa of the raw choice to select a point within the finite range, then rounds it. A worker that saves only the public draw can reproduce its appearance and still accept the wrong tape when the lower bound changes.\n\n**Generation.** The first table covers the 16 paths that supported all nine float families at the time of this comparison. Each ran 2,169 histories, including nine reduced examples. The other 14 paths still lack float coverage.\n\n**Replay.** The second table shows a separate problem. Fourteen of these 16 workers rejected all standalone float probes before the fix. Their request handlers now route single floats to the native replay implementation. Each of the 864 probes checks the raw bits against the choice, replays raw and compressed forms and rejects a missing field. The [boundary cases](properties/float_bounds.py) also test both zero signs, subnormals, infinities and NaN payloads against a changed bound. General shrinking remains outside this comparison.",
+      "matrix": "float-joint-matrix.json",
+      "campaigns": {
+        "rust-floats.json": "864 fresh independent Rust programs",
+        "rust-adapted-floats.json": "576 fresh adapted Rust programs",
+        "float-rank-before.json": "128 historical inputs and two reductions",
+        "float-zero-before.json": "16 signed-zero examples and one reduction",
+        "float-zero-neighbor.json": "192 zero-neighbor cases and one reduction",
+        "java-floats-before.json": "384 historical Java programs and five reductions"
+      },
+      "float_replay": true
     }
   ]
 }

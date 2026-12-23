@@ -265,6 +265,21 @@ class CatalogTest(unittest.TestCase):
             for family in ('ipv4', 'ipv4-boundaries', 'ipv6', 'uuid'):
                 self.assertEqual(ranked['workers'][key][family]['matched'], ranked['count'])
 
+    def test_float_comparisons(self):
+        from build import replay_table, supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+        data = ports(json.loads((DOCS / 'ports.json').read_text()))
+        report = json.loads((directory / 'float-joint-matrix.json').read_text())
+        inputs, workers = supplemental_data(report, directory)
+        self.assertEqual(len(inputs), 2169)
+        self.assertEqual(len({json.dumps(x, sort_keys=True) for x in inputs}), 2165)
+        self.assertEqual(len(workers), 16)
+        self.assertTrue(all(w['matched'] == len(inputs) for w in workers.values()))
+        table = replay_table(directory, data, 'float', ('rust-floats.json',))
+        self.assertEqual(table.count('<td>0 / 864</td>'), 14)
+        self.assertEqual(table.count('<td>864 / 864</td>'), 18)
+        self.assertIn('36 boundary checks', table)
+
     def test_sized_replay_table(self):
         from build import replay_table, supplemental_data
         directory = DOCS.parent / 'properties/reports'

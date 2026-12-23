@@ -1,0 +1,551 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "3c480e6523b30cbaca9b196ae1d01cc58be8269a",
+  "sources": {
+    "float-rank-before.json": {
+      "count": 130,
+      "sha256": "67769849743bee4865d3bed0d13df5b1db315bb147fc7c209a76a56a4a36ae4d",
+      "start": 1440
+    },
+    "float-zero-before.json": {
+      "count": 17,
+      "sha256": "0c76ea525be5412f464de4ccd0f7cb33da0c81268f1a59ea35949658481728f1",
+      "start": 1570
+    },
+    "float-zero-neighbor.json": {
+      "count": 193,
+      "sha256": "b9f8e7a37644ade2a20d5d75bda24cc8879ab683603429fcffffc3075158e3c8",
+      "start": 1587
+    },
+    "java-floats-before.json": {
+      "count": 389,
+      "sha256": "488f1043fcba432818a1b61eb58ea4e2dd920110f6b4f6d0416144ae34ef6d04",
+      "start": 1780
+    },
+    "rust-adapted-floats.json": {
+      "count": 576,
+      "sha256": "4cb69ff8971a34f5302b429707a0a2cf461cf04dffbc6b2f279afc95b7893330",
+      "start": 864
+    },
+    "rust-floats.json": {
+      "count": 864,
+      "sha256": "fc5e4d59981dd6c19ab5102f8531825abdfd57b63f81e26f686893628b7bca68",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "cpp-adapted": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "csharp": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "fsharp": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "go": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "java": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "julia": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "nim": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "python": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "python-frontend": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "racket": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "ruby": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "rust": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "rust-adapted": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    },
+    "typescript": {
+      "float-rank-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 130
+      },
+      "float-zero-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 17
+      },
+      "float-zero-neighbor.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 193
+      },
+      "java-floats-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 389
+      },
+      "rust-adapted-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 576
+      },
+      "rust-floats.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 864
+      }
+    }
+  }
+}

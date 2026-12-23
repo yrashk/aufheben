@@ -1,0 +1,118 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "b66a736a36294f97b38509d1a2e1f2c9b4c2b88f",
+  "sources": {
+    "rust-floats.json": {
+      "count": 864,
+      "sha256": "fc5e4d59981dd6c19ab5102f8531825abdfd57b63f81e26f686893628b7bca68",
+      "start": 0
+    }
+  },
+  "workers": {
+    "cpp": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported replay', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "cpp-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'failure did not reproduce', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "csharp": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'Unsupported operation', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "fsharp": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, \"Unsupported operation (Parameter 'op')\", ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "go": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported replay', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "java": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'java.lang.IllegalArgumentException: Unsupported replay', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "julia": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'ArgumentError: unsupported operation', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "nim": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported replay', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "python": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported replay program', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "python-frontend": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported replay program', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "racket": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'replay: unsupported replay program', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "ruby": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported operation', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "ruby-meganemura-adapted": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'unsupported operation', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    },
+    "rust": {
+      "matched": 864
+    },
+    "rust-adapted": {
+      "matched": 864
+    },
+    "typescript": {
+      "first": {
+        "error": "({'program': {'kind': 'float', 'width': 32}, 'seed': 1270680123051786815}, 'Error: unsupported operation', ('', {'draws': [['f64', '47ea235c40000000']], 'verdict': 'fail', 'phase': 'final', 'choice_nodes': [{'constraints': {'allow_infinity': True, 'allow_nan': True, 'max_value': ['float', 9218868437227405312], 'min_value': ['float', ['integer', '18442240474082181120']], 'smallest_nonzero_magnitude': 1.401298464324817e-45}, 'type': 'float', 'value': 1.8358182141634372e+112, 'was_forced': False}]}, None))",
+        "index": 0
+      },
+      "matched": 0
+    }
+  }
+}

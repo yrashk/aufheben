@@ -3315,3 +3315,30 @@ At 985d98a all 30 paths matched all 45,660 generation comparisons and
 The nine cases without choices had no field to remove. See
 [F182](https://yrashk.com/aufheben/findings.html#F182) for results by
 path. These probes use unconditional failures with shrinking disabled.
+
+### Float widths, replay and changed bounds
+
+At b66a736 both Rust frontends matched nine additional float families.
+Across 30 paths the ranked sample has 26,052 exact matches, 4,188 errors
+or unsupported inputs and no returned trace differences. Fourteen paths
+match 133 families, eight match 142 and eight match all 168. The nine
+float families remain open on 14 paths and 26 clone families on 22 paths.
+
+The [supplemental comparison](properties/README.md#floating-point-generation-and-standalone-replay)
+covers 16 float-capable paths. Each matched 2,169 histories, including
+nine reductions, for 34,704 comparisons. Initially only the two Rust
+paths accepted all 864 standalone replay probes. At 3c480e6 all 16
+passed, for 13,824 matches. All 576 injected boundary choices reproduced
+and the corresponding 576 changed-domain controls were rejected. These
+checks cover unconditional failure replay. General float shrinking and
+broader frontend API compatibility remain open.
+
+The [Rust adaptation](implementations/rust/adapted/README.md#public-float-generators)
+also passed the pinned float test macro for both widths, 24 tests in
+total. After adding builder flags, each Rust path again matched 739
+frozen runs, 25,261 callbacks, 198 failure replays, 2,169 float histories,
+864 replay probes and 36 boundary pairs. With the same two workers,
+repeating the [mixed campaign](properties/README.md#floating-point-generation-and-standalone-replay)
+with `--seed 1452071 --cases 128` yielded 133 matches per path including
+five fixed probes, with 17 raw and 116 compressed tapes. These worker
+counts measure the shared engine. The builder has its own native tests.

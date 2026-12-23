@@ -3911,3 +3911,58 @@ cases with one choice. The other nine have an empty alphabet and no
 choice to remove. Compare [before](reports/sized-replay-before.json)
 with [after](reports/sized-replay-current.json). This does not exercise
 general shrinking of byte or Unicode values.
+
+### Floating-point generation and standalone replay
+
+The [Rust](reports/rust-floats.json) and [adapted Rust](reports/rust-adapted-floats.json)
+campaigns exercise all nine float families with varied callback budgets.
+The [joint comparison](reports/float-joint-matrix.json) adds four historical
+campaigns with nine reduced failures. It retains 2,169 executions and
+2,165 distinct program, seed and budget combinations per worker. The
+sample includes the 16 paths that supported all nine families at b66a736.
+
+The [oracle](oracle.py) checks the unrounded binary64 value against the
+signed interval, including which zero is legal. It checks the minimum
+magnitude, NaN and infinity permissions and the exact bits of the public
+draw. When a finite raw choice overflows binary32, its mantissa selects
+a point in the finite interval before rounding.
+
+The [standalone probe](address_replay.py) reruns each of the 864 Rust
+inputs with a one-call budget and an unconditional failure. It compares
+the recorded choice to the tape bytes, replays both envelopes and requires
+a missing choice to be rejected. Compare [before](reports/float-replay-before.json)
+and [after](reports/float-replay-current.json).
+
+[Boundary probes](float_bounds.py) inject 18 patterns per width. Each
+choice must reproduce on the original domain and fail to reproduce after
+a change to one bound. In particular, the upper bound negative zero
+excludes positive zero. Direct reproduction reports the public draw but
+no choice nodes. The probe reconstructs the expected node from the injected
+bits and constraints and checks the reference projection. A worker error
+alone does not identify the reason the changed domain was rejected.
+
+Use Bash in `properties/` with the [worker arrays](#checking-the-saved-list-regressions)
+and hegeltest 0.6.1 with libhegel 0.53.8. Set `rust` to the directory
+containing the two built binaries.
+
+```bash
+fams=()
+for k in float32 float64 float-adjacent float-bounds float-extremes float-fraction float-normal-seam float-subnormal float-zero; do
+  fams+=(--family "$k")
+done
+python differential.py "${fams[@]}" --cases 96 --seed 1452061 --vary-budget --out /tmp/rust-floats.json --worker "$rust/check"
+python differential.py "${fams[@]}" --cases 64 --seed 1452063 --vary-budget --out /tmp/rust-adapted-floats.json --worker "$rust/check-adapted"
+python mixed_campaign.py --seed 1452062 --cases 96 --unbounded --repeated --seams --worker "$rust/check" --worker "$rust/check-adapted"
+floatargs=()
+for i in "${!ids[@]}"; do
+  case "${ids[i]}" in
+    racket|python|python-frontend|go|ruby|ruby-meganemura-adapted|nim|julia|rust|rust-adapted|cpp|cpp-adapted|java|typescript|csharp|fsharp)
+      floatargs+=(--worker "${ids[i]}" "${cmds[2*i+1]}") ;;
+  esac
+done
+floatcases=(reports/{rust-floats,rust-adapted-floats,float-rank-before,float-zero-before,float-zero-neighbor,java-floats-before}.json)
+python report_matrix.py "${floatcases[@]}" --out /tmp/float-joint.json "${floatargs[@]}"
+python address_replay.py reports/rust-floats.json --jobs 4 --out /tmp/float-replay.json "${floatargs[@]}"
+python float_bounds.py --out /tmp/float-bounds.json "${floatargs[@]}"
+python -m unittest test_float_choices test_float_bounds
+```

@@ -83,3 +83,74 @@ fn signed_and_unsigned_endpoint_round_trip() {
     .settings(Settings::new().test_cases(1))
     .run()
 }
+
+#[test]
+fn float_builder_retains_raw_replay_and_checks_the_predicate() {
+    let blob = "AAEAAAACNQXqTEdiT84=";
+    let mut observed = None;
+    let stale = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        Hegel::new(|tc| {
+            let x = tc.draw(gs::floats::<f32>());
+            observed = Some((x, tc.choices()));
+            assert!(x > 0.);
+        })
+        .reproduce_failure(blob)
+        .run();
+    }))
+    .unwrap_err();
+    assert_eq!(
+        stale.downcast_ref::<&str>(),
+        Some(&"failure did not reproduce")
+    );
+    let (x, choices) = observed.unwrap();
+    assert_eq!((x as f64).to_bits(), 0x47ed891d20000000);
+    assert!(
+        matches!(&choices[..], [hegel::Choice::Float { value, .. }] if *value == -1.6922165651346835e69)
+    );
+}
+
+#[test]
+fn float_flags_and_exclusive_bounds_change_choices() {
+    let tiny = f32::from_bits(1);
+    let single = gs::floats::<f32>()
+        .min_value_exclusive(0.)
+        .max_value_exclusive(f32::from_bits(2));
+    let normal = gs::floats::<f64>()
+        .allow_subnormal(false)
+        .allow_infinity(false)
+        .allow_nan(false);
+    Hegel::new(|tc| {
+        assert_eq!(tc.draw(&single), tiny);
+        let x = tc.draw(&normal);
+        assert!(x.is_normal() || x == 0.);
+        assert!(matches!(&tc.choices()[..], [
+            hegel::Choice::Float {lo,hi,..},
+            hegel::Choice::Float {snm,allow_nan:false,allow_infinity:false,..}
+        ] if *lo==tiny as f64 && *hi==*lo && *snm==f64::MIN_POSITIVE));
+    })
+    .settings(Settings::new().seed(Some(1452070)).test_cases(256))
+    .run();
+}
+
+#[test]
+fn float_builder_rejects_empty_intervals() {
+    for g in [
+        gs::floats::<f64>().min_value(0.).max_value(-0.),
+        gs::floats::<f64>()
+            .min_value_exclusive(0.)
+            .max_value_exclusive(f64::from_bits(1)),
+        gs::floats::<f64>()
+            .min_value(f64::from_bits(1))
+            .max_value(f64::from_bits(2))
+            .allow_subnormal(false),
+        gs::floats::<f64>().min_value(0.).allow_nan(true),
+    ] {
+        assert!(
+            catch_unwind(|| Hegel::new(|tc| {
+                tc.draw(&g);
+            })
+            .run())
+            .is_err()
+        );
+    }
+}

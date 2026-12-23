@@ -450,7 +450,7 @@ json replay_program(const json& p, const std::string& blob) {
     bool counted = p.at("kind")=="counted";
     bool address = address_program(p.at("kind"));
     bool probe = address || p.at("kind")=="binary" || p.at("kind")=="text" ||
-                 p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
+                 p.at("kind")=="float" || p.at("kind")=="characters" || p.at("kind")=="tuple" || p.at("kind")=="tree";
     if (!list && ((!scalar && !counted && !probe) || !supported(p)))
         throw std::invalid_argument("unsupported replay");
     // Capture the completed callback before test() reports a stale failure.

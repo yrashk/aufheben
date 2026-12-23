@@ -10,6 +10,8 @@ struct Domain {
     normal: f64,
     tiny: f64,
     largest: f64,
+    allow_nan: bool,
+    allow_infinity: bool,
     exponent: i32,
     mantissa: u32,
 }
@@ -43,6 +45,8 @@ impl Domain {
             lo,
             hi,
             snm,
+            allow_nan: lo == f64::NEG_INFINITY && hi == f64::INFINITY,
+            allow_infinity: lo == f64::NEG_INFINITY || hi == f64::INFINITY,
             normal,
             tiny,
             largest,
@@ -52,9 +56,10 @@ impl Domain {
     }
     fn valid(&self, x: f64) -> bool {
         if x.is_nan() {
-            return self.lo == f64::NEG_INFINITY && self.hi == f64::INFINITY;
+            return self.allow_nan;
         }
-        x.total_cmp(&self.lo).is_ge()
+        (self.allow_infinity || x.is_finite())
+            && x.total_cmp(&self.lo).is_ge()
             && x.total_cmp(&self.hi).is_le()
             && (x == 0. || x.abs() >= self.snm)
     }
@@ -227,7 +232,7 @@ impl Domain {
                     previous(2f64.powi(k + 1)),
                 )
             }
-            9 if lo == f64::NEG_INFINITY && hi == f64::INFINITY => {
+            9 if self.allow_nan => {
                 let sign = u64::from(flip(r)) << 63;
                 let payload = if flip(r) {
                     1 << 51
@@ -302,7 +307,57 @@ fn band(r: &mut Stream, a: f64, b: f64) -> Option<f64> {
 impl TestCase {
     /// Return the width-rounded draw while retaining the binary64 choice for replay.
     pub fn float(&self, width: u32, lo: f64, hi: f64) -> f64 {
-        let d = Domain::new(width, lo, hi);
+        self.draw_float(Domain::new(width, lo, hi))
+    }
+
+    /// Adapter entry after frontend validation of optional bounds.
+    #[doc(hidden)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn generate_float(
+        &self,
+        width: u32,
+        mut lo: f64,
+        mut hi: f64,
+        allow_nan: bool,
+        allow_infinity: bool,
+        exclude_min: bool,
+        exclude_max: bool,
+        snm: f64,
+    ) -> f64 {
+        if exclude_min {
+            lo = if width == 32 {
+                (lo as f32).next_up() as f64
+            } else {
+                lo.next_up()
+            };
+        }
+        if exclude_max {
+            hi = if width == 32 {
+                (hi as f32).next_down() as f64
+            } else {
+                hi.next_down()
+            };
+        }
+        if !allow_infinity {
+            assert!(lo != f64::INFINITY && hi != f64::NEG_INFINITY);
+            if width == 32 {
+                lo = lo.max(f32::MIN as f64);
+                hi = hi.min(f32::MAX as f64);
+            }
+        }
+        let mut d = Domain::new(width, lo, hi);
+        assert!(snm == d.normal || snm == d.tiny);
+        assert!(
+            lo <= 0. && hi >= 0. || hi >= snm || lo <= -snm,
+            "empty float domain"
+        );
+        d.allow_nan = allow_nan;
+        d.allow_infinity = allow_infinity;
+        d.snm = snm;
+        self.draw_float(d)
+    }
+
+    fn draw_float(&self, d: Domain) -> f64 {
         let mut s = self.0.borrow_mut();
         let value = match s.next() {
             Some(Value::Float(bits)) if d.valid(f64::from_bits(bits)) => f64::from_bits(bits),
@@ -311,8 +366,10 @@ impl TestCase {
             None => s.rng.as_mut().map_or_else(|| d.simplest(), |r| d.sample(r)),
         };
         s.nodes.push(Choice::Float {
-            lo,
-            hi,
+            lo: d.lo,
+            hi: d.hi,
+            allow_nan: d.allow_nan,
+            allow_infinity: d.allow_infinity,
             snm: d.snm,
             value,
         });

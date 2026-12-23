@@ -44,3 +44,26 @@ where
         label: label_from_name(std::any::type_name::<SampledFromGenerator<'a, T>>()),
     }
 }
+
+/// Optionally draw a value, with equal probability of either variant.
+pub struct OptionalGenerator<G, T> {
+    inner: G,
+    label: u64,
+    _phantom: std::marker::PhantomData<fn(T)>,
+}
+impl<T, G: Generator<T>> Generator<Option<T>> for OptionalGenerator<G, T> {
+    fn label(&self) -> u64 {
+        self.label
+    }
+    fn do_draw(&self, tc: &TestCase) -> Option<T> {
+        tc.draw(super::booleans())
+            .then(|| tc.draw_silent(&self.inner))
+    }
+}
+pub fn optional<T, G: Generator<T>>(inner: G) -> OptionalGenerator<G, T> {
+    OptionalGenerator {
+        label: super::combine_labels(&[label_from_name("hegel.optional"), inner.label()]),
+        inner,
+        _phantom: std::marker::PhantomData,
+    }
+}

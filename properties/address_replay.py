@@ -1,6 +1,7 @@
-"""Exercise unshrunk address or sized or floating-point failures, both envelopes and missing fields."""
+"""Check unshrunk failures, both tape envelopes and missing choices."""
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
 import hashlib
 import io
@@ -63,7 +64,10 @@ def main():
     parser.add_argument("reports", type=Path, nargs="+")
     parser.add_argument("--worker", nargs=2, action="append", required=True, metavar=("ID", "CMD"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--jobs", type=int, default=1, help="maximum simultaneous worker processes")
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
     workers = dict(args.worker)
     if len(workers) != len(args.worker):
         parser.error("repeated worker")
@@ -81,7 +85,11 @@ def main():
             parser.error("empty campaign")
         results["sources"][path.name] = dict(start=start, count=len(items)-start,
                                              sha256=hashlib.sha256(raw).hexdigest())
-    for key, command in workers.items():
+
+    # Hegel and its stderr redirection stay on the main thread. Each
+    # native process sees the complete sequence in the original order.
+    def compare(key):
+        command = workers[key]
         row = dict(matched=0)
         with subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               text=True) as worker:
@@ -95,8 +103,11 @@ def main():
             worker.stdin.close()
             if worker.wait():
                 raise RuntimeError(command)
-        results["workers"][key] = row
         print(key, row["matched"], "/", len(items), str(row.get("first", ""))[:180], flush=True)
+        return key, row
+
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        results["workers"] = dict(pool.map(compare, workers))
     args.out.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
     if any("first" in row for row in results["workers"].values()):
         raise SystemExit(1)

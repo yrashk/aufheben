@@ -52,10 +52,17 @@ fn wire(x: f64) -> J {
 }
 fn node(n: Choice) -> J {
     match n {
-        Choice::Float { lo, hi, snm, value } => {
+        Choice::Float {
+            lo,
+            hi,
+            snm,
+            allow_nan,
+            allow_infinity,
+            value,
+        } => {
             json!({"type":"float","value":wire(value),"was_forced":false,
-        "constraints":{"min_value":wire(lo),"max_value":wire(hi),"allow_nan":lo==f64::NEG_INFINITY && hi==f64::INFINITY,
-        "allow_infinity":lo==f64::NEG_INFINITY || hi==f64::INFINITY,"smallest_nonzero_magnitude":snm}})
+        "constraints":{"min_value":wire(lo),"max_value":wire(hi),"allow_nan":allow_nan,
+        "allow_infinity":allow_infinity,"smallest_nonzero_magnitude":snm}})
         }
         Choice::Bytes { lo, hi, value } => {
             json!({"type":"bytes","value":["bytes",STANDARD.encode(value)],"was_forced":false,"constraints":{"min_size":lo,"max_size":hi}})

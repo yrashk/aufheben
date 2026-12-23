@@ -117,7 +117,7 @@ module Portable
 
   def run(request, blob: nil)
     p = request.fetch(:program)
-    fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid binary text characters].include?(p[:kind])
+    fail_always = request[:op] == "replay" && %w[tuple tree ipv4 ipv6 uuid binary text characters float].include?(p[:kind])
     replay = fail_always || (request[:op] == "replay" && %w[list integer affine streams counted].include?(p[:kind]))
     if replay
       blob = request.fetch(:blob)
