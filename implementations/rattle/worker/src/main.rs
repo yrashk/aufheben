@@ -1,5 +1,6 @@
 mod blob;
-mod fixed;
+mod counted;
+mod deflate;
 mod json;
 mod mutation;
 mod shrink;
@@ -290,7 +291,8 @@ fn generate(p: &Json, seed: u64, budget: usize) -> Option<String> {
             }
             "fail" => {
                 if p.get("kind")?.text()? == "counted" {
-                    return None;
+                    result = counted::failure(p, &mut trace, &mut runner, &draw.tape.values)?;
+                    break;
                 }
                 let [Value::Int(initial)] = draw.tape.values.as_slice() else {
                     return None;

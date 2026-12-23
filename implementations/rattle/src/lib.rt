@@ -465,3 +465,17 @@ pub fn element_bound(maximum: u32, count: u32, sized: bool) -> u32
 {
     if sized && count > 0 { maximum / count } else { maximum }
 }
+
+// Shrink continuations can run out of words before a counted callback
+// completes. Compute the usable suffix without forming an overflowing sum.
+#[total]
+pub fn continuation_size(count: u32, present: u32, budget: u32) -> Option<u32>
+    ensures { count < present → result ≡ None }
+    ensures { present + budget ≤ count → result ≡ Some budget }
+    ensures { present ≤ count → count ≤ present + budget → result ≡ Some (count - present) }
+    ensures { present ≤ count → (n : ℕ) × (result ≡ Some n) × (n ≤ budget) × (present + n ≤ count) }
+{
+    if count < present { return None; }
+    let needed = count - present;
+    Some(if budget < needed { budget } else { needed })
+}
