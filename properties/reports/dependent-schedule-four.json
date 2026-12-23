@@ -1,0 +1,92 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "213f13f00eed756713e7a6b36d1a32814b84f54d",
+  "sources": {
+    "dependent-meetings.json": {
+      "count": 192,
+      "sha256": "fea3304b6b41173f1b0c57b662c94f04733463de1c484bd04bd0ba447eb50e11",
+      "start": 0
+    },
+    "dependent-schedule.json": {
+      "count": 42,
+      "sha256": "0e67c4db03e91948e1dcfe9d0788b02e2fec1bb2d5c207249c4fe1577ee67b52",
+      "start": 288
+    },
+    "whole-word-intervals.json": {
+      "count": 96,
+      "sha256": "ee96a164fda90dacde960bef8cd7d0276acd771562b685c7c8456e960eb06ab8",
+      "start": 192
+    }
+  },
+  "workers": {
+    "ada": {
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "dart": {
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "fortran": {
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "pascal": {
+      "dependent-meetings.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 192
+      },
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+--- a/aufheben.f90
++++ b/aufheben.f90
+@@ -52,6 +52,11 @@
+        real(c_double),value :: x
+        real(c_double) :: log2
+      end function
++     function expm1(x) bind(c,name="expm1")
++       use iso_c_binding
++       real(c_double),value :: x
++       real(c_double) :: expm1
++     end function
+   end interface
+   public :: check
+ contains
+@@ -271,36 +276,6 @@
+     end if
+   end function
+
+-  ! SunPro range reduction for positive inverse-CDF tails. See LICENSE.expm1.
+-  ! At large magnitudes a one-ULP difference can move a draw by thousands.
+-  real(dp) function positive_expm1(v)result(value)
+-    real(dp),intent(in)::v
+-    real(dp),parameter::coeff(6)=[-2.0109921818362437e-7_dp,4.008217827329362e-6_dp, &
+-         -7.936507578674879e-5_dp,.0015873015872548146_dp,-.03333333333333313_dp,1.0_dp]
+-    real(dp)::hi,lo,x,c,h,poly,t,e,factor
+-    integer::k,i
+-    k=nint(v*1.4426950408889634_dp)
+-    hi=v-k*.6931471803691238_dp
+-    lo=k*1.9082149292705877e-10_dp
+-    x=hi-lo
+-    c=hi-x-lo
+-    h=.5_dp*x*x
+-    poly=coeff(1)
+-    do i=2,size(coeff)
+-       poly=coeff(i)+h*poly
+-    end do
+-    t=3-poly*.5_dp*x
+-    e=x*(h*((poly-t)/(6-x*t))-c)-c-h
+-    factor=scale(1.0_dp,k)
+-    if(k>56)then
+-       value=(x-e+1)*factor-1
+-    else if(k<20)then
+-       value=(x-e+(1-1/factor))*factor
+-    else
+-       value=(x-(e+1/factor)+1)*factor
+-    end if
+-  end function
+-
+   real(dp) function inverse(u)
+     real(dp),intent(in) :: u
+     real(dp) :: p,y
+@@ -310,7 +285,7 @@
+     end if
+     p=merge(u/alpha,right+(u-edge-beta)/alpha,u<=edge)
+     y=13*((2*p-1)/sqrt(2*p*(1-p)))
+-    inverse=sign(positive_expm1(abs(y)*log(2.0_dp)),y)
++    inverse=sign(expm1(abs(y)*log(2.0_dp)),y)
+   end function
+
+   ! Multiply a uniform 128-bit word by an interval length. Splitting

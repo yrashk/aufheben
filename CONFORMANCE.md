@@ -4174,3 +4174,21 @@ The [ranked sample](properties/reports/matrix.json) remains six histories
 per family. Five paths gained nine float families each. Blood and Clever
 bring the total matching all 170 sampled families to 34 of 43 paths.
 Supplemental histories reuse inputs across checks and earn no extra rank.
+
+### Dependent schedules and large integer draws
+
+At hegeltest 0.6.1 and libhegel 0.53.8, Dart gained six complete sampled
+families, Fortran seven, Ada and Free Pascal two each. Dart now matches
+36 of 170 sampled families. Ada, Fortran and Free Pascal each match 25.
+Each of those three matches only two of six `integer-i128-seam` inputs.
+Pascal's wider bounds apply to scalar generation. Its dependent intervals
+still use 64-bit endpoints.
+
+[Four paths](properties/reports/dependent-schedule-four.json) matched
+192 generated dependent histories, 42 budget checks and 96 wide integer
+cases. [Another 33](properties/reports/dependent-schedule-many.json)
+matched the latter two sets. The same 37 matched the one-draw reduction
+of [the Fortran rounding discrepancy](properties/README.md#reproduce-the-fortran-rounding-difference).
+The [schedule law](properties/dependent_schedule.py) checks equality of
+trace prefixes and the recorded bounds when endpoints coincide.
+These supplemental checks reuse cases and do not change the denominator.

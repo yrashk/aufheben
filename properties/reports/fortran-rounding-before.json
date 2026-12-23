@@ -1,0 +1,41 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "213f13f00eed756713e7a6b36d1a32814b84f54d",
+  "sources": {
+    "fortran-rounding.json": {
+      "count": 97,
+      "sha256": "fe2c218a4a9e190f4dcbe09624b5448d2056a404dc62122796e75c4fd2d856cb",
+      "start": 0
+    }
+  },
+  "workers": {
+    "fortran": {
+      "fortran-rounding.json": {
+        "difference": {
+          "call": 0,
+          "candidate": "-26684357654424297472",
+          "candidate_draws": [
+            [
+              "integer",
+              "-26684357654424297472"
+            ]
+          ],
+          "category": "generate:.choice_nodes",
+          "field": ".choice_nodes[0].value[1]",
+          "index": 0,
+          "rust": "-26684357654424301568",
+          "rust_draws": [
+            [
+              "integer",
+              "-26684357654424301568"
+            ]
+          ]
+        },
+        "differences": 2,
+        "errors": 0,
+        "matched": 95
+      }
+    }
+  }
+}

@@ -2132,6 +2132,23 @@
           "float-nan-payloads.json": "NaN sign and payload at both widths"
         }
       }
+    },
+    {
+      "id": "F237",
+      "category": "Generation",
+      "title": "One rounding step moved a Fortran integer by 4,096",
+      "case": "Draw once between −2⁶⁵ and −2⁶⁴ − 1 with seed 6746062367690146711.",
+      "body": "A 31-case history first diverged at callback 15. Hegel reduced it to a single draw with the same kind of discrepancy. Both numbers fit inside the requested interval. Checking only the bounds would miss it.\n\n| Sampler | Reduced first choice |\n| --- | ---: |\n| Rust reference | −26684357654424301568 |\n| Fortran with system `expm1` | −26684357654424297472 |\n| Fortran with SunPro reduction | −26684357654424301568 |\n\nThe sampler uses an exponential calculation to turn a probability into a large integer. At this magnitude neighboring binary64 values are 4,096 apart. The system function rounded differently on this machine. This is a portability issue in the sampler. It does not establish a defect in the system math library.\n\nThe first table uses the [system function control](properties/fortran-system-expm1.patch) applied to the indicated revision. Its two differences are the original history and its reduction. The follow-up uses the committed workers. [Another 33 paths](properties/reports/fortran-tie-many.json) also matched the reduced draw.",
+      "matrix": "fortran-rounding-before.json",
+      "campaigns": {
+        "fortran-rounding.json": "96 generated intervals plus the reduced example"
+      },
+      "followup": {
+        "matrix": "fortran-rounding-recheck.json",
+        "campaigns": {
+          "fortran-rounding.json": "96 generated intervals plus the reduced example"
+        }
+      }
     }
   ]
 }

@@ -652,6 +652,34 @@ def original_booleans(data):
         <tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def dependent_law(data):
+    filename = 'dependent_schedule.py'
+    source = (ROOT / 'properties' / filename).read_text()
+    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
+                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef))
+    descriptions = {'dependent-schedule.json': 'Seven budgets for each of six dependent intervals',
+                    'whole-word-intervals.json': 'Wide integers and signed boundaries'}
+    return f"""<details class="prose" id="dependent-schedules"><summary>Dependent draws · when two bounds become one</summary>
+    <p>Draw two endpoints, then draw a third number between them.
+    What happens when a later case copies one endpoint over the other?
+    <a href="implementation-dart.html#guide-pick-a-meeting-time-between-two-hours">Try choosing a meeting time in Dart</a>.</p>
+    <table><thead><tr><th>Case</th><th>Endpoints</th><th>Third draw</th><th>Allowed interval</th></tr></thead>
+    <tbody><tr><td>10</td><td>16 and −4</td><td>−3</td><td>−4 through 16</td></tr>
+    <tr><td>11</td><td>16 and 16</td><td>16</td><td>16 only</td></tr></tbody></table>
+    <p>The third draw must record the new bounds even if the previous interval
+    would also allow 16. Repeat with budgets 2, 9, 10, 11, 12 and 31. All shared
+    cases must match exactly. A budget of 1 skips the simplest input and
+    should match the second case of a longer run.</p>
+    <h3>Ada, Dart, Fortran and Pascal</h3>
+    {supplemental_table('dependent-four', 'dependent-schedule-four.json', data,
+                        descriptions | {'dependent-meetings.json': 'Original generated intervals'})}
+    <h3>Other native paths tested</h3>
+    {supplemental_table('dependent-many', 'dependent-schedule-many.json', data, descriptions)}
+    <p>The wide integers provide a separate check on the sampler.
+    <a href="findings.html#F237">See how rounding changed one draw by 4,096</a>.</p>
+    {code}</details>"""
+
+
 def float_interval_law(data):
     directory = ROOT / 'properties/reports'
     labels = worker_labels(data)
@@ -1052,6 +1080,7 @@ def guide(items, branches, source, data):
     {boolean_stream_law(data)}
     {mixed_block_law(data)}
     {address_law(data)}
+    {dependent_law(data)}
     {float_interval_law(data)}
     {interval_law(report)}
     {cumulative(items, labels, report)}

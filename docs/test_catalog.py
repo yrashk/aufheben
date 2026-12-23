@@ -645,6 +645,40 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(len(inputs), 288)
         self.assertEqual(workers, {'rattle': dict(matched=288, differences=0, errors=0)})
 
+    def test_dependent_and_wide_controls(self):
+        from build import supplemental_data
+        directory = DOCS.parent / 'properties/reports'
+
+        def read(name):
+            return supplemental_data(json.loads((directory / f'{name}.json').read_text()), directory)
+
+        paths = {'ada', 'pascal', 'fortran', 'dart'}
+        first, four = read('dependent-schedule-four')
+        other, many = read('dependent-schedule-many')
+        self.assertEqual(set(four), paths)
+        self.assertTrue(paths.isdisjoint(many))
+        self.assertEqual(len(many), 33)
+        self.assertEqual((len(first), len(other)), (330, 138))
+        self.assertEqual(first[-42:], other[:42])
+        self.assertEqual(first[192:288], other[42:])
+        for rows, cases in [(four, first), (many, other)]:
+            for key, row in rows.items():
+                self.assertEqual(row['matched'], len(cases), key)
+        history, before = read('fortran-rounding-before')
+        after, fixed = read('fortran-rounding-recheck')
+        self.assertEqual(history, after)
+        self.assertEqual(history[1:], other[42:])
+        self.assertEqual(history[0]['budget'], 1)
+        self.assertEqual(before['fortran']['differences'], 2)
+        diff = before['fortran']['difference']
+        self.assertEqual(int(diff['candidate']) - int(diff['rust']), 4096)
+        self.assertEqual(set(fixed), paths)
+        self.assertTrue(all(r['matched'] == 97 for r in fixed.values()))
+        reduced, rest = read('fortran-tie-many')
+        self.assertEqual(reduced, history[:1])
+        self.assertEqual(rest.keys(), many.keys())
+        self.assertTrue(all(r['matched'] == 1 for r in rest.values()))
+
     def test_open_float_comparisons(self):
         from build import supplemental_data
         directory = DOCS.parent / 'properties/reports'

@@ -6028,3 +6028,43 @@ Twelve pairs distinguish checking the raw value from checking its
 projection. The tests also simulate a worker that rejects everything.
 [Rattle's compatibility run](reports/float-open-change-compat.json)
 uses `../implementations/rattle/compat-worker.sh` and skips contracts.
+
+### When can the third integer have only one possible value?
+
+[Choose a meeting time in Dart](../implementations/dart/between.dart).
+The first two draws set the bounds for the third. At seed
+`15755400384261513943` with endpoints in −100 through 94, the tenth case
+is `[16, -4, -3]`. The next case is `[16, 16, 16]`. Check the bounds on the
+last choice. Reusing the old interval would still allow the value 16.
+
+[The schedule check](dependent_schedule.py) selects an observed collapse
+from each of six generated families. It compares full traces across
+budgets and treats a one-case run separately. The collapse is observable.
+The trace alone cannot tell us whether copying or chance produced it.
+
+```bash
+python dependent_schedule.py /tmp/dependent-schedule.json
+python -m unittest test_dependent_schedule
+python report_matrix.py reports/dependent-meetings.json reports/whole-word-intervals.json \
+  /tmp/dependent-schedule.json --worker dart 'dart ../implementations/dart/worker.dart' \
+  --out /tmp/meeting-recheck.json
+```
+
+### Reproduce the Fortran rounding difference
+
+The [reduction](reports/fortran-rounding.json) keeps the interval but
+changes the seed and reduces the budget to one. The control below replaces
+the native exponential calculation with the system function in a temporary
+copy. On x86-64 Linux with GNU Fortran 14.2 this reproduced both differences.
+Other math libraries may round differently.
+
+```bash
+control=$(mktemp -d)
+cp ../implementations/fortran/{Makefile,*.f90} "$control"
+patch -d "$control" -p1 < fortran-system-expm1.patch
+make -C "$control"
+make -C ../implementations/fortran
+python report_matrix.py reports/fortran-rounding.json \
+  --worker system "$control/build/worker" \
+  --worker fortran ../implementations/fortran/build/worker --out "$control/comparison.json"
+```

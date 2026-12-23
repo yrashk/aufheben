@@ -20138,7 +20138,7 @@
  "libhegel": "0.53.8",
  "revision": "ef4a6a527a11364943630b7cb5819e02d818f396",
  "revisions": {
-  "ada": "df0ae25071e6dd24501659d45be8e19e477fb633",
+  "ada": "213f13f00eed756713e7a6b36d1a32814b84f54d",
   "blood": "af6660228605f98dc095f563bc4c061c9f592894",
   "clever": "cbb07db099e164ce8f4f14bbbace287c734216cf",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -20148,7 +20148,7 @@
   "cpp-adapted": "02a7908dbb24d98fba764a37c89dc981ab9a40be",
   "csharp": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "dart": "d278ea2596d81e12e1510fc9f8ff2173a5c2e8d8",
-  "fortran": "df0ae25071e6dd24501659d45be8e19e477fb633",
+  "fortran": "213f13f00eed756713e7a6b36d1a32814b84f54d",
   "fsharp": "236fe9011612a0ee8725c48ece12402a6b8752f1",
   "go": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "haskell": "be90067fc45359ec7ffc7ec1486adc07188817b1",
@@ -20162,7 +20162,7 @@
   "ocaml": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "ocaml-adapted": "be90067fc45359ec7ffc7ec1486adc07188817b1",
   "odin": "be90067fc45359ec7ffc7ec1486adc07188817b1",
-  "pascal": "df0ae25071e6dd24501659d45be8e19e477fb633",
+  "pascal": "213f13f00eed756713e7a6b36d1a32814b84f54d",
   "prolog": "af6660228605f98dc095f563bc4c061c9f592894",
   "python": "41cdc253cf3b61b52534715171a3df2cc656285e",
   "racket": "236fe9011612a0ee8725c48ece12402a6b8752f1",
@@ -20981,8 +20981,8 @@
      "index": 654,
      "message": "unsupported Ada program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-int63": {
     "differences": 0,
@@ -20996,12 +20996,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1004,
-     "message": "unsupported Ada program"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -21296,12 +21292,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 643,
-     "message": "unsupported Ada program"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -33520,57 +33512,33 @@
    },
    "dependent": {
     "differences": 0,
-    "error": {
-     "index": 18,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-compact": {
     "differences": 0,
-    "error": {
-     "index": 978,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-edges": {
     "differences": 0,
-    "error": {
-     "index": 234,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-pool": {
     "differences": 0,
-    "error": {
-     "index": 984,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-span": {
     "differences": 0,
-    "error": {
-     "index": 396,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "dependent-unsigned": {
     "differences": 0,
-    "error": {
-     "index": 330,
-     "message": "unsupported program or operation"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "descending-map": {
     "differences": 0,
@@ -33845,8 +33813,8 @@
      "index": 654,
      "message": "unsupported program or operation"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-int63": {
     "differences": 0,
@@ -34156,12 +34124,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 643,
-     "message": "unsupported program or operation"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,
@@ -47537,8 +47501,8 @@
      "index": 654,
      "message": "unsupported Pascal program"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "integer-int63": {
     "differences": 0,
@@ -47552,12 +47516,8 @@
    },
    "integer-seam": {
     "differences": 0,
-    "error": {
-     "index": 1004,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "integer-tag-window": {
     "differences": 0,
@@ -47852,12 +47812,8 @@
    },
    "signed-wide-tail": {
     "differences": 0,
-    "error": {
-     "index": 643,
-     "message": "unsupported Pascal program"
-    },
-    "errors": 3,
-    "matched": 3
+    "errors": 0,
+    "matched": 6
    },
    "sized-draws": {
     "differences": 0,

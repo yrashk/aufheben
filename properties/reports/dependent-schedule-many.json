@@ -1,0 +1,415 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "fadc57967b9de3d7444641b60e332e9108cfe1d0",
+  "sources": {
+    "dependent-schedule.json": {
+      "count": 42,
+      "sha256": "0e67c4db03e91948e1dcfe9d0788b02e2fec1bb2d5c207249c4fe1577ee67b52",
+      "start": 0
+    },
+    "whole-word-intervals.json": {
+      "count": 96,
+      "sha256": "ee96a164fda90dacde960bef8cd7d0276acd771562b685c7c8456e960eb06ab8",
+      "start": 42
+    }
+  },
+  "workers": {
+    "blood": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "clever": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "clojure": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "clojure-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "cpp": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "cpp-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "csharp": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "elixir-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "erlang": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "fsharp": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "go": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "haskell": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "java": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "julia": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "lean": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "nassersala": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "nim": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ocaml": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ocaml-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "odin": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "python-frontend": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "racket": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "ruby-meganemura-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "rust-adapted": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "sbcl": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "semantical": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "typescript": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "v": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    },
+    "zig": {
+      "dependent-schedule.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 42
+      },
+      "whole-word-intervals.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 96
+      }
+    }
+  }
+}
