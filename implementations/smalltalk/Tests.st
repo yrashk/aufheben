@@ -1,4 +1,4 @@
-| square fail sample forced repeated |
+| square fail sample forced repeated values |
 square := Aufheben
     seed: 42 cases: 100
     draw: [:case | case integerFrom: -100 to: 100]
@@ -32,7 +32,7 @@ forced := sample child.
         ifFalse: [self error: 'Leaf constraints lost'].
     plain word = prefixed word ifFalse: [self error: 'Forced prefix advanced stream']].
 repeated := AufhebenBooleanProduct probabilities: #((0.5 0.0) (0.5 1.0)).
-2 timesRepeat: [| values |
+2 timesRepeat: [
     values := OrderedCollection new.
     Aufheben seed: 1 cases: 12 draw: repeated
         check: [:fields | values add: fields. true].
@@ -42,4 +42,10 @@ repeated := AufhebenBooleanProduct probabilities: #((0.5 0.0) (0.5 1.0)).
         ifFalse: [self error: 'Did not restore the forced final flag'].
     (values at: 12) = (values at: 11)
         ifFalse: [self error: 'Incorrect child stream after copy']].
+repeated := AufhebenProduct fields: {{0.5. -5 to: -3}. {0.5. 8 to: 10}}.
+values := OrderedCollection new.
+Aufheben seed: 1 cases: 12 draw: repeated check: [:fields | values add: fields. true].
+(values at: 10) = #((false -4) (true 10)) ifFalse: [self error: 'Mixed source'].
+(values at: 11) = #((false -4) (false 9)) ifFalse: [self error: 'Unrepaired integer'].
+(values at: 12) = #((true -4) (true 10)) ifFalse: [self error: 'Mixed copy cursor'].
 Stdio stdout nextPutAll: 'Pharo property and protocol checks passed'; lf!

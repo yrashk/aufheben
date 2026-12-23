@@ -50,6 +50,16 @@ Aufheben seed: 1 cases: 32
 Nested arrays preserve the field boundaries. The example checks that
 the last flag of each pair keeps its forced value when copied.
 
+For mixed tuples, use an `AufhebenProduct` with probabilities and
+integer intervals. Each interval must have unit step, endpoints in
+[−32768, 32767] and at most 256 values.
+
+```smalltalk
+Aufheben seed: 1 cases: 32
+    draw: (AufhebenProduct fields: {{0.5. -5 to: -3}. {0.5. 8 to: 10}})
+    check: [:pairs | pairs second second between: 8 and: 10]
+```
+
 ## Running the port
 
 Tested on x86-64 Linux with Pharo 13.1.0 snapshot 471805b and VM

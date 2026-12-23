@@ -20,8 +20,8 @@ integer arithmetic.
 
 ## Nested Boolean products
 
-The [protocol adapter](Protocol.st) translates each tuple into a block
-calling `tuple:` on the same case. The result keeps the nested array
+The [protocol adapter](Protocol.st) translates each tuple into a nested
+array of fields for `AufhebenProduct`. The result keeps the nested array
 shape and the observations retain individual leaves in draw order.
 [Tests](Tests.st) compare 32 streams with and without a forced prefix,
 including the next random word and the exact constraints. The worker
@@ -36,3 +36,18 @@ in false into a pair that must end in true. Only the first flag of the
 destination pair changes. Forced values are restored after the raw
 proposal passes the history check. See the [Prolog model](../prolog/products.pl)
 for the shared scheduling rules.
+
+## Copying mixed pairs
+
+Integer and Boolean leaves have distinct span groups. For a repeated
+tuple, the first leaf must have matching constraints. Later fields may
+need repair. An out-of-range integer becomes the neighbor of the valid
+value closest to zero, preferring the positive direction. A singleton
+keeps its only value.
+
+The [regression](Tests.st) uses seed 1 and budget 12 with two fair flags,
+each followed by an integer. The intervals are [−5, −3] and [8, 10].
+Case ten gives `[[false,-4],[true,10]]`. Copying the first pair onto the
+second gives `[[false,-4],[false,9]]` at case eleven. The final draw is
+`[[true,-4],[true,10]]`. The worker matched all 128 mixed histories
+alongside the 480 Boolean histories.

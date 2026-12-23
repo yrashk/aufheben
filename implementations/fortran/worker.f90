@@ -65,7 +65,7 @@ contains
     character(*),intent(in)::s
     character(:),allocatable::json,kind,program,node,value,status,trace,verdict,bounds
     integer(wide)::seed,lo,hi,x,budget,multiple
-    type(boolean_product)::product
+    type(scalar_product)::product
     type(runner)::r
     type(test_case)::tc
     integer::valid,invalid

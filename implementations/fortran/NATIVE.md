@@ -28,7 +28,7 @@ hegeltest 0.6.1 and libhegel 0.53.8.
 ## Tuple generation
 
 [The product module](products.f90) parses the nesting once and records
-a sequence of leaf probabilities and a layout. Each callback uses one
+a sequence of leaf constraints and a layout. Each callback uses one
 case for all leaves. The reported draw follows that layout and the
 choice nodes remain flat. [Native tests](tests.f90) compare a nested
 product with and without a forced prefix, including the next integer
@@ -47,3 +47,18 @@ starting with a fair flag. The second fields are forced false and true
 respectively. Callback ten returns `[[false,false],[true,true]]`.
 Copying the first pair at callback eleven yields
 `[[false,false],[false,true]]`, retaining the required last flag.
+
+## Copying mixed pairs
+
+Integer and Boolean leaves have distinct span groups. For a repeated
+tuple, the first leaf must have matching constraints. Later fields may
+need repair. An out-of-range integer becomes the neighbor of the valid
+value closest to zero, preferring the positive direction. A singleton
+keeps its only value.
+
+The [regression](tests.f90) uses seed 1 and budget 12 with two fair flags,
+each followed by an integer. The intervals are [−5, −3] and [8, 10].
+Case ten gives `[[false,-4],[true,10]]`. Copying the first pair onto the
+second gives `[[false,-4],[false,9]]` at case eleven. The final draw is
+`[[true,-4],[true,10]]`. The worker matched all 128 mixed histories
+alongside the 480 Boolean histories.
