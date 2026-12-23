@@ -4643,3 +4643,18 @@ larger maxima while keeping their generation limit of 65 (F269).
 Fourteen paths pass the small examples but reject some larger maxima.
 Eight more reject counted replay even on the opening example. Later
 checks that depend on an unavailable recording are untested.
+
+### Wide maxima on short recordings
+
+At [87625b8](https://github.com/yrashk/aufheben/commit/87625b8), the
+[eight-step comparison](properties/README.md#when-does-a-reading-become-a-count)
+advanced from 20 to 34 of 42 paths. The same 34 matched both batches of the
+[nine-step division and truncation check](properties/README.md#can-a-short-recording-outlive-the-generation-limit).
+The repaired paths include both C++, OCaml, Rust and Swift frontends,
+C#, F#, Haskell, Lean, Odin and Zig. Each passed 739 fixture histories,
+198 failure replays and both historical counted replay suites.
+
+Ada, COBOL, Dart, Fortran, Lira, Logtalk, Pascal and SWI-Prolog still
+reject the first counted read. The repairs leave generation limits in
+place. The new samples exercise short suffixes only. For example, Zig
+still limits the actual sequence to 127 readings.

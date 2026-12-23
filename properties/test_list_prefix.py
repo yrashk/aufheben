@@ -754,3 +754,95 @@ class ListPrefix(TestCase):
                 self.assertTrue(report['exact_blob'])
                 self.assertEqual(result['replays'], n)
                 self.assertEqual(result['changed'], n)
+
+    def test_count_limits_mutations(self):
+        from copy import deepcopy
+        from count_limits import chain
+        from marker_chain import compare
+
+        steps = chain(67, [2, 1, 33])
+        self.assertEqual([r['program']['hi'] for _, r, _ in steps[:6]], [67, 67, 66, 67, 65, 65])
+        self.assertEqual(payload(steps[-1][1]['blob']), body([2, 1]))
+        rows = [(67, steps)]
+        unsupported = compare(rows, lambda req: {'error': 'unsupported'})['counts']
+        for step in ('missing', 'narrow'):
+            self.assertEqual(unsupported[step], {'untested': 1})
+
+        def trial(change):
+            queue = iter(deepcopy(steps))
+
+            def send(req):
+                name, expected, target = next(queue)
+                while req != expected and name != 'restart':
+                    name, expected, target = next(queue)
+                self.assertEqual(req, expected)
+                if target is None:
+                    return {} if name == change else {'error': 'invalid recording'}
+                event = target['trace'][0]
+                blob = target['result']['blob']
+                if change == name == 'share':
+                    event['choice_nodes'][-1]['constraints']['max_value'] = 67
+                if change == name == 'restore':
+                    blob = req['blob']
+                return dict(event=event, blob=blob)
+
+            return compare(rows, send)['counts']
+
+        self.assertEqual(trial(None), {name: {'exact': 1} for name, _, _ in steps})
+        for change in ('restore', 'share', 'missing', 'narrow'):
+            self.assertNotIn('exact', trial(change)[change])
+
+    def test_count_limits_reports(self):
+        import count_chain
+        import count_limits
+
+        def read(name):
+            return json.loads((REPORTS / (name + '.json')).read_text())
+
+        old, new = [read('count-bound-' + s) for s in ('initial', 'current')]
+        self.assertEqual(old['seed'], new['seed'])
+        repaired = old['workers'].keys()
+        self.assertEqual(len(repaired), 14)
+        self.assertEqual(new['workers'].keys(), repaired)
+        for key, previous in old['workers'].items():
+            finding, = previous['findings']
+            limit = 1025 if key in ('lean', 'odin', 'semantical', 'nassersala') else 66
+            self.assertEqual(finding['reduced']['program']['hi'], limit)
+            current = new['workers'][key]
+            self.assertEqual(previous['inputs'], current['inputs'])
+            self.assertEqual(len(current['inputs']), 16)
+            self.assertEqual((current['failures'], current['findings']), (0, []))
+        for name, source in [('strict', 'counted'), ('shrunk-strict', 'counted-shrunk')]:
+            checked = read('wide-count-' + name)
+            self.assertEqual(checked['workers'].keys(), repaired)
+            for path, digest in checked['sources'].items():
+                self.assertEqual(hashlib.sha256((REPORTS / path).read_bytes()).hexdigest(), digest)
+            expected = read('pharo-' + source + '-strict')['workers']['smalltalk']
+            for result in checked['workers'].values():
+                self.assertEqual(result, expected)
+
+        distinct = set()
+        for suffix, first, second in [('', 8423201, 8423211), ('-fresh', 8423204, 8423212)]:
+            previous = read('count-chain' + suffix)
+            for module, stem, seed in [(count_chain, 'count-chain-wide', first),
+                                       (count_limits, 'count-limits', second)]:
+                rows, digest = module.campaign(seed)
+                report = read(stem + suffix)
+                self.assertEqual((report['seed'], report['sha256']), (seed, digest))
+                self.assertEqual(report['workers'].keys(), previous['workers'].keys())
+                if module is count_limits:
+                    distinct.update((hi, tuple(xs)) for (hi, xs), _ in rows)
+                else:
+                    self.assertEqual(previous['sha256'], digest)
+                exact = set()
+                for key, result in report['workers'].items():
+                    if module is count_chain and key not in repaired:
+                        self.assertEqual(result, previous['workers'][key])
+                    self.assertEqual(list(result['counts']), [s for s, _, _ in rows[0][1]])
+                    for counts in result['counts'].values():
+                        self.assertEqual(sum(counts.values()), len(rows))
+                    if all(c == {'exact': len(rows)} for c in result['counts'].values()):
+                        exact.add(key)
+                self.assertEqual(report['workers'].keys() - exact,
+                                 {'ada', 'cobol', 'dart', 'fortran', 'lira', 'logtalk', 'pascal', 'prolog'})
+        self.assertEqual(len(distinct), 34)

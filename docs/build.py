@@ -1230,25 +1230,24 @@ def affine_history_law(data):
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
-def count_chain_law(data):
+def count_results(data, stem, script, steps, size):
     directory = ROOT / 'properties/reports'
-    reports = [json.loads((directory / f'count-chain{suffix}.json').read_text())
+    reports = [json.loads((directory / f'{stem}{suffix}.json').read_text())
                for suffix in ('', '-fresh')]
-    steps = ('restore', 'sized', 'plain', 'raise', 'cut', 'missing', 'restart', 'narrow')
     labels, profiles = worker_labels(data), profile_links(data)
     keys = reports[0]['workers'].keys()
     require(keys == reports[1]['workers'].keys() <= labels.keys(), 'Missing count chain comparison')
     rows, matched = [], 0
     for key in sorted(keys, key=labels.get):
         groups = [report['workers'][key]['counts'] for report in reports]
-        require(all(tuple(group) == steps and all(sum(g.values()) == 16 for g in group.values())
+        require(all(tuple(group) == steps and all(sum(g.values()) == size for g in group.values())
                     for group in groups), f'Incomplete counted replay for {key}')
         counts = [sum(group[step].get('exact', 0) for group in groups) for step in steps]
-        matched += min(counts) == 32
+        matched += min(counts) == 2 * size
         cells = ''
         for step, exact in zip(steps, counts):
             skipped = sum(group[step].get('untested', 0) for group in groups)
-            missed = 32 - skipped - exact
+            missed = 2 * size - skipped - exact
             note = (f'<br><small>{skipped} untested</small>' if skipped else '')
             if missed:
                 note += f'<br><small>{missed} missed</small>'
@@ -1256,12 +1255,48 @@ def count_chain_law(data):
         name = worker_link(labels[key], key, profiles)
         rows.append(f'<tr><th>{name}</th>{cells}</tr>')
     code = ''
-    for filename in ('count_chain.py', 'marker_chain.py'):
+    for filename in (script, 'marker_chain.py'):
         source = (ROOT / 'properties' / filename).read_text()
         lines = source.splitlines(keepends=True)
         code += ''.join(excerpt(lines, node, node.name, filename)
                         for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
-                        and (filename == 'count_chain.py' or node.name == 'compare'))
+                        and (filename == script or node.name == 'compare'))
+    return matched, rows, code
+
+
+def count_limits_law(data):
+    steps = ('restore', 'share', 'floor', 'raise', 'unshare', 'narrow', 'restart', 'cut', 'missing')
+    matched, rows, code = count_results(data, 'count-limits', 'count_limits.py', steps, 20)
+    return f'''<details class="prose" id="count-limits">
+    <summary>Can a short recording outlive the generation limit? · {matched} of {len(rows)} paths matched every step</summary>
+    <p>Read <code>[2, 1, 33, 66]</code>. The first number asks for two readings.
+    The maximum controls which values are legal. The count tells us how many to read.
+    Try the example in <a href="implementation-cpp.html#guide-why-does-changing-the-maximum-break-replay">C++</a>
+    or <a href="implementation-haskell.html#guide-why-does-changing-the-maximum-break-replay">Haskell</a>.</p>
+    <table><thead><tr><th>Step</th><th>Change</th><th>Expected result</th></tr></thead><tbody>
+    <tr><th>1</th><td>Allow 66 per reading</td><td>Save only 2, 1, 33</td></tr>
+    <tr><th>2</th><td>Share 66 across two readings</td><td>33 still fits exactly</td></tr>
+    <tr><th>3</th><td>Remove any remainder after division</td><td>Same limit per reading. A maximum of 67 would also give 33.</td></tr>
+    <tr><th>4</th><td>Fail only at three readings or more</td><td>Pass with two and keep the recording</td></tr>
+    <tr><th>5</th><td>Allow 65 per reading</td><td>Both readings still fit</td></tr>
+    <tr><th>6</th><td>Share 65</td><td>Reject 33 because the limit fell to 32</td></tr>
+    <tr><th>7</th><td>Restart with the original shared maximum</td><td>Recover 2, 1, 33</td></tr>
+    <tr><th>8</th><td>Read a fixed pair</td><td>Save only 2, 1</td></tr>
+    <tr><th>9</th><td>Read the count again</td><td>Reject the missing second reading</td></tr>
+    </tbody></table>
+    <details><summary>Compare paths · 40 runs per step</summary>
+    <table><thead><tr><th>Path</th>{''.join(f'<th>{i}</th>' for i in range(1, 10))}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p>Each cell counts exact matches. A failed read leaves dependent steps untested.
+    Two batches share six examples and contribute no ranking points.
+    <a href="{BLOB}/properties/reports/count-limits.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/count-limits-fresh.json">Second batch</a></p></details>
+    <details><summary>Read the executable property</summary>{code}</details></details>'''
+
+
+def count_chain_law(data):
+    steps = ('restore', 'sized', 'plain', 'raise', 'cut', 'missing', 'restart', 'narrow')
+    matched, rows, code = count_results(data, 'count-chain-wide', 'count_chain.py', steps, 16)
     return f'''<details class="prose" id="count-chain">
     <summary>When does a reading become a count? · {matched} of {len(rows)} paths matched every step</summary>
     <p>Save <code>[2, 1, 5, 10]</code> as a list. Now let the first number tell
@@ -1287,8 +1322,9 @@ def count_chain_law(data):
     <a href="implementation-java.html#guide-can-two-items-fit-under-a-limit-of-256">Java</a> and
     <a href="implementation-typescript.html#guide-why-does-66-work-when-65-fails">TypeScript</a>.</p>
     <p><a href="{BLOB}/properties/reports/count-chain-before.json">Earlier Pharo and Python results</a> ·
-    <a href="{BLOB}/properties/reports/count-chain.json">First batch</a> ·
-    <a href="{BLOB}/properties/reports/count-chain-fresh.json">Second batch</a></p></details>
+    <a href="{BLOB}/properties/reports/count-chain.json">Before the replay fixes</a> ·
+    <a href="{BLOB}/properties/reports/count-chain-wide.json">First batch</a> ·
+    <a href="{BLOB}/properties/reports/count-chain-wide-fresh.json">Second batch</a></p></details>
     <details><summary>Read the executable property</summary>{code}</details></details>'''
 
 
@@ -2262,6 +2298,7 @@ def guide(items, branches, source, data):
     {supplemental_table('stream-witnesses', 'stream-28.json', data,
                         {'stream-witnesses-28.json': 'Copied streams and smaller failures'})}
     </details>
+    {count_limits_law(data)}
     {count_chain_law(data)}
     {marker_chain_law(data)}
     {variable_marker_law(data)}

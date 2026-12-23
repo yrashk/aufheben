@@ -6854,10 +6854,10 @@ contribute ranking points. CI regenerates the inputs and oracle results,
 checks report digests and deliberately corrupts a bound, a verdict,
 a returned prefix and two refusals.
 
-| Batch | Before the Java and TypeScript repairs | After |
-| --- | --- | --- |
-| 8423201 | [18 of 42](reports/count-chain-initial.json) | [20 of 42](reports/count-chain.json) |
-| 8423204 | [18 of 42](reports/count-chain-fresh-initial.json) | [20 of 42](reports/count-chain-fresh.json) |
+| Batch | Initial | After Java and TypeScript | After 14 more repairs |
+| --- | --- | --- | --- |
+| 8423201 | [18 of 42](reports/count-chain-initial.json) | [20 of 42](reports/count-chain.json) | [34 of 42](reports/count-chain-wide.json) |
+| 8423204 | [18 of 42](reports/count-chain-fresh-initial.json) | [20 of 42](reports/count-chain-fresh.json) | [34 of 42](reports/count-chain-wide-fresh.json) |
 
 [The original Pharo and Python check](reports/count-chain-before.json)
 predates counted replay in Pharo. [count_bound.py](count_bound.py)
@@ -6926,3 +6926,53 @@ for probe in float_bounds float_rounding float_open_replay; do
   python "$probe.py" --worker smalltalk "$w" --out "/tmp/$probe.json"
 done
 ```
+
+### Can a short recording outlive the generation limit?
+
+Read `[2, 1, 33, 66]` as a count followed by two readings. The first replay
+must save only `[2, 1, 33]`. If the readings share a maximum of 66, both fit.
+At 65 the allowance per reading falls to 32. The last reading must now fail.
+Try the [C++ callback](../implementations/cpp/README.md#why-does-changing-the-maximum-break-replay)
+or the [OCaml example](../implementations/ocaml/README.md#why-does-changing-the-maximum-break-replay).
+
+[count_limits.py](count_limits.py) keeps one reading exactly at the division
+boundary. It varies the count from 2 to 12 and samples maxima near 65,
+1,024, 32,768, 65,536 and 2³⁰. A fixed example reaches 2³¹ − 1.
+Each batch uses five anchors and the first 15 distinct new examples from
+24 Hegel cases. The [first](reports/count-limits.json) and
+[second](reports/count-limits-fresh.json) batches contain 34 distinct
+inputs in total. Both matched all nine steps on 34 of 42 paths.
+
+1. Read the count and discard the spare value.
+2. Share the maximum across the readings.
+3. Round the maximum down to a multiple of the count. Each reading still fits.
+4. Raise the failure threshold above the count. Require a passing callback.
+5. Allow one less than the rounded maximum per reading. All readings fit.
+6. Share that smaller maximum. Stop at the first excluded reading.
+7. Reopen the original recording with the original shared maximum.
+8. Read a fixed list that drops the last required reading.
+9. Ask for the counted sequence again. Reject the incomplete recording.
+
+The Python reference raises `DidNotReproduce` for both a passing replay and
+an interrupted draw. We inspect the choices consumed on every callback
+and check whether the draw returned. The portable comparison checks one
+final event, its constraints and the saved bytes for successful reads.
+For an invalid recording it requires a worker error after a positive
+control. Error wording and frontend retry counts are outside this comparison.
+Failed prerequisites leave dependent steps untested. These overlapping
+checks add no ranking points.
+
+```bash
+for seed in 8423211 8423212; do
+  python count_limits.py --seed "$seed" --out "/tmp/limits-$seed.json" \
+    --worker smalltalk ../implementations/smalltalk/worker.sh
+done
+python -m unittest test_list_prefix.ListPrefix.test_count_limits_reports \
+  test_list_prefix.ListPrefix.test_count_limits_mutations
+```
+
+The [14 reduced failures](reports/count-bound-initial.json) and
+[repeat run](reports/count-bound-current.json) use identical zero-count
+inputs. Each repaired path also passed the [128 original recordings](reports/wide-count-strict.json)
+and [64 reduced histories](reports/wide-count-shrunk-strict.json), including
+changed predicates, damaged tapes and the removed-predicate regressions.
