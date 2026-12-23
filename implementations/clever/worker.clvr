@@ -374,6 +374,7 @@ fun generate(req: &JsonValue, defaultBudget: &String): Bytes? {
     val seed = unsigned(token(req,"seed") ?: "") ?: return null
     val budget = unsigned(token(req,"budget") ?: defaultBudget.share()) ?: return null
     if (budget == 0 || budget > 10000) { return null }
+    if (kind == "streams") { return branchResponse(p,seed,budget,null) }
     if (sizedKind(kind)) { return sizedResponse(p,kind,seed,budget) }
     val coin = kind == "boolean" || kind == "weighted"
     if (!coin && kind != "integer" && kind != "affine") { return seriesResponse(p,kind,seed,budget) }
@@ -527,7 +528,7 @@ fun main(io: Io): U8 {
         }
         for (i in 0u64 until 64u64) {
             val seed = mix(47,i)
-            if (!betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
+            if (!branchRoundTrip(seed) || !betweenParents(seed) || !unsignedBounds(seed) || !wideControls(seed) || !seriesControls(seed) || !unicodeRoundTrip(seed)) {
                 io.out.println("Series or Unicode property failed at seed $seed")
                 return 1
             }
@@ -855,6 +856,7 @@ fun Integers.replay(&this, blob: &String, fails: (I64) -> Bool): Bool {
 
 fun replayEvent(p: &JsonValue, blob: &String): Bytes? {
     val kind = token(p,"kind") ?: return null
+    if (kind == "streams") { return branchResponse(p,0,1,blob.share()) }
     if (sizedKind(kind)) { return sizedReplay(p,kind,blob) }
     if (kind == "list" || kind == "counted") { return replaySequence(p,kind,blob) }
     if (kind == "integer" && (signed(token(p,"lo") ?: "") == null ||
@@ -965,11 +967,18 @@ fun distance(x: I64): I64 = if (x < 0) { -x } else { x }
 fun rank(x: I64): U64 = distance(x).truncU64()*2 - if (x > 0) { 1u64 } else { 0u64 }
 
 fun Reducer.probe(&mut this, x: I64, lower: Bool, pred: (I64) -> Bool?): Bool {
-    // The seen choices align with the tail of the trace, starting at
-    // the last confirmation. Repeated probes must not invoke pred again.
+    // Structural interruptions occupy trace entries but have no scalar rank.
     for (i in 0u64 until this.seen.len) {
         if (this.seen[i] == x) {
-            return this.trace[this.trace.len-this.seen.len+i].failed == true
+            var left = this.seen.len-i
+            for (j in 0u64 until this.trace.len) {
+                val t = this.trace[this.trace.len-1-j]
+                if (t.phase != 4) {
+                    left = left-1
+                    if (left == 0) { return t.failed == true }
+                }
+            }
+            return false
         }
     }
     val eligible = lower && !(this.coarse && x == 0)
@@ -1147,11 +1156,11 @@ fun Reducer.runPass(&mut this, pass: U64, pred: (I64) -> Bool?) {
 }
 
 // A sweep promotes all passes that made progress, keeping ties stable.
-fun Reducer.minimize(&mut this, pred: (I64) -> Bool?): I64 {
-    val initial = this.best
-    this.seen.push(initial)
+fun Reducer.minimize(&mut this, depth: U64, pred: (I64) -> Bool?): I64 {
     var order = Buf<U64>()
-    for (i in 0u64 until 7u64) { order.push(i) }
+    order.push(0)
+    if (depth > 0) { order.push(7) }
+    for (i in 1u64 until 7u64) { order.push(i) }
     while (true) decreases (rank(this.best)) {
         var improved = Buf<U64>()
         var idle = Buf<U64>()
@@ -1160,7 +1169,7 @@ fun Reducer.minimize(&mut this, pred: (I64) -> Bool?): I64 {
             val start = this.best
             while (true) decreases (rank(this.best)) {
                 val before = this.best
-                this.runPass(pass,pred)
+                if (pass == 7) { this.interrupt(depth,9) } else { this.runPass(pass,pred) }
                 if (this.best == before || pass == 6) { break }
             }
             if (start != this.best) { improved.push(pass) } else { idle.push(pass) }
@@ -1211,7 +1220,8 @@ fun Integers.checkUsing(&this, seed: U64, budget: U64, suppress: Bool,
             val high = if (hi < 0) { hi-lo } else { hi-origin }
             var reducer = Reducer(this,origin,sign,low,high,lo == 0 && x <= 10,
                                   sign*(x-origin),Buf<I64>(),trace)
-            val best = reducer.minimize(pred)
+            reducer.seen.push(sign*(x-origin))
+            val best = reducer.minimize(0,pred)
             val last = this.trial(best,3,false,pred)
             if (last.failed != true) { return null }
             reducer.trace.push(last)
@@ -1275,16 +1285,39 @@ fun rawBlob(x: I64): String = tapeEncode(integerEnvelope(x))
 // preferring the nearest match and allowing a longer match one byte later.
 data TinyMatch(val length: U64, val distance: U64)
 
-fun tinyMatch(src: &Bytes, pos: U64): TinyMatch {
-    var best = TinyMatch(0,0)
-    // As in zlib, position zero is the empty chain marker.
+fun tinyKey(src: &Bytes, i: U64): U64 =
+    ((src[i].toU64() << 10) ^ (src[i+1].toU64() << 5) ^ src[i+2].toU64()) & 32767u64
+
+// Traverse the miniz hash chain backwards. Count three candidates per
+// probe, stopping the group early on a two-byte suffix match.
+fun tinyMatch(src: &Bytes, pos: U64, initial: U64): TinyMatch {
+    var best = TinyMatch(initial,0)
+    val limit = smaller(258,src.len-pos)
+    if (limit <= initial) { return best }
+    val key = tinyKey(src,pos)
+    var probes = if (initial < 32) { 43u64 } else { 11u64 }
+    var used = 0u64
     for (d in 1u64 until pos) {
-        var n = 0u64
-        for (j in pos until src.len) {
-            if (src[j] != src[j-d]) { break }
-            n = n+1
+        val j = pos-d
+        if (tinyKey(src,j) == key) {
+            used = used+1
+            val k = best.length
+            if (src[j+k-1] == src[pos+k-1] && src[j+k] == src[pos+k]) {
+                var n = 0u64
+                for (offset in 0u64 until limit) {
+                    if (src[pos+offset] != src[j+offset]) { break }
+                    n = n+1
+                }
+                if (n > k) { best = TinyMatch(n,d) }
+                if (n == limit) { break }
+                used = 3
+            }
+            if (used == 3) {
+                probes = probes-1
+                if (probes == 0) { break }
+                used = 0
+            }
         }
-        if (n >= 3 && n > best.length) { best = TinyMatch(n,d) }
     }
     best
 }
@@ -1318,14 +1351,22 @@ fun shortSymbols(src: &Bytes): Buf<Symbol> {
     var items = Buf<Symbol>()
     var pos = 0u64
     while (pos < src.len) decreases (src.len-pos) {
-        val m = tinyMatch(src,pos)
-        if (m.length == 0 || tinyMatch(src,pos+1).length > m.length) {
+        var m = tinyMatch(src,pos,2)
+        while (m.distance > 0 && m.length < 128) decreases (src.len-pos) {
+            val next = tinyMatch(src,pos+1,m.length)
+            if (next.distance == 0) { break }
+            items.push(Symbol(src[pos].toU64(),0,0,false))
+            pos = pos+1
+            m = next
+        }
+        if (m.distance == 0) {
             items.push(Symbol(src[pos].toU64(),0,0,false))
             pos = pos+1
         } else {
             val n = m.length-3
             val a = if (n < 8) { 0u64 } else { bitWidth(n.truncI64())-3 }
-            items.push(Symbol(257+4*a+(n >> a),n,a,false))
+            if (m.length == 258) { items.push(Symbol(285,0,0,false)) }
+            else { items.push(Symbol(257+4*a+(n >> a),n,a,false)) }
             val d = m.distance-1
             val b = if (d < 4) { 0u64 } else { bitWidth(d.truncI64())-2 }
             items.push(Symbol(2*b+(d >> b),d,b,true))
@@ -1458,7 +1499,7 @@ fun TinyWriter.header(&mut this, out: &mut Buf<U8>, literals: &Bytes, distances:
 }
 
 fun tinyEnvelope(envelope: &Bytes, src: &Bytes): String {
-    if (src.len < 16 || src.len > 147) { return tapeEncode(envelope) }
+    if (src.len < 9 || src.len > 300) { return tapeEncode(envelope) }
     var out = Bytes()
     out.append(b"\x01\x78\x9c")
     var bits = TinyWriter(0)
@@ -2743,7 +2784,7 @@ law signedWidth(x: I64): fromMachine(x.toI128()).machine() == x.toI128()
 
 // Arbitrary precision choices use a signed little-endian field. Even for
 // negative powers of two, sign extension is determined by abs(x)-1.
-fun Whole.blob(&this): String {
+fun Whole.envelope(&this): Bytes {
     val magnitude = if (this.negative) { this.plus(fromMachine(1)) } else { this.duplicate() }
     val n = magnitude.bits()/8+1
     var envelope = Bytes.zeros(11)
@@ -2754,6 +2795,11 @@ fun Whole.blob(&this): String {
         val b = if (i < magnitude.digits.len) { magnitude.digits[i] } else { 0u8 }
         envelope.push(if (this.negative) { b ^ 255u8 } else { b })
     }
+    envelope
+}
+
+fun Whole.blob(&this): String {
+    val envelope = this.envelope()
     tinyEnvelope(envelope,envelope.sub(1,envelope.len-1))
 }
 
@@ -2768,7 +2814,11 @@ fun Wide.inspect(&this, blob: &String): Whole? {
     if (start+n > src.len) { return null }
     tape = Tape(start+n)
     if (!tape.skip(src,count-1,100)) { return null }
-    val negative = (src[5] < 5u8 || src[5] == 10u8) && n > 0 && src[start+n-1] >= 128u8
+    this.readWhole(src,start,n,src[5])
+}
+
+fun Wide.readWhole(&this, src: &Bytes, start: U64, n: U64, kind: U8): Whole? {
+    val negative = (kind < 5u8 || kind == 10u8) && n > 0 && src[start+n-1] >= 128u8
     var bytes = Bytes()
     var carry = if (negative) { 1u64 } else { 0u64 }
     for (i in 0u64 until n) {
@@ -2877,3 +2927,390 @@ fun wideCheckControls(): Bool {
     restored.toWire() == negative.toWire() && !g.replay(blob) { x -> target.less(x) }
 }
 law wideFailureReplay(): wideCheckControls()
+
+// Branch IDs follow creation order. Draw indices preserve the callback
+// order even when a later draw returns to a parent or an earlier sibling.
+enum Action { Clone, Flag, Number }
+data Branch(val op: Action, val owner: U64, val index: U64, val bounds: Wide)
+data Plan(val steps: Buf<Branch>, val count: U64, val groups: Buf<Buf<U64>>)
+
+fun stepInteger(step: &JsonValue, i: U64): Whole? {
+    val v = step.at(i) ?: return null
+    if (v.kind() == JsonKind.Arr) {
+        if (((v.at(0) ?: return null).asStr() ?: "") != "integer") { return null }
+        return parseWhole(((v.at(1) ?: return null).asStr() ?: "").utf8)
+    }
+    parseWhole((v.asStr() ?: "").utf8)
+}
+
+fun plan(p: &JsonValue): Plan? {
+    val steps = p.get("steps") ?: return null
+    val lo = parseWhole((token(p,"lo") ?: "").utf8) ?: return null
+    val hi = parseWhole((token(p,"hi") ?: "").utf8) ?: return null
+    if (steps.size() == 0 || steps.size() > 1024 || hi.less(lo)) { return null }
+    var layout = Buf<Branch>()
+    var depths = Buf<U64>()
+    depths.push(0)
+    var draws = 0u64
+    var flags = Buf<U64>()
+    var numbers = Buf<U64>()
+    for (i in 0u64 until steps.size()) {
+        val step = steps.at(i) ?: return null
+        val name = (step.at(0) ?: return null).asStr() ?: return null
+        val owner = unsigned((step.at(1) ?: return null).asStr() ?: "") ?: return null
+        if (owner >= depths.len) { return null }
+        if (name == "clone") {
+            val depth = depths[owner]+1
+            if (depth > 100) { return null }
+            layout.push(Branch(Action.Clone,owner,depths.len,wide(lo,hi)))
+            depths.push(depth)
+        } else {
+            if (name != "int" && name != "boolean") { return null }
+            val op = if (name == "int") { Action.Number } else { Action.Flag }
+            val a = if (step.size() == 4) { stepInteger(step,2) ?: return null } else { lo.duplicate() }
+            val b = if (step.size() == 4) { stepInteger(step,3) ?: return null } else { hi.duplicate() }
+            if (b.less(a)) { return null }
+            if (owner == 0) {
+                if (op == Action.Number) { numbers.push(i) } else { flags.push(i) }
+            }
+            layout.push(Branch(op,owner,draws,wide(a,b)))
+            draws = draws+1
+        }
+    }
+    var groups = Buf<Buf<U64>>()
+    if (flags.len > 1 && numbers.len > 1 && flags[0] < numbers[0]) {
+        groups.push(flags)
+        groups.push(numbers)
+    } else {
+        if (numbers.len > 1) { groups.push(numbers) }
+        if (flags.len > 1) { groups.push(flags) }
+    }
+    Plan(layout,draws,groups)
+}
+
+fun Plan.sample(&this, initial: Case): Buf<Whole>? {
+    var streams = Buf<Case>()
+    streams.push(initial)
+    var values = Buf<Whole>()
+    for (i in 0u64 until this.steps.len) {
+        var s = streams[this.steps[i].owner]
+        if (this.steps[i].op == Action.Clone) {
+            val rng = Stream(s.rng.word(),s.rng.word(),s.rng.word(),s.rng.word())
+            streams.push(Case(rng,s.minimal,s.edge,s.special,s.diffuse))
+        } else if (this.steps[i].op == Action.Flag) {
+            values.push(fromMachine(if (s.boolean(0.5)) { 1i128 } else { 0i128 }))
+        } else {
+            values.push(s.whole(this.steps[i].bounds) ?: return null)
+        }
+        streams[this.steps[i].owner] = s
+    }
+    values
+}
+
+fun Plan.mutate(&this, root: &mut Stream, source: &Buf<Whole>): Buf<Whole> {
+    // Generator and primitive spans share the same draw positions.
+    val group = this.groups[root.index(2*this.groups.len)/2].share()
+    val i = root.index(group.len)
+    val k = root.index(group.len-1)
+    val a = group[i]
+    val b = group[if (k < i) { k } else { k+1 }]
+    if (this.steps[a].bounds.lo.toWire() != this.steps[b].bounds.lo.toWire() || this.steps[a].bounds.hi.toWire() != this.steps[b].bounds.hi.toWire()) {
+        return Buf<Whole>()
+    }
+    var values = source.share()
+    if (((root.word() >> 63) != 0) == (this.steps[a].index < this.steps[b].index)) {
+        values[this.steps[b].index] = source[this.steps[a].index].duplicate()
+    } else { values[this.steps[a].index] = source[this.steps[b].index].duplicate() }
+    values
+}
+
+fun Plan.record(&this, owner: U64, draws: &Buf<Whole>, out: &mut Buf<U8>, depth: U64): Unit decreases (depth) {
+    var count = 0u64
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].owner == owner) { count = count+1 }
+    }
+    putSize(out,count)
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].owner == owner) {
+            if (this.steps[i].op == Action.Clone && depth > 0) {
+                out.push(5u8)
+                this.record(this.steps[i].index,draws,out,depth-1)
+            } else if (this.steps[i].op == Action.Flag) {
+                out.push(1u8)
+                out.push(if (draws[this.steps[i].index].digits.len > 0) { 1u8 } else { 0u8 })
+            } else {
+                val e = draws[this.steps[i].index].envelope()
+                out.append(e.sub(5,e.len-5))
+            }
+        }
+    }
+}
+
+fun Plan.blob(&this, draws: &Buf<Whole>): String {
+    var out = Bytes.zeros(1)
+    this.record(0,draws,out,100)
+    tinyEnvelope(out,out.sub(1,out.len-1))
+}
+
+fun Plan.read(&this, owner: U64, src: &Bytes, tape: &mut Tape, draws: &mut Buf<Whole>, depth: U64): Bool decreases (depth) {
+    var n = tape.size(src) ?: return false
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].owner == owner) {
+            if (n == 0 || tape.at >= src.len) { return false }
+            n = n-1
+            val tag = src[tape.at]
+            tape = Tape(tape.at+1)
+            if (this.steps[i].op == Action.Clone) {
+                if (tag != 5u8 || depth == 0 || !this.read(this.steps[i].index,src,tape,draws,depth-1)) { return false }
+            } else if (this.steps[i].op == Action.Flag) {
+                if (tag != 1u8 || tape.at >= src.len) { return false }
+                draws[this.steps[i].index] = fromMachine(if (src[tape.at] == 0u8) { 0i128 } else { 1i128 })
+                tape = Tape(tape.at+1)
+            } else {
+                if (tag != 0u8 || tape.at >= src.len) { return false }
+                val kind = src[tape.at]
+                val length = tape.integerSize(src) ?: return false
+                if (tape.at+length > src.len) { return false }
+                draws[this.steps[i].index] = this.steps[i].bounds.readWhole(src,tape.at,length,kind) ?: return false
+                tape = Tape(tape.at+length)
+            }
+        }
+    }
+    tape.skip(src,n,depth)
+}
+
+fun Plan.inspect(&this, blob: &String): Buf<Whole>? {
+    val src = decodeTape(blob) ?: return null
+    var tape = Tape(0)
+    var draws = Buf<Whole>()
+    for (i in 0u64 until this.count) { draws.push(fromMachine(0)) }
+    if (!this.read(0,src,tape,draws,100)) { return null }
+    draws
+}
+
+fun branchSpans(coin: Bool, i: U64, end: U64): String {
+    val a = if (coin) { "11831254163728645249" } else { "12151622342271564127" }
+    val b = if (coin) { "14264759746430117512" } else { "4292566895643532246" }
+    "[\"$a\",$i,$end,false],[\"$b\",$i,$end,false]"
+}
+
+fun childNode(nodes: &String, spans: &String): String =
+    "{\"type\":\"clone\",\"value\":[$nodes],\"was_forced\":false,\"constraints\":{\"spans\":[$spans]}}"
+
+fun Plan.nodes(&this, owner: U64, draws: &Buf<Whole>, depth: U64): String decreases (depth) {
+    var nodes = ""
+    var spans = ""
+    var n = 0u64
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].owner == owner) {
+            if (n > 0) { nodes = "$nodes," }
+            if (this.steps[i].op == Action.Clone && depth > 0) {
+                nodes = "$nodes${this.nodes(this.steps[i].index,draws,depth-1)}"
+            } else {
+                val x = draws[this.steps[i].index].duplicate()
+                val coin = this.steps[i].op == Action.Flag
+                val node = if (coin) { boolNode(x.digits.len > 0,0.5) }
+                           else { integerNode(x.toWire(),this.steps[i].bounds.lo.toWire(),this.steps[i].bounds.hi.toWire()) }
+                nodes = "$nodes$node"
+                if (owner > 0) {
+                    if (spans != "") { spans = "$spans," }
+                    spans = "$spans${branchSpans(coin,n,n+1)}"
+                }
+            }
+            n = n+1
+        }
+    }
+    if (owner == 0) { "[$nodes]" } else { childNode(nodes,spans) }
+}
+
+fun Plan.values(&this, draws: &Buf<Whole>): String {
+    var result = ""
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].op != Action.Clone) {
+            val value = draws[this.steps[i].index].duplicate()
+            val token = if (this.steps[i].op == Action.Flag) { "${value.digits.len > 0}" } else { value.toWire() }
+            if (result != "") { result = "$result," }
+            result = "$result$token"
+        }
+    }
+    "[$result]"
+}
+
+fun Plan.event(&this, draws: &Buf<Whole>, phase: &String, fails: Bool, accepted: Bool): String {
+    val values = this.values(draws)
+    val nodes = if (phase == "unreported") { "null" } else { this.nodes(0,draws,100) }
+    val status = if (fails) { "fail" } else { "pass" }
+    val extra = if (phase == "shrink") { ",\"accepted\":$accepted" } else { "" }
+    "{\"phase\":\"$phase\",\"verdict\":\"$status\",\"draws\":$values,\"choice_nodes\":$nodes$extra}"
+}
+
+fun Reducer.interrupt(&mut this, depth: U64, count: U64): Unit {
+    for (i in 0u64 until count) { this.trace.push(Trial(depth.truncI64(),0,4,null,false)) }
+}
+
+fun Reducer.descend(&mut this, level: U64, left: U64, pred: (I64) -> Bool?): Unit decreases (left) {
+    if (left == 0) {
+        this.minimize(level,pred)
+    } else {
+        if (level > 0) { this.interrupt(level,9) }
+        this.interrupt(level+1,1)
+        val start = this.best
+        while (true) decreases (rank(this.best)) {
+            val before = this.best
+            this.descend(level+1,left-1,pred)
+            if (before == this.best) { break }
+        }
+        if (start != this.best) {
+            this.descend(level+1,left-1,pred)
+            if (level > 0) { this.interrupt(level,9) }
+            this.interrupt(level+1,1)
+        }
+    }
+}
+
+fun oneValue(x: &Whole): Buf<Whole> {
+    var values = Buf<Whole>()
+    values.push(x.duplicate())
+    values
+}
+
+fun interruptedEvent(level: U64, leaf: U64): String {
+    val spans = if (level == leaf) { branchSpans(false,0,0) } else { "" }
+    var node = childNode("",spans)
+    for (i in 1u64 until level) { node = childNode(node,"") }
+    "{\"phase\":\"shrink\",\"verdict\":\"interrupted\",\"draws\":[],\"choice_nodes\":[$node],\"accepted\":false}"
+}
+
+// Minimize a chain relative to its nearest endpoint, keeping wide values
+// intact outside the scalar reducer.
+fun Plan.reduce(&this, draws: &Buf<Whole>, out: &mut Buf<U8>, pred: (&Buf<Whole>) -> Bool): Buf<Whole>? {
+    val depth = this.steps.len-1
+    if (depth == 0 || draws.len != 1 || this.steps[depth].op != Action.Number) { return null }
+    for (i in 0u64 until this.steps.len) {
+        if (this.steps[i].owner != i) { return null }
+    }
+    val base = if (this.steps[depth].bounds.hi.negative) { this.steps[depth].bounds.center.plus(fromMachine(1)) }
+               else if (!this.steps[depth].bounds.lo.negative && this.steps[depth].bounds.lo.digits.len > 0) { this.steps[depth].bounds.center.plus(fromMachine(-1)) }
+               else { fromMachine(0) }
+    val span = this.steps[depth].bounds.hi.plus(this.steps[depth].bounds.lo.negated()).machine() ?: return null
+    if (span > MAX.toI128()-5) { return null }
+    val lo = (this.steps[depth].bounds.lo.plus(base.negated()).machine() ?: return null).truncI64()
+    val hi = (this.steps[depth].bounds.hi.plus(base.negated()).machine() ?: return null).truncI64()
+    val x = (draws[0].plus(base.negated()).machine() ?: return null).truncI64()
+    val origin = clamp(0,lo,hi)
+    val sign = if (hi < 0) { -1i64 } else { 1i64 }
+    val low = if (hi < 0) { 0i64 } else { lo-origin }
+    val high = if (hi < 0) { hi-lo } else { hi-origin }
+    var reducer = Reducer(Integers(lo,hi,1,0),origin,sign,low,high,false,
+                          sign*(x-origin),Buf<I64>(),Buf<Trial>())
+    reducer.seen.push(sign*(x-origin))
+    reducer.trace.push(Trial(x,x,1,true,false))
+    reducer.descend(0,depth) { y -> pred(oneValue(base.plus(fromMachine(y.toI128())))) }
+    for (i in 1u64 until reducer.trace.len) {
+        val t = reducer.trace[i]
+        val e = if (t.phase == 4) { interruptedEvent(t.choice.truncU64(),depth) }
+                else { this.event(oneValue(base.plus(fromMachine(t.choice.toI128()))),"shrink",t.failed == true,t.accepted) }
+        out.push(44u8)
+        out.append(e.utf8)
+    }
+    oneValue(base.plus(fromMachine((origin+sign*reducer.best).toI128())))
+}
+
+fun Plan.check(&this, seed: U64, budget: U64, shrink: Bool, pred: (&Buf<Whole>) -> Bool): Bytes? {
+    var root = stream(seed)
+    var out = Bytes()
+    out.append(b"{\"trace\":[")
+    var source = Buf<Whole>()
+    var left = 0u64
+    var seen = hashSetOf<Bytes>()
+    for (i in 0u64 until budget) {
+        var draws = Buf<Whole>()
+        while (left > 0) decreases (left) {
+            left = left-1
+            val candidate = this.mutate(root,source)
+            if (candidate.len > 0 && !seen.contains(this.values(candidate).utf8)) {
+                draws = candidate
+                break
+            }
+        }
+        val initial = root.child(i == 0 && budget > 1)
+        val fresh = draws.len == 0
+        if (fresh) { draws = this.sample(initial) ?: return null }
+        val fails = pred(draws)
+        if (i > 0) { out.push(44u8) }
+        val e = this.event(draws,"generate",fails,false)
+        out.append(e.utf8)
+        if (fails) {
+            val repeats = if (shrink) { 5u64 } else { 4u64 }
+            for (j in 0u64 until repeats) {
+                if (!pred(draws)) { return null }
+                out.push(44u8)
+                out.append(this.event(draws,"unreported",true,false).utf8)
+            }
+            if (shrink) { draws = this.reduce(draws,out,pred) ?: return null }
+            val blob = this.blob(draws)
+            val finalDraws = this.inspect(blob) ?: return null
+            if (!pred(finalDraws)) { return null }
+            val event = this.event(finalDraws,"final",true,false)
+            val result = ",$event],\"result\":{\"status\":\"fail\",\"draws\":${this.values(finalDraws)},\"blob\":\"$blob\"}}"
+            out.append(result.utf8)
+            return out
+        }
+        if (this.groups.len > 0) {
+            seen.add(this.values(draws).utf8)
+            if (fresh && i >= 9) {
+                source = draws
+                left = 5
+            }
+        }
+    }
+    out.append(b"],\"result\":{\"status\":\"pass\"}}")
+    out
+}
+
+fun branchFails(draws: &Buf<Whole>, start: &Whole, stop: &Whole, bounded: Bool): Bool {
+    var sum = fromMachine(0)
+    for (i in 0u64 until draws.len) { sum = sum.plus(draws[i]) }
+    !sum.less(start) && (!bounded || !stop.less(sum))
+}
+
+fun branchResponse(p: &JsonValue, seed: U64, budget: U64, blob: String?): Bytes? {
+    val g = plan(p) ?: return null
+    val threshold = p.get("fail_at") != null
+    val bounded = p.get("fail_through") != null
+    val start = parseWhole((token(p,"fail_at") ?: "0").utf8) ?: return null
+    val stop = parseWhole((token(p,"fail_through") ?: "0").utf8) ?: return null
+    if (blob != null) {
+        val draws = g.inspect(blob) ?: return null
+        val failed = threshold && branchFails(draws,start,stop,bounded)
+        val event = g.event(draws,"final",failed,false)
+        val result = "{\"event\":$event,\"blob\":\"${g.blob(draws)}\"}"
+        var answer = Bytes()
+        answer.append(result.utf8)
+        return answer
+    }
+    g.check(seed,budget,flag(p,"shrink")) { values -> threshold && branchFails(values,start,stop,bounded) }
+}
+
+// Interleave a parent and a nested stream. Serialization groups children
+// structurally, and replay must restore the original callback order.
+fun branchRoundTrip(seed: U64): Bool {
+    val lo = fromMachine(-100)
+    val hi = fromMachine(100)
+    var steps = Buf<Branch>()
+    steps.push(Branch(Action.Clone,0,1,wide(lo,hi)))
+    steps.push(Branch(Action.Number,1,0,wide(lo,hi)))
+    steps.push(Branch(Action.Clone,1,2,wide(lo,hi)))
+    steps.push(Branch(Action.Flag,0,1,wide(lo,hi)))
+    steps.push(Branch(Action.Number,2,2,wide(lo,hi)))
+    steps.push(Branch(Action.Number,1,3,wide(lo,hi)))
+    val g = Plan(steps,4,Buf<Buf<U64>>())
+    var root = stream(seed)
+    val values = g.sample(root.child(false)) ?: return false
+    val blob = g.blob(values)
+    val restored = g.inspect(blob) ?: return false
+    g.values(values) == g.values(restored) && g.blob(restored) == blob &&
+        branchFails(restored,fromMachine(-300),fromMachine(301),true) &&
+        !branchFails(restored,fromMachine(302),fromMachine(302),false)
+}
+law childReplay(seed: U64): branchRoundTrip(seed)

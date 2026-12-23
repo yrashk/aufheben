@@ -73,9 +73,10 @@ room for adjacent probes, so the span cannot exceed 2⁶³ − 6.
 
 **Output tapes.** The short DEFLATE encoder follows the
 [Python implementation](../python/hegel/short_deflate.py) of
-miniz_oxide ([license](LICENSE.miniz)). It searches the entire payload
-with one byte of lookahead. For 16–47 bytes it uses fixed Huffman
-codes, and for 48–147 bytes it builds dynamic tables. Outside that
+miniz_oxide ([license](LICENSE.miniz)). It walks matching three-byte
+hashes in reverse order with a bounded search and lazy lookahead.
+For 9–47 bytes it uses fixed Huffman codes. For 48–300 bytes it builds
+dynamic tables. Outside that
 range or when a code length alphabet needs more than seven bits, it
 emits the raw payload. It also keeps raw bytes on ties. These fallbacks
 can produce a different envelope for the same decoded choices.
@@ -112,3 +113,16 @@ Clever sorts the endpoints of inclusion and exclusion ranges and merges
 adjacent spans. It counts Unicode scalar values, omits surrogates and
 encodes each scalar as a little-endian 32-bit integer on the tape.
 Binary choices carry raw octets. The two tags cannot be interchanged.
+
+**Child streams.** The native `Plan` follows the [V branch engine](../v/hegel/branches.v).
+A clone draws four words from its parent and inherits the distribution
+weights. Direct root draws can be copied after ten valid callbacks.
+Nested draws carry both generator and primitive spans. The tape stores
+each child at its creation point. Reading each leaf back into its original
+draw slot restores callback order even when parents and children alternate.
+Unused records are validated before the replay result is serialized.
+
+Single-integer chains reuse the local scalar reducer. Failed attempts to
+delete a required child leave interrupted callbacks in the trace. The
+reducer skips those entries when consulting cached scalar verdicts.
+Shrinking two or more leaf draws is still unsupported.

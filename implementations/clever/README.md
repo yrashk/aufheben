@@ -171,8 +171,8 @@ The worker supports parity and divisibility rejection and the
 corresponding filter health check. It accepts unsigned 64-bit seeds
 and test budgets from 1 through 10,000.
 Replay accepts raw and zlib envelopes for integers, affine draws,
-integer lists, counted sequences, bytes and Unicode strings. The scalar writer tries zlib for
-payloads of 16–147 bytes and keeps the shorter representation. Failure shrinking currently requires a domain
+integer lists, counted sequences, child streams, bytes and Unicode strings.
+The scalar and child writers try zlib for payloads of 9–300 bytes and keeps the shorter representation. Failure shrinking currently requires a domain
 width of at most 2⁶³ − 6, leaving room for neighbor probes.
 List generation supports up to 1,024 elements and signed 64-bit
 integer bounds. The worker accepts string populations. Collection
@@ -381,3 +381,31 @@ additional characters and exclusions. A reversed range uses only the
 explicit inclusions. The sampler supports up to 1,024 elements and 2,048
 combined inclusion and exclusion entries. Replay requires exactly one
 choice except for an empty text alphabet, which consumes no choices.
+
+## Clone a test case
+
+`Plan.sample` creates independent child streams. A child keeps its own
+position when a parent or sibling draws a value. `Plan.check` accepts a
+Boolean failure predicate on the ordered choices. Boolean choices enter
+the predicate as zero or one. The native law in [worker.clvr](worker.clvr)
+checks tape round trips and changes the predicate to make the failure pass.
+
+```clever
+law childReplay(seed: U64): branchRoundTrip(seed)
+```
+
+```sh
+clever test worker.clvr --law childReplay --n 12 --seed 42
+```
+
+The worker accepts up to 1,024 steps with at most 100 levels of nesting.
+Generation and replay support interleaved Boolean and integer draws.
+Shrinking currently covers a single integer at the end of a chain.
+The following comparison matched 646 histories, including 322 child
+tape compression cases. Run from `properties/` after building the worker.
+
+```bash
+python report_matrix.py reports/{v-streams,stream-mutations,branch-blocks-before,branch-blocks,branch-probe}.json \
+  --worker clever ../implementations/clever/worker --out /tmp/clever-branch-check.json
+python clone_prefix.py --worker clever ../implementations/clever/worker --out /tmp/clever-branch-prefix.json
+```
