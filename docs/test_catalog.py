@@ -1571,9 +1571,13 @@ class CatalogTest(unittest.TestCase):
             sample = json.loads((DOCS.parent/'properties/reports'/filename).read_text())
             self.assertIn(f'/commit/{sample["revision"]}', pages['findings.html'])
             self.assertIn(f'/properties/reports/{filename}', pages['findings.html'])
-        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals', 'total-schedule', 'total-empty', 'total-unit'):
+        for anchor in ('count-chain', 'count-limits', 'count-edit', 'count-span', 'count-schedule', 'count-empty', 'count-single', 'count-pairs', 'count-groups', 'count-totals', 'total-schedule', 'total-empty', 'total-unit', 'total-lower'):
             section = pages['properties.html'].split(f'id="{anchor}">', 1)[1]
             self.assertIn('42 of 42 paths matched every step', section.split('</summary>', 1)[0])
+            if anchor in ('total-unit', 'total-lower'):
+                table = section.split('Compare paths and inspect the test</summary>', 1)[1].split('</table>', 1)[0]
+                self.assertIn('<th>Holdout</th>' if anchor == 'total-unit' else '<th>Values 2–10</th>', table)
+                self.assertEqual(table.count('<td>'), 42 * 4)
         for lang in ('dart', 'lira', 'ada', 'cobol', 'pascal', 'fortran', 'prolog', 'logtalk'):
             target = f'implementation-{lang}.html'
             anchor = {
@@ -1600,6 +1604,7 @@ class CatalogTest(unittest.TestCase):
             (('lira',), 'why-can-a-failing-count-never-occur'),
             (('dart', 'python'), 'which-reading-broke-the-silence'),
             (('racket',), 'keep-one-price'),
+            (('dart', 'python'), 'can-seven-shrink-to-one'),
             (('go',), 'what-if-an-empty-packet-fails'),
             (('dart', 'python'), 'why-try-a-larger-packet-after-reaching-zero'),
             (('logtalk',), 'sell-items-in-pairs'),

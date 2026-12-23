@@ -1,0 +1,1421 @@
+{
+ "hegeltest": "0.6.1",
+ "inputs": [
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423333
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 20,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423333
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423335
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 53,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423335
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423336
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 50,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423336
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423339
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 47,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423339
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423350
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 29,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423350
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423355
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 26,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423355
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423357
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 4,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423357
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423358
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 37,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423358
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423362
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 5,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423362
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423365
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 25,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423365
+  },
+  {
+   "budget": 1,
+   "family": "different-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423379
+  },
+  {
+   "budget": 1,
+   "family": "different-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 58,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423379
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423387
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 26,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423387
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423407
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 50,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423407
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423433
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 47,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423433
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423463
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 12,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423463
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423475
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 65,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423475
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423479
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 10,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423479
+  },
+  {
+   "budget": 1,
+   "family": "same-positive",
+   "program": {
+    "fail_at": 1,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423675
+  },
+  {
+   "budget": 1,
+   "family": "same-bounded",
+   "program": {
+    "fail_at": 1,
+    "fail_through": 27,
+    "hi": 10,
+    "kind": "counted-sum",
+    "lo": 0,
+    "shrink": true,
+    "sized": false
+   },
+   "seed": 8423675
+  }
+ ],
+ "libhegel": "0.53.8",
+ "revision": "4896447b0bb31317151e3a4c7869136eef583fb9",
+ "seed": 8423333,
+ "sha256": "0cbfb72e942e86456f744d60ab97f4de9956153a582b899be716a8d1e421a313",
+ "workers": {
+  "ada": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "blood": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "clever": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "clojure": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "clojure-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "cobol": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "cpp": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "cpp-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "csharp": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "dart": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "elixir": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "elixir-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "erlang": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "fortran": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "fsharp": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "go": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "haskell": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "java": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "julia": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "lean": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "lira": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "logtalk": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "nassersala": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "nim": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "ocaml": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "ocaml-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "odin": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "pascal": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "prolog": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "python": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "python-frontend": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "racket": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "ruby": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "ruby-meganemura-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "rust": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "rust-adapted": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "sbcl": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "semantical": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "smalltalk": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "typescript": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "v": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  },
+  "zig": {
+   "different-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "different-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-bounded": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   },
+   "same-positive": {
+    "differences": 0,
+    "errors": 0,
+    "matched": 9
+   }
+  }
+ }
+}

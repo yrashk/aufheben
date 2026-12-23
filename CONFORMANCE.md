@@ -4895,3 +4895,33 @@ After committing the workers, a [third batch](properties/reports/total-unit-hold
 with seed `6614336215161530687` matched on all 42 paths. Twelve requests
 repeat the fixed examples. The remaining 20 are new. This extra run
 compares generation and shrinking separately from the two replay batches.
+
+### Lower the surviving reading
+
+[Follow both searches](properties/README.md#can-seven-shrink-to-one).
+With seed 275, the packet shrinks from three readings (7, 3, 3) to
+one (7), then to one (1). With seed 8423675 the same improvements
+hide a different search. The initial count of seven lets the runner
+predict that a count of seven alone needs more choices. It avoids
+two interrupted callbacks. Both use budget one and fixed limits 0…10.
+
+At d9d7caa all 42 measured paths rejected all 32 requests in the
+[initial comparison](properties/reports/total-lower-before.json).
+After 4896447 they matched the [larger-reading comparison](properties/total_lower.py)
+at seeds 8423331 and 8423332, including 104 interrupted attempts per
+path across the two batches. Of the 64 runs, 24 began with a single
+reading. The remaining 40 required both improvements.
+
+[Every value](properties/total_values.py) from two through ten also
+faced a matching count and a different count at seed 8423333.
+Across all three batches, 100 comparisons per path cover 86 distinct
+requests. Capping the failure window changed 76 verdicts without
+changing which probes improved the example. All 42 paths matched
+[exact replay](properties/reports/total-lower-replay.json) and the
+changed predicate on all 100 recordings.
+
+This extends the unfiltered threshold-one comparison to positive first
+readings with upper bounds through ten. Seed 2 with fixed bounds 0…10
+and budget one starts with zero, so the failure disappears if we keep
+only the first reading. That case, larger thresholds and filters remain
+outside this subset. Rattle runs separately. No ranking points change.

@@ -1414,7 +1414,7 @@ class ListPrefix(TestCase):
         with self.assertRaisesRegex(ValueError, 'stopped before budget'):
             validate(case['program'], 16, run)
 
-    def check_total_reports(self, stem, examples, first_seed, labels, size, unique):
+    def check_total_reports(self, stem, examples, first_seed, labels, size, unique, extra=()):
         from collections import Counter
         batches, failed = [], 0
         before = json.loads((REPORTS/f'{stem}-before.json').read_text())
@@ -1447,8 +1447,14 @@ class ListPrefix(TestCase):
                 for k in groups:
                     self.assertEqual(before['workers'][name][k]['errors'], size, name)
         self.assertEqual(len(distinct), unique)
-        self.assertEqual(replay['sources'], sources)
         total = sum(map(len, batches))
+        for path in extra:
+            sources[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+            # Supplemental batches here consist entirely of recorded failures.
+            count = len(json.loads(path.read_text())['inputs'])
+            total += count
+            failed += count
+        self.assertEqual(replay['sources'], sources)
         for name, result in replay['workers'].items():
             self.assertEqual(result, dict(replays=failed, changed=failed, skipped=total-failed), name)
         return batches
@@ -1602,3 +1608,69 @@ class ListPrefix(TestCase):
         def requests(report):
             return {json.dumps(c, sort_keys=True) for c in report['inputs']}
         self.assertEqual(len(requests(extra) - requests(first) - requests(fresh)), 20)
+
+    def test_total_lower_controls(self):
+        from copy import deepcopy
+        from total_unit import cycle, validate
+
+        positive, bounded = cycle(275, 10, 1, False, lower=True)
+        _, case, run = positive
+        self.assertEqual(case['seed'], 275)
+        self.assertEqual(run['trace'][0]['draws'], [3, 7, 3, 3])
+        probes = [e for e in run['trace'] if e['phase'] == 'shrink']
+        self.assertEqual(len(probes), 64)
+        self.assertEqual([e['draws'] for e in probes[:6]],
+                         [[0], [1, 7], [1, 0], [7], [7], [1, 1]])
+        self.assertEqual([e['draws'] for e in probes if e['accepted']], [[1, 7], [1, 1]])
+        self.assertEqual(run['result'], bounded[2]['result'])
+        for index in (9, 10):
+            bad = deepcopy(run)
+            bad['trace'].pop(index)
+            with self.assertRaisesRegex(ValueError, 'prefix reduction'):
+                validate(case['program'], 1, bad, lower=True)
+        same, _ = cycle(12, 2, 1, False, lower=True)
+        self.assertEqual(same[2]['trace'][0]['draws'][:2], [2, 2])
+        self.assertFalse(any(e['verdict'] == 'interrupted' for e in same[2]['trace']))
+        bad = deepcopy(run)
+        bad['trace'].pop(-2)
+        with self.assertRaisesRegex(ValueError, 'repair schedule'):
+            validate(case['program'], 1, bad, lower=True)
+
+    def test_total_lower_reports(self):
+        from collections import Counter
+        from total_lower import examples
+        batches = self.check_total_reports('total-lower', examples, 8423331,
+                                           ('positive', 'bounded'), 16, 50,
+                                           extra=(REPORTS/'total-values.json',))
+        for cases, partial, changes in zip(batches, ({1: 48, 2: 4992}, {1: 56, 2: 4296}), (45, 31)):
+            self.assertEqual(Counter(len(e['draws']) for _, _, run in cases for e in run['trace']
+                                     if e['verdict'] == 'interrupted'), partial)
+            self.assertEqual(sum(a['verdict'] != b['verdict']
+                                 for (_, _, x), (_, _, y) in zip(cases[::2], cases[1::2])
+                                 for a, b in zip(x['trace'], y['trace'])), changes)
+
+    def test_total_values_report(self):
+        from total_values import examples
+
+        report = json.loads((REPORTS/'total-values.json').read_text())
+        first = json.loads((REPORTS/'total-lower.json').read_text())
+        self.assertEqual(report['seed'], 8423333)
+        cases = examples(report['seed'])
+        self.assertEqual(report['inputs'], [dict(family=k, **c) for k, c, _ in cases])
+        self.assertEqual(report['sha256'], hashlib.sha256(
+            json.dumps(cases, sort_keys=True).encode()).hexdigest())
+        self.assertEqual(report['workers'].keys(), first['workers'].keys())
+        self.assertEqual(len(cases), 36)
+        for relation in ('same', 'different'):
+            for window in ('positive', 'bounded'):
+                label = f'{relation}-{window}'
+                runs = [run for k, _, run in cases if k == label]
+                self.assertEqual(sorted(r['trace'][0]['draws'][1] for r in runs), list(range(2, 11)))
+                for run in runs:
+                    n, x = run['trace'][0]['draws'][:2]
+                    self.assertEqual(n == x, relation == 'same')
+                    self.assertEqual(run['result']['status'], 'fail')
+                    self.assertEqual(sum(e['draws'] == [x] for e in run['trace']),
+                                     0 if n == x else 2)
+                for name, groups in report['workers'].items():
+                    self.assertEqual(groups[label], dict(matched=9, errors=0, differences=0), name)

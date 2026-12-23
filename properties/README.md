@@ -7523,3 +7523,51 @@ For example, run only the capped window with its replay control.
 python recheck.py reports/total-unit.json --family bounded --replay \
   --exact-blob --check-fixed --worker "python -S ../implementations/python/worker.py"
 ```
+
+### Can seven shrink to one?
+
+Keep the meter rule “all readings must be zero”. This time a packet
+can start with any positive reading. Watch the first two improvements
+in [Dart](../implementations/dart/shorten.dart) or compare both phase
+settings in [Python](../implementations/python/README.md#can-seven-shrink-to-one).
+
+| Seed | Starting tape | First improvement | Attempts at `[7]` | Last improvement |
+| ---: | --- | --- | ---: | --- |
+| 275 | `[3, 7, 3, 3]` | `[1, 7]` | Two | `[1, 1]` |
+| 8423675 | `[7, 7, 3, 1, 9, 3, 4, 0]` | `[1, 7]` | None | `[1, 1]` |
+
+Both examples use a budget of one and fixed limits from zero through
+ten. The same two improvements can hide a difference between searches.
+Deleting the count from `[1, 7]` leaves just `[7]`. The callback asks
+for seven readings and has no choices left. The second run already
+knows from its original packet that a choice must follow the seven.
+The first run discovers the missing input twice.
+[The reference cache](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/exec_cache.rs#L3-L7)
+explains why interrupted attempts never establish a verdict.
+
+[The larger-reading subset](total_lower.py) shares the
+[unit comparison](total_unit.py) and selects first readings above one.
+It verifies the five confirmations, the deletion attempts and the
+second sweep after the remaining reading improves. As before, we
+compare an open failure window with one capped at the initial sum.
+[The value comparison](total_values.py) checks every first reading
+from two through ten against a matching count and a different count.
+Only the pinned runner selects the inputs.
+
+```sh
+w="python -S ../implementations/python/worker.py"
+for seed in 8423331 8423332; do
+  python total_lower.py --seed "$seed" --worker python "$w" --out "/tmp/lower-$seed.json"
+done
+python total_values.py --worker python "$w" --out /tmp/values.json
+python recheck.py reports/total-lower.json reports/total-lower-fresh.json \
+  reports/total-values.json --replay-only --exact-blob --check-fixed --worker "$w"
+python -m unittest test_list_prefix.ListPrefix.test_total_lower_controls \
+  test_list_prefix.ListPrefix.test_total_lower_reports test_list_prefix.ListPrefix.test_total_values_report
+```
+
+Compare [before](reports/total-lower-before.json), [after](reports/total-lower.json),
+[a fresh seed](reports/total-lower-fresh.json), [every value](reports/total-values.json)
+and [replays](reports/total-lower-replay.json). The checks add no
+ranking points. If the first reading is zero, shortening to it alone
+loses the failure. That path remains open.

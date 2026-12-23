@@ -1270,7 +1270,7 @@ def count_results(data, stem, script, steps, size, rerun=None):
     return matched, rows, code
 
 
-def count_comparison(data, stem):
+def count_comparison(data, stem, extra=None):
     def load(suffix):
         path = ROOT / f'properties/reports/{stem}{suffix}.json'
         return json.loads(path.read_text())
@@ -1300,19 +1300,36 @@ def count_comparison(data, stem):
         issues = '<br><small>' + '<br>'.join(details) + '</small>' if details else ''
         return f'<td>{total} / {len(batch["inputs"])}{issues}</td>', not details
 
+    batches = [before, repeat, fresh]
+    heading = ''
+    if extra:
+        title, report = extra
+        supplemental = json.loads((ROOT / f'properties/reports/{report}.json').read_text())
+        require(supplemental['workers'].keys() == repeat['workers'].keys(),
+                f'Missing supplemental results for {stem}')
+        heading = f'<th>{esc(title)}</th>'
+        batches.append(supplemental)
     rows, matched = [], 0
     for key in sorted(repeat['workers'], key=lambda k: (k not in before['workers'], labels[k])):
-        cells, exact = zip(*(score(batch, key) for batch in (before, repeat, fresh)))
+        cells, exact = zip(*(score(batch, key) for batch in batches))
         matched += all(exact[1:])
         rows.append(f'<tr><th>{worker_link(labels[key], key, profiles)}</th>{"".join(cells)}</tr>')
     filename = stem.replace('-', '_') + '.py'
-    source = (ROOT / 'properties' / filename).read_text()
-    code = ''.join(excerpt(source.splitlines(keepends=True), node, node.name, filename)
-                   for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
-                   and node.name in ('programs', 'validate', 'schedule', 'cycle'))
+
+    def snippets(path, names):
+        source = (ROOT / 'properties' / path).read_text()
+        return ''.join(excerpt(source.splitlines(keepends=True), node, node.name, path)
+                       for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)
+                       and node.name in names)
+    if stem == 'total-lower':
+        code = (snippets(filename, ('programs', 'examples'))
+                + snippets('total_unit.py', ('validate', 'cycle'))
+                + snippets('total_values.py', ('programs', 'examples')))
+    else:
+        code = snippets(filename, ('programs', 'validate', 'schedule', 'cycle'))
     summary = f'{matched} of {len(rows)} paths matched every step'
     return summary, f'''
-    <table><thead><tr><th>Path</th><th>Before</th><th>First run</th><th>Fresh seed</th></tr></thead>
+    <table><thead><tr><th>Path</th><th>Before</th><th>First run</th><th>Fresh seed</th>{heading}</tr></thead>
     <tbody>{''.join(rows)}</tbody></table>
     <p><a href="{BLOB}/properties/reports/{stem}-before.json">Before</a> ·
     <a href="{BLOB}/properties/reports/{stem}.json">First run</a> ·
@@ -1431,8 +1448,37 @@ def count_single_law(data):
     {comparison}</details></details>'''
 
 
+def total_lower_law(data):
+    summary, comparison = count_comparison(data, 'total-lower', ('Values 2–10', 'total-values'))
+    return f'''<details class="prose" id="total-lower">
+    <summary>Can seven shrink to one? · {summary}</summary>
+    <p>With seed 275, a maximum of ten and a budget of one, a silent meter
+    reports three readings. Even a single positive reading breaks the rule.
+    Watch the runner simplify the packet in two steps.</p>
+    <table><thead><tr><th>Readings</th><th>Recorded choices</th><th>Why it fails</th></tr></thead>
+    <tbody><tr><td>7, 3, 3</td><td>[3, 7, 3, 3]</td><td>The total is thirteen</td></tr>
+    <tr><td>7</td><td>[1, 7]</td><td>The first reading alone is positive</td></tr>
+    <tr><td>1</td><td>[1, 1]</td><td>One is the smallest positive reading</td></tr></tbody></table>
+    <p>Between the two improvements the runner tries <code>[7]</code> twice.
+    Without the original count, seven becomes the count. Both attempts
+    run out of input before the first reading. Try seed 8423675
+    with the same settings. The original count is seven, so the runner can
+    predict that outcome and skip both attempts.</p>
+    <p>Print each improvement in <a href="implementation-dart.html#guide-can-seven-shrink-to-one">Dart</a>
+    or compare the first and last failures in <a href="implementation-python.html#guide-can-seven-shrink-to-one">Python</a>.</p>
+    <details><summary>Compare paths and inspect the test</summary>
+    <p>The two batches cover 50 distinct requests. A separate
+    <a href="{BLOB}/properties/reports/total-values.json">comparison of all nine starting readings</a>
+    pairs each value from two through ten with equal and unequal counts.
+    The <a href="{BLOB}/properties/reports/total-lower-replay.json">replay check</a>
+    requires exact failure bytes and a passing callback after changing the rule.
+    A zero first reading with a positive total still needs a different reduction.
+    These checks add no ranking points.</p>
+    {comparison}</details></details>'''
+
+
 def total_unit_law(data):
-    summary, comparison = count_comparison(data, 'total-unit')
+    summary, comparison = count_comparison(data, 'total-unit', ('Holdout', 'total-unit-holdout'))
     return f'''<details class="prose" id="total-unit">
     <summary>Which reading broke the silence? · {summary}</summary>
     <p>A disconnected meter should report only zeros. With seed 42 and a budget
@@ -1457,8 +1503,7 @@ def total_unit_law(data):
     20 new requests and 12 repeated examples.</p>
     <p>The <a href="{BLOB}/properties/reports/total-unit-replay.json">replay report</a>
     checks the same failure bytes against both the original rule and a new rule
-    that passes. This subset adds no ranking points. Failures that need more
-    than one reading or a different first reading remain open.</p>
+    that passes. This subset adds no ranking points. See <a href="#total-lower">how larger readings shrink</a>.</p>
     {comparison}</details></details>'''
 
 
@@ -2802,6 +2847,7 @@ def guide(items, branches, source, data):
     {total_schedule_law(data)}
     {total_empty_law(data)}
     {total_unit_law(data)}
+    {total_lower_law(data)}
     {count_span_law(data)}
     {count_edit_law(data)}
     {count_limits_law(data)}
