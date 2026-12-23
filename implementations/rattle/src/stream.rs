@@ -136,7 +136,7 @@ impl Case {
             return Some(lo);
         }
         if self.minimal {
-            return Some(if lo > 0 { lo } else if hi < 0 { hi } else { 0 });
+            return Some(crate::simplest(lo, hi));
         }
         let mut pool = [0i32; 256];
         let mut size = 0;

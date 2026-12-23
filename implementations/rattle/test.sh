@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp src/stream.rs "$tmp/"
+cp src/stream.rs src/tests.rs "$tmp/"
 sed -e '/^#\[total\]$/d' -e '/^    ensures {/d' src/lib.rt > "$tmp/lib.rs"
 cat tests.rs >> "$tmp/lib.rs"
 rustc --edition 2021 --test "$tmp/lib.rs" -o "$tmp/tests"

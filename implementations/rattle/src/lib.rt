@@ -18,3 +18,35 @@ pub fn contains_offset(offset: u32, span: u32) -> bool
 {
     offset <= span
 }
+
+// Hegel's integer tape stores absolute signed values, not pool indices.
+// Keep this independent of the narrower domain supported by generation.
+#[total]
+pub fn replay_integer(lo: i32, hi: i32, value: i32) -> Option<i32>
+    ensures { lo ≤ℤ value → value ≤ℤ hi → result ≡ Some value }
+    ensures { value <ℤ lo → result ≡ None }
+    ensures { hi <ℤ value → result ≡ None }
+    ensures { hi <ℤ lo → result ≡ None }
+{
+    if value < lo {
+        None
+    } else if hi < value {
+        None
+    } else {
+        Some(value)
+    }
+}
+
+// The initial example is the projection of zero onto the interval.
+#[total]
+pub fn simplest(lo: i32, hi: i32) -> i32
+    ensures { lo ≤ℤ hi → (lo ≤ℤ result) × (result ≤ℤ hi) }
+    ensures { pos 0 <ℤ lo → result ≡ lo }
+    ensures { lo ≤ℤ hi → hi <ℤ pos 0 → result ≡ hi }
+    ensures { lo ≤ℤ pos 0 → pos 0 ≤ℤ hi → result ≡ pos 0 }
+{
+    if lo > 0 { lo } else if hi < 0 { hi } else { 0 }
+}
+
+#[cfg(test)]
+mod tests;

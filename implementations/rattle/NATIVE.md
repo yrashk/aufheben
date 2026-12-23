@@ -1,6 +1,6 @@
 # Rattle implementation notes
 
-**From scratch.** This new API has no upstream Hegel frontend. [src/lib.rt](src/lib.rt) is the native entry point. It defines two totality and range contracts and imports [src/stream.rs](src/stream.rs) through Rattle's built-in Rust dialect.
+**From scratch.** This new API has no upstream Hegel frontend. [src/lib.rt](src/lib.rt) is the native entry point. It defines totality, range and replay contracts and imports [src/stream.rs](src/stream.rs) through Rattle's built-in Rust dialect.
 
 **Source evidence.** The local stream follows the Hegel sampling algorithms documented by the [Zig](../zig/src/stream.zig) and [Rust](../rust/src/stream.rs) implementations. The package includes the [Hegel MIT notice](LICENSE.hegel). It calls neither implementation. It initializes four SplitMix64 words, advances xoshiro256++ and consumes the gamma proposals needed to align each small-domain draw with the reference stream. No fixture, Python code, Rust engine or foreign library is linked into the sampler.
 

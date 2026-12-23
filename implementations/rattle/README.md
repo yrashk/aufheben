@@ -20,9 +20,9 @@ The budget determines whether to start at the simplest example. With budget one,
 
 ## What the contracts say
 
-Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. Both functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
+Rounding a generated value can take its offset just outside a legal range. The [contract](src/lib.rt) for `cap_offset` requires the returned offset to stay within the span, preserve every legal offset and map an overshoot to the last legal value. During replay, clipping an invalid offset would conceal a mismatch. The separate `contains_offset` contract specifies the exact accept and reject cases. For absolute integer choices, `replay_integer` specifies identity inside the inclusive interval and rejection below, above or on reversed bounds. The `simplest` clauses specify projection of zero for ordered endpoints. These functions are marked `#[total]`, asking the checker to establish termination and freedom from panics. The [proof module](proofs/Lib.antt) selects Rattle's default automation.
 
-**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The test environment had a 16 GiB memory limit. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
+**The native build and proofs are unverified.** The official compiler bootstrap needs 32 GiB of memory. The initial environment had a 16 GiB memory limit. No claim about a Rattle executable or discharged proof obligations follows from the compatibility checks below.
 
 ## Native build to reproduce
 
@@ -43,7 +43,7 @@ These targets request the normal proof checks. The upstream research preview is 
 ./test.sh --fresh
 ```
 
-The script strips only the two `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.100.1, including the unchanged stream module. Four tests cover budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
+The script strips only the `#[total]` annotations and the `ensures` lines into a temporary file. It compiles the executable statements with rustc 1.99.1, including the unchanged stream module. Five tests cover signed replay boundaries, budget handling, invalid inputs, non-consuming draws and the distinction between projection and rejection. The Rust-only test transport receives parameters and prints generated values. Python compares the results separately.
 
 The compatibility harness matched **5,568 draws in 174 frozen runs** and **5,006 draws in 256 additional runs**. Hegel generated the latter programs, 64-bit seeds and budgets from master seed 1452057 with hegeltest 0.6.1 and libhegel 0.53.8. These comparisons cover fair booleans and small integers. Rattle's own floating-point library could differ in the gamma accept/reject decisions.
 
