@@ -20140,7 +20140,7 @@
  "revisions": {
   "ada": "d1df63623beed46e121d53a88d9b38c3e101f7df",
   "blood": "1e1111589d38fc058952f9c9f9124dea05970aa7",
-  "c": "57bc346d31708473096d5c363051bda3ce5d9042",
+  "c": "11355cb4d4b7991b3fd5e2f79474b9a7a93f7808",
   "clever": "1e1111589d38fc058952f9c9f9124dea05970aa7",
   "clojure": "79ee4c9783457df17621a01b7111b89cc37b7852",
   "clojure-adapted": "79ee4c9783457df17621a01b7111b89cc37b7852",
@@ -22429,11 +22429,11 @@
    "bigint": {
     "differences": 0,
     "error": {
-     "index": 996,
+     "index": 998,
      "message": "unsupported"
     },
-    "errors": 6,
-    "matched": 0
+    "errors": 4,
+    "matched": 2
    },
    "binary": {
     "differences": 0,
@@ -23153,12 +23153,8 @@
    },
    "integer-i128-seam": {
     "differences": 0,
-    "error": {
-     "index": 654,
-     "message": "unsupported"
-    },
-    "errors": 4,
-    "matched": 2
+    "errors": 0,
+    "matched": 6
    },
    "integer-int63": {
     "differences": 0,
@@ -23402,12 +23398,8 @@
    },
    "signed-cardinality": {
     "differences": 0,
-    "error": {
-     "index": 990,
-     "message": "unsupported"
-    },
-    "errors": 6,
-    "matched": 0
+    "errors": 0,
+    "matched": 6
    },
    "signed-endpoints": {
     "differences": 0,

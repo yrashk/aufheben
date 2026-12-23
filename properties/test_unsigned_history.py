@@ -4,6 +4,7 @@ import json
 import unittest
 
 from test_wide_replay import DIRECTORY, report
+import cardinality_history as seam
 import unsigned_history as unsigned
 import wide_interval_history as wide
 
@@ -16,6 +17,27 @@ class WordHistories(unittest.TestCase):
     def test_signed_tails(self):
         self.check_campaign(wide, 'wide-interval-history', 12, (1480301, 1480477), 138,
                             'positive positive_replay positive_repair negative negative_replay negative_repair')
+
+    def test_cardinality(self):
+        self.check_campaign(seam, 'cardinality-history', 12, (1481001, 1481137), 138,
+                            'positive positive_replay positive_repair negative negative_replay negative_repair')
+        control = report('cardinality-history-control')
+        self.assertEqual(control['sha256'], report('cardinality-history')['sha256'])
+        for step, group in control['workers']['c-low-byte'].items():
+            expected = {'exact': 12} if '_' in step else {'exact': 3, 'generate:.choice_nodes': 9}
+            self.assertEqual(group['counts'], expected)
+        for sign in (False, True):
+            xs = [2**127-1, 2**127, 2**127]
+            if sign:
+                xs = [-v-1 for v in xs]
+            self.assertTrue(seam.crosses(xs, sign))
+            self.assertFalse(seam.crosses([*xs[:2], xs[0]], sign))
+            self.assertFalse(seam.crosses([xs[1]]*3, sign))
+        a, b = report('c-cardinality-1481201')['batches']
+        self.assertEqual((a['family'], b['family']), ('integer-i128-seam', 'signed-cardinality'))
+        for batch in (a, b):
+            self.assertEqual((len(batch['inputs']), batch['failures']), (80, 0))
+            self.assertGreater(len({r['budget'] for r in batch['inputs']}), 1)
 
     def check_campaign(self, module, name, count, seeds, distinct, names):
         inputs = set()
@@ -30,7 +52,12 @@ class WordHistories(unittest.TestCase):
             for suffix in (['-fresh'] if fresh else ['-before', '']):
                 data = report(name+suffix)
                 self.assertEqual((data['seed'], data['examples'], data['sha256']), (seed, examples, digest))
-                self.assertEqual(set(data['workers']), {'c', 'lua', 'java', 'python', 'python-frontend'})
+                expected = {'c', 'lua', 'java', 'python', 'python-frontend'}
+                if module is seam:
+                    expected.add('racket')
+                    self.assertTrue(any(r['count'] == 2 for r in examples))
+                    self.assertTrue(any(r['count'] > 2**64 for r in examples))
+                self.assertEqual(set(data['workers']), expected)
                 for worker, groups in data['workers'].items():
                     self.assertEqual(set(groups), set(names.split()))
                     blocked = worker == 'lua' or (worker == 'c' and suffix == '-before')
@@ -63,7 +90,8 @@ class WordHistories(unittest.TestCase):
             self.assertEqual(group['counts'], expected)
 
     def test_rechecks(self):
-        for name, count in [('c-dependent-wide', 477), ('c-wide-rounding', 193)]:
+        for name, count in [('c-dependent-wide', 477), ('c-wide-rounding', 193),
+                            ('c-cardinality-recheck', 454)]:
             data = report(name)
             self.assertEqual(sum(s['count'] for s in data['sources'].values()), count)
             for file, source in data['sources'].items():

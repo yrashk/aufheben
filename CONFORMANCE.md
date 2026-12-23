@@ -5229,3 +5229,32 @@ python differential.py --vary-budget --cases 36 --seed 1480559 --family signed-w
   --family integer-seam --family integer-upper-seam --family signed-endpoints \
   --family signed-cardinality --out /tmp/wide.json --worker ../implementations/c/build/worker
 ```
+
+### C and the signed cardinality boundary
+
+[The dependent law](properties/README.md#signed-cardinality-across-a-dependent-interval)
+covers both signs, changed predicates and exact recordings. C with GCC
+14.2.0 now matches 144/144, as do Racket, Java and both native Python
+paths. Lua has 48 generation errors and 96 replay errors. The [historical
+recheck](properties/reports/c-cardinality-recheck.json) matches 454/454
+including reductions (453 distinct requests). The [fresh varied-budget
+campaign](properties/reports/c-cardinality-1481201.json) matches 160/160.
+These supplemental checks do not enter the ranked matrix.
+
+C moved from 304 to 316 matches among 1,020 matrix inputs. The gains
+were four integer-i128-seam, six signed-cardinality and two bigint cases.
+704 errors remain, including four bigint programs beyond signed 192 bits.
+F297 retains the original failure. Compilers without 192-bit support
+still reject that interval. Rebuild callers for the new result size.
+The native worker still excludes failure searches beyond 64-bit coordinates.
+
+From properties with hegeltest 0.6.1 and libhegel 0.53.8, run
+
+```sh
+python report_matrix.py reports/c-wide-1480559.json reports/signed-cardinality-before.json \
+  reports/signed-cardinality-extra.json reports/v-cardinality.json \
+  --worker c ../implementations/c/build/worker --out /tmp/cardinality-recheck.json
+python differential.py --vary-budget --cases 80 --seed 1481201 \
+  --family integer-i128-seam --family signed-cardinality \
+  --out /tmp/cardinality.json --worker ../implementations/c/build/worker
+```

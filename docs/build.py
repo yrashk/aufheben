@@ -1253,6 +1253,14 @@ def word_history_laws(data):
          'Choose a value between endpoints on opposite sides of 2⁶³. Move the interval to the '
          'top of the unsigned range. Independently shrink a filtered scalar, requiring both a '
          'rejected attempt and an accepted change. Raise the threshold on its saved minimum.'),
+        ('cardinality-history', 12, 138,
+         'positive positive_replay positive_repair negative negative_replay negative_repair',
+         'Which sampler handles two values across the signed 128-bit limit?',
+         'Even two choices can require the large-integer sampler. Draw endpoints on opposite '
+         'sides and require the dependent choice to cross the limit. Reflect the interval '
+         'and check a changed predicate on each recording. '
+         f'Taking the <a href="{BLOB}/properties/reports/cardinality-history-control.json">wrong byte</a> '
+         'changed nine histories per sign but left all 48 replays intact.'),
         ('wide-interval-history', 12, 138,
          'positive positive_replay positive_repair negative negative_replay negative_repair',
          'Do opposite integer tails produce the same offsets?',
@@ -1261,6 +1269,9 @@ def word_history_laws(data):
          f'A <a href="{BLOB}/properties/reports/wide-interval-history-control.json">truncated width</a> '
          'changed three histories on each side while all 48 replay requests still matched.')]:
         steps = steps.split()
+        links = (history_links(slug, 'All six paths') if slug == 'cardinality-history' else
+                 history_links(slug, 'C, Java, Lua and both Python paths') + '<br>' +
+                 history_links('racket-'+slug, 'Racket'))
         matched, rows, code = history_results(data, slug, count, steps)
         headers = ''.join(f'<th>{esc(step.replace("_", " "))}</th>' for step in steps)
         sections.append(f'''<details class="prose" id="{slug}">
@@ -1269,8 +1280,7 @@ def word_history_laws(data):
         <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
         <p>Each cell counts exact matches in {2*count} trials. The two seeds cover {distinct} distinct
         requests per path outside the ranking. Lua returned errors on every request.</p>
-        <p>{history_links(slug, 'C, Java, Lua and both Python paths')}<br>
-        {history_links('racket-'+slug, 'Racket')}</p>
+        <p>{links}</p>
         <details><summary>Read the executable law</summary>{code}</details></details>''')
     return ''.join(sections)
 

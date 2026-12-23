@@ -8101,3 +8101,39 @@ cc -I. -std=c11 -O2 -ffp-contract=off build/short-width.c worker.c -ljson-c -lm 
 cd ../../properties
 python wide_interval_history.py --worker c-short-width ../implementations/c/build/short-width --out /tmp/control.json
 ```
+
+## Signed cardinality across a dependent interval
+
+[cardinality-history](cardinality_history.py) complements the existing
+signed-cardinality family. The pinned [sampler dispatch](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L866-L888)
+selects by endpoint representation. Even the F297 two-value interval uses
+[large-integer sampling](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/core/state.rs#L1104-L1256).
+Vary cardinality near powers of two, the number below the seam, seed and
+budget. Reflect with −x − 1 to preserve signed width. Keep only shapes
+where both signs reach a crossing. Validate all dynamic constraints and
+budget completion, then replay the actual crossing triple.
+
+| Subsets of cardinality-history | Independent constraint |
+|---|---|
+| positive, negative | The endpoints straddle the signed limit and the last value lies beyond it. |
+| positive_replay, negative_replay | Reproduce the selected triple at an inclusive failure threshold. |
+| positive_repair, negative_repair | Raise the threshold by one, preserving the choices and V1 recording. |
+
+Use the same worker arguments as unsigned-history and add Racket, or
+run any one worker. Omit the subset for all six steps. Compare
+[before](reports/cardinality-history-before.json), [same inputs](reports/cardinality-history.json)
+and [fresh](reports/cardinality-history-fresh.json). Seeds 1481001 and
+1481137 give 144 executions and 138 distinct requests per path.
+The [low-byte control](reports/cardinality-history-control.json) changes
+18 generated traces and zero replays. Keep controls outside the score.
+
+```sh
+python cardinality_history.py --seed 1481137 --subset negative_repair \
+  --worker c ../implementations/c/build/worker --out /tmp/cross.json
+cd ../implementations/c
+cp hegel.c build/low-byte.c
+sed 's/word(s) >> 32/word(s) >> 0/' big.inc >build/big.inc
+cc -I. -O2 -ffp-contract=off -std=c11 worker.c build/low-byte.c -ljson-c -lm -lz -o build/low-byte
+cd ../../properties
+python cardinality_history.py --worker c-low-byte ../implementations/c/build/low-byte --out /tmp/control.json
+```

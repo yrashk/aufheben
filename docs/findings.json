@@ -2566,9 +2566,9 @@
     {
       "id": "F297",
       "category": "Integers",
-      "title": "C rejects an interval crossing the signed 128-bit maximum",
+      "title": "Crossing the signed 128-bit maximum changes the C sampler",
       "case": "Seed 3904735234891811106, budget one, bounds 2¹²⁷ − 1 through 2¹²⁷.",
-      "body": "**Open.** The [reduced two-value interval](properties/reports/c-wide-1480559.json) needs an endpoint beyond the worker’s signed 128-bit domain. All 36 signed-cardinality requests returned unsupported."
+      "body": "The [reduced two-value interval](properties/reports/c-wide-1480559.json) needs an endpoint beyond the earlier worker’s signed 128-bit domain. All 36 signed-cardinality requests returned unsupported. With 192-bit compiler support the C worker now matches [all 454 historical executions](properties/reports/c-cardinality-recheck.json). The [new law](properties/reports/cardinality-history.json) also crosses both limits within a single dependent callback. Lua still returns errors. The C fallback build remains limited to 128 bits."
     }
   ]
 }

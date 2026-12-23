@@ -1,0 +1,51 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "11355cb4d4b7991b3fd5e2f79474b9a7a93f7808",
+  "sources": {
+    "c-wide-1480559.json": {
+      "count": 181,
+      "sha256": "7ad2db2a5abd7256a6020e29d7102b65e977aa3f0f1f78fcbd665ae60ff87614",
+      "start": 0
+    },
+    "signed-cardinality-before.json": {
+      "count": 97,
+      "sha256": "f040352720c5f9d627ed01facfc4b88478f38de441612ed3a91eee7ec9b48d47",
+      "start": 181
+    },
+    "signed-cardinality-extra.json": {
+      "count": 48,
+      "sha256": "0d6e2817737fb2612d2bd1d4ae61bf17a574ec3395c328341ac6772df1b2c9e8",
+      "start": 278
+    },
+    "v-cardinality.json": {
+      "count": 128,
+      "sha256": "440873feee4c65ed307bfba8ef5711bf14696c550af47e18d9ea7b5e1d72f59e",
+      "start": 326
+    }
+  },
+  "workers": {
+    "c": {
+      "c-wide-1480559.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 181
+      },
+      "signed-cardinality-before.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 97
+      },
+      "signed-cardinality-extra.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 48
+      },
+      "v-cardinality.json": {
+        "differences": 0,
+        "errors": 0,
+        "matched": 128
+      }
+    }
+  }
+}
