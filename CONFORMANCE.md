@@ -3956,7 +3956,10 @@ After the catalog expanded to 170 families, the 178859c worker matched
 223 of 1,020 inputs across the same 29 complete families. It reported
 797 unsupported inputs and no differing returned traces.
 
-With Rattle included, the merged sample covers 34 paths and 34,680
-comparisons. It records 33,727 matches. Thirty-one paths matched all
-170 sampled families, two matched 157 each and Rattle matched 29.
+At 285c778 the native Rattle worker matched 260 inputs across 37 complete
+families, with 760 unsupported and no differing responses. A separate
+[seven-family campaign](properties/reports/rattle-wide.json) matched 224
+varied-budget programs. The merged sample covers 34 paths and 34,680
+comparisons. It records 33,764 matches. Thirty-one paths matched all
+170 sampled families, two matched 157 each and Rattle matched 37.
 Earlier results retain the cohorts tested at their recorded revisions.

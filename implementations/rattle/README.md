@@ -51,9 +51,9 @@ correctness claim for their bodies.
 
 Separately, all eight native library tests and seven worker tests passed.
 The standalone verifier matched 477 of 739 frozen generation histories,
-skipped 262 and matched all 198 failure replays. The [native matrix](../../properties/reports/matrix.json)
-records 223 matches, 797 unsupported responses and zero differing responses
-over 1,020 requests after expanding to 170 families. All six inputs matched in 29 families.
+skipped 262 and matched all 198 failure replays. The later [native matrix](../../properties/reports/matrix.json)
+at 285c778 records 260 matches, 760 unsupported responses and zero differing responses
+over 1,020 requests after expanding to 170 families. All six inputs matched in 37 families. The new native build passed 22 tests and checked 32 total declarations. It matched 479 frozen generation histories, skipped 260 and matched all 198 failure replays.
 The [fresh native campaign](../../properties/reports/rattle-native.json)
 matched all 608 programs in 19 families. The native worker matched all
 12 earlier dependent cases and the reduced mutation witness as well.

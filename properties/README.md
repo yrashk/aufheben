@@ -5462,3 +5462,15 @@ python differential.py --seed 13767128339819841347 --vary-budget --cases 32 \
   --family sparse --family window --family divisible --family exhausted \
   --out /tmp/rattle-fresh.json --worker ../implementations/rattle/bazel-bin/worker/worker
 ```
+
+At 285c778 the [signed interval campaign](reports/rattle-wide.json) matched
+224 fresh programs. The oracle and worker compared complete generation
+and shrink traces and final results including failure blobs. Reproduce with
+
+```sh
+python differential.py --seed 738516930041 --cases 32 --vary-budget \
+  --family unsigned-threshold --family sparse-threshold --family divisible-window \
+  --family offset-threshold --family negative-window --family crossing-window \
+  --family descending-map --out /tmp/rattle-wide.json \
+  --worker ../implementations/rattle/bazel-bin/worker/worker
+```
