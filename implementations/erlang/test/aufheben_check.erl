@@ -82,12 +82,34 @@ generator(#{<<"kind">> := <<"branch">>,<<"parts">> := Parts}) ->
 generator(#{<<"kind">> := <<"tuple">>,<<"parts">> := Parts}) ->
     hegel_gen:tuple([generator(P) || P <- Parts]).
 
+streams(TC,#{<<"steps">> := Steps,<<"lo">> := Low,<<"hi">> := High}) ->
+    {_,Total} = lists:foldl(fun
+        ([<<"clone">>,I],{Handles,Sum}) ->
+            Child = hegel:clone(maps:get(I,Handles)),
+            {Handles#{map_size(Handles) => Child},Sum};
+        ([Op,I|Bounds],{Handles,Sum}) ->
+            Gen = case {Op,Bounds} of
+                {<<"boolean">>,[]} -> hegel_gen:boolean();
+                {<<"int">>,[]} -> hegel_gen:integer(Low,High);
+                {<<"int">>,[L,H]} -> hegel_gen:integer(L,H)
+            end,
+            X = case hegel:draw(maps:get(I,Handles),Gen) of
+                true -> 1; false -> 0; V -> V
+            end,
+            {Handles,Sum+X}
+    end,{#{0 => TC},0},Steps),
+    Total.
+
+scalar_chain([[<<"clone">>,I]|Tail],I) -> scalar_chain(Tail,I+1);
+scalar_chain([[<<"int">>,I|_]],I) when I > 0 -> true;
+scalar_chain(_,_) -> false.
+
 run(#{<<"program">> := Input}=Req) ->
     P = decode(Input),
     Replay = case maps:get(<<"op">>,Req,<<"run">>) of <<"run">> -> false; <<"replay">> -> true end,
     Kind = maps:get(<<"kind">>,P),
     ListReplay = Replay andalso Kind == <<"list">>,
-    case Replay andalso lists:member(Kind,[<<"integer">>,<<"affine">>,<<"counted">>])
+    case Replay andalso lists:member(Kind,[<<"integer">>,<<"affine">>,<<"counted">>,<<"streams">>])
          andalso not is_integer(maps:get(<<"fail_at">>,P,undefined)) of
         true -> error(missing_replay_threshold);
         false -> ok
@@ -96,11 +118,12 @@ run(#{<<"program">> := Input}=Req) ->
         true -> error(missing_list_threshold);
         false -> ok
     end,
-    (supported(P) orelse ListReplay) orelse error(unsupported),
-    DrawFn = case Kind == <<"counted">> of
-        true ->
+    (supported(P) orelse ListReplay orelse (Replay andalso Kind == <<"streams">>)) orelse error(unsupported),
+    DrawFn = case Kind of
+        <<"streams">> -> fun(TC) -> streams(TC,P) end;
+        <<"counted">> ->
             fun(TC) -> length(hegel:draw_counted(TC,maps:get(<<"hi">>,P),maps:get(<<"sized">>,P,false))) end;
-        false ->
+        _ ->
             G = generator(P),
             fun(TC) -> hegel:draw(TC,G) end
     end,
@@ -123,6 +146,7 @@ run(#{<<"program">> := Input}=Req) ->
     end,
     R = make_ref(), put(R,[]),
     Opts = #{test_cases => maps:get(<<"budget">>,Req,32),print_blob => false,
+             shrink => Kind /= <<"streams">> orelse maps:get(<<"shrink">>,P,false),
              suppress_filter => maps:get(<<"suppress_filter">>,P,false),
              observe => fun(E) -> put(R,[E|get(R)]) end},
     try
@@ -174,6 +198,9 @@ verify(Path) ->
     true = N > 0,
     io:format("~p runs, ~p callbacks, ~p replays, ~p skipped~n",[N,C,B,S]).
 
+supported(#{<<"kind">> := <<"streams">>,<<"shrink">> := true,<<"steps">> := Steps}) ->
+    scalar_chain(Steps,0);
+supported(#{<<"kind">> := <<"streams">>}) -> true;
 supported(#{<<"kind">> := <<"counted">>,<<"lo">> := 0,<<"hi">> := H}) -> is_integer(H) andalso H >= 0;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := 2,<<"maximum">> := 2,<<"lo">> := 0}) -> true;
 supported(#{<<"kind">> := <<"list">>,<<"minimum">> := A,<<"maximum">> := B,<<"lo">> := 0})

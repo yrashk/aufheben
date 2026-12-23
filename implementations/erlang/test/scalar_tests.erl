@@ -508,3 +508,65 @@ unused_text_replay_test() ->
     end,[16#d800,16#110000,16#ffffffff]),
     Short = base64:encode(<<Prefix/binary,0:24>>),
     ?assertError(function_clause,hegel_tape:decode(Short)).
+
+clone_interleaving_test() ->
+    Ref = make_ref(),
+    G = hegel_gen:integer(0,255),
+    Body = fun(TC) ->
+        Child = hegel:clone(TC),
+        X = hegel:draw(TC,G),
+        Other = hegel:clone(TC),
+        Grand = hegel:clone(Child),
+        Flag = hegel:draw(Child,hegel_gen:boolean()),
+        A = hegel:draw(Grand,G),
+        B = hegel:draw(Other,G),
+        C = hegel:draw(Child,G),
+        self() ! {Ref,Child,Grand,[X,Flag,A,B,C]}
+    end,
+    Observe = fun(#{draws := Xs,choice_nodes := Nodes}) -> self() ! {Ref,Xs,Nodes} end,
+    hegel:check(Body,#{seed => 13247,test_cases => 1,observe => Observe}),
+    Expected = [75,true,43,232,77],
+    receive {Ref,Child,Grand,Expected} ->
+        ?assertEqual(undefined,get(Child)),
+        ?assertEqual(undefined,get({hegel_stream,Grand})),
+        ?assertEqual(undefined,get({hegel_stream,Child,float}))
+    after 100 -> error(missing_interleaving) end,
+    receive {Ref,Expected,Nodes} ->
+        ?assertEqual([{clone,[{clone,[43]},true,77]},75,{clone,[232]}],
+                     lists:map(fun hegel_tape:value/1,Nodes)),
+        ?assertMatch(#{constraints := #{spans := [[_,1,2,false],[_,1,2,false],
+                                                   [_,2,3,false],[_,2,3,false]]}},hd(Nodes))
+    after 100 -> error(missing_observation) end.
+
+clone_scalar_test() ->
+    Ref = make_ref(),
+    Draw = fun(TC) -> hegel:draw(hegel:clone(TC),hegel_gen:integer(0,10)) end,
+    Body = fun(TC) -> error({found,Draw(TC)}) end,
+    Observe = fun(E) -> self() ! {Ref,E} end,
+    #{failures := [#{blob := Blob,reason := {found,0}}]} =
+        hegel:run(Body,#{seed => 3,test_cases => 1,observe => Observe,print_blob => false}),
+    Rows = [receive {Ref,E} -> E after 100 -> error(missing_event) end || _ <- lists:seq(1,52)],
+    ?assertMatch(#{draws := [8],phase := generate},hd(Rows)),
+    ?assertMatch(#{phase := shrink,accepted := false,verdict := interrupted,
+                   choice_nodes := [#{value := [],constraints :=
+                       #{spans := [[_,0,0,false],[_,0,0,false]]}}]},lists:nth(7,Rows)),
+    ?assertMatch(#{phase := final,draws := [0]},lists:last(Rows)),
+    ?assertEqual([{clone,[0]}],hegel_tape:decode(Blob)),
+    ?assertError({found,0},hegel:reproduce(Body,Blob)),
+    ?assertError({hegel_stale_reproduction,Blob},hegel:reproduce(Draw,Blob)),
+    Raw = hegel_tape:encode([0]),
+    ?assertError({hegel_stale_reproduction,Raw},hegel:reproduce(Body,Raw)),
+    Empty = hegel_tape:encode([{clone,[]}]),
+    ?assertError({hegel_stale_reproduction,Empty},hegel:reproduce(Body,Empty)).
+
+clone_offset_test() ->
+    Base = 1 bsl 255,
+    Body = fun(TC) ->
+        Child = hegel:clone(hegel:clone(TC)),
+        X = hegel:draw(Child,hegel_gen:integer(Base,Base+20)),
+        X >= Base+5 andalso error({found,X})
+    end,
+    Minimum = Base+5,
+    #{failures := [#{blob := Blob,reason := {found,Minimum}}]} = hegel:run(Body,opts()),
+    ?assertEqual([{clone,[{clone,[Minimum]}]}],hegel_tape:decode(Blob)),
+    ?assertError({found,Minimum},hegel:reproduce(Body,Blob)).

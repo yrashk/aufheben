@@ -1,6 +1,6 @@
 -module(hegel).
 -export([check/1, check/2, run/1, run/2, reproduce/2, reproduce/3,
-         draw/2, draw/3, draw_counted/3, draw_silent/2, current_test_case/0,
+         clone/1, draw/2, draw/3, draw_counted/3, draw_silent/2, current_test_case/0,
          assume/1, reject/0, note/1, note/2,
          choice/2, span/3, on_cleanup/1]).
 
@@ -41,6 +41,7 @@ run(Property, Options0) when is_function(Property, 1), is_map(Options0) ->
 validate(Opts) ->
     Allowed = [seed,test_cases,location,observe,print_blob,suppress_filter],
     maps:foreach(fun
+        (shrink,V) when is_boolean(V) -> ok;
         (database,disabled) -> ok;
         (profile,default) -> ok;
         (K,false) when K == derandomize; K == report_multiple_failures; K == show_statistics -> ok;
@@ -55,6 +56,8 @@ reproduce(Property,Blob,Options) ->
         #{result := {failed,F}} -> raise_failure(F);
         _ -> error({hegel_stale_reproduction,Blob})
     end.
+
+clone(TC) -> hegel_clones:new(TC).
 
 draw(TC, Generator) -> draw(TC, "value", Generator).
 draw(TC, Name, Generator) ->
@@ -124,17 +127,25 @@ to_text(Value) when is_atom(Value) -> atom_to_binary(Value);
 to_text(Value) -> io_lib:format("~tp", [Value]).
 
 record_value(TC,K,V) ->
-    State = get(TC),
-    put(TC,State#{K := [V|maps:get(K,State)]}), ok.
+    #{root := Root} = get(TC),
+    State = get(Root),
+    put(Root,State#{K := [V|maps:get(K,State)]}), ok.
 
 %% Save the entry order even though a nested generator finishes first.
 span(TC,Label,Run) ->
     #{pos := Start,serial := Id} = State = get(TC),
     put(TC,State#{serial := Id+1}),
-    Value = Run(),
-    #{pos := End,spans := Spans} = After = get(TC),
-    put(TC,After#{spans := [{Id,Label,{Start,End}}|Spans]}),
-    Value.
+    try Run()
+    after
+        #{pos := End,spans := Spans,depth := Depth} = After = get(TC),
+        %% A missing leaf still closes both zero-length child spans.
+        Extra = case {Depth > 0 andalso Start == End,Label} of
+            {true,integers} -> [{Id+1,integer,{Start,End}}];
+            {true,booleans} -> [{Id+1,boolean,{Start,End}}];
+            _ -> []
+        end,
+        put(TC,After#{spans := [{Id,Label,{Start,End}}|Extra ++ Spans]})
+    end.
 
 %% The tree target and retry marker have ordinary integer/boolean spans,
 %% but the first uses a uniform word and the second consumes no randomness.
@@ -216,13 +227,13 @@ repair(_,_,false,_) -> true.
 
 invoke({Property,Opts},Phase,Source,Eligible) ->
     TC = make_ref(),
-    put(TC,#{source => Source,phase => Phase,nodes => [],pos => 1,serial => 0,spans => [],draws => [],notes => []}),
+    put(TC,#{root => TC,depth => 0,source => Source,phase => Phase,nodes => [],pos => 1,serial => 0,spans => [],draws => [],notes => []}),
     Previous = {get(?TC_KEY),get(?CLEANUP_KEY)},
-    {Result,State} = try {execute(Property,TC),get(TC)}
+    {Result,State} = try {execute(Property,TC),hegel_clones:collect(get(TC))}
              after
                  {Case,Cleanups} = Previous,
                  case Case of undefined -> ok; _ -> put(?TC_KEY,Case),put(?CLEANUP_KEY,Cleanups) end,
-                 erase(TC)
+                 hegel_clones:close(TC)
              end,
     #{nodes := Rev,draws := Draws,notes := Notes} = State,
     Nodes = lists:reverse(Rev),
@@ -294,7 +305,8 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans,counted := C
         end
     end,
     try
-        [Confirm(unreported,Xs) || _ <- lists:seq(1,5)],
+        Shrink = maps:get(shrink,Opts,true),
+        [Confirm(unreported,Xs) || _ <- lists:seq(1,if Shrink -> 5; true -> 4 end)],
         Evaluate = fun(Tape,Eligible) ->
             case invoke(Config,shrink,Tape,Eligible) of
                 #{result := {failed,#{origin := Origin}},values := Tape} -> true;
@@ -303,6 +315,8 @@ finish({_,Opts}=Config,#{nodes := Nodes,values := Xs,spans := Spans,counted := C
         end,
         Outer = lists:keyfind(0,1,Spans),
         Best = case Nodes of
+            _ when not Shrink -> Xs;
+            [#{type := clone}] -> hegel_clones:reduce(Nodes,Evaluate);
             _ when Counted /= none, length(Xs) == hd(Xs)+1 ->
                 hegel_counted:reduce(Root,Counted,Xs,Evaluate);
             [#{type := integer,value := X,constraints := #{min_value := L,max_value := H}}] ->

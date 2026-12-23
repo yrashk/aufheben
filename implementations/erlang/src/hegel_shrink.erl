@@ -1,9 +1,11 @@
 -module(hegel_shrink).
--export([integer/4,pair/3,search/1,minimize/3,bisect_lower/3,stable/2]).
+-export([integer/4,integer/5,pair/3,search/1,minimize/3,bisect_lower/3,stable/2]).
 -import(hegel_stream,[width/1]).
 
 %% Search in signed distances from the closest in-bounds value to zero.
-integer(L,H,X,Test) ->
+integer(L,H,X,Test) -> integer(L,H,X,Test,fun() -> ok end).
+
+integer(L,H,X,Test,Deletion) ->
     Origin = max(L,min(H,0)),
     {Sign,Low,High} = if H < 0 -> {-1,0,H-L}; true -> {1,L-Origin,H-Origin} end,
     Start = Sign*(X-Origin),
@@ -37,7 +39,7 @@ integer(L,H,X,Test) ->
     end,
     Binary = fun() -> Sign > 0 andalso bisect(0,Get(),fun(M) -> not Reduce(M) end) end,
     try
-        schedule([fun() -> Reduce(0) end,
+        schedule([fun() -> Reduce(0) end,Deletion,
                   fun() -> Get() < 0 andalso Reduce(-Get()) end,
                   fun() -> minimize(Get,Mag,Reduce) end,
                   Binary,
