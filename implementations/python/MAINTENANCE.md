@@ -440,3 +440,13 @@ Cross widths 32 and 64 with seeds 84, 108, 287, 324, 368, 451, 636, 913,
 counts 1 through 3 and both grouping modes. All 96 histories matched
 every step on each path. These overlap the generated cases and do not
 enter published scores.
+
+The first F524 change also confirmed unrelated scalar failures when
+shrinking was off. Pages caught six calls instead of one for the
+unsupported target operation in F363. Limit the new confirmations to
+the same NaN and Boolean tapes as reduction. Both editions of
+`python public_history.py rounding` (seeds 1533101 and 1533259) again
+match the saved reports byte for byte. Scalar target search remains
+unsupported. Reran both edition 2 tasks and mistakes with the same
+witnesses, all 85 local and 108 upstream checks, the adapted float
+product checks and all three F524 cohorts after narrowing dispatch.
