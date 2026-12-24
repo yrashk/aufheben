@@ -4018,6 +4018,20 @@
       "title": "A forced Boolean can replace a float without shifting its neighbors",
       "case": "In the F503 tuple force the first Boolean to True. Read the new recording with an ordinary Boolean.",
       "body": "Both callbacks see True, 1 and True. Only the first marks a forced choice. All 15 workers read the rewritten recording. Ada, Pascal and Fortran errored during replacement in the [first run](properties/reports/float-slots.json)."
+    },
+    {
+      "id": "F505",
+      "category": "Reports",
+      "title": "A fixed float still consumes randomness",
+      "case": "Seed 0, budget 1. Draw a binary32 float from [1,1], an integer from [0,100] and a Boolean.",
+      "body": "The integer is 67. A constant in the first slot gives 79. Allowing the next binary32 value gives the same callback but a different raw float. Tightening the floor and ceiling to 1 invalidates AAMAAAACSSINBQAA8D8ACgEAAABDAQE=. See the [rejection schedule](properties/test_float_stream.py)."
+    },
+    {
+      "id": "F506",
+      "category": "Reports",
+      "title": "The last half-integer changes the following draws",
+      "case": "Seed 109, budget 1. Draw a float up to 2³⁰, an integer from [0,99] and a Boolean. Raise the minimum from 8388607.5 to 8388608.",
+      "body": "Width 32 loses the final exact half-integer and the suffix changes from 50 and False to 90 and True. At width 64 the higher floor still permits half-integers. The [paired campaign](properties/float_stream.py) varies the ceiling and integer range."
     }
   ]
 }

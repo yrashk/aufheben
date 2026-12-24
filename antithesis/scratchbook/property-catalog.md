@@ -330,3 +330,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   from unconditional endpoint substitution. Seven worker errors remain.
 * [F503–504 mixed numeric slots](properties/float-slots.md) (high priority)
   check raw precision, incompatible positions and forced rewriting.
+* [F505–506 float stream](properties/float-stream.md) (high priority)
+  measures hidden consumption through suffixes and a failed category.

@@ -12130,3 +12130,13 @@ source path, message and full event. They ignore the numeric line prefix
 in diagnostics from hegel.lua and protocol.lua because editing the source
 moves those lines. Archived reports keep the original locations. The same
 comparison applies to the signed-reader mutant.
+
+### Float sampling and the following draws (F505–506)
+
+    python float_stream.py --seed 1585101 --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/stream.json
+    python float_stream.py --seed 1585259 --subset fallback --worker lua 'lua ../implementations/lua/worker.lua' --out /tmp/fallback.json
+    python -m unittest test_float_stream
+
+[Nine independently runnable subsets](../antithesis/scratchbook/properties/float-stream.md)
+cross interval shape, seed, budget, suffix bounds and precision. The
+separate rejection schedule runs on pinned Python. No ranking points.

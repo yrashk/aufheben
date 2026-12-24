@@ -404,3 +404,7 @@ F503–504 examine float and integer replay positions under a width change
 and forced replacement. The Lua decoder skipped tag 2 and its JSON
 writer preserved extra precision only for probabilities. Binary64 values
 one step apart can print identically with default dkjson.
+
+F505–506 inspect per-case weights and category fallback. A float consumes
+stream words even at equal bounds. Lua currently samples and discards the
+Dirichlet weights, then refuses generation at the public float draw.

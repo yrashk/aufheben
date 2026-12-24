@@ -2996,6 +2996,27 @@ def shifted_tail_law(data):
     {wider}{''.join(code)}</details>'''
 
 
+def float_stream_law(data):
+    steps = 'single adjacent longer fresh replay tighten last_half fallback wide'.split()
+    matched, rows, code = history_results(data, 'float-stream', 12, steps, has_before=False)
+    headers = ''.join(f'<th>{step.replace("_"," ")}</th>' for step in steps)
+    return f"""<details class="prose" id="float-stream">
+    <summary>F505 / F506 · Does a fixed float consume randomness?</summary>
+    <p>Draw a float, an integer and a Boolean. Widen a
+    <a href="findings.html#F505">singleton interval</a> by one step. Compare the
+    callback and raw choice at budget one, then locate it after the simplest case.
+    Replay the rounded collision and tighten the bound. The last three columns
+    cross the <a href="findings.html#F506">half-integer cutoff</a> at seed 109.</p>
+    <p>{matched} of {len(rows)} paths matched every step. Each cell counts matches
+    in 24 trials across 23 distinct rows. A failed control earns no rejection credit.</p>
+    <table><thead><tr><th>Native path</th>{headers}</tr></thead>
+    <tbody>{''.join(rows)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/float-stream.json">Seed 1585101</a> ·
+    <a href="{BLOB}/properties/reports/float-stream-fresh.json">Seed 1585259</a> ·
+    <a href="{BLOB}/properties/test_float_stream.py">Predicate, rejection and mutation tests</a></p>
+    <details><summary>Read the property</summary>{code}</details></details>"""
+
+
 def float_slots_law(data):
     steps = 'equal adjacent wide as_integer as_float forced reread'.split()
     matched, rows, code = history_results(data, 'float-slots', 12, steps, has_before=False)
@@ -5746,6 +5767,7 @@ def guide(items, branches, source, data):
     {distant_cutoff_law(data)}
     {cdf_window_law(data)}
     {joint_filter_law(data)}
+    {float_stream_law(data)}
     {float_slots_law(data)}
     {float_plateau_law(data)}
     {zero_projection_law(data)}
@@ -6226,6 +6248,8 @@ def findings():
     cards = []
     for e in reversed(entries):
         extra = supplemental_table(e['id'], e['matrix'], implementations, e.get('campaigns')) if 'matrix' in e else ''
+        if e['id'] in ('F505', 'F506'):
+            extra += '<p><a href="properties.html#float-stream">See the stream law and subset scores</a></p>'
         if e['id'] in ('F503', 'F504'):
             extra += '<p><a href="properties.html#float-slots">See the slot law and subset scores</a></p>'
         if e['id'] in ('F501', 'F502'):
