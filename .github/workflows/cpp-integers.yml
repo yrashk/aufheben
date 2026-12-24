@@ -40,5 +40,5 @@ jobs:
           GIANT_CPP_ADAPTED: ../implementations/cpp/build/adapted-worker
         run: |
           python -m pip install -r requirements.txt
-          python -m unittest test_giant_translation test_giant_copy test_inner_prefix
+          python -m unittest test_dependent_gate test_giant_translation test_giant_copy test_inner_prefix
           sh check_giant_copy_mutations.sh

@@ -1,0 +1,621 @@
+{
+  "seed": 1516257,
+  "examples": [
+    {
+      "odd": 3,
+      "divisor": 3,
+      "reverse": false,
+      "padding": 0,
+      "tail": [
+        0
+      ]
+    },
+    {
+      "odd": -9223372036854775855,
+      "divisor": 5,
+      "reverse": false,
+      "padding": 2,
+      "tail": [
+        155
+      ]
+    },
+    {
+      "odd": 9223372036854775803,
+      "divisor": 3,
+      "reverse": true,
+      "padding": 2,
+      "tail": [
+        -209,
+        -31,
+        -192,
+        5
+      ]
+    },
+    {
+      "odd": -170141183460469231731687303715884105789,
+      "divisor": 7,
+      "reverse": false,
+      "padding": 9,
+      "tail": [
+        131,
+        -61,
+        108
+      ]
+    },
+    {
+      "odd": 170141183460469231731687303715884105753,
+      "divisor": 3,
+      "reverse": false,
+      "padding": 1,
+      "tail": [
+        9,
+        -67,
+        -31
+      ]
+    },
+    {
+      "odd": 6277101735386680763835789423207666416102355444464034512915,
+      "divisor": 5,
+      "reverse": false,
+      "padding": 5,
+      "tail": [
+        -89
+      ]
+    }
+  ],
+  "sha256": "0a53fa4f293c7d6dc3c608d679fd00f82ce57be154f791c2e11a6b16950d8c10",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "pascal": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "fortran": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "python-frontend": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "c": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "cpp-adapted": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "racket": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "kotlin": {
+      "odd": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 6
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 6
+        }
+      }
+    },
+    "lua": {
+      "odd": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1,
+          "replay:error": 5
+        },
+        "first": {
+          "index": 1,
+          "difference": {
+            "category": "replay:error",
+            "error": "../implementations/lua/hegel.lua:71: expected ordered integer bounds"
+          }
+        }
+      }
+    },
+    "cobol": {
+      "odd": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "parity": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "even": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "divisor": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "joint": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "outside": {
+        "counts": {
+          "replay:error": 6
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "6a720d95d3e5f20a7f6ff46135c56737073e0c06"
+}

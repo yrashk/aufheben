@@ -2884,6 +2884,13 @@
       "title": "A passing replay check hid missing dependent shrink attempts",
       "case": "Seed 7, budget one. Apply F340’s even filter and fail at zero. After rejecting [0, −1, −1] the runner fails on [−1, 0, 0], confirms it five times and makes 806 shrink attempts. The final triple [0, 0, 0] has recording AXicY2YAAi5GBgwKAAIOACU=.",
       "body": "The [oracle](properties/oracle.py) tried to read choice nodes on unreported confirmations. It now checks confirmations and shortened probes separately. [Original Python](properties/reports/dependent-failure-public-edge.json) made 814 calls. Native Python made seven and diverged at call three. [Eleven workers](properties/reports/dependent-failure-edge.json) reproduced the final recording but none matched search. [Fortran](properties/reports/dependent-failure-replay.json) also passed nine independent replays and nine predicate edits."
+    },
+    {
+      "id": "F343",
+      "category": "Replay",
+      "title": "A rejected third choice never reaches the assertion",
+      "case": "Replay AXicY2YAAi5GBjj1F0oBAArzAh8= with endpoints 0 and −3. The final −3 is divisible by three. An assertion excluding −3 fails. Add a requirement that the value be even. All four public retries now reject before the assertion.",
+      "body": "The Python comparison driver omitted the parity check. [Both Python APIs](properties/reports/dependent-gate-public-edge.json) now record whether each retry reached the assertion. [Five workers](properties/reports/dependent-gate-before-edge.json) returned errors even when asked to observe rejection. [The rerun](properties/reports/dependent-gate-edge.json) preserves the verdict and consumed prefix. The [mutations](properties/reports/dependent-gate-control.json) distinguish parity from divisibility. COBOL still misses every subset and Lua misses wide recordings."
     }
   ]
 }

@@ -6476,3 +6476,22 @@ Fortran matched all 36 replay steps in the search law. Generation beyond
 signed 128-bit bounds and dependent shrinking remain open. The general
 matrix stayed at 393/1,020. A [separate comparison](properties/reports/dependent-failure-same.json)
 matched 192 new and 861 earlier generation requests, 1,046 distinct.
+
+### Dependent replay with two filters
+
+[Dependent filter replay](properties/README.md#dependent-filter-replay)
+checks whether the third draw reached the assertion. The two generated
+batches repeat one seven-step history. Together with the reversed zero
+boundary they cover 84 distinct requests in 91 rows per path.
+
+| Paths | [1516101](properties/reports/dependent-gate.json) | [1516257](properties/reports/dependent-gate-fresh.json) | [F343](properties/reports/dependent-gate-edge.json) |
+|---|---|---|---|
+| Ada, Pascal, Fortran, C++ and adapted C++, each | 24 → 42/42 | 24 → 42/42 | 4 → 7/7 |
+| C, Kotlin, Python, Python frontend and Racket, each | 42/42 | 42/42 | 7/7 |
+| Lua | 7/42 | 7/42 | 7/7 |
+| COBOL | 0/42 | 0/42 | 0/7 |
+
+Lua misses the five wide histories per generated seed. COBOL returns
+errors throughout. The [five updated workers](properties/reports/dependent-gate-replay.json)
+also matched nine earlier recordings and nine predicate edits each.
+Those rechecks reuse F342 inputs. Dependent shrinking remains open.

@@ -10315,3 +10315,56 @@ python -m unittest test_dependent_failure
 sh check_dependent_failure.sh
 python differential.py --family dependent --family dependent-unsigned --family dependent-pool --family dependent-span --family dependent-edges --family dependent-compact --cases 32 --vary-budget --seed 1515423 --out /tmp/streams.json --worker "$FORTRAN_WORKER"
 ```
+
+## Dependent filter replay
+
+[dependent-gate](dependent_gate.py) extends
+[dependent-failure](#dependent-failure-search) with observed rejections.
+Choose an odd divisor d and an odd multiple x. Use x and x+d as
+endpoints in either order. Change the outer bounds, signs, magnitudes,
+divisor and trailing choices together. The three saved third values
+x, x+1 and x+d distinguish the filters. The generated histories include
+bounds near zero, ±2^63, ±2^127 and 2^192. Seed 0 selects F343 without
+trailing choices.
+
+| Stable subset | Third choice | Assertion and filters | Verdict |
+|---|---|---|---|
+| odd | x | Fail at x, require divisibility by d | Fail |
+| parity | x | Add even parity to odd | Reject |
+| even | x+1 | Fail at x+1, require even parity | Fail |
+| divisor | x+1 | Add divisibility by d to even | Reject |
+| joint | x+d | Fail at x+d, require both filters | Fail |
+| repair | x+d | Move the joint failure down one | Pass |
+| outside | x | Move the parity failure up one | Reject |
+
+The worker request sets `observe_rejection` to true. Score the exact
+consumed prefix, verdict and tagged nodes, including the sorted third
+interval. Ordinary failure replay must refuse rejection. A missing or
+out-of-bounds third choice still aborts [exact replay](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/replay.rs#L44-L56).
+The [public comparison](../baselines/python_replay.py) records whether
+each callback passed the assumptions. The [pinned V1 loop](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/test_runner.rs#L249-L274)
+stops after one failure and retries a nonfailure four times in total.
+The passing and rejected cases both end in DidNotReproduce.
+
+| Seed | Earlier workers | Same requests | Original and native Python |
+|---|---|---|---|
+| 1516101 | [before](reports/dependent-gate-before.json) | [after](reports/dependent-gate.json) | [callbacks](reports/dependent-gate-public.json) |
+| 1516257 | [before](reports/dependent-gate-before-fresh.json) | [after](reports/dependent-gate-fresh.json) | [callbacks](reports/dependent-gate-public-fresh.json) |
+| 0 | [before](reports/dependent-gate-before-edge.json) | [after](reports/dependent-gate-edge.json) | [callbacks](reports/dependent-gate-public-edge.json) |
+
+[Disabling parity](reports/dependent-gate-control.json) changes parity
+to fail and outside to pass. Disabling divisibility changes divisor to
+fail. The [retained recordings](reports/dependent-gate-replay.json)
+repeat F342’s nine failures under the original and edited predicates.
+Run from properties with built workers. Omit `--subset` for all seven.
+
+```sh
+export ADA_WORKER=../implementations/ada/build/worker PASCAL_WORKER=../implementations/pascal/build/worker
+export FORTRAN_WORKER=../implementations/fortran/build/worker
+export GIANT_CPP=../implementations/cpp/build/check GIANT_CPP_ADAPTED=../implementations/cpp/build/adapted-worker
+python dependent_gate.py --seed 1516101 --subset parity --worker fortran "$FORTRAN_WORKER" --out /tmp/gate.json
+python dependent_public.py --gate --seed 0 --subset outside
+python -m unittest test_dependent_gate
+sh check_dependent_gate.sh
+python recheck.py reports/dependent-failure-history.json --replay-only --exact-blob --check-fixed --record /tmp/gate-replay.json --ids ada pascal fortran cpp cpp-adapted --worker "$ADA_WORKER" --worker "$PASCAL_WORKER" --worker "$FORTRAN_WORKER" --worker "$GIANT_CPP" --worker "$GIANT_CPP_ADAPTED"
+```

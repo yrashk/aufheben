@@ -54,5 +54,5 @@ jobs:
           sh check_inner_mutations.sh
           export ADA_WORKER=../implementations/ada/build/worker
           export PASCAL_WORKER=../implementations/pascal/build/worker
-          python -m unittest test_dependent_health
+          python -m unittest test_dependent_health test_dependent_gate
           sh check_dependent_health.sh

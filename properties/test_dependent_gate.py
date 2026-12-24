@@ -1,4 +1,5 @@
 """Check filters before an assertion, including after the assertion changes."""
+import hashlib
 import os
 import shlex
 import subprocess
@@ -8,7 +9,7 @@ from affine_history import measure, request
 from dependent_gate import campaign, canonical, public, ref
 from test_dependent_switch import key
 from test_masked_distance import PATHS
-from test_wide_replay import report
+from test_wide_replay import DIRECTORY, report
 
 BATCHES = [(0,'-edge'),(1516101,''),(1516257,'-fresh')]
 WORKERS = {'ada':'ADA_WORKER', 'pascal':'PASCAL_WORKER', 'fortran':'FORTRAN_WORKER',
@@ -42,13 +43,46 @@ class Gate(unittest.TestCase):
             before = report('dependent-gate-before'+suffix)
             self.assertEqual((before['examples'],before['seed'],before['sha256']),(rows,seed,digest))
             self.assertEqual(set(before['workers']),PATHS)
+            after = report('dependent-gate'+suffix)
+            for k in ('seed','examples','sha256','hegeltest','libhegel'):
+                self.assertEqual(after[k],before[k])
+            self.assertEqual(set(after['workers']),PATHS)
+            for path in PATHS:
+                for data in (before,after):
+                    groups = data['workers'][path]
+                    self.assertEqual(set(groups),set(STEPS))
+                    for step,group in groups.items():
+                        lost = path in WORKERS and data is before and step in REJECTED
+                        if lost or path=='cobol':
+                            counts = {'replay:error':n}
+                        elif path=='lua' and seed:
+                            counts = {'exact':1,'replay:error':5}
+                        else:
+                            counts = {'exact':n}
+                        self.assertEqual(group['counts'],counts,(path,step,seed))
+                        self.assertEqual('first' in group,'replay:error' in counts)
             for path,variable in WORKERS.items():
-                for step,group in before['workers'][path].items():
-                    self.assertEqual(group['counts'],{'replay:error' if step in REJECTED else 'exact':n})
                 cmd = os.getenv(variable)
                 if cmd:
                     self.assertEqual(measure(cmd,histories),{s:dict(counts={'exact':n}) for s in STEPS},path)
         self.assertEqual(len(distinct),84)
+
+    def test_controls_and_rechecks(self):
+        controls = report('dependent-gate-control')
+        self.assertEqual(controls['sha256'],report('dependent-gate')['sha256'])
+        for mutant,changed in [('parity',{'parity','outside'}),('divisor',{'divisor'})]:
+            groups = controls['workers'][mutant]
+            for step in STEPS:
+                self.assertEqual(groups[step]['counts'],{'replay:event' if step in changed else 'exact':6})
+                if step in changed:
+                    self.assertEqual(groups[step]['first']['difference'],
+                        dict(category='replay:event',field='.verdict',rust='reject',
+                             candidate='pass' if step=='outside' else 'fail'))
+        replay = report('dependent-gate-replay')
+        self.assertTrue(replay['exact_blob'])
+        name = 'dependent-failure-history.json'
+        self.assertEqual(replay['sources'],{name:hashlib.sha256((DIRECTORY/name).read_bytes()).hexdigest()})
+        self.assertEqual(replay['workers'],{k:dict(changed=9,replays=9,skipped=0) for k in WORKERS})
 
     def test_observation_requires_completed_triple_and_opt_in(self):
         if not any(os.getenv(v) for v in WORKERS.values()):

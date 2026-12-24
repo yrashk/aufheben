@@ -982,6 +982,48 @@ def update_dependent(batch, slug, suffix, prefix='health'):
     batch['workers'].update(updated['workers'])
 
 
+def dependent_gate_law(data):
+    steps = 'odd parity even divisor joint repair outside'.split()
+    matched,rows,code = history_results(data,'dependent-gate',6,steps)
+    headers = ''.join(f'<th>{s.title()}</th>' for s in steps)
+    labels,profiles = worker_labels(data),profile_links(data)
+    directory = ROOT / 'properties/reports'
+    edge = json.loads((directory/'dependent-gate-edge.json').read_text())
+    small = []
+    for key,groups in sorted(edge['workers'].items(),key=lambda item: labels[item[0]]):
+        require(set(groups)==set(steps) and all(sum(g['counts'].values())==1 for g in groups.values()),
+                f'Incomplete dependent filter replay for {key}')
+        cells = ''.join(f'<td>{groups[s]["counts"].get("exact",0)}</td>' for s in steps)
+        small.append(f'<tr><th>{worker_link(labels[key],key,profiles)}</th>{cells}</tr>')
+    return f"""<details class="prose" id="dependent-gate">
+    <summary>Did a changed assertion pass or did the filter reject the draw?</summary>
+    <p>Replay three integers. Odd and Even fail with one filter.
+    Parity and Divisor add the other filter and reject the same recording.
+    Joint fails with both filters. Repair moves the failure point down one.
+    Outside moves the assertion away from an odd value that must still be rejected.</p>
+    <p>{matched} of {len(rows)} paths matched every generated step.
+    Each cell scores 12 histories, including one repeated history.
+    The two batches cover 77 distinct requests. Errors count as misses.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(rows)}</tbody></table>
+    <p>{history_links('dependent-gate','Workers')} ·
+    <a href="{BLOB}/properties/reports/dependent-gate-before-fresh.json">Earlier second seed</a> ·
+    <a href="{BLOB}/properties/reports/dependent-gate-control.json">Disabled filters</a></p>
+    <h3>Reversed endpoints and zero</h3>
+    <p>Draw 0 and −3. Test −3, −2 and 0 against divisibility by three and
+    parity. Each cell scores one request without a suffix.</p>
+    <table><thead><tr><th>Path</th>{headers}</tr></thead><tbody>{''.join(small)}</tbody></table>
+    <p><a href="{BLOB}/properties/reports/dependent-gate-before-edge.json">Earlier workers</a> ·
+    <a href="{BLOB}/properties/reports/dependent-gate-edge.json">Same inputs</a> ·
+    <a href="{BLOB}/properties/reports/dependent-gate-replay.json">Nine earlier failures on five workers</a></p>
+    <h3>Original and native Python</h3>
+    <p>Each cell compares six callback histories, including whether the assertion ran.
+    The <a href="{BLOB}/properties/reports/dependent-gate-public-edge.json">zero boundary</a>
+    adds one per step.</p>
+    <table><thead><tr><th>Seed</th>{headers}</tr></thead>
+    <tbody>{public_product_rows('dependent-gate',steps,6)}</tbody></table>
+    <details><summary>Read the executable law</summary>{code}</details></details>"""
+
+
 def dependent_failure_law(data):
     steps = 'filtered search replay repair suffix below'.split()
     matched, rows, code = history_results(data,'dependent-failure',4,steps)
@@ -4929,6 +4971,7 @@ def guide(items, branches, source, data):
     {dependent_switch_law(data)}
     {dependent_health_law(data)}
     {dependent_failure_law(data)}
+    {dependent_gate_law(data)}
     {word_history_laws(data)}
     {float_interval_law(data)}
     {interval_law(report)}

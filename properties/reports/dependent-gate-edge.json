@@ -1,0 +1,511 @@
+{
+  "seed": 0,
+  "examples": [
+    {
+      "odd": -3,
+      "divisor": 3,
+      "reverse": true,
+      "padding": 0,
+      "tail": []
+    }
+  ],
+  "sha256": "eee6c48150f092c6a7722f93015369922590b1a789babbb98274957ffbd2e0cd",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "pascal": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "fortran": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "python-frontend": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "c": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cpp-adapted": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "racket": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "kotlin": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "lua": {
+      "odd": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "parity": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "even": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "divisor": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "joint": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 1
+        }
+      },
+      "outside": {
+        "counts": {
+          "exact": 1
+        }
+      }
+    },
+    "cobol": {
+      "odd": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "parity": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "even": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "divisor": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "joint": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "repair": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "outside": {
+        "counts": {
+          "replay:error": 1
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "replay:error",
+            "error": "unsupported scalar request"
+          }
+        }
+      }
+    }
+  },
+  "revision": "6a720d95d3e5f20a7f6ff46135c56737073e0c06"
+}
