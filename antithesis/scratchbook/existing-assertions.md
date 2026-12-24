@@ -302,3 +302,7 @@ a changed width, both record orders, bounded rejections and recovery.
 F487 uses zero mantissas and positive inputs only. validate_float
 checks individual draws. Neither forces cancellation across adjacent
 mantissas nor contrasts sign reversal with asymmetric clipping.
+
+F489 and F490 use closed endpoints. float_open_replay.py stays near
+the endpoint. Neither crosses overflow cancellation with a one-sided
+open ceiling or validates the equivalent surface through public calls.

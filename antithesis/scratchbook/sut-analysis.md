@@ -369,3 +369,9 @@ Keep a boolean suffix and a bounded sibling to detect misalignment.
 Pinned state.rs:1326–1338 uses magnitude mantissa over 2^52−1,
 adds the clipped minimum after multiplication, then clamps. Check sign
 and exponent erasure in callbacks against raw node and packet retention.
+
+### Exclusive ceilings and public replay
+
+Pinned draws.rs:112–176 adjusts exclusive bounds before narrowing.
+Compare a closed ceiling to its open successor at subnormal and
+normal transitions after cancellation in state.rs:1326–1338.

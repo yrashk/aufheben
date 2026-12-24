@@ -3920,6 +3920,27 @@
       "title": "The sign of a zero ceiling survives cancellation",
       "case": "Change the same maximum from +0 to −0. Change only the sign bit in the callback predicate.",
       "body": "Pinned Python distinguishes the recordings’ projected signs even though the bytes are identical. All eight paths that accepted the valid inputs returned +0 for both bounds. Seven others errored on valid controls. See the [second campaign](properties/reports/float-collision-fresh.json)."
+    },
+    {
+      "id": "F491",
+      "category": "Reports",
+      "title": "A projected float can fail as its own raw choice",
+      "case": "Set width 32, disable subnormals and exclude zero as the upper bound. Replay AAIAAAAC/////////8cBAQ== and then AAIAAAACAAAAAAAAoLYBAQ==.",
+      "body": "Pinned Python returns −2⁻¹⁴⁹ and True on the first tape. The second stores exactly those values. The draw fails four times until subnormals are enabled. This is an upstream inconsistency. The [law](properties/public_history.py#L4003) records it separately from the native result."
+    },
+    {
+      "id": "F492",
+      "category": "Reports",
+      "title": "The wrong zero reverses which predicate fails",
+      "case": "On the overflow tape, fail first on negative values and then on nonnegative values. Repeat with an exclusive negative zero ceiling.",
+      "body": "Original Python reaches the negative branch once. Native Python yields +0, which is outside the exclusive bound, so the negative branch misses four times. The nonnegative predicate swaps these outcomes. One mantissa step below the overflow witness both return −2⁷⁶. See the [primary run](properties/reports/public-ceilings.json)."
+    },
+    {
+      "id": "F493",
+      "category": "Reports",
+      "title": "Opening one endpoint crosses into normal floats",
+      "case": "Place a closed upper bound at the last negative subnormal before the negative normal range. Open it, then compare with a closed bound at −2⁻¹²⁶.",
+      "body": "Both adjusted ceilings give −2⁻¹²⁶ on pinned overflow replay. Native Python loses both ceilings. Direct recordings still reject the excluded value and accept its neighbor on both paths. See the [second seed](properties/reports/public-ceilings-fresh.json)."
     }
   ]
 }

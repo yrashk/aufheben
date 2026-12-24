@@ -2034,3 +2034,16 @@ class HistoryEntriesTest(unittest.TestCase):
                     self.assertEqual('hegel.TestCase.assume' in calls,step not in ('explicit-only','no-input'))
                     self.assertEqual('hegel.reproduce_failure' in calls,
                                      step in ('all-replay','no-generation','empty-replay'))
+
+    def test_open_float_replay_calls(self):
+        law = self.data['laws']['ceilings']
+        for path in ('original','native'):
+            for step,indices in law['subsets'].items():
+                for index in indices:
+                    calls = law['profiles'][index][path]
+                    for name in ('floats','booleans','tuples'):
+                        self.assertIn('hegel.generators.'+name,calls)
+                    self.assertIn('hegel.TestCase.draw',calls)
+                    self.assertIn('hegel.TestCase.start_span',calls)
+                    self.assertEqual('hegel.TestCase.stop_span' in calls,
+                                     step not in ('projected','excluded','stale'))

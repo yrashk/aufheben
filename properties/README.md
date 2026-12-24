@@ -11958,3 +11958,20 @@ inputs. The first scalar reduction has maximum −1 and blob
 `AAEAAAAC/////////8c=`. Change only the ceiling to −0 then +0.
 The corrected validator checks the final clamp. Existing float transfer
 digests and worker evidence remain unchanged.
+
+### Public float ceilings (F491–493)
+
+    python public_history.py ceilings
+    python public_history.py ceilings --seed 1579259
+    python public_history.py ceilings --subset projected
+    python -m unittest test_public_history.Histories.test_ceiling_tape_and_predicate_mutations
+
+[Sixteen subsets](../antithesis/scratchbook/properties/ceilings.md)
+compare Python 0.6.1 with libhegel 0.53.8 under isolated imports against
+the adapted native Python package under Python 3.12 without site packages.
+[Primary](reports/public-ceilings.json) and [fresh](reports/public-ceilings-fresh.json)
+seeds share one of four input rows. Eight subsets match throughout.
+Direct recordings reject disabled subnormals before returning a tuple.
+The overflow tape instead returns a subnormal upstream and positive zero
+locally. Compare callback bits, suffix, attempts and exception class.
+These histories use supplied recordings and add no worker ranking points.

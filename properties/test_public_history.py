@@ -1814,3 +1814,36 @@ class Histories(unittest.TestCase):
             self.assertEqual(actual[:-1],[rows[n] for n in names])
             self.assertEqual(actual[-1]['calls'],[128])
             self.assertEqual(actual[-1]['retry']['calls'],[128]*4)
+
+    def test_ceiling_reports(self):
+        matched = {'adjacent','projected','enabled','normal','excluded','restored','stale','retry'}
+        for seed,suffix in [(1579101,''),(1579259,'-fresh')]:
+            result = law.run(law.ceilings,seed)
+            self.assertEqual(result,report('public-ceilings'+suffix))
+            self.assertEqual(len(result['subsets']),16)
+            for name,group in result['subsets'].items():
+                self.assertEqual(group['exact'],4 if name in matched else 0,name)
+                self.assertEqual(group['total'],4)
+                if name not in matched:
+                    self.assertEqual(group['first']['native']['calls'][0],['0000000000000000',True])
+
+    def test_ceiling_tape_and_predicate_mutations(self):
+        steps = list(law.ceilings(2,0,1))
+        ps = {name:p for name,p,_ in steps}
+        self.assertEqual(ps['open-zero']['blob'],'AAIAAAAC/////////8cBAQ==')
+        self.assertEqual(ps['projected']['blob'],'AAIAAAACAAAAAAAAoLYBAQ==')
+        self.assertEqual(dict(ps['open-zero'],negative=False),ps['opposite'])
+        self.assertEqual(dict(ps['projected'],subnormal=True),ps['enabled'])
+        mutations = [('raw',dict(ps['open-zero'],blob=ps['projected']['blob']),None),
+                     ('suffix',dict(ps['enabled'],blob='AAIAAAACAAAAAAAAoLYBAA=='),None)]
+        for flag in ('-I','-S'):
+            outputs, = law.execute([steps+mutations],flag)
+            actual = {name:r for (name,_,_),r in zip(steps+mutations,outputs,strict=True)}
+            self.assertEqual(actual['raw'],actual['projected'])
+            self.assertEqual(actual['raw']['calls'],[[]]*4)
+            self.assertEqual(actual['suffix']['calls'],[['b6a0000000000000',False]])
+            self.assertEqual(actual['enabled']['calls'],[['b6a0000000000000',True]])
+            self.assertEqual(actual['cross'],actual['closed'])
+            self.assertEqual(actual['retry']['calls'],[['b810000000000000',True]])
+            self.assertEqual(len(actual['opposite']['calls']),4 if flag=='-I' else 1)
+            self.assertEqual(len(actual['open-zero']['calls']),1 if flag=='-I' else 4)

@@ -2363,6 +2363,182 @@
     }
   },
   "laws": {
+    "ceilings": {
+      "seed": 1579101,
+      "sha256": "19830f83303758694c1f09e2a05c15c06e72ebebdcdb10f3968ce85de995ae27",
+      "profiles": [
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.breakable",
+            "hegel.PrettyPrinter.end_group",
+            "hegel.PrettyPrinter.hard_break",
+            "hegel.PrettyPrinter.reflow",
+            "hegel.PrettyPrinter.repr",
+            "hegel.PrettyPrinter.should_print.get",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.Speculation.commit",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.TestCase.stop_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        },
+        {
+          "original": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ],
+          "native": [
+            "hegel.PrettyPrinter.begin_group",
+            "hegel.PrettyPrinter.speculate",
+            "hegel.PrettyPrinter.text",
+            "hegel.Speculation.abort",
+            "hegel.TestCase.draw",
+            "hegel.TestCase.draw_and_print",
+            "hegel.TestCase.start_span",
+            "hegel.generators.booleans",
+            "hegel.generators.floats",
+            "hegel.generators.tuples",
+            "hegel.run"
+          ]
+        }
+      ],
+      "subsets": {
+        "open-zero": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "open-minus-zero": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "opposite": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "adjacent": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "projected": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "enabled": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "inside": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "excluded": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "restored": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "last-subnormal": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cross": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "closed": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "past": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "stale": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "retry": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
     "gates": {
       "seed": 1577101,
       "sha256": "b1a9d047f5cf7e31c567daea9fa318f0dbdc8780f9668ab8d36858b3522954cd",

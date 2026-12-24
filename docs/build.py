@@ -1746,6 +1746,7 @@ def replay_divergence_law():
 PUBLIC_FINDINGS = {
     'database': ('F354',), 'origins': ('F355',), 'pool': ('F356',), 'search': ('F357',),
     'edits': ('F358','F359','F360'), 'visibility': ('F361',), 'persistence': ('F362',),
+    'ceilings': ('F491','F492','F493'),
     'gates': ('F482','F483','F484'),
     'sequences': ('F479','F480','F481'),
     'loading': ('F476','F477','F478'),
@@ -1849,6 +1850,11 @@ def public_history_laws():
     blocks = {node.name:node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef)}
     sections = []
     for name,title,detail in [
+        ('ceilings','Can replay return a float that the same generator rejects?',
+         'Disable subnormals and exclude zero. Pinned Python can still return the '
+         'smallest negative subnormal after overflow. Recording that value directly '
+         'causes four rejected draws. Native Python instead returns positive zero '
+         'on the overflow tape, reversing the outcomes of the two predicates.'),
         ('gates','What happens when a failing input needs one more draw?',
          'Move the first accepted input from attempt 50 to 51. Change just one '
          'health check or phase, retry the wrapper and inspect which failure is '

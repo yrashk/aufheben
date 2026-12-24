@@ -2060,6 +2060,34 @@ def gates(p):
     return result
 
 
+def ceilings(p):
+    import contextlib
+    import io
+    import struct
+
+    class Matched(Exception):
+        pass
+
+    calls = []
+    def body(tc):
+        row = []
+        calls.append(row)
+        value, bit = tc.draw(gen)
+        row.extend([struct.pack('>d', value).hex(), bit])
+        if (value < 0) == p['negative']:
+            raise Matched()
+
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            gen = g.tuples(g.floats(width=32, allow_subnormal=p['subnormal'],
+                                    **p['ceilings']), g.booleans())
+            h.run(body, database=None, seed=p['seed'], test_cases=p['budget'],
+                  reproduce_blob=p['blob'])
+        except (Matched, h.DidNotReproduce) as error:
+            return dict(calls=calls, failures=[[type(error).__name__]])
+    raise ValueError('missing reproduction outcome')
+
+
 entries = trace_entries() if '--entries' in sys.argv else None
 for line in sys.stdin:
     history = json.loads(line)
@@ -2082,7 +2110,7 @@ for line in sys.stdin:
                     outputs.append(dict(unreached='missing recording'))
                     continue
                 p = dict(p,blob=hints[0])
-            outputs.append(run(p,db))
+            outputs.append(ceilings(p) if 'ceilings' in p else run(p,db))
             if entries is not None:
                 visits[-1] = sorted(entries)
         print(json.dumps(outputs if entries is None else [outputs,visits]),flush=True)

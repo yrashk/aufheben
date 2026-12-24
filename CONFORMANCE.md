@@ -7086,3 +7086,9 @@ paths, Java, Go and TypeScript. Racket preserves that ceiling. All eight
 return +0 for a −0 ceiling on the minimized replay. Ada, C, COBOL,
 Fortran, Kotlin, Lua and Pascal error on valid controls. These native
 discrepancies remain open after repairing the independent oracle.
+
+[Public float ceilings F491–493](antithesis/scratchbook/properties/ceilings.md)
+show an upstream inconsistency between raw admission and the final
+projected value with subnormals disabled. Native Python returns +0
+outside the open domain. Eight of 16 public subsets match on both seeds.
+The implementation repair and cross-binding comparison remain open.

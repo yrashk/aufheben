@@ -313,3 +313,6 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
 * [F488–490 overflow collisions](properties/float-collision.md) (high
   priority) expose a lost upper bound and signed zero. Native repairs
   and checks on remaining frontends are open.
+* [F491–493 public float ceilings](properties/ceilings.md) (high
+  priority) distinguish an upstream subnormal inconsistency from a
+  lost native ceiling. Other bindings and host float modes remain open.

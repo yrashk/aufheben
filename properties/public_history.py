@@ -4000,7 +4000,49 @@ def gates(k,seed,budget):
     yield step('empty-replay',omit=sorted(phases),replay=early)
 
 
+def ceilings(k,seed,budget):
+    import base64
+    import struct
+
+    tiny = 2.0**-149
+    normal = 2.0**-126
+    bit = bool(k % 2 == 0)
+    # All mantissa bits set. The scaled range cancels the clipped minimum.
+    raw = ((1023 + 128 + (k-2)%896) << 52) | (1 << 63) | ((1 << 52)-1)
+
+    def word(x):
+        return struct.unpack('<Q', struct.pack('<d', x))[0]
+
+    def step(name, upper, result, *, source=raw, sub=False, opened=True, negative=True):
+        key = 'max_value_exclusive' if opened else 'max_value'
+        blob = base64.b64encode(struct.pack('<BIBQBB',0,2,2,source,1,bit)).decode()
+        p = dict(ceilings={key:upper}, subnormal=sub, blob=blob, seed=seed,
+                 budget=budget, negative=negative)
+        match = result is not None and (result < 0) == negative
+        draw = [] if result is None else [struct.pack('>d', result).hex(), bit]
+        return name,p,dict(calls=[draw]*(1 if match else 4),
+                           failures=[['Matched' if match else 'DidNotReproduce']])
+
+    yield step('open-zero',0.,-tiny)
+    yield step('open-minus-zero',-0.,-tiny)
+    yield step('opposite',0.,-tiny,negative=False)
+    yield step('adjacent',0.,-(2.0**76),source=raw-1)
+    yield step('projected',0.,None,source=word(-tiny))
+    yield step('enabled',0.,-tiny,source=word(-tiny),sub=True)
+    yield step('normal',0.,-normal,source=word(-normal))
+    yield step('inside',-k*tiny,-(k+1)*tiny)
+    yield step('excluded',-k*tiny,None,source=word(-(k+1)*tiny))
+    yield step('restored',-k*tiny,-(k+1)*tiny,source=word(-(k+1)*tiny),sub=True)
+    yield step('last-subnormal',-normal+tiny,-normal+tiny,opened=False,sub=None)
+    yield step('cross',-normal+tiny,-normal,sub=None)
+    yield step('closed',-normal,-normal,opened=False,sub=None)
+    yield step('past',-normal,-normal-tiny,sub=None)
+    yield step('stale',-normal+tiny,None,source=word(-normal+tiny),sub=None)
+    yield step('retry',-normal+tiny,-normal,source=word(-normal),sub=None)
+
+
 seeds = {
+    1579101:(ceilings,),
     1577101:(gates,),
     1576101:(sequences,),
     1575101:(loading,),
