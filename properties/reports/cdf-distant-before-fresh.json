@@ -1,0 +1,753 @@
+{
+  "seed": 1506257,
+  "examples": [
+    {
+      "seed": 0,
+      "sizes": [
+        422477,
+        439721
+      ],
+      "budget": 3,
+      "lo": -9007199255286969,
+      "hi": -9007199254847249,
+      "a": -9007199255122744,
+      "b": -9007199255122743,
+      "scale": -5,
+      "offset": 0
+    },
+    {
+      "seed": 3543,
+      "sizes": [
+        400922,
+        461276
+      ],
+      "budget": 9,
+      "lo": 9007199255032613,
+      "hi": 9007199255493888,
+      "a": 9007199255152437,
+      "b": 9007199255152440,
+      "scale": -5,
+      "offset": -1
+    },
+    {
+      "seed": 209228,
+      "sizes": [
+        834021,
+        979068
+      ],
+      "budget": 7,
+      "lo": -18014398511088126,
+      "hi": -18014398510109059,
+      "a": -18014398510240404,
+      "b": -18014398510240401,
+      "scale": 7,
+      "offset": 9
+    },
+    {
+      "seed": 8191,
+      "sizes": [
+        852151,
+        960937
+      ],
+      "budget": 8,
+      "lo": 18014398509619313,
+      "hi": 18014398510580249,
+      "a": 18014398510116627,
+      "b": 18014398510116628,
+      "scale": 7,
+      "offset": -4
+    },
+    {
+      "seed": 1,
+      "sizes": [
+        1790651,
+        2019244
+      ],
+      "budget": 6,
+      "lo": -36028797021747272,
+      "hi": -36028797019728029,
+      "a": -36028797021311856,
+      "b": -36028797021311852,
+      "scale": -5,
+      "offset": 11
+    },
+    {
+      "seed": 4,
+      "sizes": [
+        1847799,
+        1962096
+      ],
+      "budget": 9,
+      "lo": 36028797019480736,
+      "hi": 36028797021442831,
+      "a": 36028797019761262,
+      "b": 36028797019761264,
+      "scale": -1,
+      "offset": 3
+    },
+    {
+      "seed": 2069,
+      "sizes": [
+        3640063,
+        4360075
+      ],
+      "budget": 10,
+      "lo": -72057594044178214,
+      "hi": -72057594039818140,
+      "a": -72057594042025824,
+      "b": -72057594042025821,
+      "scale": -1,
+      "offset": -20
+    },
+    {
+      "seed": 28078,
+      "sizes": [
+        3560061,
+        4440077
+      ],
+      "budget": 4,
+      "lo": 72057594038982770,
+      "hi": 72057594043422846,
+      "a": 72057594043308893,
+      "b": 72057594043308896,
+      "scale": -5,
+      "offset": -8
+    },
+    {
+      "seed": 9137,
+      "sizes": [
+        7386395,
+        9400867
+      ],
+      "budget": 8,
+      "lo": -144115188087262995,
+      "hi": -144115188077862129,
+      "a": -144115188078615520,
+      "b": -144115188078615517,
+      "scale": -5,
+      "offset": -15
+    },
+    {
+      "seed": 96,
+      "sizes": [
+        7638204,
+        9149058
+      ],
+      "budget": 9,
+      "lo": 144115188076212317,
+      "hi": 144115188085361374,
+      "a": 144115188082970589,
+      "b": 144115188082970592,
+      "scale": 7,
+      "offset": 18
+    },
+    {
+      "seed": 4294967295,
+      "sizes": [
+        16192923,
+        19009084
+      ],
+      "budget": 4,
+      "lo": -288230376172727084,
+      "hi": -288230376153718001,
+      "a": -288230376170219968,
+      "b": -288230376170219967,
+      "scale": 7,
+      "offset": 7
+    },
+    {
+      "seed": 22680,
+      "sizes": [
+        15664893,
+        19537114
+      ],
+      "budget": 3,
+      "lo": 288230376152387809,
+      "hi": 288230376171924922,
+      "a": 288230376160121276,
+      "b": 288230376160121280,
+      "scale": 3,
+      "offset": -7
+    },
+    {
+      "seed": 4308,
+      "sizes": [
+        32826706,
+        40941173
+      ],
+      "budget": 3,
+      "lo": -576460752345279589,
+      "hi": -576460752304338417,
+      "a": -576460752306710400,
+      "b": -576460752306710397,
+      "scale": -1,
+      "offset": -9
+    },
+    {
+      "seed": 6,
+      "sizes": [
+        34302063,
+        39465815
+      ],
+      "budget": 8,
+      "lo": 576460752303782653,
+      "hi": 576460752343248467,
+      "a": 576460752337274750,
+      "b": 576460752337274752,
+      "scale": -5,
+      "offset": 3
+    }
+  ],
+  "sha256": "5c0423af141429e14861b56adf7db1ca2d15e9ab2a1481fbae5569e1c7996e76",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "ada": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "pascal": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "fortran": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "python": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "python-frontend": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "c": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cpp": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cpp-adapted": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "racket": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "kotlin": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "lua": {
+      "uniform": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "translated": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "control": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "raw": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "mapped": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    },
+    "cobol": {
+      "uniform": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "translated": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "control": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "raw": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "mapped": {
+        "counts": {
+          "worker": 14
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported scalar request"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 14
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 14
+        }
+      }
+    }
+  },
+  "revision": "d1a511da1c66bffaed0a6d777d14b3b51b26dd3d"
+}

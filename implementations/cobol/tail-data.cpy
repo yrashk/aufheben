@@ -8,7 +8,7 @@
 01 tail-ln2 pic 9(20) packed-decimal value 12786308645202655232.
 01 tail-lo binary-long-long.
 01 tail-hi binary-long-long.
-01 tail-bound pic s9(17)v9 packed-decimal.
+01 tail-bound pic s9(20)v9 packed-decimal.
 01 tail-left pic 9(20) packed-decimal.
 01 tail-width pic 9(20) packed-decimal.
 01 tail-raw pic s9(22)v9(15) packed-decimal.
@@ -19,3 +19,6 @@
 01 tail-units pic s9(17) packed-decimal.
 01 tail-argument pic 99v9(35) packed-decimal.
 01 tail-one pic 9(20) packed-decimal value 18446744073709551616.
+01 tail-grid pic 9(5) packed-decimal.
+01 tail-rounded pic s9(22) packed-decimal.
+01 tail-exponential pic 9(20)v9(17) packed-decimal.

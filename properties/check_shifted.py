@@ -4,7 +4,7 @@ import shlex
 import subprocess
 
 from affine_history import measure, ref
-from conformance import request
+from conformance import compare, request
 from shifted_filter import campaign
 from shifted_limits import campaign as limits
 from signed_conversion import campaign as conversion
@@ -24,7 +24,12 @@ def verify(command):
     # Only check capability refusals after the endpoint and capacity controls.
     with subprocess.Popen(shlex.split(command), stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, text=True) as worker:
-        for lo, hi in [(-2**63-1, -2**63), (2**63-1, 2**63), (-2**62-98304, -2**62)]:
+        p = dict(kind='integer', lo=-2**62-98304, hi=-2**62)
+        expected = ref.record(p, 0, budget=1)
+        result = request(worker, dict(program=p, seed=0, budget=1))
+        if diff := compare(expected, result):
+            raise ValueError(('former span refusal', diff))
+        for lo, hi in [(-2**63-1, -2**63), (2**63-1, 2**63), (-2**62-2**37-1, -2**62)]:
             q = dict(program=dict(kind='integer', lo=lo, hi=hi), seed=0, budget=1)
             result = request(worker, ref.encode(q))
             if not result.get('error') or 'trace' in result:

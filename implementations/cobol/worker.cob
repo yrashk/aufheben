@@ -199,11 +199,12 @@ request-case.
             perform unsupported exit paragraph
         end-if
         compute ah-max = function numval(field-token)
-        *> Wide scalar domains use the centered CDF. Keep the far-tail
-        *> fallback within its validated cardinality.
+        *> Large spans support the centered CDF and endpoints on the
+        *> binary64 grid beyond the consecutive integer range.
         if ah-min > ah-max or ah-max - ah-min > 137438953472
             or (ah-max - ah-min >= 98304 and
-                (ah-min >= 1048576 or ah-max <= -1048576
+                ((ah-min >= 1048576 and ah-min < 9007199254740992)
+                 or (ah-max <= -1048576 and ah-max > -9007199254740992)
                  or (ah-min < 0 and ah-max > 0)))
             perform unsupported exit paragraph
         end-if

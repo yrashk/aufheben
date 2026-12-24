@@ -47,13 +47,13 @@
 01 ah-power pic 9(20) packed-decimal.
 01 ah-offset-index binary-long.
 01 ah-insert binary-long.
-01 ah-cardinality binary-long.
+01 ah-cardinality binary-long-long.
 01 ah-product-low binary-double unsigned.
 01 ah-product-high binary-double unsigned.
-01 ah-product-top binary-long.
-01 ah-product-part pic 9(26) packed-decimal.
-01 ah-increment binary-long.
-01 ah-product-distance binary-long.
+01 ah-product-top binary-long-long.
+01 ah-product-part pic 9(33) packed-decimal.
+01 ah-increment binary-long-long.
+01 ah-product-distance binary-long-long.
 01 ah-bound usage comp-2.
 01 ah-position usage comp-2.
 01 ah-left usage comp-2.

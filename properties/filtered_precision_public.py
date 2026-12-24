@@ -6,7 +6,7 @@ from filtered_precision_history import campaign
 from stacked_replay import compare_rows
 
 
-def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=False, residue=False, wide=False, cancel=False, boundary=False, health=False, release=False, edge=False):
+def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, distant=False, joint=False, residue=False, wide=False, cancel=False, boundary=False, health=False, release=False, edge=False):
     if edge:
         from divisor_edge import campaign as generate
         from diffuse_copy_public import public_values
@@ -29,6 +29,8 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=
         from residue_filter import campaign as generate
     elif joint:
         from joint_filter import campaign as generate
+    elif distant:
+        from cdf_distant import campaign as generate
     elif cutoff:
         from cdf_window import histories as generate
     elif shifted:
@@ -52,7 +54,7 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=
                 expected = dict(calls=calls, status='filter_too_much')
             elif (health or release) and name.endswith('_empty'):
                 expected = dict(calls=calls, status='unsatisfiable')
-            elif release or name in ('absent', 'generate') or name.endswith('_short') or (cutoff and result['result'].get('status') == 'pass'):
+            elif release or name in ('absent', 'generate') or name.endswith('_short') or ((cutoff or distant) and result['result'].get('status') == 'pass'):
                 expected = dict(calls=calls, status='returned')
             elif name.endswith(('_repair', '_reject')) or name == 'repair':
                 expected = dict(calls=calls*4, status='miss')
@@ -77,6 +79,8 @@ def run(seed, subset=None, *, diffuse=False, shifted=False, cutoff=False, joint=
         law = 'residue-filter-public'
     elif joint:
         law = 'joint-filter-public'
+    elif distant:
+        law = 'cdf-distant-public'
     elif cutoff:
         law = 'cdf-window-public'
     return compare_rows('shifted-filter-public' if shifted else law, seed, rows,
@@ -96,8 +100,9 @@ if __name__ == '__main__':
     mode.add_argument('--wide', action='store_true')
     mode.add_argument('--residue', action='store_true')
     mode.add_argument('--joint', action='store_true')
+    mode.add_argument('--distant', action='store_true')
     mode.add_argument('--cutoff', action='store_true')
     mode.add_argument('--shifted', action='store_true')
     mode.add_argument('--diffuse', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff, joint=args.joint, residue=args.residue, wide=args.wide, cancel=args.cancel, boundary=args.boundary, health=args.health, release=args.release, edge=args.edge), indent=2))
+    print(json.dumps(run(args.seed, args.subset, diffuse=args.diffuse, shifted=args.shifted, cutoff=args.cutoff, distant=args.distant, joint=args.joint, residue=args.residue, wide=args.wide, cancel=args.cancel, boundary=args.boundary, health=args.health, release=args.release, edge=args.edge), indent=2))

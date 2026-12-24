@@ -349,7 +349,19 @@ libxml 212 versus 209 warning persists. The worker's new coefficient and
 interval limits are in NATIVE.md. In properties run
 `python masked_distance.py --seed 0 --worker cobol ../implementations/cobol/build/worker --out /tmp/byte.json`.
 Seed 1036 exercises collisions in the reducer as it shrinks 204663 to 119.
-Also run without the seed and with masked_compact.py. Both generated
-batches at seeds 1505101 and 1505257 still refuse wide generation at
+Also run without the seed and with masked_compact.py. The initial
+batches at seeds 1505101 and 1505257 refused wide generation at
 origins near 2⁵³ and 2⁶⁰. The far-tail uniform fallback assumes small
 cardinalities there. Centered floating-point inversion remains approximate.
+
+## Distant distribution windows
+
+Rechecked both edition 2 examples under GnuCOBOL 3.2.0 with
+`make -B test`. Subtraction failed at (0, −1), omitted remainder at
+one cent. The same blob reproduced the latter and missed after repair.
+The libxml version warning remains. The worker now measures tail mass
+for wider windows and handles 33-digit products for uniform sampling.
+From properties run `python cdf_distant.py --worker cobol ../implementations/cobol/build/worker --out /tmp/far.json`
+at seeds 1506101 and 1506257. The shrink prefix schedule now increases
+its step at 16 and 32 retained bits. Decimal LOG and EXP can differ from
+binary64 near ties. The public interval limit remains unchanged.

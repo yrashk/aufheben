@@ -260,6 +260,6 @@ sh-minimize.
         if sh-best < 0 compute sh-v = 0 - sh-v end-if
         perform sh-try
         if sh-ok = 1 exit perform end-if
-        if sh-keep = 8 move 4 to sh-stride end-if
+        if sh-keep = 8 or 16 or 32 compute sh-stride = sh-keep / 2 end-if
         add sh-stride to sh-keep
     end-perform.

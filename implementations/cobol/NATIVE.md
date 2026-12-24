@@ -304,7 +304,10 @@ for an additional carry. For windows entirely above 2²⁰ or below −2²⁰,
 [tail.cpy](tail.cpy) includes the endpoints of that region and keeps the
 original CDF scale. It rounds intermediate probabilities to 53 significant
 bits on a 2⁻⁶⁴ grid and caches the last pair of bounds. At magnitudes
-of at least 2⁵² every supported span uses the uniform sampler. Decimal
+of at least 2⁵² the worker takes the uniform shortcut only for spans
+below 98,304. For large spans entirely beyond ±2⁵³ it rounds the
+bounds and inverse draws to the spacing of binary64, then shrinks in
+integer units. Decimal
 logarithms and exponentials may still round differently near ties.
 
 ## Tuple replay
@@ -332,9 +335,9 @@ This leaves the public packed decimal map and raw draw range unchanged.
 ## Masked scalar distances
 
 The JSON worker also accepts one-sided integer and affine spans through
-2³⁷ when the endpoint closest to zero has magnitude below 2²⁰. Wider
-far-tail intervals and wider intervals crossing zero still return errors
-once their cardinality exceeds 98,304. The public paragraph interface
+2³⁷ when the endpoint closest to zero has magnitude below 2²⁰ or at
+least 2⁵³. Intervals with intermediate endpoint magnitudes and intervals
+crossing zero return errors once their cardinality exceeds 98,304. The public paragraph interface
 retains its previous bounds. Recompile after the scalar data changes.
 The reducer stores up to 98,304 distinct raw candidates with linear probing.
 Exhaustion stops the process with a diagnostic. Decimal projection uses the

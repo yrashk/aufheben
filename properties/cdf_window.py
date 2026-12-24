@@ -23,13 +23,13 @@ def window(lo, sign, size, seed, budget):
     return (dict(program=p, seed=seed, budget=budget), result), offsets
 
 
-def histories(seed):
+def histories(seed, *, first_bit=44):
     rows, cases = [], []
 
     def draw(tc):
         i = len(rows)
         sign = (-1, 1)[i%2]
-        bits = 44+i//2
+        bits = first_bit+i//2
         origin = 2**bits+seed%100000+tc.draw(ref.g.integers(100000, 2000000))
         inner = tc.draw(ref.g.integers(0, 2**32-1))
         budget = tc.draw(ref.g.integers(3, 10))
@@ -57,6 +57,10 @@ def histories(seed):
                 tc.assume(offsets[-1] != translated[-1] and 1 < offsets[-1] < size-2)
                 steps.append(('control', *far))
         x = lo+offsets[-1]
+        if first_bit >= 53:
+            # An inverse draw lies on the binary64 grid. Its integer shrink need not.
+            minimum = x - sign * gap
+            tc.assume(float(minimum) != minimum)
         a, b = sorted((x, x-sign*gap))
         tc.assume(lo <= a <= b <= hi and all(not a <= lo+v <= b for v in offsets[:-1]))
         rows.append(dict(seed=inner, sizes=sizes, budget=budget, lo=lo, hi=hi, a=a, b=b,

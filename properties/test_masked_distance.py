@@ -56,7 +56,7 @@ class Masked(unittest.TestCase):
                             self.assertEqual(row['counts'], expected, (slug,path,name))
                 for path in ('cobol','racket'):
                     if cmd := os.getenv('MASKED_'+path.upper()):
-                        self.assertEqual(measure(cmd,cases),current['workers'][path])
+                        self.assertEqual(measure(cmd,cases), {n:dict(counts={'exact':size}) for n in names})
         self.assertEqual(len(requests),198)
 
     def test_low_byte(self):
