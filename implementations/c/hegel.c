@@ -495,6 +495,7 @@ ah_result ah_check_filtered(ah_property property, void *ctx, u64 seed,
 }
 
 #include "scalar.inc"
+#include "pair.inc"
 
 static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
                           unsigned cases, bool suppress_filter, ah_observer observe) {
@@ -548,6 +549,9 @@ static ah_result check(cache *seen, ah_property property, void *ctx, u64 seed,
             if (tc.used == 1 && !tc.tape[0].flag &&
                 ah_rankable(tc.tape[0].lo, tc.tape[0].hi)) {
                 if (!reduce_scalar(&tc, property, ctx, observe)) return result;
+            } else if (tc.used == 2 && tc.list_end == 2 && !tc.markers &&
+                       !tc.tape[0].lo && !tc.tape[1].lo && tc.tape[0].hi == tc.tape[1].hi) {
+                if (!reduce_pair(&tc,property,ctx,observe)) return result;
             } else {
                 reduce(&tc, property, ctx);
             }

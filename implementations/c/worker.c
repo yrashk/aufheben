@@ -115,13 +115,18 @@ static void integer_node(const program *p, wide value) {
     printf("}}");
 }
 
-static void emit_list(const program *p) {
+static void list_values(const program *p) {
     putchar('[');
     for (unsigned i=0; i<p->size; i++) {
         if (i) putchar(',');
         integer(p->values[i]);
     }
-    printf("]],\"choice_nodes\":[");
+    putchar(']');
+}
+
+static void emit_list(const program *p) {
+    list_values(p);
+    printf("],\"choice_nodes\":[");
     for (unsigned i=0; i<=p->size; i++) {
         if (p->minimum != p->maximum) {
             if (i) putchar(',');
@@ -133,21 +138,21 @@ static void emit_list(const program *p) {
         if (i || p->minimum != p->maximum) putchar(',');
         integer_node(p, p->values[i]);
     }
-    printf("]}");
 }
 
 static void emit(const program *p, const char *phase, const char *verdict, bool accepted) {
     printf("{\"phase\":\"%s\",\"verdict\":\"%s\",\"draws\":[", phase, verdict);
     if (!strcmp(phase, "unreported")) {
-        integer(p->value);
+        if (p->list) list_values(p); else integer(p->value);
         printf("],\"choice_nodes\":null}");
         return;
     }
     if (p->list) {
-        emit_list(p);
-        return;
-    }
-    if (p->dependent) {
+        if (!strcmp(verdict, "interrupted")) {
+            printf("],\"choice_nodes\":[");
+            integer_node(p,p->values[0]);
+        } else emit_list(p);
+    } else if (p->dependent) {
         wide a = p->values[0], b = p->values[1];
         integer(a); putchar(','); integer(b); putchar(','); integer(p->value);
         printf("],\"choice_nodes\":[");
@@ -199,8 +204,7 @@ static bool request(json *input) {
             wide min, max;
             if (!number(json_object_object_get(obj, "minimum"), &min) ||
                 !number(json_object_object_get(obj, "maximum"), &max) ||
-                min < 0 || min > max || max > 64 ||
-                (!op && json_object_object_get(obj, "fail_at"))) return false;
+                min < 0 || min > max || max > 64) return false;
             p.minimum = min;
             p.maximum = max;
             fields -= 2;
@@ -241,6 +245,8 @@ static bool request(json *input) {
             !number(json_object_object_get(obj, "hi"), &p.hi) || p.lo > p.hi) return false;
         if (p.list && (p.lo < INT64_MIN || p.hi > UINT64_MAX ||
                        (p.hi > INT64_MAX && p.lo < 0))) return false;
+        if (p.list && !op && p.threshold &&
+            (p.minimum != 2 || p.maximum != 2 || p.lo != 0)) return false;
         if (!op && p.threshold && !ah_rankable(p.lo, p.hi)) return false;
         if (affine) {
             wide left, right;
@@ -280,7 +286,7 @@ static bool request(json *input) {
     ah_result r = ah_check_traced(evaluate, &p, s, n, suppress, observe);
     if (r.status == AH_FAIL) {
         printf("],\"result\":{\"status\":\"fail\",\"draws\":[");
-        integer(p.value);
+        if (p.list) list_values(&p); else integer(p.value);
         printf("],\"blob\":\"%s\"}}\n", r.blob);
         return true;
     }

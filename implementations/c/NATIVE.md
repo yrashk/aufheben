@@ -63,3 +63,10 @@ around the clamped target. Masked random bytes fill the remaining bits.
 Compilers without this extension retain the 128-bit path. All builds
 reserve space for 64 integer records of 30 bytes each, 65 two-byte markers
 and five bytes of framing before base64 encoding.
+
+[Fixed pair reduction](pair.inc) follows this repository's
+[Java pass order](../java/src/main/java/dev/hegel/ListShrink.java) and
+reuses the C scalar minimizer for individual coordinates. The engine
+caches complete attempts, reprioritizes successful passes and probes
+[redistribution and simultaneous decreases](https://github.com/hegeldev/hegel/blob/d5c3c7388768de8c039a46bc09edb44344ec438f/libhegel/src/native/shrinker/integers.rs#L357-L465).
+It stops adopting after 500 improvements. No other runtime participates.

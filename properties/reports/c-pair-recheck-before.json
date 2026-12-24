@@ -1,0 +1,95 @@
+{
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "revision": "2ff382a0a30d48db4ddd1c11bdc8f523a07e26f0",
+  "sources": {
+    "fixed-pair-before.json": {
+      "count": 131,
+      "sha256": "d2d51b8916fbf8a162d6f9e6264c17c4abcdc58e3a361f9dc8f95fb56e91e04f",
+      "start": 0
+    },
+    "fixed-pair-bytes.json": {
+      "count": 128,
+      "sha256": "516a33ee9078acb62b5910a9828e4f599f9d9e13369c43ec45197f99aec82b62",
+      "start": 643
+    },
+    "fixed-pair-fresh.json": {
+      "count": 256,
+      "sha256": "5e56f36c1b7dd2d4147c2a80804c2aa441e361b8fe44b221787cf97047f63097",
+      "start": 387
+    },
+    "fixed-pair-wide.json": {
+      "count": 96,
+      "sha256": "38e33418bd452d45691e4aadfcd036ebe7f9b5e7328f7d4ea65b40769c1fc436",
+      "start": 771
+    },
+    "fixed-pair.json": {
+      "count": 256,
+      "sha256": "234be2b0ad02e13b439f9d35dd7f1bf94e2b8cc8dbac61a4d246def5c7975b34",
+      "start": 131
+    },
+    "pharo-fixed-pairs.json": {
+      "count": 128,
+      "sha256": "d7738bbd37aa671c79c54649ceea3ff3a7ea871e8b586422986a5d6aff6df73d",
+      "start": 867
+    }
+  },
+  "workers": {
+    "c": {
+      "fixed-pair-before.json": {
+        "differences": 0,
+        "error": {
+          "index": 0,
+          "message": "unsupported"
+        },
+        "errors": 131,
+        "matched": 0
+      },
+      "fixed-pair-bytes.json": {
+        "differences": 0,
+        "error": {
+          "index": 643,
+          "message": "unsupported"
+        },
+        "errors": 128,
+        "matched": 0
+      },
+      "fixed-pair-fresh.json": {
+        "differences": 0,
+        "error": {
+          "index": 387,
+          "message": "unsupported"
+        },
+        "errors": 256,
+        "matched": 0
+      },
+      "fixed-pair-wide.json": {
+        "differences": 0,
+        "error": {
+          "index": 771,
+          "message": "unsupported"
+        },
+        "errors": 96,
+        "matched": 0
+      },
+      "fixed-pair.json": {
+        "differences": 0,
+        "error": {
+          "index": 131,
+          "message": "unsupported"
+        },
+        "errors": 256,
+        "matched": 0
+      },
+      "pharo-fixed-pairs.json": {
+        "differences": 0,
+        "error": {
+          "index": 867,
+          "message": "unsupported"
+        },
+        "errors": 128,
+        "matched": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "seed": 1487001,
+  "examples": [
+    {
+      "hi": 9,
+      "seed": 0,
+      "budget": 8,
+      "divisor": 2
+    },
+    {
+      "hi": 5,
+      "seed": 114,
+      "budget": 9,
+      "divisor": 2
+    },
+    {
+      "hi": 128,
+      "seed": 2,
+      "budget": 5,
+      "divisor": 5
+    },
+    {
+      "hi": 255,
+      "seed": 32767,
+      "budget": 6,
+      "divisor": 2
+    },
+    {
+      "hi": 256,
+      "seed": 3990856,
+      "budget": 10,
+      "divisor": 3
+    },
+    {
+      "hi": 127,
+      "seed": 13957899,
+      "budget": 4,
+      "divisor": 2
+    },
+    {
+      "hi": 128,
+      "seed": 8487,
+      "budget": 6,
+      "divisor": 4
+    },
+    {
+      "hi": 128,
+      "seed": 74,
+      "budget": 6,
+      "divisor": 5
+    },
+    {
+      "hi": 255,
+      "seed": 209,
+      "budget": 6,
+      "divisor": 5
+    },
+    {
+      "hi": 127,
+      "seed": 108012,
+      "budget": 8,
+      "divisor": 5
+    }
+  ],
+  "sha256": "28fb76244e22d0b66cd716ddc90e6549d020c6c2322ef23c65ec4db6be1e9677",
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "workers": {
+    "lua": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "python-frontend": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "kotlin": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "racket": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "java": {
+      "raw": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "short": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "filtered": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    },
+    "c": {
+      "raw": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "short": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "filtered": {
+        "counts": {
+          "worker": 10
+        },
+        "first": {
+          "index": 0,
+          "difference": {
+            "category": "worker",
+            "error": "unsupported"
+          }
+        }
+      },
+      "replay": {
+        "counts": {
+          "exact": 10
+        }
+      },
+      "repair": {
+        "counts": {
+          "exact": 10
+        }
+      }
+    }
+  },
+  "revision": "2ff382a0a30d48db4ddd1c11bdc8f523a07e26f0"
+}

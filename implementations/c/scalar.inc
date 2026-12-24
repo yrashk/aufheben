@@ -3,7 +3,8 @@
    distances to INT64_MIN and interleaved positive/negative ranks. */
 typedef __int128 distance;
 typedef struct { wide x; bool failed; } outcome;
-typedef struct {
+typedef struct scalar {
+    bool (*component)(struct scalar *, distance, bool);
     ah_case *tc;
     ah_property fn;
     void *ctx;
@@ -67,6 +68,7 @@ static bool candidate(scalar *s, distance v, enum mode mode) {
 }
 
 static bool lower(scalar *s, distance v) {
+    if (s->component) return s->component(s,v,false);
     return candidate(s, v, REDUCE) || (v && candidate(s, -v, REDUCE));
 }
 
@@ -129,7 +131,8 @@ static void minimize(scalar *s) {
     int bits = width_of(x), step = 1;
     for (int keep = 2; bits > 8 && keep < bits; keep += step) {
         distance prefix = x >> (bits-keep);
-        if (candidate(s, s->best < 0 ? -prefix : prefix, REDUCE)) break;
+        if (s->component ? s->component(s,prefix,true) :
+            candidate(s, s->best < 0 ? -prefix : prefix, REDUCE)) break;
         if (keep >= 8 && !(keep & (keep-1))) step = keep/2;
     }
 }

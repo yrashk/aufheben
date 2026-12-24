@@ -136,11 +136,11 @@ in mirror printed AAEAAAAACgEAAAAA. Removing the rounding adjustment in
 pages gave rows=1 pages=0 and AAEAAAAACgEAAAAB. Running each version with
 that recording failed before repair and passed afterward.
 
-The worker accepts generation without a failure threshold and list
-replay with one. Sums use 128 bits. Bounds, thresholds and divisors must fit signed 64 bits.
-The case limit is 64 ordinary choices plus 65 list markers. Copy
-attempts apply only to a single homogeneous list. Compound reduction
-uses the existing local simplifier and exact shrink traces remain open.
+The worker accepts list generation, threshold replay and failure searches
+for fixed pairs with zero lower bound. Sums use 128 bits. The case limit
+is 64 ordinary choices plus 65 list markers. Copy attempts apply only to
+a single homogeneous list. Other compound reductions use the local
+simplifier and exact shrink traces remain open.
 See [list exhaustion](../../properties/README.md#list-exhaustion).
 
 At seed 1478251 the first list worker rejected three of 24 boundary
@@ -221,3 +221,21 @@ through UINT64_MAX even at a large origin. The rank reducer uses signed
 the original 64-bit domain still use public coordinate reduction and
 lack worker search support. The earlier 128-bit compiler fallback has
 the same span rule within its narrower endpoint range.
+
+## Fixed pair search
+
+With GCC 14.2.0 and json-c 0.18, `make test build/verify build/worker`
+passed. Running `./build/verify ../../fixtures/fixtures.json ../../fixtures/extra.json`
+compared 348 generation runs and 174 replays with zero skips in its scope.
+The callback tests passed under AddressSanitizer and UndefinedBehaviorSanitizer
+and with `-U__BITINT_MAXWIDTH__`. The seed-zero pair regression passes at
+four valid cases and fails at five after three rejections. The minimum
+[7, 9] fails on replay at 16 and passes at 18.
+
+Both edition 2 examples passed. Changing the mirror index to 8 - i
+exited 1 with AAEAAAAACgEAAAAA. Truncating pages exited 1 with one row
+and zero pages. Replaying AAEAAAAACgEAAAAB exited 1 before repair and
+0 afterward. Variable lengths and nonzero lower bounds remain outside
+the worker's list shrink support. On an interrupted trial C still runs
+the callback with a fallback value for the missing draw. The engine
+discards that verdict and only reports the available prefix.

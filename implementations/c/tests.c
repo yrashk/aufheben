@@ -159,7 +159,25 @@ static bool full_list(ah_case *tc, void *ctx) {
     return n != 64;
 }
 
+static bool filtered_pair(ah_case *tc, void *ctx) {
+    int64_t *data = ctx;
+    ah_int_list(tc,2,2,0,9,data);
+    int64_t sum = data[0]+data[1];
+    if (sum % 2) return ah_reject(tc);
+    return sum != data[2];
+}
+
 static void list_tests(void) {
+    int64_t data[] = {0,0,16};
+    assert(ah_check(filtered_pair,data,0,4).status == AH_PASS);
+    ah_result pair = ah_check(filtered_pair,data,0,5);
+    assert(pair.status == AH_FAIL && pair.cases == 8 && pair.rejected == 3);
+    assert(data[0] == 7 && data[1] == 9);
+    assert(!strcmp(pair.blob,"AAIAAAAACgEAAAAHAAoBAAAACQ=="));
+    assert(ah_replay(filtered_pair,data,pair.blob).status == AH_FAIL);
+    data[2] = 18;
+    assert(ah_replay(filtered_pair,data,pair.blob).status == AH_PASS);
+
     ah_result r = ah_check(filtered_list,NULL,0,11);
     assert(r.status == AH_PASS && r.cases == 20 && r.rejected == 9);
     unsigned settings[] = {2,3};
