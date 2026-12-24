@@ -1,0 +1,1460 @@
+{
+  "law": "grammar",
+  "seed": 1551101,
+  "examples": [
+    {
+      "k": 2,
+      "seed": 0,
+      "budget": 1
+    },
+    {
+      "k": 2,
+      "seed": 64,
+      "budget": 20
+    },
+    {
+      "k": 203,
+      "seed": 8388608,
+      "budget": 9
+    },
+    {
+      "k": 387,
+      "seed": 282,
+      "budget": 16
+    }
+  ],
+  "hegeltest": "0.6.1",
+  "libhegel": "0.53.8",
+  "sha256": "695cd9224ca2df46f44666801a998dbe6d81000d5fe23873491b76349a961694",
+  "subsets": {
+    "fit": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ]
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "gave_up",
+              {},
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              "generate",
+              "failed",
+              {
+                "after_1": 0,
+                "text_1": "a\ud83d\ude42"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "after_1": 0,
+                "text_1": "a\ud83d\ude42"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "a<<EXPLICIT_X_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 1,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 0,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXic5c0xCoAwEETRDQiCZ/AUBgVBbMRCsLCwsJMUyf2PkB+YnCLFmykGdnsz60YiYJMTHx7cuHCoX/zaS3usmJAw61bpqM1rX7CLDY5wjf6ulQG3fxgV"
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-repeat": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "0"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-repair": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ],
+              "a\ud83d\ude42",
+              0
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-less": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ]
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ]
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ]
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                1
+              ],
+              [
+                "X",
+                0
+              ]
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-more": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              "ae\u0301"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "ae\u0301"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "ae\u0301"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "ae\u0301"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-compose": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "X",
+                1
+              ],
+              "a\u00e9"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "a\u00e9"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "a\u00e9"
+            ],
+            [
+              [
+                "X",
+                1
+              ],
+              "a\u00e9"
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "fit-transport": {
+      "exact": 4,
+      "total": 4
+    },
+    "slots": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ]
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {
+                "after_1": 4,
+                "text_1": "A1:B6"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "<<EXPLICIT_A_392f5a5e9326>>:<<EXPLICIT_B_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ],
+            [
+              null,
+              "failed",
+              {
+                "after_1": 4,
+                "text_1": "A1:B6"
+              },
+              [
+                {
+                  "constraints": {
+                    "intervals": [
+                      [
+                        0,
+                        55295
+                      ],
+                      [
+                        57344,
+                        1114111
+                      ]
+                    ],
+                    "max_size": 18446744073709551615,
+                    "min_size": 0
+                  },
+                  "type": "string",
+                  "value": "<<EXPLICIT_A_392f5a5e9326>>:<<EXPLICIT_B_392f5a5e9326>>",
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 1,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 6,
+                  "was_forced": false
+                },
+                {
+                  "constraints": {
+                    "max_value": 9,
+                    "min_value": 0,
+                    "shrink_towards": 0,
+                    "weights": null
+                  },
+                  "type": "integer",
+                  "value": 4,
+                  "was_forced": false
+                }
+              ]
+            ]
+          ],
+          "hints": [
+            "AXicpc0hCoBQEEXR+TAYXI4fFUUEFYNgMBhsYtD9L8EL/21ADGdumPDczLzmdDLjwIYVCyZ1x4lBjWhQ4EGJS731i/pX6KX9uDf+3LM8cEJKluIvH1MPYQ=="
+          ],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [
+            [
+              "generate",
+              "failed",
+              {},
+              []
+            ],
+            [
+              null,
+              "failed",
+              {},
+              []
+            ]
+          ],
+          "hints": [
+            "AAAAAAA="
+          ],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-repeat": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-order": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-wrapper": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              [
+                "B",
+                6
+              ],
+              "A1:B6",
+              4
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "4"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-delimiter": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls.length",
+        "original": {
+          "calls": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-remove": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              "A1:B6",
+              6
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              "A1:B6",
+              6
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              "A1:B6",
+              6
+            ],
+            [
+              [
+                "A",
+                1
+              ],
+              "A1:B6",
+              6
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "DidNotReproduce",
+              []
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "slots-move": {
+      "exact": 0,
+      "total": 4,
+      "errors": 4,
+      "first": {
+        "index": 0,
+        "field": ".calls[0].length",
+        "original": {
+          "calls": [
+            [
+              [
+                "A",
+                1
+              ],
+              "A1:B6",
+              6
+            ]
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "ValueError",
+              [
+                "6"
+              ]
+            ]
+          ]
+        },
+        "native": {
+          "calls": [
+            []
+          ],
+          "events": [],
+          "hints": [],
+          "failures": [
+            [
+              "AttributeError",
+              [
+                "module 'hegel._native' has no attribute 'GrammarBuilder'"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

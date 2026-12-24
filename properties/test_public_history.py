@@ -787,3 +787,44 @@ class Histories(unittest.TestCase):
         next(n for n in rows['forced'][1]['events'][-1][3] if n['was_forced'])['was_forced'] = False
         with self.assertRaises(ValueError):
             law.verify_spines(steps,results)
+
+    def test_grammar_histories(self):
+        for seed,tail in [(1551101,''),(1551259,'-fresh')]:
+            batch = law.run(law.grammar,seed)
+            self.assertEqual(batch,report('public-grammar'+tail))
+            self.assertEqual(len(batch['subsets']),14)
+            for name,r in batch['subsets'].items():
+                raw = name=='fit-transport'
+                self.assertEqual((r['total'],r['exact'],r.get('errors',0)),
+                                 (4,4,0) if raw else (4,0,4))
+                if not raw:
+                    error, = r['first']['native']['failures']
+                    self.assertEqual(error[0],'AttributeError')
+                    self.assertIn('GrammarBuilder',error[1][0])
+
+    def test_grammar_edits(self):
+        steps = list(law.grammar(2,0,1))
+        outputs, = law.execute([steps],'-I')
+        rows = {name:(p,r) for (name,p,_),r in zip(steps,outputs,strict=True)}
+        self.assertEqual(rows['fit'][1]['calls'][0],[['X',1]]*3)
+        self.assertEqual(rows['fit-repeat'][1]['calls'],[[['X',1],['X',1],['X',0],'a🙂',0]])
+        self.assertEqual(rows['fit-more'][1]['calls'],[[['X',1],'ae\u0301']]*4)
+        self.assertEqual(rows['fit-compose'][1]['calls'],[[['X',1],'aé']]*4)
+        self.assertEqual(rows['slots-order'][1],rows['slots-repeat'][1])
+        self.assertEqual(rows['slots-wrapper'][1],rows['slots-repeat'][1])
+        self.assertEqual(rows['slots-delimiter'][1]['calls'],[[]]*4)
+        self.assertEqual(rows['slots-repeat'][1]['calls'][0][-2:],['A1:B6',4])
+        self.assertEqual(rows['slots-remove'][1]['calls'][0][-2:],['A1:B6',6])
+        self.assertEqual(rows['slots-move'][1]['failures'],[['ValueError',['6']]])
+        # Replace the stored terminal marker by a different name of equal
+        # length. Plain text still replays, grammar resolution must stop.
+        from mixed_campaign import payload
+        from wide_replay import envelope
+        p = rows['fit-repeat'][0]
+        raw = payload(p['blob'])
+        edited = raw.replace('EXPLICIT_X'.encode('utf-32le'),'EXPLICIT_Y'.encode('utf-32le'))
+        self.assertNotEqual(raw,edited)
+        q = dict(p,blob=envelope(edited))
+        failed,control = law.execute([[('replace',q,None),('raw',dict(q,raw=3),None)]],'-I')[0]
+        self.assertEqual(failed['calls'],[[]]*4)
+        self.assertEqual(control['failures'],[['ValueError',['0']]])

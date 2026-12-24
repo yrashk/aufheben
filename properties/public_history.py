@@ -1668,6 +1668,111 @@ def spine_witness(r):
                 final_nodes=r['events'][-1][3],failures=r['failures'],hints=r['hints'])
 
 
+def grammar(k,seed,budget):
+    from mixed_campaign import payload
+    from pair_replay import body
+    import unicodedata
+
+    def marker(name):
+        return '<<EXPLICIT_'+name+'_392f5a5e9326>>'
+
+    def record(program):
+        return execute([[('save',program,None)]],'-I')[0][0]
+
+    def event(p,phase,values,text=None):
+        nodes = []
+        for value in values:
+            if type(value) is str:
+                constraints = dict(intervals=[[0,55295],[57344,1114111]],min_size=0,max_size=2**64-1)
+                nodes.append(dict(type='string',value=value,constraints=constraints,was_forced=False))
+            else:
+                limits = dict(min_value=0,max_value=p['alphabet_end'],weights=None,shrink_towards=0)
+                nodes.append(dict(type='integer',value=value,constraints=limits,was_forced=False))
+        args = {} if text is None else dict(text_1=text,after_1=values[-1])
+        return [phase,'gave_up' if text is None else 'failed',args,nodes]
+
+    def save(name,p,r,prior,row,choices):
+        blob, = r['hints']
+        raw = len(choices).to_bytes(4,'little')
+        for value in choices:
+            if type(value) is str:
+                raw += b'\x04'+len(value).to_bytes(4,'little')+value.encode('utf-32le')
+            else:
+                raw += body([value])[4:]
+        if payload(blob)!=raw:
+            raise ValueError((name,'wrong template or hidden terminal choices'))
+        events = [event(p,'generate',nodes) for _,nodes in prior]
+        events.extend(event(p,phase,choices,row[-2]) for phase in ['generate',None])
+        return name,p,dict(calls=[call for call,_ in prior]+[row]*6,events=events,hints=[blob],
+                           failures=[['ValueError',[str(row[-1])]]])
+
+    def replay(name,q,row,hit):
+        error = ['ValueError',[str(row[-1])]] if hit else ['DidNotReproduce',[]]
+        return name,q,dict(calls=[row]*(1 if hit else 4),events=[],hints=[],failures=[error])
+
+    prefix = ['a','λ','雪','🌱'][(k-2)%4]*(1+(budget-1)%3)
+    long = ['e\u0301','a\u030a','n\u0303'][seed%3]
+    short = '🙂'
+    cap = len(prefix)+1
+    inner = [6,47,62,74,92,133,156,158][(seed+budget-1)%8]
+    p = dict(grammar=f'start: "{prefix}" X\n%declare X\n',cap=cap,alphabet_end=1,
+             seed=inner,budget=1,phases=['generate'],goal=None,
+             terminals={'X':dict(values=[short,long])})
+    r = record(p)
+    rejected = len(r['calls'])-6
+    final = r['calls'][-1]
+    tries = len(final)-2
+    if rejected<1 or tries not in (2,3):
+        raise ValueError(('missing retry or exhaustion',inner))
+    template = prefix+marker('X')
+    prior = [([['X',1]]*3,[template,1]*3)]*rejected
+    attempted = [['X',1]]*(tries-1)+[['X',0]]
+    choices = [template,1]*(tries-1)+[template,0,final[-1]]
+    row = attempted+[prefix+short,final[-1]]
+    yield save('fit',p,r,prior,row,choices)
+    q = dict(p,blob=r['hints'][0],goal=final[-1])
+    yield replay('fit-repeat',q,row,True)
+    yield replay('fit-repair',dict(q,goal=1-final[-1]),row,False)
+    yield replay('fit-less',dict(q,cap=cap-1),attempted,False)
+    yield replay('fit-more',dict(q,cap=cap+1),[['X',1],prefix+long],False)
+    composed = unicodedata.normalize('NFC',long)
+    yield replay('fit-compose',dict(q,terminals={'X':dict(values=[short,composed])}),
+                 [['X',1],prefix+composed],False)
+    yield replay('fit-transport',dict(q,raw=tries),choices,True)
+
+    names = 'ABCD'[:2+(budget-1)%3]
+    limit = 9+(k-2)%13
+    terms = {s:dict(values=[s+str(i) for i in range(limit+1)]) for s in names}
+    source = 'start: '+' ":" '.join(names)+'\n%declare '+' '.join(names)+'\n'
+    # Select a witness where losing the last silent draw changes the suffix.
+    for offset in range(32):
+        p = dict(grammar=source,cap=4*len(names),seed=seed+offset,budget=1,
+                 terminals=terms,alphabet_end=limit,phases=['generate'],goal=None)
+        r = record(p)
+        final = r['calls'][-1]
+        digits = [i for _,i in final[:-2]]
+        if digits[-1]!=final[-1]:
+            break
+    else:
+        raise ValueError('missing distinct suffix')
+    template = ':'.join(map(marker,names))
+    text = ':'.join(s+str(i) for s,i in zip(names,digits,strict=True))
+    calls = [[s,i] for s,i in zip(names,digits)]
+    row = calls+[text,final[-1]]
+    yield save('slots',p,r,[],row,[template]+digits+[final[-1]])
+    q = dict(p,blob=r['hints'][0],goal=final[-1])
+    yield replay('slots-repeat',q,row,True)
+    yield replay('slots-order',dict(q,terminals=dict(reversed(list(terms.items())))),row,True)
+    wrapper = source.replace('start:', 'start: inner\ninner:')
+    yield replay('slots-wrapper',dict(q,grammar=wrapper),row,True)
+    yield replay('slots-delimiter',dict(q,grammar=source.replace('":"','"/"')),[],False)
+    constant = dict(terms)
+    constant[names[-1]] = dict(constant=names[-1]+str(digits[-1]))
+    shifted = calls[:-1]+[text,digits[-1]]
+    yield replay('slots-remove',dict(q,terminals=constant),shifted,False)
+    yield replay('slots-move',dict(q,terminals=constant,goal=digits[-1]),shifted,True)
+
+
 def without_statistics(r):
     return dict(r,events=[e for e in r['events'] if e[1]!='summary' and e[3:]!=[['Hegel Statistics']]])
 
@@ -1762,7 +1867,7 @@ if __name__=='__main__':
         1533101:(visibility,persistence,rounding), 1534101:(health,repeat,accounting),
         1535101:(projections,iterator), 1536101:(omitted,scores), 1538211:(frontier,),
         1541101:(identity,confirmation,signals), 1542101:(walks,),
-        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,),
+        1543101:(rules,attempts), 1544101:(listeners,reentrant), 1545101:(competition,), 1546101:(cadence,), 1547101:(octets,), 1548101:(suffix,), 1549101:(minima,), 1550101:(spines,), 1551101:(grammar,),
     }
     laws = {law.__name__:(law,seed) for seed,batch in seeds.items() for law in batch}
     parser.add_argument('law',choices=laws)

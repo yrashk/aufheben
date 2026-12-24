@@ -140,3 +140,10 @@ and compare callback phases, graph identity and per-path repairs.
 Pinned Python generators/recursive.py:41–126 constructs trees and retries
 over-budget branches. Check matching visible minima with different raw
 choices, dropped attempts, leaf budget changes and continuation replay.
+
+### Grammar, explicit terminals and continuations
+Pinned Python generators/grammar.py:67–118,130–184 delegates grammar
+generation to the engine, calling back into generators for explicit
+terminal text. Probe changes to grammar, Unicode size, terminal mapping
+and subsequent draws. Focus on data integrity, retry, protocol, lifecycle
+and replay. No parallel callers or filesystem imports.

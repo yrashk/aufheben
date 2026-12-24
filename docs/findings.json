@@ -3311,6 +3311,27 @@
       "title": "Moving a predicate into a filter changes where tree replay stops",
       "case": "Replay the smallest tree and its following integer two. Raise the threshold to three. Apply that check after drawing the integer or as a filter on its generator.",
       "body": "Both repairs report DidNotReproduce. The plain draw returns two on all four attempts. The filter [returns only the tree](properties/reports/public-spines.json) on each attempt. Cutting the leaf budget to two interrupts the tree itself after two branch calls."
+    },
+    {
+      "id": "F404",
+      "category": "Text",
+      "title": "A larger grammar limit can interrupt the next draw",
+      "case": "At seed six generate the letter a and a terminal that chooses between 🙂 and e followed by a combining acute accent. Allow two characters in total. Draw a bit as an integer afterward.",
+      "body": "The first case gives up after three oversized terminals. The next tries twice before choosing 🙂 and returning zero afterward. Raising the limit to three or composing é [accepts the first terminal](properties/reports/public-grammar.json). The next recorded choice is another grammar template, so the integer never returns on any of four replay attempts."
+    },
+    {
+      "id": "F405",
+      "category": "Replay",
+      "title": "Keeping the displayed text can move six into the next draw",
+      "case": "At seed zero draw A and B terminals separated by a colon. Each draws a digit from zero through nine. Fail when the following integer is four.",
+      "body": "The recording yields A1:B6 followed by four. Replace the second generator with the constant B6. The [same text now precedes six](properties/reports/public-grammar.json). Failing on four misses four times. Changing the predicate to six reproduces once."
+    },
+    {
+      "id": "F406",
+      "category": "Replay",
+      "title": "A grammar wrapper preserves replay while a changed separator stops it",
+      "case": "Keep the terminal names and put the original sequence inside an extra rule. Then change only the literal separator.",
+      "body": "The wrapper and a reversed terminal mapping both preserve the original values. Changing the colon to a slash [interrupts replay before any terminal callback](properties/reports/public-grammar-fresh.json). A separate marker mutation leaves the plain text readable while the grammar rejects it. Native Python lacks the grammar builder."
     }
   ]
 }

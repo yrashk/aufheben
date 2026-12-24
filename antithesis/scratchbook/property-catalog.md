@@ -251,3 +251,5 @@ High priority safety and reachability. [Results](../../CONFORMANCE.md#sequential
   graphs and distinguish shared constraints from path-local predicates.
 * [F401–403 recursive minima](properties/spines.md) distinguish printed
   values, recording contents, forced decisions and progress on repair.
+* [F404–406 explicit terminals](properties/grammar.md) check retry
+  exhaustion, Unicode length, template validation and silent draws.

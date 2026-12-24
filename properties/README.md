@@ -11139,3 +11139,21 @@ python public_history.py spines --subset forced
 python public_history.py spines --seed 1550259 --subset left-filter
 python -m unittest test_public_history
 ```
+
+### Explicit grammar terminals
+
+[F404–406](../antithesis/scratchbook/properties/grammar.md) use one valid
+case with generation enabled. Fit varies prefix length, alphabet and
+combining marks. Its eight inner seeds exercise both rejected cases
+and retries within the saved case. Slots varies two to four terminals,
+their integer ranges and registration order. It advances the generated
+seed until the final terminal and continuation differ, checking up to
+32 candidates. Compare the [first](reports/public-grammar.json) and
+[fresh](reports/public-grammar-fresh.json) reports separately. The
+plain-text control does not exercise grammar construction.
+
+```sh
+python public_history.py grammar --subset fit-compose
+python public_history.py grammar --seed 1551259 --subset slots-remove
+python -m unittest test_public_history
+```

@@ -102,3 +102,7 @@ F359 checks a discarded branch moving a Boolean. Retained
 test_generators_recursive.py:66–90 checks minimum examples and retries,
 without comparing minimum recordings after shrinking a nested tree with
 an independently constrained continuation.
+
+Retained test_generators_grammar.py exercises size caps, explicit
+terminals and shrinking. No grammar findings or public histories
+compare edited grammar recordings and continuations.

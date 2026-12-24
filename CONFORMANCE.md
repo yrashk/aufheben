@@ -6861,3 +6861,14 @@ two saved recordings matched. These overlapping diagnostics add no
 points. The [regression](antithesis/scratchbook/properties/spines.md)
 also replays a native recording in both engines after changing the leaf
 cap. It does not change the recursive worker ranking.
+
+### Grammar generation and explicit terminals
+
+| Law | 1551101 | 1551259 | Native limitation |
+| --- | --- | --- | --- |
+| F404–406 grammar | [4/56](properties/reports/public-grammar.json) | [4/56](properties/reports/public-grammar-fresh.json) | All 52 grammar histories per batch error at GrammarBuilder. Only the four plain-text controls agree. |
+
+The [grammar histories](antithesis/scratchbook/properties/grammar.md)
+compare silent terminal draws, Unicode size retries and the following
+integer on the pinned Python frontend. Controls count only as transport
+evidence and do not enter the worker ranking.

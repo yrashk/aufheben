@@ -555,6 +555,31 @@ def spine(tc,p,calls,branches):
         raise ValueError(x)
 
 
+def grammar(tc,p,calls):
+    row = []
+    calls.append(row)
+    def terminal(name,options):
+        if 'constant' in options:
+            return g.just(options['constant'])
+        def render(i):
+            row.append([name,i])
+            return options['values'][i]
+        return g.integers(0,len(options['values'])-1).map(render)
+    if p.get('raw'):
+        # Unscored transport control. Read the stored template as plain text.
+        for _ in range(p['raw']):
+            row.append(tc.draw(g.text(max_size=512)))
+            row.append(tc.draw(g.integers(0,p['alphabet_end'])))
+    else:
+        explicit = {name:terminal(name,options) for name,options in p['terminals'].items()}
+        gen = g.from_lark(p['grammar'],explicit=explicit,max_size=p['cap'])
+        row.append(tc.draw(gen,name='text'))
+    x = tc.draw(g.integers(0,p['alphabet_end']),name='after')
+    row.append(x)
+    if p['goal'] is None or x==p['goal']:
+        raise ValueError(x)
+
+
 def run(p, db):
     if 'outer' in p:
         return reentrant(p)
@@ -564,6 +589,8 @@ def run(p, db):
 
     completed, branches = [], []
     def prop(tc):
+        if 'grammar' in p:
+            return grammar(tc,p,calls)
         if 'side' in p:
             return spine(tc,p,calls,branches)
         if 'suffix' in p:
